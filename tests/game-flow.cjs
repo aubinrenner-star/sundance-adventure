@@ -2,17 +2,16 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 const source=fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
 let now=0;const noop=()=>{};const c2d=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});
 function elem(){return {style:{},classList:{add:noop,remove:noop},getContext:()=>c2d,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true}}
-let nav=elem(),overlay=elem(),cache=new Map();
-const document={querySelector:k=>k==='nav'?nav:k==='.overlay'?overlay:elem(),querySelectorAll:()=>[],createElement:elem,getElementById:elem,addEventListener:noop};
+let nav=elem(),overlay=elem(),cache=new Map(),uiElements=new Map();
+const document={querySelector:k=>k==='nav'?nav:k==='.overlay'?overlay:(uiElements.has(k)?uiElements.get(k):(uiElements.set(k,elem()),uiElements.get(k))),querySelectorAll:()=>[],createElement:elem,getElementById:elem,addEventListener:noop};
 let ctx=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
 vm.runInContext(source,ctx);
 const run=s=>vm.runInContext(s,ctx);
 function event(x,y){return {pointerId:1,pointerType:'touch',clientX:x,clientY:y,preventDefault:noop}}
 function frame(){now+=16;run('tick('+now+')')}
-assert.equal(run('screen'),'dress');assert.equal(run('inventory().length'),9);assert.equal(run('Object.values(equipped).some(Boolean)'),false);assert.equal(run('hasBrochure'),false);
+assert.equal(run('screen'),'dress');assert.equal(run('inventory().length'),8);assert.equal(run('Object.values(equipped).some(Boolean)'),false);assert.equal(run('hasBrochure'),false);
 run("select()");assert.equal(run('equipped.jacket'),true);
-run("change('r')");assert.equal(run('dressItems().length'),2);run("select();cursor=1;select()");assert.equal(run('equipped.blackpants'),false);assert.equal(run('equipped.pants'),true);
-run("cursor=0;select()");assert.equal(run('equipped.pants'),false);assert.equal(run('equipped.blackpants'),true);
+run("change('r')");assert.equal(run('dressItems().length'),1);run("select()");assert.equal(run('equipped.blackpants'),true);assert.equal(run('equipped.pants'),false);
 run("change('r');change('r');select();cursor=1;select();cursor=2;select();back()");assert.equal(run('screen'),'world');assert.equal(run('area'),'ticketApproach');assert.equal(run('player.x'),64);
 for(let [key,x,y,axis,sign] of [['u',60,15,'y',-1],['d',60,105,'y',1],['l',15,60,'x',-1],['r',105,60,'x',1]]){
  run('close();player.x=180;player.y=192;clear()');
@@ -73,10 +72,25 @@ travel('right','schoolApproach');assert.equal(run('player.x'),24);assert.equal(r
 for(let t of ['cafe','yurt']){run("var e=entities.find(e=>e.type==='"+t+"');player.x=e.x;player.y=e.y+14;move(0,-1,20)");assert.equal(run('area'),t);run('move(0,-1,8)');assert.equal(run('area'),t);run('move(0,1,45)');assert.equal(run('area'),'schoolApproach');}
 walkTo('cafe');assert.equal(run('area'),'cafe');walkTo('stairs');assert.equal(run('area'),'rentals');walkTo('changing');assert.equal(run('screen'),'dress');run('back()');assert.equal(run('area'),'rentals');
 walkTo('rentalStaff');run('close()');walkTo('exit');assert.equal(run('area'),'cafe');walkTo('exit');assert.equal(run('area'),'schoolApproach');
-walkTo('yurt');walkTo('npc');assert.equal(run('coins'),2);run('select()');assert.equal(run('coins'),3);assert.equal(run('reportDone'),true);assert.equal(run('lessonKnown'),true);run('select();close()');
-walkTo('npc');assert.equal(run('coins'),3);run('cursor=2;select()');assert.match(run('dialogue.join(" ")'),/Staff-Issued Reds/);run('close()');
-walkTo('locker');assert.equal(run('screen'),'dress');run("change('r');cursor=1;select();back()");assert.equal(run('equipped.pants'),true);assert.equal(run('equipped.blackpants'),false);
-walkTo('npc');run('cursor=2;select();close()');assert.equal(run('lessonCleared'),true);assert.equal(run('rideMode'),'');walkTo('exit');walkTo('students');run('select();close()');assert.equal(run('rideMode'),'lesson');walkTo('finish');assert.equal(run('lessonDone'),true);run('close()');assert.equal(run('area'),'schoolApproach');
+walkTo('kelly');assert.equal(run('coins'),3);assert.equal(run('reportDone'),true);assert.equal(run('lessonKnown'),false);assert.ok(run('pendingKelly>0'));
+for(let i=0;i<150;i++)frame();assert.match(run('dialogue[0]'),/Welcome back/);run('cursor=1;select();select();cursor=2;select()');assert.equal(run('coins'),3);
+walkTo('kelly');run('select();close()');assert.equal(run('pantsLearned'),true);
+walkTo('yurt');walkTo('locker');assert.match(run('responses[0].label'),/Staff-Issued Reds/);run('select()');assert.equal(run('pantsOwned'),true);assert.equal(run('equipped.pants'),false);
+run("change('r');cursor=1;select();back()");assert.equal(run('equipped.pants'),true);assert.equal(run('equipped.blackpants'),false);
+walkTo('otherLocker');run('select()');assert.equal(run('foundItems.yurtDollar'),true);assert.equal(run('coins'),3);
+walkTo('exit');walkTo('kelly');assert.match(run('dialogue[0]'),/pick up a student/);assert.equal(run('lessonKnown'),true);assert.equal(run('lessonCleared'),true);run('close()');
+function walkToPoint(x,y){let path=run(`(()=>{let start=[Math.round(player.x),Math.round(player.y)],q=[start],seen=new Map([[start.join(','),null]]),end=null;for(let i=0;i<q.length;i++){let [x,y]=q[i];if(Math.abs(x-${x})<=2&&Math.abs(y-${y})<=2){end=[x,y];break}for(let [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)){seen.set(k,[x,y]);q.push([a,b])}}}if(!end)return null;let out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse()})()`);assert.ok(path,'reachable '+x+','+y);for(let [x,y] of path)run('move('+x+'-player.x,'+y+'-player.y,Math.hypot('+x+'-player.x,'+y+'-player.y))')}
+walkToPoint(149,96);assert.equal(run("nearest().sport"),'ski');run('select()');assert.match(run('dialogue[0]'),/try snowboarding/);run('close()');
+walkToPoint(211,96);assert.equal(run("nearest().sport"),'snowboard');run('select()');assert.equal(run('responses[0].label'),'One-on-one (1 coin)');run('cursor=1;select();back();cursor=0;select();back();cursor=0;select();select()');assert.equal(run('coins'),3);run('advanceTravel(performance.now()+300)');assert.equal(run('area'),'bunnyLesson');assert.equal(run('activeLesson.n'),1);
+function stepTo(x,y){for(let i=0;i<600;i++){let dx=x-run('player.x'),dy=y-run('player.y'),d=Math.hypot(dx,dy);if(d<=1)return;run('move('+dx+','+dy+','+Math.min(1.6,d)+')');frame()}throw Error('stuck '+x+','+y+' got '+run('player.x')+','+run('player.y'))}
+function rideLesson(){stepTo(82,100);stepTo(48,156);assert.equal(run('activeLesson.gate'),2);stepTo(43,246);assert.equal(run('activeLesson.bank'),true);let lag=run('activeLesson.kids.some(k=>k.behind)');let falls=run('activeLesson.falls');for(let i=0;i<180;i++)frame();assert.ok(run('activeLesson.kids.every(k=>!k.behind)'),'catch up');stepTo(80,270);stepTo(80,360);for(let i=0;i<400&&!run('activeLesson.finishing');i++)frame();assert.equal(run('activeLesson.finishing'),true);assert.equal(uiElements.get('.confetti').hidden,false);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).lessonDone,true);let committedPay=run('coins');for(let i=0;i<500&&run("area==='bunnyLesson'||pendingTravel");i++)frame();assert.equal(run('area'),'schoolApproach');assert.equal(uiElements.get('.confetti').hidden,true);assert.equal(run('coins'),committedPay);return {lag,falls}}
+let solo=rideLesson();assert.equal(run('lessonDone'),true);assert.equal(run('lessonCount'),1);let firstPay=run('coins');assert.ok(firstPay>=4&&firstPay<=5);assert.equal(run('studentsUsed.snowboard'),1);
+assert.equal(run('knownQuests().filter(q=>q.title==="Teach One Lesson"&&q.status==="Completed").length'),1);
+walkTo('kelly');assert.match(run('dialogue[0]'),/pass is all set/);run('cursor=0;select();close()');
+walkToPoint(211,96);run('select();cursor=1;select();cursor=2;select();select()');run('advanceTravel(performance.now()+300)');assert.equal(run('activeLesson.n'),4);assert.equal(run('coins'),firstPay);
+let group=rideLesson();assert.ok(group.falls>0,'group student fell behind');assert.equal(run('lessonCount'),2);assert.equal(run('coins'),firstPay+4);assert.equal(run('studentsUsed.snowboard'),5);assert.equal(run('knownQuests().length'),2);assert.ok(run('[...notices,activeNotice].filter(Boolean).filter(x=>x.title==="Quest Completed: Teach One Lesson").length')<=1);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).lessonDone,true);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).coins,firstPay+4);
+console.log('PASS solo and group lesson, fall/catch-up, automatic finish and atomic payouts',solo,group);
+let finalCoins=run('coins');
 run("screen='quests';questView=0;cursor=0");assert.equal(run('groupedQuests().length'),0);run("change('r')");assert.equal(run('groupedQuests().length'),2);run("cursor=1;select()");assert.equal(run('screen'),'questDetail');run('back()');assert.equal(run('cursor'),1);run('close()');
 travel('right','landmarks');for(let dest of ['edge','owl','deli','gift']){walkTo(dest);run('close()')}travel('left','schoolApproach');
 travel('up','rayBase');run("toggleGear(starterItems[1])");assert.equal(run('equipped.pants'),false);
@@ -87,13 +101,13 @@ run("screen='bag';bagCategory=3;cursor=2;select();select();back();back();close()
 walkTo('lift');assert.match(run('dialogue.join(" ")'),/bindings/);run('close()');walkTo('practice');assert.match(run('dialogue.join(" ")'),/bindings/);run('close()');
 run("toggleGear(starterItems[8])");walkTo('practice');run('select();close()');assert.equal(run('area'),'run');walkTo('finish');assert.match(run('dialogue[0]'),/Practice lap complete/);run('close()');
 walkTo('lift');let liftLocation=mapFromBag();assert.notEqual(liftLocation,baseMarker);run('back();close()');walkTo('lift');run('select();close()');assert.equal(run('area'),'chair');let chairMarker=mapFromBag();assert.notEqual(chairMarker,liftLocation);run('back();close();select();close()');assert.equal(run('area'),'run');let topMarker=mapFromBag();assert.notEqual(topMarker,chairMarker);run('back();close();player.y=175');let runMarker=mapFromBag();assert.notEqual(runMarker,topMarker);run('back();close()');walkTo('finish');run('close()');
-travel('left','schoolApproach');travel('left','ticketApproach');assert.equal(run('coins'),3);
-assert.equal(JSON.parse(cache.get('sundance-v10-progress')).coins,3);
-console.log('PASS v10: approved village, map zoom/caller/marker, students, café, categories and exclusive pants; touch controls; no spawn quest; day pass low funds and purchase; staff check-in and one-time reward; completed quests; parking coins; reversible paths and walk-through doors; wardrobe return, map, rentals, lift and lesson gates.');
+travel('left','schoolApproach');travel('left','ticketApproach');assert.equal(run('coins'),finalCoins);
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).coins,finalCoins);
+console.log('PASS v11: approved village, map zoom/caller/marker, students, café, categories and exclusive pants; touch controls; no spawn quest; day pass low funds and purchase; staff check-in and one-time reward; completed quests; parking coins; reversible paths and walk-through doors; wardrobe return, map, rentals, lift and lesson gates.');
 // The dedicated preview starts clean even if the device has a populated previous save.
 const seeded=new Map(cache);seeded.set('sundance-v10-equipment','{"jacket":true,"pants":true,"bindings":true}');seeded.set('sundance-v10-ready','yes');seeded.set('sundance-v10-pass','yes');seeded.set('sundance-v10-trail-brochure','yes');let replaced=false;
 const cleanContext=vm.createContext({document,localStorage:{getItem:k=>seeded.get(k),setItem:(k,v)=>seeded.set(k,v),removeItem:k=>seeded.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},history:{replaceState:()=>replaced=true},console});
-const openingSource=fs.readFileSync('dist/opening-v10.html','utf8').split('<script>')[1].split('</script>')[0];
+const openingSource=fs.readFileSync('dist/ski-school-v11.html','utf8').split('<script>')[1].split('</script>')[0];
 vm.runInContext(openingSource,cleanContext);const fresh=s=>vm.runInContext(s,cleanContext);
-assert.equal(fresh('screen'),'dress');assert.equal(fresh('Object.values(equipped).some(Boolean)'),false);assert.equal(fresh('coins'),0);assert.equal(fresh('inventory().length'),9);assert.equal(fresh('knownQuests().length'),0);assert.equal(fresh('hasBrochure'),false);assert.ok(replaced);assert.ok(seeded.has('sundance-v10-backup'));
+assert.equal(fresh('screen'),'dress');assert.equal(fresh('Object.values(equipped).some(Boolean)'),false);assert.equal(fresh('coins'),0);assert.equal(fresh('inventory().length'),8);assert.equal(fresh('knownQuests().length'),0);assert.equal(fresh('hasBrochure'),false);assert.ok(replaced);assert.ok(seeded.has('sundance-v10-backup'));
 console.log('PASS fresh-start URL clears populated save and returns to undressed Get Ready.');

@@ -98,8 +98,9 @@ button.map-run.selected{background:#d0e5cb;border:2px solid #386e6d}
 .travel-shade{position:absolute;inset:0;background:#142434;opacity:0;z-index:50;pointer-events:none}
 .pickup-toast{position:absolute;z-index:20;top:8px;left:8px;right:8px;display:flex;align-items:center;gap:8px;padding:7px 9px;border:2px solid #243752;box-shadow:0 0 0 2px #fffdf1;background:#fffdf1;color:#243752;font:24px/1 MonogramExtended,monospace;pointer-events:none}
 .pickup-toast[hidden]{display:none}.pickup-toast img{width:26px;height:26px;image-rendering:pixelated;flex:none}.pickup-toast small{font:20px/1 MonogramExtended,monospace;letter-spacing:0;display:block;margin-top:4px}
+.lesson-hud{position:absolute;top:6px;left:6px;right:6px;z-index:12;background:#fffdf1;border:2px solid #243752;padding:4px 6px;color:#243752;font:24px/1 MonogramExtended,monospace;pointer-events:none}.lesson-hud[hidden]{display:none}.lesson-hud small{display:block;font:20px/1 MonogramExtended,monospace;letter-spacing:0}.confetti{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden}.confetti[hidden]{display:none}.confetti i{position:absolute;width:7px;height:7px;animation:confetti-fall .85s linear both}@keyframes confetti-fall{from{transform:translateY(-20px) rotate(0)}to{transform:translateY(320px) rotate(300deg)}}
 </style>
-<main><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=160 height=144 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
+<main><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=160 height=144 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i>●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
 <footer><small>UTAH • 01</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script>
@@ -170,7 +171,7 @@ const villageScene=scene('ticketApproach',46*tile,24*tile,s=>{
  for(let cell of lowerLayout.paths){let [x,y]=cell.split(',').map(Number);path((x-1)*tile,(y-1)*tile,tile,tile)}
  // All approved paths retained; connect only their exit thresholds to the map edge.
  path(48,368,32,16);path(640,0,48,32);path(720,208,16,32);
- let reserved=new Set(lowerLayout.paths);
+ let reserved=new Set(lowerLayout.paths);for(let y=1;y<=8;y++)for(let x=29;x<=37;x++)reserved.add(x+','+y);
  for(let p of lowerLayout.pieces)for(let x=p.x-1;x<=p.x+p.w;x++)for(let y=p.y-1;y<=p.y+p.h;y++)reserved.add(x+','+y);
  for(let y=3;y<=22;y++)for(let x=2;x<=45;x++){if(reserved.has(x+','+y))continue;let n=(x*53+y*79+x*y*17)%101;if(n<16){tree((x-1)*tile,(y-1)*tile);block(s,(x-1)*tile,(y-1)*tile+4,14,11)}else if(n<49)snowDetail(x*tile-9,y*tile-5,n%3)}
  for(let p of lowerLayout.pieces.filter(p=>p.kind==='tree')){let [x,y]=footprint(p);tree(x,y);block(s,x,y+4,14,11)}
@@ -183,7 +184,13 @@ const villageScene=scene('ticketApproach',46*tile,24*tile,s=>{
  // Approved latest CREEKSIDE sign: column 21, row 15, separate from the lodge.
  villageArt.push(['creekside-sign',304,224,64,24]);block(s,333,240,6,8);
  // Student lineup, racks and fire pit remain at the edited coordinates.
- let [kx,ky,kw,kh]=footprint(piece('kids'));for(let i=0;i<4;i++){let x=kx+8+i*15,y=ky+26;person(x,y,true,'d',0);block(s,x-4,y-10,8,10)}add(s,kx+32,ky+32,'students','Ski School students');
+ // Two distinct 5-child queues, using the approved sprites. Clear lanes on each side.
+ for(let [sport,x] of [['ski',487],['snowboard',549]]){
+  for(let y=7;y<94;y+=3){let d=(y*7)%5;ctx.fillStyle=y%4?'#bea185':'#ad8f78';ctx.fillRect(x-10+d,y,23-d,3);ctx.fillStyle='#d6c0a8';ctx.fillRect(x-7,y,3,2)}
+  for(let i=0;i<5;i++){let yy=90-i*17;add(s,x,yy,'student',sport==='ski'?'Ski student':'Snowboard student');Object.assign(s.entities.at(-1),{sport,index:i});block(s,x-7,yy-12,15,12);s.obstacles.at(-1).student={sport,index:i}}
+  add(s,x-18,96,'lineFlag',sport==='ski'?'Ski line':'Snowboard line');Object.assign(s.entities.at(-1),{sport});
+ }
+ add(s,456,188,'kelly','Kelly');block(s,451,174,10,13);
  let [rx,ry,rw,rh]=footprint(piece('racks'));box(rx+3,ry+8,rw-6,4,'h');box(rx+3,ry+8,3,19,'h');box(rx+rw-6,ry+8,3,19,'h');for(let i=0;i<8;i++){box(rx+6+i*7,ry+1,3,17,['r','g','o','t'][i%4]);}block(s,rx+3,ry+5,rw-6,18);
  let [px,py,pw,ph]=footprint(piece('parking'));let lotX=px+Math.floor((pw-116)/2),lotY=py+16;
  ctx.fillStyle='#c4d0ce';ctx.fillRect(lotX-4,lotY-4,124,56);ctx.fillStyle='#b1bebd';ctx.fillRect(lotX,lotY,116,48);
@@ -227,24 +234,42 @@ const cafeScene=scene('cafe',256,240,s=>{box(0,0,256,240,'h');box(10,12,236,216,
 });
 worldArt(cafeScene,'cafe-interior',0,0,256,240);
 scene('rentals',160,144,s=>{room(s);label(s,80,19,'SKI SHOP',76,true);counter(s,22,48,93);add(s,69,66,'rentalStaff','Ski Shop counter');for(let x=18;x<145;x+=18){box(x,28,5,16,'k');box(x+1,29,3,14,x%4?'r':'g')}s.signs.find(z=>z.text==='EXIT').text='UPSTAIRS';s.signs.find(z=>z.text==='UPSTAIRS').width=50;box(120,86,28,24,'k');box(122,88,24,21,'t');label(s,134,112,'CHANGE',38,true);add(s,134,119,'changing','Changing room');});
-scene('yurt',160,144,s=>{room(s);label(s,80,19,'SKI SCHOOL',81,true);counter(s,24,30,78);add(s,63,52,'npc','Ski School Instructor');for(let x=112;x<150;x+=12){box(x,28,10,38,'k');box(x+1,29,8,35,'g');box(x+2,45,4,2,'y');block(s,x,28,10,38)}label(s,130,70,"BLAKE’S",34);add(s,130,77,'locker','Blake’s locker');});
+const yurtInterior=scene('yurt',208,156,s=>{
+ ctx.fillStyle='#1c2930';ctx.fillRect(0,0,208,156);
+ for(let y=0;y<156;y+=4){let yy=(y+2-77)/78,half=Math.round(99*Math.sqrt(Math.max(0,1-yy*yy))),left=104-half+6,right=104+half-6;if(y>=136){left=Math.min(left,88);right=Math.max(right,120)}block(s,0,y,left,4);block(s,right,y,208-right,4)}
+ block(s,0,0,208,27);block(s,49,31,42,27);block(s,130,16,37,43);
+ block(s,22,45,16,73);block(s,54,75,10,36);
+ block(s,114,64,46,13);block(s,114,80,46,12);
+ block(s,128,97,36,20);block(s,133,118,27,12);block(s,166,90,9,17);
+ add(s,45,83,'locker','Blake’s locker');add(s,45,112,'otherLocker','Other lockers');add(s,70,63,'roster','Supervisor desk');add(s,174,110,'yurtMom','Yurt Mom');add(s,126,61,'warmKid','Warming-up kid');add(s,104,142,'exit','Exit');
+});worldArt(yurtInterior,'yurt-interior',0,0,208,156);
+scene('bunnyLesson',160,384,s=>{
+ snow(s);path(30,20,100,360);
+ // Wide slope, two blue gate pairs, soft snowbank and a regroup marker.
+ for(let y=10;y<380;y+=26){tree(6,y);tree(140,y);block(s,6,y+4,14,12);block(s,140,y+4,14,12)}
+ function blue(x,y){ctx.fillStyle='#293949';ctx.fillRect(x,y-12,2,14);ctx.fillStyle='#316bc1';ctx.fillRect(x+2,y-12,8,6)}
+ for(let [x,y] of [[82,100],[48,156]]){blue(x-21,y);blue(x+20,y);ctx.fillStyle='#b0d0ed';ctx.fillRect(x-18,y,36,2)}
+ ctx.fillStyle='#b5d1db';ctx.beginPath();ctx.ellipse(91,208,27,31,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fbfdf6';ctx.beginPath();ctx.ellipse(89,203,25,26,0,0,Math.PI*2);ctx.fill();block(s,66,177,50,62);
+ ctx.fillStyle='#80aab4';ctx.fillRect(30,258,100,3);label(s,80,263,'REGROUP',66);
+ ctx.fillStyle='#d6eadb';ctx.fillRect(30,330,100,47);flag(30,330);flag(130,330);ctx.fillStyle='#547c68';ctx.fillRect(30,330,100,2);label(s,80,337,'FINISH',54);
+});
 scene('chair',160,144,s=>{box(0,0,160,144,'s');for(let i=0;i<10;i++)tree((i*57)%140,10+(i*37)%120);box(77,0,3,144,'k');box(58,57,44,32,'k');box(61,60,38,25,'i');box(58,83,44,6,'h');add(s,80,90,'unload','Unload at top station');});
 scene('run',160,288,s=>{snow(s);for(let y=16;y<272;y+=16){let center=80+Math.round(19*Math.sin(y/48));box(center-32,y,64,16,'w');if(y%32===0){for(let x of [center-46,center+35]){tree(x,y);block(s,x,y+4,14,12)}}}flag(49,246);flag(111,246);box(49,246,64,2,'r');label(s,80,250,'FINISH',38);add(s,80,259,'finish','Finish lap')});
 ctx.canvas.width=160;ctx.canvas.height=144;ctx.imageSmoothingEnabled=false;
 let entities=scenes.ticketApproach.entities,bg=villageScene.bg,obstacles=scenes.ticketApproach.obstacles;
 let pendingTravel=null;const travelShade=document.querySelector('.travel-shade');
 function enter(name,x,y,travel=false){if(!pendingTravel&&area!==name&&typeof document.querySelector('.screen')?.animate==='function')document.querySelector('.screen').animate([{opacity:.65},{opacity:1}],{duration:110});area=name;const s=scenes[name];entities=s.entities;obstacles=s.obstacles;player.x=x;player.y=y;if(!travel){player.facing='u';player.walk=0;clear();close()}}
-function enterBuilding(name,travel=false){let e=entities.find(e=>e.type===name);villageReturn={area,x:e.x,y:e.y+10};enter(name,name==='cafe'?128:80,name==='cafe'?214:114,travel);player.facing='u'}
+function enterBuilding(name,travel=false){let e=entities.find(e=>e.type===name);villageReturn={area,x:e.x,y:e.y+10};enter(name,name==='cafe'?128:104,name==='cafe'?214:135,travel);player.facing='u'}
 function exitBuilding(travel=false){enter(villageReturn.area,villageReturn.x,villageReturn.y,travel)}
 function checkDoor(dx,dy){
  if(area==='schoolApproach'&&dy<0){for(let type of ['cafe','yurt']){let e=entities.find(e=>e.type===type);if(Math.abs(player.x-e.x)<8&&player.y<=e.y+3&&player.y>=e.y-3){enterBuilding(type,true);return true}}}
  if(area==='cafe'&&dy>0&&Math.abs(player.x-128)<12&&player.y>=229){exitBuilding(true);return true}
- if(area==='yurt'&&dy>0&&Math.abs(player.x-80)<8&&player.y>=131){exitBuilding(true);return true}
+ if(area==='yurt'&&dy>0&&Math.abs(player.x-104)<14&&player.y>=147){exitBuilding(true);return true}
  if(area==='rentals'&&dy>0&&Math.abs(player.x-80)<8&&player.y>=131){enter('cafe',213,166,true);return true}
  return false
 }
 function beginTravel(p){pendingTravel={...p,started:performance.now(),arrived:false};travelShade.style.opacity=0}
-function advanceTravel(t){let p=pendingTravel;if(!p)return;let elapsed=Math.max(0,t-p.started);if(elapsed>=105&&!p.arrived){p.arrived=true;enter(p.to,p.x,p.y,true)}travelShade.style.opacity=String(elapsed<105?elapsed/105:Math.max(0,1-(elapsed-105)/115));if(elapsed>=220){pendingTravel=null;travelShade.style.opacity=0}}
+function advanceTravel(t){let p=pendingTravel;if(!p)return;let elapsed=Math.max(0,t-p.started);if(elapsed>=105&&!p.arrived){p.arrived=true;enter(p.to,p.x,p.y,true)}travelShade.style.opacity=String(elapsed<105?elapsed/105:Math.max(0,1-(elapsed-105)/115));if(elapsed>=220){pendingTravel=null;travelShade.style.opacity=0;if(p.after)p.after()}}
 function checkTravel(dx,dy){let s=scenes[area],l=links[area];if(!l)return false;let side=dx<0&&player.x<=12?'left':dx>0&&player.x>=s.w-12?'right':dy<0&&player.y<=20?'up':dy>0&&player.y>=s.h-8?'down':null,p=l[side];if(p&&Math.abs((side==='left'||side==='right'?player.y:player.x)-p.at)<16){if(p.to==='wardrobe'){openWardrobe(true);return true}if((area==='ticketApproach'&&p.to==='schoolApproach')||(area==='schoolApproach'&&p.to==='ticketApproach'))beginTravel(p);else enter(p.to,p.x,p.y,true);return true}return false}
 
 let screen='world', cursor=0, dialogue=[], responses=[], selected=0, questSelected=0, mapZoom='mountain', fontTrial=false;
@@ -269,11 +294,13 @@ const readFlag=k=>{try{return localStorage.getItem(k)==='yes'}catch{return false
 const saveFlag=k=>{try{localStorage.setItem(k,'yes')}catch{}};
 let visited=!newGameThisLoad&&readFlag('sundance-v10-met-instructor'),hasPass=!newGameThisLoad&&readFlag('sundance-v10-pass'),hasBrochure=!newGameThisLoad&&readFlag('sundance-v10-trail-brochure'),lessonDone=!newGameThisLoad&&readFlag('sundance-v10-lesson-done'),pantsLearned=!newGameThisLoad&&readFlag('sundance-v10-pants-learned');
 let reportDone=!newGameThisLoad&&readFlag('sundance-v10-report-done')||lessonDone,lessonKnown=!newGameThisLoad&&readFlag('sundance-v10-lesson-known')||lessonDone;
-let day=1,dayPassDay=0,coins=0,carChecked={},foundItems={},buddyPassCount=0;
-try{let x=JSON.parse(newGameThisLoad?'{}':localStorage.getItem('sundance-v10-progress')||'{}');day=x.day||1;dayPassDay=x.dayPassDay||0;coins=Math.max(0,x.coins||0);carChecked=x.carChecked||{};foundItems=x.foundItems||{};buddyPassCount=x.buddyPassCount||0}catch{}
-const saveProgress=()=>{try{localStorage.setItem('sundance-v10-progress',JSON.stringify({day,dayPassDay,coins,carChecked,foundItems,buddyPassCount}))}catch{}};
+let day=1,dayPassDay=0,coins=0,carChecked={},foundItems={},buddyPassCount=0,pantsOwned=false,skisOwned=false,lessonCount=0,studentsUsed={ski:0,snowboard:0};
+try{let x=JSON.parse(newGameThisLoad?'{}':localStorage.getItem('sundance-v10-progress')||'{}');day=x.day||1;dayPassDay=x.dayPassDay||0;coins=Math.max(0,x.coins||0);carChecked=x.carChecked||{};foundItems=x.foundItems||{};buddyPassCount=x.buddyPassCount||0;pantsOwned=x.pantsOwned??(lessonKnown||lessonDone);skisOwned=!!x.skisOwned;lessonCount=x.lessonCount||0;studentsUsed=x.studentsUsed||{ski:0,snowboard:0};reportDone=x.reportDone??reportDone;lessonDone=x.lessonDone??lessonDone;lessonKnown=x.lessonKnown??lessonKnown}catch{}
+const saveProgress=()=>{try{localStorage.setItem('sundance-v10-progress',JSON.stringify({day,dayPassDay,coins,carChecked,foundItems,buddyPassCount,pantsOwned,skisOwned,lessonCount,studentsUsed,reportDone,lessonDone,lessonKnown}))}catch{}};
 const validPass=()=>hasPass||dayPassDay===day;
 const notices=[];let activeNotice=null,noticeUntil=0;const toast=document.querySelector('.pickup-toast');
+let audioCtx;function unlockSound(){try{let C=window.AudioContext||window.webkitAudioContext;if(C){audioCtx??=new C();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})}}catch{}}
+function ding(){try{if(!audioCtx||audioCtx.state!=='running')return;for(let [i,f] of [660,990].entries()){let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.075,t);g.gain.exponentialRampToValueAtTime(.001,t+.17);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.18)}}catch{}}
 function queueNotice(title,detail='',icon='coin'){notices.push({title,detail,icon})}
 function renderNotice(t){if(screen!=='world'||pendingTravel){if(activeNotice){notices.unshift(activeNotice);activeNotice=null}toast.hidden=true;return}if(activeNotice&&t>=noticeUntil)activeNotice=null;if(!activeNotice&&notices.length){activeNotice=notices.shift();noticeUntil=t+2100;toast.innerHTML=itemIcon(activeNotice.icon)+'<div>'+htmlEscape(activeNotice.title)+(activeNotice.detail?'<small>'+htmlEscape(activeNotice.detail)+'</small>':'')+'</div>'}toast.hidden=!activeNotice}
 const addCoins=n=>{coins+=n;saveProgress();if(n>0)queueNotice('+'+n+' coin'+(n===1?'':'s'),'','coin')};
@@ -286,24 +313,26 @@ const starterItems=[
  {id:'goggles',name:'The Fog Machines',desc:'Yellow goggles. Visibility is a work in progress.',kind:'gear',slot:'Goggles'},
  {id:'board',name:'Yard Sale Special',desc:'A suspiciously affordable snowboard.',kind:'gear',slot:'Board'},
  {id:'boots',name:'Rental Retirees',desc:'Retired rental snowboard boots.',kind:'gear',slot:'Boots'},
- {id:'bindings',name:'K2 Step Ins',desc:'Classic bindings. Click in and go.',kind:'gear',slot:'Bindings'}
+ {id:'bindings',name:'K2 Step Ins',desc:'Classic bindings. Click in and go.',kind:'gear',slot:'Bindings'},
+ {id:'skis',name:'Staff Loaner Skis',desc:'A spare pair for teaching ski lessons.',kind:'gear',slot:'Board'}
 ];
 const pass={id:'pass',name:'Staff Season Pass',desc:'Good to ride now. Check in at Ski School.',kind:'item'},brochure={id:'map',name:'Trail Map Brochure',desc:'A pocket map of Sundance.',kind:'map'},daypass={id:'daypass',name:'Day Pass',desc:'Good for the current in-game day. No lesson required.',kind:'item'};
-const finds=[{id:'pole',name:'Loose Ski Pole',desc:'Found in a parked car. Might be useful later.',kind:'item'},{id:'mitten',name:'Lost Mitten',desc:'One stray mitten from the parking lot.',kind:'item'},{id:'sundollar',name:'Sun Dollar',desc:'A rare resort coupon. Not a coin; redemption to come.',kind:'item'}];
+const finds=[{id:'pole',name:'Loose Ski Pole',desc:'Found in a parked car. Might be useful later.',kind:'item'},{id:'mitten',name:'Lost Mitten',desc:'One stray mitten from the parking lot.',kind:'item'},{id:'sundollar',name:'Sun Dollar',desc:'A rare resort coupon. Not a coin; redemption to come.',kind:'item'},{id:'yurtDollar',name:'Sun Dollar (Locker)',desc:'A staff-recognition coupon found in the yurt.',kind:'item'}];
 const buddyPass=()=>({id:'buddy',name:'Buddy Pass'+(buddyPassCount>1?' ×'+buddyPassCount:''),desc:'A discounted pass for a friend.',kind:'item'});
 const categories=['Jackets','Pants','Accessories','Gear','Key Items'];
 const categoryOf=it=>it.kind!=='gear'?'Key Items':it.slot==='Jacket'?'Jackets':it.slot==='Pants'?'Pants':['Gloves','Helmet','Goggles'].includes(it.slot)?'Accessories':'Gear';
 let dressCategory=0,bagCategory=0,questView=0;
-const dressItems=()=>starterItems.filter(it=>categoryOf(it)===categories[dressCategory]);
+const ownedGear=()=>starterItems.filter(it=>it.id!=='pants'&&it.id!=='skis'||it.id==='pants'&&pantsOwned||it.id==='skis'&&skisOwned);
+const dressItems=()=>ownedGear().filter(it=>categoryOf(it)===categories[dressCategory]);
 const bagItems=()=>inventory().filter(it=>categoryOf(it)===categories[bagCategory]);
 
-const inventory=()=>[...starterItems,...(hasPass?[pass]:[]),...(dayPassDay===day?[daypass]:[]),...(hasBrochure?[brochure]:[]),...(buddyPassCount?[buddyPass()]:[]),...finds.filter(it=>foundItems[it.id])];
+const inventory=()=>[...ownedGear(),...(hasPass?[pass]:[]),...(dayPassDay===day?[daypass]:[]),...(hasBrochure?[brochure]:[]),...(buddyPassCount?[buddyPass()]:[]),...finds.filter(it=>foundItems[it.id])];
 const equipped=Object.fromEntries(starterItems.map(i=>[i.id,false]));
 let gotReady=!newGameThisLoad&&readFlag('sundance-v10-ready'),wardrobeOpening=!gotReady;
 try{let saved=JSON.parse(newGameThisLoad?'{}':localStorage.getItem('sundance-v10-equipment')||'{}');for(let k of Object.keys(equipped))if(typeof saved[k]==='boolean')equipped[k]=saved[k]}catch{}
-if(equipped.pants&&equipped.blackpants)equipped.blackpants=false;
+if(!pantsOwned)equipped.pants=false;if(!skisOwned)equipped.skis=false;if(equipped.pants&&equipped.blackpants)equipped.blackpants=false;
 const saveGear=()=>{try{localStorage.setItem('sundance-v10-equipment',JSON.stringify(equipped))}catch{}};
-function toggleGear(it){let next=!equipped[it.id];if(next)for(let candidate of starterItems)if(candidate.slot===it.slot)equipped[candidate.id]=false;equipped[it.id]=next;saveGear()}
+function toggleGear(it){if(!ownedGear().includes(it))return;let next=!equipped[it.id];if(next)for(let candidate of starterItems)if(candidate.slot===it.slot)equipped[candidate.id]=false;equipped[it.id]=next;saveGear()}
 function openWardrobe(opening=false){wardrobeOpening=opening;screen='dress';cursor=0;dressCategory=0;clear()}
 function finishWardrobe(){if(wardrobeOpening){gotReady=true;saveFlag('sundance-v10-ready');wardrobeOpening=false;enter('ticketApproach',64,350)}else close()}
 const mainItems=['Bag','Quest Log','Resume'];
@@ -321,12 +350,13 @@ function blake(g,x,y,face='d',step=0){
  if(equipped.helmet){q(2,1,10,5,'ink');q(3,0,8,1,'helmet');q(2,2,10,3,'helmet');for(let a of [4,7,10])q(a,2,1,2,'ink');q(2,5,1,4,'ink');q(11,5,1,4,'ink')}
  if(equipped.goggles&&face!=='u'){q(2,6,10,3,'ink');q(3,6,3,2,'yellow');q(8,6,3,2,'yellow')}
  if(equipped.boots){q(2,24+(step===1?-1:0),5,2,'black');q(8,24+(step===2?-1:0),5,2,'black');q(3,24,2,1,'patch');q(9,24,2,1,'patch')}
+ if(equipped.skis&&face!=='u'){q(14,6,1,17,'teal');q(12,7,1,16,'white')}
  if(equipped.board&&face!=='u'){q(14,8,2,14,'ink');q(14,9,1,12,'teal');if(equipped.bindings){q(13,12,3,2,'white');q(13,17,3,2,'white')}}
 }
 const worldAvatar=document.createElement('canvas');worldAvatar.width=16;worldAvatar.height=26;function drawWorldBlake(p,step){let g=worldAvatar.getContext('2d');g.clearRect(0,0,16,26);blake(g,0,0,p.facing,step);ctx.drawImage(worldAvatar,p.x-7,p.y-20,14,20)}
 function drawDressing(){let c=overlay.querySelector('.dress-avatar');if(!c)return;let g=c.getContext('2d');g.clearRect(0,0,24,32);blake(g,4,3,'d')}
 const report={giver:'Ticket Attendant',title:'Report to Ski School',desc:'Check in at the green yurt across from Creekside.',requirement:'',reward:'1 coin',get status(){return reportDone?'Completed':'Active'}};
-const lesson={giver:'Ski School Instructor',title:'Teach One Lesson',desc:'Check readiness with the instructor, then meet the students outside and teach one lesson.',get requirement(){return pantsLearned?'Wear Staff-Issued Reds for teaching.':''},reward:'Keep Staff Season Pass',get status(){return lessonDone?'Completed':'Active'}};
+const lesson={giver:'Kelly',title:'Teach One Lesson',desc:'Wear staff red pants, choose a matching student line and lead everyone to the bunny-hill finish.',get requirement(){return pantsLearned?'Wear Staff-Issued Reds for teaching.':''},reward:'Keep Staff Season Pass; 1 coin per student',get status(){return lessonDone?'Completed':'Active'}};
 let pendingStaffQuest=false;
 const knownQuests=()=>[...(hasPass&&!pendingStaffQuest?[report]:[]),...(lessonKnown?[lesson]:[])];
 const groupedQuests=()=>knownQuests().filter(q=>questView?q.status==='Completed':q.status==='Active').sort((a,b)=>a.giver.localeCompare(b.giver));
@@ -344,10 +374,16 @@ function staffPickup(){if(hasPass){ticketMenu();return}hasPass=true;saveFlag('su
 function buyTicket(kind,returnTo){let cost=kind==='buddy'?50:100;if(coins<cost){say(['You don’t have enough coins for that pass.'],[],false,returnTo,returnTo);return}coins-=cost;if(kind==='buddy')buddyPassCount++;else dayPassDay=day;saveProgress();queueNotice((kind==='buddy'?'Buddy Pass':'Day Pass')+' added to Bag','',kind==='buddy'?'buddy':'daypass');say(['All yours. See you up there.'],[],false,close)}
 function confirmTicket(kind){let cost=kind==='buddy'?50:100,name=kind==='buddy'?'Buddy Pass':'Day Pass';if(kind==='day'&&dayPassDay===day){say(['You already have a Day Pass for today.'],[],false,ticketMenu,ticketMenu);return}say(['Buy a '+name+' for '+cost+' coins?'],[{label:'Buy it',action:()=>buyTicket(kind,ticketMenu)},{label:'Cancel',action:ticketMenu}],false,null,ticketMenu)}
 function ticketMenu(){say(['Back for another ticket? With your staff pass, you can get a buddy pass for half price.'],[{label:'Buy a Day Pass (100 coins)',action:()=>confirmTicket('day')},{label:'Buy a Buddy Pass (50 coins)',action:()=>confirmTicket('buddy')},{label:'Leave',action:close}])}
+let pendingKelly=0;
 function checkIn(){if(!hasPass||reportDone){instructorGreeting();return}
- reportDone=lessonKnown=true;saveFlag('sundance-v10-report-done');saveFlag('sundance-v10-lesson-known');addCoins(1);
- say(['You’re checked in! Here’s a coin.','To keep that pass, teach at least one lesson.'],[],false,instructorGreeting)
+ reportDone=true;coins++;saveProgress();saveFlag('sundance-v10-report-done');close();if(activeNotice){notices.unshift(activeNotice);activeNotice=null}ding();notices.unshift({title:'Quest Completed: Report to Ski School',detail:'+1 coin',icon:'coin'});pendingKelly=performance.now()+2200;
 }
+function kellyOptions(){say(['Kelly: Hey, Blake! Welcome back. You ready to teach?'],[{label:'Yeah, I’m ready',action:teach},{label:'How many lessons are there today?',action:()=>say(['Both groups are waiting. Pick the line that matches what you’re wearing.'],[],false,kellyOptions)},{label:'I’ll come back',action:close}])}
+function lockerMenu(){if(!hasPass){say(['Staff lockers. Check in with Kelly first.']);return}if(!pantsLearned){say(['Your locker. Talk to Kelly about your uniform first.']);return}
+ let opts=[];if(!pantsOwned)opts.push({label:'Take Staff-Issued Reds',action:()=>{pantsOwned=true;saveProgress();queueNotice('Staff-Issued Reds added to Bag','','pants');openWardrobe()}});else opts.push({label:'Change outfit',action:()=>openWardrobe()});
+ if(!skisOwned)opts.push({label:'Borrow staff skis',action:()=>{skisOwned=true;saveProgress();queueNotice('Staff Loaner Skis added to Bag','','skis');openWardrobe()}});opts.push({label:'Leave',action:close});say(['Blake’s locker'],opts)
+}
+function otherLocker(){if(foundItems.yurtDollar){say(['Nothing else in this locker.']);return}say(['A Sun Dollar ticket tucked in a locker!'],[{label:'Add to Bag',action:()=>pickupFind('yurtDollar')},{label:'Leave',action:close}])}
 function pickupFind(id,e){if(foundItems[id])return;foundItems[id]=true;if(e?.id)carChecked[e.id]=true;saveProgress();queueNotice(finds.find(it=>it.id===id).name+' added to Bag','',id);close()}
 function inspectCar(e){if(carChecked[e.id]){say(['Nothing else in here.']);return}if(e.coin){carChecked[e.id]=true;addCoins(1);say(['Found a coin!']);return}let id=e.id==='car2'?'pole':'mitten',item=finds.find(it=>it.id===id);say(['You found a '+item.name.toLowerCase()+'.'],[{label:'Add to Bag',action:()=>pickupFind(id,e)},{label:'Leave',action:close}])}
 function inspectSunDollar(){if(foundItems.sundollar){say(['Nothing else here.']);return}say(['A Sun Dollar coupon in the snow!'],[{label:'Add to Bag',action:()=>pickupFind('sundollar')},{label:'Leave',action:close}])}
@@ -356,14 +392,44 @@ function missingGear(){return ['board','bindings'].filter(k=>!equipped[k]).map(k
 function ridingCheck(){let missing=missingGear();if(missing.length){say(['You need equipped '+missing.join(' and ')+'.','Check your Bag.']);return false}if(!validPass()){say(['Get a lift pass at the ticket office first.']);return false}return true}
 function startRun(mode){if(!ridingCheck())return;rideMode=mode;if(outside.includes(area))villageReturn={area,x:player.x,y:player.y};if(mode==='ray'){enter('chair',80,90);say(['Ray’s Lift • Riding uphill.','A at the top station to unload.']);return}enter('run',80,32);say([mode==='practice'?'Beginner practice lap.':mode==='lesson'?'Lesson started!':'Ray’s Lift • Top station','Follow the slope to FINISH.']);}
 let lessonCleared=!newGameThisLoad&&readFlag('sundance-v10-lesson-cleared');
-function teach(){if(!lessonKnown){say(['Check in with the instructor first.']);return}if(lessonDone){say(['Nice work! Your season pass is yours.']);return}pantsLearned=true;saveFlag('sundance-v10-pants-learned');if(!equipped.pants){say(['Can’t send you out in those. Staff-Issued Reds required.','Your locker’s in the yurt.'],[],false,instructorGreeting);return}lessonCleared=true;saveFlag('sundance-v10-lesson-cleared');say(['You’re set. Your students are lined up outside.','Go say hi when you’re ready to start.'])}
-function instructorGreeting(){let opts=[];
- if(hasPass&&!reportDone)opts.push({label:'I’m here to check in.',action:checkIn});
- opts.push({label:'What should I do first?',action:()=>say(['Try a warm-up lap on the bunny hill if you want.'],[],false,instructorGreeting)},{label:'K2 Step Ins?',action:bindingsTopic});
- if(lessonKnown&&!lessonDone)opts.push({label:'I’m ready to teach.',action:teach});
- opts.push({label:'Leave',action:close});say(['What can I help you with?'],opts)
+function teach(){if(!hasPass||!reportDone){say(['Check in with Kelly first.']);return}
+ if(!pantsLearned){pantsLearned=true;saveFlag('sundance-v10-pants-learned');say(['Kelly: Go inside and change into your red pants first. They’re in your locker.']);return}
+ if(!equipped.pants){say(['Kelly: Go change into your red pants. They’re in your locker.']);return}
+ if(!lessonKnown){lessonKnown=true;lessonCleared=true;saveProgress();saveFlag('sundance-v10-lesson-known');saveFlag('sundance-v10-lesson-cleared');ding();queueNotice('New Quest: Teach One Lesson','From Kelly','coin');say(['Kelly: Yep, you’re good. Go pick up a student. To keep your staff pass, you need to teach one lesson.']);return}
+ say(['Kelly: Go pick a student from the line that matches your gear.'])
 }
-function bindingsTopic(){say(['Instructor: K2 Step Ins? Bold.','Blake: They’re the future. Click in and go.'],[],false,instructorGreeting)}
+function instructorGreeting(){if(!hasPass){say(['Kelly: Get your staff pass at the ticket booth first.']);return}if(!reportDone){checkIn();return}if(lessonDone){say(['Kelly: Nice work, Blake. Your pass is all set. If you want another lesson, go grab a student.'],[{label:'I’ll teach another',action:()=>say([availableStudents('ski')+availableStudents('snowboard')?'Go for it. Pick a student from the line that matches your gear.':'Check back later. No students are waiting.'])},{label:'I’m good for now',action:()=>say(['Sounds good. See you around.'])}]);return}
+ if(pantsLearned)teach();else kellyOptions()
+}
+function availableStudents(sport){return Math.max(0,5-(studentsUsed[sport]||0))}
+function lessonEligibility(sport){if(!hasPass||!lessonKnown||!lessonCleared){say(['We’re waiting for our instructor. Check in with Kelly.']);return false}if(!equipped.pants){say(['Put on your staff red pants before teaching.']);return false}
+ if(sport==='ski'&&equipped.board&&equipped.bindings){say(['Blake: You should try snowboarding sometime.','Kid: I think about it.']);return false}
+ if(sport==='ski'&&!equipped.skis||sport==='snowboard'&&(!equipped.board||!equipped.bindings)){say(['Equip '+(sport==='ski'?'skis':'a snowboard and bindings')+' to teach this line.']);return false}
+ if(!availableStudents(sport)){say(['No students waiting. Check back later.']);return false}return true}
+function studentMenu(sport){if(!lessonEligibility(sport))return;let n=availableStudents(sport),opts=[{label:'One-on-one (1 coin)',action:()=>confirmLesson(sport,1)}];if(n>=2)opts.push({label:'Group lesson (2–'+n+' coins)',action:()=>groupMenu(sport)});opts.push({label:'Back',action:close});say([sport==='ski'?'Ski lesson':'Snowboard lesson','Choose a lesson size.'],opts)}
+function groupMenu(sport){let opts=[];for(let n=2;n<=availableStudents(sport);n++)opts.push({label:n+' students · '+n+' coins',action:()=>confirmLesson(sport,n)});opts.push({label:'Back',action:()=>studentMenu(sport)});say(['How many students?'],opts,false,null,()=>studentMenu(sport))}
+function confirmLesson(sport,n){say(['Teach '+n+' '+sport+' student'+(n===1?'':'s')+'? Pay: '+n+' coin'+(n===1?'':'s')+' on completion.'],[{label:'Start lesson',action:()=>beginLesson(sport,n)},{label:'Back',action:()=>studentMenu(sport)}],false,null,()=>studentMenu(sport))}
+let activeLesson=null,lessonFinishAt=0;
+const lessonGates=[{x:82,y:100},{x:48,y:156}];
+function beginLesson(sport,n){if(!lessonEligibility(sport)||n>availableStudents(sport))return;let from=studentsUsed[sport]||0;activeLesson={sport,n,from,trail:[{x:80,y:10,d:0},{x:80,y:78,d:68}],dist:68,kids:Array.from({length:n},(_,i)=>({x:80,y:64-i*12,pos:54-i*12,pace:76-i*5,index:from+i,wait:0,behind:false})),gate:0,bank:false,regroup:false,falls:0,stop:0,lastX:80,lastY:78,finishing:false};rideMode='lesson';close();clear();beginTravel({to:'bunnyLesson',x:80,y:78,after:()=>{if(activeLesson){activeLesson.lastX=80;player.facing='d'}}})}
+function sampleTrail(l,d){let a=l.trail;for(let i=1;i<a.length;i++)if(a[i].d>=d){let p=a[i-1],q=a[i],t=(d-(p.d||0))/(q.d-(p.d||0)||1);return{x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t}}return a.at(-1)}
+function lessonUpdate(dt,t){let l=activeLesson;if(!l||area!=='bunnyLesson'||pendingTravel||screen!=='world')return;
+ if(l.finishing){if(t>=lessonFinishAt){let n=l.n,{first,tip}=l.result;rideMode='';activeLesson=null;document.querySelector('.confetti').hidden=true;let x=l.sport==='ski'?167:229;beginTravel({to:'schoolApproach',x:x-18,y:101,after:()=>{ding();queueNotice('+'+n+' coin'+(n===1?'':'s'),'Lesson pay','coin');if(tip)queueNotice('+1 coin','Clean lesson tip','coin');if(first)queueNotice('Quest Completed: Teach One Lesson','Kelly · Staff pass secured','coin')}})}return}
+ let moved=Math.hypot(player.x-l.lastX,player.y-l.lastY),prev=l.dist;if(moved>.04){l.dist+=moved;l.trail.push({x:player.x,y:player.y,d:l.dist});l.lastX=player.x;l.lastY=player.y}
+ let g=lessonGates[l.gate];if(g&&Math.abs(player.y-g.y)<=8&&Math.abs(player.x-g.x)<=22)l.gate++;
+ if(l.gate===2&&player.y>239&&(player.x<66||player.x>116))l.bank=true;
+ let lessonGear=equipped.pants&&(l.sport==='ski'?equipped.skis:equipped.board&&equipped.bindings);let inFinish=lessonGear&&player.y>=330&&player.x>=30&&player.x<=130&&l.gate===2&&l.bank;
+ for(let [i,k] of l.kids.entries()){
+  let gap=l.dist-k.pos,target=Math.max(0,l.dist-(inFinish?Math.max(0,2+i*3):14+i*12)),was=k.behind;
+  if(gap>55+i*8&&!was&&k.wait<=0){k.behind=true;k.wait=.48;l.falls++}
+  if(k.wait>0)k.wait=Math.max(0,k.wait-dt);else{k.pos=Math.min(target,k.pos+dt*k.pace);let p=sampleTrail(l,k.pos);k.x=p.x;k.y=p.y;if(gap<30+i*12)k.behind=false}
+ }
+ let all=l.kids.every(k=>k.y>=330&&k.x>=30&&k.x<=130&&Math.hypot(k.x-player.x,k.y-player.y)<=32);
+ if(player.y>=251&&player.y<284&&l.kids.every(k=>Math.hypot(k.x-player.x,k.y-player.y)<65))l.regroup=true;
+ l.stop=inFinish&&all&&moved<.05?l.stop+dt:0;
+ if(l.stop>=.55){l.finishing=true;let first=!lessonDone,tip=l.falls===0?1:0;l.result={first,tip};studentsUsed[l.sport]=(studentsUsed[l.sport]||0)+l.n;coins+=l.n+tip;lessonCount++;lessonDone=true;saveProgress();saveFlag('sundance-v10-lesson-done');lessonFinishAt=t+850;clear();let c=document.querySelector('.confetti');c.hidden=false;c.innerHTML=Array.from({length:36},(_,i)=>'<i style="left:'+((i*37)%100)+'%;top:'+(-((i*13)%38))+'%;background:'+['#efb74e','#aa3f5a','#5b9fc4','#60aa77'][i%4]+';animation-delay:'+((i%5)*.04)+'s"></i>').join('')}
+}
+function lessonHud(){let el=document.querySelector('.lesson-hud'),l=activeLesson;el.hidden=area!=='bunnyLesson'||!l||screen!=='world';if(el.hidden)return;let withYou=l.kids.filter((k,i)=>!k.behind&&l.dist-k.pos<55+i*8).length;let msg=l.finishing?'Lesson complete!':l.kids.some(k=>k.behind)?'Wait for me! Slow down.':l.gate<2?'Blue flags: '+l.gate+'/2':!l.bank?'Wide turn around snowbank':player.y>=330?'Stop and wait for every kid':player.y>=245&&player.y<285?'Regroup here if needed':'Head to FINISH';el.innerHTML='With you: '+withYou+'/'+l.n+'<small>'+msg+'</small>'}
 function liftOptions(){if(ridingCheck())say(['Ray’s Lift is loading.'],[{label:'Board lift',action:()=>startRun('ray')},{label:'Leave',action:close}])}
 function liftGreeting(){if(!ridingCheck())return;
  if(equipped.helmet&&!readFlag('sundance-v10-bike-comment')){saveFlag('sundance-v10-bike-comment');say(['Liftie: Is that a bike helmet?','Blake: Yeah. You can tell by the vents.'],[{label:'Board lift',action:()=>startRun('ray')},{label:'Leave',action:close}]);return}
@@ -374,15 +440,21 @@ function liftGreeting(){if(!ridingCheck())return;
 function talk(e){
  switch(e.type){
  case 'ticket': ticket();break;
- case 'students':if(lessonDone)say(['Thanks for the lesson!']);else if(!lessonCleared||!lessonKnown)say(['We’re waiting for our instructor. Check in at Ski School.']);else if(!equipped.pants)say(['Staff-Issued Reds required to teach.']);else if(ridingCheck())say(['Ready, Coach Blake?'],[{label:'Start lesson',action:()=>startRun('lesson')},{label:'Not yet',action:close}]);break;
+ case 'student':case 'lineFlag':studentMenu(e.sport);break;
+ case 'kelly':instructorGreeting();break;
  case 'car':inspectCar(e);break;
   case 'sunDollar':inspectSunDollar();break;
- case 'npc':visited=true;saveFlag('sundance-v10-met-instructor');instructorGreeting();break;
+ case 'npc':instructorGreeting();break;
  case 'cafe':enterBuilding('cafe');break;
  case 'stairs':enter('rentals',80,121);break;
  case 'exit':if(area==='rentals')enter('cafe',213,166);else exitBuilding();break;
  case 'yurt':enterBuilding('yurt');break;
- case 'locker':case 'changing':openWardrobe();break;
+ case 'locker':lockerMenu();break;
+ case 'otherLocker':otherLocker();break;
+ case 'roster':say(['Teaching Today','Brett · Tom · Kelsie · Kacey','Caleb · Rob · Cam · Kenzie']);break;
+ case 'yurtMom':say(['Oh honey, come warm up. I remember the winter the snow came right up to the windows…'],[],false,()=>say(['My neighbor knitted mittens for every kid in the valley. Took her all summer!'],[],false,()=>say(['Anyway, you have a wonderful day out there, sweetheart.'])));break;
+ case 'warmKid':say(['I wiped out and got snow down my jacket. My socks are making squishy noises.']);break;
+ case 'changing':openWardrobe();break;
  case 'gift':say(['General Store • Sundance gifts.','Interior coming later.']);break;
  case 'shop':say(['General Store • Sundance gifts.','The Ski Shop is downstairs in Creekside.']);break;
  case 'cafeStaff':say(['The Ski Shop is downstairs.']);break;
@@ -394,21 +466,23 @@ function talk(e){
  case 'lift':liftGreeting();break;
  case 'practice':if(ridingCheck())say(['Optional beginner practice.'],[{label:'Practice lap',action:()=>startRun('practice')},{label:'Leave',action:close}]);break;
  case 'unload':if(ridingCheck()){enter('run',80,32);say(['Ray’s Lift • Top station','Follow the slope to FINISH.'])}break;
- case 'finish':if(rideMode==='lesson'){if(!equipped.pants){say(['Put on Staff-Issued Reds to finish teaching.']);break}lessonDone=true;saveFlag('sundance-v10-lesson-done')}let done=rideMode;rideMode='';exitBuilding();say([done==='lesson'?'Lesson complete! Pass secured.':done==='practice'?'Practice lap complete!':'Ray’s lap complete!']);break;
+ case 'finish':let done=rideMode;rideMode='';exitBuilding();say([done==='lesson'?'Lesson complete! Pass secured.':done==='practice'?'Practice lap complete!':'Ray’s lap complete!']);break;
  case 'board':boardOptions();break;
  }
 }
-function nearest(){return entities.map(e=>({e,d:Math.hypot(e.x-player.x,e.y-player.y)})).filter(o=>o.d<=21).sort((a,b)=>a.d-b.d)[0]?.e}
-function valid(x,y){let s=scenes[area];return x>=9&&y>=18&&x<s.w-9&&y<s.h-5&&!obstacles.some(o=>x+4>o.x&&x-4<o.x+o.w&&y>o.y&&y-5<o.y+o.h)}
-function move(dx,dy,d){if(pendingTravel||area==='chair')return;if(dx||dy){if(area==='run'&&missingGear().length){ridingCheck();return}player.facing=dx?dx>0?'r':'l':dy>0?'d':'u';let n=Math.hypot(dx,dy);dx/=n;dy/=n;let steps=Math.ceil(d/3);for(let i=0;i<steps;i++){let a=player.x+dx*d/steps,b=player.y+dy*d/steps;if(valid(a,player.y))player.x=a;if(valid(player.x,b))player.y=b;if(checkDoor(dx,dy)||checkTravel(dx,dy))break;}}}
+function nearest(){return entities.filter(e=>e.type!=='student'||e.index>=studentsUsed[e.sport]).map(e=>({e,d:Math.hypot(e.x-player.x,e.y-player.y)})).filter(o=>o.d<=21).sort((a,b)=>a.d-b.d)[0]?.e}
+function valid(x,y){let s=scenes[area];return x>=9&&y>=18&&x<s.w-9&&y<s.h-5&&!obstacles.some(o=>(!o.student||o.student.index>=studentsUsed[o.student.sport])&&x+4>o.x&&x-4<o.x+o.w&&y>o.y&&y-5<o.y+o.h)}
+function move(dx,dy,d){if(pendingTravel||pendingKelly||activeLesson?.finishing||area==='chair')return;if(dx||dy){if(area==='bunnyLesson'&&(!equipped.pants||(activeLesson.sport==='ski'?!equipped.skis:missingGear().length))){say(['Equip your staff red pants and lesson gear to continue.']);return}if(area==='run'&&missingGear().length){ridingCheck();return}player.facing=dx?dx>0?'r':'l':dy>0?'d':'u';let n=Math.hypot(dx,dy);dx/=n;dy/=n;let steps=Math.ceil(d/3);for(let i=0;i<steps;i++){let a=player.x+dx*d/steps,b=player.y+dy*d/steps;if(valid(a,player.y))player.x=a;if(valid(player.x,b))player.y=b;if(checkDoor(dx,dy)||checkTravel(dx,dy))break;}}}
 const overlay=document.querySelector('.overlay'),signLayer=document.querySelector('.signs');
+const lessonArt={};if(typeof Image!=='undefined')for(let sport of ['ski','snowboard'])for(let n of ['flag','kid1','kid2','kid3','kid4','kid5']){let im=new Image();im.src='assets/world/'+sport+'-'+n+'.png';lessonArt[sport+'-'+n]=im}
+function drawLessonArt(name,x,y,w,h){let im=lessonArt[name];if(im?.complete&&im.naturalWidth)ctx.drawImage(im,x,y,w,h);else person(x+7,y+h,true,'d',0)}
 let shownArea='';
 function village(){
  const s=scenes[area];let ox=Math.round(Math.max(0,Math.min(s.w-160,player.x-80))),oy=Math.round(Math.max(0,Math.min(s.h-144,player.y-72)));
  ctx.drawImage(s.bg,ox+(s.offsetX||0),oy,160,144,0,0,160,144);ctx.save();ctx.translate(-ox,-oy);
  let coupon=s.entities.find(e=>e.type==='sunDollar');if(coupon&&!foundItems.sundollar){box(coupon.x-4,coupon.y-4,9,5,'k');box(coupon.x-3,coupon.y-3,7,3,'y');box(coupon.x,coupon.y-3,1,3,'o')}
- let npcs=s.entities.filter(e=>['npc','rentalStaff','shop','lift'].includes(e.type)).map(e=>({x:e.x-12,y:e.y-2,npc:true,facing:'d',walk:0}));if(area==='run'&&rideMode==='lesson')npcs.push({x:player.x-12,y:player.y-10,npc:true,facing:player.facing,walk:player.walk});
- for(let p of [...npcs,player].sort((a,b)=>a.y-b.y)){let step=p.walk?1+Math.floor(p.walk*10)%2:0;if(p===player)drawWorldBlake(p,step);else person(p.x,p.y,true,p.facing,step)}
+ let npcs=s.entities.filter(e=>['npc','kelly','rentalStaff','shop','lift'].includes(e.type)).map(e=>({x:e.type==='kelly'?e.x:e.x-12,y:e.y-2,npc:true,facing:'d',walk:0}));for(let e of s.entities.filter(e=>e.type==='student'||e.type==='lineFlag')){if(e.type==='student'&&e.index>=studentsUsed[e.sport])npcs.push({...e,child:true});else if(e.type==='lineFlag')drawLessonArt(e.sport+'-flag',e.x-8,e.y-16,18,16)}if(area==='bunnyLesson'&&activeLesson)for(let k of activeLesson.kids)npcs.push({...k,sport:activeLesson.sport,child:true});if(area==='run'&&rideMode==='lesson')npcs.push({x:player.x-12,y:player.y-10,npc:true,facing:player.facing,walk:player.walk});
+ for(let p of [...npcs,player].sort((a,b)=>a.y-b.y)){let step=p.walk?1+Math.floor(p.walk*10)%2:0;if(p===player)drawWorldBlake(p,step);else if(p.child)drawLessonArt(p.sport+'-kid'+(p.index+1),p.x-8,p.y-(p.wait>0?9:17),16,p.wait>0?9:17);else person(p.x,p.y,true,p.facing,step)}
  if(area==='run'){box(player.x-5,player.y-1,10,2,'k');box(player.x-4,player.y,8,1,'r')}
  ctx.restore();
  if(shownArea!==area){shownArea=area;signLayer.innerHTML='';for(let z of s.signs){z.el=document.createElement('div');z.el.className='world-sign'+(z.board?' board':z.ticket?' ticket-post':'');z.el.textContent=z.text;z.el.style.width=z.width/160*100+'%';z.el.style.height=z.height/144*100+'%';signLayer.append(z.el)}}
@@ -441,6 +515,7 @@ function currentMapMarker(){
   return lerp([rayBaseAnchor[0]+11,rayBaseAnchor[1]-9],rayBaseAnchor,t);
  }
  let c=outside.includes(area)?{area,x:player.x,y:player.y}:villageReturn;
+ if(c.area==='bunnyLesson')return lerp([boardAnchor[0]+9,boardAnchor[1]-9],[boardAnchor[0]+6,boardAnchor[1]-2],Math.max(0,Math.min(1,c.y/384)));
  if(c.area==='rayBase')return lerp([boardAnchor[0]+6,boardAnchor[1]-3],rayBaseAnchor,Math.max(0,Math.min(1,c.x/194)));
  if(c.area==='landmarks')return [boardAnchor[0]+12+c.x/320*5,boardAnchor[1]+4];
  let e=villageScene.entities.find(e=>e.type==='board');
@@ -476,7 +551,7 @@ function drawMapDetail(){
 if(mapTerrain)mapTerrain.onload=()=>{if(screen==='map'&&mapMode==='detail')drawMapDetail()};
 let previousKey='';
 function renderOverlay(){
- const key=JSON.stringify([screen,cursor,selected,questSelected,dialogue,responses.map(r=>r.label),hasBrochure,lessonKnown,equipped,mapZoom,mapMode,mapRegion,mapRunIndex,mapPicked,mapCaller,hasPass,lessonDone,wardrobeOpening,pantsLearned,fontTrial,area,coins,dayPassDay,reportDone,foundItems,buddyPassCount,dressCategory,bagCategory,questView]);
+ const key=JSON.stringify([screen,cursor,selected,questSelected,dialogue,responses.map(r=>r.label),hasBrochure,lessonKnown,equipped,mapZoom,mapMode,mapRegion,mapRunIndex,mapPicked,mapCaller,hasPass,lessonDone,wardrobeOpening,pantsLearned,fontTrial,area,coins,dayPassDay,reportDone,foundItems,buddyPassCount,pantsOwned,skisOwned,dressCategory,bagCategory,questView]);
  if(key===previousKey)return;previousKey=key;overlay.hidden=screen==='world';if(screen==='world'){overlay.innerHTML='';return}
  let html='';
  if(screen==='dress'){let items=dressItems(),n=items.length;let rows=items.map((it,i)=>'<div class="dress-row'+(cursor===i?' selected':'')+'">'+itemIcon(it.id)+'<div><strong>'+htmlEscape(it.name)+'</strong></div><span class="equip-mark">'+(equipped[it.id]?'✓':'○')+'</span></div>').join('');html=full(heading('GET READY')+tabsHTML(categories.slice(0,4),dressCategory)+'<div class="dress-layout"><div class="dress-preview"><canvas class="dress-avatar" width="24" height="32" aria-label="Live outfit preview"></canvas><span>BLAKE</span></div><div class="dress-list">'+rows+'</div></div><div class="dress-done'+(cursor===n?' selected':'')+'">▶ '+(wardrobeOpening?'Head to Sundance':'Done changing')+'</div><div class="secondary">← → Category  ·  A Equip  ·  B Done</div>')}
@@ -492,7 +567,7 @@ function renderOverlay(){
  overlay.innerHTML=html;
  if(screen==='map'){if(mapMode==='detail')drawMapDetail();let e=overlay.querySelector('.map-run.selected');if(e&&e.scrollIntoView)e.scrollIntoView({block:'nearest'});}if(screen==='dress')drawDressing();if(screen==='dress'||screen==='bag'){let e=overlay.querySelector('.selected');if(e&&e.scrollIntoView)e.scrollIntoView({block:'nearest'})}
 }
-function render(){village();renderOverlay();renderNotice(performance.now());
+function render(){village();renderOverlay();renderNotice(performance.now());lessonHud();
  let e=nearest();let hints={dress:'← → Category · ↑ ↓ Gear · A Equip',menu:'↑ ↓ Select   A OK   B Back',choice:'↑ ↓ Select   A OK   B Back',dialog:'A / B Close',bag:'← → Category · A Inspect · B Back',quests:'← → Active / Completed · A Details',questDetail:'B Back',item:'A Select   B Back',map:mapMode==='overview'?'● You Are Here · ← → A Zoom · B Back':'↑ ↓ Run · A Highlight · B Back'};
  let s=hints[screen]||(e?'A '+(e.type==='npc'?'Talk':['cafe','yurt','stairs','exit'].includes(e.type)?'Enter '+e.name:e.type==='board'?'Read Trail Map':e.name)+'   •   Explore freely':({ticketApproach:player.x<130?'Ticket Office ↑ · Follow the path':'Ski School → · Follow the path',schoolApproach:'Ski School · Tickets ←',rayBase:'Ray’s Base · Village left',landmarks:'Village landmarks · Return south'}[area]||'D-pad to explore'));
  if(hint.textContent!==s)hint.textContent=s
@@ -504,7 +579,7 @@ function change(k){
  if(k==='l'||k==='r'){let delta=k==='l'?-1:1;if(screen==='dress')dressCategory=(dressCategory+delta+4)%4;else if(screen==='bag')bagCategory=(bagCategory+delta+5)%5;else if(screen==='quests')questView=1-questView;else return;cursor=0;return}
  let n=count();if(n)cursor=(cursor+(k==='u'?-1:1)+n)%n}
 function select(){
-  if(pendingTravel)return;
+  if(pendingTravel||pendingKelly||activeLesson?.finishing)return;
  if(screen==='dress'){if(cursor===dressItems().length)finishWardrobe();else toggleGear(dressItems()[cursor]);}
  else if(screen==='world'){let e=nearest();if(e)talk(e);}
  else if(screen==='menu'){let choice=mainItems[cursor];if(choice==='Resume')close();else{screen=choice==='Bag'?'bag':'quests';cursor=0;if(screen==='bag')bagCategory=0;else questView=0}}
@@ -515,10 +590,10 @@ function select(){
  else if(screen==='map'){if(mapMode==='overview')mapSelectRegion(mapRegion);else mapPicked=mapRunIndex}
  else if(screen==='quests'&&groupedQuests().length){questSelected=cursor;screen='questDetail'}
 }
-function back(){if(pendingTravel)return;if((screen==='choice'||screen==='dialog')&&dialogueBack){dialogueBack();return}if(screen==='dress')finishWardrobe();else if(screen==='map')mapBack();else if(screen==='item'){screen='bag';cursor=Math.max(0,bagItems().findIndex(it=>it.id===selected))}else if(screen==='questDetail'){screen='quests';cursor=questSelected}else if(screen==='bag'||screen==='quests')openMenu();else close()}
+function back(){if(pendingTravel||pendingKelly||activeLesson?.finishing)return;if((screen==='choice'||screen==='dialog')&&dialogueBack){dialogueBack();return}if(screen==='dress')finishWardrobe();else if(screen==='map')mapBack();else if(screen==='item'){screen='bag';cursor=Math.max(0,bagItems().findIndex(it=>it.id===selected))}else if(screen==='questDetail'){screen='quests';cursor=questSelected}else if(screen==='bag'||screen==='quests')openMenu();else close()}
 overlay.onclick=e=>{if(screen!=='map')return;let region=e.target.closest?.('[data-region]'),run=e.target.closest?.('[data-run]');if(region){mapSelectRegion(Number(region.dataset.region));render()}else if(run){mapRunIndex=mapPicked=Number(run.dataset.run);render()}};
 const directions=['u','d','l','r'];
-function setHeld(id,k){
+function setHeld(id,k){unlockSound();if(pendingKelly||activeLesson?.finishing)return;
  let old=held.get(id);if(old===k)return;
  if(old)release(id);
  held.set(id,k);document.getElementById(k).classList.add('on');
@@ -544,7 +619,7 @@ onkeyup=e=>release(e.key);
 function clear(){[...held.keys()].forEach(release)}
 onblur=clear;document.addEventListener('visibilitychange',clear)
 let last=performance.now();
-function tick(t){let dt=Math.min(.05,(t-last)/1000);last=t;advanceTravel(t);
+function tick(t){let dt=Math.min(.05,(t-last)/1000);last=t;advanceTravel(t);if(pendingKelly&&t>=pendingKelly){pendingKelly=0;kellyOptions()}
  if(screen==='world'){
   let dx=Number(down('r'))-Number(down('l')),dy=Number(down('d'))-Number(down('u'));
   player.walk=dx||dy?player.walk+dt:0;move(dx,dy,dt*100)
@@ -552,7 +627,7 @@ function tick(t){let dt=Math.min(.05,(t-last)/1000);last=t;advanceTravel(t);
   let k=down('u')?'u':down('d')?'d':'';
   if(k&&k===lastDirection&&t>=nextRepeat){change(k);nextRepeat=t+105;}
  }
- render();requestAnimationFrame(tick)
+ lessonUpdate(dt,t);render();requestAnimationFrame(tick)
 }
 openWardrobe(true);render();requestAnimationFrame(tick);
 if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
