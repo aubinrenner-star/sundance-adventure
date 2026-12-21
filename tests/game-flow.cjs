@@ -129,8 +129,21 @@ console.log('PASS cocoa quest, no duplicate payouts, contextual item use, both k
 run('close()');walkTo('exit');travel('left','ticketApproach');
 let bookCar=run("entities.find(e=>e.id==='car1')");for(let [x,y,f] of [[bookCar.x,bookCar.y-39,'d'],[bookCar.x,bookCar.y+3,'u'],[bookCar.x-16,bookCar.y-18,'r'],[bookCar.x+16,bookCar.y-18,'l']]){run("player.x="+x+";player.y="+y+";player.facing='"+f+"'");assert.equal(run('nearest()?.id'),'car1');run('select();close()')}
 run("inspectCar(entities.find(e=>e.id==='car1'));select()");assert.equal(run('foundItems.book'),true);let beforeBook=run('coins');
-travel('right','schoolApproach');walkTo('cafe');walkTo('aubin');run('select();select();select();select();select();select()');assert.equal(run('bookState'),2);assert.equal(run('coins'),beforeBook+5);assert.equal(run('foundItems.book'),false);assert.equal(run('food.beer'),undefined);run('close()');
+travel('right','schoolApproach');walkTo('cafe');walkTo('aubin');run('select();select()');assert.equal(run('responses[0].label'),'I’ve got it right here');
+const handInPages=['Thanks! Let me buy you a beer.','Oh no, I forgot my ID.','Here. Grab a beer if you want. I’ll pay.'];
+for(const page of handInPages){run('select()');assert.equal(run('dialogue[0]'),page)}run('select()');assert.equal(run('screen'),'world');
+assert.equal(run('bookState'),2);assert.equal(run('coins'),beforeBook+5);assert.equal(run('foundItems.book'),false);assert.equal(run('food.beer'),undefined);
 walkTo('aubin');run('cursor=1;select();close()');assert.equal(run('coins'),beforeBook+5);
+// Late 1984 route: accept, return empty-handed, then hand in after finding the book.
+const lateCache=new Map(),lateContext=vm.createContext({document,localStorage:{getItem:k=>lateCache.get(k),setItem:(k,v)=>lateCache.set(k,v)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
+vm.runInContext(source,lateContext);const late=s=>vm.runInContext(s,lateContext);
+late('aubinTalk();select();select()');assert.equal(late('responses[0].label'),'I’ll grab it');
+late('select()');assert.equal(late('bookState'),1);assert.equal(late('coins'),0);
+late('aubinTalk()');assert.equal(late('dialogue[0]'),'I’m pretty sure I left it in the car.');assert.equal(late('responses[0].label'),'I’ll grab it');
+late('close();foundItems.book=true;aubinTalk()');assert.equal(late('responses[0].label'),'I’ve got it right here');
+for(const page of handInPages){late('select()');assert.equal(late('dialogue[0]'),page)}late('select()');assert.equal(late('screen'),'world');
+late('aubinTalk();cursor=1;select()');assert.equal(late('bookState'),2);assert.equal(late('coins'),5);assert.equal(late('foundItems.book'),false);assert.equal(late('food.beer'),undefined);
+
 walkTo('cafeStaff');run('select();cursor=1;select();select();select()');assert.equal(run('food.hotcocoa'),1);assert.equal(run('coins'),beforeBook+2);run('back();close()');
 walkTo('stairs');assert.equal(run('area'),'rentals');walkTo('rentalStaff');run('coins=0;select();cursor=0;select();select();cursor=0;select()');assert.equal(run('purchased.ski_helmet'),undefined);run('close()');
 run('coins=30;openBrowse("buy");cursor=0;select();select();cursor=0;select()');assert.equal(run('purchased.ski_helmet'),true);assert.equal(run('coins'),20);assert.equal(run('equipped.ski_helmet'),false);
