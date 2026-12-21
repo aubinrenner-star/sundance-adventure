@@ -147,3 +147,15 @@ const openingSource=fs.readFileSync('dist/creekside-v13.html','utf8').split('<sc
 vm.runInContext(openingSource,cleanContext);const fresh=s=>vm.runInContext(s,cleanContext);
 assert.equal(fresh('screen'),'dress');assert.equal(fresh('Object.values(equipped).some(Boolean)'),false);assert.equal(fresh('coins'),0);assert.equal(fresh('inventory().length'),8);assert.equal(fresh('knownQuests().length'),0);assert.equal(fresh('hasBrochure'),false);assert.ok(replaced);assert.ok(seeded.has('sundance-v10-backup'));
 console.log('PASS fresh-start URL clears populated save and returns to undressed Get Ready.');
+// Build 14: all three wardrobe entry points preserve the originating position and save.
+assert.equal(fresh('wardrobeOpening'),true);fresh('select();back()');assert.equal(fresh('area'),'ticketApproach');assert.equal(fresh('equipped.jacket'),true);
+run('close()');walkTo('locker');let lockerLocation=run('JSON.stringify([area,player.x,player.y,player.facing,coins,bookState,lessonDone,inventory().map(i=>i.id)])');
+assert.match(run('responses[0].label'),/Change outfit/);run('select()');assert.equal(run('screen'),'dress');assert.equal(run('wardrobeOpening'),false);run('back()');assert.equal(run('JSON.stringify([area,player.x,player.y,player.facing,coins,bookState,lessonDone,inventory().map(i=>i.id)])'),lockerLocation);
+walkTo('exit');walkTo('cafe');walkTo('stairs');walkTo('changing');let shopLocation=run('JSON.stringify([area,player.x,player.y,player.facing,coins,bookState,lessonDone,inventory().map(i=>i.id)])');
+assert.equal(run('screen'),'dress');assert.equal(run('wardrobeOpening'),false);run('select();back()');assert.equal(run('JSON.stringify([area,player.x,player.y,player.facing,coins,bookState,lessonDone,inventory().map(i=>i.id)])'),shopLocation);
+assert.equal(run('equipped.jacket'),false);run('restoreLocation()');assert.equal(run('area'),'rentals');assert.equal(run('equipped.jacket'),false);
+assert.deepEqual(Array.from(run("SundanceSprites.visible('s-idle',{jacket:true,board:true,bindings:true,skis:true,ski_poles:true})")),['base','ski-swap-jacket']);
+assert.deepEqual(Array.from(run("SundanceSprites.visible('snowboard-glide',{board:true,bindings:true,skis:true,ski_poles:true,helmet:true})")),['yard-sale-special','base','k2-step-ins','bike-helmet']);
+assert.deepEqual(Array.from(run("SundanceSprites.visible('ski-glide',{board:true,bindings:true,skis:true,ski_poles:true,ski_helmet:true})")),['staff-loaner-skis','ski-poles','base','ski-helmet']);
+assert.equal(run('Object.keys(SundanceSprites.poses).length'),20);
+console.log('PASS v14: startup, locker, shop Get Ready return and save integrity; mode-specific layer composition and 20 pose mapping.');
