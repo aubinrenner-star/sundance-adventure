@@ -10,7 +10,7 @@ figure{margin:0 4%;background:#233749;padding:5%;border-radius:4cqw 4cqw 9cqw 4c
 .screen{position:relative;overflow:hidden;box-shadow:0 0 0 4px #142434;container-type:inline-size}
 .screen>canvas{display:block;width:100%;image-rendering:pixelated;aspect-ratio:160/144}
 .signs,.overlay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.world-sign{position:absolute;display:grid;place-items:center;color:#243752;background:#ffda80;font:900 clamp(12px,4.5cqw,18px)/1 monospace;white-space:nowrap;letter-spacing:-.04em;transform:translate(-50%,-50%)}
+.world-sign{position:absolute;display:grid;place-items:center;color:#243752;background:#ffda80;font:900 clamp(10px,3.7cqw,15px)/1 monospace;white-space:nowrap;letter-spacing:-.04em;transform:translate(-50%,-50%)}
 .world-sign.board{background:#fffdf1;font-size:clamp(11px,4.1cqw,16px)}
 .overlay{font:700 clamp(14px,5cqw,19px)/1.22 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color:#243752;letter-spacing:-.035em}
 .panel{background:#fffdf1;border:2px solid #243752;outline:2px solid #fffdf1;box-shadow:inset 0 0 0 2px #fffdf1,inset 0 0 0 4px #243752;position:absolute;padding:10px}
@@ -22,7 +22,7 @@ figure{margin:0 4%;background:#233749;padding:5%;border-radius:4cqw 4cqw 9cqw 4c
 .row-option{display:grid;grid-template-columns:15px minmax(0,1fr);align-items:center;gap:3px;min-height:24px}
 .row-option.selected{background:#e0ebdc}
 .row-option .cursor{visibility:hidden}.row-option.selected .cursor{visibility:visible}
-.panel h2{font:inherit;font-weight:900;margin:0;border-bottom:2px solid #243752;padding:0 0 5px;text-transform:uppercase}
+@font-face{font-family:MonogramExtended;src:url('assets/fonts/monogram-extended.ttf') format('truetype');font-display:swap}.dialogue.font-trial{font-family:MonogramExtended,monospace;font-size:clamp(24px,8.75cqw,34px);line-height:1.05;letter-spacing:0;font-weight:400}.quest-table{display:grid;grid-template-columns:42% 58%;gap:0}.quest-cell{padding:5px 2px;border-bottom:1px solid #8fa9ad;overflow-wrap:anywhere;font-size:clamp(12px,4.4cqw,17px)}.quest-cell.selected{background:#e0ebdc}.quest-cell.head{font-weight:900}.bag-line{min-height:25px}.item-icon.large{width:80px;height:80px}.world-sign[hidden]{display:none}.panel h2{font:inherit;font-weight:900;margin:0;border-bottom:2px solid #243752;padding:0 0 5px;text-transform:uppercase}
 .panel p{margin:0}
 .panel .secondary{font-size:clamp(12px,4.3cqw,16px);font-weight:600}
 .panel .bottom{margin-top:auto;border-top:1px solid #243752;padding-top:5px}
@@ -69,154 +69,144 @@ if(face=='r'||face=='l'){rows.splice(5,3,'khhhhhhkyyykyk','khhhhhhkwyykyk','.khh
 if(step)rows[15]=step==1?'..kkkk........':'........kkkk..'
 if(npc)rows=rows.map(r=>r.replaceAll('r','g').replaceAll('o','y').replaceAll('h','t'))
 stamp(x-7,y-15,rows)}
-function lodge(){
-box(18,21,62,36,'i');box(17,23,62,32,'k')
-for(let j=32;j<54;j+=4)box(19,j,58,3,'h')
-for(let x of [23,58]){box(x,36,15,13,'k');for(let i of [2,8])for(let j of [2,7])box(x+i,36+j,5,4,'y');box(x-1,48,17,2,'w')}
-box(41,35,14,20,'k');box(43,37,10,17,'o');box(44,38,8,6,'k');box(50,48,2,2,'k')
-box(65,6,8,15,'k');box(66,8,6,12,'h');box(64,5,10,3,'w')
-for(let j=0;j<20;j++){let x=23-Math.floor(j/2);box(x,12+j,96-x*2,1,'k');if(j&&j<18)box(x+2,12+j,92-x*2,1,j<5?'w':j<8?'i':'r')}
-for(let x=22;x<79;x+=8)box(x,21,2,8,'h')
-box(36,24,24,10,'k');stamp(41,26,['......ww......','.....wwww.....','..w.wwwwww.w..','.wwwwwwwwwwww.','wwwwwwwwwwwwww'])
-}
+const W=352,H=352,player={x:232,y:196,facing:'u',walk:0};
+const scenes={}, entity=(x,y,type,name)=>({x,y,type,name});
+let area='village', rideMode='', villageReturn={x:231,y:199};
 
-const W=256,H=224, player={x:57,y:74,facing:'d',walk:0};
-const entities=[
- {x:84,y:91,type:'npc',name:'Instructor'},
- {x:57,y:65,type:'door',name:'Lodge'},
- {x:111,y:100,type:'sign',name:'Lift sign'},
- {x:174,y:65,type:'lift',name:'Lift gate'},
- {x:174,y:166,type:'sign2',name:'Practice area sign'},
- {x:119,y:74,type:'board',name:'Trail map board'}
-];
-const trees=[];
-for(let j=0;j<H;j+=16)for(let i=0;i<W;i+=16)
- if(i===0||i===W-16||j===0||j===H-16&&i!==48&&i!==64||
- j===128&&(i===16||i===32||i===144||i===160||i===176||i===192)||j===144&&(i===96||i===112||i===128)||j===176&&i>192)
- trees.push([i,j]);
-const obstacles=[{x:26,y:22,w:62,h:43},{x:153,y:18,w:42,h:44}];
-for(const [x,y] of trees)obstacles.push({x:x+1,y:y+4,w:14,h:11});
-for(const e of entities.filter(e=>['npc','sign','sign2'].includes(e.type)))obstacles.push({x:e.x-6,y:e.y-8,w:12,h:9});
-obstacles.push({x:98,y:48,w:42,h:24});
-for(let i=16;i<=32;i+=16)obstacles.push({x:i,y:184,w:16,h:5});
-for(let i=80;i<144;i+=16)obstacles.push({x:i,y:184,w:16,h:5});
+function scene(name,w,h,draw){const bg=document.createElement('canvas');bg.width=w;bg.height=h;const s={name,w,h,bg,entities:[],obstacles:[],signs:[]};scenes[name]=s;ctx.canvas.width=w;ctx.canvas.height=h;draw(s);bg.getContext('2d').drawImage(ctx.canvas,0,0);return s}
+const block=(s,x,y,w,h)=>s.obstacles.push({x,y,w,h});
+const add=(s,x,y,type,name)=>s.entities.push(entity(x,y,type,name));
+function label(s,x,y,text,width=40,board=false){s.signs.push({x,y,width,height:8,text,board})}
+function snow(s){box(0,0,s.w,s.h,'s');for(let i=0;i<s.w*s.h/165;i++)box(i*73%s.w,i*i*17%s.h,2,1,'i');for(let x=0;x<s.w;x+=16){tree(x,0);tree(x,s.h-16);block(s,x,2,16,14);block(s,x,s.h-13,16,13)}for(let y=16;y<s.h-16;y+=16){tree(0,y);tree(s.w-16,y);block(s,0,y,15,16);block(s,s.w-15,y,15,16)}}
+function path(x,y,w,h){box(x,y,w,h,'i');box(x+2,y+2,w-4,h-4,'w');for(let j=y+4;j<y+h-3;j+=12)box(x+3,j,3,1,'i')}
+function cabin(s,x,y,w,h,name,type){box(x+2,y+5,w,h,'i');box(x,y+10,w,h-10,'k');for(let j=y+16;j<y+h-1;j+=4)box(x+2,j,w-4,3,'h');
+ for(let j=0;j<15;j++){let inset=Math.max(0,7-Math.floor(j/2));box(x+inset,y+j,w-inset*2,1,'k');if(j>0&&j<14)box(x+inset+1,y+j,w-inset*2-2,1,j<4?'w':j<7?'i':'h')}
+ for(let xx of [x+5,x+w-14]){box(xx,y+h-17,9,9,'k');box(xx+1,y+h-16,7,7,'y');box(xx+4,y+h-16,1,7,'h')}
+ let door=x+w/2;box(door-6,y+h-17,12,17,'k');box(door-4,y+h-15,8,14,'o');box(door+2,y+h-7,1,2,'k');
+ block(s,x,y,w,h);add(s,door,y+h+5,type,name);label(s,door,y+12,name,Math.min(w-2,64));
+}
 function flag(x,y){box(x,y-17,2,18,'k');box(x+2,y-16,8,6,'r');box(x+2,y-14,5,1,'w')}
-function sign(x,y,txt){box(x-1,y-2,3,7,'h');box(x-15,y-14,30,13,'k');box(x-14,y-13,28,11,'y')}
-function mapBoard(x,y){
- box(x-19,y-26,38,25,'k');box(x-17,y-24,34,21,'h');box(x-15,y-22,30,17,'w');
- box(x-14,y-21,28,6,'i');box(x-12,y-14,4,5,'g');box(x-8,y-17,5,8,'t');box(x-3,y-19,4,10,'g');box(x+1,y-15,5,7,'t');box(x+7,y-13,5,4,'g')
- box(x-14,y-27,28,7,'k');box(x-13,y-26,26,5,'w')
- box(x-16,y-3,4,6,'h');box(x+12,y-3,4,6,'h')
- box(x+13,y-8,7,6,'k');box(x+14,y-7,5,4,'y')
-}
-const bg=document.createElement('canvas');bg.width=W;bg.height=H;
-function scenery(){
-box(0,0,W,H,'s')
-box(48,62,19,162,'i');box(48,104,137,18,'i');box(165,65,20,56,'i');
-for(let i=0;i<180;i++){let a=i*73%W,b=i*i*17%H;box(a,b,2,1,'i')}
-for(let i=0;i<95;i++){let a=49+i*17%17,b=65+i*13%158;box(a,b,2,1,'w')}
-trees.forEach(t=>tree(...t));ctx.save();ctx.translate(9,9);lodge();ctx.restore()
-box(160,8,28,3,'k');box(173,9,2,28,'k');box(162,31,24,12,'k');box(164,33,20,8,'i');box(166,40,16,2,'h')
-box(154,47,5,16,'k');box(189,47,5,16,'k');box(155,50,3,7,'y');box(190,50,3,7,'y');box(159,54,30,7,'t');box(159,57,30,2,'w')
-sign(111,100,'LIFT>');sign(174,166,'RUN >');mapBoard(119,74)
-for(let j of [182,187]){box(16,j,32,2,'h');box(80,j,64,2,'h')}
-for(let i of [16,32,80,96,112,128]){box(i,178,4,14,'k');box(i-1,178,6,3,'w')}
-flag(152,198);flag(195,198)
-bg.getContext('2d').drawImage(ctx.canvas,0,0)
-}
-// Build static terrain at full map resolution, then draw a small camera window.
-ctx.canvas.width=W;ctx.canvas.height=H;scenery();ctx.canvas.width=160;ctx.canvas.height=144;ctx.imageSmoothingEnabled=false;
-let screen='world', cursor=0, dialogue=[], responses=[], selected=0, questSelected=0, mapZoom='mountain';
+function sign(s,x,y,text,type='sign'){box(x-1,y-2,3,7,'h');box(x-17,y-14,34,13,'k');box(x-16,y-13,32,11,'y');label(s,x,y-7,text,32);add(s,x,y+4,type,text);block(s,x-10,y-10,20,10)}
+function mapBoard(s,x,y){box(x-22,y-25,44,24,'k');box(x-20,y-23,40,20,'h');box(x-18,y-21,36,16,'w');box(x-17,y-20,34,5,'i');for(let i=0;i<5;i++)box(x-15+i*6,y-14-(i%2)*4,5,8+(i%2)*4,'g');box(x-19,y-28,38,7,'k');box(x-18,y-27,36,5,'w');box(x-18,y-3,4,6,'h');box(x+14,y-3,4,6,'h');block(s,x-21,y-25,42,25);label(s,x,y-24,'MAP',34,true);add(s,x,y+4,'board','Trail Map')}
+function yurt(s,x,y){for(let j=0;j<38;j++){let a=Math.abs(j-19),inset=Math.floor(a*a/38);box(x+inset,y+j,52-2*inset,1,'k');if(j>0&&j<37)box(x+inset+1,y+j,50-2*inset,1,j<16?'h':j<19?'o':'g')}for(let i=5;i<46;i+=8)box(x+i,y+22,2,12,'t');box(x+20,y+23,12,15,'k');box(x+22,y+25,8,12,'y');label(s,x+26,y+12,'SKI SCHOOL',49);block(s,x+3,y+3,46,35);add(s,x+26,y+43,'yurt','Ski School')}
+const villageScene=scene('village',W,H,s=>{
+ snow(s);
+ // Creek and pond form the far boundary; bridge connects the far bank.
+ box(253,18,24,316,'i');box(259,18,13,316,'t');box(263,18,2,316,'w');
+ box(115,19,141,41,'i');box(122,24,132,31,'t');box(130,30,114,4,'w');
+ block(s,253,16,24,94);block(s,253,130,24,205);block(s,115,16,139,45);
+ path(185,66,28,242);path(82,196,157,22);path(196,108,139,21);path(305,105,24,111);path(60,178,24,109);path(60,263,131,20);
+ box(248,111,34,16,'h');for(let y=112;y<127;y+=4)box(249,y,32,1,'y');
+ cabin(s,40,50,70,39,'REHEARSAL','edge');cabin(s,170,65,62,39,'OWL BAR','owl');
+ cabin(s,291,67,47,35,'DELI','deli');cabin(s,291,148,47,47,'STORE','gift');
+ // Near bank: ticket office is just north of Creekside.
+ cabin(s,213,150,38,35,'TICKETS','ticket');
+ cabin(s,202,237,50,52,'CREEKSIDE','cafe');
+ yurt(s,123,213);
+ box(38,134,54,26,'k');box(40,136,50,22,'h');box(39,131,52,7,'w');box(63,142,4,16,'k');box(45,139,17,7,'i');box(72,140,12,7,'i');box(50,161,35,4,'t');block(s,38,134,54,26);label(s,65,141,"RAY'S LIFT",54);add(s,65,171,'lift',"Ray’s Lift");
+ mapBoard(s,112,179);sign(s,184,193,'SKI ‹','direction');sign(s,64,270,'PRACTICE','practice');
+ for(let x of [38,54,92,108,140,156,172]){tree(x,310);block(s,x,312,14,12)}
+ for(let [x,y] of [[21,111],[21,187],[22,243],[99,94],[115,95],[145,75],[154,130],[108,287],[286,245],[286,275],[228,310]]){tree(x,y);block(s,x,y+3,14,12)}
+ flag(42,278);flag(84,278);
+});
+function room(s){box(0,0,s.w,s.h,'h');box(7,13,s.w-14,s.h-22,'y');for(let y=18;y<s.h-9;y+=8)box(7,y,s.w-14,1,'o');box(7,13,s.w-14,12,'k');box(9,15,s.w-18,8,'h');box(67,130,26,12,'k');box(69,131,22,10,'i');label(s,80,136,'EXIT',25,true);add(s,80,125,'exit','Exit');block(s,0,0,160,25)}
+function counter(s,x,y,w){box(x,y,w,13,'k');box(x+2,y+2,w-4,5,'h');box(x+2,y+8,w-4,3,'o');block(s,x,y,w,13)}
+scene('cafe',160,144,s=>{room(s);label(s,80,19,'CREEKSIDE CAFÉ',110,true);counter(s,15,30,79);add(s,54,48,'cafeStaff','Café');for(let [x,y] of [[29,64],[104,64],[29,99]]){box(x,y,24,14,'h');box(x+2,y+2,20,10,'o');block(s,x,y,24,14)}box(125,30,23,28,'k');for(let y=33;y<55;y+=4)box(127,y,19,2,'w');label(s,136,61,'RENTALS ↓',42);add(s,136,67,'stairs','Downstairs rentals');});
+scene('rentals',160,144,s=>{room(s);label(s,80,19,'MOUNTAIN OUTFITTERS',134,true);counter(s,22,48,93);add(s,69,66,'rentalStaff','Rentals counter');for(let x=18;x<145;x+=18){box(x,28,5,16,'k');box(x+1,29,3,14,x%4?'r':'g')}label(s,80,136,'UPSTAIRS',53,true);});
+scene('yurt',160,144,s=>{room(s);label(s,80,19,'SKI SCHOOL',81,true);counter(s,24,30,78);add(s,63,52,'npc','Ski School Instructor');for(let x=112;x<150;x+=12){box(x,28,10,38,'k');box(x+1,29,8,35,'g');box(x+2,45,4,2,'y');block(s,x,28,10,38)}label(s,130,70,"BLAKE’S",34);add(s,130,77,'locker','Blake’s locker');});
+scene('gift',160,144,s=>{room(s);label(s,80,19,'GENERAL STORE',99,true);counter(s,20,32,90);add(s,60,52,'shop','Gift shop');for(let x of [22,112]){box(x,72,25,22,'h');box(x+3,75,19,6,'r');box(x+3,84,19,6,'g');block(s,x,72,25,22)}});
+scene('run',160,288,s=>{snow(s);for(let y=16;y<272;y+=16){let center=80+Math.round(19*Math.sin(y/48));box(center-32,y,64,16,'w');if(y%32===0){for(let x of [center-46,center+35]){tree(x,y);block(s,x,y+4,14,12)}}}flag(49,246);flag(111,246);box(49,246,64,2,'r');label(s,80,250,'FINISH',38);add(s,80,259,'finish','Finish lap')});
+ctx.canvas.width=160;ctx.canvas.height=144;ctx.imageSmoothingEnabled=false;
+let entities=villageScene.entities,bg=villageScene.bg,obstacles=villageScene.obstacles;
+function enter(name,x,y){area=name;const s=scenes[name];entities=s.entities;obstacles=s.obstacles;player.x=x;player.y=y;player.facing='u';player.walk=0;clear();close()}
+function enterBuilding(name){villageReturn={x:player.x,y:player.y};enter(name,80,121)}
+function exitBuilding(){enter('village',villageReturn.x,villageReturn.y)}
+let screen='world', cursor=0, dialogue=[], responses=[], selected=0, questSelected=0, mapZoom='mountain', fontTrial=false;
 const readFlag=k=>{try{return localStorage.getItem(k)==='yes'}catch{return false}}
 const saveFlag=k=>{try{localStorage.setItem(k,'yes')}catch{}};
-let visited=readFlag('sundance-met-instructor'),lessonKnown=readFlag('sundance-lesson-known'),hasBrochure=readFlag('sundance-trail-brochure');
+let visited=readFlag('sundance-met-instructor'),lessonKnown=readFlag('sundance-v6-pass'),hasPass=lessonKnown,hasBrochure=readFlag('sundance-trail-brochure'),hasPants=readFlag('sundance-red-pants'),lessonDone=readFlag('sundance-v6-lesson-done'),pantsLearned=readFlag('sundance-v6-pants-learned');
 const starterItems=[
- {id:'board',name:'Cheap snowboard',desc:'Starter snowboard. It gets you down.',kind:'gear'},
+ {id:'board',name:'Cheap Snowboard',desc:'Starter snowboard. It gets you down.',kind:'gear'},
  {id:'bindings',name:'K2 Step Ins',desc:'Classic bindings. Click in and go.',kind:'gear'},
- {id:'clothes',name:'Basic snow gear',desc:'Jacket, gloves and goggles.',kind:'gear'},
- {id:'pass',name:'Staff season pass',desc:'Teach one lesson. Lifts are included.',kind:'item'}
+ {id:'jacket',name:'Jacket',desc:'Warm winter jacket.',kind:'gear'},
+ {id:'gloves',name:'Gloves',desc:'Keep your fingers warm.',kind:'gear'},
+ {id:'goggles',name:'Goggles',desc:'See the snow in bright conditions.',kind:'gear'}
 ];
-const brochure={id:'map',name:'Trail Map',desc:'A printed Sundance trail brochure.',kind:'map'};
-const inventory=()=>hasBrochure?[...starterItems,brochure]:starterItems;
-const equipped={board:true,bindings:true,clothes:true};
-try{let saved=JSON.parse(localStorage.getItem('sundance-equipment')||'{}');for(let k of Object.keys(equipped))if(typeof saved[k]==='boolean')equipped[k]=saved[k]}catch{}
+const pass={id:'pass',name:'Staff Season Pass',desc:'Teach one lesson to keep your pass.',kind:'item'},pants={id:'pants',name:'Red Pants',desc:'Ski-school uniform pants.',kind:'gear'},brochure={id:'map',name:'Trail Map',desc:'A printed Sundance trail brochure.',kind:'map'};
+const inventory=()=>[...starterItems,...(hasPass?[pass]:[]),...(hasPants?[pants]:[]),...(hasBrochure?[brochure]:[])];
+const equipped={board:true,bindings:true,jacket:true,gloves:true,goggles:true,pants:false};
+try{let saved=JSON.parse(localStorage.getItem('sundance-equipment')||'{}');for(let k of Object.keys(equipped))if(typeof saved[k]==='boolean')equipped[k]=saved[k];else if(['jacket','gloves','goggles'].includes(k)&&typeof saved.clothes==='boolean')equipped[k]=saved.clothes}catch{}
+const saveGear=()=>{try{localStorage.setItem('sundance-equipment',JSON.stringify(equipped))}catch{}};
 const mainItems=['Bag','Quest Log','Resume'];
-const lesson={giver:'Ski School Instructor',title:'Teach one lesson',desc:'Check in with the ski school instructor at the base. Teach at least one lesson to honor your staff pass.',requirement:'Wear red pants when teaching.',status:'Available'};
+const lesson={giver:'Ticket Attendant',title:'Teach one lesson',desc:'Go to the ski-school yurt across from Creekside. Check in with the instructor.',get requirement(){return pantsLearned?'Wear red pants when teaching.':''},get status(){return lessonDone?'Completed':'Available'}};
 const knownQuests=()=>lessonKnown?[lesson]:[];
 const groupedQuests=()=>[...knownQuests()].sort((a,b)=>a.giver.localeCompare(b.giver));
-function close(){screen='world';cursor=0}
-function openMenu(){screen='menu';cursor=0}
-function say(lines,options=[]){screen=options.length?'choice':'dialog';dialogue=lines;responses=options;cursor=0;}
+function close(){screen='world';cursor=0;fontTrial=false}
+function openMenu(){screen='menu';cursor=0;fontTrial=false}
+function say(lines,options=[],trial=false){screen=options.length?'choice':'dialog';dialogue=lines;responses=options;cursor=0;fontTrial=trial}
+function ticket(){if(hasPass){say(['Your season pass is good.','Enjoy the mountain!'],[],true);return}hasPass=lessonKnown=true;saveFlag('sundance-v6-pass');say(['Here’s your season pass!','Teach one lesson to keep it.','Ski School is across from Creekside.'],[],true)}
+function missingGear(){return ['board','bindings'].filter(k=>!equipped[k]).map(k=>k==='board'?'snowboard':'bindings')}
+function ridingCheck(){let missing=missingGear();if(missing.length){say(['You need equipped '+missing.join(' and ')+'.','Check your Bag.']);return false}if(!hasPass){say(['Get your season pass at the ticket office first.']);return false}return true}
+function startRun(mode){if(!ridingCheck())return;rideMode=mode;if(area==='village')villageReturn={x:player.x,y:player.y};enter('run',80,32);say([mode==='practice'?'Beginner practice lap.':mode==='lesson'?'Lesson started!':'Ray’s Lift • Top station','Follow the slope to FINISH.']);}
+function teach(){if(lessonDone){say(['Nice work! Your season pass is yours.']);return}pantsLearned=true;saveFlag('sundance-v6-pants-learned');if(!hasPants||!equipped.pants){say(['Red pants required for teaching.','Check your locker. Equip them in your Bag.']);return}startRun('lesson')}
 function instructorGreeting(){say(['Staff pass? Good. K2 Step Ins? Bold.'],[
- {label:'What should I do first?',action:()=>{
-   lessonKnown=true;saveFlag('sundance-lesson-known');
-   say(['Check in with ski school at the base. Teach one lesson. Red pants required.'],[
-    {label:'Thanks!',action:close},
-    {label:'Ask about the Step Ins',action:bindingsTopic}
-   ]);
- }},
+ {label:'What should I do first?',action:()=>say(['Teach one lesson to keep your pass. Practice is optional.'],[{label:'Start lesson',action:teach},{label:'Leave',action:close}])},
  {label:'My K2 Step Ins?',action:bindingsTopic},
  {label:'Leave',action:close}
 ]);}
 function bindingsTopic(){say(['Instructor: Still wearing those things?'],[
- {label:'They’re the future. Click in and go.',action:()=>say(['I admire your commitment.'],[
-  {label:'Ask about ski school',action:()=>{lessonKnown=true;saveFlag('sundance-lesson-known');say(['Teach one lesson at ski school. Wear red pants.']);}},
-  {label:'Leave',action:close}
- ])},
+ {label:'They’re the future. Click in and go.',action:()=>say(['I admire your commitment.'],[{label:'Ask about ski school',action:()=>say(['Teach one lesson to keep your pass.'],[{label:'Start lesson',action:teach},{label:'Leave',action:close}])},{label:'Leave',action:close}])},
  {label:'Leave',action:close}
 ]);}
 function talk(e){
- if(e.type==='npc'){
-  visited=true;saveFlag('sundance-met-instructor');instructorGreeting();
- }else if(e.type==='door')say(['SUNDANCE LODGE','Cocoa break at noon.']);
- else if(e.type==='sign')say(['LIFT  >','Follow the blue path','to the loading gate.']);
- else if(e.type==='lift')say(['Lift loading area.','More mountain access','coming in a later build.']);
- else if(e.type==='board'){screen='boardMap';cursor=0;mapZoom='mountain'}
- else say(['Practice area >','Keep exploring!']);
+ switch(e.type){
+ case 'ticket': ticket();break;
+ case 'npc':visited=true;saveFlag('sundance-met-instructor');instructorGreeting();break;
+ case 'cafe':enterBuilding('cafe');break;
+ case 'stairs':enter('rentals',80,121);break;
+ case 'exit':if(area==='rentals')enter('cafe',135,79);else exitBuilding();break;
+ case 'yurt':enterBuilding('yurt');break;
+ case 'locker':if(hasPants){say(['Your locker is here. Red pants are in your Bag.'])}else{hasPants=true;saveFlag('sundance-red-pants');say(['Red Pants added to Bag.'],[{label:'Equip red pants',action:()=>{equipped.pants=true;saveGear();close()}},{label:'Leave',action:close}])}break;
+ case 'gift':enterBuilding('gift');break;
+ case 'shop':say(['General Store • Sundance gifts.','Rentals are downstairs in Creekside.']);break;
+ case 'cafeStaff':say(['Sundance Mountain Outfitters is downstairs.']);break;
+ case 'rentalStaff':say(['Sundance Mountain Outfitters','Snowboard rentals and gear.']);break;
+ case 'owl':say(['Owl Bar']);break;
+ case 'deli':say(['Sundance Deli']);break;
+ case 'edge':say(['Rehearsal Hall • Village boundary.']);break;
+ case 'direction':say(['SKI SCHOOL ←','Creekside Café ↓','Ray’s Lift ←'],[],true);break;
+ case 'lift':if(ridingCheck())say(['Ray’s Lift is loading.'],[{label:'Board lift',action:()=>startRun('ray')},{label:'Leave',action:close}]);break;
+ case 'practice':if(ridingCheck())say(['Optional beginner practice.'],[{label:'Practice lap',action:()=>startRun('practice')},{label:'Leave',action:close}]);break;
+ case 'finish':if(rideMode==='lesson'){lessonDone=true;saveFlag('sundance-v6-lesson-done')}let done=rideMode;rideMode='';exitBuilding();say([done==='lesson'?'Lesson complete! Pass secured.':done==='practice'?'Practice lap complete!':'Ray’s lap complete!']);break;
+ case 'board':screen='boardMap';cursor=0;mapZoom='mountain';break;
+ }
 }
-function nearest(){
- return entities.map(e=>({e,d:Math.hypot(e.x-player.x,e.y-player.y)})).filter(o=>o.d<=23).sort((a,b)=>a.d-b.d)[0]?.e;
-}
-function valid(x,y){return x>=9&&y>=18&&x<W-9&&y<H-5&&!obstacles.some(o=>x+4>o.x&&x-4<o.x+o.w&&y>o.y&&y-5<o.y+o.h)}
-function move(dx,dy,d){if(dx||dy){player.facing=dx?dx>0?'r':'l':dy>0?'d':'u';let n=Math.hypot(dx,dy);dx/=n;dy/=n;
- let steps=Math.ceil(d/3);for(let i=0;i<steps;i++){let a=player.x+dx*d/steps,b=player.y+dy*d/steps;if(valid(a,player.y))player.x=a;if(valid(player.x,b))player.y=b;}
-}}
-// World pixels remain 160x144; readable UI text is rendered natively at display resolution.
+function nearest(){return entities.map(e=>({e,d:Math.hypot(e.x-player.x,e.y-player.y)})).filter(o=>o.d<=21).sort((a,b)=>a.d-b.d)[0]?.e}
+function valid(x,y){let s=scenes[area];return x>=9&&y>=18&&x<s.w-9&&y<s.h-5&&!obstacles.some(o=>x+4>o.x&&x-4<o.x+o.w&&y>o.y&&y-5<o.y+o.h)}
+function move(dx,dy,d){if(dx||dy){if(area==='run'&&missingGear().length){ridingCheck();return}player.facing=dx?dx>0?'r':'l':dy>0?'d':'u';let n=Math.hypot(dx,dy);dx/=n;dy/=n;let steps=Math.ceil(d/3);for(let i=0;i<steps;i++){let a=player.x+dx*d/steps,b=player.y+dy*d/steps;if(valid(a,player.y))player.x=a;if(valid(player.x,b))player.y=b;}}}
 const overlay=document.querySelector('.overlay'),signLayer=document.querySelector('.signs');
-const signs=[{x:111,y:92.5,width:28,height:10,text:'LIFT ›'},{x:174,y:158.5,width:28,height:10,text:'RUN ›'},{x:119,y:51,width:26,height:5,text:'MAP',board:true}];
-for(let s of signs){s.el=document.createElement('div');s.el.className='world-sign'+(s.board?' board':'');s.el.textContent=s.text;s.el.style.width=s.width/160*100+'%';s.el.style.height=s.height/144*100+'%';signLayer.append(s.el)}
+let shownArea='';
 function village(){
- let ox=Math.round(Math.max(18,Math.min(W-160,player.x-80))),oy=Math.round(Math.max(0,Math.min(H-144,player.y-72)));
- ctx.drawImage(bg,ox,oy,160,144,0,0,160,144)
- ctx.save();ctx.translate(-ox,-oy)
- let sprites=[{x:84,y:91,npc:true,facing:'d',walk:0},player].sort((a,b)=>a.y-b.y)
- for(let p of sprites)person(p.x,p.y,p.npc,p.facing,p.walk?1+Math.floor(p.walk*10)%2:0)
+ const s=scenes[area];let ox=Math.round(Math.max(0,Math.min(s.w-160,player.x-80))),oy=Math.round(Math.max(0,Math.min(s.h-144,player.y-72)));
+ ctx.drawImage(s.bg,ox,oy,160,144,0,0,160,144);ctx.save();ctx.translate(-ox,-oy);
+ let npcs=s.entities.filter(e=>['npc','ticket','rentalStaff','cafeStaff','shop'].includes(e.type)).map(e=>({x:e.x-12,y:e.y-2,npc:true,facing:'d',walk:0}));if(area==='run'&&rideMode==='lesson')npcs.push({x:player.x-12,y:player.y-10,npc:true,facing:player.facing,walk:player.walk});
+ for(let p of [...npcs,player].sort((a,b)=>a.y-b.y))person(p.x,p.y,p.npc,p.facing,p.walk?1+Math.floor(p.walk*10)%2:0);
+ if(area==='run'){box(player.x-5,player.y-1,10,2,'k');box(player.x-4,player.y,8,1,'r')}
  ctx.restore();
- signs.forEach(s=>{s.el.style.left=(s.x-ox)/160*100+'%';s.el.style.top=(s.y-oy)/144*100+'%';s.el.hidden=s.x+s.width/2<ox||s.x-s.width/2>ox+160||s.y+s.height/2<oy||s.y-s.height/2>oy+144})
+ if(shownArea!==area){shownArea=area;signLayer.innerHTML='';for(let z of s.signs){z.el=document.createElement('div');z.el.className='world-sign'+(z.board?' board':'');z.el.textContent=z.text;z.el.style.width=z.width/160*100+'%';z.el.style.height=z.height/144*100+'%';signLayer.append(z.el)}}
+ s.signs.forEach(z=>{z.el.style.left=(z.x-ox)/160*100+'%';z.el.style.top=(z.y-oy)/144*100+'%';z.el.hidden=z.x+z.width/2<ox||z.x-z.width/2>ox+160||z.y+z.height/2<oy||z.y-z.height/2>oy+144})
 }
-const icons={
- board:['............kk..','...........krrk.','..........krrrk.','.........krryk..','........krryk...','.......kryyk....','......kryrk.....','.....kryrk......','....krrrk.......','...kryrk........','..kryrk.........','.krrrk..........','krrrk...........','krrk............','.kk.............','................'],
- bindings:['................','..kkkk....kkkk..','.kgggk...kgggk..','.kgggk...kgggk..','.kgggk...kgggk..','.kkggkk..kkggkk.','.kwwwwk..kwwwwk.','.ktggtk..ktggtk.','.kkggkk..kkggkk.','..kkkk....kkkk..','................','................','................','................','................','................'],
- clothes:['.....kkkkkk.....','...kkrwwrrkk....','..krrkwwkrrrk...','.krrrkwwkrrrrk..','.krrrkwwkrrrrk..','.krrkkwwkkrrrk..','.kkk.kwwk.kkkk..','.....kwwk.......','.....kwwk.......','.....kkkk.......','....kggggk......','....kggggk......','....kggggk......','....kkkkkk......','................','................'],
- pass:['......kkkk......','......kttk......','......kttk......','......kkkk......','...kkkkkkkkkk...','...kwwwwwwwwk...','...kwggggggwk...','...kwgwwwwgwk...','...kwggggggwk...','...kwwwwwwwwk...','...kwwkwwkwwk...','...kwwwwwwwwk...','...kkkkkkkkkk...','................','................','................'],
- map:['................','.kkkkkkkkkkkkkk.','.kwwwwkwwwwkwwk.','.kwggwkwwgwkwwk.','.kgggwkgggwkggk.','.kwggwkggwwkggk.','.kwwgwkwwwwkwwk.','.kwwwwkwwwwkwwk.','.kwrwwkwwwwkwwk.','.kwwwrkwwwwkwwk.','.kkkkkkkkkkkkkk.','................','................','................','................','................']
-};
-function iconURL(id){
- const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');
- icons[id].forEach((r,y)=>[...r].forEach((k,x)=>{if(colors[k]){g.fillStyle=colors[k];g.fillRect(x,y,1,1)}}));return c.toDataURL();
-}
-const iconURLs=Object.fromEntries(Object.keys(icons).map(id=>[id,iconURL(id)]));
 const htmlEscape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const itemIcon=(id,large=false)=>'<img class="item-icon'+(large?' large':'')+'" src="'+iconURLs[id]+'" alt="">';
+const itemIcon=(id,large=false)=>'<img class="item-icon'+(large?' large':'')+'" src="'+'assets/items/'+id+'.png'+'" alt="">';
 function optionRows(items,idx=cursor){return items.map((label,i)=>'<div class="row-option'+(idx===i?' selected':'')+'"><span class="cursor">▶</span><span>'+htmlEscape(label)+'</span></div>').join('')}
 function full(contents){return '<div class="panel full">'+contents+'</div>'}
 function heading(label){return '<h2>'+htmlEscape(label)+'</h2>'}
 function mapHTML(board){let opts=board?(hasBrochure?['Leave']:['Take a brochure','Leave']):[mapZoom==='mountain'?'Local base view':'Whole mountain','Close'];
- return full('<div class="map-title"><h2>TRAIL MAP</h2><span class="secondary">Schematic</span></div><div class="map-art"><canvas class="mountain-canvas" width="160" height="94"></canvas><div class="map-label" style="top:4%;left:4%">Bearclaw Summit</div><div class="map-label" style="top:28%;right:3%">Back Mountain</div><div class="map-label" style="top:49%;left:3%">Mid Mountain</div><div class="map-label" style="top:64%;right:3%">Front Mountain</div><div class="map-label" style="top:75%;left:5%">Wildwood</div><div class="map-marker">You Are Here</div></div><div class="secondary">'+(board?'Resort Village · Map board':mapZoom==='base'?'● You Are Here · Base area':'Resort Village · Base area')+'</div><div class="map-options">'+optionRows(opts)+'</div>')
+ return full('<div class="map-title"><h2>TRAIL MAP</h2><span class="secondary">Schematic</span></div><div class="map-art"><canvas class="mountain-canvas" width="160" height="94"></canvas><div class="map-label" style="top:4%;left:4%">Bearclaw Summit</div><div class="map-label" style="top:28%;right:3%">Back Mountain</div><div class="map-label" style="top:49%;left:3%">Mid Mountain</div><div class="map-label" style="top:64%;right:3%">Front Mountain</div><div class="map-label" style="top:75%;left:5%">Ray’s Summit</div><div class="map-marker">You Are Here</div></div><div class="secondary">'+(board?'Resort Village · Map board':mapZoom==='base'?'● You Are Here · Base area':'Resort Village · Base area')+'</div><div class="map-options">'+optionRows(opts)+'</div>')
 }
 function drawMountain(zoom){
  const c=overlay.querySelector('.mountain-canvas');if(!c)return;const g=c.getContext('2d');
- if(zoom==='base'){g.imageSmoothingEnabled=false;g.drawImage(bg,0,0,160,94);overlay.querySelectorAll('.map-label').forEach((e,i)=>{e.hidden=i>1;e.textContent=i===0?'Lodge':'Lift';e.style.top=i===0?'4%':'12%';e.style.left=i===0?'7%':'60%';e.style.right='auto'});let marker=overlay.querySelector('.map-marker');marker.style.right='auto';marker.style.bottom='auto';marker.classList.add('local');marker.style.left=player.x/W*100+'%';marker.style.top=player.y/H*100+'%';return}
+ if(zoom==='base'){g.imageSmoothingEnabled=false;g.drawImage(bg,0,0,160,94);overlay.querySelectorAll('.map-label').forEach((e,i)=>{e.hidden=i>1;e.textContent=i===0?'Creekside':'Ray’s Lift';e.style.top=i===0?'4%':'12%';e.style.left=i===0?'7%':'60%';e.style.right='auto'});let marker=overlay.querySelector('.map-marker');marker.style.right='auto';marker.style.bottom='auto';marker.classList.add('local');marker.style.left=(area==='village'?player.x:villageReturn.x)/W*100+'%';marker.style.top=(area==='village'?player.y:villageReturn.y)/H*100+'%';return}
  function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
  function poly(points,color){g.fillStyle=color;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
  function path(points,color,width){g.strokeStyle=color;g.lineWidth=width;g.lineCap='square';g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}
@@ -243,16 +233,16 @@ function drawMountain(zoom){
 }
 let previousKey='';
 function renderOverlay(){
- const key=JSON.stringify([screen,cursor,selected,questSelected,dialogue,responses.map(r=>r.label),hasBrochure,lessonKnown,equipped,mapZoom]);
+ const key=JSON.stringify([screen,cursor,selected,questSelected,dialogue,responses.map(r=>r.label),hasBrochure,lessonKnown,equipped,mapZoom,hasPass,hasPants,lessonDone,pantsLearned,fontTrial,area]);
  if(key===previousKey)return;previousKey=key;overlay.hidden=screen==='world';if(screen==='world'){overlay.innerHTML='';return}
  let html='';
  if(screen==='menu')html='<div class="panel menu">'+optionRows(mainItems)+'</div>';
- else if(screen==='dialog')html='<div class="panel dialogue">'+dialogue.map(s=>'<p>'+htmlEscape(s)+'</p>').join('')+'</div>';
- else if(screen==='choice')html='<div class="panel dialogue">'+dialogue.map(s=>'<p>'+htmlEscape(s)+'</p>').join('')+'</div><div class="panel options">'+optionRows(responses.map(r=>r.label))+'</div>';
- else if(screen==='bag')html=full(heading('BAG · 0 COINS')+inventory().map((it,i)=>'<div class="bag-line'+(cursor===i?' selected':'')+'"><span class="cursor">▶</span>'+itemIcon(it.id)+'<span>'+htmlEscape(it.name)+'</span></div>').join('')+'<div class="bottom secondary">A Inspect / Use · B Back</div>');
+ else if(screen==='dialog')html='<div class="panel dialogue'+(fontTrial?' font-trial':'')+'">'+dialogue.map(s=>'<p>'+htmlEscape(s)+'</p>').join('')+'</div>';
+ else if(screen==='choice')html='<div class="panel dialogue'+(fontTrial?' font-trial':'')+'">'+dialogue.map(s=>'<p>'+htmlEscape(s)+'</p>').join('')+'</div><div class="panel options">'+optionRows(responses.map(r=>r.label))+'</div>';
+ else if(screen==='bag'){let start=Math.max(0,Math.min(cursor-3,inventory().length-5));html=full(heading('BAG · 0 COINS')+inventory().slice(start,start+5).map((it,i)=>'<div class="bag-line'+(cursor===i+start?' selected':'')+'"><span class="cursor">▶</span>'+itemIcon(it.id)+'<span>'+htmlEscape(it.name)+'</span></div>').join('')+'<div class="bottom secondary">'+(cursor+1)+' / '+inventory().length+' · A Inspect · B Back</div>')}
  else if(screen==='item'){let it=inventory()[selected];html=full(heading('ITEM')+'<div class="item-heading">'+itemIcon(it.id,true)+'<strong>'+htmlEscape(it.name)+'</strong></div><p>'+htmlEscape(it.desc)+'</p><p class="secondary">'+(it.kind==='gear'?(equipped[it.id]?'Equipped':'Unequipped'):'In Bag')+'</p><div class="bottom">'+(it.kind==='gear'?optionRows([equipped[it.id]?'Unequip':'Equip'],0):'')+'<div class="secondary">B Back</div></div>')}
- else if(screen==='quests'){let qs=groupedQuests();let rows=qs.map((q,i)=>(i===0||qs[i-1].giver!==q.giver?'<div class="quest-group">'+htmlEscape(q.giver)+'</div>':'')+'<div class="row-option'+(cursor===i?' selected':'')+'"><span class="cursor">▶</span><span>'+htmlEscape(q.title)+'</span></div>').join('');
- html=full(heading('QUEST LOG')+(rows||'<p>No known quests yet.</p>')+'<div class="bottom secondary">A Details · B Back</div>')}
+ else if(screen==='quests'){let qs=groupedQuests(),start=Math.max(0,Math.min(cursor-2,qs.length-4));let rows=qs.slice(start,start+4).map((q,i)=>{let n=start+i,cls=cursor===n?' selected':'';return '<div class="quest-cell'+cls+'">'+htmlEscape(i===0||qs[n-1].giver!==q.giver?q.giver:'')+'</div><div class="quest-cell'+cls+'">'+(cursor===n?'▶ ':'')+htmlEscape(q.title)+'</div>'}).join('');
+ html=full(heading('QUEST LOG')+(rows?'<div class="quest-table"><div class="quest-cell head">FROM</div><div class="quest-cell head">OBJECTIVE</div>'+rows+'</div>':'<p>No known quests yet.</p>')+'<div class="bottom secondary">A Details · B Back</div>')}
  else if(screen==='questDetail'){let q=groupedQuests()[questSelected];html=full(heading(q.title)+'<p class="secondary">From '+htmlEscape(q.giver)+'</p><p>'+htmlEscape(q.desc)+'</p><p>'+htmlEscape(q.requirement)+'</p><p class="secondary">'+htmlEscape(q.status)+'</p><div class="bottom secondary">B Back</div>')}
  else if(screen==='boardMap'||screen==='map')html=mapHTML(screen==='boardMap');
  overlay.innerHTML=html;
@@ -260,7 +250,7 @@ function renderOverlay(){
 }
 function render(){village();renderOverlay();
  let e=nearest();let hints={menu:'↑ ↓ Select   A OK   B Back',choice:'↑ ↓ Select   A OK   B Back',dialog:'A / B Close',bag:'↑ ↓ Browse   A Select   B Back',quests:'↑ ↓ Browse   A Details',questDetail:'B Back',item:'A Select   B Back',map:'↑ ↓ Select   A OK   B Back',boardMap:'↑ ↓ Select   A OK   B Back'};
- let s=hints[screen]||(e?'A '+(e.type==='npc'?'Talk':e.type==='door'?'Inspect lodge':e.type==='board'?'Read Trail Map':'Inspect')+'   •   Explore freely':'D-pad to explore');
+ let s=hints[screen]||(e?'A '+(e.type==='npc'?'Talk':['cafe','yurt','gift','stairs','exit'].includes(e.type)?'Enter '+e.name:e.type==='board'?'Read Trail Map':e.name)+'   •   Explore freely':'D-pad to explore');
  if(hint.textContent!==s)hint.textContent=s
 }
 const held=new Map(), down=k=>[...held.values()].includes(k);let nextRepeat=0,lastDirection='';
