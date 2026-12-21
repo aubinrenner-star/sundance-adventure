@@ -38,3 +38,11 @@ Run node tests/game-flow.cjs for the gameplay regression including all reversibl
 - Day pass costs 100 coins and is tied to the current in-game day; there is not yet a day-advance loop. Opening area only yields three coins currently.
 - Walk-through cafe and yurt doors and clean unoutlined paths; previous D-pad maintained.
 - Run `node tests/game-flow.cjs` for the regression suite. Phone-width visuals checked in desktop Chrome, not physical iPhone Safari.
+
+## Version 9
+- Approved edited 46×24 Lower Village tilemap, 186 path cells, and final compact pull-off/open fire-pit finish. Connected north-east Ray's Base and east landmark exits. Building and sign sprites use the approved transparent PNGs.
+- Creekside café uses supplied entrance-window artwork and collision layout, with an east Ski Shop staircase and the existing changing room downstairs. The walk-up door is at the south-facing red deck; there are no exterior stairs or bridge.
+- Instructor readiness check unlocks talking to the student lineup; the lesson begins only with the group's explicit Start lesson choice.
+- Historical 256×256 square map uses approved region rectangles and traced routes. Board menu supports View, Take Brochure, Leave; the Bag map uses position anchors in the world, with an interim chair stop that allows viewing the map while riding. Run markers map current prototype progress to approximate traced mountain positions rather than a full playable mountain simulation.
+- Always open Get Ready with saved equipment/progress intact, and wrap item names in category lists.
+- Regression: node tests/game-flow.cjs. Reviewed phone-width screenshots in desktop Chrome; physical iPhone not tested.

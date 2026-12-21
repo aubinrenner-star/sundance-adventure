@@ -13,15 +13,15 @@ assert.equal(run('screen'),'dress');assert.equal(run('inventory().length'),9);as
 run("select()");assert.equal(run('equipped.jacket'),true);
 run("change('r')");assert.equal(run('dressItems().length'),2);run("select();cursor=1;select()");assert.equal(run('equipped.blackpants'),false);assert.equal(run('equipped.pants'),true);
 run("cursor=0;select()");assert.equal(run('equipped.pants'),false);assert.equal(run('equipped.blackpants'),true);
-run("change('r');change('r');select();cursor=1;select();cursor=2;select();back()");assert.equal(run('screen'),'world');assert.equal(run('area'),'ticketApproach');assert.equal(run('player.x'),32);
+run("change('r');change('r');select();cursor=1;select();cursor=2;select();back()");assert.equal(run('screen'),'world');assert.equal(run('area'),'ticketApproach');assert.equal(run('player.x'),64);
 for(let [key,x,y,axis,sign] of [['u',60,15,'y',-1],['d',60,105,'y',1],['l',15,60,'x',-1],['r',105,60,'x',1]]){
- run('close();player.x=45;player.y=131;clear()');
+ run('close();player.x=180;player.y=192;clear()');
  let start=run('player.'+axis);nav.onpointerdown(event(x,y));let tapped=run('player.'+axis);assert.equal(Math.sign(tapped-start),sign,key+' tap');
  nav.onpointerup(event(x,y));let stopped=run('player.'+axis);for(let i=0;i<4;i++)frame();assert.equal(run('player.'+axis),stopped,key+' tap release');
  nav.onpointerdown(event(x,y));let heldStart=run('player.'+axis);for(let i=0;i<8;i++)frame();let heldEnd=run('player.'+axis);assert.equal(Math.sign(heldEnd-heldStart),sign,key+' hold');assert.ok(Math.abs(heldEnd-heldStart)>5,key+' hold distance');
  nav.onpointerup(event(x,y));for(let i=0;i<4;i++)frame();assert.equal(run('player.'+axis),heldEnd,key+' hold release');
 }
-run('close();player.x=45;player.y=131');nav.onpointerdown(event(105,60));frame();nav.onpointercancel(event(105,60));let pos=run('player.x');frame();assert.equal(run('player.x'),pos);
+run('close();player.x=180;player.y=192');nav.onpointerdown(event(105,60));frame();nav.onpointercancel(event(105,60));let pos=run('player.x');frame();assert.equal(run('player.x'),pos);
 
 // Walk using collision-aware BFS, then interact via the same select() as A.
 function walkTo(type){
@@ -51,37 +51,35 @@ function travel(side,to){
  let dir={left:'[-1,0]',right:'[1,0]',up:'[0,-1]',down:'[0,1]'}[side];run('for(let i=0;i<15&&area==='+JSON.stringify(before)+';i++)move(...'+dir+',2)');
  assert.equal(run('area'),to);
 }
-run("enter('ticketApproach',32,132)");assert.equal(run('knownQuests().length'),0);
+run("enter('ticketApproach',64,350)");assert.equal(run('knownQuests().length'),0);
 walkTo('ticket');assert.equal(run('hasPass'),false);assert.equal(run('knownQuests().length'),0);
 run('select();select()');assert.match(run('dialogue[0]'),/Not enough coins/);assert.equal(run('coins'),0);assert.equal(run('validPass()'),false);
 run('select();cursor=1;select()');assert.equal(run('hasPass'),true);assert.equal(run('knownQuests()[0].title'),'Report to Ski School');assert.equal(run('lessonKnown'),false);run('close()');
 // Day pass succeeds without staff quests under a separate fresh state; restore staff state afterwards.
 run('hasPass=false;coins=100;ticket();select();select()');assert.equal(run('coins'),0);assert.equal(run('validPass()'),true);assert.equal(run('knownQuests().length'),0);run('dayPassDay=0;hasPass=true;saveProgress();close()');
-walkTo('board');run('cursor=1;select()');assert.equal(run('hasBrochure'),false);walkTo('board');run('select();close()');assert.equal(run('hasBrochure'),true);walkTo('board');run('select()');
-run("talk(entities.find(e=>e.id==='car1'));close();talk(entities.find(e=>e.id==='car1'));close();talk(entities.find(e=>e.id==='car2'));close();talk(entities.find(e=>e.id==='car3'));close()");assert.equal(run('coins'),2);assert.equal(run('Object.keys(carChecked).length'),3);
-// Entrance walk-back preserves progress and outfit.
-run("player.x=22;player.y=132;move(-1,0,15)");assert.equal(run('screen'),'dress');assert.equal(run('coins'),2);assert.equal(run('hasPass'),true);assert.equal(run('hasBrochure'),true);assert.equal(run('equipped.board'),true);run('back()');
-travel('right','creekside');travel('left','ticketApproach');travel('right','creekside');
-// Walk-through: approach café directly and keep moving inward, then reverse out.
-run("player.x=207.5;player.y=151;move(0,1,22)");assert.equal(run('area'),'cafe');run('move(0,1,8)');assert.equal(run('area'),'cafe');run('move(0,-1,35)');assert.equal(run('area'),'creekside');
-// Yurt walk-through, opposite direction exits; passing by must not enter.
-run("player.x=160;player.y=100;move(1,0,60)");assert.equal(run('area'),'creekside');run("player.x=206;player.y=120;move(0,-1,24)");assert.equal(run('area'),'yurt');run('move(0,-1,8)');assert.equal(run('area'),'yurt');run('move(0,1,32)');assert.equal(run('area'),'creekside');
+walkTo('board');run('select()');assert.equal(run('screen'),'map');assert.equal(run('hasBrochure'),false);let boardMarker=run('currentMapMarker()').join(',');for(let i=0;i<4;i++){run('mapRegion='+i+';select()');assert.equal(run('mapMode'),'detail');assert.ok(run('mapLabels().length')>0);run('select();back()');assert.equal(run('mapMode'),'overview');assert.equal(run('mapRegion'),i)}run('back()');assert.equal(run('screen'),'choice');run('cursor=2;select()');assert.equal(run('hasBrochure'),false);walkTo('board');run('cursor=1;select();select();close()');assert.equal(run('hasBrochure'),true);walkTo('board');run('cursor=1;select();close()');
+function mapFromBag(){run("screen='bag';bagCategory=4;cursor=bagItems().findIndex(i=>i.id==='map');select()");assert.equal(run('screen'),'map');return run('currentMapMarker()').join(',')}
+let baseMarker=mapFromBag();run('select();back();back()');assert.equal(run('screen'),'bag');assert.equal(run('bagItems()[cursor].id'),'map');run('close()');
+for(let id of ['car1','car1','car2','car3']){run("talk(entities.find(e=>e.id==='"+id+"'));close()")}assert.equal(run('coins'),2);assert.equal(run('Object.keys(carChecked).length'),3);
+// Navigate to each real approved piece and door. Return route saves all items.
+run("player.x=64;player.y=356;move(0,1,23)");assert.equal(run('screen'),'dress');assert.equal(run('coins'),2);assert.equal(run('hasPass'),true);assert.equal(run('hasBrochure'),true);assert.equal(run('equipped.board'),true);run('back()');
+for(let t of ['cafe','yurt']){run("var e=entities.find(e=>e.type==='"+t+"');player.x=e.x;player.y=e.y+14;move(0,-1,20)");assert.equal(run('area'),t);run('move(0,-1,8)');assert.equal(run('area'),t);run('move(0,1,45)');assert.equal(run('area'),'ticketApproach');}
 walkTo('cafe');assert.equal(run('area'),'cafe');walkTo('stairs');assert.equal(run('area'),'rentals');walkTo('changing');assert.equal(run('screen'),'dress');run('back()');assert.equal(run('area'),'rentals');
-walkTo('rentalStaff');run('close()');walkTo('exit');assert.equal(run('area'),'cafe');walkTo('exit');assert.equal(run('area'),'creekside');
+walkTo('rentalStaff');run('close()');walkTo('exit');assert.equal(run('area'),'cafe');walkTo('exit');assert.equal(run('area'),'ticketApproach');
 walkTo('yurt');walkTo('npc');assert.equal(run('coins'),2);run('select()');assert.equal(run('coins'),3);assert.equal(run('reportDone'),true);assert.equal(run('lessonKnown'),true);run('select();close()');
 walkTo('npc');assert.equal(run('coins'),3);run('cursor=2;select()');assert.match(run('dialogue.join(" ")'),/Staff-Issued Reds/);run('close()');
 walkTo('locker');assert.equal(run('screen'),'dress');run("change('r');cursor=1;select();back()");assert.equal(run('equipped.pants'),true);assert.equal(run('equipped.blackpants'),false);
-walkTo('npc');run('cursor=2;select();close()');assert.equal(run('rideMode'),'lesson');walkTo('finish');assert.equal(run('lessonDone'),true);run('close()');assert.equal(run('area'),'creekside');
+walkTo('npc');run('cursor=2;select();close()');assert.equal(run('lessonCleared'),true);assert.equal(run('rideMode'),'');walkTo('exit');walkTo('students');run('select();close()');assert.equal(run('rideMode'),'lesson');walkTo('finish');assert.equal(run('lessonDone'),true);run('close()');assert.equal(run('area'),'ticketApproach');
 run("screen='quests';questView=0;cursor=0");assert.equal(run('groupedQuests().length'),0);run("change('r')");assert.equal(run('groupedQuests().length'),2);run("cursor=1;select()");assert.equal(run('screen'),'questDetail');run('back()');assert.equal(run('cursor'),1);run('close()');
-travel('up','landmarks');for(let dest of ['edge','owl','deli','gift']){walkTo(dest);run('close()')}travel('down','creekside');
-travel('right','rayBase');run("toggleGear(starterItems[1])");assert.equal(run('equipped.pants'),false);
+travel('right','landmarks');for(let dest of ['edge','owl','deli','gift']){walkTo(dest);run('close()')}travel('left','ticketApproach');
+travel('up','rayBase');run("toggleGear(starterItems[1])");assert.equal(run('equipped.pants'),false);
 walkTo('lift');assert.doesNotMatch(run('dialogue.join(" ")'),/bike helmet/i);run('cursor=1;select()');run("toggleGear(starterItems[6])");walkTo('lift');assert.match(run('dialogue[0]'),/snowboard/);run('close();toggleGear(starterItems[6])');
 run("screen='bag';bagCategory=2;cursor=1;select();select();back();back();close()");assert.equal(run('equipped.helmet'),true);
 walkTo('lift');assert.match(run('dialogue.join(" ")'),/Is that a bike helmet/);run('cursor=1;select()');walkTo('lift');assert.doesNotMatch(run('dialogue.join(" ")'),/bike helmet/i);run('cursor=1;select()');
 run("screen='bag';bagCategory=3;cursor=2;select();select();back();back();close()");assert.equal(run('equipped.bindings'),false);
 walkTo('lift');assert.match(run('dialogue.join(" ")'),/bindings/);run('close()');walkTo('practice');assert.match(run('dialogue.join(" ")'),/bindings/);run('close()');
 run("toggleGear(starterItems[8])");walkTo('practice');run('select();close()');assert.equal(run('area'),'run');walkTo('finish');assert.match(run('dialogue[0]'),/Practice lap complete/);run('close()');
-walkTo('lift');run('select();close()');assert.equal(run('rideMode'),'ray');walkTo('finish');run('close()');
-travel('left','creekside');travel('left','ticketApproach');assert.equal(run('coins'),3);
+walkTo('lift');let liftLocation=mapFromBag();assert.notEqual(liftLocation,baseMarker);run('back();close()');walkTo('lift');run('select();close()');assert.equal(run('area'),'chair');let chairMarker=mapFromBag();assert.notEqual(chairMarker,liftLocation);run('back();close();select();close()');assert.equal(run('area'),'run');let topMarker=mapFromBag();assert.notEqual(topMarker,chairMarker);run('back();close();player.y=175');let runMarker=mapFromBag();assert.notEqual(runMarker,topMarker);run('back();close()');walkTo('finish');run('close()');
+travel('left','ticketApproach');assert.equal(run('coins'),3);
 assert.equal(JSON.parse(cache.get('sundance-v8-progress')).coins,3);
-console.log('PASS: categories and exclusive pants; touch controls; no spawn quest; day pass low funds and purchase; staff check-in and one-time reward; completed quests; parking coins; reversible paths and walk-through doors; wardrobe return, map, rentals, lift and lesson gates.');
+console.log('PASS v9: approved village, map zoom/caller/marker, students, café, categories and exclusive pants; touch controls; no spawn quest; day pass low funds and purchase; staff check-in and one-time reward; completed quests; parking coins; reversible paths and walk-through doors; wardrobe return, map, rentals, lift and lesson gates.');
