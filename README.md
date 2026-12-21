@@ -29,3 +29,12 @@ Run node tests/game-flow.cjs for simulated pointer and collision-aware gameplay 
 On first launch of v7 the player starts shirtless in white shorts, with all nine gear items owned but none equipped. Up/down selects; A toggles; B finishes. The wardrobe is available at Blake's locker and a changing spot downstairs at Sundance Mountain Outfitters. Both pants share a slot; the rest are independent. Gear renders on the original layered player art in both the preview and the walking world. The four approved original Drive PNGs (jacket, board, boots and bindings) are embedded unchanged. Other icons and player layers are placeholders. 
 The ticket approach, Creekside/yurt lane, Ray's base and pond/landmarks branch are separate scrolling maps, linked by reversible path-edge portals. Relative building relationships draw on the pre-remodel property map; the rightward progression is a compressed navigational layout, not literal compass directions. General Store, Deli, Owl Bar, pond and Rehearsal Hall are landmarks only. Whole mountain art remains schematic. Free-riding only checks pass, board and bindings; teaching additionally checks Staff-Issued Reds. The bike helmet remark is triggered once if equipped when boarding; a later helmet item may trigger an upgrade-specific remark. No new upgrade shop system in this pass. Version-specific local storage starts the new opening without altering older v6 progress keys. 
 Run node tests/game-flow.cjs for the gameplay regression including all reversible links and conditional gear reactions. Physical iPhone testing remains pending.
+
+## Version 8
+- Monogram Extended on world signs and all game menus; bottom dialogue with separate response stack.
+- Approved booth, standalone ticket sign, starter item, brochure, pass and coin art. Day pass temporarily shares the staff pass illustration.
+- Categorized wardrobe and Bag; returning on the opening path reopens dressing without resetting quests.
+- Free staff pass grants Report to Ski School, check-in awards one coin and unlocks Teach One Lesson. Active/Completed quest views and one-time parking finds persist.
+- Day pass costs 100 coins and is tied to the current in-game day; there is not yet a day-advance loop. Opening area only yields three coins currently.
+- Walk-through cafe and yurt doors and clean unoutlined paths; previous D-pad maintained.
+- Run `node tests/game-flow.cjs` for the regression suite. Phone-width visuals checked in desktop Chrome, not physical iPhone Safari.
