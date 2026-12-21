@@ -234,27 +234,28 @@ function checkTravel(){let s=scenes[area],l=links[area];if(!l)return false;let s
 let screen='world', cursor=0, dialogue=[], responses=[], selected=0, questSelected=0, mapZoom='mountain', fontTrial=false;
 // Explicit fresh-start link: back up and remove only this game's saved state,
  // then drop the query flag so ordinary refreshes retain the new playthrough.
+// This edition intentionally uses a separate save slot from V9.
+const explicitNewGame=false;
+const gameSaveKeys=["sundance-v10-bike-comment","sundance-v10-equipment","sundance-v10-lesson-cleared","sundance-v10-lesson-done","sundance-v10-lesson-known","sundance-v10-met-instructor","sundance-v10-pants-learned","sundance-v10-pass","sundance-v10-progress","sundance-v10-ready","sundance-v10-report-done","sundance-v10-trail-brochure","sundance-v10-upgrade-comment"];
 function freshStart(){
- if(typeof location==='undefined'||typeof URLSearchParams==='undefined')return false;
- const params=new URLSearchParams(location.search);
- if(params.get('fresh')!=='1')return false;
+ const explicit=explicitNewGame||(typeof location!=='undefined'&&(/\/new-game\.html$/.test(location.pathname||'')||/(?:^|[?&])fresh=1(?:&|$)/.test(location.search||'')));
+ if(!explicit)return false;
  try{
-  const keys=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>/^sundance-v[0-9]+-/.test(k||''));
-  const old=Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]));
-  if(keys.length)localStorage.setItem('sundance-save-backup',JSON.stringify(old));
-  for(const k of keys)localStorage.removeItem(k);
-  params.delete('fresh');history.replaceState(null,'',location.pathname+(params.size?'?'+params.toString():'')+location.hash);
-  return true;
- }catch(e){return false}
+  const old=Object.fromEntries(gameSaveKeys.map(k=>[k,localStorage.getItem(k)]).filter(([k,v])=>v!==null&&v!==undefined));
+  if(Object.keys(old).length)localStorage.setItem('sundance-v10-backup',JSON.stringify(old));
+  for(const k of gameSaveKeys)localStorage.removeItem(k);
+ }catch(e){}
+ try{history.replaceState(null,'','./index.html')}catch(e){}
+ return true;
 }
-freshStart();
+const newGameThisLoad=freshStart();
 const readFlag=k=>{try{return localStorage.getItem(k)==='yes'}catch{return false}}
 const saveFlag=k=>{try{localStorage.setItem(k,'yes')}catch{}};
-let visited=readFlag('sundance-v7-met-instructor'),hasPass=readFlag('sundance-v7-pass'),hasBrochure=readFlag('sundance-v7-trail-brochure'),lessonDone=readFlag('sundance-v7-lesson-done'),pantsLearned=readFlag('sundance-v7-pants-learned');
-let reportDone=readFlag('sundance-v8-report-done')||lessonDone,lessonKnown=readFlag('sundance-v8-lesson-known')||lessonDone;
+let visited=!newGameThisLoad&&readFlag('sundance-v10-met-instructor'),hasPass=!newGameThisLoad&&readFlag('sundance-v10-pass'),hasBrochure=!newGameThisLoad&&readFlag('sundance-v10-trail-brochure'),lessonDone=!newGameThisLoad&&readFlag('sundance-v10-lesson-done'),pantsLearned=!newGameThisLoad&&readFlag('sundance-v10-pants-learned');
+let reportDone=!newGameThisLoad&&readFlag('sundance-v10-report-done')||lessonDone,lessonKnown=!newGameThisLoad&&readFlag('sundance-v10-lesson-known')||lessonDone;
 let day=1,dayPassDay=0,coins=0,carChecked={};
-try{let x=JSON.parse(localStorage.getItem('sundance-v8-progress')||'{}');day=x.day||1;dayPassDay=x.dayPassDay||0;coins=Math.max(0,x.coins||0);carChecked=x.carChecked||{}}catch{}
-const saveProgress=()=>{try{localStorage.setItem('sundance-v8-progress',JSON.stringify({day,dayPassDay,coins,carChecked}))}catch{}};
+try{let x=JSON.parse(newGameThisLoad?'{}':localStorage.getItem('sundance-v10-progress')||'{}');day=x.day||1;dayPassDay=x.dayPassDay||0;coins=Math.max(0,x.coins||0);carChecked=x.carChecked||{}}catch{}
+const saveProgress=()=>{try{localStorage.setItem('sundance-v10-progress',JSON.stringify({day,dayPassDay,coins,carChecked}))}catch{}};
 const validPass=()=>hasPass||dayPassDay===day;
 const addCoins=n=>{coins+=n;saveProgress()};
 const starterItems=[
@@ -277,13 +278,13 @@ const bagItems=()=>inventory().filter(it=>categoryOf(it)===categories[bagCategor
 
 const inventory=()=>[...starterItems,...(hasPass?[pass]:[]),...(dayPassDay===day?[daypass]:[]),...(hasBrochure?[brochure]:[])];
 const equipped=Object.fromEntries(starterItems.map(i=>[i.id,false]));
-let gotReady=readFlag('sundance-v7-ready'),wardrobeOpening=!gotReady;
-try{let saved=JSON.parse(localStorage.getItem('sundance-v7-equipment')||'{}');for(let k of Object.keys(equipped))if(typeof saved[k]==='boolean')equipped[k]=saved[k]}catch{}
+let gotReady=!newGameThisLoad&&readFlag('sundance-v10-ready'),wardrobeOpening=!gotReady;
+try{let saved=JSON.parse(newGameThisLoad?'{}':localStorage.getItem('sundance-v10-equipment')||'{}');for(let k of Object.keys(equipped))if(typeof saved[k]==='boolean')equipped[k]=saved[k]}catch{}
 if(equipped.pants&&equipped.blackpants)equipped.blackpants=false;
-const saveGear=()=>{try{localStorage.setItem('sundance-v7-equipment',JSON.stringify(equipped))}catch{}};
+const saveGear=()=>{try{localStorage.setItem('sundance-v10-equipment',JSON.stringify(equipped))}catch{}};
 function toggleGear(it){let next=!equipped[it.id];if(next)for(let candidate of starterItems)if(candidate.slot===it.slot)equipped[candidate.id]=false;equipped[it.id]=next;saveGear()}
 function openWardrobe(opening=false){wardrobeOpening=opening;screen='dress';cursor=0;dressCategory=0;clear()}
-function finishWardrobe(){if(wardrobeOpening){gotReady=true;saveFlag('sundance-v7-ready');wardrobeOpening=false;enter('ticketApproach',64,350)}else close()}
+function finishWardrobe(){if(wardrobeOpening){gotReady=true;saveFlag('sundance-v10-ready');wardrobeOpening=false;enter('ticketApproach',64,350)}else close()}
 const mainItems=['Bag','Quest Log','Resume'];
 // Original layered pixel avatar. The same clothing state draws both live preview and world sprite.
 function blake(g,x,y,face='d',step=0){
@@ -317,18 +318,18 @@ function ticket(){
  say(['Morning! Here for a day ticket or your staff pass?'],[{label:'Day Pass (100 coins)',action:dayOffer},{label:'Staff Pass (free)',action:staffPickup},{label:'Leave',action:close}])
 }
 function dayOffer(){say(['A hundred coins. That’s just for today.','You have '+coins+' coins.'],[{label:'Buy it',action:()=>{if(coins<100){say(['Not enough coins. Want to look at your staff pass instead?'],[],false,ticket);return}coins-=100;dayPassDay=day;saveProgress();say(['All yours. See you up there.'])}},{label:'Back',action:ticket}])}
-function staffPickup(){if(!hasPass){hasPass=true;saveFlag('sundance-v7-pass')}say(['Here’s your staff pass. You’re good to ride.','First, check in at Ski School.'],[],false,ticketMenu)}
+function staffPickup(){if(!hasPass){hasPass=true;saveFlag('sundance-v10-pass')}say(['Here’s your staff pass. You’re good to ride.','First, check in at Ski School.'],[],false,ticketMenu)}
 function ticketMenu(){say(['Staff Season Pass ready.'],[{label:'Where’s Ski School?',action:()=>say(['Green yurt across from Creekside.'],[],false,ticketMenu)},{label:'Can I ride first?',action:()=>say(['Sure. Check in whenever you’re ready.'],[],false,ticketMenu)},{label:'See you later',action:close}])}
 function checkIn(){if(!hasPass||reportDone){instructorGreeting();return}
- reportDone=lessonKnown=true;saveFlag('sundance-v8-report-done');saveFlag('sundance-v8-lesson-known');addCoins(1);
+ reportDone=lessonKnown=true;saveFlag('sundance-v10-report-done');saveFlag('sundance-v10-lesson-known');addCoins(1);
  say(['You’re checked in! Here’s a coin.','To keep that pass, teach at least one lesson.'],[],false,instructorGreeting)
 }
 function inspectCar(e){if(carChecked[e.id]){say(['Nothing else in here.']);return}carChecked[e.id]=true;if(e.coin){addCoins(1);say(['Parking-lot tax. +1 coin.'])}else{saveProgress();say(['Nothing but old receipts.'])}}
 function missingGear(){return ['board','bindings'].filter(k=>!equipped[k]).map(k=>k==='board'?'snowboard':'bindings')}
 function ridingCheck(){let missing=missingGear();if(missing.length){say(['You need equipped '+missing.join(' and ')+'.','Check your Bag.']);return false}if(!validPass()){say(['Get a lift pass at the ticket office first.']);return false}return true}
 function startRun(mode){if(!ridingCheck())return;rideMode=mode;if(outside.includes(area))villageReturn={area,x:player.x,y:player.y};if(mode==='ray'){enter('chair',80,90);say(['Ray’s Lift • Riding uphill.','A at the top station to unload.']);return}enter('run',80,32);say([mode==='practice'?'Beginner practice lap.':mode==='lesson'?'Lesson started!':'Ray’s Lift • Top station','Follow the slope to FINISH.']);}
-let lessonCleared=readFlag('sundance-v9-lesson-cleared');
-function teach(){if(!lessonKnown){say(['Check in with the instructor first.']);return}if(lessonDone){say(['Nice work! Your season pass is yours.']);return}pantsLearned=true;saveFlag('sundance-v7-pants-learned');if(!equipped.pants){say(['Can’t send you out in those. Staff-Issued Reds required.','Your locker’s in the yurt.'],[],false,instructorGreeting);return}lessonCleared=true;saveFlag('sundance-v9-lesson-cleared');say(['You’re set. Your students are lined up outside.','Go say hi when you’re ready to start.'])}
+let lessonCleared=!newGameThisLoad&&readFlag('sundance-v10-lesson-cleared');
+function teach(){if(!lessonKnown){say(['Check in with the instructor first.']);return}if(lessonDone){say(['Nice work! Your season pass is yours.']);return}pantsLearned=true;saveFlag('sundance-v10-pants-learned');if(!equipped.pants){say(['Can’t send you out in those. Staff-Issued Reds required.','Your locker’s in the yurt.'],[],false,instructorGreeting);return}lessonCleared=true;saveFlag('sundance-v10-lesson-cleared');say(['You’re set. Your students are lined up outside.','Go say hi when you’re ready to start.'])}
 function instructorGreeting(){let opts=[];
  if(hasPass&&!reportDone)opts.push({label:'I’m here to check in.',action:checkIn});
  opts.push({label:'What should I do first?',action:()=>say(['Try a warm-up lap on the bunny hill if you want.'],[],false,instructorGreeting)},{label:'K2 Step Ins?',action:bindingsTopic});
@@ -338,9 +339,9 @@ function instructorGreeting(){let opts=[];
 function bindingsTopic(){say(['Instructor: K2 Step Ins? Bold.','Blake: They’re the future. Click in and go.'],[],false,instructorGreeting)}
 function liftOptions(){if(ridingCheck())say(['Ray’s Lift is loading.'],[{label:'Board lift',action:()=>startRun('ray')},{label:'Leave',action:close}])}
 function liftGreeting(){if(!ridingCheck())return;
- if(equipped.helmet&&!readFlag('sundance-v7-bike-comment')){saveFlag('sundance-v7-bike-comment');say(['Liftie: Is that a bike helmet?','Blake: Yeah. You can tell by the vents.'],[{label:'Board lift',action:()=>startRun('ray')},{label:'Leave',action:close}]);return}
+ if(equipped.helmet&&!readFlag('sundance-v10-bike-comment')){saveFlag('sundance-v10-bike-comment');say(['Liftie: Is that a bike helmet?','Blake: Yeah. You can tell by the vents.'],[{label:'Board lift',action:()=>startRun('ray')},{label:'Leave',action:close}]);return}
  // Future ski helmets can opt into a unique reaction by their actual equipped item id.
- if(starterItems.some(it=>it.slot==='Helmet'&&it.id!=='helmet'&&equipped[it.id])&&readFlag('sundance-v7-bike-comment')&&!readFlag('sundance-v7-upgrade-comment')){saveFlag('sundance-v7-upgrade-comment');say(['Liftie: Look at you. No vents.'],[{label:'Board lift',action:()=>startRun('ray')},{label:'Leave',action:close}]);return}
+ if(starterItems.some(it=>it.slot==='Helmet'&&it.id!=='helmet'&&equipped[it.id])&&readFlag('sundance-v10-bike-comment')&&!readFlag('sundance-v10-upgrade-comment')){saveFlag('sundance-v10-upgrade-comment');say(['Liftie: Look at you. No vents.'],[{label:'Board lift',action:()=>startRun('ray')},{label:'Leave',action:close}]);return}
  liftOptions()
 }
 function talk(e){
@@ -348,7 +349,7 @@ function talk(e){
  case 'ticket': ticket();break;
  case 'students':if(lessonDone)say(['Thanks for the lesson!']);else if(!lessonCleared||!lessonKnown)say(['We’re waiting for our instructor. Check in at Ski School.']);else if(!equipped.pants)say(['Staff-Issued Reds required to teach.']);else if(ridingCheck())say(['Ready, Coach Blake?'],[{label:'Start lesson',action:()=>startRun('lesson')},{label:'Not yet',action:close}]);break;
  case 'car':inspectCar(e);break;
- case 'npc':visited=true;saveFlag('sundance-v7-met-instructor');instructorGreeting();break;
+ case 'npc':visited=true;saveFlag('sundance-v10-met-instructor');instructorGreeting();break;
  case 'cafe':enterBuilding('cafe');break;
  case 'stairs':enter('rentals',80,121);break;
  case 'exit':if(area==='rentals')enter('cafe',213,166);else exitBuilding();break;
@@ -365,7 +366,7 @@ function talk(e){
  case 'lift':liftGreeting();break;
  case 'practice':if(ridingCheck())say(['Optional beginner practice.'],[{label:'Practice lap',action:()=>startRun('practice')},{label:'Leave',action:close}]);break;
  case 'unload':if(ridingCheck()){enter('run',80,32);say(['Ray’s Lift • Top station','Follow the slope to FINISH.'])}break;
- case 'finish':if(rideMode==='lesson'){if(!equipped.pants){say(['Put on Staff-Issued Reds to finish teaching.']);break}lessonDone=true;saveFlag('sundance-v7-lesson-done')}let done=rideMode;rideMode='';exitBuilding();say([done==='lesson'?'Lesson complete! Pass secured.':done==='practice'?'Practice lap complete!':'Ray’s lap complete!']);break;
+ case 'finish':if(rideMode==='lesson'){if(!equipped.pants){say(['Put on Staff-Issued Reds to finish teaching.']);break}lessonDone=true;saveFlag('sundance-v10-lesson-done')}let done=rideMode;rideMode='';exitBuilding();say([done==='lesson'?'Lesson complete! Pass secured.':done==='practice'?'Practice lap complete!':'Ray’s lap complete!']);break;
  case 'board':boardOptions();break;
  }
 }
@@ -416,7 +417,7 @@ function currentMapMarker(){
  let e=villageScene.entities.find(e=>e.type==='board');
  return [boardAnchor[0]+(c.x-e.x)/736*20,boardAnchor[1]+(c.y-e.y)/384*10];
 }
-function boardOptions(){say(['Sundance Trail Map'],[{label:'View Trail Map',action:()=>openMap('board')},{label:hasBrochure?'Brochure already taken':'Take Brochure',action:()=>{if(!hasBrochure){hasBrochure=true;saveFlag('sundance-v7-trail-brochure');say(['Trail Map Brochure added to your Bag.'],[],false,boardOptions)}else boardOptions()}},{label:'Leave',action:close}])}
+function boardOptions(){say(['Sundance Trail Map'],[{label:'View Trail Map',action:()=>openMap('board')},{label:hasBrochure?'Brochure already taken':'Take Brochure',action:()=>{if(!hasBrochure){hasBrochure=true;saveFlag('sundance-v10-trail-brochure');say(['Trail Map Brochure added to your Bag.'],[],false,boardOptions)}else boardOptions()}},{label:'Leave',action:close}])}
 function openMap(caller){mapCaller=caller;mapMode='overview';mapRegion=0;mapRunIndex=0;mapPicked=-1;screen='map';cursor=0;clear()}
 function mapLabels(){let [x,y,w,h]=mapRegions[mapRegion].zoomRect;return mapData.labels.filter(l=>['trail','lift','hub'].includes(l.kind)&&l.squareAnchor[0]>=x&&l.squareAnchor[0]<=x+w&&l.squareAnchor[1]>=y&&l.squareAnchor[1]<=y+h).sort((a,b)=>a.name.localeCompare(b.name))}
 function mapSelectRegion(i){mapRegion=i;mapMode='detail';mapRunIndex=0;mapPicked=-1;cursor=0}

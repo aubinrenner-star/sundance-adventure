@@ -81,5 +81,5 @@ walkTo('lift');assert.match(run('dialogue.join(" ")'),/bindings/);run('close()')
 run("toggleGear(starterItems[8])");walkTo('practice');run('select();close()');assert.equal(run('area'),'run');walkTo('finish');assert.match(run('dialogue[0]'),/Practice lap complete/);run('close()');
 walkTo('lift');let liftLocation=mapFromBag();assert.notEqual(liftLocation,baseMarker);run('back();close()');walkTo('lift');run('select();close()');assert.equal(run('area'),'chair');let chairMarker=mapFromBag();assert.notEqual(chairMarker,liftLocation);run('back();close();select();close()');assert.equal(run('area'),'run');let topMarker=mapFromBag();assert.notEqual(topMarker,chairMarker);run('back();close();player.y=175');let runMarker=mapFromBag();assert.notEqual(runMarker,topMarker);run('back();close()');walkTo('finish');run('close()');
 travel('left','ticketApproach');assert.equal(run('coins'),3);
-assert.equal(JSON.parse(cache.get('sundance-v8-progress')).coins,3);
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).coins,3);
 console.log('PASS v9: approved village, map zoom/caller/marker, students, café, categories and exclusive pants; touch controls; no spawn quest; day pass low funds and purchase; staff check-in and one-time reward; completed quests; parking coins; reversible paths and walk-through doors; wardrobe return, map, rentals, lift and lesson gates.');
