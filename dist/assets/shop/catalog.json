@@ -1,0 +1,756 @@
+{
+  "schema": 1,
+  "authority": "Approved Dec. 21 through-Creekside developer handoff; this is a machine-readable copy, not a game build. Historical Master Dialogue economy draft rows do not populate this catalog.",
+  "sourceHandoff": "https://docs.google.com/document/d/1cxoh3X_S5h0ibTD2TQqTAIFH-0lcTdklD1xJg9tWOFw/edit",
+  "roomLayout": "https://drive.google.com/file/d/1y1batl8azusuXoWl9XqrPy51akH1iyDe/view",
+  "zoomLayout": "https://drive.google.com/file/d/1Viai1jFLnRy-k5mqDQp6LmRns5eTYfDz/view",
+  "currency": "coins",
+  "entries": [
+    {
+      "id": "ski_helmet",
+      "name": "Ski Helmet",
+      "displayLabel": "Helmet",
+      "equipmentSlot": "helmet",
+      "description": "A snow helmet for riding the mountain.",
+      "buyCoins": 10,
+      "sellable": true,
+      "sellAtFullPriceBasis": 5,
+      "sprite": "Ski-Helmet.png",
+      "stockPerSave": 1,
+      "room": {
+        "anchor": [
+          189,
+          189
+        ],
+        "maxDrawPx": 82
+      },
+      "zoom": {
+        "skuSprite": "Ski-Helmet.png",
+        "displaySprite": "Ski-Helmet.png",
+        "artBox": [
+          64,
+          48,
+          85,
+          92
+        ],
+        "pegCenter": [
+          106,
+          42
+        ],
+        "tagBox": [
+          141,
+          102,
+          78,
+          44
+        ],
+        "labelBox": [
+          16,
+          150,
+          180,
+          52
+        ],
+        "labelCenter": [
+          106,
+          176
+        ]
+      }
+    },
+    {
+      "id": "ski_goggles",
+      "name": "Ski Goggles",
+      "displayLabel": "Goggles",
+      "equipmentSlot": "goggles",
+      "description": "Goggles with amber lenses and an adjustable strap.",
+      "buyCoins": 8,
+      "sellable": true,
+      "sellAtFullPriceBasis": 4,
+      "sprite": "Ski-Goggles.png",
+      "stockPerSave": 1,
+      "room": {
+        "anchor": [
+          322,
+          196
+        ],
+        "maxDrawPx": 84
+      },
+      "zoom": {
+        "skuSprite": "Ski-Goggles.png",
+        "displaySprite": "Ski-Goggles.png",
+        "artBox": [
+          280,
+          76,
+          92,
+          36
+        ],
+        "pegCenter": [
+          326,
+          70
+        ],
+        "tagBox": [
+          365,
+          102,
+          78,
+          44
+        ],
+        "labelBox": [
+          236,
+          150,
+          180,
+          52
+        ],
+        "labelCenter": [
+          326,
+          176
+        ]
+      }
+    },
+    {
+      "id": "riding_gloves",
+      "name": "Riding Gloves",
+      "displayLabel": "Riding gloves",
+      "equipmentSlot": "hands",
+      "description": "Insulated full-finger gloves with snug cuffs.",
+      "buyCoins": 6,
+      "sellable": true,
+      "sellAtFullPriceBasis": 3,
+      "sprite": "Upgraded-Gloves.png",
+      "stockPerSave": 1,
+      "room": {
+        "anchor": [
+          166,
+          282
+        ],
+        "maxDrawPx": 64
+      },
+      "zoom": {
+        "skuSprite": "Upgraded-Gloves.png",
+        "displaySprite": "Upgraded-Gloves.png",
+        "artBox": [
+          498,
+          58,
+          92,
+          72
+        ],
+        "pegCenter": [
+          544,
+          52
+        ],
+        "tagBox": [
+          583,
+          102,
+          78,
+          44
+        ],
+        "labelBox": [
+          454,
+          150,
+          180,
+          52
+        ],
+        "labelCenter": [
+          544,
+          176
+        ]
+      }
+    },
+    {
+      "id": "snowboard_bindings",
+      "name": "Snowboard Bindings",
+      "displayLabel": "Bindings",
+      "equipmentSlot": "bindings",
+      "description": "Strap-in bindings for compatible snowboard boots and boards.",
+      "buyCoins": 10,
+      "sellable": true,
+      "sellAtFullPriceBasis": 5,
+      "sprite": "Snowboard-Bindings.png",
+      "stockPerSave": 1,
+      "room": {
+        "anchor": [
+          267,
+          281
+        ],
+        "maxDrawPx": 69
+      },
+      "zoom": {
+        "skuSprite": "Snowboard-Bindings.png",
+        "displaySprite": "Snowboard-Bindings.png",
+        "artBox": [
+          60,
+          243,
+          92,
+          74
+        ],
+        "pegCenter": [
+          106,
+          237
+        ],
+        "tagBox": [
+          145,
+          288,
+          78,
+          44
+        ],
+        "labelBox": [
+          16,
+          336,
+          180,
+          52
+        ],
+        "labelCenter": [
+          106,
+          362
+        ]
+      }
+    },
+    {
+      "id": "pocket_wax",
+      "name": "Pocket Wax",
+      "displayLabel": "Pocket wax",
+      "equipmentSlot": null,
+      "description": "A pocket-size bar of snowboard wax.",
+      "buyCoins": 3,
+      "sellable": false,
+      "sellAtFullPriceBasis": null,
+      "sprite": "Pocket-Wax.png",
+      "stockPerSave": 1,
+      "room": {
+        "anchor": [
+          363,
+          281
+        ],
+        "maxDrawPx": 55
+      },
+      "zoom": {
+        "skuSprite": "Pocket-Wax.png",
+        "displaySprite": "Pocket-Wax.png",
+        "artBox": [
+          282,
+          234,
+          89,
+          92
+        ],
+        "pegCenter": [
+          326,
+          228
+        ],
+        "tagBox": [
+          363,
+          288,
+          78,
+          44
+        ],
+        "labelBox": [
+          236,
+          336,
+          180,
+          52
+        ],
+        "labelCenter": [
+          326,
+          362
+        ]
+      }
+    },
+    {
+      "id": "insulated_jacket",
+      "name": "Insulated Jacket",
+      "displayLabel": "Jacket",
+      "equipmentSlot": "torso",
+      "description": "A teal shell with a warm lining.",
+      "buyCoins": 12,
+      "sellable": true,
+      "sellAtFullPriceBasis": 6,
+      "sprite": "Insulated-Jacket.png",
+      "stockPerSave": 1,
+      "room": {
+        "anchor": [
+          939,
+          211
+        ],
+        "maxDrawPx": 101
+      },
+      "zoom": {
+        "skuSprite": "Insulated-Jacket.png",
+        "displaySprite": "Insulated-Jacket.png",
+        "artBox": [
+          498,
+          235,
+          92,
+          89
+        ],
+        "pegCenter": [
+          544,
+          229
+        ],
+        "tagBox": [
+          583,
+          288,
+          78,
+          44
+        ],
+        "labelBox": [
+          454,
+          336,
+          180,
+          52
+        ],
+        "labelCenter": [
+          544,
+          362
+        ]
+      }
+    },
+    {
+      "id": "snow_pants",
+      "name": "Snow Pants",
+      "displayLabel": "Snow pants",
+      "equipmentSlot": "legs",
+      "description": "Insulated riding pants. These are not staff red pants.",
+      "buyCoins": 10,
+      "sellable": true,
+      "sellAtFullPriceBasis": 5,
+      "sprite": "Snow-Pants.png",
+      "stockPerSave": 1,
+      "room": {
+        "anchor": [
+          1033,
+          210
+        ],
+        "maxDrawPx": 108
+      },
+      "zoom": {
+        "skuSprite": "Snow-Pants.png",
+        "displaySprite": "Snow-Pants.png",
+        "artBox": [
+          54,
+          420,
+          58,
+          92
+        ],
+        "pegCenter": [
+          83,
+          414
+        ],
+        "tagBox": [
+          105,
+          474,
+          78,
+          44
+        ],
+        "labelBox": [
+          8,
+          522,
+          151,
+          52
+        ],
+        "labelCenter": [
+          83,
+          548
+        ]
+      }
+    },
+    {
+      "id": "avalanche_pack_kit",
+      "name": "Avalanche Pack Kit",
+      "displayLabel": "Avalanche kit",
+      "equipmentSlot": null,
+      "description": "A reusable pack for later mountain outings.",
+      "buyCoins": 14,
+      "sellable": false,
+      "sellAtFullPriceBasis": null,
+      "sprite": "Avalanche-Pack-Kit.png",
+      "stockPerSave": 1,
+      "room": {
+        "anchor": [
+          1130,
+          210
+        ],
+        "maxDrawPx": 105
+      },
+      "zoom": {
+        "skuSprite": "Avalanche-Pack-Kit.png",
+        "displaySprite": "Avalanche-Pack-Kit.png",
+        "artBox": [
+          210,
+          420,
+          74,
+          92
+        ],
+        "pegCenter": [
+          247,
+          414
+        ],
+        "tagBox": [
+          277,
+          474,
+          78,
+          44
+        ],
+        "labelBox": [
+          172,
+          522,
+          151,
+          52
+        ],
+        "labelCenter": [
+          247,
+          548
+        ]
+      }
+    },
+    {
+      "id": "ski_boots",
+      "name": "Ski Boots",
+      "displayLabel": "Ski boots",
+      "equipmentSlot": "boots",
+      "description": "Rigid boots for skis, not snowboard bindings.",
+      "buyCoins": 8,
+      "sellable": true,
+      "sellAtFullPriceBasis": 4,
+      "sprite": "Ski-Boots.png",
+      "stockPerSave": 1,
+      "room": {
+        "anchor": [
+          958,
+          334
+        ],
+        "maxDrawPx": 88
+      },
+      "zoom": {
+        "skuSprite": "Ski-Boots.png",
+        "displaySprite": "Ski-Boots.png",
+        "artBox": [
+          365,
+          431,
+          92,
+          69
+        ],
+        "pegCenter": [
+          411,
+          425
+        ],
+        "tagBox": [
+          450,
+          474,
+          78,
+          44
+        ],
+        "labelBox": [
+          336,
+          522,
+          151,
+          52
+        ],
+        "labelCenter": [
+          411,
+          548
+        ]
+      }
+    },
+    {
+      "id": "snowboard_boots",
+      "name": "Snowboard Boots",
+      "displayLabel": "Snowboard boots",
+      "equipmentSlot": "boots",
+      "description": "Lace-up snowboard boots for compatible snowboard bindings.",
+      "buyCoins": 10,
+      "sellable": true,
+      "sellAtFullPriceBasis": 5,
+      "sprite": "Snowboard-Boots.png",
+      "stockPerSave": 1,
+      "room": {
+        "anchor": [
+          1095,
+          331
+        ],
+        "maxDrawPx": 93
+      },
+      "zoom": {
+        "skuSprite": "Snowboard-Boots.png",
+        "displaySprite": "Snowboard-Boots.png",
+        "artBox": [
+          529,
+          423,
+          92,
+          85
+        ],
+        "pegCenter": [
+          575,
+          417
+        ],
+        "tagBox": [
+          595,
+          474,
+          78,
+          44
+        ],
+        "labelBox": [
+          500,
+          522,
+          151,
+          52
+        ],
+        "labelCenter": [
+          575,
+          548
+        ]
+      }
+    },
+    {
+      "id": "skis",
+      "name": "Skis",
+      "displayLabel": "Skis",
+      "equipmentSlot": "skis",
+      "description": "Pair with ski boots to switch to skiing. Poles are optional.",
+      "buyCoins": 12,
+      "sellable": true,
+      "sellAtFullPriceBasis": 6,
+      "sprite": "Skis.png",
+      "stockPerSave": 1,
+      "room": {
+        "anchor": [
+          143,
+          605
+        ],
+        "maxDrawPx": 177,
+        "rackSprite": "Skis-Rack-Upright.png",
+        "rackScale": 3
+      },
+      "zoom": {
+        "skuSprite": "Skis.png",
+        "displaySprite": "Skis-Rack-Upright.png",
+        "artBox": [
+          62,
+          626,
+          42,
+          177
+        ],
+        "pegCenter": [
+          83,
+          620
+        ],
+        "tagBox": [
+          105,
+          772,
+          78,
+          44
+        ],
+        "labelBox": [
+          8,
+          820,
+          151,
+          52
+        ],
+        "labelCenter": [
+          83,
+          846
+        ]
+      }
+    },
+    {
+      "id": "ski_poles",
+      "name": "Ski Poles",
+      "displayLabel": "Ski poles",
+      "equipmentSlot": "poles",
+      "description": "A matching pair of ski poles. Optional for skiing.",
+      "buyCoins": 5,
+      "sellable": true,
+      "sellAtFullPriceBasis": 2,
+      "sprite": "Ski-Poles.png",
+      "stockPerSave": 1,
+      "room": {
+        "anchor": [
+          190,
+          607
+        ],
+        "maxDrawPx": 165,
+        "rackSprite": "Ski-Poles-Rack-Upright.png",
+        "rackScale": 3
+      },
+      "zoom": {
+        "skuSprite": "Ski-Poles.png",
+        "displaySprite": "Ski-Poles-Rack-Upright.png",
+        "artBox": [
+          223,
+          632,
+          48,
+          165
+        ],
+        "pegCenter": [
+          247,
+          626
+        ],
+        "tagBox": [
+          269,
+          772,
+          78,
+          44
+        ],
+        "labelBox": [
+          172,
+          820,
+          151,
+          52
+        ],
+        "labelCenter": [
+          247,
+          846
+        ]
+      }
+    },
+    {
+      "id": "all_mountain_snowboard",
+      "name": "All-Mountain Snowboard",
+      "displayLabel": "Snowboard",
+      "equipmentSlot": "board",
+      "description": "A regular snowboard for compatible snowboard boots and bindings.",
+      "buyCoins": 14,
+      "sellable": true,
+      "sellAtFullPriceBasis": 7,
+      "sprite": "All-Mountain-Snowboard.png",
+      "stockPerSave": 1,
+      "room": {
+        "anchor": [
+          265,
+          603
+        ],
+        "maxDrawPx": 181,
+        "rackSprite": "All-Mountain-Snowboard-Rack-Upright.png",
+        "rackScale": 3
+      },
+      "zoom": {
+        "skuSprite": "All-Mountain-Snowboard.png",
+        "displaySprite": "All-Mountain-Snowboard-Rack-Upright.png",
+        "artBox": [
+          387,
+          623,
+          48,
+          183
+        ],
+        "pegCenter": [
+          411,
+          617
+        ],
+        "tagBox": [
+          433,
+          772,
+          78,
+          44
+        ],
+        "labelBox": [
+          336,
+          820,
+          151,
+          52
+        ],
+        "labelCenter": [
+          411,
+          846
+        ]
+      }
+    },
+    {
+      "id": "splitboard",
+      "name": "Splitboard",
+      "displayLabel": "Splitboard",
+      "equipmentSlot": "board",
+      "description": "A board that splits for the climb and joins for the ride down.",
+      "buyCoins": 24,
+      "sellable": true,
+      "sellAtFullPriceBasis": 12,
+      "sprite": "Splitboard.png",
+      "stockPerSave": 1,
+      "room": {
+        "anchor": [
+          319,
+          607
+        ],
+        "maxDrawPx": 173,
+        "rackSprite": "Splitboard-Rack-Upright.png",
+        "rackScale": 3
+      },
+      "zoom": {
+        "skuSprite": "Splitboard.png",
+        "displaySprite": "Splitboard-Rack-Upright.png",
+        "artBox": [
+          548,
+          628,
+          54,
+          174
+        ],
+        "pegCenter": [
+          575,
+          622
+        ],
+        "tagBox": [
+          595,
+          772,
+          78,
+          44
+        ],
+        "labelBox": [
+          500,
+          820,
+          151,
+          52
+        ],
+        "labelCenter": [
+          575,
+          846
+        ]
+      }
+    }
+  ],
+  "bundle": {
+    "id": "skis_plus_ski_boots",
+    "buyCoins": 18,
+    "eligibleOnlyWhen": "both in stock and neither owned",
+    "recordBasis": {
+      "skis": 10,
+      "ski_boots": 8
+    },
+    "sellValueFromBundle": {
+      "skis": 5,
+      "ski_boots": 4
+    }
+  },
+  "starterSellCoins": {
+    "Bike Helmet": 1,
+    "Fog Machines": 1,
+    "Lost-and-Founds Gloves": 1,
+    "Ski Swap Jacket": 2,
+    "Thrift Store Seconds": 2,
+    "Rental Retirees": 2,
+    "K2 Step-Ins": 2,
+    "Yard Sale Special": 3
+  },
+  "foundSellCoins": {
+    "Loose-Ski-Pole.png": 2,
+    "Found-Mitten.png": 1
+  },
+  "rules": {
+    "matchExistingSaveIds": true,
+    "roomsAndZoomReadLiveStock": true,
+    "sellOffer": "floor(actual full consideration before trade-in divided by 2), or fixed starter/found offer",
+    "noOffersFor": [
+      "equipped",
+      "staff_red_pants",
+      "mandatory base layers",
+      "staff loaners",
+      "wax",
+      "avalanche pack",
+      "pass",
+      "quest item",
+      "food",
+      "drinks"
+    ],
+    "storeCreditWallet": false,
+    "tradeLimit": 1,
+    "buyNetCoins": "listed coins less identical trade offer; negative net is cash back",
+    "commit": "revalidate ownership/equipped/stock/balance; atomic; cancel, shortage, stale quote change nothing",
+    "restock": "only eligible catalog item sold or traded back to its own slot; no auto restock; no recreating sold starter gear",
+    "gearAutoEquip": false,
+    "fallbackAfterSellLastSet": "Allow warning + confirm after unequipping, then keep walking and local play. Ski School lends skis AND compatible boots without requiring coins or completed lesson. No staff-rule change. Loaners are returnable, unique and ineligible for sale.",
+    "woodWall": "Remove sprite, price tag and plaque without moving adjacent slots. No static merchandise. Small Sold label only in zoom if implemented; no interactive sold offer."
+  }
+}

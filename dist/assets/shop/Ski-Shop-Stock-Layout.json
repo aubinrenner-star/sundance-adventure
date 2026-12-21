@@ -1,0 +1,208 @@
+{
+  "roomPng": "Creekside-Ski-Shop-Empty-Shelves-With-Worker.png",
+  "roomSize": [
+    1295,
+    1215
+  ],
+  "coordinates": "top-left pixel origin; x and y are icon center anchors",
+  "currency": "coins",
+  "counterOpening": "Hey there. You buying or selling?",
+  "choices": [
+    "Buy Gear",
+    "Sell Gear",
+    "Leave"
+  ],
+  "oneCopyEveryItem": true,
+  "prices": "draft playtest values",
+  "items": [
+    {
+      "sprite": "Ski-Helmet.png",
+      "label": "Helmet",
+      "buyCoins": 10,
+      "shelf": "Left shelves",
+      "anchor": [
+        189,
+        189
+      ],
+      "maxDrawPx": 82,
+      "rotationDegCCW": 0
+    },
+    {
+      "sprite": "Ski-Goggles.png",
+      "label": "Goggles",
+      "buyCoins": 8,
+      "shelf": "Left shelves",
+      "anchor": [
+        322,
+        196
+      ],
+      "maxDrawPx": 84,
+      "rotationDegCCW": 0
+    },
+    {
+      "sprite": "Upgraded-Gloves.png",
+      "label": "Riding gloves",
+      "buyCoins": 6,
+      "shelf": "Left shelves",
+      "anchor": [
+        166,
+        282
+      ],
+      "maxDrawPx": 64,
+      "rotationDegCCW": 0
+    },
+    {
+      "sprite": "Snowboard-Bindings.png",
+      "label": "Bindings",
+      "buyCoins": 10,
+      "shelf": "Left shelves",
+      "anchor": [
+        267,
+        281
+      ],
+      "maxDrawPx": 69,
+      "rotationDegCCW": 0
+    },
+    {
+      "sprite": "Pocket-Wax.png",
+      "label": "Pocket wax",
+      "buyCoins": 3,
+      "shelf": "Left shelves",
+      "anchor": [
+        363,
+        281
+      ],
+      "maxDrawPx": 55,
+      "rotationDegCCW": 0
+    },
+    {
+      "sprite": "Insulated-Jacket.png",
+      "label": "Jacket",
+      "buyCoins": 12,
+      "shelf": "Right shelves",
+      "anchor": [
+        939,
+        211
+      ],
+      "maxDrawPx": 101,
+      "rotationDegCCW": 0
+    },
+    {
+      "sprite": "Snow-Pants.png",
+      "label": "Snow pants",
+      "buyCoins": 10,
+      "shelf": "Right shelves",
+      "anchor": [
+        1033,
+        210
+      ],
+      "maxDrawPx": 108,
+      "rotationDegCCW": 0
+    },
+    {
+      "sprite": "Avalanche-Pack-Kit.png",
+      "label": "Avalanche kit",
+      "buyCoins": 14,
+      "shelf": "Right shelves",
+      "anchor": [
+        1130,
+        210
+      ],
+      "maxDrawPx": 105,
+      "rotationDegCCW": 0
+    },
+    {
+      "sprite": "Ski-Boots.png",
+      "label": "Ski boots",
+      "buyCoins": 8,
+      "shelf": "Right shelves",
+      "anchor": [
+        958,
+        334
+      ],
+      "maxDrawPx": 88,
+      "rotationDegCCW": 0
+    },
+    {
+      "sprite": "Snowboard-Boots.png",
+      "label": "Snowboard boots",
+      "buyCoins": 10,
+      "shelf": "Right shelves",
+      "anchor": [
+        1095,
+        331
+      ],
+      "maxDrawPx": 93,
+      "rotationDegCCW": 0
+    },
+    {
+      "sprite": "Skis.png",
+      "label": "Skis",
+      "buyCoins": 12,
+      "shelf": "Board & ski rack",
+      "anchor": [
+        143,
+        605
+      ],
+      "maxDrawPx": 177,
+      "rotationDegCCW": 0,
+      "rackSprite": "Skis-Rack-Upright.png",
+      "rackScale": 3
+    },
+    {
+      "sprite": "Ski-Poles.png",
+      "label": "Ski poles",
+      "buyCoins": 5,
+      "shelf": "Board & ski rack",
+      "anchor": [
+        190,
+        607
+      ],
+      "maxDrawPx": 165,
+      "rotationDegCCW": 0,
+      "rackSprite": "Ski-Poles-Rack-Upright.png",
+      "rackScale": 3
+    },
+    {
+      "sprite": "All-Mountain-Snowboard.png",
+      "label": "Snowboard",
+      "buyCoins": 14,
+      "shelf": "Board & ski rack",
+      "anchor": [
+        265,
+        603
+      ],
+      "maxDrawPx": 181,
+      "rotationDegCCW": 0,
+      "rackSprite": "All-Mountain-Snowboard-Rack-Upright.png",
+      "rackScale": 3
+    },
+    {
+      "sprite": "Splitboard.png",
+      "label": "Splitboard",
+      "buyCoins": 24,
+      "shelf": "Board & ski rack",
+      "anchor": [
+        319,
+        607
+      ],
+      "maxDrawPx": 173,
+      "rotationDegCCW": 0,
+      "rackSprite": "Splitboard-Rack-Upright.png",
+      "rackScale": 3
+    }
+  ],
+  "skiBundle": {
+    "names": [
+      "Skis",
+      "Ski Boots"
+    ],
+    "total": 18,
+    "basis": [
+      10,
+      8
+    ]
+  },
+  "layoutRevision": "approved upright rack anchors; crisp native rack variants",
+  "wallArtNote": "For items with rackSprite, draw that PNG upright at rackScale and its marked anchor; no rotation or fractional resampling. Use sprite for regular Bag and catalog art. Use existing maxDrawPx for other items."
+}
