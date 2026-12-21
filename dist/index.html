@@ -232,6 +232,22 @@ function checkDoor(dx,dy){
 }
 function checkTravel(){let s=scenes[area],l=links[area];if(!l)return false;let side=player.x<=12?'left':player.x>=s.w-12?'right':player.y<=20?'up':player.y>=s.h-8?'down':null,p=l[side];if(p&&Math.abs((side==='left'||side==='right'?player.y:player.x)-p.at)<16){if(p.to==='wardrobe'){openWardrobe(true);return true}enter(p.to,p.x,p.y,true);return true}return false}
 let screen='world', cursor=0, dialogue=[], responses=[], selected=0, questSelected=0, mapZoom='mountain', fontTrial=false;
+// Explicit fresh-start link: back up and remove only this game's saved state,
+ // then drop the query flag so ordinary refreshes retain the new playthrough.
+function freshStart(){
+ if(typeof location==='undefined'||typeof URLSearchParams==='undefined')return false;
+ const params=new URLSearchParams(location.search);
+ if(params.get('fresh')!=='1')return false;
+ try{
+  const keys=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>/^sundance-v[0-9]+-/.test(k||''));
+  const old=Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]));
+  if(keys.length)localStorage.setItem('sundance-save-backup',JSON.stringify(old));
+  for(const k of keys)localStorage.removeItem(k);
+  params.delete('fresh');history.replaceState(null,'',location.pathname+(params.size?'?'+params.toString():'')+location.hash);
+  return true;
+ }catch(e){return false}
+}
+freshStart();
 const readFlag=k=>{try{return localStorage.getItem(k)==='yes'}catch{return false}}
 const saveFlag=k=>{try{localStorage.setItem(k,'yes')}catch{}};
 let visited=readFlag('sundance-v7-met-instructor'),hasPass=readFlag('sundance-v7-pass'),hasBrochure=readFlag('sundance-v7-trail-brochure'),lessonDone=readFlag('sundance-v7-lesson-done'),pantsLearned=readFlag('sundance-v7-pants-learned');
