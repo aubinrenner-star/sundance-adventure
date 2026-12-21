@@ -66,7 +66,29 @@ for(const e of entities.filter(e=>['npc','sign','sign2'].includes(e.type)))obsta
 for(let i=16;i<=32;i+=16)obstacles.push({x:i,y:184,w:16,h:5});
 for(let i=80;i<144;i+=16)obstacles.push({x:i,y:184,w:16,h:5});
 function flag(x,y){box(x,y-17,2,18,'k');box(x+2,y-16,8,6,'r');box(x+2,y-14,5,1,'w')}
-function sign(x,y,txt){box(x-1,y-2,3,7,'h');box(x-11,y-13,22,12,'k');box(x-10,y-12,20,10,'y');ctx.fillStyle=colors.k;ctx.font='bold 6px monospace';ctx.fillText(txt,x-8,y-5)}
+// Rasterize the original bold monospace face into a monochrome bitmap once per string.
+ // Keeping binary alpha prevents antialiased grey edges on the tiny game screen.
+const inkCanvas=document.createElement('canvas'),ink=inkCanvas.getContext('2d');
+const textCache=new Map();
+function pixelText(str,x,y,size=10,max=142){
+ const key=size+'|'+max+'|'+str;
+ let glyph=textCache.get(key);
+ if(!glyph){
+  inkCanvas.width=Math.ceil(max);inkCanvas.height=size+3;
+  ink.font='bold '+size+'px monospace';ink.textBaseline='alphabetic';ink.fillStyle=colors.k;
+  ink.fillText(str,0,size,max);
+  let data=ink.getImageData(0,0,inkCanvas.width,inkCanvas.height);
+  for(let i=0;i<data.data.length;i+=4){
+    data.data[i]=36;data.data[i+1]=55;data.data[i+2]=82;
+    data.data[i+3]=data.data[i+3]>=100?255:0;
+  }
+  ink.putImageData(data,0,0);
+  glyph=document.createElement('canvas');glyph.width=inkCanvas.width;glyph.height=inkCanvas.height;
+  glyph.getContext('2d').drawImage(inkCanvas,0,0);textCache.set(key,glyph);
+ }
+ ctx.imageSmoothingEnabled=false;ctx.drawImage(glyph,Math.round(x),Math.round(y-size));
+}
+function sign(x,y,txt){box(x-1,y-2,3,7,'h');box(x-15,y-14,30,13,'k');box(x-14,y-13,28,11,'y');pixelText(txt,x-12,y-5,8,25)}
 const bg=document.createElement('canvas');bg.width=W;bg.height=H;
 function scenery(){
 box(0,0,W,H,'s')
@@ -83,7 +105,7 @@ flag(152,198);flag(195,198)
 bg.getContext('2d').drawImage(ctx.canvas,0,0)
 }
 // Build static terrain at full map resolution, then draw a small camera window.
-ctx.canvas.width=W;ctx.canvas.height=H;scenery();ctx.canvas.width=160;ctx.canvas.height=144;
+ctx.canvas.width=W;ctx.canvas.height=H;scenery();ctx.canvas.width=160;ctx.canvas.height=144;ctx.imageSmoothingEnabled=false;
 let screen='world', cursor=0, dialogue=[], responses=[], selected=0, previous='menu';
 const inventory=[
  {name:'Cheap snowboard',desc:['Starter snowboard.','It gets you down.'],kind:'gear'},
@@ -102,9 +124,9 @@ function talk(e){
  if(e.type==='npc'){
   visited=true;try{localStorage.setItem('sundance-met-instructor','yes')}catch{}
   say(['Staff pass? Good.','K2 Step Ins? Bold.'],[
-   {label:'About my lesson',lines:['Check in with ski','school when ready.']},
-   {label:'Nice gear, right?',lines:['That is certainly','one way to put it.']},
-   {label:'See you later',lines:['Enjoy the mountain!']}
+   {label:'Best bindings.',lines:['That is certainly','one way to put it.']},
+   {label:'They are the future!',lines:['The future called.','It wants a word.']},
+   {label:'Click in and go!',lines:['I admire your','commitment.']}
   ]);
  }else if(e.type==='door')say(['SUNDANCE LODGE','Cocoa break at noon.']);
  else if(e.type==='sign')say(['LIFT  >','Follow the blue path','to the loading gate.']);
@@ -119,7 +141,7 @@ function move(dx,dy,d){if(dx||dy){player.facing=dx?dx>0?'r':'l':dy>0?'d':'u';let
  let steps=Math.ceil(d/3);for(let i=0;i<steps;i++){let a=player.x+dx*d/steps,b=player.y+dy*d/steps;if(valid(a,player.y))player.x=a;if(valid(player.x,b))player.y=b;}
 }}
 function windowBox(x,y,w,h){box(x,y,w,h,'k');box(x+2,y+2,w-4,h-4,'w');box(x+4,y+4,w-8,h-8,'k');box(x+5,y+5,w-10,h-10,'w')}
-function line(s,x,y,max=142){ctx.font='bold 10px monospace';ctx.fillStyle=colors.k;ctx.fillText(s,x,y,max)}
+function line(s,x,y,max=142){pixelText(s,x,y,10,max)}
 function textPanel(lines){let top=139-lines.length*12-10;windowBox(3,top,154,143-top);lines.forEach((s,i)=>line(s,12,top+16+i*12))}
 function choices(items,x,y,w){windowBox(x,y,w,items.length*13+14);items.forEach((s,i)=>line((cursor===i?'▶ ':'  ')+s,x+8,y+16+i*13,w-14))}
 function village(){
@@ -133,17 +155,17 @@ function village(){
 function render(){village();
  if(screen==='menu')choices(mainItems,69,7,87)
  if(screen==='dialog')textPanel(dialogue);
- if(screen==='choice'){textPanel(dialogue);choices(responses.map(r=>r.label),44,7,112)}
+ if(screen==='choice'){textPanel(dialogue);choices(responses.map(r=>r.label),9,7,148)}
  if(screen==='bag'){
   windowBox(3,3,154,138);line('BAG          0 COINS',12,19);
   inventory.forEach((it,i)=>line((cursor===i?'▶ ':'  ')+it.name,12,35+i*14));
   box(10,106,140,1,'k');line('A Inspect / Use',12,119);line('B Back',12,132)
  }
  if(screen==='item'){windowBox(3,3,154,138);line(inventory[selected].name,12,20);inventory[selected].desc.forEach((s,i)=>line(s,12,44+i*12));line(inventory[selected].kind==='gear'?'Equipped':'In Bag',12,88);line('B Back',12,130)}
- if(screen==='quests'){windowBox(3,3,154,138);line('QUEST LOG',12,19);line('Staff pass',12,43);line('Teach one lesson.',12,56);line('Optional for now.',12,69);line(visited?'Instructor met.':'Explore the base.',12,98);line('B Back',12,130)}
+ if(screen==='quests'){windowBox(3,3,154,138);line('QUEST LOG',12,19);line('FIRST LESSON',12,42);line('From: Ski School',12,55);line('Teach one lesson.',12,73);line('Status: Available',12,87);line(visited?'Instructor met.':'Explore the base.',12,106);line('B Back',12,130)}
  if(screen==='map'){windowBox(3,3,154,138);line('TRAIL MAP / BASE',12,19);
   ctx.imageSmoothingEnabled=false;ctx.drawImage(bg,36,29,87,76);line('LODGE',39,50,34);line('LIFT',94,48,25);
-  let mx=36+player.x/W*87,my=29+player.y/H*76;box(mx-2,my-2,5,5,'r');box(12,110,5,5,'r');line('YOU ARE HERE',21,117);line('Base sketch / B Back',12,130)
+  let mx=36+player.x/W*87,my=29+player.y/H*76;box(mx-2,my-2,5,5,'r');box(12,110,5,5,'r');line('YOU ARE HERE',21,117);line('Base preview / B Back',12,130)
  }
  let e=nearest();let hints={menu:'↑ ↓ Select   A OK   B Back',choice:'↑ ↓ Select   A OK   B Back',dialog:'A / B Close',bag:'↑ ↓ Browse   A Select   B Back',quests:'B Back',item:'B Back',map:'B Back'};
  let s=hints[screen]||(e?'A '+(e.type==='npc'?'Talk':e.type==='door'?'Inspect lodge':'Inspect')+'   •   Explore freely':'D-pad to explore');
