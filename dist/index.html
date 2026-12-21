@@ -1,0 +1,204 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#a9c4ca"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Blake’s Sundance Adventure</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:#a9c4ca;color:#233749;font:bold 14px monospace;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{width:min(100vw,62dvh,448px);container-type:inline-size;background:#f2e9cf;border-radius:6% 6% 16% 6%;box-shadow:inset 0 -8px #c6bda9,0 14px 0 #809fa8;padding-bottom:4cqw}
+header,footer,section{display:flex;align-items:center;justify-content:space-between}
+header{margin:0 6%;height:10cqw;letter-spacing:.16em;font:900 italic 5cqw Arial;letter-spacing:.08em}
+small{font: bold 2.8cqw monospace;letter-spacing:.12em}
+figure{margin:0 4%;background:#233749;padding:5%;border-radius:4cqw 4cqw 9cqw 4cqw;box-shadow:0 3px white}
+canvas{display:block;width:100%;image-rendering:pixelated;box-shadow:0 0 0 4px #142434}
+aside{color:#fff3d7;text-align:center;font-size:3.5cqw;margin:4cqw 0 0}
+section{margin:4cqw 6cqw 3cqw}
+nav{display:grid;grid-template-columns:repeat(3,12cqw);filter:drop-shadow(0 1.3cqw #111e2b)}
+button,i{border:none;background:#25262a;color:#a2a4a5;font:bold 4cqw monospace;border-radius:1cqw;height:12cqw;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+i{border-radius:0;display:grid;place-items:center}
+article{display:flex;gap:4cqw;transform:rotate(-22deg)}
+article button{background:#79273e;color:#fff2cf;border-radius:50%;width:17cqw;height:17cqw;box-shadow:-1cqw 1.3cqw #481725,inset 0 1cqw #a94960;font:900 7cqw Arial;transform:rotate(22deg)}
+.on{filter:brightness(.72);translate:0 1cqw}
+footer{margin:0 8%;height:10cqw;padding-bottom:3cqw}
+footer button{height:7cqw;width:21cqw;border-radius:5cqw;font-size:3cqw;background:#607581;color:white;box-shadow:0 3px #354855}
+</style>
+<main><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><canvas width=160 height=144 aria-label="Sundance game screen"></canvas><aside aria-live="polite"></aside></figure>
+<section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i>●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
+<footer><small>UTAH • 01</small><button id=m>MENU</button><small>///////</small></footer></main>
+<script>
+const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
+const colors={k:'#243752',w:'#fffdf1',s:'#edfaff',i:'#b6d8eb',g:'#397371',t:'#70aaa0',r:'#c34438',o:'#ff9760',y:'#ffda80',h:'#994e39'}
+function box(x,y,w,h,c){ctx.fillStyle=colors[c];ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function stamp(x,y,rows){rows.forEach((row,j)=>[...row].forEach((c,i)=>{if(colors[c])box(x+i,y+j,1,1,c)}))}
+const pine=['......kk......','.....kwwk.....','.....kwik.....','....kwwwik....','...kwwwwiik...','..kwwiigiigk..','...ktgggggk...','..kwwwwiiigk..','.kwwwiiigiigk.','kwwiigtggggggk','.kgtggggggggk.','..kkggggggkk..','....kkkkkk....','.....khhk.....','.....kkkk.....']
+function tree(x,y){box(x+2,y+13,12,3,'i');stamp(x,y,pine)}
+function person(x,y,npc=false,face='d',step=0){
+let rows=['....kkkkkk....','..kkrrrrrrkk..','.kroorrrrrhrk.','.krrrrrrrrrhk.','kkkkkkkkkkkkkk','khkyyykyyyykhk','khkwwykyywwkhk','.khkkkkkkkkhk.','..khoooooohk..','.kkkwwwwwwkkk.','krrrkkrrkrrrhk','krrrkrorkrrrhk','kkkhkrrrkrhkkk','.kkkkkkkkkkkk.','..kgggkkgggk..','..kkkkkkkkkk..']
+if(face=='u')rows.splice(4,5,'krrrrrrrrrrrhk','khhhhhhhhhhhhk','kkkkkkkkkkkkkk','.khhhhhhhhhhk.','..kkkkkkkkkk..')
+if(face=='r'||face=='l'){rows.splice(5,3,'khhhhhhkyyykyk','khhhhhhkwyykyk','.khhhhhkkkkkk.');if(face=='l')rows=rows.map(r=>[...r].reverse().join(''))}
+if(step)rows[15]=step==1?'..kkkk........':'........kkkk..'
+if(npc)rows=rows.map(r=>r.replaceAll('r','g').replaceAll('o','y').replaceAll('h','t'))
+stamp(x-7,y-15,rows)}
+function lodge(){
+box(18,21,62,36,'i');box(17,23,62,32,'k')
+for(let j=32;j<54;j+=4)box(19,j,58,3,'h')
+for(let x of [23,58]){box(x,36,15,13,'k');for(let i of [2,8])for(let j of [2,7])box(x+i,36+j,5,4,'y');box(x-1,48,17,2,'w')}
+box(41,35,14,20,'k');box(43,37,10,17,'o');box(44,38,8,6,'k');box(50,48,2,2,'k')
+box(65,6,8,15,'k');box(66,8,6,12,'h');box(64,5,10,3,'w')
+for(let j=0;j<20;j++){let x=23-Math.floor(j/2);box(x,12+j,96-x*2,1,'k');if(j&&j<18)box(x+2,12+j,92-x*2,1,j<5?'w':j<8?'i':'r')}
+for(let x=22;x<79;x+=8)box(x,21,2,8,'h')
+box(36,24,24,10,'k');stamp(41,26,['......ww......','.....wwww.....','..w.wwwwww.w..','.wwwwwwwwwwww.','wwwwwwwwwwwwww'])
+}
+
+const W=256,H=224, player={x:57,y:74,facing:'d',walk:0};
+const entities=[
+ {x:84,y:91,type:'npc',name:'Instructor'},
+ {x:57,y:65,type:'door',name:'Lodge'},
+ {x:111,y:100,type:'sign',name:'Lift sign'},
+ {x:174,y:65,type:'lift',name:'Lift gate'},
+ {x:174,y:166,type:'sign2',name:'Practice area sign'}
+];
+const trees=[];
+for(let j=0;j<H;j+=16)for(let i=0;i<W;i+=16)
+ if(i===0||i===W-16||j===0||j===H-16&&i!==48&&i!==64||
+ j===128&&(i===16||i===32||i===144||i===160||i===176||i===192)||j===144&&(i===96||i===112||i===128)||j===176&&i>192)
+ trees.push([i,j]);
+const obstacles=[{x:26,y:22,w:62,h:43},{x:153,y:18,w:42,h:44}];
+for(const [x,y] of trees)obstacles.push({x:x+1,y:y+4,w:14,h:11});
+for(const e of entities.filter(e=>['npc','sign','sign2'].includes(e.type)))obstacles.push({x:e.x-6,y:e.y-8,w:12,h:9});
+for(let i=16;i<=32;i+=16)obstacles.push({x:i,y:184,w:16,h:5});
+for(let i=80;i<144;i+=16)obstacles.push({x:i,y:184,w:16,h:5});
+function flag(x,y){box(x,y-17,2,18,'k');box(x+2,y-16,8,6,'r');box(x+2,y-14,5,1,'w')}
+function sign(x,y,txt){box(x-1,y-2,3,7,'h');box(x-11,y-13,22,12,'k');box(x-10,y-12,20,10,'y');ctx.fillStyle=colors.k;ctx.font='bold 6px monospace';ctx.fillText(txt,x-8,y-5)}
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;
+function scenery(){
+box(0,0,W,H,'s')
+box(48,62,19,162,'i');box(48,104,137,18,'i');box(165,65,20,56,'i');
+for(let i=0;i<180;i++){let a=i*73%W,b=i*i*17%H;box(a,b,2,1,'i')}
+for(let i=0;i<95;i++){let a=49+i*17%17,b=65+i*13%158;box(a,b,2,1,'w')}
+trees.forEach(t=>tree(...t));ctx.save();ctx.translate(9,9);lodge();ctx.restore()
+box(160,8,28,3,'k');box(173,9,2,28,'k');box(162,31,24,12,'k');box(164,33,20,8,'i');box(166,40,16,2,'h')
+box(154,47,5,16,'k');box(189,47,5,16,'k');box(155,50,3,7,'y');box(190,50,3,7,'y');box(159,54,30,7,'t');box(159,57,30,2,'w')
+sign(111,100,'LIFT>');sign(174,166,'RUN >')
+for(let j of [182,187]){box(16,j,32,2,'h');box(80,j,64,2,'h')}
+for(let i of [16,32,80,96,112,128]){box(i,178,4,14,'k');box(i-1,178,6,3,'w')}
+flag(152,198);flag(195,198)
+bg.getContext('2d').drawImage(ctx.canvas,0,0)
+}
+// Build static terrain at full map resolution, then draw a small camera window.
+ctx.canvas.width=W;ctx.canvas.height=H;scenery();ctx.canvas.width=160;ctx.canvas.height=144;
+let screen='world', cursor=0, dialogue=[], responses=[], selected=0, previous='menu';
+const inventory=[
+ {name:'Cheap snowboard',desc:['Starter snowboard.','It gets you down.'],kind:'gear'},
+ {name:'K2 Step Ins',desc:['Classic bindings.','A bold choice.'],kind:'gear'},
+ {name:'Basic snow gear',desc:['Jacket, gloves and','goggles.'],kind:'gear'},
+ {name:'Staff season pass',desc:['One lesson owed.','Lifts are included.'],kind:'item'},
+ {name:'Trail Map',desc:['Open the map to','plan your route.'],kind:'map'}
+];
+const mainItems=['Bag','Quest Log','Resume'];
+let visited=false;
+try{visited=localStorage.getItem('sundance-met-instructor')==='yes'}catch{}
+function close(){screen='world';cursor=0}
+function openMenu(){screen='menu';cursor=0}
+function say(lines,options=[]){screen=options.length?'choice':'dialog';dialogue=lines;responses=options;cursor=0;}
+function talk(e){
+ if(e.type==='npc'){
+  visited=true;try{localStorage.setItem('sundance-met-instructor','yes')}catch{}
+  say(['Staff pass? Good.','K2 Step Ins? Bold.'],[
+   {label:'About my lesson',lines:['Check in with ski','school when ready.']},
+   {label:'Nice gear, right?',lines:['That is certainly','one way to put it.']},
+   {label:'See you later',lines:['Enjoy the mountain!']}
+  ]);
+ }else if(e.type==='door')say(['SUNDANCE LODGE','Cocoa break at noon.']);
+ else if(e.type==='sign')say(['LIFT  >','Follow the blue path','to the loading gate.']);
+ else if(e.type==='lift')say(['Lift loading area.','More mountain access','coming in a later build.']);
+ else say(['Practice area >','Keep exploring!']);
+}
+function nearest(){
+ return entities.map(e=>({e,d:Math.hypot(e.x-player.x,e.y-player.y)})).filter(o=>o.d<=23).sort((a,b)=>a.d-b.d)[0]?.e;
+}
+function valid(x,y){return x>=9&&y>=18&&x<W-9&&y<H-5&&!obstacles.some(o=>x+4>o.x&&x-4<o.x+o.w&&y>o.y&&y-5<o.y+o.h)}
+function move(dx,dy,d){if(dx||dy){player.facing=dx?dx>0?'r':'l':dy>0?'d':'u';let n=Math.hypot(dx,dy);dx/=n;dy/=n;
+ let steps=Math.ceil(d/3);for(let i=0;i<steps;i++){let a=player.x+dx*d/steps,b=player.y+dy*d/steps;if(valid(a,player.y))player.x=a;if(valid(player.x,b))player.y=b;}
+}}
+function windowBox(x,y,w,h){box(x,y,w,h,'k');box(x+2,y+2,w-4,h-4,'w');box(x+4,y+4,w-8,h-8,'k');box(x+5,y+5,w-10,h-10,'w')}
+function line(s,x,y,max=142){ctx.font='bold 10px monospace';ctx.fillStyle=colors.k;ctx.fillText(s,x,y,max)}
+function textPanel(lines){let top=139-lines.length*12-10;windowBox(3,top,154,143-top);lines.forEach((s,i)=>line(s,12,top+16+i*12))}
+function choices(items,x,y,w){windowBox(x,y,w,items.length*13+14);items.forEach((s,i)=>line((cursor===i?'▶ ':'  ')+s,x+8,y+16+i*13,w-14))}
+function village(){
+ let ox=Math.round(Math.max(18,Math.min(W-160,player.x-80))),oy=Math.round(Math.max(0,Math.min(H-144,player.y-72)));
+ ctx.drawImage(bg,ox,oy,160,144,0,0,160,144)
+ ctx.save();ctx.translate(-ox,-oy)
+ let sprites=[{x:84,y:91,npc:true,facing:'d',walk:0},player].sort((a,b)=>a.y-b.y)
+ for(let p of sprites)person(p.x,p.y,p.npc,p.facing,p.walk?1+Math.floor(p.walk*10)%2:0)
+ ctx.restore();
+}
+function render(){village();
+ if(screen==='menu')choices(mainItems,69,7,87)
+ if(screen==='dialog')textPanel(dialogue);
+ if(screen==='choice'){textPanel(dialogue);choices(responses.map(r=>r.label),44,7,112)}
+ if(screen==='bag'){
+  windowBox(3,3,154,138);line('BAG          0 COINS',12,19);
+  inventory.forEach((it,i)=>line((cursor===i?'▶ ':'  ')+it.name,12,35+i*14));
+  box(10,106,140,1,'k');line('A Inspect / Use',12,119);line('B Back',12,132)
+ }
+ if(screen==='item'){windowBox(3,3,154,138);line(inventory[selected].name,12,20);inventory[selected].desc.forEach((s,i)=>line(s,12,44+i*12));line(inventory[selected].kind==='gear'?'Equipped':'In Bag',12,88);line('B Back',12,130)}
+ if(screen==='quests'){windowBox(3,3,154,138);line('QUEST LOG',12,19);line('Staff pass',12,43);line('Teach one lesson.',12,56);line('Optional for now.',12,69);line(visited?'Instructor met.':'Explore the base.',12,98);line('B Back',12,130)}
+ if(screen==='map'){windowBox(3,3,154,138);line('TRAIL MAP / BASE',12,19);
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(bg,36,29,87,76);line('LODGE',39,50,34);line('LIFT',94,48,25);
+  let mx=36+player.x/W*87,my=29+player.y/H*76;box(mx-2,my-2,5,5,'r');box(12,110,5,5,'r');line('YOU ARE HERE',21,117);line('Base sketch / B Back',12,130)
+ }
+ let e=nearest();let hints={menu:'↑ ↓ Select   A OK   B Back',choice:'↑ ↓ Select   A OK   B Back',dialog:'A / B Close',bag:'↑ ↓ Browse   A Select   B Back',quests:'B Back',item:'B Back',map:'B Back'};
+ let s=hints[screen]||(e?'A '+(e.type==='npc'?'Talk':e.type==='door'?'Inspect lodge':'Inspect')+'   •   Explore freely':'D-pad to explore');
+ if(hint.textContent!==s)hint.textContent=s
+}
+const held=new Map(), down=k=>[...held.values()].includes(k);let nextRepeat=0,lastDirection='';
+function count(){return screen==='menu'?mainItems.length:screen==='choice'?responses.length:screen==='bag'?inventory.length:0}
+function change(k){let n=count();if(n)cursor=(cursor+(k==='u'?-1:1)+n)%n}
+function select(){
+ if(screen==='world'){let e=nearest();if(e)talk(e);}
+ else if(screen==='menu'){let choice=mainItems[cursor];if(choice==='Resume')close();else{screen=choice==='Bag'?'bag':'quests';cursor=0}}
+ else if(screen==='choice'){let opt=responses[cursor];say(opt.lines)}
+ else if(screen==='dialog')close();
+ else if(screen==='bag'){selected=cursor;screen=inventory[cursor].kind==='map'?'map':'item'}
+ else if(screen==='item'||screen==='map'){screen='bag';cursor=selected}
+ else if(screen==='quests')openMenu()
+}
+function back(){if(screen==='item'||screen==='map'){screen='bag';cursor=selected}else if(screen==='bag'||screen==='quests')openMenu();else close()}
+const directions=['u','d','l','r'];
+function setHeld(id,k){
+ let old=held.get(id);if(old===k)return;
+ if(old)release(id);
+ held.set(id,k);document.getElementById(k).classList.add('on');
+ if(directions.includes(k)){
+  if(screen==='world')move(k==='r'?1:k==='l'?-1:0,k==='d'?1:k==='u'?-1:0,2);
+  else if(k==='u'||k==='d'){change(k);lastDirection=k;nextRepeat=performance.now()+280}
+ }else if(k==='a')select();else if(k==='b')back();else if(k==='m'){if(screen==='world')openMenu();else close();}
+ render()
+}
+function release(id){let k=held.get(id);held.delete(id);if(k&&!down(k))document.getElementById(k).classList.remove('on')}
+let nav=document.querySelector('nav');
+function navDir(e){let b=nav.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2;if(Math.abs(dx)<b.width/7&&Math.abs(dy)<b.height/7)return null;return Math.abs(dx)>Math.abs(dy)?dx<0?'l':'r':dy<0?'u':'d'}
+nav.onpointerdown=e=>{e.preventDefault();nav.setPointerCapture(e.pointerId);let k=navDir(e);if(k)setHeld(e.pointerId,k)}
+nav.onpointermove=e=>{if(!nav.hasPointerCapture(e.pointerId))return;let k=navDir(e);if(k)setHeld(e.pointerId,k);else release(e.pointerId)}
+nav.onpointerup=nav.onpointercancel=nav.onlostpointercapture=e=>release(e.pointerId)
+for(let el of document.querySelectorAll('article button,footer button')){
+ el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);setHeld(e.pointerId,el.id)}
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>release(e.pointerId)
+}
+const keys={ArrowLeft:'l',ArrowRight:'r',ArrowDown:'d',ArrowUp:'u',Enter:'a',z:'a',x:'b',Escape:'b',m:'m'};
+onkeydown=e=>{if(keys[e.key]){e.preventDefault();setHeld(e.key,keys[e.key])}};
+onkeyup=e=>release(e.key);
+function clear(){[...held.keys()].forEach(release)}
+onblur=clear;document.addEventListener('visibilitychange',clear)
+let last=performance.now();
+function tick(t){let dt=Math.min(.05,(t-last)/1000);last=t;
+ if(screen==='world'){
+  let dx=Number(down('r'))-Number(down('l')),dy=Number(down('d'))-Number(down('u'));
+  player.walk=dx||dy?player.walk+dt:0;move(dx,dy,dt*100)
+ }else if(count()){
+  let k=down('u')?'u':down('d')?'d':'';
+  if(k&&k===lastDirection&&t>=nextRepeat){change(k);nextRepeat=t+105;}
+ }
+ render();requestAnimationFrame(tick)
+}
+render();requestAnimationFrame(tick);
+if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></html>
