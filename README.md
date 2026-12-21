@@ -11,3 +11,11 @@ Phase 0 version 4 decisions:
 - Quest log includes named quest, issuer, objective and status.
 - Next artwork milestone: design Blake and instructor sprite sheets with front/back/side views and walk frames, after navigation and character proportions are approved.
 - Trail Map currently contains the base preview. Expand to accurate full-resort overview and zoom controls once official winter map geography is verified.
+
+## Phase 0 v5
+- Original nav pointer handlers, 100 px/s movement, tap nudge and release/cancel behavior retained. Node test `node tests/game-flow.cjs` exercises all directions including simulated touch taps, holds, release/cancel; actual iPhone Safari still requires a physical device.
+- World still rendered in 160×144 pixels. Dialogue, menu labels and world sign lettering are sharp native-resolution monospace; tested at 390 CSS px in desktop Chrome with normal zoom.
+- Instructor's optional three-way opening leads to lesson information, one bindings joke branch, or exit. The quest appears only after lesson info and its requirement are learned.
+- Physical map board unlocks persistent single brochure only via Take a brochure. Portable overview toggles between the schematic mountain and the local base. The overview is original prototype art, representing the whole resort's major zones and representative routes; it is not an exact ski-navigation map. Source: official 2026–27 winter trail map https://www.sundanceresort.com/site/assets/files/7710/26_27_winter_trail_map_final.pdf and mountain report https://www.sundanceresort.com/mountain-report. Exact trail geometry and difficulty mapping remain separate mountain design work.
+- Original pixel icons, saved equipped flags, and Bag item detail screens; character visuals remain unchanged.
+- The lift loading area, lodge interaction and existing world scope are unchanged.

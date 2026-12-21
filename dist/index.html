@@ -7,7 +7,40 @@ header,footer,section{display:flex;align-items:center;justify-content:space-betw
 header{margin:0 6%;height:10cqw;letter-spacing:.16em;font:900 italic 5cqw Arial;letter-spacing:.08em}
 small{font: bold 2.8cqw monospace;letter-spacing:.12em}
 figure{margin:0 4%;background:#233749;padding:5%;border-radius:4cqw 4cqw 9cqw 4cqw;box-shadow:0 3px white}
-canvas{display:block;width:100%;image-rendering:pixelated;box-shadow:0 0 0 4px #142434}
+.screen{position:relative;overflow:hidden;box-shadow:0 0 0 4px #142434;container-type:inline-size}
+.screen>canvas{display:block;width:100%;image-rendering:pixelated;aspect-ratio:160/144}
+.signs,.overlay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.world-sign{position:absolute;display:grid;place-items:center;color:#243752;background:#ffda80;font:900 clamp(12px,4.5cqw,18px)/1 monospace;white-space:nowrap;letter-spacing:-.04em;transform:translate(-50%,-50%)}
+.world-sign.board{background:#fffdf1;font-size:clamp(11px,4.1cqw,16px)}
+.overlay{font:700 clamp(14px,5cqw,19px)/1.22 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color:#243752;letter-spacing:-.035em}
+.panel{background:#fffdf1;border:2px solid #243752;outline:2px solid #fffdf1;box-shadow:inset 0 0 0 2px #fffdf1,inset 0 0 0 4px #243752;position:absolute;padding:10px}
+.overlay[hidden]{display:none}
+.panel.full{inset:5px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.panel.dialogue{left:5px;right:5px;bottom:5px;min-height:64px;padding:11px}
+.panel.options{left:5px;right:5px;top:5px;display:grid;gap:4px;padding:9px}
+.panel.menu{right:5px;top:5px;min-width:54%}
+.row-option{display:grid;grid-template-columns:15px minmax(0,1fr);align-items:center;gap:3px;min-height:24px}
+.row-option.selected{background:#e0ebdc}
+.row-option .cursor{visibility:hidden}.row-option.selected .cursor{visibility:visible}
+.panel h2{font:inherit;font-weight:900;margin:0;border-bottom:2px solid #243752;padding:0 0 5px;text-transform:uppercase}
+.panel p{margin:0}
+.panel .secondary{font-size:clamp(12px,4.3cqw,16px);font-weight:600}
+.panel .bottom{margin-top:auto;border-top:1px solid #243752;padding-top:5px}
+.bag-line{display:grid;grid-template-columns:15px 25px minmax(0,1fr);gap:4px;align-items:center;min-height:29px}
+.bag-line.selected{background:#e0ebdc}.bag-line .cursor{visibility:hidden}.bag-line.selected .cursor{visibility:visible}
+.item-icon{image-rendering:pixelated;width:25px;height:25px;object-fit:contain}.item-icon.large{width:64px;height:64px}
+.item-heading{display:flex;align-items:center;gap:9px}
+.quest-group{font-weight:900;border-bottom:1px solid #8fa9ad;padding-bottom:4px}
+.map-art{position:relative;flex:1;min-height:0;background:#b6d8eb;overflow:hidden;border:1px solid #243752}
+.map-art canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.map-art .map-label{position:absolute;font:bold clamp(10px,3.7cqw,14px)/1.05 monospace;background:#fffdf1;color:#243752;padding:2px 3px;white-space:nowrap}
+.map-art .map-marker{position:absolute;background:#79273e;color:#fffdf1;padding:3px;font:bold clamp(11px,3.8cqw,14px)/1 monospace;right:3%;bottom:4%;border:1px solid #243752}
+.map-art .map-marker:before{content:"● ";color:#fff2cf}.map-art .map-marker.local{width:10px;height:10px;padding:0;transform:translate(-50%,-50%);border:2px solid #fffdf1;box-shadow:0 0 0 1px #79273e;border-radius:50%;font-size:0}.map-art .map-marker.local:before{content:''}
+.map-options{display:grid;gap:1px}.map-options .row-option{min-height:20px}
+.map-title{display:flex;justify-content:space-between;align-items:baseline;gap:5px}
+.map-title .secondary{font-size:10px;text-transform:none}
+@media (max-width:360px){.panel{padding:8px}.panel.full{gap:3px}.row-option{min-height:20px}.bag-line{min-height:25px}.panel.options{gap:2px}.overlay{font-size:14px}.item-icon.large{width:48px;height:48px}}
+
 aside{color:#fff3d7;text-align:center;font-size:3.5cqw;margin:4cqw 0 0}
 section{margin:4cqw 6cqw 3cqw}
 nav{display:grid;grid-template-columns:repeat(3,12cqw);filter:drop-shadow(0 1.3cqw #111e2b)}
@@ -19,7 +52,7 @@ article button{background:#79273e;color:#fff2cf;border-radius:50%;width:17cqw;he
 footer{margin:0 8%;height:10cqw;padding-bottom:3cqw}
 footer button{height:7cqw;width:21cqw;border-radius:5cqw;font-size:3cqw;background:#607581;color:white;box-shadow:0 3px #354855}
 </style>
-<main><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><canvas width=160 height=144 aria-label="Sundance game screen"></canvas><aside aria-live="polite"></aside></figure>
+<main><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=160 height=144 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i>●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
 <footer><small>UTAH • 01</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script>
@@ -53,7 +86,8 @@ const entities=[
  {x:57,y:65,type:'door',name:'Lodge'},
  {x:111,y:100,type:'sign',name:'Lift sign'},
  {x:174,y:65,type:'lift',name:'Lift gate'},
- {x:174,y:166,type:'sign2',name:'Practice area sign'}
+ {x:174,y:166,type:'sign2',name:'Practice area sign'},
+ {x:119,y:74,type:'board',name:'Trail map board'}
 ];
 const trees=[];
 for(let j=0;j<H;j+=16)for(let i=0;i<W;i+=16)
@@ -63,32 +97,18 @@ for(let j=0;j<H;j+=16)for(let i=0;i<W;i+=16)
 const obstacles=[{x:26,y:22,w:62,h:43},{x:153,y:18,w:42,h:44}];
 for(const [x,y] of trees)obstacles.push({x:x+1,y:y+4,w:14,h:11});
 for(const e of entities.filter(e=>['npc','sign','sign2'].includes(e.type)))obstacles.push({x:e.x-6,y:e.y-8,w:12,h:9});
+obstacles.push({x:98,y:48,w:42,h:24});
 for(let i=16;i<=32;i+=16)obstacles.push({x:i,y:184,w:16,h:5});
 for(let i=80;i<144;i+=16)obstacles.push({x:i,y:184,w:16,h:5});
 function flag(x,y){box(x,y-17,2,18,'k');box(x+2,y-16,8,6,'r');box(x+2,y-14,5,1,'w')}
-// Rasterize the original bold monospace face into a monochrome bitmap once per string.
- // Keeping binary alpha prevents antialiased grey edges on the tiny game screen.
-const inkCanvas=document.createElement('canvas'),ink=inkCanvas.getContext('2d');
-const textCache=new Map();
-function pixelText(str,x,y,size=10,max=142){
- const key=size+'|'+max+'|'+str;
- let glyph=textCache.get(key);
- if(!glyph){
-  inkCanvas.width=Math.ceil(max);inkCanvas.height=size+3;
-  ink.font='bold '+size+'px monospace';ink.textBaseline='alphabetic';ink.fillStyle=colors.k;
-  ink.fillText(str,0,size,max);
-  let data=ink.getImageData(0,0,inkCanvas.width,inkCanvas.height);
-  for(let i=0;i<data.data.length;i+=4){
-    data.data[i]=36;data.data[i+1]=55;data.data[i+2]=82;
-    data.data[i+3]=data.data[i+3]>=100?255:0;
-  }
-  ink.putImageData(data,0,0);
-  glyph=document.createElement('canvas');glyph.width=inkCanvas.width;glyph.height=inkCanvas.height;
-  glyph.getContext('2d').drawImage(inkCanvas,0,0);textCache.set(key,glyph);
- }
- ctx.imageSmoothingEnabled=false;ctx.drawImage(glyph,Math.round(x),Math.round(y-size));
+function sign(x,y,txt){box(x-1,y-2,3,7,'h');box(x-15,y-14,30,13,'k');box(x-14,y-13,28,11,'y')}
+function mapBoard(x,y){
+ box(x-19,y-26,38,25,'k');box(x-17,y-24,34,21,'h');box(x-15,y-22,30,17,'w');
+ box(x-14,y-21,28,6,'i');box(x-12,y-14,4,5,'g');box(x-8,y-17,5,8,'t');box(x-3,y-19,4,10,'g');box(x+1,y-15,5,7,'t');box(x+7,y-13,5,4,'g')
+ box(x-14,y-27,28,7,'k');box(x-13,y-26,26,5,'w')
+ box(x-16,y-3,4,6,'h');box(x+12,y-3,4,6,'h')
+ box(x+13,y-8,7,6,'k');box(x+14,y-7,5,4,'y')
 }
-function sign(x,y,txt){box(x-1,y-2,3,7,'h');box(x-15,y-14,30,13,'k');box(x-14,y-13,28,11,'y');pixelText(txt,x-12,y-5,8,25)}
 const bg=document.createElement('canvas');bg.width=W;bg.height=H;
 function scenery(){
 box(0,0,W,H,'s')
@@ -98,7 +118,7 @@ for(let i=0;i<95;i++){let a=49+i*17%17,b=65+i*13%158;box(a,b,2,1,'w')}
 trees.forEach(t=>tree(...t));ctx.save();ctx.translate(9,9);lodge();ctx.restore()
 box(160,8,28,3,'k');box(173,9,2,28,'k');box(162,31,24,12,'k');box(164,33,20,8,'i');box(166,40,16,2,'h')
 box(154,47,5,16,'k');box(189,47,5,16,'k');box(155,50,3,7,'y');box(190,50,3,7,'y');box(159,54,30,7,'t');box(159,57,30,2,'w')
-sign(111,100,'LIFT>');sign(174,166,'RUN >')
+sign(111,100,'LIFT>');sign(174,166,'RUN >');mapBoard(119,74)
 for(let j of [182,187]){box(16,j,32,2,'h');box(80,j,64,2,'h')}
 for(let i of [16,32,80,96,112,128]){box(i,178,4,14,'k');box(i-1,178,6,3,'w')}
 flag(152,198);flag(195,198)
@@ -106,31 +126,52 @@ bg.getContext('2d').drawImage(ctx.canvas,0,0)
 }
 // Build static terrain at full map resolution, then draw a small camera window.
 ctx.canvas.width=W;ctx.canvas.height=H;scenery();ctx.canvas.width=160;ctx.canvas.height=144;ctx.imageSmoothingEnabled=false;
-let screen='world', cursor=0, dialogue=[], responses=[], selected=0, previous='menu';
-const inventory=[
- {name:'Cheap snowboard',desc:['Starter snowboard.','It gets you down.'],kind:'gear'},
- {name:'K2 Step Ins',desc:['Classic bindings.','A bold choice.'],kind:'gear'},
- {name:'Basic snow gear',desc:['Jacket, gloves and','goggles.'],kind:'gear'},
- {name:'Staff season pass',desc:['One lesson owed.','Lifts are included.'],kind:'item'},
- {name:'Trail Map',desc:['Open the map to','plan your route.'],kind:'map'}
+let screen='world', cursor=0, dialogue=[], responses=[], selected=0, questSelected=0, mapZoom='mountain';
+const readFlag=k=>{try{return localStorage.getItem(k)==='yes'}catch{return false}}
+const saveFlag=k=>{try{localStorage.setItem(k,'yes')}catch{}};
+let visited=readFlag('sundance-met-instructor'),lessonKnown=readFlag('sundance-lesson-known'),hasBrochure=readFlag('sundance-trail-brochure');
+const starterItems=[
+ {id:'board',name:'Cheap snowboard',desc:'Starter snowboard. It gets you down.',kind:'gear'},
+ {id:'bindings',name:'K2 Step Ins',desc:'Classic bindings. Click in and go.',kind:'gear'},
+ {id:'clothes',name:'Basic snow gear',desc:'Jacket, gloves and goggles.',kind:'gear'},
+ {id:'pass',name:'Staff season pass',desc:'Teach one lesson. Lifts are included.',kind:'item'}
 ];
+const brochure={id:'map',name:'Trail Map',desc:'A printed Sundance trail brochure.',kind:'map'};
+const inventory=()=>hasBrochure?[...starterItems,brochure]:starterItems;
+const equipped={board:true,bindings:true,clothes:true};
+try{let saved=JSON.parse(localStorage.getItem('sundance-equipment')||'{}');for(let k of Object.keys(equipped))if(typeof saved[k]==='boolean')equipped[k]=saved[k]}catch{}
 const mainItems=['Bag','Quest Log','Resume'];
-let visited=false;
-try{visited=localStorage.getItem('sundance-met-instructor')==='yes'}catch{}
+const lesson={giver:'Ski School Instructor',title:'Teach one lesson',desc:'Check in with the ski school instructor at the base. Teach at least one lesson to honor your staff pass.',requirement:'Wear red pants when teaching.',status:'Available'};
+const knownQuests=()=>lessonKnown?[lesson]:[];
+const groupedQuests=()=>[...knownQuests()].sort((a,b)=>a.giver.localeCompare(b.giver));
 function close(){screen='world';cursor=0}
 function openMenu(){screen='menu';cursor=0}
 function say(lines,options=[]){screen=options.length?'choice':'dialog';dialogue=lines;responses=options;cursor=0;}
+function instructorGreeting(){say(['Staff pass? Good. K2 Step Ins? Bold.'],[
+ {label:'What should I do first?',action:()=>{
+   lessonKnown=true;saveFlag('sundance-lesson-known');
+   say(['Check in with ski school at the base. Teach one lesson. Red pants required.'],[
+    {label:'Thanks!',action:close},
+    {label:'Ask about the Step Ins',action:bindingsTopic}
+   ]);
+ }},
+ {label:'My K2 Step Ins?',action:bindingsTopic},
+ {label:'Leave',action:close}
+]);}
+function bindingsTopic(){say(['Instructor: Still wearing those things?'],[
+ {label:'They’re the future. Click in and go.',action:()=>say(['I admire your commitment.'],[
+  {label:'Ask about ski school',action:()=>{lessonKnown=true;saveFlag('sundance-lesson-known');say(['Teach one lesson at ski school. Wear red pants.']);}},
+  {label:'Leave',action:close}
+ ])},
+ {label:'Leave',action:close}
+]);}
 function talk(e){
  if(e.type==='npc'){
-  visited=true;try{localStorage.setItem('sundance-met-instructor','yes')}catch{}
-  say(['Staff pass? Good.','K2 Step Ins? Bold.'],[
-   {label:'Best bindings.',lines:['That is certainly','one way to put it.']},
-   {label:'They are the future!',lines:['The future called.','It wants a word.']},
-   {label:'Click in and go!',lines:['I admire your','commitment.']}
-  ]);
+  visited=true;saveFlag('sundance-met-instructor');instructorGreeting();
  }else if(e.type==='door')say(['SUNDANCE LODGE','Cocoa break at noon.']);
  else if(e.type==='sign')say(['LIFT  >','Follow the blue path','to the loading gate.']);
  else if(e.type==='lift')say(['Lift loading area.','More mountain access','coming in a later build.']);
+ else if(e.type==='board'){screen='boardMap';cursor=0;mapZoom='mountain'}
  else say(['Practice area >','Keep exploring!']);
 }
 function nearest(){
@@ -140,10 +181,10 @@ function valid(x,y){return x>=9&&y>=18&&x<W-9&&y<H-5&&!obstacles.some(o=>x+4>o.x
 function move(dx,dy,d){if(dx||dy){player.facing=dx?dx>0?'r':'l':dy>0?'d':'u';let n=Math.hypot(dx,dy);dx/=n;dy/=n;
  let steps=Math.ceil(d/3);for(let i=0;i<steps;i++){let a=player.x+dx*d/steps,b=player.y+dy*d/steps;if(valid(a,player.y))player.x=a;if(valid(player.x,b))player.y=b;}
 }}
-function windowBox(x,y,w,h){box(x,y,w,h,'k');box(x+2,y+2,w-4,h-4,'w');box(x+4,y+4,w-8,h-8,'k');box(x+5,y+5,w-10,h-10,'w')}
-function line(s,x,y,max=142){pixelText(s,x,y,10,max)}
-function textPanel(lines){let top=139-lines.length*12-10;windowBox(3,top,154,143-top);lines.forEach((s,i)=>line(s,12,top+16+i*12))}
-function choices(items,x,y,w){windowBox(x,y,w,items.length*13+14);items.forEach((s,i)=>line((cursor===i?'▶ ':'  ')+s,x+8,y+16+i*13,w-14))}
+// World pixels remain 160x144; readable UI text is rendered natively at display resolution.
+const overlay=document.querySelector('.overlay'),signLayer=document.querySelector('.signs');
+const signs=[{x:111,y:92.5,width:28,height:10,text:'LIFT ›'},{x:174,y:158.5,width:28,height:10,text:'RUN ›'},{x:119,y:51,width:26,height:5,text:'MAP',board:true}];
+for(let s of signs){s.el=document.createElement('div');s.el.className='world-sign'+(s.board?' board':'');s.el.textContent=s.text;s.el.style.width=s.width/160*100+'%';s.el.style.height=s.height/144*100+'%';signLayer.append(s.el)}
 function village(){
  let ox=Math.round(Math.max(18,Math.min(W-160,player.x-80))),oy=Math.round(Math.max(0,Math.min(H-144,player.y-72)));
  ctx.drawImage(bg,ox,oy,160,144,0,0,160,144)
@@ -151,39 +192,92 @@ function village(){
  let sprites=[{x:84,y:91,npc:true,facing:'d',walk:0},player].sort((a,b)=>a.y-b.y)
  for(let p of sprites)person(p.x,p.y,p.npc,p.facing,p.walk?1+Math.floor(p.walk*10)%2:0)
  ctx.restore();
+ signs.forEach(s=>{s.el.style.left=(s.x-ox)/160*100+'%';s.el.style.top=(s.y-oy)/144*100+'%';s.el.hidden=s.x+s.width/2<ox||s.x-s.width/2>ox+160||s.y+s.height/2<oy||s.y-s.height/2>oy+144})
 }
-function render(){village();
- if(screen==='menu')choices(mainItems,69,7,87)
- if(screen==='dialog')textPanel(dialogue);
- if(screen==='choice'){textPanel(dialogue);choices(responses.map(r=>r.label),9,7,148)}
- if(screen==='bag'){
-  windowBox(3,3,154,138);line('BAG          0 COINS',12,19);
-  inventory.forEach((it,i)=>line((cursor===i?'▶ ':'  ')+it.name,12,35+i*14));
-  box(10,106,140,1,'k');line('A Inspect / Use',12,119);line('B Back',12,132)
- }
- if(screen==='item'){windowBox(3,3,154,138);line(inventory[selected].name,12,20);inventory[selected].desc.forEach((s,i)=>line(s,12,44+i*12));line(inventory[selected].kind==='gear'?'Equipped':'In Bag',12,88);line('B Back',12,130)}
- if(screen==='quests'){windowBox(3,3,154,138);line('QUEST LOG',12,19);line('FIRST LESSON',12,42);line('From: Ski School',12,55);line('Teach one lesson.',12,73);line('Status: Available',12,87);line(visited?'Instructor met.':'Explore the base.',12,106);line('B Back',12,130)}
- if(screen==='map'){windowBox(3,3,154,138);line('TRAIL MAP / BASE',12,19);
-  ctx.imageSmoothingEnabled=false;ctx.drawImage(bg,36,29,87,76);line('LODGE',39,50,34);line('LIFT',94,48,25);
-  let mx=36+player.x/W*87,my=29+player.y/H*76;box(mx-2,my-2,5,5,'r');box(12,110,5,5,'r');line('YOU ARE HERE',21,117);line('Base preview / B Back',12,130)
- }
- let e=nearest();let hints={menu:'↑ ↓ Select   A OK   B Back',choice:'↑ ↓ Select   A OK   B Back',dialog:'A / B Close',bag:'↑ ↓ Browse   A Select   B Back',quests:'B Back',item:'B Back',map:'B Back'};
- let s=hints[screen]||(e?'A '+(e.type==='npc'?'Talk':e.type==='door'?'Inspect lodge':'Inspect')+'   •   Explore freely':'D-pad to explore');
+const icons={
+ board:['............kk..','...........krrk.','..........krrrk.','.........krryk..','........krryk...','.......kryyk....','......kryrk.....','.....kryrk......','....krrrk.......','...kryrk........','..kryrk.........','.krrrk..........','krrrk...........','krrk............','.kk.............','................'],
+ bindings:['................','..kkkk....kkkk..','.kgggk...kgggk..','.kgggk...kgggk..','.kgggk...kgggk..','.kkggkk..kkggkk.','.kwwwwk..kwwwwk.','.ktggtk..ktggtk.','.kkggkk..kkggkk.','..kkkk....kkkk..','................','................','................','................','................','................'],
+ clothes:['.....kkkkkk.....','...kkrwwrrkk....','..krrkwwkrrrk...','.krrrkwwkrrrrk..','.krrrkwwkrrrrk..','.krrkkwwkkrrrk..','.kkk.kwwk.kkkk..','.....kwwk.......','.....kwwk.......','.....kkkk.......','....kggggk......','....kggggk......','....kggggk......','....kkkkkk......','................','................'],
+ pass:['......kkkk......','......kttk......','......kttk......','......kkkk......','...kkkkkkkkkk...','...kwwwwwwwwk...','...kwggggggwk...','...kwgwwwwgwk...','...kwggggggwk...','...kwwwwwwwwk...','...kwwkwwkwwk...','...kwwwwwwwwk...','...kkkkkkkkkk...','................','................','................'],
+ map:['................','.kkkkkkkkkkkkkk.','.kwwwwkwwwwkwwk.','.kwggwkwwgwkwwk.','.kgggwkgggwkggk.','.kwggwkggwwkggk.','.kwwgwkwwwwkwwk.','.kwwwwkwwwwkwwk.','.kwrwwkwwwwkwwk.','.kwwwrkwwwwkwwk.','.kkkkkkkkkkkkkk.','................','................','................','................','................']
+};
+function iconURL(id){
+ const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');
+ icons[id].forEach((r,y)=>[...r].forEach((k,x)=>{if(colors[k]){g.fillStyle=colors[k];g.fillRect(x,y,1,1)}}));return c.toDataURL();
+}
+const iconURLs=Object.fromEntries(Object.keys(icons).map(id=>[id,iconURL(id)]));
+const htmlEscape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const itemIcon=(id,large=false)=>'<img class="item-icon'+(large?' large':'')+'" src="'+iconURLs[id]+'" alt="">';
+function optionRows(items,idx=cursor){return items.map((label,i)=>'<div class="row-option'+(idx===i?' selected':'')+'"><span class="cursor">▶</span><span>'+htmlEscape(label)+'</span></div>').join('')}
+function full(contents){return '<div class="panel full">'+contents+'</div>'}
+function heading(label){return '<h2>'+htmlEscape(label)+'</h2>'}
+function mapHTML(board){let opts=board?(hasBrochure?['Leave']:['Take a brochure','Leave']):[mapZoom==='mountain'?'Local base view':'Whole mountain','Close'];
+ return full('<div class="map-title"><h2>TRAIL MAP</h2><span class="secondary">Schematic</span></div><div class="map-art"><canvas class="mountain-canvas" width="160" height="94"></canvas><div class="map-label" style="top:4%;left:4%">Bearclaw Summit</div><div class="map-label" style="top:28%;right:3%">Back Mountain</div><div class="map-label" style="top:49%;left:3%">Mid Mountain</div><div class="map-label" style="top:64%;right:3%">Front Mountain</div><div class="map-label" style="top:75%;left:5%">Wildwood</div><div class="map-marker">You Are Here</div></div><div class="secondary">'+(board?'Resort Village · Map board':mapZoom==='base'?'● You Are Here · Base area':'Resort Village · Base area')+'</div><div class="map-options">'+optionRows(opts)+'</div>')
+}
+function drawMountain(zoom){
+ const c=overlay.querySelector('.mountain-canvas');if(!c)return;const g=c.getContext('2d');
+ if(zoom==='base'){g.imageSmoothingEnabled=false;g.drawImage(bg,0,0,160,94);overlay.querySelectorAll('.map-label').forEach((e,i)=>{e.hidden=i>1;e.textContent=i===0?'Lodge':'Lift';e.style.top=i===0?'4%':'12%';e.style.left=i===0?'7%':'60%';e.style.right='auto'});let marker=overlay.querySelector('.map-marker');marker.style.right='auto';marker.style.bottom='auto';marker.classList.add('local');marker.style.left=player.x/W*100+'%';marker.style.top=player.y/H*100+'%';return}
+ function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
+ function poly(points,color){g.fillStyle=color;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
+ function path(points,color,width){g.strokeStyle=color;g.lineWidth=width;g.lineCap='square';g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}
+ rect(0,0,160,94,'#b6d8eb');
+ poly([[0,30],[20,13],[39,9],[56,26],[67,17],[87,4],[102,10],[120,23],[145,7],[160,25],[160,94],[0,94]],'#437b72')
+ poly([[0,55],[25,39],[42,16],[51,33],[69,30],[88,10],[105,24],[124,34],[145,14],[160,34],[160,94],[0,94]],'#83a6a2');
+ poly([[0,69],[21,55],[47,20],[67,48],[90,17],[113,50],[144,20],[160,45],[160,94],[0,94]],'#e7f2ef');
+ poly([[9,71],[46,24],[55,38],[32,59],[27,80],[15,94]],'#aacad7');poly([[81,27],[90,17],[115,49],[139,68],[143,93],[125,93],[109,60]],'#aacad7');
+ // Representative routes and lift corridors for the whole resort game overview.
+ for(const [pts,col] of [
+ [[[46,27],[40,41],[58,54],[78,73],[119,86]],'#398169'],
+ [[[90,18],[79,36],[98,51],[110,65],[119,86]],'#477eaf'],
+ [[[90,18],[113,32],[122,43],[108,64]],'#243752'],
+ [[[46,27],[61,35],[69,49],[78,73]],'#477eaf'],
+ [[[144,25],[129,49],[132,69],[119,86]],'#398169'],
+ [[[90,18],[64,16],[51,27],[40,42]],'#477eaf'],
+ [[[90,18],[107,52],[119,86]],'#b6483f'],
+ [[[119,86],[78,73],[58,54]],'#b6483f'],
+ [[[78,73],[90,18]],'#b6483f']
+ ])path(pts,col,2);
+ for(let y=32;y<92;y+=8)for(let x=4;x<158;x+=13){if((x*3+y*7)%11<4){rect(x,y,3,5,'#397371');rect(x-1,y+2,5,2,'#397371');rect(x+1,y+4,1,2,'#994e39')}}
+ for(let [x,y] of [[90,18],[78,73],[119,86],[58,54]]){rect(x-2,y-2,5,5,'#243752');rect(x-1,y-1,3,3,'#fffdf1')}
+ rect(114,82,12,8,'#994e39');rect(113,80,14,3,'#79273e');
+}
+let previousKey='';
+function renderOverlay(){
+ const key=JSON.stringify([screen,cursor,selected,questSelected,dialogue,responses.map(r=>r.label),hasBrochure,lessonKnown,equipped,mapZoom]);
+ if(key===previousKey)return;previousKey=key;overlay.hidden=screen==='world';if(screen==='world'){overlay.innerHTML='';return}
+ let html='';
+ if(screen==='menu')html='<div class="panel menu">'+optionRows(mainItems)+'</div>';
+ else if(screen==='dialog')html='<div class="panel dialogue">'+dialogue.map(s=>'<p>'+htmlEscape(s)+'</p>').join('')+'</div>';
+ else if(screen==='choice')html='<div class="panel dialogue">'+dialogue.map(s=>'<p>'+htmlEscape(s)+'</p>').join('')+'</div><div class="panel options">'+optionRows(responses.map(r=>r.label))+'</div>';
+ else if(screen==='bag')html=full(heading('BAG · 0 COINS')+inventory().map((it,i)=>'<div class="bag-line'+(cursor===i?' selected':'')+'"><span class="cursor">▶</span>'+itemIcon(it.id)+'<span>'+htmlEscape(it.name)+'</span></div>').join('')+'<div class="bottom secondary">A Inspect / Use · B Back</div>');
+ else if(screen==='item'){let it=inventory()[selected];html=full(heading('ITEM')+'<div class="item-heading">'+itemIcon(it.id,true)+'<strong>'+htmlEscape(it.name)+'</strong></div><p>'+htmlEscape(it.desc)+'</p><p class="secondary">'+(it.kind==='gear'?(equipped[it.id]?'Equipped':'Unequipped'):'In Bag')+'</p><div class="bottom">'+(it.kind==='gear'?optionRows([equipped[it.id]?'Unequip':'Equip'],0):'')+'<div class="secondary">B Back</div></div>')}
+ else if(screen==='quests'){let qs=groupedQuests();let rows=qs.map((q,i)=>(i===0||qs[i-1].giver!==q.giver?'<div class="quest-group">'+htmlEscape(q.giver)+'</div>':'')+'<div class="row-option'+(cursor===i?' selected':'')+'"><span class="cursor">▶</span><span>'+htmlEscape(q.title)+'</span></div>').join('');
+ html=full(heading('QUEST LOG')+(rows||'<p>No known quests yet.</p>')+'<div class="bottom secondary">A Details · B Back</div>')}
+ else if(screen==='questDetail'){let q=groupedQuests()[questSelected];html=full(heading(q.title)+'<p class="secondary">From '+htmlEscape(q.giver)+'</p><p>'+htmlEscape(q.desc)+'</p><p>'+htmlEscape(q.requirement)+'</p><p class="secondary">'+htmlEscape(q.status)+'</p><div class="bottom secondary">B Back</div>')}
+ else if(screen==='boardMap'||screen==='map')html=mapHTML(screen==='boardMap');
+ overlay.innerHTML=html;
+ if(screen==='boardMap'||screen==='map')drawMountain(mapZoom)
+}
+function render(){village();renderOverlay();
+ let e=nearest();let hints={menu:'↑ ↓ Select   A OK   B Back',choice:'↑ ↓ Select   A OK   B Back',dialog:'A / B Close',bag:'↑ ↓ Browse   A Select   B Back',quests:'↑ ↓ Browse   A Details',questDetail:'B Back',item:'A Select   B Back',map:'↑ ↓ Select   A OK   B Back',boardMap:'↑ ↓ Select   A OK   B Back'};
+ let s=hints[screen]||(e?'A '+(e.type==='npc'?'Talk':e.type==='door'?'Inspect lodge':e.type==='board'?'Read Trail Map':'Inspect')+'   •   Explore freely':'D-pad to explore');
  if(hint.textContent!==s)hint.textContent=s
 }
 const held=new Map(), down=k=>[...held.values()].includes(k);let nextRepeat=0,lastDirection='';
-function count(){return screen==='menu'?mainItems.length:screen==='choice'?responses.length:screen==='bag'?inventory.length:0}
+function count(){return screen==='menu'?mainItems.length:screen==='choice'?responses.length:screen==='bag'?inventory().length:screen==='quests'?groupedQuests().length:screen==='boardMap'?(hasBrochure?1:2):screen==='map'?2:0}
 function change(k){let n=count();if(n)cursor=(cursor+(k==='u'?-1:1)+n)%n}
 function select(){
  if(screen==='world'){let e=nearest();if(e)talk(e);}
  else if(screen==='menu'){let choice=mainItems[cursor];if(choice==='Resume')close();else{screen=choice==='Bag'?'bag':'quests';cursor=0}}
- else if(screen==='choice'){let opt=responses[cursor];say(opt.lines)}
+ else if(screen==='choice'){responses[cursor].action()}
  else if(screen==='dialog')close();
- else if(screen==='bag'){selected=cursor;screen=inventory[cursor].kind==='map'?'map':'item'}
- else if(screen==='item'||screen==='map'){screen='bag';cursor=selected}
- else if(screen==='quests')openMenu()
+ else if(screen==='bag'){selected=cursor;screen=inventory()[cursor].kind==='map'?'map':'item';if(screen==='map'){mapZoom='mountain';cursor=0}}
+ else if(screen==='item'){let it=inventory()[selected];if(it.kind==='gear'){equipped[it.id]=!equipped[it.id];try{localStorage.setItem('sundance-equipment',JSON.stringify(equipped))}catch{}}}
+ else if(screen==='boardMap'){if(!hasBrochure&&cursor===0){hasBrochure=true;saveFlag('sundance-trail-brochure');say(['Trail Map added to your Bag.'])}else close()}
+ else if(screen==='map'){if(cursor===0)mapZoom=mapZoom==='mountain'?'base':'mountain';else{screen='bag';cursor=selected}}
+ else if(screen==='quests'&&groupedQuests().length){questSelected=cursor;screen='questDetail'}
 }
-function back(){if(screen==='item'||screen==='map'){screen='bag';cursor=selected}else if(screen==='bag'||screen==='quests')openMenu();else close()}
+function back(){if(screen==='item'||screen==='map'){screen='bag';cursor=selected}else if(screen==='questDetail'){screen='quests';cursor=questSelected}else if(screen==='bag'||screen==='quests')openMenu();else close()}
 const directions=['u','d','l','r'];
 function setHeld(id,k){
  let old=held.get(id);if(old===k)return;
