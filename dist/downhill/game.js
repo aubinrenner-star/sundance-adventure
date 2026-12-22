@@ -22,8 +22,10 @@ function cleanProgress(q){
  v.total=Math.max(0,Math.floor(Number(v.total)||0));v.best=Math.max(0,Math.floor(Number(v.best)||0));
  if(q&&q.version!==8)for(const m of MOVES)if(v.landings[m.id]>0&&!v.learned.includes(m.id))v.learned.push(m.id);
  const selected=Array.isArray(v.slots)?[...new Set(v.slots.filter(id=>v.learned.includes(id)))].slice(0,4):[]; v.slots=[...selected,...Array(4-selected.length).fill(null)];
+ v.pipelineBest=Object.fromEntries(Object.entries(q?.pipelineBest||{}).filter(([k,v])=>/^pipeline-[a-z-]+$/.test(k)&&Number.isFinite(Number(v))).map(([k,v])=>[k,Math.max(0,Math.min(100000,Math.floor(Number(v))))]));
  v.sunAwards=q?.sunAwards&&typeof q.sunAwards==='object'?{...q.sunAwards}:{};for(const k of ['coins','sunDollars'])delete v[k];return v;
 }
+let pipelineEnabled=false,pipeSession=null;
 let state=cleanProgress(),runId=null,initialized=false,exitSent=false,lastHint='',woozy=false,paused=false,pauseAt=0,health=5,rescue=null;
 function send(type,payload={}){if(typeof parent==='object'&&parent!==window)parent.postMessage({type,runId,...payload},location.origin)}
 function save(){/* parent owns persistent progress; send only on full run or exit */}
@@ -72,6 +74,7 @@ function bankHUD(){return '<span>'+esc(course.name)+(course.preview?' · layout 
 const row=(m,i,sel,extra='')=>'<button class="move '+(sel?'current':'')+' '+extra+(mode==='air'||mode==='set'?' priced':'')+'" data-row="'+i+'" type="button"><span>▶</span><span>'+m.name+'</span>'+((mode==='air'||mode==='set')?'<span class="move-points">'+trickValue(m)+'</span>':'')+'</button>';
 const info=m=>'<div class="info"><div>TYPE/'+m.type+'</div><div>PTS '+trickValue(m)+'</div><div>LV '+level(m.id)+'/3</div></div>';
 function show(){
+ if(mode==='pipeline'){ui.innerHTML='';hint.textContent='Pipeline · Prepare tricks';relayHint();return}
  let m=selectedMove();let text='';
  if(mode==='set'&&clinicMove){let move=get(clinicMove);text='<section class="panel full"><div class="topline"><span class="title">DANI’S CLINIC</span></div><div class="summary"><div class="caption"><div>'+move.name+'</div><div class="mini">Land '+clinicNeeded+' more</div><div class="mini">A or B: Practice</div></div><img class="clinic-demo" src="assets/world/dani-'+clinicMove+'.png" alt="Dani demonstrates '+move.name+'"></div><div class="textbar">'+move.desc+'</div></section>';hint.textContent='A / B Practice · MENU Leave'}
  else if(mode==='set'&&sport==='ski'){text='<section class="panel full"><div class="topline"><span class="title">SKI DESCENT</span>'+heartHUD()+'</div><div class="summary"><div class="caption"><div>Navajo Cat Track</div><div class="mini">Easy return to the village</div><div class="mini">No snowboard tricks</div></div><canvas id="avatar" width="64" height="64"></canvas></div><div class="textbar">Follow the green trails downhill. A or B: Ride.</div></section>';hint.textContent='A / B Ride · MENU Leave'}
@@ -123,7 +126,7 @@ function normalizeRoute(raw){
   // A different named trail is a signed continuation everywhere, not an invisible seam.
   // Same-name split/rejoin sections remain uninterrupted; the authored graph is unchanged.
   const next=segs.find(d=>d.id===s.next);
-  const rawFork=s.fork||(!s.physicalFork&&next&&next.name!==s.name?{at:s.length,confirm:true,options:[{label:next.name,difficulty:next.difficulty,direction:'straight',target:next.id}],defaultTarget:next.id}:null);let opts=(Array.isArray(rawFork?.options)?rawFork.options:[]).filter(o=>o&&segs.some(d=>d.id===String(o.target))&&String(o.target)!==s.id).slice(0,4).map(o=>{let target=segs.find(d=>d.id===String(o.target));return {label:String(o.label||target.name),difficulty:grade(o.difficulty||target.difficulty),direction:['left','right','straight'].includes(o.direction)?o.direction:'straight',target:target.id,...(o.hike?{hike:true}:{})}});
+  const rawFork=s.fork||(!s.physicalFork&&next&&next.name!==s.name&&!(pipelineEnabled&&next.name==='Pipeline')?{at:s.length,confirm:true,options:[{label:next.name,difficulty:next.difficulty,direction:'straight',target:next.id}],defaultTarget:next.id}:null);let opts=(Array.isArray(rawFork?.options)?rawFork.options:[]).filter(o=>o&&segs.some(d=>d.id===String(o.target))&&String(o.target)!==s.id).slice(0,4).map(o=>{let target=segs.find(d=>d.id===String(o.target));return {label:String(o.label||target.name),difficulty:grade(o.difficulty||target.difficulty),direction:['left','right','straight'].includes(o.direction)?o.direction:'straight',target:target.id,...(o.hike?{hike:true}:{})}});
   s.fork=opts.length>1||(opts.length===1&&rawFork.confirm)?{confirm:!!rawFork.confirm,wait:!!rawFork.wait,at:num(rawFork.at,s.length,10,s.length),options:opts,defaultTarget:opts.some(o=>o.target===String(rawFork.defaultTarget))?String(rawFork.defaultTarget):(opts.find(o=>o.direction==='straight')||opts[0]).target}:null;
  }
  return {id,name,difficulty,speedScale:num(raw.speedScale,1,1,2),coinCap:num(raw.coinCap,ECONOMY[bucket(difficulty)].coinCap,0,5),goal:num(raw.goal,ECONOMY[bucket(difficulty)].target,1,10000),preview:!!raw.preview,segments:segs,startSegment:segs.some(s=>s.id===String(raw.startSegment))?String(raw.startSegment):segs[0].id};
@@ -134,7 +137,31 @@ function setSegment(id){
  if(run){run.routeNames.push(segment.name);run.visited.add(segment.id)}return true
 }
 function keyFor(id){return segment.id+':'+id}
-function travelTo(id){if(!segments.some(s=>s.id===id)||run.visited.has(id))return false;setSegment(id);run.x=center(0);run.y=0;return true}
+function travelTo(id){const target=segments.find(s=>s.id===id);if(!target||run.visited.has(id))return false;if(pipelineEnabled&&!clinicMove&&sport==='snowboard'&&!run.pipeDone&&target.name==='Pipeline'){if(beginPipe(target))return true}setSegment(id);run.x=center(0);run.y=0;return true}
+const pipeOrder=['pipeline-upper','pipeline-jamies-merge','pipeline-sting-merge','pipeline-jango-merge','pipeline-wonderboy-merge','pipeline-vertigo-merge','pipeline-approach'];
+function pipePost(type,data={}){pipeSession?.frame?.contentWindow?.postMessage({type,...data},location.origin)}
+function beginPipe(target){
+ let chain=[],cur=target;while(cur&&cur.name==='Pipeline'&&!chain.includes(cur.id)){chain.push(cur.id);cur=segments.find(s=>s.id===cur.next)}
+ if(!cur||!chain.length)return false;
+ const frame=document.createElement('iframe');frame.className='pipeline-frame';frame.title='Pipeline';frame.src='pipeline/?embedded=1&v=80';document.getElementById('screen').append(frame);
+ pipeSession={frame,entry:target.id,chain,resume:cur.id,ready:false,finished:false,healthAtEntry:health};mode='pipeline';held.clear();padKey=null;forkChoice=null;ui.innerHTML='';hint.textContent='Pipeline · Prepare tricks';relayHint();return true
+}
+function pipeArt(){let frames={};for(let pose of ACTIONS){try{const im=dressedAction(pose);if(!im||!(im.naturalWidth||im.width))continue;const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;c.getContext('2d').drawImage(im,0,0);frames[pose]=c.toDataURL()}catch{}}return frames}
+function handlePipeEvent(e){
+ const p=pipeSession,m=e.data;if(!p||e.source!==p.frame.contentWindow||e.origin!==location.origin||!m||typeof m!=='object')return;
+ if(m.type==='sundance-pipeline-ready'&&!p.ready){p.ready=true;const idx=Math.max(0,pipeOrder.indexOf(p.entry));pipePost('sundance-pipeline-init',{learned:state.learned,health,offset:Math.round(idx/pipeOrder.length*4660),coinAllowance:Math.max(0,reward.coinCap-run.coins),best:state.pipelineBest[p.entry]||0,frames:pipeArt()});if(paused)pipePost('sundance-pipeline-pause',{paused:true});return}
+ if(!p.ready||p.finished)return;
+ if(m.type==='sundance-pipeline-hint'&&typeof m.text==='string'){hint.textContent=m.text.slice(0,140);relayHint();return}
+ if(m.type==='sundance-pipeline-health'&&Number.isInteger(m.health)&&m.health>=0&&m.health<=health){health=m.health;send('sundance:health',{health});return}
+ if(m.type==='sundance-pipeline-quit'&&health>0){p.finished=true;p.frame.remove();pipeSession=null;exitRun();return}
+ if(m.type==='sundance-pipeline-rescue'&&health===0&&m.previousHealth===0&&m.health===5){p.finished=true;p.frame.remove();pipeSession=null;health=5;exitSent=true;mode='exit';send('sundance:patrol-rescue',{health:5,previousHealth:0,routeId:course.id,clinicMove});return}
+ if(m.type!=='sundance-pipeline-complete'||health<=0||m.health!==health||!Number.isInteger(m.coins)||m.coins<0||m.coins>Math.min(3,reward.coinCap-run.coins)||!Number.isFinite(m.score)||m.score<0||m.score>100000||!Number.isFinite(m.time)||m.time<=0||m.time>3600)return;
+ p.finished=true;run.pipeDone=true;state.pipelineBest[p.entry]=Math.max(state.pipelineBest[p.entry]||0,Math.floor(m.score));run.coins+=m.coins;run.elapsed+=m.time;
+ for(const id of ['ollie','nollie','nosepress','tailpress']){if(!state.learned.includes(id))continue;const n=Math.max(0,Math.min(100,Math.floor(Number(m.landCounts?.[id])||0)));for(let i=0;i<n;i++){run.trickScore+=trickValue(get(id));run.landCounts[id]=(run.landCounts[id]||0)+1;run.clean++;run.attempts++;state.landings[id]=(state.landings[id]||0)+1;state.total++}}
+ const falls=Math.max(0,Math.min(4,Math.floor(Number(m.falls)||0)));run.falls+=falls;run.attempts+=falls;run.penalties+=falls*10;
+ for(const id of p.chain){run.visited.add(id)}run.routeNames.push('Pipeline');updateScore();
+ p.frame.remove();pipeSession=null;mode='ride';setSegment(p.resume);run.x=center(0);run.y=0;run.vx=0;run.speed=26;held.clear();padKey=null;show();tell('Continuing on '+segment.name);
+}
 function maybeFork(oldY,newY,now){
  if(mode!=='ride')return false;
  if(segment.physicalFork&&newY>=segment.physicalFork.at&&!run.forks.has(segment.id)){
@@ -152,6 +179,7 @@ function maybeFork(oldY,newY,now){
 function chooseFork(i){
  if(mode!=='fork'||!forkChoice)return false;const opt=forkChoice.options[i]||forkChoice.options.find(o=>o.target===forkChoice.defaultTarget);if(!opt)return false;
  if(!travelTo(opt.target))return false;
+ if(mode==='pipeline'){forkChoice=null;return true}
  mode='ride';index=0;forkChoice=null;held.clear();padKey=null;if(segment.arrivalOnly){finish();return true}show();tell('Continuing on '+segment.name);return true;
 }
 function updateFork(t){if(mode!=='fork'||forkChoice.limit===null)return;const r=Math.max(0,forkChoice.limit-(t-forkChoice.opened));const c=$('forkClock');if(c)c.textContent=(r/1000).toFixed(1);if(r<=0)chooseFork(forkChoice.options.findIndex(o=>o.target===forkChoice.defaultTarget))}
@@ -365,20 +393,21 @@ function rescueFrame(dt){
  drawVillage(run.y,true);
  relayHint();
 }
-function loop(t){if(paused||exitSent){last=t;requestAnimationFrame(loop);return}if(padKey&&(mode==='set'||mode==='air'||mode==='library'||mode==='fork')&&t>=padRepeatAt){press(padKey);padRepeatAt=t+135}let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
+function loop(t){if(mode==='pipeline'){last=t;requestAnimationFrame(loop);return}if(paused||exitSent){last=t;requestAnimationFrame(loop);return}if(padKey&&(mode==='set'||mode==='air'||mode==='library'||mode==='fork')&&t>=padRepeatAt){press(padKey);padRepeatAt=t+135}let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
  if(mode==='rescue'){rescueFrame(dt);requestAnimationFrame(loop);return}
  if(run&&(['ride','air','perform'].includes(mode)||(mode==='fork'&&forkChoice?.limit!==null)))run.elapsed+=dt;
  if(mode==='ride'&&segment.id==='boot-hill'&&!run.bootHillOffered){run.bootHillOffered=true;send('sundance-boot-hill-encounter');}
  if(mode==='ride'){let braking=held.has('up'),fast=held.has('down')||held.has('b'),target=(run.crash>0?8:braking?12:fast?64:32)*(woozy?.72:1)*(run.crash>0||braking?1:gearStats.speed*injurySpeed()*trailPace());if(flatPatch()?.scoot&&!braking&&!fast&&run.speed<22)target=8;
- run.speed+=Math.max(-dt*75,Math.min(dt*48*gearStats.accel,target-run.speed));let dir=Number(held.has('right'))-Number(held.has('left')),vxTarget=run.crash>0?0:dir*(braking?42:76)*(woozy?.64:1),rate=dir?245:350;run.vx+=Math.max(-rate*dt,Math.min(rate*dt,vxTarget-run.vx));let oldX=run.x,oldY=run.y;run.x=Math.max(18,Math.min(142,run.x+run.vx*dt));run.y+=run.speed*dt;run.topSpeed=Math.max(run.topSpeed,run.speed);checkTerrain(oldX,oldY,run.x,run.y);if(mode==='rescue'){rescueFrame(0);requestAnimationFrame(loop);return}run.crash=Math.max(0,run.crash-dt*1000);if(!maybeFork(oldY,run.y,t))checkFeature(oldY,run.y,t);if(mode==='ride'){if(run.y>=END){if(!segment.next||!travelTo(segment.next))finish();else{show();tell('Continuing on '+segment.name)}}else if(run.msgUntil&&t>run.msgUntil){run.message='';run.msgUntil=0;hint.textContent='← → Carve · ↓ Speed up · ↑ Brake'}if(mode==='ride'&&!run.message)hint.textContent=segment.physicalFork&&segment.physicalFork.at>=run.y&&segment.physicalFork.at-run.y<70?segment.name+' splits ahead · Steer left or right':sport!=='ski'&&FEATURES.some(f=>f.y>=run.y&&f.y-run.y<52&&!run.used.has(keyFor(f.id||f.y)))?'Feature ahead! Steer toward it.':trailPace()<1?(flatPatch()?.scoot&&run.speed<22?'Scoot · Hold ↓ to push through':'Flat traverse · Hold ↓ to keep moving'):'← → Carve · ↓ Speed up · ↑ Brake';updateRideHUD(ui.querySelector('.hud'))}}
- updateChoice(t);updateFork(t);relayHint();
+ run.speed+=Math.max(-dt*75,Math.min(dt*48*gearStats.accel,target-run.speed));let dir=Number(held.has('right'))-Number(held.has('left')),vxTarget=run.crash>0?0:dir*(braking?42:76)*(woozy?.64:1),rate=dir?245:350;run.vx+=Math.max(-rate*dt,Math.min(rate*dt,vxTarget-run.vx));let oldX=run.x,oldY=run.y;run.x=Math.max(18,Math.min(142,run.x+run.vx*dt));run.y+=run.speed*dt;run.topSpeed=Math.max(run.topSpeed,run.speed);checkTerrain(oldX,oldY,run.x,run.y);if(mode==='rescue'){rescueFrame(0);requestAnimationFrame(loop);return}run.crash=Math.max(0,run.crash-dt*1000);if(!maybeFork(oldY,run.y,t))checkFeature(oldY,run.y,t);if(mode==='pipeline'){requestAnimationFrame(loop);return}if(mode==='ride'){if(run.y>=END){if(!segment.next||!travelTo(segment.next))finish();else{show();tell('Continuing on '+segment.name)}}else if(run.msgUntil&&t>run.msgUntil){run.message='';run.msgUntil=0;hint.textContent='← → Carve · ↓ Speed up · ↑ Brake'}if(mode==='ride'&&!run.message)hint.textContent=segment.physicalFork&&segment.physicalFork.at>=run.y&&segment.physicalFork.at-run.y<70?segment.name+' splits ahead · Steer left or right':sport!=='ski'&&FEATURES.some(f=>f.y>=run.y&&f.y-run.y<52&&!run.used.has(keyFor(f.id||f.y)))?'Feature ahead! Steer toward it.':trailPace()<1?(flatPatch()?.scoot&&run.speed<22?'Scoot · Hold ↓ to push through':'Flat traverse · Hold ↓ to keep moving'):'← → Carve · ↓ Speed up · ↑ Brake';updateRideHUD(ui.querySelector('.hud'))}}
+ if(mode==='pipeline'){requestAnimationFrame(loop);return}updateChoice(t);updateFork(t);relayHint();
  if(run&&mode!=='set'&&mode!=='library'&&mode!=='exit'){snow(run.y);drawGraves(run.y);drawVillage(run.y,false);let height=mode==='perform'?Math.round((jump.move.type==='PRESS'?3:jump.peak)*Math.cos(Math.PI*.5*Math.min(1,(t-jump.at)/TRICK_ACTION_MS))):mode==='air'?jump.peak:0;g.fillStyle='#89a8b8';let p=project(run.x,run.y,run.y);g.fillRect(p.x-6,p.y+1,12,2);const pose=riderPose();if(pose==='wipeout')height=0;drawRider(pose,p.x,p.y-height);drawVillage(run.y,true);if(pose==='wipeout')drawImpact(p.x,p.y);if(clinicMove&&['ride','demo','air','perform'].includes(mode))drawClinicDani(t,p);}
  if(mode==='set'){let av=$('avatar');if(av)SundanceSprites.blake(av.getContext('2d'),'s-idle',eq,32,56,64)}
  requestAnimationFrame(loop)}
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',z:'a',x:'b',Enter:'a',Escape:'b'};let padKey=null,padRepeatAt=0;
-function down(k){if(held.has(k)||!initialized||exitSent||paused||mode==='rescue')return;held.add(k);press(k);if(['up','down','left','right'].includes(k)){padKey=k;padRepeatAt=performance.now()+280}}
-function up(k){held.delete(k);if(padKey===k){padKey=null;padRepeatAt=0}}
+function down(k){if(mode==='pipeline'){if(!paused&&!exitSent)pipePost('sundance-pipeline-key',{key:k,down:true});return}if(held.has(k)||!initialized||exitSent||paused||mode==='rescue')return;held.add(k);press(k);if(['up','down','left','right'].includes(k)){padKey=k;padRepeatAt=performance.now()+280}}
+function up(k){if(mode==='pipeline'){pipePost('sundance-pipeline-key',{key:k,down:false});return}held.delete(k);if(padKey===k){padKey=null;padRepeatAt=0}}
 function pauseRun(value,now=performance.now()){
+ if(mode==='pipeline'){paused=!!value;pipePost('sundance-pipeline-pause',{paused});last=now;return}
  if(value===paused||mode==='rescue')return;held.clear();padKey=null;padRepeatAt=0;
  if(value){pauseAt=now;paused=true;return}
  const span=Math.max(0,now-pauseAt);
@@ -388,9 +417,10 @@ function pauseRun(value,now=performance.now()){
  paused=false;last=now;
 }
 function initialize(m){
- if(initialized)return false;initialized=true;runId=String(m.runId);health=m.health==null?5:Math.max(0,Math.min(5,Math.round(Number(m.health)||0)));rescue=null;state=cleanProgress(m.progress);course=normalizeRoute(m.route);sport=['navajo-cat-track','navajo-blue'].includes(course.id)&&m.sport==='ski'?'ski':'snowboard';segments=course.segments;reward={...ECONOMY[bucket(course.difficulty)],coinCap:course.coinCap??ECONOMY[bucket(course.difficulty)].coinCap,target:course.goal||ECONOMY[bucket(course.difficulty)].target};
+ if(initialized)return false;initialized=true;runId=String(m.runId);health=m.health==null?5:Math.max(0,Math.min(5,Math.round(Number(m.health)||0)));rescue=null;state=cleanProgress(m.progress);pipelineEnabled=m.pipelineEnabled===true;course=normalizeRoute(m.route);sport=['navajo-cat-track','navajo-blue'].includes(course.id)&&m.sport==='ski'?'ski':'snowboard';segments=course.segments;reward={...ECONOMY[bucket(course.difficulty)],coinCap:course.coinCap??ECONOMY[bucket(course.difficulty)].coinCap,target:course.goal||ECONOMY[bucket(course.difficulty)].target};
  if(m.equipment&&typeof m.equipment==='object')eq={...m.equipment};woozy=!!m.woozy;clinicMove=['ollie','nollie','tailpress'].includes(m.clinicMove)?m.clinicMove:null;clinicNeeded=Math.min(2,Math.max(1,Number(m.clinicNeeded)||2));if(sport==='ski')clinicMove=null;if(clinicMove)clinicPose.src='assets/world/dani-'+clinicMove+'.png';gearStats=ridingStats(sport==='ski'?{...eq,snowboard_boots:false,snowboard_bindings:false,all_mountain_snowboard:false}:eq,!!m.wax);setSegment(course.startSegment);show();relayHint();return true;
 }
+addEventListener('message',handlePipeEvent);
 addEventListener('message',event=>{if(event.source!==parent||event.origin!==location.origin)return;let m=event.data;if(!m||typeof m!=='object')return;
  if(m.type==='sundance-run-init'&&m.runId!=null)initialize(m);
  else if(m.type==='sundance-run-key'&&initialized&&(!m.runId||String(m.runId)===runId)&&['up','down','left','right','a','b'].includes(m.key)){if(m.down===false)up(m.key);else down(m.key)}
