@@ -316,10 +316,11 @@ window.ParkOutfitManifest={
         120
       ],
       "anchor": [
-        56,
-        110
+        86,
+        108
       ],
       "defaults": {
+        "body": null,
         "jacket": "jacket",
         "pants": "pants",
         "gloves": "gloves",
@@ -327,8 +328,7 @@ window.ParkOutfitManifest={
         "bindings": "bindings",
         "board": "board",
         "helmet": null,
-        "goggles": null,
-        "body": null
+        "goggles": null
       },
       "order": [
         "body",
@@ -370,7 +370,7 @@ window.ParkOutfitManifest={
       "bare": {},
       "baselineExact": true,
       "issues": [],
-      "approval": "approved by Aubin Dec 22"
+      "approval": "Approved by Aubin Dec 22 2026"
     },
     "rear-tailpress": {
       "size": [
