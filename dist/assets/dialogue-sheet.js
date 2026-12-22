@@ -290,6 +290,7 @@ const sundanceDialogueRows=Object.freeze({
   "baileys.share.ask": "Share the Baileys with {1}?",
   "baileys.share.yes": "Share",
   "baileys.share.no": "Never mind",
-  "baileys.share.done": "{1}: Whoa. Feeling a little wobbly."
+  "baileys.share.done": "{1}: Whoa. Feeling a little wobbly.",
+  "baileys.share.refuse": "{1}: No thanks, I’m good."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}
