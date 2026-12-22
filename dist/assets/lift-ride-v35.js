@@ -135,8 +135,10 @@ const SundanceLiftRide = (() => {
       pic(ctx,assets.summit,1,sy+45,62,22);
       // Viewed from the lift, ski patrol is on the rider's right. The
       // sign indicates the onward route without inventing a second lift.
-      pic(ctx,assets.reds,110,sy+7,48,18);
-      pic(ctx,assets.patrolShack,110,sy+33,48,32);
+      // The trail's right edge ends at x=118 (including blue edging).
+      // Keep every opaque shack pixel beyond that edge, with 2px screen margin.
+      pic(ctx,assets.reds,120,sy+7,38,14);
+      pic(ctx,assets.patrolShack,120,sy+33,38,25);
     }
     const ry=pose.redsY;
     if(Number.isFinite(ry) && ry+80>=-2 && ry<144) {
