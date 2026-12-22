@@ -138,7 +138,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 25</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 26</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/dialogue-sheet.js"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -296,8 +296,10 @@ const villageScene=scene('ticketApproach',46*tile,24*tile,s=>{
  for(let i=0;i<4;i++){let x=lotX+5+i*27,y=lotY+6;villageArt.push(['car'+(i+1),x,y,24,32]);block(s,x+3,y+2,18,28);if(i<3)box(x+25,y,1,32,'y');add(s,x+12,y+35,'car','Parked car');Object.assign(s.entities.at(-1),{id:'car'+(i+1),coin:i%2===0,carW:24,carH:32})}
  add(s,lotX+119,lotY+43,'sunDollar','Sun Dollar');
  drawFire20(s);
- villageArt.push(['winter/rays-lift-base',582,8,42,62]);block(s,587,36,31,27);
- label(s,597,82,'RAY’S LIFT',52);add(s,619,70,'lift','Ray’s Lift');
+ // Historical lower terminal: the loading apron is on the existing north trail.
+ villageArt.push(['winter/rays-lift-historical',639,17,52,61]);
+ block(s,648,55,31,13);
+ label(s,705,77,'RAY’S LIFT',52);add(s,664,78,'lift','Ray’s Lift');
 });
 for(let args of villageArt)worldArt(villageScene,...args);
 // Two reversible outdoor map segments, sharing the approved village artwork.
