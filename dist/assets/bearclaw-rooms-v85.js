@@ -31,12 +31,21 @@ function configureBearclawExterior(){
  // Move overlapping old signs just below the taller new cabin, without
  // modifying named trail edges or the lift approach.
  const cs=hub.art.find(a=>/Draft-Bearclaw-Post-Sign/.test(a.file));
- if(cs){cs.x=106;cs.y=94;cs.block=[129,111,5,7]}
+ if(cs){cs.file='bearclaw-v85/bearclaw-cabin-post-blank.png';cs.x=140;cs.y=89;cs.w=58;cs.h=28;cs.block=[166,109,6,8]}
+ // Put the map board and rest bench where Red's former visible top lift
+ // square was. Remove the old high walkable rectangle; all actual trail
+ // approaches and the lift unload coordinate remain exactly as before.
+ hub.paths=hub.paths.filter(p=>p.join(',')!=='11,1,15,5');
+ const map=hub.art.find(a=>a.file.endsWith('/map-board.png'));
+ if(map){map.x=176;map.y=23;map.block=[178,33,50,29]}
+ const mapEntity=hub.landmarks.find(e=>e.type==='board');
+ if(mapEntity){mapEntity.x=203;mapEntity.y=67}
+
  const bs=hub.art.find(a=>/reds-summit-bishops-bowl/.test(a.file));
  if(bs){bs.y=103;bs.block=[47,126,6,8]}
- const bench=hub.art.find(a=>a.file.endsWith('/bench.png'));if(bench){bench.x=300;bench.y=108;bench.block=[301,115,28,7]}
+ const bench=hub.art.find(a=>a.file.endsWith('/bench.png'));if(bench){bench.x=236;bench.y=53;bench.block=[237,60,28,7]}
  hub.landmarks=hub.landmarks.filter(e=>!(e.type==='mountainInfo'&&e.name==='Red’s Summit'));
- const seat=hub.landmarks.find(e=>e.type==='summitBench');if(seat){seat.x=315;seat.y=124}
+ const seat=hub.landmarks.find(e=>e.type==='summitBench');if(seat){seat.x=251;seat.y=69}
  const me=hub.landmarks.find(e=>e.type==='mountainCabin');
  if(me){me.x=BEARCLAW.exterior.cabin.x;me.y=90}
  hub.landmarks.push({type:'bearclawDeck',name:'Bearclaw deck',x:BEARCLAW.exterior.deck.x,y:89});
@@ -51,7 +60,7 @@ function installBearclawRooms(){
    block(s,0,0,14,176);block(s,226,0,14,176);
    block(s,0,0,240,18);block(s,14,18,31,9); // rear exit front, check trigger before solid
    block(s,0,165,77,11);block(s,103,165,137,11);
-   block(s,65,18,148,36); // food prep, waist-up cashier, counter
+   block(s,65,18,148,42); // counter front shifted 6px to fit the actual waist-up sprite
    // Cluster furniture: same round-table/chair rectangles as approved plan.
    // Narrower than visual overhang; still keep seats and table solid.
    for(const [cx,cy] of [[48,83],[48,133],[186,83],[186,133]]){
@@ -59,7 +68,7 @@ function installBearclawRooms(){
     block(s,cx-6,cy-21,12,42);
    }
    // Center timber post removed on request; aisle fully clear.
-   add(s,145,58,'bearclawCounter','Bearclaw counter');
+   add(s,145,64,'bearclawCounter','Bearclaw counter');
    add(s,30,29,'bearclawInteriorRear','Deck exit');
    add(s,90,162,'bearclawInteriorExit','Return to summit');
  });
@@ -100,14 +109,45 @@ function installBearclawRooms(){
  for(const f of ['bearclaw-interior.png','bearclaw-deck-view.png','deck-picnic-table.png'])bearclawImage(f);
 }
 function drawBearclawRoom(id){
+ // Sign face is blank art. Label is live Monogram, aligned to the real
+ // new post right of the ski rack, not baked fallback letterforms.
+ if(id==='redsSummit'){
+  if(typeof gameFontsReady!=='undefined'&&gameFontsReady){
+   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.font='14px MonogramExtended';ctx.fillStyle='#332728';
+   ctx.fillText('BEAR CLAW',169,95);ctx.fillText('CABIN',169,102);
+   ctx.restore();
+  }
+  return;
+ }
  if(!bearclawRoom(id))return;
  ctx.imageSmoothingEnabled=false;
  const draw=(file,x,y,w,h)=>{const im=bearclawImage(file);if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,x,y,w,h)};
- if(id==='bearclawInterior'){draw('bearclaw-interior.png',0,0,240,176);return}
+ if(id==='bearclawInterior'){
+  draw('bearclaw-interior.png',0,0,240,176);
+  // Same approved NPC art and waist-up crop as Creekside Café. Its actual
+  // sprite bounds are handled by the existing shared renderer, not baked.
+  if(typeof drawLessonArt==='function')drawLessonArt('cafeStaff',134,24,22,24);
+  // All the lettering is rendered from the game's bundled Monogram Extended
+  // font. No raster letters and no fallback flash before the font gate.
+  if(typeof gameFontsReady!=='undefined'&&gameFontsReady){
+   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.font='12px MonogramExtended';ctx.fillStyle='#a93838';ctx.fillText('EXIT',29,3);
+   ctx.textAlign='left';ctx.font='16px MonogramExtended';ctx.fillStyle='#f3e9d5';
+   ctx.fillText('ENTREES',71,6);ctx.fillText('DRINKS',144,6);
+   ctx.font='14px MonogramExtended';ctx.fillStyle='#dce1bd';
+   ctx.fillText('NACHOS  CHILI',71,13);ctx.fillText('BURRITO',71,20);
+   ctx.fillText('BEER',144,13);ctx.fillText('HOT COCOA',144,20);
+   ctx.restore();
+  }
+  return;
+ }
  // Native wide panorama only: floor/furniture are separate traversable art.
- draw('bearclaw-deck-view.png',0,0,240,78);
- // Preserve cabin door and rail/floor in underlying scene, so panorama ends
- // above deck planks and cannot cover walking surfaces.
+ draw('bearclaw-deck-view.png',0,0,240,80);
+ // The 80px vista spans the top of the room. Draw the existing two-pixel
+ // rail cap in front of the vista; floor, door and furniture stay unchanged.
+ ctx.fillStyle='#66503e';ctx.fillRect(0,78,240,2);
+ ctx.fillStyle='#d7e4e8';ctx.fillRect(0,78,240,1);
  draw('deck-picnic-table.png',24,96,56,36);
  draw('deck-picnic-table.png',154,96,56,36);
 }

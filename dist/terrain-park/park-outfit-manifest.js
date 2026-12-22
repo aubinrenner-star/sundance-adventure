@@ -1,0 +1,562 @@
+window.ParkOutfitManifest={
+  "poses": {
+    "rear-downhill": {
+      "size": [
+        112,
+        120
+      ],
+      "anchor": [
+        56,
+        110
+      ],
+      "defaults": {
+        "jacket": "jacket",
+        "pants": "pants",
+        "gloves": "gloves",
+        "boots": "boots",
+        "bindings": "bindings",
+        "board": "board",
+        "helmet": null,
+        "goggles": null,
+        "body": null
+      },
+      "order": [
+        "body",
+        "board",
+        "poles",
+        "jacket",
+        "pants",
+        "boots",
+        "bindings",
+        "gloves",
+        "helmet",
+        "goggles"
+      ],
+      "layers": {
+        "body": "assets/outfits/downhill/default-body.png",
+        "board": "assets/outfits/downhill/default-board.png",
+        "jacket": "assets/outfits/downhill/default-jacket.png",
+        "pants": "assets/outfits/downhill/default-pants.png",
+        "boots": "assets/outfits/downhill/default-boots.png",
+        "bindings": "assets/outfits/downhill/default-bindings.png",
+        "gloves": "assets/outfits/downhill/default-gloves.png",
+        "helmet": "assets/outfits/downhill/default-helmet.png",
+        "goggles": "assets/outfits/downhill/default-goggles.png"
+      },
+      "options": {
+        "insulated_jacket": "assets/outfits/downhill/option-insulated-jacket.png",
+        "blackpants": "assets/outfits/downhill/option-blackpants.png",
+        "snow_pants": "assets/outfits/downhill/option-snow-pants.png",
+        "riding_gloves": "assets/outfits/downhill/option-riding-gloves.png",
+        "snowboard_boots": "assets/outfits/downhill/option-snowboard-boots.png",
+        "all_mountain_snowboard": "assets/outfits/downhill/option-all-mountain-snowboard.png",
+        "splitboard": "assets/outfits/downhill/option-splitboard.png",
+        "snowboard_bindings": "assets/outfits/downhill/option-snowboard-bindings.png",
+        "helmet": "assets/outfits/downhill/option-bike-helmet.png",
+        "ski_helmet": "assets/outfits/downhill/option-ski-helmet.png",
+        "goggles": "assets/outfits/downhill/option-fog-machines-goggles.png",
+        "ski_goggles": "assets/outfits/downhill/option-ski-goggles.png"
+      },
+      "bare": {},
+      "baselineExact": true,
+      "issues": [],
+      "approval": "approved by Aubin Dec 22"
+    },
+    "rear-left": {
+      "size": [
+        112,
+        120
+      ],
+      "anchor": [
+        56,
+        110
+      ],
+      "defaults": {
+        "jacket": "jacket",
+        "pants": "pants",
+        "gloves": "gloves",
+        "boots": "boots",
+        "bindings": "bindings",
+        "board": "board",
+        "helmet": null,
+        "goggles": null,
+        "body": null
+      },
+      "order": [
+        "body",
+        "board",
+        "poles",
+        "jacket",
+        "pants",
+        "boots",
+        "bindings",
+        "gloves",
+        "helmet",
+        "goggles"
+      ],
+      "layers": {
+        "body": "assets/outfits/left/default-body.png",
+        "board": "assets/outfits/left/default-board.png",
+        "jacket": "assets/outfits/left/default-jacket.png",
+        "pants": "assets/outfits/left/default-pants.png",
+        "boots": "assets/outfits/left/default-boots.png",
+        "bindings": "assets/outfits/left/default-bindings.png",
+        "gloves": "assets/outfits/left/default-gloves.png",
+        "helmet": "assets/outfits/left/default-helmet.png",
+        "goggles": "assets/outfits/left/default-goggles.png"
+      },
+      "options": {
+        "insulated_jacket": "assets/outfits/left/option-insulated-jacket.png",
+        "blackpants": "assets/outfits/left/option-blackpants.png",
+        "snow_pants": "assets/outfits/left/option-snow-pants.png",
+        "riding_gloves": "assets/outfits/left/option-riding-gloves.png",
+        "snowboard_boots": "assets/outfits/left/option-snowboard-boots.png",
+        "all_mountain_snowboard": "assets/outfits/left/option-all-mountain-snowboard.png",
+        "splitboard": "assets/outfits/left/option-splitboard.png",
+        "snowboard_bindings": "assets/outfits/left/option-snowboard-bindings.png",
+        "helmet": "assets/outfits/left/option-bike-helmet.png",
+        "ski_helmet": "assets/outfits/left/option-ski-helmet.png",
+        "goggles": "assets/outfits/left/option-fog-machines-goggles.png",
+        "ski_goggles": "assets/outfits/left/option-ski-goggles.png"
+      },
+      "bare": {},
+      "baselineExact": true,
+      "issues": [],
+      "approval": "approved by Aubin Dec 22"
+    },
+    "rear-right": {
+      "size": [
+        112,
+        120
+      ],
+      "anchor": [
+        56,
+        110
+      ],
+      "defaults": {
+        "jacket": "jacket",
+        "pants": "pants",
+        "gloves": "gloves",
+        "boots": "boots",
+        "bindings": "bindings",
+        "board": "board",
+        "helmet": null,
+        "goggles": null,
+        "body": null
+      },
+      "order": [
+        "body",
+        "board",
+        "poles",
+        "jacket",
+        "pants",
+        "boots",
+        "bindings",
+        "gloves",
+        "helmet",
+        "goggles"
+      ],
+      "layers": {
+        "body": "assets/outfits/right/default-body.png",
+        "board": "assets/outfits/right/default-board.png",
+        "jacket": "assets/outfits/right/default-jacket.png",
+        "pants": "assets/outfits/right/default-pants.png",
+        "boots": "assets/outfits/right/default-boots.png",
+        "bindings": "assets/outfits/right/default-bindings.png",
+        "gloves": "assets/outfits/right/default-gloves.png",
+        "helmet": "assets/outfits/right/default-helmet.png",
+        "goggles": "assets/outfits/right/default-goggles.png"
+      },
+      "options": {
+        "insulated_jacket": "assets/outfits/right/option-insulated-jacket.png",
+        "blackpants": "assets/outfits/right/option-blackpants.png",
+        "snow_pants": "assets/outfits/right/option-snow-pants.png",
+        "riding_gloves": "assets/outfits/right/option-riding-gloves.png",
+        "snowboard_boots": "assets/outfits/right/option-snowboard-boots.png",
+        "all_mountain_snowboard": "assets/outfits/right/option-all-mountain-snowboard.png",
+        "splitboard": "assets/outfits/right/option-splitboard.png",
+        "snowboard_bindings": "assets/outfits/right/option-snowboard-bindings.png",
+        "helmet": "assets/outfits/right/option-bike-helmet.png",
+        "ski_helmet": "assets/outfits/right/option-ski-helmet.png",
+        "goggles": "assets/outfits/right/option-fog-machines-goggles.png",
+        "ski_goggles": "assets/outfits/right/option-ski-goggles.png"
+      },
+      "bare": {},
+      "baselineExact": true,
+      "issues": [],
+      "approval": "approved by Aubin Dec 22"
+    },
+    "rear-ollie": {
+      "size": [
+        112,
+        120
+      ],
+      "anchor": [
+        56,
+        110
+      ],
+      "defaults": {
+        "jacket": "jacket",
+        "pants": "pants",
+        "gloves": "gloves",
+        "boots": "boots",
+        "bindings": "bindings",
+        "board": "board",
+        "helmet": null,
+        "goggles": null,
+        "body": null
+      },
+      "order": [
+        "body",
+        "board",
+        "poles",
+        "jacket",
+        "pants",
+        "boots",
+        "bindings",
+        "gloves",
+        "helmet",
+        "goggles"
+      ],
+      "layers": {
+        "body": "assets/outfits/ollie/default-body.png",
+        "board": "assets/outfits/ollie/default-board.png",
+        "jacket": "assets/outfits/ollie/default-jacket.png",
+        "pants": "assets/outfits/ollie/default-pants.png",
+        "boots": "assets/outfits/ollie/default-boots.png",
+        "bindings": "assets/outfits/ollie/default-bindings.png",
+        "gloves": "assets/outfits/ollie/default-gloves.png",
+        "helmet": "assets/outfits/ollie/default-helmet.png",
+        "goggles": "assets/outfits/ollie/default-goggles.png"
+      },
+      "options": {
+        "insulated_jacket": "assets/outfits/ollie/option-insulated-jacket.png",
+        "blackpants": "assets/outfits/ollie/option-blackpants.png",
+        "snow_pants": "assets/outfits/ollie/option-snow-pants.png",
+        "riding_gloves": "assets/outfits/ollie/option-riding-gloves.png",
+        "snowboard_boots": "assets/outfits/ollie/option-snowboard-boots.png",
+        "all_mountain_snowboard": "assets/outfits/ollie/option-all-mountain-snowboard.png",
+        "splitboard": "assets/outfits/ollie/option-splitboard.png",
+        "snowboard_bindings": "assets/outfits/ollie/option-snowboard-bindings.png",
+        "helmet": "assets/outfits/ollie/option-bike-helmet.png",
+        "ski_helmet": "assets/outfits/ollie/option-ski-helmet.png",
+        "goggles": "assets/outfits/ollie/option-fog-machines-goggles.png",
+        "ski_goggles": "assets/outfits/ollie/option-ski-goggles.png"
+      },
+      "bare": {},
+      "baselineExact": true,
+      "issues": [],
+      "approval": "approved by Aubin Dec 22"
+    },
+    "rear-nollie": {
+      "size": [
+        112,
+        120
+      ],
+      "anchor": [
+        56,
+        110
+      ],
+      "defaults": {
+        "jacket": "jacket",
+        "pants": "pants",
+        "gloves": "gloves",
+        "boots": "boots",
+        "bindings": "bindings",
+        "board": "board",
+        "helmet": null,
+        "goggles": null,
+        "body": null
+      },
+      "order": [
+        "body",
+        "board",
+        "poles",
+        "jacket",
+        "pants",
+        "boots",
+        "bindings",
+        "gloves",
+        "helmet",
+        "goggles"
+      ],
+      "layers": {
+        "body": "assets/outfits/nollie/default-body.png",
+        "board": "assets/outfits/nollie/default-board.png",
+        "jacket": "assets/outfits/nollie/default-jacket.png",
+        "pants": "assets/outfits/nollie/default-pants.png",
+        "boots": "assets/outfits/nollie/default-boots.png",
+        "bindings": "assets/outfits/nollie/default-bindings.png",
+        "gloves": "assets/outfits/nollie/default-gloves.png",
+        "helmet": "assets/outfits/nollie/default-helmet.png",
+        "goggles": "assets/outfits/nollie/default-goggles.png"
+      },
+      "options": {
+        "insulated_jacket": "assets/outfits/nollie/option-insulated-jacket.png",
+        "blackpants": "assets/outfits/nollie/option-blackpants.png",
+        "snow_pants": "assets/outfits/nollie/option-snow-pants.png",
+        "riding_gloves": "assets/outfits/nollie/option-riding-gloves.png",
+        "snowboard_boots": "assets/outfits/nollie/option-snowboard-boots.png",
+        "all_mountain_snowboard": "assets/outfits/nollie/option-all-mountain-snowboard.png",
+        "splitboard": "assets/outfits/nollie/option-splitboard.png",
+        "snowboard_bindings": "assets/outfits/nollie/option-snowboard-bindings.png",
+        "helmet": "assets/outfits/nollie/option-bike-helmet.png",
+        "ski_helmet": "assets/outfits/nollie/option-ski-helmet.png",
+        "goggles": "assets/outfits/nollie/option-fog-machines-goggles.png",
+        "ski_goggles": "assets/outfits/nollie/option-ski-goggles.png"
+      },
+      "bare": {},
+      "baselineExact": true,
+      "issues": [],
+      "approval": "approved by Aubin Dec 22"
+    },
+    "rear-nosepress": {
+      "size": [
+        112,
+        120
+      ],
+      "anchor": [
+        56,
+        110
+      ],
+      "defaults": {
+        "jacket": "jacket",
+        "pants": "pants",
+        "gloves": "gloves",
+        "boots": "boots",
+        "bindings": "bindings",
+        "board": "board",
+        "helmet": null,
+        "goggles": null,
+        "body": null
+      },
+      "order": [
+        "body",
+        "board",
+        "poles",
+        "jacket",
+        "pants",
+        "boots",
+        "bindings",
+        "gloves",
+        "helmet",
+        "goggles"
+      ],
+      "layers": {
+        "body": "assets/outfits/nosepress/default-body.png",
+        "board": "assets/outfits/nosepress/default-board.png",
+        "jacket": "assets/outfits/nosepress/default-jacket.png",
+        "pants": "assets/outfits/nosepress/default-pants.png",
+        "boots": "assets/outfits/nosepress/default-boots.png",
+        "bindings": "assets/outfits/nosepress/default-bindings.png",
+        "gloves": "assets/outfits/nosepress/default-gloves.png",
+        "helmet": "assets/outfits/nosepress/default-helmet.png",
+        "goggles": "assets/outfits/nosepress/default-goggles.png"
+      },
+      "options": {
+        "insulated_jacket": "assets/outfits/nosepress/option-insulated-jacket.png",
+        "blackpants": "assets/outfits/nosepress/option-blackpants.png",
+        "snow_pants": "assets/outfits/nosepress/option-snow-pants.png",
+        "riding_gloves": "assets/outfits/nosepress/option-riding-gloves.png",
+        "snowboard_boots": "assets/outfits/nosepress/option-snowboard-boots.png",
+        "all_mountain_snowboard": "assets/outfits/nosepress/option-all-mountain-snowboard.png",
+        "splitboard": "assets/outfits/nosepress/option-splitboard.png",
+        "snowboard_bindings": "assets/outfits/nosepress/option-snowboard-bindings.png",
+        "helmet": "assets/outfits/nosepress/option-bike-helmet.png",
+        "ski_helmet": "assets/outfits/nosepress/option-ski-helmet.png",
+        "goggles": "assets/outfits/nosepress/option-fog-machines-goggles.png",
+        "ski_goggles": "assets/outfits/nosepress/option-ski-goggles.png"
+      },
+      "bare": {},
+      "baselineExact": true,
+      "issues": [],
+      "approval": "approved by Aubin Dec 22"
+    },
+    "rear-tailpress": {
+      "size": [
+        112,
+        120
+      ],
+      "anchor": [
+        56,
+        110
+      ],
+      "defaults": {
+        "jacket": "jacket",
+        "pants": "pants",
+        "gloves": "gloves",
+        "boots": "boots",
+        "bindings": "bindings",
+        "board": "board",
+        "helmet": null,
+        "goggles": null,
+        "body": null
+      },
+      "order": [
+        "body",
+        "board",
+        "poles",
+        "jacket",
+        "pants",
+        "boots",
+        "bindings",
+        "gloves",
+        "helmet",
+        "goggles"
+      ],
+      "layers": {
+        "body": "assets/outfits/tailpress/default-body.png",
+        "board": "assets/outfits/tailpress/default-board.png",
+        "jacket": "assets/outfits/tailpress/default-jacket.png",
+        "pants": "assets/outfits/tailpress/default-pants.png",
+        "boots": "assets/outfits/tailpress/default-boots.png",
+        "bindings": "assets/outfits/tailpress/default-bindings.png",
+        "gloves": "assets/outfits/tailpress/default-gloves.png",
+        "helmet": "assets/outfits/tailpress/default-helmet.png",
+        "goggles": "assets/outfits/tailpress/default-goggles.png"
+      },
+      "options": {
+        "insulated_jacket": "assets/outfits/tailpress/option-insulated-jacket.png",
+        "blackpants": "assets/outfits/tailpress/option-blackpants.png",
+        "snow_pants": "assets/outfits/tailpress/option-snow-pants.png",
+        "riding_gloves": "assets/outfits/tailpress/option-riding-gloves.png",
+        "snowboard_boots": "assets/outfits/tailpress/option-snowboard-boots.png",
+        "all_mountain_snowboard": "assets/outfits/tailpress/option-all-mountain-snowboard.png",
+        "splitboard": "assets/outfits/tailpress/option-splitboard.png",
+        "snowboard_bindings": "assets/outfits/tailpress/option-snowboard-bindings.png",
+        "helmet": "assets/outfits/tailpress/option-bike-helmet.png",
+        "ski_helmet": "assets/outfits/tailpress/option-ski-helmet.png",
+        "goggles": "assets/outfits/tailpress/option-fog-machines-goggles.png",
+        "ski_goggles": "assets/outfits/tailpress/option-ski-goggles.png"
+      },
+      "bare": {},
+      "baselineExact": true,
+      "issues": [],
+      "approval": "approved by Aubin Dec 22"
+    },
+    "rear-wipeout": {
+      "size": [
+        112,
+        120
+      ],
+      "anchor": [
+        56,
+        110
+      ],
+      "defaults": {
+        "jacket": "jacket",
+        "pants": "pants",
+        "gloves": "gloves",
+        "boots": "boots",
+        "bindings": "bindings",
+        "board": "board",
+        "helmet": null,
+        "goggles": null,
+        "body": null
+      },
+      "order": [
+        "body",
+        "board",
+        "poles",
+        "jacket",
+        "pants",
+        "boots",
+        "bindings",
+        "gloves",
+        "helmet",
+        "goggles"
+      ],
+      "layers": {
+        "body": "assets/outfits/wipeout/default-body.png",
+        "board": "assets/outfits/wipeout/default-board.png",
+        "jacket": "assets/outfits/wipeout/default-jacket.png",
+        "pants": "assets/outfits/wipeout/default-pants.png",
+        "boots": "assets/outfits/wipeout/default-boots.png",
+        "bindings": "assets/outfits/wipeout/default-bindings.png",
+        "gloves": "assets/outfits/wipeout/default-gloves.png",
+        "helmet": "assets/outfits/wipeout/default-helmet.png",
+        "goggles": "assets/outfits/wipeout/default-goggles.png"
+      },
+      "options": {
+        "insulated_jacket": "assets/outfits/wipeout/option-insulated-jacket.png",
+        "blackpants": "assets/outfits/wipeout/option-blackpants.png",
+        "snow_pants": "assets/outfits/wipeout/option-snow-pants.png",
+        "riding_gloves": "assets/outfits/wipeout/option-riding-gloves.png",
+        "snowboard_boots": "assets/outfits/wipeout/option-snowboard-boots.png",
+        "all_mountain_snowboard": "assets/outfits/wipeout/option-all-mountain-snowboard.png",
+        "splitboard": "assets/outfits/wipeout/option-splitboard.png",
+        "snowboard_bindings": "assets/outfits/wipeout/option-snowboard-bindings.png",
+        "helmet": "assets/outfits/wipeout/option-bike-helmet.png",
+        "ski_helmet": "assets/outfits/wipeout/option-ski-helmet.png",
+        "goggles": "assets/outfits/wipeout/option-fog-machines-goggles.png",
+        "ski_goggles": "assets/outfits/wipeout/option-ski-goggles.png"
+      },
+      "bare": {},
+      "baselineExact": true,
+      "issues": [],
+      "approval": "approved by Aubin Dec 22"
+    },
+    "rear-slide": {
+      "size": [
+        112,
+        120
+      ],
+      "anchor": [
+        56,
+        110
+      ],
+      "defaults": {
+        "jacket": "jacket",
+        "pants": "pants",
+        "gloves": "gloves",
+        "boots": "boots",
+        "bindings": "bindings",
+        "board": "board",
+        "helmet": null,
+        "goggles": null,
+        "body": null
+      },
+      "order": [
+        "body",
+        "board",
+        "poles",
+        "jacket",
+        "pants",
+        "boots",
+        "bindings",
+        "gloves",
+        "helmet",
+        "goggles"
+      ],
+      "layers": {
+        "body": "assets/outfits/slide/default-body.png",
+        "board": "assets/outfits/slide/default-board.png",
+        "jacket": "assets/outfits/slide/default-jacket.png",
+        "pants": "assets/outfits/slide/default-pants.png",
+        "boots": "assets/outfits/slide/default-boots.png",
+        "bindings": "assets/outfits/slide/default-bindings.png",
+        "gloves": "assets/outfits/slide/default-gloves.png",
+        "helmet": "assets/outfits/slide/default-helmet.png",
+        "goggles": "assets/outfits/slide/default-goggles.png"
+      },
+      "options": {
+        "insulated_jacket": "assets/outfits/slide/option-insulated-jacket.png",
+        "blackpants": "assets/outfits/slide/option-blackpants.png",
+        "snow_pants": "assets/outfits/slide/option-snow-pants.png",
+        "riding_gloves": "assets/outfits/slide/option-riding-gloves.png",
+        "snowboard_boots": "assets/outfits/slide/option-snowboard-boots.png",
+        "all_mountain_snowboard": "assets/outfits/slide/option-all-mountain-snowboard.png",
+        "splitboard": "assets/outfits/slide/option-splitboard.png",
+        "snowboard_bindings": "assets/outfits/slide/option-snowboard-bindings.png",
+        "helmet": "assets/outfits/slide/option-bike-helmet.png",
+        "ski_helmet": "assets/outfits/slide/option-ski-helmet.png",
+        "goggles": "assets/outfits/slide/option-fog-machines-goggles.png",
+        "ski_goggles": "assets/outfits/slide/option-ski-goggles.png"
+      },
+      "bare": {},
+      "baselineExact": true,
+      "issues": [],
+      "approval": "approved by Aubin Dec 22 except new Slide addendum"
+    }
+  }
+};

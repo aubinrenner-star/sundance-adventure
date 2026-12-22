@@ -43,7 +43,7 @@ assert.equal(run('scenes.bearclawInterior.w'),240);assert.equal(run('scenes.bear
 walkTo(93,99);run('move(0,-1,15)');finishTravel('bearclawInterior');
 assert.equal(run('JSON.stringify(villageReturn)'),vr);
 verifySaveReload('bearclawInterior');
-walkTo(145,59);assert.equal(run('nearest()?.type'),'bearclawCounter');
+walkTo(145,65);assert.equal(run('nearest()?.type'),'bearclawCounter');
 run('talk(nearest())');assert.match(run('dialogue.join(" ")'),/Bearclaw/);run('close()');
 walkTo(90,153);run('move(0,1,20)');finishTravel('redsSummit');assert.equal(run('player.x'),93);assert.equal(run('player.y'),102);
 walkTo(49,100);run('move(0,-1,15)');finishTravel('bearclawDeck');
@@ -62,3 +62,19 @@ let invalid=JSON.parse(cache.get('sundance-v10-location'));invalid.x=3;invalid.y
 assert.equal(run('restoreLocation()'),true);assert.equal(run('valid(player.x,player.y)'),true);
 assert.equal(run('player.x'),90);
 console.log('PASS Bearclaw directional north entrances, correct return doors, indoor/deck traversal, counter and view interactions, safe cross-connection, save/restore, invalid spawn recovery, map marker and preserved village return.');
+
+// Build86 Bear Claw: revised summit map cluster and all four historical exits.
+run("enter('redsSummit',200,120)");
+assert.equal(run("mountainHub().paths.some(p=>p.join(',')==='11,1,15,5')"),false,'former lift square removed');
+assert.equal(run("mountainHub().art.some(a=>/open_return|reds-summit-station/.test(a.file))"),false,'no drawn lift/summit plaque');
+assert.equal(run("mountainHub().art.find(a=>a.file.endsWith('/map-board.png')).x"),176);
+walkTo(203,70);assert.equal(run("nearest()?.type"),'board','map board accessible at old lift area');
+walkTo(251,73);assert.equal(run("nearest()?.type"),'summitBench','bench beside map accessible');
+for(let [route,goalX,goalY,dx,name] of [['bishops-bowl',23,88,-1,'Bishop'],['amys-ridge',23,168,-1,'Amy'],['bear-claw',345,72,1,'Bear Claw'],['wild-flower',345,168,1,'Wild Flower']]){
+ run("enter('redsSummit',200,120)");
+ walkTo(goalX,goalY);run('move('+dx+',0,42)');
+ assert.equal(run('screen'),'choice',route+' directional gate opens chooser');
+ assert.match(run('dialogue.join(" ")'),new RegExp(name,'i'));
+ assert.equal(run("responses[0].label"),'Start downhill');run('close()');
+}
+console.log('PASS revised Red’s upper map+bench, removal of lift square and all four historical directional trail gates.');

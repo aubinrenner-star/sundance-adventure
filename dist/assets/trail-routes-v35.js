@@ -191,6 +191,9 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
    ...(flat?{flatPatches:[{from:Math.round(length*.28),to:Math.round(length*.61),factor:.68,scoot:!/slow/.test(terrain)}]}:{}),
    ...(halfpipe?{halfpipe:true}:{}),...(physicalFork?{physicalFork}:{})};
  }
+ // Blake remembers a large stump jump on Snow Stake's right edge; exact distance unverified.
+ const stumpIndex=named['snow-stake'].features.findIndex(f=>f.id==='snow-stake-feature-1');
+ if(stumpIndex>=0)named['snow-stake'].features[stumpIndex]={id:'snow-stake-stump',y:170,kind:'jump',offset:30,width:12,art:'snow-stump'};
  for(const s of route.segments)named[s.id]=s;
  named[merge.id]=merge;
  named['outlaw-shared']={...outlaw,id:'outlaw-shared',mark:'outlaw-trail',centerline:trace([[523,473],[544,514],[558,566],[602,578],[654,600]],outlaw.length)};
