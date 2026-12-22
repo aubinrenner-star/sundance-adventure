@@ -257,6 +257,19 @@ const sundanceDialogueRows=Object.freeze({
   "select.line.2": "2 Sun Dollars = 1 treat from the Deli",
   "select.line.3": "5 = 1 specialty drink",
   "select.line.4": "10 = 1 breakfast meal",
-  "select.line.5": "15 = 1 lift ticket"
+  "select.line.5": "15 = 1 lift ticket",
+  "camFire.greeting": "Cam: Hey, Blake. Come warm up.",
+  "camFire.hey": "Hey, Cam.",
+  "camFire.invite": "You down for some backcountry splitboarding?",
+  "camFire.yes": "Yeah, I’m down.",
+  "camFire.later": "Maybe later.",
+  "camFire.gear": "You’ll need a splitboard and avalanche gear before we go.",
+  "camFire.offer": "I have an extra avalanche pack you can have. Here, take it.",
+  "camFire.take": "Thanks, I’ll take it.",
+  "camFire.received": "There you go. We’ll ride another day.",
+  "camFire.already": "You’ve already got a pack. We’ll ride another day.",
+  "camFire.claimed": "I only had that one spare. You can get another at the ski shop.",
+  "camFire.no": "No rush. I’ll be by the fire.",
+  "firePit.warm": "Nice and toasty."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}

@@ -69,7 +69,7 @@ run('coins=52;ticket();cursor=1;select();select();select()');assert.equal(run('c
 // Navigate to each real approved piece and door. Return route saves all items.
 run("player.x=64;player.y=356;move(0,1,23)");assert.equal(run('screen'),'dress');assert.equal(run('coins'),2);assert.equal(run('hasPass'),true);assert.equal(run('hasBrochure'),true);assert.equal(run('equipped.board'),true);run('back()');
 travel('right','schoolApproach');assert.equal(run('player.x'),24);assert.equal(run('knownQuests()[0].status'),'Active');assert.equal(run('down("r")'),false);run('move(0,0,0)');assert.equal(run('area'),'schoolApproach');travel('left','ticketApproach');assert.equal(run('hasPass&&hasBrochure&&foundItems.sundollar'),true);assert.equal(run('coins'),2);travel('right','schoolApproach');
-for(let t of ['cafe','yurt']){run("var e=entities.find(e=>e.type==='"+t+"');player.x=e.x;player.y=e.y+14;move(0,-1,20)");assert.equal(run('area'),t);run('move(0,-1,8)');assert.equal(run('area'),t);run('move(0,1,45)');assert.equal(run('area'),'schoolApproach');}
+for(let t of ['cafe','yurt']){run("var e=entities.find(e=>e.type==='"+t+"');player.x=e.x;player.y=e.y+("+(t==='cafe'?-12:14)+");move(0,"+(t==='cafe'?1:-1)+",20)");assert.equal(run('area'),t);run('move(0,-1,8)');assert.equal(run('area'),t);run('move(0,1,45)');assert.equal(run('area'),'schoolApproach');}
 walkTo('cafe');assert.equal(run('area'),'cafe');walkTo('stairs');assert.equal(run('area'),'rentals');walkTo('changing');assert.equal(run('screen'),'dress');run('back()');assert.equal(run('area'),'rentals');
 walkTo('rentalStaff');run('close()');walkTo('exit');assert.equal(run('area'),'cafe');walkTo('exit');assert.equal(run('area'),'schoolApproach');
 walkTo('kelly');assert.equal(run('coins'),3);assert.equal(run('reportDone'),true);assert.equal(run('lessonKnown'),false);assert.ok(run('pendingKelly>0'));
@@ -240,3 +240,27 @@ vm.runInContext(fromSheet,wordingVM);
 assert.equal(vm.runInContext("reactToGear('splitboard'); dialogue[0]",wordingVM),testLine);
 assert.match(run("dialogueText('confirmTicket.line.2','Day Pass',100)"),/Day Pass.*100/);
 console.log('PASS updated sheet wording reaches a real dialogue box, including live substitution.');
+
+// Walk the approved exterior without teleporting onto the deck or into the clearing.
+run("enter('schoolApproach',59,218);close();move(1,0,45)");
+assert.equal(run('area'),'schoolApproach','passing on the village path is not an entry');
+run("move(-1,0,45);move(0,1,32);move(1,0,26)");
+assert.equal(run('area'),'schoolApproach','walking alongside the lodge stays outside');
+run("move(0,1,12)");assert.equal(run('area'),'cafe','broad deck edge opens away from pictured door');
+run("player.x=128;player.y=223;move(0,1,12)");
+assert.equal(run('area'),'schoolApproach');assert.equal(run('valid(player.x,player.y)'),true);
+walkToPoint(272,221);walkToPoint(272,251);
+for(const [dx,dy] of [[0,-21],[-20,-15],[-20,0],[-18,15],[0,20],[18,15],[20,0],[18,-12],[0,-21]])walkToPoint(272+dx,281+dy);
+assert.equal(run('area'),'schoolApproach','full fire-pit loop remains outdoors');
+assert.equal(run('valid(272,281)'),false,'fire itself remains solid');
+walkToPoint(272,266);run("player.facing='d';select()");
+assert.match(run('dialogue[0]'),/toasty/);run('close()');
+walkTo('cam');assert.match(run('dialogue[0]'),/Come warm up/);
+run("select();cursor=1;select()");assert.equal(run('!!purchased.avalanche_pack_kit'),false);
+run("close();camFire();select();select();select()");assert.match(run('dialogue[0]'),/extra avalanche pack/);
+run("select()");assert.equal(run('camPackClaimed&&purchased.avalanche_pack_kit'),true);
+assert.equal(run("!!inventory().find(it=>it.id==='avalanche_pack_kit')"),true);
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).camPackClaimed,true);
+run("close();camFire();select();select();select()");assert.match(run('dialogue[0]'),/already got a pack/);
+run("delete purchased.avalanche_pack_kit; close();camFire();select();select();select()");assert.match(run('dialogue[0]'),/one spare/);
+console.log('PASS path-facing entry, safe exit, full fire-pit loop, both interactions, and Cam’s one-time pack.');
