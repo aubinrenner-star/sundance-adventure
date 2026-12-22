@@ -16,7 +16,26 @@ function drawRear(){rect('#c7e0ed',0,0,160,144);poly('#94aec0',[[0,27],[25,9],[4
  for(let y=Math.ceil((s.y+330)/40)*40;y>=s.y-20;y-=40)for(const x of [7,153]){const p=rear(x,y);img('pine-medium',p.x-12*p.k,p.y-27*p.k,24*p.k,29*p.k)}
  const p=rear(80,104);if(104-s.y>-24)img('rear-kicker',p.x-27*p.k,p.y-24*p.k,54*p.k,24*p.k);
 }
-function draw(){s.view==='park'?drawRear():drawNormal();if(s.phase==='setup')return;const rearview=s.view==='park',p=rearview?rear(s.x,s.y):project(s.x,s.y),n=P.frameName(s),h=P.jumpHeight(s);rect('#9db6c0',p.x-8,p.y+1,16,2);if(rearview)img(n,p.x-27,p.y-54-h,54,58);else img(n,p.x-20,p.y-32-h,40,40)}
+
+// Render-only Tame Dog roll. Each approved key pose already contains a heading,
+// so subtract its baked-in heading before applying the shared continuous rotation.
+// Both rider AND equipped board rotate about the same body center.
+function tameDogSpin(progress,ready){
+ const t=Math.max(0,Math.min(1,progress/Math.max(.001,ready)));
+ const roll=360*(t*t*(3-2*t)); // smooth acceleration and opening
+ const pose=roll<25?'downhill':roll<105?'pop':roll<248?'invert':'land';
+ const baked={downhill:0,pop:50,invert:180,land:360}[pose];
+ return{pose,roll,angle:(roll-baked)*Math.PI/180,t};
+}
+function drawTameDogSpin(im,x,y,w,h,spin,rear){
+ if(!im||!(im.complete&&im.naturalWidth||im.getContext&&im.width))return;
+ const native=rear?[112,120]:[80,80],anchor=rear?[56,110]:[40,64],pivot=rear?[56,56]:[40,38];
+ const dx=w*(pivot[0]-anchor[0])/native[0],dy=h*(pivot[1]-anchor[1])/native[1];
+ g.save();g.translate(x+dx,y+dy);g.rotate(spin.angle);g.imageSmoothingEnabled=false;
+ g.drawImage(im,-w*pivot[0]/native[0],-h*pivot[1]/native[1],w,h);g.restore();
+}
+
+function draw(){s.view==='park'?drawRear():drawNormal();if(s.phase==='setup')return;const rearview=s.view==='park',p=rearview?rear(s.x,s.y):project(s.x,s.y),n=P.frameName(s),h=P.jumpHeight(s);rect('#9db6c0',p.x-8,p.y+1,16,2);if(s.phase==='air'&&s.move==='tamedog'){const spin=tameDogSpin(P.airProgress(s),P.landingWindow(s).from),key=spin.pose==='downhill'?(rearview?'rear-downhill':'downhill'):(rearview?'rear-':'normal-')+spin.pose;drawTameDogSpin(art[key],p.x,p.y-h,rearview?54:40,rearview?58:40,spin,rearview)}else if(rearview)img(n,p.x-27,p.y-54-h,54,58);else img(n,p.x-20,p.y-32-h,40,40)}
 let markup='',last=performance.now();
 function renderUI(){let html='',h='';if(s.phase==='setup'){html='<div class="panel full"><h1>TAME DOG LAB</h1><div class="label">CAMERA</div><div class="lab-grid">'+P.MODES.map(v=>'<button data-view="'+v+'" class="'+(s.view===v?'sel':'')+'">'+views[v]+'</button>').join('')+'</div><div class="label">TRICK</div><div class="lab-grid moves">'+P.MOVES.map(v=>'<button data-move="'+v+'" class="'+(s.move===v?'sel':'')+'">'+moves[v]+'</button>').join('')+'</div><p class="labsmall">Nollie: one pose. Tame Dog: pop, invert, land. No game rewards.</p><button class="lab-start" data-start>A · Ride</button></div>';h='Pick camera & trick · A Ride'}
  else if(s.phase==='ride'){html='<div class="hud"><span>'+views[s.view]+'</span><span>'+moves[s.move]+'</span><span>'+Math.floor(s.speed)+' SPD</span></div>';if(P.featureDistance(s)<=52)html+='<div class="banner">'+(s.armed?'JUMP READY':s.view==='pipeline'?'A · Arm jump at a wall':'A · Arm jump at the ramp')+'</div>';h=s.feedbackTime>0?s.feedback:s.view==='pipeline'?'← → Reach either wall · A jump':'← → Line up ramp · A jump'}

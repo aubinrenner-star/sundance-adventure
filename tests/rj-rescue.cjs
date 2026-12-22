@@ -35,3 +35,11 @@ let emb=harness(true);assert.equal(emb.messages[0].type,'sundance-rj-ready');emb
 let quit=harness(true);quit.send({type:'sundance-rj-init',session:'q'});quit.send({type:'sundance-rj-key',session:'q',key:'a',down:true});quit.send({type:'sundance-rj-key',session:'q',key:'menu',down:true});quit.send({type:'sundance-rj-key',session:'q',key:'up',down:true});quit.send({type:'sundance-rj-key',session:'q',key:'a',down:true});assert.equal(quit.messages.at(-1).outcome,'quit');
 console.log('PASS equipped ski helmet/goggles transmitted to shared renderer; no incorrect default bike helmet');
 console.log('PASS strict parent source/session validation, embedded pause/controls, authenticated one-time rescue/quit result');
+
+// Render the actual approved PNGs and inspect their visible draw rectangles.
+const sizing=harness(false);
+for(const [id,expected] of [['rj-rescued',25],['rj-buried',18],['blake',27]]) {
+  const observed=sizing.run(`(()=>{const original=g.drawImage;let dimensions;g.drawImage=function(...args){dimensions=args.slice(-2);return original.apply(this,args)};try{image('${id}',80,90);return dimensions}finally{g.drawImage=original}})()`);
+  assert.equal(observed[1],expected,id+' logical visible height');
+}
+console.log('PASS rescued RJ 25px vs Blake 27px; buried visible height 18px, transparent margin excluded');

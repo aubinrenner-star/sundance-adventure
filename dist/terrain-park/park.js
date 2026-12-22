@@ -58,11 +58,30 @@ function boardRailAnchor(r,p,sy){if(!r.feature||r.feature.type==='jump'||!['take
 function rearFeature(f,sy){const p=rearProject(f.x,f.y,sy);if(p.d< -24||p.d>440)return;const q=p.scale,aw=(f.type==='jump'?f.width*2:37)*q,ah=(f.type==='jump'?23:34)*q;polygon('#b7d1dd',[rearProject(f.x-f.width,f.y+10,sy),rearProject(f.x+f.width,f.y+10,sy),rearProject(f.x+f.width,f.y-10,sy),rearProject(f.x-f.width,f.y-10,sy)]);image(arts['rear-'+f.variant],p.x-aw/2,p.y-ah,Math.max(2,Math.round(aw)),Math.max(2,Math.round(ah)));for(const offset of [-f.width,f.width]){const flag=rearProject(f.x+offset,f.y,sy);rect('#415d6b',flag.x,flag.y-9*q,Math.max(1,2*q),Math.max(2,9*q));rect(f.type==='jump'?'#e4ae5f':'#9e5147',flag.x,flag.y-9*q,Math.max(2,5*q),Math.max(1,4*q))}}
 function poseAnchor(name){return window.ParkOutfitManifest?.poses?.['rear-'+name]?.anchor||[56,110]}
 function blendAnchor(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
+
+// Render-only Tame Dog roll. Each approved key pose already contains a heading,
+// so subtract its baked-in heading before applying the shared continuous rotation.
+// Both rider AND equipped board rotate about the same body center.
+function tameDogSpin(progress,ready){
+ const t=Math.max(0,Math.min(1,progress/Math.max(.001,ready)));
+ const roll=360*(t*t*(3-2*t)); // smooth acceleration and opening
+ const pose=roll<25?'downhill':roll<105?'pop':roll<248?'invert':'land';
+ const baked={downhill:0,pop:50,invert:180,land:360}[pose];
+ return{pose,roll,angle:(roll-baked)*Math.PI/180,t};
+}
+function drawTameDogSpin(im,x,y,w,h,spin,rear){
+ if(!im||!(im.complete&&im.naturalWidth||im.getContext&&im.width))return;
+ const native=rear?[112,120]:[80,80],anchor=rear?[56,110]:[40,64],pivot=rear?[56,56]:[40,38];
+ const dx=w*(pivot[0]-anchor[0])/native[0],dy=h*(pivot[1]-anchor[1])/native[1];
+ g.save();g.translate(x+dx,y+dy);g.rotate(spin.angle);g.imageSmoothingEnabled=false;
+ g.drawImage(im,-w*pivot[0]/native[0],-h*pivot[1]/native[1],w,h);g.restore();
+}
+
 function rearPoseState(r,mode=s.mode){
  const chosen=r.move?.pose||r.move?.id||'downhill',isRail=r.feature&&r.feature.type!=='jump',normal=poseAnchor('downhill'),ollie=poseAnchor('ollie'),target=poseAnchor(chosen);
  if(r.flash>0)return{pose:'wipeout',anchor:poseAnchor('wipeout')};
  if(r.hop||r.flatHop>0)return{pose:'ollie',anchor:ollie};
- if(!isRail&&r.move?.id==='tamedog'&&(r.takeoffArmed||mode==='land')){const t=mode==='land'?P.clamp(r.stage/P.landingWindow(s).duration,0,1):0;const pose=t<.20?'tamedog-pop':t<.48?'tamedog-invert':'tamedog-land';return{pose,anchor:poseAnchor(pose)}}
+ if(!isRail&&r.move?.id==='tamedog'&&(r.takeoffArmed||mode==='land')){const window=P.landingWindow(s),progress=mode==='land'?P.clamp(r.stage/window.duration,0,1):0,spin=tameDogSpin(progress,window.from),pose=spin.pose==='downhill'?'downhill':'tamedog-'+spin.pose;return{pose,anchor:poseAnchor(pose),spin}}
  if(isRail&&mode==='takeoff'){const t=P.clamp(r.stage/P.takeoffDuration(s),0,1);if(t<.42)return{pose:'ollie',anchor:ollie};return{pose:chosen,anchor:blendAnchor(ollie,target,(t-.42)/.58)}}
  if(isRail&&mode==='balance')return{pose:chosen,anchor:target};
  if(isRail&&mode==='land'){const t=P.clamp(r.stage/.36,0,1);if(t<.22)return{pose:chosen,anchor:target};return{pose:t<1?'ollie':'downhill',anchor:blendAnchor(target,normal,(t-.22)/.78)}}
@@ -74,7 +93,7 @@ function drawRear(){const r=s.run,l=P.LINES[s.line],sy=r?.y||0;rect('#c7e0ed',0,
  for(let y=Math.ceil((sy+440)/10)*10;y>=sy-45;y-=10){rearStrip(sy,y,73,'#c8dfe8');rearStrip(sy,y,67,Math.floor(y/10)%2?'#e8f1f5':'#edf5f8')}
  const objects=[];for(let y=Math.ceil((sy+420)/56)*56;y>=sy-30;y-=56)for(const x of [3,157])objects.push({type:'pine',x,y});for(let y=Math.ceil((sy+400)/30)*30;y>=sy-30;y-=30)for(const x of [15,145])objects.push({type:'fence',x,y});for(const f of l.features)if(f.y-sy<440&&f.y-sy>-24)objects.push({...f,type:'feature',feature:f});for(const c of l.coins)if(!r?.coinPassed.has(c.id)&&c.y-sy<440&&c.y-sy>-18)objects.push({...c,type:'coin'});
  objects.sort((a,b)=>b.y-a.y);for(const o of objects){if(o.type==='feature'){rearFeature(o.feature,sy);continue}if(o.type==='fence'){rearFence(o.x,o.y,sy);continue}const p=rearProject(o.x,o.y,sy),q=p.scale;if(o.type==='pine')image(arts.pine,p.x-15*q,p.y-37*q,Math.max(2,Math.round(30*q)),Math.max(3,Math.round(37*q)));else image(arts.coin,p.x-5*q,p.y-10*q,Math.max(2,Math.round(10*q)),Math.max(2,Math.round(10*q)))}
- if(r&&s.mode==='rescue'){drawPatrolRescue(rearProject(r.x,r.y,sy),true);return}if(r){const p=rearProject(r.x,r.y,sy),m=s.mode==='trick'?P.choices(s)[s.index]:r.move;const state=rearPoseState(r),pose=state.pose;let im=rearPose(pose);let lift=r.hop?Math.sin(Math.min(1,r.hop.elapsed/r.hop.duration)*Math.PI)*7:r.flatHop>0?Math.sin(Math.PI*(1-r.flatHop/.38))*10:r.takeoffArmed?P.approachLift(r,s.line):s.mode==='land'?(r.feature?.type==='jump'?(s.line===2?6:8)*Math.cos(Math.PI*P.clamp(r.stage/P.landingWindow(s).duration,0,1)/2)+(s.line===2?3:5)*Math.sin(Math.PI*P.clamp(r.stage/P.landingWindow(s).duration,0,1)):6*Math.sin(Math.PI*P.clamp(r.stage/P.landingWindow(s).duration,0,1))):0;const w=54,h=im?.naturalWidth?Math.round(w*(im.naturalHeight||im.naturalWidth)/im.naturalWidth):im?.width?Math.round(w*im.height/im.width):58;const foot=boardRailAnchor(r,p,sy);if(r.feature&&r.feature.type!=='jump'&&(['takeoff','balance','land'].includes(s.mode)))lift=s.mode==='takeoff'?(s.line===2?6:8)*Math.cos(Math.PI*P.clamp(r.stage/P.takeoffDuration(s),0,1)/2):s.mode==='land'?Math.sin(Math.min(1,r.stage/P.landingWindow(s).duration)*Math.PI)*6:0;const geometry=window.ParkOutfitManifest?.poses?.['rear-'+pose],anchor=state.anchor,native=geometry?.size||[112,120];image(im,foot.x-w*anchor[0]/native[0],foot.y-h*anchor[1]/native[1]-lift,w,h);if(r.flash>0){rect('#fffdf1',p.x-12,p.y-56,24,8);g.fillStyle='#81283f';g.font='8px Snow';g.textAlign='center';g.fillText('OOF!',p.x,p.y-50);g.textAlign='left'}}
+ if(r&&s.mode==='rescue'){drawPatrolRescue(rearProject(r.x,r.y,sy),true);return}if(r){const p=rearProject(r.x,r.y,sy),m=s.mode==='trick'?P.choices(s)[s.index]:r.move;const state=rearPoseState(r),pose=state.pose;let im=rearPose(pose);let lift=r.hop?Math.sin(Math.min(1,r.hop.elapsed/r.hop.duration)*Math.PI)*7:r.flatHop>0?Math.sin(Math.PI*(1-r.flatHop/.38))*10:r.takeoffArmed?P.approachLift(r,s.line):s.mode==='land'?(r.feature?.type==='jump'?(s.line===2?6:8)*Math.cos(Math.PI*P.clamp(r.stage/P.landingWindow(s).duration,0,1)/2)+(s.line===2?3:5)*Math.sin(Math.PI*P.clamp(r.stage/P.landingWindow(s).duration,0,1)):6*Math.sin(Math.PI*P.clamp(r.stage/P.landingWindow(s).duration,0,1))):0;const w=54,h=im?.naturalWidth?Math.round(w*(im.naturalHeight||im.naturalWidth)/im.naturalWidth):im?.width?Math.round(w*im.height/im.width):58;const foot=boardRailAnchor(r,p,sy);if(r.feature&&r.feature.type!=='jump'&&(['takeoff','balance','land'].includes(s.mode)))lift=s.mode==='takeoff'?(s.line===2?6:8)*Math.cos(Math.PI*P.clamp(r.stage/P.takeoffDuration(s),0,1)/2):s.mode==='land'?Math.sin(Math.min(1,r.stage/P.landingWindow(s).duration)*Math.PI)*6:0;const geometry=window.ParkOutfitManifest?.poses?.['rear-'+pose],anchor=state.anchor,native=geometry?.size||[112,120];if(state.spin){const extraLift=14*Math.sin(Math.PI*state.spin.t);drawTameDogSpin(im,foot.x,foot.y-lift-extraLift,w,h,state.spin,true)}else image(im,foot.x-w*anchor[0]/native[0],foot.y-h*anchor[1]/native[1]-lift,w,h);if(r.flash>0){rect('#fffdf1',p.x-12,p.y-56,24,8);g.fillStyle='#81283f';g.font='8px Snow';g.textAlign='center';g.fillText('OOF!',p.x,p.y-50);g.textAlign='left'}}
 }
 const rescueArt=Object.fromEntries(['patrol-ski-left','patrol-ski-right','patrol-sled-empty','patrol-sled-loaded'].map(n=>[n,load(n)]));
 function patrol(n,x,y,h,mirror=false){const im=rescueArt[n];if(!im?.complete||!im.naturalWidth)return;const w=Math.round(h*im.naturalWidth/(im.naturalHeight||im.naturalWidth));if(mirror){g.save();g.translate(Math.round(x),0);g.scale(-1,1);g.drawImage(im,-w/2,Math.round(y-h),w,h);g.restore()}else image(im,x-w/2,y-h,w,h)}
