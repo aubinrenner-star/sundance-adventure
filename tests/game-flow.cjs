@@ -63,8 +63,8 @@ for(let id of ['car1','car1','car3']){run("talk(entities.find(e=>e.id==='"+id+"'
 run("talk(entities.find(e=>e.id==='car2'));cursor=1;select()");assert.equal(run('foundItems.pole'),undefined);
 run("talk(entities.find(e=>e.id==='car2'));select()");assert.equal(run('foundItems.pole'),true);
 run("talk(entities.find(e=>e.id==='car4'));select();talk(entities.find(e=>e.type==='sunDollar'));select()");assert.equal(run('foundItems.mitten&&foundItems.sundollar'),true);assert.equal(run('coins'),2);assert.equal(run('Object.keys(carChecked).length'),4);
-run('ticket();cursor=1;select();back()');assert.equal(run('responses[1].label'),'Buddy Pass 50');assert.equal(run('responses[1].coin'),true);run('cursor=1;select();select()');assert.match(run('dialogue[0]'),/enough coins/);run('select();cursor=2;select()');assert.equal(run('coins'),2);
-run('coins=52;ticket();cursor=1;select();select();select()');assert.equal(run('coins'),2);assert.equal(run('buddyPassCount'),1);assert.ok(run("inventory().some(x=>x.id==='buddy')"));
+run('ticket();cursor=1;select();back()');assert.equal(run('responses[1].label'),'Buddy Pass 100');assert.equal(run('responses[1].coin'),true);run('cursor=1;select();select()');assert.match(run('dialogue[0]'),/enough coins/);run('select();cursor=3;select()');assert.equal(run('coins'),2);
+run('coins=102;ticket();cursor=1;select();select();select()');assert.equal(run('coins'),2);assert.equal(run('buddyPassCount'),1);assert.ok(run("inventory().some(x=>x.id==='buddy')"));
 
 // Navigate to each real approved piece and door. Return route saves all items.
 run("player.x=64;player.y=356;move(0,1,23)");assert.equal(run('screen'),'dress');assert.equal(run('coins'),2);assert.equal(run('hasPass'),true);assert.equal(run('hasBrochure'),true);assert.equal(run('equipped.board'),true);run('back()');
@@ -117,7 +117,7 @@ assert.deepEqual(JSON.parse(cache.get('sundance-v10-progress')).lessonProgress,{
 let finalCoins=run('coins');
 run("screen='quests';questView=0;cursor=0");assert.equal(run('groupedQuests().length'),0);run("change('r')");assert.equal(run('groupedQuests().length'),2);run("cursor=1;select()");assert.equal(run('screen'),'questDetail');run('back()');assert.equal(run('cursor'),1);run('close()');
 travel('right','landmarks');for(let dest of ['edge','owl','deli','gift']){walkTo(dest);run('close()')}travel('left','schoolApproach');
-travel('up','rayBase');run("toggleGear(starterItems[1])");assert.equal(run('equipped.pants'),false);
+assert.equal(run('links.schoolApproach.up'),undefined);run("enter('rayBase',24,132)");run("toggleGear(starterItems[1])");assert.equal(run('equipped.pants'),false);
 walkTo('lift');assert.doesNotMatch(run('dialogue.join(" ")'),/bike helmet/i);run('cursor=1;select()');run("toggleGear(starterItems[6])");walkTo('lift');assert.match(run('dialogue[0]'),/snowboard/);run('close();toggleGear(starterItems[6])');
 run("screen='bag';bagCategory=2;cursor=1;select();select();back();back();close()");assert.equal(run('equipped.helmet'),true);
 walkTo('lift');assert.match(run('dialogue.join(" ")'),/Is that a bike helmet/);run('cursor=1;select()');walkTo('lift');assert.doesNotMatch(run('dialogue.join(" ")'),/bike helmet/i);run('cursor=1;select()');
@@ -284,7 +284,7 @@ assert.equal(run('nearest()?.sunId'),'fireDollar');
 run("select();select()");assert.equal(run('sunTotal()'),3);assert.notEqual(run('nearest()?.sunId'),'fireDollar');
 const sunCoins=run('coins');
 run("selected='sundollar';screen='item';select();renderOverlay()");
-assert.equal(run('screen'),'sunCard');assert.match(overlay.innerHTML,/Quantity: 3/);assert.match(overlay.innerHTML,/15 = 1 day pass/);run('back()');assert.equal(run('screen'),'item');
+assert.equal(run('screen'),'sunCard');assert.match(overlay.innerHTML,/Quantity: 3/);assert.match(overlay.innerHTML,/15 = Day Pass/);run('back()');assert.equal(run('screen'),'item');
 run("enter('landmarks',260,123);close();select();select();select()");assert.equal(run('sunTotal()'),3);
 run("cursor=1;select()");assert.equal(run('sunTotal()'),3,'cancel is free');
 run("cursor=0;select();cursor=0;select()");assert.equal(run('sunTotal()'),1);assert.equal(run('coins'),sunCoins);
@@ -336,12 +336,21 @@ assert.ok(run("player.y>=68&&player.y<88"),'walking uphill meets the terminal ap
 run("hasPass=false;dayPassDay=0;equipped.board=true;equipped.bindings=true;select();cursor=0;select()");
 assert.match(run("dialogue.join(' ')"),/pass/i,'no free boarding shortcut');
 assert.equal(run("scenes.schoolApproach.signs.some(s=>s.text==='OWL BAR ›')"),false);
-run("close();hasPass=true;player.x=344;player.y=80;player.facing='u';select()");
+run("close();hasPass=true;wornPass='';player.x=344;player.y=80;player.facing='u';select()");
+assert.equal(run('responses[0].label'),'Equip a pass');
+run("select();select();select()");
+assert.equal(run("wornPass"),"pass");
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).wornPass,'pass');
 assert.equal(run('responses[0].label'),'Show pass');
 run("cursor=1;select()");assert.equal(run('screen'),'world');
 run("select();cursor=0;select()");assert.match(run('dialogue[0]'),/good/i);
 run("select()");assert.ok(run("responses.some(r=>r.label==='Board lift')"));
 run("cursor=responses.findIndex(r=>r.label==='Board lift');select()");assert.equal(run('area'),'chair');
+run("chairView(performance.now()+500);finishChair()");
+assert.equal(run('area'),'run');
+assert.equal(run("scenes.schoolApproach.entities.some(e=>e.type==='practice')"),false);
+assert.equal(run("scenes.schoolApproach.signs.some(e=>/RAY’S LIFT/.test(e.text))"),true);
+assert.equal(run('links.schoolApproach.right.at'),200);
 console.log('PASS named saves, run checks, liftie pass needed, shown, and working lift boarding.');
 
 assert.equal(run("winterPaths.toString().includes('ctx.fillRect(x-edge,y,w+2*edge,h)')"),true,'path borders never add a transverse cap');
