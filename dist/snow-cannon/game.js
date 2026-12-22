@@ -1,32 +1,51 @@
 'use strict';
 const S=SnowCannon,$=id=>document.getElementById(id),canvas=$('screen'),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
-const KEY='snow-cannon-demo-record-v1';
-let state=S.create(),last=performance.now(),shown='',menuOpen=false,menuCursor=0,best=S.record(null),banked=false,earned=0,lastHud='',lastHint='';
+const MODE=typeof location!=='undefined'&&new URLSearchParams(location.search).get('aim')==='slide'?'slide':'pivot';
+const KEY=MODE==='pivot'?'snow-cannon-pivot-record-v1':'snow-cannon-demo-record-v1';
+let state=S.create(MODE),last=performance.now(),shown='',menuOpen=false,menuCursor=0,best=S.record(null),banked=false,earned=0,lastHud='',lastHint='';
 try{best=S.record(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{}
 const blake=new Image();blake.src='assets/blake.png';
-function reset(){state=S.create();banked=false;earned=0;shown='';menuOpen=false;updatePanel()}
+function reset(){state=S.create(MODE);banked=false;earned=0;shown='';menuOpen=false;updatePanel()}
 function start(){if(!blake.complete||!blake.naturalWidth)return;S.start(state);last=performance.now();shown='';updatePanel()}
-function bank(){if(banked)return;banked=true;let r=S.bankRecord(best,state.score);earned=r.earned;best={best:r.best,demoCoins:r.demoCoins};try{localStorage.setItem(KEY,JSON.stringify(best))}catch{}}
+function bank(){if(banked)return;banked=true;let r=S.bankRecord(best,state.score);earned=r.earned;best={best:r.best,demoCoins:r.demoCoins,sunDollars:r.sunDollars};try{localStorage.setItem(KEY,JSON.stringify(best))}catch{}}
 function updatePanel(){if(menuOpen)return;let o=$('overlay');if(shown===state.phase)return;shown=state.phase;o.hidden=state.phase==='play';o.classList.toggle('full-screen',state.phase==='finish');
- if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>SNOW CANNON</h1><p>Cover the dirt before it reaches the base.</p><p class="secondary">← → Aim · Hold A to spray.<br>Brown patches take one hit, chunky clumps take two.</p><div>▶ Start</div></div>';
- if(state.phase==='finish'){bank();o.innerHTML='<section class="panel full finish-panel"><div class="topline"><span class="title">SNOW REPORT</span></div><div class="scorecard"><div><span>Dirt patches cleared</span><span>'+state.cleared+'</span></div><div><span>Waves cleared</span><span>'+state.wavesCleared+'</span></div><div class="score-total"><span>SCORE / BEST</span><span>'+state.score+' / '+best.best+'</span></div><div class="run-stats"><span>WAVE <b>'+state.wave+'</b></span><span>ACCURACY <b>'+Math.round(state.hitCount/Math.max(1,state.shotCount)*100)+'%</b></span><span>TIME <b>'+(state.time/1000).toFixed(1)+'s</b></span><span>DEMO COINS <b>'+best.demoCoins+'</b></span></div><div class="score-reward"><span>'+(earned?'<img src="assets/coin.png" alt="Coin"> +1 RECORD!':'Try again!')+'</span><span>A · Replay</span></div></div><div class="mini">Snow only · Demo records</div></section>'}
+ if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>SNOW CANNON</h1><p>Improve the snow before the patches reach the base.</p><p class="secondary">'+(MODE==='pivot'?'← → Tilt':'← → Move')+' · Hold A to spray.<br>Dirt and grass: 1 hit. Ice: 2. Rock: 3.</p><div>▶ Start</div></div>';
+ if(state.phase==='finish'){bank();o.innerHTML='<section class="panel full finish-panel"><div class="topline"><span class="title">SNOW REPORT</span></div><div class="scorecard"><div><span>Patches covered</span><span>'+state.cleared+'</span></div><div><span>Waves cleared</span><span>'+state.wavesCleared+'</span></div><div class="score-total"><span>SCORE / BEST</span><span>'+state.score+' / '+best.best+'</span></div><div class="run-stats"><span>WAVE <b>'+state.wave+'</b></span><span>ACCURACY <b>'+Math.round(state.hitCount/Math.max(1,state.shotCount)*100)+'%</b></span><span>TIME <b>'+(state.time/1000).toFixed(1)+'s</b></span><span>SUN DOLLARS <b>'+best.sunDollars+'</b></span></div>'+(earned?'<div class="nacho-record"><strong>NEW HIGH SCORE!</strong><span><img src="../assets/items/sundollar.png" alt="Sun Dollar"> +1 Sun Dollar</span></div>':'')+'<div class="score-reward"><span>'+(earned?'Snow record!':'Try again!')+'</span><span>A · Replay</span></div></div><div class="mini">Snow only · Demo records</div></section>'}
 }
 function rect(c,x,y,w,h){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function polygon(c,points){g.fillStyle=c;g.beginPath();g.moveTo(...points[0]);for(let q of points.slice(1))g.lineTo(...q);g.closePath();g.fill()}
 function patch(p){
- let x=p.x,y=p.y,w=p.w,h=p.h,chunk=p.maxHp>1,cracked=chunk&&p.hp===1;
- rect('#5e4637',x+2,y+1,w-4,h-1);rect('#5e4637',x,y+4,w,h-7);
- rect(cracked?'#b9c4be':chunk?'#7a5741':'#98704e',x+2,y+3,w-4,h-5);
- rect(cracked?'#e1e8e1':chunk?'#ac8061':'#c49b72',x+3,y+4,w-7,3);
- rect(cracked?'#e8f6f8':chunk?'#e0c4a2':'#e6d5b8',x+5,y+5,4,3);
- for(let i=0;i<5;i++)rect(cracked?'#e9f4f7':chunk?'#674a37':'#855f40',x+4+(i*11)%(w-8),y+8+(i*7)%(h-10),2+(i%2),2);
- if(chunk){if(cracked){rect('#fcffff',x+12,y+1,2,8);rect('#fcffff',x+14,y+8,7,2);rect('#fcffff',x+21,y+10,2,8);rect('#fcffff',x+7,y+14,9,4)}else{rect('#624538',x+6,y+8,w-12,3);rect('#6b4b38',x+14,y+11,3,6)}}
- if(p.flash>0)rect('#ffffff',x+6,y+4,w-12,3);
+ const x=Math.round(p.x),y=Math.round(p.y),type=p.type||'dirt',pts=(arr)=>arr.map(([a,b])=>[x+a,y+b]);
+ if(type==='dirt'){
+  // Uneven, chunky earth clods, not identical brown squares.
+  polygon('#5f4735',pts([[0,16],[3,9],[8,7],[11,3],[18,5],[22,2],[29,6],[34,11],[33,19],[28,21],[5,21]]));
+  polygon('#95704c',pts([[2,16],[5,10],[11,9],[14,5],[20,8],[24,4],[30,8],[32,15],[29,19],[8,19]]));
+  polygon('#b18b60',pts([[5,12],[9,9],[15,8],[17,14],[11,16],[5,15]]));
+  polygon('#79593d',pts([[19,11],[24,8],[29,11],[29,17],[21,18]]));
+  rect('#c2a27b',x+9,y+10,4,2);rect('#664d37',x+13,y+16,4,3);rect('#b39d87',x+26,y+6,3,2);rect('#cfb68b',x+2,y+17,3,2);
+ }else if(type==='ice'){
+  polygon('#407991',pts([[1,9],[8,5],[19,2],[30,5],[34,11],[31,18],[24,21],[6,19],[0,14]]));
+  polygon('#a9d7e4',pts([[3,11],[9,7],[19,4],[28,7],[31,11],[29,16],[22,19],[8,17]]));
+  polygon('#d9f6ff',pts([[5,11],[11,7],[20,5],[25,7],[17,10],[10,13]]));rect('#6da1b4',x+15,y+11,12,2);rect('#eefbff',x+25,y+13,4,2);
+ }else if(type==='grass'){
+  polygon('#594b34',pts([[1,14],[5,12],[12,13],[18,11],[27,12],[34,15],[31,21],[4,21]]));
+  polygon('#54733b',pts([[1,14],[3,5],[8,11],[9,2],[14,10],[18,5],[20,12],[24,1],[27,11],[32,4],[34,15],[29,19],[5,18]]));
+  for(let [a,b,l] of [[5,8,7],[10,3,10],[17,9,6],[23,3,10],[29,8,7]]){rect('#7b9c4d',x+a,y+b,2,l);rect('#b5b270',x+a+1,y+b,1,4)}
+ }else{
+  polygon('#47565c',pts([[1,15],[3,10],[9,4],[16,2],[23,5],[30,9],[34,16],[31,21],[5,21]]));
+  polygon('#829196',pts([[4,13],[10,6],[16,4],[22,7],[27,13],[22,19],[7,18]]));
+  polygon('#aab7b8',pts([[7,12],[12,6],[17,5],[22,9],[16,12]]));polygon('#62747c',pts([[21,10],[29,10],[32,16],[28,19],[22,17]]));
+ }
+ // Frost accumulates visibly on multi-hit hazards, leaving their silhouettes intact.
+ if(p.hp<p.maxHp){let n=p.maxHp-p.hp;polygon('#e5f6fa',pts([[3,15],[7,12],[11,14],[14,10],[19,13],[23,n>1?5:13],[29,n>1?8:15],[33,17],[30,20],[5,20]]));rect('#ffffff',x+7,y+16,wClamp(n*9),3)}
+ if(p.flash>0)rect('#ffffff',x+6,y+4,22,3);
 }
+function wClamp(n){return Math.min(25,n)}
 function cannon(x){
  // Stationary snowmaking machine; snow nozzle emits only pale flakes.
  const y=243;rect('#b9cfd7',x-20,y+27,40,4);
  rect('#365766',x-12,y+7,24,20);rect('#5e8696',x-10,y+5,20,18);rect('#9ab2bd',x-7,y+8,14,10);
- rect('#2a4e60',x-7,y-7+Math.round(state.recoil*20),14,15);rect('#6b93a7',x-5,y-8+Math.round(state.recoil*20),10,12);rect('#edf8fc',x-4,y-10,8,4);
+ g.save();g.translate(x, S.BLAST_Y+12);g.rotate(state.mode==='pivot'?state.angle:0);rect('#2a4e60',-7,-18+Math.round(state.recoil*20),14,18);rect('#6b93a7',-5,-18+Math.round(state.recoil*20),10,15);rect('#edf8fc',-4,-20,8,4);g.restore();
  rect('#2a3942',x-13,y+24,9,5);rect('#2a3942',x+4,y+24,9,5);rect('#83a0a8',x-11,y+25,5,2);rect('#83a0a8',x+6,y+25,5,2);
  if(blake.complete&&blake.naturalWidth){let h=39,w=Math.round(blake.naturalWidth*h/(blake.naturalHeight||blake.naturalWidth)),side=x>280?-1:1;g.drawImage(blake,Math.round(x+side*15-w/2),239,w,h)}
 }
@@ -41,7 +60,7 @@ function render(){
  cannon(state.x);
  if(state.messageTime>0&&state.phase==='play'){g.save();g.font='30px MonogramExtended, monospace';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#fffdf1';g.strokeText(state.message,160,190);g.fillStyle='#32788b';g.fillText(state.message,160,190);g.restore()}
  let hud=$('hud');hud.hidden=state.phase!=='play'||menuOpen;let str='<span>WAVE '+state.wave+'</span><span>'+state.score+' PTS</span><span>'+state.patches.length+' LEFT</span>';if(str!==lastHud){lastHud=str;hud.innerHTML=str}
- let hint=state.phase==='play'?'← → Aim · Hold A · MENU Pause':state.phase==='finish'?'A · Replay':'A · Start';if(hint!==lastHint){lastHint=hint;$('hint').textContent=hint}
+ let hint=state.phase==='play'?(MODE==='pivot'?'← → Tilt · Hold A':'← → Move · Hold A')+' · MENU Pause':state.phase==='finish'?'A · Replay':'A · Start';if(hint!==lastHint){lastHint=hint;$('hint').textContent=hint}
 }
 function drawMenu(){let o=$('overlay');o.hidden=false;o.classList.remove('full-screen');o.innerHTML='<div class="panel"><h1>MENU</h1>'+['Resume','Restart','Instructions'].map((l,i)=>'<div class="pick-row '+(i===menuCursor?'current':'')+'">'+(i===menuCursor?'▶ ':'　')+l+'</div>').join('')+'<p class="secondary">A select · B back</p></div>'}
 function closeMenu(){menuOpen=false;state.held.clear();last=performance.now();shown='';updatePanel()}
@@ -52,6 +71,6 @@ function control(k,down){if(menuOpen){if(!down)return;if(k==='b')closeMenu();els
 }
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',a:'a',z:'a',b:'b',x:'b',Enter:'a',Escape:'b'};
 const pointers=new Map();for(let b of document.querySelectorAll('[data-key]')){let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{b,k});b.classList.add('on');control(k,true)});const release=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);b.classList.remove('on');if(![...pointers.values()].some(p=>p.k===k))control(k,false)};b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release)}
-window.addEventListener('keydown',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)control(k,true)}});window.addEventListener('keyup',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();control(k,false)}});window.addEventListener('blur',()=>{state.held.clear();for(let {b} of pointers.values())b.classList.remove('on');pointers.clear();if(state.phase==='play'&&!menuOpen)toggleMenu()});
+window.addEventListener('keydown',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)control(k,true)}});window.addEventListener('keyup',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();control(k,false)}});window.addEventListener('blur',()=>{state.held.clear();for(let {b} of pointers.values())b.classList.remove('on');pointers.clear()});
 $('m').onclick=toggleMenu;
 function frame(t){let dt=Math.min(60,Math.max(0,t-last));last=t;if(!menuOpen)S.tick(state,dt);updatePanel();render();requestAnimationFrame(frame)}updatePanel();requestAnimationFrame(frame);
