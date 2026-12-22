@@ -10,11 +10,13 @@ function loaded(){return Object.values(art).every(im=>im.complete&&im.naturalWid
 function reset(){state=N.create(Date.now());shown='';menuOpen=false;lastPreview='';updatePanel()}
 function start(){if(!loaded()){state.message='Loading ingredients…';state.messageTime=1;return}N.start(state);shown='';updatePanel()}
 function remember(){if(finishedRounds.has(state))return finishedRounds.get(state);const prior=readRecord();best=Math.max(best,prior.best);bestHeight=Math.max(bestHeight,prior.height);demoCoins=Math.max(demoCoins,prior.coins);const newRecord=state.score>best;if(newRecord)demoCoins++;best=Math.max(best,state.score);bestHeight=Math.max(bestHeight,state.bestHeight);finishedRounds.set(state,newRecord);try{localStorage.setItem(coinKey,JSON.stringify({best,height:bestHeight,coins:demoCoins}))}catch{}return newRecord}
+const heightInches=px=>(px/12).toFixed(1)+' in';
 function updatePanel(){
  if(menuOpen)return;
  let o=$('overlay'),sig=state.phase;if(shown===sig)return;shown=sig;o.hidden=state.phase==='ride';o.classList.toggle('full-screen',state.phase==='finish');
  if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>NACHO STACK</h1><p>Bearclaw Cabin</p><p class="secondary">Move the basket left and right to catch falling toppings. Build the highest nachos you can. Three misses end the round.</p><div>▶ Start</div></div>';
- if(state.phase==='finish'){const record=remember();o.innerHTML='<section class="panel full finish-panel"><div class="topline"><span class="title">NACHOS COMPLETE</span><span>✓</span></div><div class="scorecard"><div><span>Toppings</span><span>'+state.caught+'</span></div><div><span>Perfect catches</span><span>'+state.perfect+'</span></div><div><span>Best streak</span><span>×'+state.bestStreak+'</span></div><div class="score-total"><span>TOTAL / BEST</span><span>'+state.score+' / '+best+'</span></div><div class="run-stats"><span>HEIGHT <b>'+state.bestHeight+'px</b></span><span>MISSES <b>'+state.misses+'/3</b></span><span>TIME <b>'+state.time.toFixed(1)+'s</b></span><span>BEST HT <b>'+bestHeight+'px</b></span></div>'+(record?'<div class="nacho-record"><strong>NEW HIGH SCORE!</strong><span><img src="../assets/items/coin.png" alt="Coin"> +1 coin</span></div>':'')+'<div class="score-reward"><span>Coins '+demoCoins+'</span><span>A · Retry</span></div></div></section>'}
+ if(state.phase==='exited')o.innerHTML='<div class="panel"><h1>BEARCLAW CABIN</h1><p>Nacho challenge complete.</p><div>▶ Play again</div></div>';
+ if(state.phase==='finish'){const record=remember();o.innerHTML='<section class="panel full finish-panel"><div class="topline"><span class="title">NACHOS COMPLETE</span><span>✓</span></div><div class="scorecard"><div><span>Toppings</span><span>'+state.caught+'</span></div><div><span>Perfect catches</span><span>'+state.perfect+'</span></div><div><span>Best streak</span><span>×'+state.bestStreak+'</span></div><div class="score-total"><span>TOTAL / BEST</span><span>'+state.score+' / '+best+'</span></div><div class="run-stats"><span>HEIGHT <b>'+heightInches(state.bestHeight)+'</b></span><span>MISSES <b>'+state.misses+'/3</b></span><span>TIME <b>'+state.time.toFixed(1)+'s</b></span><span>BEST HT <b>'+heightInches(bestHeight)+'</b></span></div>'+(record?'<div class="nacho-record"><strong>NEW HIGH SCORE!</strong><span><img src="../assets/items/coin.png" alt="Coin"> +1 coin</span></div>':'')+'<div class="score-reward"><span>Coins '+demoCoins+'</span><span>A · Retry</span></div><div class="exit-row">B · Leave</div></div></section>'}
 }
 function rect(c,x,y,w,h){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 function sprite(id,cx,y){let im=art[id],m=N.ART[id];if(im.complete&&im.naturalWidth)g.drawImage(im,Math.round(cx-m.anchor[0]),Math.round(y))}
@@ -37,13 +39,14 @@ function render(){
  let txt='<span>'+state.score+' PTS</span><span>×'+state.streak+' STREAK</span><span>'+('♥'.repeat(3-state.misses))+('♡'.repeat(state.misses))+'</span>';if(txt!==lastHud){lastHud=txt;hud.innerHTML=txt}
  if(state.preview!==lastPreview){lastPreview=state.preview;n.innerHTML='<span>NEXT</span><img src="assets/'+state.preview+'.png" alt="">'}
  if(state.message!==lastNotice){lastNotice=state.message;notice.textContent=state.message}
- $('hint').textContent=state.phase==='ride'?'← → Move basket · MENU Pause':state.phase==='finish'?'A · Stack again':'A · Start stacking';
+ $('hint').textContent=state.phase==='ride'?'← → Move basket · MENU Pause':state.phase==='finish'?'A · Retry · B · Leave':state.phase==='exited'?'Bearclaw Cabin':'A · Start stacking';
 }
 function drawMenu(){let o=$('overlay');o.hidden=false;o.classList.remove('full-screen');o.innerHTML='<div class="panel"><h1>MENU</h1>'+['Resume','Start over','Instructions'].map((l,i)=>'<div class="pick-row '+(i===menuCursor?'current':'')+'">'+(i===menuCursor?'▶ ':'　')+l+'</div>').join('')+'<p class="secondary">A select · B back</p></div>'}
 function closeMenu(){menuOpen=false;state.held.clear();last=performance.now();shown='';updatePanel()}
-function toggleMenu(){if(menuOpen){closeMenu();return}if(state.phase==='intro')return;menuOpen=true;menuCursor=0;state.held.clear();drawMenu()}
+function toggleMenu(){if(menuOpen){closeMenu();return}if(state.phase==='intro'||state.phase==='exited')return;menuOpen=true;menuCursor=0;state.held.clear();drawMenu()}
 function control(k,down){if(menuOpen){if(!down)return;if(k==='b')closeMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?2:1))%3;drawMenu()}else if(k==='a'){if(menuCursor===0)closeMenu();else{let again=menuCursor===1;reset();if(again)start()}}return}
- if(down&&(state.phase==='intro'||state.phase==='finish')&&k==='a'){if(state.phase==='finish')reset();start();return}N.input(state,k,down)
+ if(down&&state.phase==='finish'&&k==='b'){state.phase='exited';state.held.clear();shown='';updatePanel();return}
+ if(down&&(state.phase==='intro'||state.phase==='finish'||state.phase==='exited')&&k==='a'){if(state.phase!=='intro')reset();start();return}N.input(state,k,down)
 }
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',a:'a',z:'a',b:'b',x:'b',Enter:'a',Escape:'b'};
 const pointers=new Map();
