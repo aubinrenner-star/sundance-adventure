@@ -19,7 +19,7 @@ const SundanceLiftRide = (() => {
     front: load(root + 'chair-frame-front.png'),
     midway: load(root + 'midway-station-sign.png'),
     stampede: load(root + 'stampede-green-trail-sign.png'),
-    outlaw: load(root + 'outlaw-green-trail-sign.svg'),
+    directionPost: load(root + 'midway-direction-post.svg'),
     station: load(root + 'midway-terminal-clean.png'),
     pines: ['pine-tall.png', 'pine-medium.png', 'pine-small.png'].map(n => load(winter + n)),
     board: load(root + 'yard-sale-special-dangling.png'),
@@ -112,8 +112,7 @@ const SundanceLiftRide = (() => {
       // point is named Midway, with both green exits clearly marked.
       terminalBase(ctx,80-w/2,y,w,h);
       pic(ctx, assets.midway, 8, y + 47 * s, 54 * s, 22 * s);
-      pic(ctx, assets.outlaw, 1, y + 70 * s, 77 * s, 22 * s);
-      pic(ctx, assets.stampede, 89, y + 70 * s, 69 * s, 22 * s);
+      pic(ctx, assets.directionPost, 73, y + 66 * s, 85 * s, 40 * s);
     }
   }
   function gearBoard(equipped) {
@@ -200,6 +199,6 @@ const SundanceLiftRide = (() => {
     ctx.restore();
     return true;
   }
-  function drawGround(ctx){ctx.save();ctx.imageSmoothingEnabled=false;terminalBase(ctx,54,10,52,59);pic(ctx,assets.midway,53,58,54,22);pic(ctx,assets.outlaw,1,83,77,22);pic(ctx,assets.stampede,84,83,69,22);ctx.restore()}
-  return {draw,drawGround, phasePose, ready: () => [assets.approved, assets.back, assets.front, assets.midway, assets.stampede, assets.outlaw, assets.station, ...assets.pines].every(ready)};
+  function drawGround(ctx){ctx.save();ctx.imageSmoothingEnabled=false;terminalBase(ctx,54,10,52,59);pic(ctx,assets.midway,53,58,54,22);pic(ctx,assets.directionPost,37,83,85,40);ctx.restore()}
+  return {draw,drawGround, phasePose, ready: () => [assets.approved, assets.back, assets.front, assets.midway, assets.directionPost, assets.station, ...assets.pines].every(ready)};
 })();

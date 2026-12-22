@@ -43,7 +43,7 @@ let eq={jacket:true,pants:true,gloves:true,helmet:false,goggles:false,board:true
 const TRICK_ACTION_MS=620,CLINIC_DEMO_MS=1450;
 function ridingStats(e={},wax=false){return {speed:wax?1.1:1,accel:e.insulated_jacket?1.1:1,air:e.snowboard_boots?1.15:1,airScore:e.snowboard_boots?1.05:1,trick:e.all_mountain_snowboard?1.1:1,coinRadius:e.riding_gloves?10:8,recovery:e.ski_helmet?.8:1,penalty:e.snow_pants?.8:1,vision:e.ski_goggles?1.1:1,landing:e.snowboard_bindings?100:0}}
 let gearStats=ridingStats();
-const CRASH_PENALTIES=Object.freeze({tree:15,rock:15,mogul:7,miss:10});
+const CRASH_PENALTIES=Object.freeze({tree:15,rock:15,mogul:7,miss:10,gate:10});
 const DIFFICULTY_TIME={green:1,blue:.79,black:.62};
 const timingLimit=(m,difficulty=bucket(segment?.difficulty||course.difficulty))=>Math.round((m.window*1000+100*(level(m.id)-1))*DIFFICULTY_TIME[difficulty]*gearStats.vision+gearStats.landing);
 const choiceLimit=()=>Math.max(...pickerSlots().map(id=>timingLimit(get(id))));
@@ -54,7 +54,7 @@ const sunIcon='<img src="assets/items/sundollar.png" class="money-icon" alt="Sun
 const ECONOMY=Object.freeze({green:{coinCap:3,target:250},blue:{coinCap:4,target:450},black:{coinCap:5,target:650}});
 let course={id:'practice-angled',name:'Practice',difficulty:'green',preview:true},reward=ECONOMY.green,segment=null,segments=[],forkChoice=null;
 const SPEED_BONUS_CAP=60;
-function speedBonus(seconds){return Math.round(Math.max(0,Math.min(SPEED_BONUS_CAP,(45-seconds)*SPEED_BONUS_CAP/25)))}
+function speedBonus(seconds){seconds/=course.speedScale||1;return Math.round(Math.max(0,Math.min(SPEED_BONUS_CAP,(45-seconds)*SPEED_BONUS_CAP/25)))}
 const LAB_COINS=[{id:'c1',y:85,x:87},{id:'c2',y:465,x:48},{id:'c3',y:1000,x:111}];
 const LAB_HAZARDS=[{id:'h1',y:235,x:66,kind:'tree',r:7},{id:'h2',y:270,x:105,kind:'rock',r:6},{id:'h3',y:405,x:94,kind:'mogul',r:7},{id:'h4',y:610,x:43,kind:'tree',r:7},{id:'h5',y:665,x:103,kind:'rock',r:6},{id:'h6',y:810,x:66,kind:'mogul',r:7},{id:'h7',y:890,x:101,kind:'tree',r:7},{id:'h8',y:1170,x:55,kind:'rock',r:6}];
 function esc(x){return String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
@@ -73,7 +73,7 @@ function show(){
  else if(mode==='air'){text='<div class="hud"><span>'+jump.feature.kind.toUpperCase()+'! CHOOSE TRICK</span><span>'+run.score+' PTS</span></div><div class="trick-clock"><span id="clockText">TIME '+(timingLimit(m)/1000).toFixed(1)+'</span><div class="clockbar"><span id="clockFill" style="width:100%"></span></div></div><div class="panel airmenu">'+info(m)+'<div class="moves">'+pickerSlots().map((id,i)=>row(get(id),i,i===index)).join('')+'</div></div>';hint.textContent='Choose a trick · B Skip'}
  else if(mode==='perform'){text='<div class="hud"><span>'+jump.move.name+'</span><span>'+run.score+' PTS</span></div>';hint.textContent=jump.clean?'Nice!':'Too late!'}
  else if(mode==='finish'&&clinicMove){let n=run.landCounts[clinicMove]||0;text='<section class="panel full finish-panel"><div class="topline"><span class="title">CLINIC COMPLETE</span></div><div class="scorecard"><div><span>'+get(clinicMove).name+'</span><span>'+n+' landed</span></div><div><span>'+ (n>=clinicNeeded?'Trick learned!':'Practice again')+'</span></div><div><span>A / B Return to Dani</span></div></div></section>';hint.textContent='A / B Return to Dani';text+='<div class="clinic-confetti" aria-hidden="true">'+Array.from({length:24},(_,i)=>'<i style="--x:'+(i*37%100)+'%;--delay:'+(i%6)*65+'ms;--spin:'+((i%2?1:-1)*(90+i*17))+'deg;--color:'+['#ecad42','#e56a66','#397a79','#8467ae','#f8df92'][i%5]+'"></i>').join('')+'</div>'}
- else if(mode==='finish'){const unique=Object.keys(run.landCounts).length;text='<section class="panel full finish-panel"><div class="topline"><span class="title">RUN COMPLETE</span><span class="good">✓</span></div><div class="scorecard"><div><span>Trick points</span><span>+'+run.trickScore+'</span></div><div><span>Speed bonus</span><span>+'+run.speedScore+'</span></div><div><span>Variety bonus</span><span>+'+run.varietyScore+'</span></div><div><span>Wipeouts</span><span>-'+run.penalties+'</span></div><div class="score-total"><span>TOTAL / BEST</span><span>'+run.score+' / '+state.best+'</span></div><div class="run-stats"><span>TIME <b>'+run.elapsed.toFixed(1)+'s</b></span><span>TOP SPEED <b>'+Math.round(run.topSpeed)+'</b></span><span>TRICKS <b>'+run.clean+'/'+run.attempts+'</b></span><span>VARIETY <b>'+unique+'/'+state.slots.length+'</b></span><span>AVOIDED <b>'+(run.seenHazards.size-run.hitHazards.size)+'/'+run.seenHazards.size+'</b></span><span>FALLS <b>'+run.falls+'</b></span><span>PEAK AIR <b>'+run.peakAir+' ft</b></span><span>HITS <b>'+run.hitHazards.size+'</b></span></div><div class="score-reward"><span>'+coinIcon+' +'+run.coins+' '+sunIcon+' +'+run.sunEarned+'</span><span>Goal '+reward.target+'</span></div></div></section>';hint.textContent='A / B Return to village'}
+ else if(mode==='finish'){const unique=Object.keys(run.landCounts).length;text='<section class="panel full finish-panel"><div class="topline"><span class="title">RUN COMPLETE</span><span class="good">✓</span></div><div class="scorecard"><div><span>Trick points</span><span>+'+run.trickScore+'</span></div>'+(run.gateScore?'<div><span>Village gates</span><span>+'+run.gateScore+'</span></div>':'')+'<div><span>Speed bonus</span><span>+'+run.speedScore+'</span></div><div><span>Variety bonus</span><span>+'+run.varietyScore+'</span></div><div><span>Wipeouts</span><span>-'+run.penalties+'</span></div><div class="score-total"><span>TOTAL / BEST</span><span>'+run.score+' / '+state.best+'</span></div><div class="run-stats"><span>TIME <b>'+run.elapsed.toFixed(1)+'s</b></span><span>TOP SPEED <b>'+Math.round(run.topSpeed)+'</b></span><span>TRICKS <b>'+run.clean+'/'+run.attempts+'</b></span><span>VARIETY <b>'+unique+'/'+state.slots.length+'</b></span><span>AVOIDED <b>'+(run.seenHazards.size-run.hitHazards.size)+'/'+run.seenHazards.size+'</b></span><span>FALLS <b>'+run.falls+'</b></span><span>PEAK AIR <b>'+run.peakAir+' ft</b></span><span>HITS <b>'+run.hitHazards.size+'</b></span></div><div class="score-reward"><span>'+coinIcon+' +'+run.coins+' '+sunIcon+' +'+run.sunEarned+'</span><span>Goal '+reward.target+'</span></div></div></section>';hint.textContent='A / B Return to village'}
 
 
  ui.innerHTML=text;
@@ -103,13 +103,15 @@ function normalizeRoute(raw){
    centerline:Array.isArray(s.centerline)?s.centerline.filter(p=>Number.isFinite(Number(p.y))&&Number.isFinite(Number(p.x))).map(p=>({y:num(p.y,0,0,len),x:num(p.x,80,20,140)})).sort((a,b)=>a.y-b.y):null,
    features:list(s.features,(p,i)=>({id:String(p.id||'f'+i),y:num(p.y,0,0,len),kind:['jump','bump','cliff'].includes(p.kind)?p.kind:'bump',offset:num(p.offset,0,-48,48),width:num(p.width,28,4,60)})),
    hazards:list(s.hazards,(p,i)=>({id:String(p.id||'h'+i),y:num(p.y,0,0,len),x:num(p.x,80,18,142),kind:['tree','rock','mogul'].includes(p.kind)?p.kind:'rock',r:num(p.r,6,3,20)})),
-   coins:list(s.coins,(p,i)=>({id:String(p.id||'c'+i),y:num(p.y,0,0,len),x:num(p.x,80,18,142)})),fork:s.fork||null};
+   coins:list(s.coins,(p,i)=>({id:String(p.id||'c'+i),y:num(p.y,0,0,len),x:num(p.x,80,18,142)})),
+   gates:list(s.gates,(p,i)=>({id:String(p.id||'gate'+i),art:['outlaw-saloon','outlaw-wheel','outlaw-sheriff'].includes(p.art)?p.art:null,y:num(p.y,0,0,len),offset:num(p.offset,0,-36,36)})).filter(p=>p.art),
+   scenery:list(s.scenery,p=>({art:['outlaw-grave-tall','outlaw-grave-small'].includes(p.art)?p.art:null,y:num(p.y,0,0,len),offset:num(p.offset,0,-70,70)})).filter(p=>p.art),fork:s.fork||null};
  });
  for(const s of segs){
   const rawFork=s.fork;let opts=(Array.isArray(rawFork?.options)?rawFork.options:[]).filter(o=>o&&segs.some(d=>d.id===String(o.target))&&String(o.target)!==s.id).slice(0,4).map(o=>{let target=segs.find(d=>d.id===String(o.target));return {label:String(o.label||target.name),difficulty:grade(o.difficulty||target.difficulty),direction:['left','right','straight'].includes(o.direction)?o.direction:'straight',target:target.id}});
   s.fork=opts.length>1||(opts.length===1&&rawFork.confirm)?{confirm:!!rawFork.confirm,at:num(rawFork.at,s.length,10,s.length),options:opts,defaultTarget:opts.some(o=>o.target===String(rawFork.defaultTarget))?String(rawFork.defaultTarget):(opts.find(o=>o.direction==='straight')||opts[0]).target}:null;
  }
- return {id,name,difficulty,goal:num(raw.goal,ECONOMY[bucket(difficulty)].target,1,10000),preview:!!raw.preview,segments:segs,startSegment:segs.some(s=>s.id===String(raw.startSegment))?String(raw.startSegment):segs[0].id};
+ return {id,name,difficulty,speedScale:num(raw.speedScale,1,1,2),goal:num(raw.goal,ECONOMY[bucket(difficulty)].target,1,10000),preview:!!raw.preview,segments:segs,startSegment:segs.some(s=>s.id===String(raw.startSegment))?String(raw.startSegment):segs[0].id};
 }
 function setSegment(id){
  segment=segments.find(s=>s.id===id);if(!segment)return false;
@@ -133,8 +135,8 @@ function chooseFork(i){
  mode='ride';index=0;forkChoice=null;held.clear();padKey=null;show();tell('Continuing on '+segment.name);return true;
 }
 function updateFork(t){if(mode!=='fork'||forkChoice.limit===null)return;const r=Math.max(0,forkChoice.limit-(t-forkChoice.opened));const c=$('forkClock');if(c)c.textContent=(r/1000).toFixed(1);if(r<=0)chooseFork(forkChoice.options.findIndex(o=>o.target===forkChoice.defaultTarget))}
-function start(){send('sundance-run-start');run=null;setSegment(course.startSegment);run={x:80,y:0,vx:0,speed:22,score:0,elapsed:0,trickScore:0,speedScore:0,varietyScore:0,basePoints:Object.fromEntries(state.slots.map(id=>[id,points(get(id))])),landCounts:{},attempts:0,peakAir:0,topSpeed:22,penalties:0,falls:0,clean:0,coins:0,sunEarned:0,paid:false,collected:new Set(),hitHazards:new Set(),seenHazards:new Set(),visited:new Set([segment.id]),forks:new Set(),routeNames:[segment.name],message:'',msgUntil:0,used:new Set(),crash:0};jump=null;mode='ride';index=0;held.clear();padKey=null;show()}
-function updateScore(){run.varietyScore=varietyBonus();run.score=Math.max(0,run.trickScore+run.varietyScore-run.penalties)}
+function start(){send('sundance-run-start');run=null;setSegment(course.startSegment);run={x:80,y:0,vx:0,speed:22,score:0,elapsed:0,trickScore:0,gateScore:0,passedGates:new Set(),gateCrossings:new Set(),speedScore:0,varietyScore:0,basePoints:Object.fromEntries(state.slots.map(id=>[id,points(get(id))])),landCounts:{},attempts:0,peakAir:0,topSpeed:22,penalties:0,falls:0,clean:0,coins:0,sunEarned:0,paid:false,collected:new Set(),hitHazards:new Set(),seenHazards:new Set(),visited:new Set([segment.id]),forks:new Set(),routeNames:[segment.name],message:'',msgUntil:0,used:new Set(),crash:0};jump=null;mode='ride';index=0;held.clear();padKey=null;show()}
+function updateScore(){run.varietyScore=varietyBonus();run.score=Math.max(0,run.trickScore+run.gateScore+run.varietyScore-run.penalties)}
 function wipeout(kind){const loss=Math.round(CRASH_PENALTIES[kind]*gearStats.penalty);run.penalties+=loss;run.falls++;run.speed=Math.min(12,run.speed*.25);run.vx=0;run.crash=Math.round((kind==='mogul'?650:1100)*gearStats.recovery);updateScore();tell('Wipeout! -'+loss+' pts');}
 function tell(s){run.message=s;run.msgUntil=performance.now()+2000;hint.textContent=s}
 function enterFeature(f,now=performance.now()){if(mode!=='ride'||run.crash>0||run.used.has(keyFor(f.id||f.y))||(!clinicMove&&!state.slots.some(Boolean)))return false;run.used.add(keyFor(f.id||f.y));jump={feature:f,opened:now,peak:peakHeight(f,run.speed)};mode=clinicMove?'demo':'air';index=0;run.vx=0;padRepeatAt=Infinity;held.clear();if(clinicMove)jump.demoStarted=now;show();return true}
@@ -146,12 +148,26 @@ function updateChoice(t){if(mode==='demo'){if(t-jump.demoStarted>=CLINIC_DEMO_MS
 function press(k){if(mode==='fork'){if(k==='up'||k==='down'){index=(index+(k==='up'?forkChoice.options.length-1:1))%forkChoice.options.length;show()}else if(k==='a')chooseFork(index);else if(k==='b')chooseFork(forkChoice.options.findIndex(o=>o.target===forkChoice.defaultTarget));return}if(mode==='set'&&clinicMove){if(k==='a'||k==='b')start();return}if(mode==='set'||mode==='air'){if(k==='up'||k==='down'){const n=pickerSlots().length;if(n)index=(index+(k==='up'?n-1:1))%n;show()}else if(k==='a'){if(mode==='set')openLibrary();else commit()}else if(k==='b'){if(mode==='set')start();else skipFeature()}}
  else if(mode==='library'){if(k==='up'||k==='down'){libraryIndex=(libraryIndex+(k==='up'?MOVES.length-1:1))%MOVES.length;show()}else if(k==='a')equip();else if(k==='b'){mode='set';index=pickerSlots().indexOf(state.slots[slot]);show()}}
  else if(mode==='ride'&&k==='down'&&!run.crash){run.speed=Math.min(64*gearStats.speed*(woozy?.72:1),run.speed+5*gearStats.accel)}else if(mode==='ride'&&!run.crash&&(k==='left'||k==='right')){run.x=Math.max(18,Math.min(142,run.x+(k==='left'?-2:2)));run.vx=k==='left'?-20:20}else if(mode==='finish'&&(k==='a'||k==='b'))exitRun()}
-function finish(){if(!run||run.paid)return;run.paid=true;if(clinicMove){mode='finish';held.clear();show();send('sundance-run-complete',{result:{routeId:course.id,clinicMove,clinicLandings:run.landCounts[clinicMove]||0,score:0,coins:0,sunEligible:false}});return}run.speedScore=speedBonus(run.elapsed);run.score=Math.max(0,run.trickScore+run.varietyScore+run.speedScore-run.penalties);state.best=Math.max(state.best,run.score);
+function finish(){if(!run||run.paid)return;run.paid=true;if(clinicMove){mode='finish';held.clear();show();send('sundance-run-complete',{result:{routeId:course.id,clinicMove,clinicLandings:run.landCounts[clinicMove]||0,score:0,coins:0,sunEligible:false}});return}run.speedScore=speedBonus(run.elapsed);run.score=Math.max(0,run.trickScore+run.gateScore+run.varietyScore+run.speedScore-run.penalties);state.best=Math.max(state.best,run.score);
  run.sunEarned=run.score>=reward.target&&!state.sunAwards[course.id]?1:0;mode='finish';held.clear();show();
- send('sundance-run-complete',{result:{score:run.score,coins:Math.min(reward.coinCap,run.coins),sunEligible:!!run.sunEarned,routeId:course.id,progress:cleanProgress(state),stats:{elapsed:run.elapsed,clean:run.clean,attempts:run.attempts,peakAir:run.peakAir,topSpeed:Math.round(run.topSpeed),variety:Object.keys(run.landCounts).length,falls:run.falls,obstacles:run.seenHazards.size,hits:run.hitHazards.size,routeNames:run.routeNames,visited:[...run.visited],trickScore:run.trickScore,speedScore:run.speedScore,varietyScore:run.varietyScore,penalties:run.penalties}}});
+ send('sundance-run-complete',{result:{score:run.score,coins:Math.min(reward.coinCap,run.coins),sunEligible:!!run.sunEarned,routeId:course.id,progress:cleanProgress(state),stats:{elapsed:run.elapsed,clean:run.clean,attempts:run.attempts,peakAir:run.peakAir,topSpeed:Math.round(run.topSpeed),variety:Object.keys(run.landCounts).length,falls:run.falls,obstacles:run.seenHazards.size,hits:run.hitHazards.size,routeNames:run.routeNames,visited:[...run.visited],trickScore:run.trickScore,gateScore:run.gateScore,gatesPassed:run.passedGates.size,speedScore:run.speedScore,varietyScore:run.varietyScore,penalties:run.penalties}}});
 }
 function contactAt(o,x1,y1,x2,y2,r){if(o.y<Math.min(y1,y2)-r||o.y>Math.max(y1,y2)+r)return false;let p=y2===y1?0:Math.max(0,Math.min(1,(o.y-y1)/(y2-y1)));return Math.hypot(o.x-(x1+(x2-x1)*p),o.y-(y1+(y2-y1)*p))<=r}
+// Gate geometry uses the transparent opening at the base of each supplied PNG.
+// All gates are optional: crossing outside either support has no penalty.
+const gateMetrics={'outlaw-saloon':{anchor:28.5,opening:11.5},'outlaw-wheel':{anchor:29.5,opening:11.5},'outlaw-sheriff':{anchor:28.5,opening:11.5}};
+function checkVillageGates(x1,y1,x2,y2){
+ for(const gate of segment?.gates||[]){
+  if(y2<gate.y||y1>=gate.y)continue;const k=keyFor('gate-'+gate.id);if(run.gateCrossings.has(k))continue;
+  run.gateCrossings.add(k);run.seenHazards.add(k);
+  const m=gateMetrics[gate.art],x=x1+(x2-x1)*(gate.y-y1)/(y2-y1),dx=x-(center(gate.y)+gate.offset);
+  if(run.crash>0)continue;
+  if(Math.abs(dx)<=m.opening-2){run.passedGates.add(k);run.gateScore+=10;updateScore();tell('Through the gate! +10 pts')}
+  else if(dx>=-m.anchor-2&&dx<=64-m.anchor+2){run.hitHazards.add(k);wipeout('gate')}
+ }
+}
 function checkTerrain(x1,y1,x2,y2){
+ checkVillageGates(x1,y1,x2,y2);
  for(const c of COINS)if(!run.collected.has(keyFor(c.id))&&contactAt(c,x1,y1,x2,y2,gearStats.coinRadius)&&run.coins<reward.coinCap){run.collected.add(keyFor(c.id));run.coins++;tell('+1 coin')}
  for(const h of HAZARDS){if(y2>=h.y-h.r)run.seenHazards.add(keyFor(h.id));if(!run.hitHazards.has(keyFor(h.id))&&run.crash<=0&&contactAt(h,x1,y1,x2,y2,h.r+3)){run.hitHazards.add(keyFor(h.id));run.seenHazards.add(keyFor(h.id));wipeout(h.kind)}}
 }
@@ -161,6 +177,16 @@ const worldForkMarker=new Image();worldForkMarker.src='downhill/assets/trail-for
 // A modest diagonal projection, with the boarder's body never stretched.
 function project(x,y,sceneY){const d=y-sceneY;return {x:Math.round(x+d*.23),y:Math.round(58+d*.91),scale:1}}
 function sprite(im,x,y,w,h){if(im.complete&&im.naturalWidth)g.drawImage(im,Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
+const villageArt=Object.fromEntries(['outlaw-saloon','outlaw-wheel','outlaw-sheriff','outlaw-grave-tall','outlaw-grave-small'].map(n=>{const im=new Image();im.src='downhill/assets/'+n+'.png';return[n,im]}));
+function drawVillage(sceneY,inFront){
+ for(const gate of segment?.gates||[]){
+  if((gate.y>=sceneY)!==inFront)continue;
+  const p=project(center(gate.y)+gate.offset,gate.y,sceneY),im=villageArt[gate.art],m=gateMetrics[gate.art];
+  if(p.y<-2||p.y>215||!im.complete||!im.naturalWidth)continue;
+  sprite(im,p.x-m.anchor,p.y-im.naturalHeight/2,64,im.naturalHeight/2)
+ }
+}
+function drawGraves(sceneY){for(const d of segment?.scenery||[]){const im=villageArt[d.art],p=project(center(d.y)+d.offset,d.y,sceneY);if(p.y<-12||p.y>160||!im.complete||!im.naturalWidth)continue;sprite(im,p.x-im.naturalWidth/4,p.y-im.naturalHeight/2,im.naturalWidth/2,im.naturalHeight/2)}}
 function snow(sceneY){g.fillStyle='#edf4f7';g.fillRect(0,0,160,144);
  const strip=(y,c,w)=>{let p=project(c-w,y,sceneY),q=project(c+w,y,sceneY);g.fillStyle='#b9d4e4';g.fillRect(p.x,p.y,q.x-p.x,8);g.fillStyle='#d9e8ef';g.fillRect(p.x+3,p.y,q.x-p.x-6,8);if(y%3===0){g.fillStyle='#ecf4f6';g.fillRect(p.x+13,p.y+3,3,1);g.fillRect(q.x-17,p.y+1,6,1)}};
  for(let y=Math.floor((sceneY-68)/7)*7;y<sceneY+105;y+=7){
@@ -240,7 +266,7 @@ function loop(t){if(paused||exitSent){last=t;requestAnimationFrame(loop);return}
  if(run&&['ride','air','perform','fork'].includes(mode))run.elapsed+=dt;
  if(mode==='ride'){let braking=held.has('up'),fast=held.has('down')||held.has('b'),target=(run.crash>0?8:braking?12:fast?64:32)*(woozy?.72:1)*(run.crash>0||braking?1:gearStats.speed);run.speed+=Math.max(-dt*75,Math.min(dt*48*gearStats.accel,target-run.speed));let dir=Number(held.has('right'))-Number(held.has('left')),vxTarget=run.crash>0?0:dir*(braking?42:76)*(woozy?.64:1),rate=dir?245:350;run.vx+=Math.max(-rate*dt,Math.min(rate*dt,vxTarget-run.vx));let oldX=run.x,oldY=run.y;run.x=Math.max(18,Math.min(142,run.x+run.vx*dt));run.y+=run.speed*dt;run.topSpeed=Math.max(run.topSpeed,run.speed);checkTerrain(oldX,oldY,run.x,run.y);run.crash=Math.max(0,run.crash-dt*1000);if(!maybeFork(oldY,run.y,t))checkFeature(oldY,run.y,t);if(mode==='ride'){if(run.y>=END){if(!segment.next||!travelTo(segment.next))finish();else{show();tell('Continuing on '+segment.name)}}else if(run.msgUntil&&t>run.msgUntil){run.message='';run.msgUntil=0;hint.textContent='← → Carve · ↓ Speed up · ↑ Brake'}if(mode==='ride'&&!run.message)hint.textContent=FEATURES.some(f=>f.y>=run.y&&f.y-run.y<52&&!run.used.has(keyFor(f.id||f.y)))?'Feature ahead! Steer toward it.':'← → Carve · ↓ Speed up · ↑ Brake';let hud=ui.querySelector('.hud');if(hud)hud.innerHTML=rideHUD()}}
  updateChoice(t);updateFork(t);relayHint();
- if(run&&mode!=='set'&&mode!=='library'&&mode!=='exit'){snow(run.y);let height=mode==='perform'?Math.round((jump.move.type==='PRESS'?3:jump.peak)*Math.cos(Math.PI*.5*Math.min(1,(t-jump.at)/TRICK_ACTION_MS))):mode==='air'?jump.peak:0;g.fillStyle='#89a8b8';let p=project(run.x,run.y,run.y);g.fillRect(p.x-6,p.y+1,12,2);const pose=riderPose();if(pose==='wipeout')height=0;drawRider(pose,p.x,p.y-height);if(pose==='wipeout')drawImpact(p.x,p.y);if(clinicMove&&['ride','demo','air','perform'].includes(mode))drawClinicDani(t,p);}
+ if(run&&mode!=='set'&&mode!=='library'&&mode!=='exit'){snow(run.y);drawGraves(run.y);drawVillage(run.y,false);let height=mode==='perform'?Math.round((jump.move.type==='PRESS'?3:jump.peak)*Math.cos(Math.PI*.5*Math.min(1,(t-jump.at)/TRICK_ACTION_MS))):mode==='air'?jump.peak:0;g.fillStyle='#89a8b8';let p=project(run.x,run.y,run.y);g.fillRect(p.x-6,p.y+1,12,2);const pose=riderPose();if(pose==='wipeout')height=0;drawRider(pose,p.x,p.y-height);drawVillage(run.y,true);if(pose==='wipeout')drawImpact(p.x,p.y);if(clinicMove&&['ride','demo','air','perform'].includes(mode))drawClinicDani(t,p);}
  if(mode==='set'){let av=$('avatar');if(av)SundanceSprites.blake(av.getContext('2d'),'s-idle',eq,32,56,64)}
  requestAnimationFrame(loop)}
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',z:'a',x:'b',Enter:'a',Escape:'b'};let padKey=null,padRepeatAt=0;

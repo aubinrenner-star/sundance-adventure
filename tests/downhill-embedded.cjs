@@ -157,3 +157,16 @@ for(let branch=0;branch<2;branch++){
  assert.equal(run('run.visited.has("rays-run")'),true);
  console.log('PASS Outlaw route branch '+branch+' – confirm-only merge and attainable '+run('reward.target')+' goal; score '+run('run.score'));
 }
+// Outlaw village: native art gates have distinct transparent openings, are
+// optional, score exactly once, and collide only within the solid side posts.
+const outlawVillage=JSON.parse(run('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35.outlaw)'));
+function villageRun(){run('initialized=false;exitSent=false;run=null;mode="set";paused=false');msg({type:'sundance-run-init',runId:'outlaw-village',route:outlawVillage,progress:trained,equipment:{},woozy:false});run('start()')}
+villageRun();assert.equal(run('segment.length'),780);assert.equal(run('segment.gates.length'),3);assert.equal(run('segment.scenery.length'),3);
+run('for(const v of segment.gates){let x=center(v.y)+v.offset;checkTerrain(x,v.y-2,x,v.y+2);checkTerrain(x,v.y-2,x,v.y+2)}');
+assert.equal(run('run.gateScore'),30);assert.equal(run('run.passedGates.size'),3);assert.equal(run('run.falls'),0);assert.equal(run('run.score'),30);
+run('run.trickScore=300;run.elapsed=40;finish()');assert.match(el('ui').innerHTML,/Village gates/);let vResult=events.filter(e=>e.type==='sundance-run-complete'&&e.runId==='outlaw-village').at(-1).result;
+assert.equal(vResult.stats.gateScore,30);assert.equal(vResult.stats.gatesPassed,3);assert.equal(vResult.score,vResult.stats.gateScore+vResult.stats.trickScore+vResult.stats.speedScore+vResult.stats.varietyScore-vResult.stats.penalties);
+villageRun();run('const g0=segment.gates[0];let gx=center(g0.y)+g0.offset+18;checkTerrain(gx,g0.y-2,gx,g0.y+2);checkTerrain(gx,g0.y-2,gx,g0.y+2)');assert.equal(run('run.gateScore'),0);assert.equal(run('run.penalties'),10);assert.equal(run('run.falls'),1);
+villageRun();run('let bypass=segment.gates[1],bx=center(bypass.y)+bypass.offset+43;checkTerrain(bx,bypass.y-2,bx,bypass.y+2)');assert.equal(run('run.gateScore'),0);assert.equal(run('run.penalties'),0);
+run('travelTo("stampede-merge")');assert.equal(run('segment.gates.length'),0);assert.equal(run('segment.scenery.length'),0);
+console.log('PASS Outlaw village three distinct gates +30 capped points, solid support collision, optional bypass, scorecard, and no gates in merged Stampede');

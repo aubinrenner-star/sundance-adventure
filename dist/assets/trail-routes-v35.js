@@ -26,8 +26,11 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
   seg('rays-run','Ray’s Run',240,rays,[[130,'jump',-6,30]],[[65,54,'rock',6]],[])
  ]};
  // Lower connector from Midway swings west through trees and joins Stampede before Center Aisle.
- const outlaw=seg('outlaw-trail','Outlaw Trail',390,[[722,343],[672,346],[629,367],[607,408],[630,449],[685,461],[748,475]],[[120,'bump',0,26],[292,'jump',6,28]],[[55,53,'tree',7],[78,108,'tree',8],[176,68,'tree',7],[209,119,'tree',7],[250,38,'tree',7],[340,85,'tree',8]],[[175,96]],{wooded:true,fork:{at:374,options:[{label:'Stampede',difficulty:'green',direction:'straight',target:'stampede-merge'}],defaultTarget:'stampede-merge',confirm:true}});
+ const outlaw=seg('outlaw-trail','Outlaw Trail',780,[[722,343],[672,346],[629,367],[607,408],[630,449],[685,461],[748,475]],[[220,'bump',0,26],[515,'jump',6,28]],[[55,53,'tree',7],[175,108,'tree',8],[300,68,'tree',7],[435,119,'tree',7],[565,38,'tree',7],[710,85,'tree',8]],[[285,96]],{wooded:true,
+  gates:[{id:'saloon',art:'outlaw-saloon',y:110,offset:0},{id:'wheel',art:'outlaw-wheel',y:365,offset:-8},{id:'sheriff',art:'outlaw-sheriff',y:635,offset:8}],
+  scenery:[{art:'outlaw-grave-tall',y:260,offset:-51},{art:'outlaw-grave-small',y:275,offset:-58},{art:'outlaw-grave-small',y:675,offset:51}],
+  fork:{at:764,options:[{label:'Stampede',difficulty:'green',direction:'straight',target:'stampede-merge'}],defaultTarget:'stampede-merge',confirm:true}});
  const merge=seg('stampede-merge','Stampede',235,[[748,475],[707,548],[670,597]],[[155,'bump',-10,29]],[[80,105,'rock',6]],[],{fork:{at:223,options:[{label:'Stampede',difficulty:'green',direction:'left',target:'stampede-main'},{label:'Center Aisle',difficulty:'green',direction:'right',target:'center-aisle'}],defaultTarget:'stampede-main'}});
- const outlawRoute={id:'outlaw-trail',name:'Outlaw Trail',difficulty:'green',startSegment:'outlaw-trail',goal:325,coinCap:3,segments:[outlaw,merge,...route.segments.slice(1)]};
+ const outlawRoute={id:'outlaw-trail',name:'Outlaw Trail',difficulty:'green',startSegment:'outlaw-trail',goal:325,coinCap:3,speedScale:1.26,segments:[outlaw,merge,...route.segments.slice(1)]};
  return Object.freeze({stampede:route,outlaw:outlawRoute});
 })();
