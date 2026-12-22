@@ -33,7 +33,7 @@ assert.equal(run('mode'),'fork');assert.match(el('ui').innerHTML,/Left branch/);
 assert.ok(el('ui').innerHTML.includes('↘'));assert.ok(el('ui').innerHTML.includes('↙'));
 run('chooseFork(1)');assert.equal(run('segment.id'),'right');assert.equal(run('run.score'),120);assert.equal(run('run.elapsed'),25);assert.equal(run('run.coins'),1);assert.equal(run('run.y'),0);assert.equal(run('run.routeNames.join(",")'),'Upper,Right branch');
 run('checkTerrain(80,0,80,10);run.y=89;run.speed=32;last=0;loop(50)');
-assert.equal(run('segment.id'),'merge');assert.equal(run('mode'),'ride');assert.equal(run('run.coins'),2);
+assert.equal(run('segment.id'),'right');assert.equal(run('mode'),'fork');assert.match(el('ui').innerHTML,/CONTINUE TRAIL/);assert.match(el('ui').innerHTML,/Lower/);assert.equal(run('forkChoice.limit'),null);const beforeElapsed=run('run.elapsed');run('last=50;loop(100)');assert.equal(run('run.elapsed'),beforeElapsed);run('press("a")');assert.equal(run('segment.id'),'merge');assert.equal(run('mode'),'ride');assert.equal(run('run.coins'),2);
 run('checkTerrain(80,0,80,10);run.y=79;run.speed=32;run.trickScore=300;last=50;loop(100);finish()');
 assert.equal(run('mode'),'finish');assert.equal(run('run.coins'),3);complete=events.filter(e=>e.type==='sundance-run-complete'&&e.runId==='r2');assert.equal(complete.length,1);assert.equal(complete[0].result.sunEligible,true);assert.equal(complete[0].result.stats.visited.join(','),'upper,right,merge');
 setup();t=500;run('maybeFork(90,97,500)');msg({type:'sundance-run-pause',paused:true});assert.equal(run('paused'),true);
@@ -47,7 +47,7 @@ for(let i=0;i<6;i++)run("mode='air';jump={feature:FEATURES["+i+"],opened:0,peak:
 run('run.elapsed=20;finish()');assert.equal(run('run.trickScore'),182);assert.equal(run('run.speedScore'),60);assert.equal(run('run.score'),242);assert.equal(run('run.sunEarned'),0);
 assert.ok(!fs.readFileSync('dist/downhill/game.js','utf8').includes('localStorage'));
 assert.ok(fs.readFileSync('dist/downhill/index.html','utf8').includes('width="320" height="288"'));
-console.log('PASS parent bridge, origin guard, timed fork/timeout, implicit merge, preservation/deduplication, six-move anti-spam scoring, one-time Sun Dollar, native canvas');
+console.log('PASS parent bridge, origin guard, timed fork/timeout, signed merge, preservation/deduplication, six-move anti-spam scoring, one-time Sun Dollar, native canvas');
 // Real parent-authored 2017–18 graph: both verified branches rejoin and
 // contain enough varied starter feature opportunities for the 300-point goal.
 if(fs.existsSync('dist/assets/trail-routes-v35.js')){
@@ -68,7 +68,7 @@ if(fs.existsSync('dist/assets/trail-routes-v35.js')){
    }
    if(run('segment.fork!==null')){
     run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');assert.equal(run('mode'),'fork');
-    run('chooseFork('+branch+')');assert.equal(run('segment.id'),branch===0?'stampede-main':'center-aisle');
+    if(run('forkChoice.options.length')===1){assert.equal(run('forkChoice.limit'),null);run('press("a")')}else{run('chooseFork('+branch+')');assert.equal(run('segment.id'),branch===0?'stampede-main':'center-aisle')}
    }else if(run('segment.next!==null'))run('travelTo(segment.next)');else run('run.elapsed=29;finish()');
   }
   assert.equal(count,6);assert.equal(run('mode'),'finish');assert.ok(run('run.score>=300'));assert.equal(run('run.sunEarned'),1);
@@ -146,7 +146,7 @@ for(let branch=0;branch<2;branch++){
    if(current==='outlaw-trail'){
     assert.equal(run('forkChoice.options.length'),1);assert.equal(run('forkChoice.limit'),null);assert.match(el('ui').innerHTML,/CONTINUE TRAIL/);
     run('updateFork(10000)');assert.equal(run('mode'),'fork');run('press("a")');assert.equal(run('segment.id'),'stampede-merge');
-   }else{assert.equal(run('forkChoice.options.length'),2);run('chooseFork('+branch+')')}
+   }else if(run('forkChoice.options.length')===1){assert.equal(run('forkChoice.limit'),null);run('press("a")')}else{assert.equal(run('forkChoice.options.length'),2);run('chooseFork('+branch+')')}
    assert.equal(run('run.score'),before);
   }else if(run('segment.next!==null'))run('travelTo(segment.next)');
   else run('run.elapsed=29;finish()');
@@ -243,7 +243,7 @@ for(let branch=0;branch<2;branch++){
    const move=['ollie','nollie','nosepress','tailpress'][n++%4];
    run('run.crash=0;run.speed=48;enterFeature(FEATURES['+i+'],0);index=pickerSlots().indexOf('+JSON.stringify(move)+');commit(400);finishJump()');
   }
-  if(run('segment.fork!==null')){run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');assert.equal(run('mode'),'fork');if(seg==='navajo-cat-track'){assert.equal(run('forkChoice.limit'),null);assert.match(el('hint').textContent,/Continue to Outlaw Trail/);run('press("a")');assert.equal(run('segment.id'),'outlaw-upper')}else if(seg==='outlaw-trail'){run('press("a")');assert.equal(run('segment.id'),'stampede-merge')}else run('chooseFork('+branch+')')}
+  if(run('segment.fork!==null')){run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');assert.equal(run('mode'),'fork');if(seg==='navajo-cat-track'){assert.equal(run('forkChoice.limit'),null);assert.match(el('hint').textContent,/Continue to Outlaw Trail/);run('press("a")');assert.equal(run('segment.id'),'outlaw-upper')}else if(seg==='outlaw-trail'){run('press("a")');assert.equal(run('segment.id'),'stampede-merge')}else if(run('forkChoice.options.length')===1){assert.equal(run('forkChoice.limit'),null);run('press("a")')}else run('chooseFork('+branch+')')}
   else if(run('segment.next!==null'))run('travelTo(segment.next)');
   else run('run.elapsed=58;finish()');
  }

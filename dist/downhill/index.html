@@ -56,7 +56,7 @@ html,body{height:100%;width:100%;padding:0;margin:0;overflow:hidden;display:bloc
 .fork-title{display:flex;justify-content:space-between;color:#243752;font-size:5.3cqw;line-height:1.05;border-bottom:1px solid #b2c4ba;padding-bottom:.7cqw}
 .fork-option{display:grid;grid-template-columns:8% 10% minmax(0,1fr) auto;gap:1cqw;align-items:center;text-align:left;font:inherit;font-size:5.8cqw;min-height:7.2cqw;width:100%;padding:0;border:0;background:transparent;color:#243752;pointer-events:auto}
 .fork-option>span:first-child{visibility:hidden}.fork-option.current>span:first-child{visibility:visible}
-.fork-option img{width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated}.fork-option .route-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fork-option img{width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated}.fork-option .route-label{min-width:0;white-space:normal;overflow-wrap:break-word;line-height:1.05;padding:.6cqw 0}
 .finish-panel .scorecard{font-size:5.4cqw}.finish-panel .title{white-space:nowrap}.clinic-demo{width:30cqw;height:28cqw;object-fit:contain;image-rendering:pixelated}
 
 .clinic-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:9}.clinic-confetti i{position:absolute;left:var(--x);top:-6%;width:1.7cqw;height:2.1cqw;background:var(--color);animation:clinic-party 1.65s var(--delay) ease-in 1 both}@keyframes clinic-party{0%{transform:translateY(0) rotate(0);opacity:1}85%{opacity:1}100%{transform:translateY(110cqw) rotate(var(--spin));opacity:0}}@media(prefers-reduced-motion:reduce){.clinic-confetti i{animation:none;top:var(--x);opacity:.5}}
