@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="68" height="24" viewBox="0 0 68 24" shape-rendering="crispEdges" role="img" aria-label="Ray’s Lift">
+  <path fill="#281321" d="M31 13h6v8h-6zM2 3h64v1h1v1h1v9h-1v2H1v-2H0V5h1V4h1z"/>
+  <path fill="#9a492a" d="M2 4h64v1h1v9h-1v1H2v-1H1V5h1zM32 15h4v5h-4z"/>
+  <path fill="#c9704b" d="M2 5h64v1H2zM2 6h1v7H2zM32 15h1v5h-1z"/>
+  <path fill="#fdeb8d" d="M3 5h62v9H3z"/>
+  <path fill="#fffca0" d="M3 5h62v1H3z"/>
+  <g fill="none" stroke="#32101e" stroke-width="1" transform="translate(.5 .5)">
+    <path d="M8 12V6h3l1 1v1l-1 1H8m2 0 2 3M14 12V8l2-2 2 2v4m-4-2h4M20 6v1l2 2 2-2V6m-2 3v3M26 6v1l-1 1M32 6h-3l-1 1v1l1 1h2l1 1v1l-1 1h-3M38 6v6h4M44 6h4m-2 0v6m-2 0h4M50 12V6h4m-4 3h3M56 6h4m-2 0v6"/>
+  </g>
+</svg>

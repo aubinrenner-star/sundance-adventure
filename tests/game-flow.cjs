@@ -349,8 +349,24 @@ run("cursor=responses.findIndex(r=>r.label==='Board lift');select()");assert.equ
 run("chairView(performance.now()+500);finishChair()");
 assert.equal(run('area'),'run');
 assert.equal(run("scenes.schoolApproach.entities.some(e=>e.type==='practice')"),false);
-assert.equal(run("scenes.schoolApproach.signs.some(e=>/RAY’S LIFT/.test(e.text))"),true);
+assert.equal(run("villageArt.some(e=>e[0]==='rays-lift-sign.svg'&&e[1]===581)"),true);
+assert.equal(run("scenes.schoolApproach.signs.some(e=>/RAY’S LIFT/.test(e.text))"),false,"sprite lettering has no floating UI overlay");
 assert.equal(run('links.schoolApproach.right.at'),200);
 console.log('PASS named saves, run checks, liftie pass needed, shown, and working lift boarding.');
 
 assert.equal(run("winterPaths.toString().includes('ctx.fillRect(x-edge,y,w+2*edge,h)')"),true,'path borders never add a transverse cap');
+
+assert.equal(run("lessonPlan(0).hazards.length"),0);
+assert.equal(run("lessonPlan(0).gates.length"),2);
+for(let level=1;level<12;level++){
+ assert.ok(run(`lessonPlan(${level}).end>lessonPlan(${level-1}).end`));
+ assert.ok(run(`lessonPlan(${level}).gates.length>lessonPlan(${level-1}).gates.length`));
+ assert.ok(run(`lessonPlan(${level}).hazards.length>lessonPlan(${level-1}).hazards.length`));
+ assert.ok(run(`lessonPlan(${level}).hazards.every(h=>lessonPlan(${level}).gates.every(g=>Math.abs(g[1]-h.y)>12))`));
+}
+assert.notEqual(run("JSON.stringify(lessonPlan(2).gates.map(g=>g[0]))"),run("JSON.stringify(lessonPlan(3).gates.slice(0,4).map(g=>g[0]))"));
+run("pendingTravel=null;hasPass=true;reportDone=true;lessonKnown=true;lessonCleared=true;equipped.pants=true;equipped.board=true;equipped.bindings=true;studentsUsed.snowboard=0;lessonProgress.solo=3;enter('schoolApproach',211,101);beginLesson('snowboard',1);advanceTravel(performance.now()+300);var hazard=activeLesson.plan.hazards[0];player.x=hazard.x;player.y=hazard.y-5;activeLesson.started=true;activeLesson.vy=61;rideTick(.03,performance.now(),0,0)");
+assert.equal(run("activeLesson.lastHazard"),run("hazard.y"));
+assert.ok(run("activeLesson.vy<35"));
+assert.equal(run("activeLesson.finishing"),false);
+console.log('PASS beginner and progressively longer lesson layouts, seeded obstacle placement, gate clearance, and obstacle slowdown.');
