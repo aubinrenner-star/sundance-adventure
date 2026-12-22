@@ -41,6 +41,14 @@ footer #m{position:relative}footer #m::after{content:"";position:absolute;inset:
 
 .full-screen{inset:0;justify-content:stretch;align-items:stretch}
 .finish-panel{padding:2.5cqw;gap:1cqw;font-size:5.6cqw}.finish-panel .title{font-size:6.5cqw;white-space:nowrap}.scorecard{display:grid;gap:1.1cqw;margin:auto 0;line-height:1.1}.scorecard>div:not(.mini){display:flex;justify-content:space-between;gap:2cqw}.score-total{border-top:2px solid #263747;border-bottom:2px solid #263747;padding:2cqw 0}.run-stats{display:grid!important;grid-template-columns:1fr 1fr;gap:1.6cqw 2cqw;border-bottom:1px solid #263747;padding-bottom:2cqw;font-size:4.8cqw}.run-stats span{display:flex;justify-content:space-between;gap:.6cqw;white-space:nowrap}.run-stats b{font-weight:400;color:#203c3b}.score-reward img{width:1em;height:1em;image-rendering:pixelated;vertical-align:-.1em}.finish-panel .mini{font-size:4.5cqw}
+
+/* Readable move details with three explicit rows and no overlap. */
+.full{margin:0;align-items:stretch;justify-content:space-between}.topline{gap:2cqw;width:100%}.movebox{width:100%;grid-template-columns:43% 57%;min-height:29cqw}.movebox .info{align-self:stretch}
+.info{display:flex;flex-direction:column;justify-content:center;gap:1.2cqw;padding:1.8cqw;min-width:0;overflow:visible;font-size:6.4cqw;line-height:1.08}.info strong{font:inherit;white-space:normal;overflow-wrap:normal}.info .trick-type{font-size:.86em;color:#385e62}
+.movebox .moves{padding:1cqw}.movebox .move{font-size:5.9cqw;gap:.3cqw}.movebox .move-points{font-size:.72em}
+.summary .trick-preview{width:23cqw;height:23cqw}
+.airmenu .info{top:37%;width:55%;height:27%;padding:1.8cqw;font-size:6.5cqw;overflow:visible;gap:1cqw}.airmenu .moves{top:66%;padding:1cqw 2cqw .6cqw}.airmenu .move{font-size:6.7cqw;line-height:1.04}
+.meter .land-now{color:#227b45}.bar{height:12px}.zone{background:#65ab70}
 </style></head><body><main><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="screen" width="320" height="288" aria-label="Pipeline natural snow gully"></canvas><div class="hud" id="hud"></div><div class="meter" id="meter" hidden></div><div class="overlay" id="overlay"></div></div><aside id="hint">Pipeline Halfpipe Lab • prototype</aside></figure>
 <section><nav aria-label="Direction pad"><i class="blank"></i><button data-key="up" aria-label="Up">▲</button><i class="blank"></i><button data-key="left" aria-label="Left">◀</button><i>●</i><button data-key="right" aria-label="Right">▶</button><i class="blank"></i><button data-key="down" aria-label="Down">▼</button><i class="blank"></i></nav><article><button data-key="b" aria-label="B brake / land / cancel">B</button><button data-key="a" aria-label="A pick trick">A</button></article></section><footer><small>PIPELINE DEMO</small><button id="m">MENU</button><small>///////</small></footer></main>
-<script src="engine.js?v=64"></script><script src="game.js?v=64"></script></body></html>
+<script src="engine.js?v=67"></script><script src="game.js?v=67"></script></body></html>

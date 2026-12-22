@@ -1,18 +1,18 @@
 'use strict';
 const P=Pipeline,$=id=>document.getElementById(id),canvas=$('screen'),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
-let state=P.create(),last=performance.now(),shown='',best=0,lastMeter='',lastHint='',menuOpen=false,menuCursor=0,setupCursor=0,records={time:null,height:0,coins:0,combo:0};try{best=Math.max(0,Number(localStorage.getItem('pipeline-demo-best-v3'))||0);Object.assign(records,JSON.parse(localStorage.getItem('pipeline-demo-records-v3')||'{}'))}catch{}
+let state=P.create(),last=performance.now(),shown='',best=0,lastMeter='',lastHint='',menuOpen=false,menuCursor=0,setupCursor=0,setupPose=null,records={time:null,height:0,coins:0,combo:0};try{best=Math.max(0,Number(localStorage.getItem('pipeline-demo-best-v3'))||0);Object.assign(records,JSON.parse(localStorage.getItem('pipeline-demo-records-v3')||'{}'))}catch{}
 const art=Object.fromEntries(['downhill','ollie','nollie','nosepress','tailpress','wipeout','pipeline-left','pipeline-right','pine-small','pine-medium','snow-boulder','coin'].map(n=>{const im=new Image();im.src='assets/'+n+'.png';return[n,im]}));
-function reset(){menuOpen=false;state=P.create();setupCursor=0;shown='';lastMeter='';updatePanel()}
+function reset(){menuOpen=false;state=P.create();setupCursor=0;setupPose=null;shown='';lastMeter='';updatePanel()}
 function prepare(){state.phase='prepare';shown='';updatePanel()}
 function moveRows(ids,cursor,setup){return ids.map((id,i)=>{const t=P.TRICKS.find(t=>t.id===id);return '<div class="move priced '+(cursor===i?'current':'')+'"><span>▶</span><span>'+t.name+'</span><span class="move-points">'+(setup&&state.slots.includes(id)?'✓':t.points)+'</span></div>'}).join('')}
-function info(t,tail=''){return '<div class="info"><span>'+t.name+'</span><br><span>PTS '+t.points+'</span><br><span>'+tail+'</span></div>'}
+function info(t,tail=''){return '<div class="info"><strong>'+t.name+'</strong><span>'+t.points+' PTS</span><span class="trick-type">'+tail.replace('TYPE/','')+'</span></div>'}
 function rememberBest(){best=Math.max(best,state.score);records.time=state.time>0?(records.time?Math.min(records.time,state.time):state.time):records.time;records.height=Math.max(records.height,state.peak);records.coins=Math.max(records.coins,state.coins.size);records.combo=Math.max(records.combo,state.bestCombo);try{localStorage.setItem('pipeline-demo-best-v3',String(best));localStorage.setItem('pipeline-demo-records-v3',JSON.stringify(records))}catch{}}
 function updatePanel(){
  if(menuOpen)return;
  let o=$('overlay'),sig=state.phase+'|'+(state.phase==='prepare'?setupCursor+'|'+state.slots.join(','):state.air?.pick?state.air.order.join(',')+'|'+state.air.cursor:'');
  if(shown===sig)return;shown=sig;o.classList.toggle?.('full-screen',state.phase==='prepare'||state.phase==='finish');o.hidden=state.phase==='ride'&&!state.air?.pick;o.classList.toggle?.('air-pick',state.phase==='ride'&&!!state.air?.pick);
- if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>PIPELINE</h1><p>Natural halfpipe challenge</p><p class="secondary">Alternate walls for combos. Tap B in the green landing zone.</p><div>▶ Prepare tricks (A)</div></div>';
- if(state.phase==='prepare'){let t=P.TRICKS[setupCursor];o.innerHTML='<section class="panel full"><div class="topline"><span class="title">TRICKS</span><span class="mini">'+state.slots.length+'/4 SET</span></div><div class="summary"><div><div>BLAKE</div><div class="mini">Pipeline · Halfpipe</div><div class="mini">Best '+best+' pts</div></div><img src="assets/downhill.png" alt="Blake"></div><div class="movebox">'+info(t,'TYPE/'+(t.id.includes('press')?'PRESS':'AIR'))+'<div class="moves">'+moveRows(P.TRICKS.map(t=>t.id),setupCursor,true)+'</div></div><div class="textbar mini">'+(state.slots.length===4?'A Ride · B Undo':'↑ ↓ Select · A Set · B Undo')+'</div></section>'}
+ if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>PIPELINE</h1><p>Natural halfpipe challenge</p><p class="secondary">Alternate walls for combos. Tap B in the green landing zone.</p><div>▶ Prepare tricks</div></div>';
+ if(state.phase==='prepare'){let t=P.TRICKS[setupCursor];o.innerHTML='<section class="panel full"><div class="topline"><span class="title">TRICKS</span><span class="mini">'+state.slots.length+'/4 SET</span></div><div class="summary"><div><div>BLAKE</div><div class="mini">Pipeline · Halfpipe</div><div class="mini">Best '+best+' pts</div></div><img class="trick-preview" src="assets/'+(setupPose||'downhill')+'.png" alt="Blake'+(setupPose?' demonstrating '+P.TRICKS.find(m=>m.id===setupPose)?.name:'')+'"></div><div class="movebox">'+info(t,'TYPE/'+(t.id.includes('press')?'PRESS':'AIR'))+'<div class="moves">'+moveRows(P.TRICKS.map(t=>t.id),setupCursor,true)+'</div></div><div class="textbar mini">'+(state.slots.length===4?'A Ride · B Undo':'↑ ↓ Select · A Set · B Undo')+'</div></section>'}
  if(state.phase==='ride'&&state.air?.pick){let t=P.TRICKS.find(t=>t.id===state.air.order[state.air.cursor]);o.innerHTML='<div class="panel airmenu">'+info(t,'TYPE/'+(t.id.includes('press')?'PRESS':'AIR'))+'<div class="moves">'+moveRows(state.air.order,state.air.cursor,false)+'</div></div>'}
  if(state.phase==='finish'){rememberBest();o.innerHTML='<section class="panel full finish-panel"><div class="topline"><span class="title">RUN COMPLETE</span><span>✓</span></div><div class="scorecard"><div><span>Clean tricks</span><span>'+state.landed+'</span></div><div><span>Missed tricks</span><span>'+state.missed+'</span></div><div><span>Best combo</span><span>×'+state.bestCombo+'</span></div><div class="score-total"><span>TOTAL / BEST</span><span>'+state.score+' / '+best+'</span></div><div class="run-stats"><span>TIME <b>'+state.time.toFixed(1)+'s</b></span><span>PEAK AIR <b>'+state.peak.toFixed(1)+'m</b></span><span>TRICKS <b>'+state.landed+'</b></span><span>VARIETY <b>'+state.variety.size+'/4</b></span><span>WIPEOUTS <b>'+state.falls+'</b></span><span>COINS <b>'+state.coins.size+'/'+P.COINS.length+'</b></span></div><div class="score-reward"><span><img src="assets/coin.png" alt="Coins"> +'+state.coins.size+'</span><span>A · Ride again</span></div></div><div class="mini">Records: '+(records.time?.toFixed(1)||'–')+'s / '+records.height.toFixed(1)+'m / '+records.coins+' coins.</div></section>'}
 
@@ -50,8 +50,8 @@ function render(){
  $('hud').textContent=state.score+' PTS · '+state.coins.size+' COINS · ×'+state.combo+' · '+Math.max(0,Math.ceil((1-state.distance/P.LENGTH)*100))+'% LEFT';
  let hint=state.messageTime>0?state.message:state.phase==='ride'?'Momentum '+Math.round(state.speed)+' · '+(state.air?'Air time!':'Keep your flow'):'Pipeline • natural halfpipe';if(hint!==lastHint){lastHint=hint;$('hint').textContent=hint}
  const meter=$('meter');meter.hidden=menuOpen||state.phase!=='ride'||!state.air;
- if(state.air){const q=state.air,p=Math.min(1,q.t/q.duration),landing=!q.pick,from=landing?.66:0,to=landing?.99:.57,label=q.land==='perfect'?'SET ✓':q.trick&&landing?'B • LAND':q.pick?'A • CHOOSE':'MISSED';
- let markup='<b>'+label+' '+(q.pick?Math.max(0,q.duration*.57-q.t).toFixed(1)+'s':'')+'</b><div class="bar"><span class="zone" style="left:'+from*100+'%;width:'+(to-from)*100+'%"></span><span class="needle" style="left:'+p*100+'%"></span></div>';if(markup!==lastMeter){lastMeter=markup;meter.innerHTML=markup}}
+ if(state.air){const q=state.air,p=Math.min(1,q.t/q.duration),landing=!q.pick,from=landing?.66:0,to=landing?.99:.57,label=q.land==='perfect'?'SET ✓':q.trick&&landing?(p>=.66&&p<=.99?'B • LAND NOW!':'B • LAND'):q.pick?'A • CHOOSE':'MISSED';
+ let markup='<b class="'+(landing&&q.trick&&p>=from&&p<=to?'land-now':'')+'">'+label+' '+(q.pick?Math.max(0,q.duration*.57-q.t).toFixed(1)+'s':'')+'</b><div class="bar"><span class="zone" style="left:'+from*100+'%;width:'+(to-from)*100+'%"></span><span class="needle" style="left:'+p*100+'%"></span></div>';if(markup!==lastMeter){lastMeter=markup;meter.innerHTML=markup}}
 }
 function surface(x,y){
  let depth=Math.max(0,Math.min(1,y/288)),width=78+44*depth,bend=Math.round(8*Math.sin((state.distance+y)/260));
@@ -73,9 +73,9 @@ function control(k,down){
  if(!down){P.input(state,k,false);return}
  if(state.phase==='intro'){if(k==='a')prepare();return}
  if(state.phase==='prepare'){
-  if(['up','down','left','right'].includes(k))setupCursor=(setupCursor+(['up','left'].includes(k)?3:1))%4;
-  else if(k==='b'){if(state.slots.length)state.slots.pop();else reset()}
-  else if(k==='a'){if(state.slots.length===4){P.start(state)}else{let id=P.TRICKS[setupCursor].id;if(!state.slots.includes(id)){state.slots.push(id);for(let i=0;i<4&&state.slots.includes(P.TRICKS[setupCursor].id);i++)setupCursor=(setupCursor+1)%4}}}
+  if(['up','down','left','right'].includes(k)){setupCursor=(setupCursor+(['up','left'].includes(k)?3:1))%4;setupPose=P.TRICKS[setupCursor].id;shown=''}
+  else if(k==='b'){if(state.slots.length){state.slots.pop();setupPose=state.slots.at(-1)||null}else reset()}
+  else if(k==='a'){if(state.slots.length===4){P.start(state)}else{let id=P.TRICKS[setupCursor].id;if(!state.slots.includes(id)){setupPose=id;state.slots.push(id);for(let i=0;i<4&&state.slots.includes(P.TRICKS[setupCursor].id);i++)setupCursor=(setupCursor+1)%4}}}
   updatePanel();return
  }
  if(state.phase==='finish'&&k==='a'){reset();prepare();return}

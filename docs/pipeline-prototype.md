@@ -9,3 +9,5 @@ Standalone /pipeline/ only, not yet integrated into main mountain route, never d
 - Build 63 playtest revision: 3380-unit course versus 1460, 52 physical coin contacts, continuous curved snow cross-section, Crystal-style move and scorecard layouts, A picks and a distinct second A in the green window lands; B remains brake/skip. Standalone records use a separate v2 key to avoid misleading time comparisons with the old shorter course. No master-game Pipeline integration.
 
 - Version 64 refinements: 4660 units, 74 actual coin contact locations, four newly shuffled trick positions at each lip. A picks, B in the green window lands. Missing the picker or landing gives OOF! and a short recovery, clean landing shows NICE! above Blake. Records separated for the longer course.
+
+- Version 67: larger non-overlapping detail panel with concise name / points / type, actual trick pose preview on loadout selections, no redundant (A) after Prepare tricks, thicker landing bar and LAND NOW cue aligned exactly with existing green timing window.
