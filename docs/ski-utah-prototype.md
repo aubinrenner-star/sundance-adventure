@@ -9,3 +9,5 @@ Approved assets: cropped, alpha-composited Blake snowboard frames from V27 appro
 Deferred IDEA ONLY: Rob's Ski Utah quest (friend overwhelmed by large class; Blake helps). Potential +1 quest coin and some value for caught coins only if approved and rebalanced later. User raised concern about inflation, including large Pipeline coin totals; preserve catches as score and separate demo record reward now, rebalance all run/quest economy before any master integration.
 
 Tests cover initial two students, exact growth per coin, safe spawn, legal grid turns, tail vacating, self/tree collision, full board finish, strict record ties/reload, real source UI in mocked console DOM/canvas physical control and replay. No actual iPhone visual browser verification performed.
+
+- v70: 245 ms steps and two queued legal turns; 105 ms sprite glide between true grid positions, slightly larger smoother-rendered existing person sprites. Actual coin and body/wall collisions remain grid-based.

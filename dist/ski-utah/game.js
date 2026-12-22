@@ -15,7 +15,7 @@ function updatePanel(){if(menuOpen)return;let o=$('overlay');if(shown===state.ph
  if(state.phase==='finish'){bank();const win=state.reason==='FULL CLASS!';o.innerHTML='<section class="panel full finish-panel"><div class="topline"><span class="title">'+(win?'FULL CLASS!':'OOF! GAME OVER')+'</span><span>'+(win?'✓':'')+'</span></div><div class="scorecard"><div><span>Class size</span><span>'+ (state.snake.length-1)+' students</span></div><div><span>Coins caught</span><span>'+state.catches+'</span></div><div class="score-total"><span>SCORE / BEST</span><span>'+state.catches+' / '+record.best+'</span></div><div class="run-stats"><span>TIME <b>'+(state.time/1000).toFixed(1)+'s</b></span><span>DEMO COINS <b>'+record.demoCoins+'</b></span></div><div class="score-reward"><span>'+(earned?'<img src="assets/coin.png" alt="Coin"> +1 NEW RECORD!':win?'Board complete':'Try again!')+'</span><span>A · Replay</span></div></div><div class="mini">Fictional minigame · Demo only</div></section>'}
 }
 function rect(c,x,y,w,h){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
-function drawSprite(name,x,y,size){let i=imgs[name];if(!i?.complete||!i.naturalWidth)return;let k=Math.min(size/i.naturalWidth,size/(i.naturalHeight||i.naturalWidth)),w=Math.max(1,Math.round(i.naturalWidth*k)),h=Math.max(1,Math.round((i.naturalHeight||i.naturalWidth)*k));g.drawImage(i,Math.round(x-w/2),Math.round(y-h/2),w,h)}
+function drawSprite(name,x,y,size){let i=imgs[name];if(!i?.complete||!i.naturalWidth)return;let k=Math.min(size/i.naturalWidth,size/(i.naturalHeight||i.naturalWidth)),w=Math.max(1,Math.round(i.naturalWidth*k)),h=Math.max(1,Math.round((i.naturalHeight||i.naturalWidth)*k));const person=name.startsWith('blake-')||name.startsWith('student-');if(person){g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium'}g.drawImage(i,Math.round(x-w/2),Math.round(y-h/2),w,h);if(person)g.imageSmoothingEnabled=false}
 function render(){
  rect('#d9e8ee',0,0,320,288);
  rect('#f8fbfc',L,T,CELL*(S.W+2),CELL*(S.H+2));rect('#bdd6df',ORIGIN_X-2,ORIGIN_Y-2,CELL*S.W+4,CELL*S.H+4);
@@ -24,7 +24,7 @@ function render(){
   let cx=ORIGIN_X+x*CELL+CELL/2,cy=ORIGIN_Y+y*CELL+CELL/2;drawSprite('pine-small',cx,cy,CELL+1)}
  if(state.coin){drawSprite('coin',ORIGIN_X+state.coin.x*CELL+CELL/2,ORIGIN_Y+state.coin.y*CELL+CELL/2,13)}
  // Distinct upright student silhouettes follow Blake's grid heading in exact order.
- for(let i=state.snake.length-1;i>=0;i--){let p=state.snake[i],x=ORIGIN_X+p.x*CELL+CELL/2,y=ORIGIN_Y+p.y*CELL+CELL/2;rect('#b8d1db',x-6,y+6,12,2);drawSprite(i?'student-'+(1+((i-1)%4))+'-'+p.dir:'blake-'+p.dir,x,y,i?19:21)}
+ for(let i=state.snake.length-1;i>=0;i--){let p=S.visualPosition(state,i),x=ORIGIN_X+p.x*CELL+CELL/2,y=ORIGIN_Y+p.y*CELL+CELL/2;rect('#b8d1db',x-6,y+6,12,2);drawSprite(i?'student-'+(1+((i-1)%4))+'-'+p.dir:'blake-'+p.dir,x,y,i?21:23)}
  let hud=$('hud');hud.hidden=state.phase!=='play'||menuOpen;let txt='<span>CLASS '+(state.snake.length-1)+'</span><span>COINS '+state.catches+'</span><span>BEST '+record.best+'</span>';if(txt!==lastHud){lastHud=txt;hud.innerHTML=txt}
  $('hint').textContent=state.phase==='play'?'D-pad · Guide the class · MENU Pause':state.phase==='finish'?'A · Replay':'A · Start';
 }

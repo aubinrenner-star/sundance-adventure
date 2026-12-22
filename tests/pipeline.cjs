@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),P=require('../dist/pipeline/engine.js
 const loadout=P.TRICKS.map(t=>t.id), tick=(s,d)=>{for(let t=0;t<d;t+=.01)P.tick(s,.01)},tap=(s,k)=>{P.input(s,k,true);P.input(s,k,false)};
 function carve(s,wall){let key=wall<0?'left':'right';P.input(s,key,true);let i=0;while(!s.air){P.tick(s,.01);assert.ok(++i<500,'automatic lip launch')}P.input(s,key,false);assert.equal(s.air.wall,wall);assert.equal(s.air.pick,true)}
 function land(s,choice=0){let q=s.air;const i=q.order.indexOf(loadout[choice]);assert.ok(i>=0);for(let j=0;j<i;j++)tap(s,'down');tap(s,'a');assert.equal(q.trick,loadout[choice]);assert.equal(q.pick,false);tick(s,q.duration*.82);tap(s,'b');assert.equal(q.land,'perfect');tick(s,q.duration*.5);assert.equal(s.air,null);assert.equal(s.crash,0)}
-assert.equal(P.LENGTH,4660);assert.equal(P.COINS.length,74);assert.ok(P.COINS.every(c=>c.d<P.LENGTH));
+assert.equal(P.LENGTH,4660);assert.equal(P.COINS.length,24);assert.equal(P.COINS.filter(c=>c.h===0).length,16);assert.equal(P.COINS.filter(c=>c.h>0).length,8);assert.ok(P.COINS.every((c,i)=>!i||c.d-P.COINS[i-1].d>=190));assert.ok(P.COINS.every(c=>c.d<P.LENGTH));
 let s=P.create([],10);P.start(s);assert.equal(s.phase,'intro','loadout required');s.slots=[...loadout];P.start(s);assert.equal(s.phase,'ride');
 carve(s,-1);const firstOrder=[...s.air.order];assert.deepEqual([...firstOrder].sort(),[...loadout].sort());land(s,0);assert.equal(s.feedback,'NICE!');assert.ok(s.feedbackTime>0);carve(s,1);assert.ok(s.air.order.every((id,i)=>id!==firstOrder[i]));assert.deepEqual([...s.air.order].sort(),[...loadout].sort());land(s,1);carve(s,-1);land(s,2);assert.equal(s.landed,3);assert.equal(s.bestCombo,3);assert.equal(s.variety.size,3);assert.ok(s.score>330);assert.ok(s.peak>1);
 carve(s,1);land(s,3);assert.equal(s.falls,0);assert.equal(s.variety.size,4);
@@ -30,3 +30,24 @@ el('m').onclick();assert.equal(r('menuOpen'),true);const d=r('state.distance');r
 r('state.score=777;state.phase="finish"');raf(1480);assert.match(el('overlay').innerHTML,/RUN COMPLETE/);assert.equal(store.get('pipeline-demo-best-v3'),'777');press('a');assert.equal(r('state.phase'),'prepare');assert.equal(r('state.score'),0);
 assert.match(fs.readFileSync('dist/pipeline/index.html','utf8'),/<footer><small>PIPELINE DEMO<\/small><button id="m">MENU<\/button><small>\/{7}<\/small><\/footer>/);assert.doesNotMatch(fs.readFileSync('dist/pipeline/game.js','utf8'),/\$\('start'\)\.onclick/);
 console.log('PASS physical D-pad/A loadout and trick selection, menu pause, results/best/replay, original console footer.');
+
+// Fast but continuous lateral movement: no teleport across the pipe, and
+// both alternating wall approaches take substantially less time.
+const sweep=P.create(loadout,4321);P.start(sweep);
+function smoothCarve(s,wall){
+ const k=wall<0?'left':'right';P.input(s,k,true);let ticks=0;
+ while(!s.air){const x=s.x;P.tick(s,.01);ticks++;if(!s.air){assert.ok(Math.abs(s.x-x)<=.0147,'lateral ground move must remain continuous');assert.ok(Math.abs(s.v)<=1.461)}assert.ok(ticks<180,'wall-to-wall should be prompt')}
+ P.input(s,k,false);assert.equal(s.air.wall,wall);return ticks/100;
+}
+const firstSweep=smoothCarve(sweep,-1);assert.ok(firstSweep<.95);
+land(sweep,0);const oppositeSweep=smoothCarve(sweep,1);assert.ok(oppositeSweep<1.25);land(sweep,1);
+assert.equal(sweep.bestCombo,2);
+console.log('PASS fast continuous carving: first lip '+firstSweep.toFixed(2)+'s, opposite lip '+oppositeSweep.toFixed(2)+'s');
+let lap=P.create(loadout,783);P.start(lap);let side=-1,choice=0,loops=0;
+while(lap.phase==='ride'&&loops++<60){
+ if(lap.distance+160>=P.LENGTH){while(lap.phase==='ride')P.tick(lap,.05);break}
+ smoothCarve(lap,side);land(lap,choice++%4);side=-side;
+}
+assert.equal(lap.phase,'finish');assert.equal(lap.distance,P.LENGTH);assert.equal(lap.falls,0);assert.ok(lap.bestCombo>=12);assert.ok(lap.coins.size<10,'typical sweeping lap must collect single-digit coins');
+const straight=P.create(loadout);P.start(straight);while(straight.phase==='ride')P.tick(straight,.06);assert.equal(straight.coins.size,4);
+console.log('PASS full sweeping lap: combo '+lap.bestCombo+', coins '+lap.coins.size+' / 24, score '+lap.score+'; straight lap '+straight.coins.size+' coins');

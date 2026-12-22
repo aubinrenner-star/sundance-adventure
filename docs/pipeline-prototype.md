@@ -11,3 +11,5 @@ Standalone /pipeline/ only, not yet integrated into main mountain route, never d
 - Version 64 refinements: 4660 units, 74 actual coin contact locations, four newly shuffled trick positions at each lip. A picks, B in the green window lands. Missing the picker or landing gives OOF! and a short recovery, clean landing shows NICE! above Blake. Records separated for the longer course.
 
 - Version 67: larger non-overlapping detail panel with concise name / points / type, actual trick pose preview on loadout selections, no redundant (A) after Prepare tricks, thicker landing bar and LAND NOW cue aligned exactly with existing green timing window.
+
+- v70: faster lateral wall-to-wall response and recovery, unchanged B timing, 24 spaced collectible opportunities (16 ground, eight air), no main-wallet integration.

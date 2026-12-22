@@ -157,7 +157,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 66</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 70</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/dialogue-sheet.js"></script><script src="assets/lift-ride-v35.js"></script><script src="assets/trail-routes-v35.js"></script><script src="assets/mountain-hubs-v50.js"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -517,20 +517,48 @@ let screen='world', cursor=0, dialogue=[], responses=[], selected=0, questSelect
 // This edition intentionally uses a separate save slot from V9.
 const explicitNewGame=false;
 const gameSaveKeys=["sundance-v10-location","sundance-v10-bike-comment","sundance-v10-equipment","sundance-v10-lesson-cleared","sundance-v10-lesson-done","sundance-v10-lesson-known","sundance-v10-met-instructor","sundance-v10-pants-learned","sundance-v10-pass","sundance-v10-progress","sundance-v10-ready","sundance-v10-report-done","sundance-v10-trail-brochure","sundance-v10-upgrade-comment"];
+// Recovery records are independent immutable snapshots. Legacy backup keys
+// stay untouched; the recovery browser reads them alongside newer snapshots.
+const titlePauseKey='sundance-title-v1',recoveryIndexKey='sundance-recovery-index-v1',recoveryPrefix='sundance-recovery-v1-';
+let saveWritesPaused=false,saveStartupWarning='',titleNotice='';
+function activeData(){return Object.fromEntries(gameSaveKeys.map(k=>[k,localStorage.getItem(k)]).filter(([,v])=>typeof v==='string'))}
+function knownData(data){if(!data||typeof data!=='object'||Array.isArray(data))return {};return Object.fromEntries(gameSaveKeys.filter(k=>typeof data[k]==='string').map(k=>[k,data[k]]))}
+function readRecoveryIndex(){const raw=localStorage.getItem(recoveryIndexKey);if(!raw)return [];const list=JSON.parse(raw);if(!Array.isArray(list)||list.some(id=>typeof id!=='string'||!id.startsWith(recoveryPrefix)))throw Error('Invalid recovery index');return list}
+function dataCoins(data){try{return Math.max(0,Number(JSON.parse(data['sundance-v10-progress']||'{}').coins)||0)}catch{return 0}}
+function recoverySlots(){
+ let list=[],ids=[];try{ids=readRecoveryIndex()}catch{};try{for(let i=0;i<localStorage.length;i++){const id=localStorage.key(i);if(id?.startsWith(recoveryPrefix)&&!ids.includes(id))ids.push(id)}}catch{};try{list=ids.map(id=>{try{const item=JSON.parse(localStorage.getItem(id));const data=knownData(item?.data);return Object.keys(data).length?{...item,data,id}:null}catch{return null}}).filter(Boolean).sort((a,b)=>(b.updated||0)-(a.updated||0))}catch{}
+ for(const [id,name] of [['sundance-v10-backup','Earlier restart backup'],['sundance-before-load-v1','Earlier load backup']]){try{const data=knownData(JSON.parse(localStorage.getItem(id)||'null'));if(Object.keys(data).length)list.push({id,name,data,coins:dataCoins(data),updated:0})}catch{}}
+ return list
+}
+function archiveActive(data,reason){
+ if(!Object.keys(data).length)return true;
+ const list=readRecoveryIndex(),updated=Date.now();let n=0,id;
+ do{id=recoveryPrefix+updated+'-'+n++}while(localStorage.getItem(id)!=null);
+ const item={name:reason,updated,coins:dataCoins(data),data};
+ const raw=JSON.stringify(item);localStorage.setItem(id,raw);if(localStorage.getItem(id)!==raw)throw Error('Snapshot not verified');
+ // Append index only after durable snapshot was written; do not prune older entries.
+ const indexRaw=JSON.stringify([id,...list]);localStorage.setItem(recoveryIndexKey,indexRaw);if(localStorage.getItem(recoveryIndexKey)!==indexRaw)throw Error('Index not verified');
+ return true
+}
+function writeActive(data){for(const k of gameSaveKeys){if(typeof data[k]==='string')localStorage.setItem(k,data[k]);else localStorage.removeItem(k)}for(const k of gameSaveKeys){if(typeof data[k]==='string'?localStorage.getItem(k)!==data[k]:localStorage.getItem(k)!=null)throw Error('Active save not verified')}}
+function replaceActive(data,reason){
+ const before=activeData();archiveActive(before,reason);
+ try{writeActive(knownData(data));localStorage.removeItem(titlePauseKey)}
+ catch(error){try{writeActive(before)}catch{}throw error}
+ return true
+}
 function freshStart(){
  const explicit=explicitNewGame||(typeof location!=='undefined'&&(/\/new-game\.html$/.test(location.pathname||'')||/(?:^|[?&])fresh=1(?:&|$)/.test(location.search||'')));
  if(!explicit)return false;
- try{
-  const old=Object.fromEntries(gameSaveKeys.map(k=>[k,localStorage.getItem(k)]).filter(([k,v])=>v!==null&&v!==undefined));
-  if(Object.keys(old).length)localStorage.setItem('sundance-v10-backup',JSON.stringify(old));
-  for(const k of gameSaveKeys)localStorage.removeItem(k);
- }catch(e){}
- try{history.replaceState(null,'','./index.html')}catch(e){}
- return true;
+ let success=false;
+ try{replaceActive({},'Before new game');success=true}catch{saveStartupWarning='Could not safely archive the previous game. Your current save was kept.'}
+ try{history.replaceState(null,'','./index.html?build=70')}catch{}
+ return success
 }
 const newGameThisLoad=freshStart();
+function titleWasPaused(){try{return localStorage.getItem(titlePauseKey)==='yes'}catch{return false}}
 const readFlag=k=>{try{return localStorage.getItem(k)==='yes'}catch{return false}}
-const saveFlag=k=>{try{localStorage.setItem(k,'yes')}catch{}};
+const saveFlag=k=>{if(saveWritesPaused)return;try{localStorage.setItem(k,'yes')}catch{}};
 let visited=!newGameThisLoad&&readFlag('sundance-v10-met-instructor'),hasPass=!newGameThisLoad&&readFlag('sundance-v10-pass'),hasBrochure=!newGameThisLoad&&readFlag('sundance-v10-trail-brochure'),lessonDone=!newGameThisLoad&&readFlag('sundance-v10-lesson-done'),pantsLearned=!newGameThisLoad&&readFlag('sundance-v10-pants-learned');
 let reportDone=!newGameThisLoad&&readFlag('sundance-v10-report-done')||lessonDone,lessonKnown=!newGameThisLoad&&readFlag('sundance-v10-lesson-known')||lessonDone;
 const CHAIR_RIDE_MS=10000,CHAIR_TREE_MS_PER_PIXEL=100,CHAIR_SKIER_MS_PER_PIXEL=50;
@@ -546,7 +574,7 @@ let health=MAX_HEARTS,firstAidCharges=0,camAidCharges=FIRST_AID_CHARGES,healthFi
 let runMarks={},sunSpent=0,sunGoods={},camPackClaimed=false,cocoaState=0,cocoaStory=false,bookState=0,kidsCheck=0,bookTaken=false,kidGift=false,purchased={},sold={},food={},basis={};let day=1,dayPassDay=0,coins=0,carChecked={},foundItems={},buddyPassCount=0,pantsOwned=false,skisOwned=false,lessonCount=0,lessonProgress={solo:0,group:0},studentsUsed={ski:0,snowboard:0};
 try{let x=JSON.parse(newGameThisLoad?'{}':localStorage.getItem('sundance-v10-progress')||'{}');health=limitInt(x.health,MAX_HEARTS,MAX_HEARTS);patrolChatterStage=limitInt(x.patrolChatterStage,3,0);patrolTreated=!!x.patrolTreated;firstAidCharges=limitInt(x.firstAidCharges,FIRST_AID_CHARGES,0);camAidCharges=limitInt(x.camAidCharges,FIRST_AID_CHARGES,FIRST_AID_CHARGES);waxArmed=!!x.waxArmed;runMarks=x.runMarks||{};downhillProgress=x.downhillProgress||downhillProgress;clinicLandings=x.clinicLandings||{};nadiaDeparted=!!x.nadiaDeparted;runSunAwards=x.runSunAwards||{};hikeRecords={carry:limitInt(x.hikeRecords?.carry,10000,0),tour:limitInt(x.hikeRecords?.tour,10000,0)};wornPass=x.wornPass||'';studentReturnAt=x.studentReturnAt||{ski:0,snowboard:0};baileysUsed=!!x.baileysUsed;baileysUntil=Number(x.baileysUntil)||0;npcDizzyUntil=x.npcDizzyUntil||{};for(let k of Object.keys(npcDizzyUntil))if(/:(cam|kasey|kelsie)$/i.test(k))delete npcDizzyUntil[k];sunSpent=Math.max(0,Math.floor(Number(x.sunSpent)||0));sunGoods=x.sunGoods||{};camPackClaimed=!!x.camPackClaimed;bookState=x.bookState||0;kidsCheck=x.kidsCheck||0;bookTaken=!!x.bookTaken;kidGift=!!x.kidGift;purchased=x.purchased||{};sold=x.sold||{};food=x.food||{};basis=x.basis||{};cocoaState=x.cocoaState||0;cocoaStory=!!x.cocoaStory;day=x.day||1;dayPassDay=x.dayPassDay||0;coins=Math.max(0,x.coins||0);carChecked=x.carChecked||{};foundItems=x.foundItems||{};buddyPassCount=x.buddyPassCount||0;pantsOwned=x.pantsOwned??(lessonKnown||lessonDone);skisOwned=!!x.skisOwned;lessonCount=x.lessonCount||0;lessonProgress={solo:Math.max(0,Math.floor(Number(x.lessonProgress?.solo)||0)),group:Math.max(0,Math.floor(Number(x.lessonProgress?.group)||0))};studentsUsed=x.studentsUsed||{ski:0,snowboard:0};reportDone=x.reportDone??reportDone;lessonDone=x.lessonDone??lessonDone;lessonKnown=x.lessonKnown??lessonKnown}catch{}
 if(downhillProgress.version!==8){downhillProgress.learned=[...new Set([...(downhillProgress.learned||[]),...Object.keys(downhillProgress.landings||{}).filter(k=>downhillProgress.landings[k]>0)])];downhillProgress.slots=[...new Set((downhillProgress.slots||[]).filter(k=>downhillProgress.learned.includes(k)))].slice(0,4);while(downhillProgress.slots.length<4)downhillProgress.slots.push(null);downhillProgress.version=8}
-const saveProgress=()=>{try{localStorage.setItem('sundance-v10-progress',JSON.stringify({health,patrolChatterStage,patrolTreated,firstAidCharges,camAidCharges,waxArmed,clinicLandings,nadiaDeparted,runMarks,downhillProgress,runSunAwards,hikeRecords,wornPass,studentReturnAt,baileysUsed,baileysUntil,npcDizzyUntil,sunSpent,sunGoods,camPackClaimed,bookState,kidsCheck,bookTaken,kidGift,purchased,sold,food,basis,cocoaState,cocoaStory,day,dayPassDay,coins,carChecked,foundItems,buddyPassCount,pantsOwned,skisOwned,lessonCount,lessonProgress,studentsUsed,reportDone,lessonDone,lessonKnown}))}catch{}};
+const saveProgress=()=>{if(saveWritesPaused)return false;try{localStorage.setItem('sundance-v10-progress',JSON.stringify({health,patrolChatterStage,patrolTreated,firstAidCharges,camAidCharges,waxArmed,clinicLandings,nadiaDeparted,runMarks,downhillProgress,runSunAwards,hikeRecords,wornPass,studentReturnAt,baileysUsed,baileysUntil,npcDizzyUntil,sunSpent,sunGoods,camPackClaimed,bookState,kidsCheck,bookTaken,kidGift,purchased,sold,food,basis,cocoaState,cocoaStory,day,dayPassDay,coins,carChecked,foundItems,buddyPassCount,pantsOwned,skisOwned,lessonCount,lessonProgress,studentsUsed,reportDone,lessonDone,lessonKnown}));return true}catch{return false}};
 function applyRunHealth(value){
  if(!Number.isInteger(value)||value<0||value>MAX_HEARTS||value>=health)return false;
  health=value;healthFill=null;saveProgress();return true;
@@ -697,11 +725,11 @@ const equipped=Object.fromEntries(allGear.map(i=>[i.id,false]));
 let gotReady=!newGameThisLoad&&readFlag('sundance-v10-ready'),wardrobeOpening=!gotReady;
 try{let saved=JSON.parse(newGameThisLoad?'{}':localStorage.getItem('sundance-v10-equipment')||'{}');for(let k of Object.keys(equipped))if(typeof saved[k]==='boolean')equipped[k]=saved[k]}catch{}
 for(let id in equipped)if(!ownedGear().some(it=>it.id===id))equipped[id]=false;if(!pantsOwned)equipped.pants=false;if(!skisOwned)equipped.skis=false;if(equipped.pants&&equipped.blackpants)equipped.blackpants=false;
-const saveGear=()=>{try{localStorage.setItem('sundance-v10-equipment',JSON.stringify(equipped))}catch{}};
+const saveGear=()=>{if(saveWritesPaused)return false;try{localStorage.setItem('sundance-v10-equipment',JSON.stringify(equipped));return true}catch{return false}};
 function toggleGear(it){if(!ownedGear().includes(it))return;let next=!equipped[it.id];if(next)for(let candidate of allGear)if(candidate.slot===it.slot)equipped[candidate.id]=false;equipped[it.id]=next;saveGear()}
 function openWardrobe(opening=false){wardrobeOpening=opening&&!gotReady;screen='dress';cursor=0;dressCategory=0;clear();saveLocation()}
 function finishWardrobe(){if(wardrobeOpening){gotReady=true;saveFlag('sundance-v10-ready');wardrobeOpening=false;enter('ticketApproach',64,350)}else{close();clear();saveLocation()}}
-const mainItems=['Bag','Map','Quest Log','Trick Log','Save Game','Resume','Restart Game'];
+const mainItems=['Bag','Map','Quest Log','Trick Log','Save Game','Resume','End Game','Restart Game'];
 const trickLog=[
  ['ollie','Ollie',42,'Land two at Dani’s clinic at Ski School.'],
  ['nollie','Nollie',48,'Land two at Dani’s clinic at Ski School.'],
@@ -726,6 +754,7 @@ function namedSlots(){try{const a=JSON.parse(localStorage.getItem(namedSaveKey)|
 function openNamedSaves(){screen='saves';cursor=0;savesNotice='';namedSaveName='';clear()}
 function setSaveNotice(t){savesNotice=t;previousKey='';renderOverlay()}
 function saveNamedSlot(raw,overwrite=false){
+ if(saveWritesPaused)return false;
  const name=String(raw??'').trim().replace(/\s+/g,' ').slice(0,24);
  if(!name){setSaveNotice('Enter a name first.');return false}
  namedSaveName=name;
@@ -733,27 +762,61 @@ function saveNamedSlot(raw,overwrite=false){
  const ret=()=>{screen='saves';cursor=0;previousKey=''};
  if(i>=0&&!overwrite){say(['Replace “'+all[i].name+'”?'],[{label:'Replace save',action:()=>{ret();saveNamedSlot(name,true)}},{label:'Keep old save',action:ret}],false,null,ret);return false}
  if(i<0&&all.length>=8){setSaveNotice('Eight saves are full. Use an existing name to replace it.');return false}
- try{saveLocation();saveProgress();saveGear();const data=Object.fromEntries(gameSaveKeys.map(k=>[k,localStorage.getItem(k)]).filter(([,v])=>typeof v==='string'));
+ try{flushActive();const data=activeData();
   const item={name,data,coins,updated:Date.now()};if(i<0)all.unshift(item);else all[i]=item;
   localStorage.setItem(namedSaveKey,JSON.stringify(all));setSaveNotice('Saved “'+name+'”.');return true;
  }catch{setSaveNotice('Could not save on this device.');return false}
 }
-function restoreNamedSlot(i,reload=true){
- const item=namedSlots()[i];if(!item)return false;
- try{
-  const before=Object.fromEntries(gameSaveKeys.map(k=>[k,localStorage.getItem(k)]).filter(([,v])=>typeof v==='string'));
-  localStorage.setItem('sundance-before-load-v1',JSON.stringify(before));
-  try{for(const k of gameSaveKeys){if(typeof item.data[k]==='string')localStorage.setItem(k,item.data[k]);else localStorage.removeItem(k)}}
-  catch(error){for(const k of gameSaveKeys){if(typeof before[k]==='string')localStorage.setItem(k,before[k]);else localStorage.removeItem(k)}throw error}
-  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=66')}
-  return true;
- }catch{screen='saves';setSaveNotice('Could not load this save.');return false}
+function flushActive(){if(saveWritesPaused)return;const loc=saveLocation(),prog=saveProgress(),gear=saveGear();if((gotReady&&!loc)||!prog||!gear)throw Error('Could not save current progress')}
+function navigateActive(){
+ // Keep this running page paused until its replacement has loaded.
+ saveWritesPaused=true;restoringNamedSave=true;
+ if(typeof location!=='undefined'){try{if(typeof location.replace==='function')location.replace('./index.html?build=70');else location.assign('./index.html?build=70')}catch{titleFailure('Saved. Please reopen the game to continue.')}}
+ return true
 }
-function confirmNamedLoad(i){
+function titleFailure(message){titleNotice=message;screen='title';cursor=0;previousKey='';renderOverlay();return false}
+function restoreSnapshot(item,reload=true,fromTitle=false){
+ if(!item||!Object.keys(knownData(item.data)).length)return false;
+ try{flushActive();replaceActive(item.data,'Before loading '+String(item.name||'save').slice(0,48));if(reload)navigateActive();return true}
+ catch{if(fromTitle)return titleFailure('Could not safely load. Your current save and named saves were kept.');screen='saves';setSaveNotice('Could not safely load. Your current save was kept.');return false}
+}
+function restoreNamedSlot(i,reload=true){return restoreSnapshot(namedSlots()[i],reload,saveWritesPaused)}
+function confirmNamedLoad(i,fromTitle=false){
  const item=namedSlots()[i];if(!item)return;
- const ret=()=>{screen='saves';cursor=0};
- say(['Load “'+item.name+'”? Save your current game first if you want to keep it.'],[{label:'Load save',action:()=>restoreNamedSlot(i)},{label:'Back',action:ret}],false,null,ret)
+ const ret=()=>{screen=fromTitle?'loadSlots':'saves';cursor=0;previousKey=''};
+ say(['Load “'+item.name+'”? Your current game will be kept in Recover prior session.'],[{label:'Load save',action:()=>restoreSnapshot(item,true,fromTitle)},{label:'Back',action:ret}],false,null,ret)
 }
+function titleItems(){
+ const items=[];try{if(Object.keys(activeData()).length)items.push('Continue')}catch{}
+ items.push('New Game','Load Game');if(recoverySlots().length)items.push('Recover prior session');return items
+}
+function openTitle(notice=''){screen='title';cursor=0;titleNotice=notice;previousKey='';clear()}
+function endGame(){
+ // End Game is a pause, not a reset. Save once, then suppress every auto-write.
+ clear();try{flushActive();localStorage.setItem(titlePauseKey,'yes');saveWritesPaused=true;openTitle('Progress saved on this device.')}
+ catch{saveWritesPaused=false;say(['Could not save safely. Keep playing or try End Game again.'],[],false,openMenu,openMenu)}
+}
+function continueActive(){
+ try{localStorage.removeItem(titlePauseKey);navigateActive();return true}
+ catch{return titleFailure('Could not reopen the current game.')}
+}
+function newGameFromMenu(fromTitle=false){
+ const cancel=()=>{if(fromTitle)openTitle();else openMenu()};
+ say(['Start a new game? Your current game will be recoverable. Named saves stay.'],[{label:'Back / keep playing',action:cancel},{label:'Start new game',action:()=>startNewSession(fromTitle)}],false,null,cancel)
+}
+function startNewSession(fromTitle=false){
+ try{flushActive();replaceActive({},'Before new game');navigateActive();return true}
+ catch{if(fromTitle)return titleFailure('Could not archive safely. Current progress was not cleared.');say(['Could not archive safely. Current progress was not cleared.'],[],false,openMenu,openMenu);return false}
+}
+function openTitleSlots(kind){screen=kind;cursor=0;previousKey='';titleNotice='';clear()}
+function confirmRecovery(i){
+ const item=recoverySlots()[i];if(!item)return;
+ const ret=()=>openTitleSlots('recoverSlots');
+ say(['Recover this session? Your current game will also be kept in recovery.'],[{label:'Recover save',action:()=>restoreSnapshot(item,true,true)},{label:'Back',action:ret}],false,null,ret)
+}
+function titleSlotRows(kind){const list=kind==='loadSlots'?namedSlots():recoverySlots();return list.map(x=>{let stamp=x.updated?new Date(x.updated).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';return {label:x.name+' · '+(x.coins??dataCoins(x.data))+' coins'+(kind==='recoverSlots'&&stamp?' · '+stamp:'')}})}
+function titleHTML(){return full('<div class="panel-title"><div class="secondary">SUNDANCE</div>'+heading('SNOWDAY AT SUNDANCE')+'</div>'+optionRows(titleItems())+'<p class="secondary">'+htmlEscape(titleNotice||'Your games stay saved on this device.')+'</p><div class="bottom secondary">↑ ↓ Select · A Confirm</div>')}
+function titleSlotsHTML(kind){const rows=titleSlotRows(kind),from=Math.floor(cursor/4)*4;return full(heading(kind==='loadSlots'?'LOAD GAME':'RECOVER SESSION')+'<div class="save-slots">'+(rows.length?optionRows(rows.slice(from,from+4),cursor-from):'<p>No saved games here yet.</p>')+'</div><div class="bottom secondary">'+(rows.length?(cursor+1)+' / '+rows.length+' · ':'')+'↑ ↓ Select · A Load · B Back</div>')}
 function namedSaveHTML(){const files=namedSlots();return full(heading('SAVE GAME')+'<form class="named-save"><input type="text" maxlength="24" placeholder="Name this save" aria-label="Save name" value="'+htmlEscape(namedSaveName)+'"><button type="submit" data-save-current>Save</button></form><div class="save-slots">'+(files.length?files.map((x,i)=>'<button type="button" data-load-save="'+i+'">'+htmlEscape(x.name)+' · '+(x.coins??0)+' coins</button>').join(''):'<p>No named saves yet.</p>')+'</div><div class="secondary" role="status">'+htmlEscape(savesNotice||'Saved on this device')+'</div><div class="bottom secondary">B Back</div>')}
 
 // Original layered pixel avatar. The same clothing state draws both live preview and world sprite.
@@ -1504,6 +1567,8 @@ function renderOverlay(){
  else if(screen==='browse'){let list=browseList();html=full('<div class="map-title">'+heading(browseMode==='food'?'CREEKSIDE MENU':browseMode==='sell'?'SELL GEAR':'SKI SHOP')+coinHTML()+'</div>'+(browseMode==='buy'?shopWall():'<div class="bag-items shop-list">'+list.map((it,i)=>'<div data-browse="'+i+'" class="bag-line'+(cursor===i?' selected':'')+'"><span>'+ (cursor===i?'▶':'')+'</span>'+itemIcon(it.id==='bundle'?'shop_skis':it.id)+'<span>'+htmlEscape(it.name)+'<br><small>'+ (browseMode==='sell'?sellOffer(it)+' coins'+(equipped[it.id]?' · Equipped':''):buyAvailable(it)?it.price+' coins':'Owned / sold out')+'</small></span></div>').join('')+'</div>')+(browseMode==='sell'&&!list.length?'<p>No gear left to sell.</p>':'')+'<div class="secondary">↑ ↓ Browse · A Inspect · B Back</div>')}
  else if(screen==='browseDetail'){let it=browseList()[browseIndex];if(it)html='<div class="panel full trade-detail">'+heading(it.name)+'<div class="trade-body"><div class="item-heading">'+itemIcon(it.id==='bundle'?'shop_skis':it.id,true)+'</div>'+statLine(it)+'<p>'+htmlEscape(it.desc||'Prepared at Creekside.')+'</p></div><div class="bottom trade-footer"><div class="trade-price"><small>'+(browseMode==='sell'?'Offer: '+sellOffer(it)+' coins':buyAvailable(it)?it.price+' coins':'Owned / sold out')+'</small><small>'+coins+' in Bag</small></div><button type="button" data-trade-action>▶ '+(browseMode==='sell'?'Sell':'Purchase')+'</button><div class="secondary">A Confirm · B Back</div></div></div>'}
  else if(screen==='saves')html=namedSaveHTML();
+ else if(screen==='title')html=titleHTML();
+ else if(screen==='loadSlots'||screen==='recoverSlots')html=titleSlotsHTML(screen);
  else if(screen==='menu')html='<div class="panel menu">'+menuHealthHTML()+optionRows(mainItems)+'</div>';
  else if(screen==='tricks')html=trickLogHTML();
  else if(screen==='dialog')html='<div class="panel dialogue'+(fontTrial?' font-trial':'')+'">'+dialogue.map(s=>'<p>'+htmlEscape(s)+'</p>').join('')+'</div>';
@@ -1540,13 +1605,13 @@ function renderHealthHud(){
   return '<span aria-hidden="true" class="health-heart'+(i<health?' filled':'')+(animated?' filling':'')+'"'+(animated?' style="--fill-delay:'+((i-filling.from)*90)+'ms"':'')+'></span>';
  }).join('');
 }
-function render(){if(hikeSession&&screen==='hike'){overlay.hidden=true;document.querySelector('.health-hud').hidden=true;if(hint.textContent!==hikeSession.hint)hint.textContent=hikeSession.hint;return}if(chaseSession&&screen==='chase'){overlay.hidden=true;if(hint.textContent!==chaseSession.hint)hint.textContent=chaseSession.hint;return}if(downhillSession&&screen==='downhill'){renderHealthHud();overlay.hidden=true;if(hint.textContent!==downhillHint)hint.textContent=downhillHint||'A/B · D-pad · MENU Leave run';return}village();renderOverlay();if(screen==='dress')drawDressing();renderNotice(performance.now());lessonHud();renderHealthHud();
+function render(){if(saveWritesPaused){overlay.hidden=false;renderOverlay();document.querySelector('.health-hud').hidden=true;hint.textContent='↑ ↓ Select · A Confirm · B Back';return}if(hikeSession&&screen==='hike'){overlay.hidden=true;document.querySelector('.health-hud').hidden=true;if(hint.textContent!==hikeSession.hint)hint.textContent=hikeSession.hint;return}if(chaseSession&&screen==='chase'){overlay.hidden=true;if(hint.textContent!==chaseSession.hint)hint.textContent=chaseSession.hint;return}if(downhillSession&&screen==='downhill'){renderHealthHud();overlay.hidden=true;if(hint.textContent!==downhillHint)hint.textContent=downhillHint||'A/B · D-pad · MENU Leave run';return}village();renderOverlay();if(screen==='dress')drawDressing();renderNotice(performance.now());lessonHud();renderHealthHud();
  let e=nearest();let hints={dress:'← → Category · ↑ ↓ Gear · A Equip',menu:'↑ ↓ Select   A OK   B Back',choice:'↑ ↓ Select   A OK   B Back',dialog:'A / B Close',bag:'← → Category · A Inspect · B Back',quests:'← → Active / Completed · A Details',questDetail:'B Back',item:'A Select   B Back',map:mapMode==='overview'?'• You Are Here · ← → A Zoom · B Back':'↑ ↓ Run · A Highlight · B Back'};
  let s=hints[screen]||(area==='chair'?dialogueText("startRun.line.1")+' · '+dialogueText("startRun.line.2"):e?'A '+(e.type==='npc'?'Talk':['cafe','yurt','stairs','exit'].includes(e.type)?'Enter '+e.name:e.type==='board'?'Read Trail Map':e.name)+'   •   Explore freely':({ticketApproach:player.x<130?'Ticket Office ↑ · Follow the path':'Ski School → · Follow the path',schoolApproach:'Ski School · Tickets ←',rayBase:'Ray’s Base · Village left',landmarks:'Village landmarks · Return south'}[area]||'D-pad to explore'));
  if(screen==='world'&&area==='midway')s=e?.type==='board'?'A Read Trail Map':'← Outlaw Trail · Stampede →';if(screen==='world'&&area==='raySummit'){const trail=e?.type==='summitTrail'?summitTrails.find(t=>t.id===e.trail):null;s=trail?'A · '+trail.name+' · '+({green:'Green',blue:'Blue',black:'Black',hike:'Hike'}[trail.kind]):e?'A · '+e.name:'Ray’s Summit · Follow the signs';}if(screen==='world'&&mountainHub())s=e?'A · '+e.name:mountainHub().name+' · Follow the signs';else if(screen==='world'&&area==='redsBase')s=e?'A · '+e.name:'Red’s Lift Base · Ray’s return is on the left';if(screen==='world'&&woozy()&&area!=='chair')s='Woozy · harder to steer';if(patrolTreatment)s='Ski Patrol · Getting patched up';if(hint.textContent!==s)hint.textContent=s
 }
 const held=new Map(), down=k=>[...held.values()].includes(k);let nextRepeat=0,lastDirection='';
-function count(){return screen==='browse'?browseList().length:screen==='dress'?dressItems().length+1:screen==='menu'?mainItems.length:screen==='choice'?responses.length:screen==='bag'?bagItems().length:screen==='item'&&selected==='baileys'?shareOptions().length:screen==='quests'?groupedQuests().length:screen==='tricks'?trickLog.length:screen==='map'?(mapMode==='overview'?4:mapLabels().length):0}
+function count(){return screen==='title'?titleItems().length:screen==='loadSlots'||screen==='recoverSlots'?titleSlotRows(screen).length:screen==='browse'?browseList().length:screen==='dress'?dressItems().length+1:screen==='menu'?mainItems.length:screen==='choice'?responses.length:screen==='bag'?bagItems().length:screen==='item'&&selected==='baileys'?shareOptions().length:screen==='quests'?groupedQuests().length:screen==='tricks'?trickLog.length:screen==='map'?(mapMode==='overview'?4:mapLabels().length):0}
 function change(k){
  if(screen==='map'){if(mapMode==='overview'){let delta=k==='l'||k==='u'?-1:1;mapRegion=(mapRegion+delta+4)%4;cursor=mapRegion}else{let n=mapLabels().length;if(n){mapRunIndex=(mapRunIndex+(k==='l'||k==='u'?-1:1)+n)%n;cursor=mapRunIndex}}return}
  if(k==='l'||k==='r'){let delta=k==='l'?-1:1;if(screen==='dress')dressCategory=(dressCategory+delta+4)%4;else if(screen==='bag')bagCategory=(bagCategory+delta+5)%5;else if(screen==='quests')questView=1-questView;else return;cursor=0;return}
@@ -1608,9 +1673,12 @@ function inspectWorldGear(){
 }
 function select(){
   if(pendingTravel||pendingKelly||activeLesson?.finishing)return;
+ if(screen==='title'){const item=titleItems()[cursor];if(item==='Continue')continueActive();else if(item==='New Game')newGameFromMenu(true);else if(item==='Load Game')openTitleSlots('loadSlots');else if(item==='Recover prior session')openTitleSlots('recoverSlots');return}
+ if(screen==='loadSlots'){if(namedSlots()[cursor])confirmNamedLoad(cursor,true);return}
+ if(screen==='recoverSlots'){if(recoverySlots()[cursor])confirmRecovery(cursor);return}
  if(screen==='saves'){const input=overlay.querySelector('.named-save input');if(input?.value.trim())saveNamedSlot(input.value);else input?.focus();}else if(screen==='browse'){inspectBrowse()}else if(screen==='browseDetail'){confirmBrowse()}else if(screen==='dress'){if(cursor===dressItems().length)finishWardrobe();else toggleGear(dressItems()[cursor]);}
  else if(screen==='world'){if(area==='chair'){finishChair();return}if((area==='bunnyLesson'||area==='bunnyLong')){regroup();return}let e=nearest();if(e)talk(e);else inspectWorldGear();}
- else if(screen==='menu'){let choice=mainItems[cursor];if(choice==='Resume')close();else if(choice==='Map')openMap('menu');else if(choice==='Trick Log'){screen='tricks';cursor=0}else if(choice==='Save Game')openNamedSaves();else if(choice==='Restart Game'){say([dialogueText("select.line.1")],[{label:dialogueText("select.reply.1"),action:openMenu},{label:dialogueText("select.reply.2"),action:restartGame}],false,null,openMenu)}else{screen=choice==='Bag'?'bag':'quests';cursor=0;if(screen==='bag')bagCategory=0;else questView=0}}
+ else if(screen==='menu'){let choice=mainItems[cursor];if(choice==='Resume')close();else if(choice==='Map')openMap('menu');else if(choice==='Trick Log'){screen='tricks';cursor=0}else if(choice==='Save Game')openNamedSaves();else if(choice==='End Game'){endGame()}else if(choice==='Restart Game'){newGameFromMenu(false)}else{screen=choice==='Bag'?'bag':'quests';cursor=0;if(screen==='bag')bagCategory=0;else questView=0}}
  else if(screen==='choice'){responses[cursor].action()}
  else if(screen==='dialog'){let next=dialogueNext;dialogueNext=null;if(next)next();else close()}
  else if(screen==='sunCard')screen='item';
@@ -1619,7 +1687,7 @@ function select(){
  else if(screen==='map'){if(mapMode==='overview')mapSelectRegion(mapRegion);else mapPicked=mapRunIndex}
  else if(screen==='quests'&&groupedQuests().length){questSelected=cursor;screen='questDetail'}
 }
-function back(){if(pendingTravel||pendingKelly||activeLesson?.finishing)return;if(screen==='world'&&activeLesson&&(area==='bunnyLesson'||area==='bunnyLong')){exitActiveLesson();return}if((screen==='choice'||screen==='dialog')&&dialogueBack){dialogueBack();return}if(screen==='browseDetail')openBrowse(browseMode,browseIndex);else if(screen==='browse'){if(browseMode==='food')close();else shopTalk()}else if(screen==='dress')finishWardrobe();else if(screen==='map')mapBack();else if(screen==='sunCard')screen='item';else if(screen==='item'){screen='bag';cursor=Math.max(0,bagItems().findIndex(it=>it.id===selected))}else if(screen==='questDetail'){screen='quests';cursor=questSelected}else if(screen==='bag'&&checkingPass){checkingPass=false;liftiePassCheck()}else if(screen==='bag'||screen==='quests'||screen==='saves'||screen==='tricks')openMenu();else close()}
+function back(){if(screen==='title')return;if(screen==='loadSlots'||screen==='recoverSlots'){openTitle();return}if(pendingTravel||pendingKelly||activeLesson?.finishing)return;if(screen==='world'&&activeLesson&&(area==='bunnyLesson'||area==='bunnyLong')){exitActiveLesson();return}if((screen==='choice'||screen==='dialog')&&dialogueBack){dialogueBack();return}if(screen==='browseDetail')openBrowse(browseMode,browseIndex);else if(screen==='browse'){if(browseMode==='food')close();else shopTalk()}else if(screen==='dress')finishWardrobe();else if(screen==='map')mapBack();else if(screen==='sunCard')screen='item';else if(screen==='item'){screen='bag';cursor=Math.max(0,bagItems().findIndex(it=>it.id===selected))}else if(screen==='questDetail'){screen='quests';cursor=questSelected}else if(screen==='bag'&&checkingPass){checkingPass=false;liftiePassCheck()}else if(screen==='bag'||screen==='quests'||screen==='saves'||screen==='tricks')openMenu();else close()}
 overlay.onclick=e=>{if(screen==='tricks'){const row=e.target.closest?.('[data-trick]');if(row){cursor=Number(row.dataset.trick);render()}return}if(screen==='saves'){const el=e.target.closest?.('[data-load-save]');if(el)confirmNamedLoad(Number(el.dataset.loadSave));return}if(screen==='browseDetail'&&e.target.closest?.('[data-trade-action]')){confirmBrowse();return}if(screen==='browse'){let row=e.target.closest?.('[data-browse]');if(row){cursor=Number(row.dataset.browse);inspectBrowse();render()}return}if(screen!=='map')return;let region=e.target.closest?.('[data-region]'),run=e.target.closest?.('[data-run]');if(region){mapSelectRegion(Number(region.dataset.region));render()}else if(run){mapRunIndex=mapPicked=Number(run.dataset.run);render()}};
 const directions=['u','d','l','r'];
 function setHeld(id,k){if(patrolTreatment||!gameFontsReady||(area==='chair'&&['summit','summit-return','reds-base',...Object.keys(mountainLiftPhases).filter(x=>x.endsWith('-arrival'))].includes(chairPhase)&&k==='m'))return;unlockSound();if(pendingKelly||activeLesson?.finishing||(downhillSession&&health<=0))return;
@@ -1632,7 +1700,7 @@ function setHeld(id,k){if(patrolTreatment||!gameFontsReady||(area==='chair'&&['s
  if(directions.includes(k)){
   if(screen==='world'&&(area==='bunnyLesson'||area==='bunnyLong')){if(activeLesson)activeLesson.started=true}else if(screen==='world')move(k==='r'?1:k==='l'?-1:0,k==='d'?1:k==='u'?-1:0,2);
   else{change(k);lastDirection=k;nextRepeat=performance.now()+280}
- }else if(k==='a')select();else if(k==='b')back();else if(k==='m'){if(screen==='world'&&!pendingTravel)openMenu();else if(screen==='dress')finishWardrobe();else if(screen==='map')mapBack();else close();}
+ }else if(k==='a')select();else if(k==='b')back();else if(k==='m'){if(saveWritesPaused){back();return}if(screen==='world'&&!pendingTravel)openMenu();else if(screen==='dress')finishWardrobe();else if(screen==='map')mapBack();else close();}
  render()
 }
 function release(id){saveLocation();let k=held.get(id);held.delete(id);if(hikeSession&&hikeKeys[k])sendHike({type:'sundance-hike-key',key:hikeKeys[k],down:false});if(chaseSession&&downhillKeys[k])sendChase({type:'sundance-chase-key',key:downhillKeys[k],down:false});if(downhillSession&&downhillKeys[k])sendRun({type:'sundance-run-key',key:downhillKeys[k],down:false});if(k==='d'&&!down('d'))creekExitGuard=false;if(k&&!down(k))document.getElementById(k).classList.remove('on')}
@@ -1651,7 +1719,9 @@ onkeyup=e=>release(e.key);
 function clear(){[...held.keys()].forEach(release)}
 onblur=()=>{clear();saveLocation()};document.addEventListener('visibilitychange',()=>{clear();saveLocation()});if(typeof window!=='undefined')window.addEventListener('pagehide',saveLocation)
 let last=performance.now();
-function tick(t){let dt=Math.min(.05,(t-last)/1000);last=t;advanceTravel(t);advancePatrolTreatment(t);nadiaApproach();if(area==='chair'&&chairStarted!==null&&screen==='world'&&t-chairStarted>=CHAIR_RIDE_MS)finishChair();if(pendingKelly&&t>=pendingKelly){pendingKelly=0;kellyOptions()}
+function tick(t){let dt=Math.min(.05,(t-last)/1000);last=t;
+ if(saveWritesPaused){if(count()){let k=down('u')?'u':down('d')?'d':'';if(k&&k===lastDirection&&t>=nextRepeat){change(k);nextRepeat=t+105}}render();requestAnimationFrame(tick);return}
+ advanceTravel(t);advancePatrolTreatment(t);nadiaApproach();if(area==='chair'&&chairStarted!==null&&screen==='world'&&t-chairStarted>=CHAIR_RIDE_MS)finishChair();if(pendingKelly&&t>=pendingKelly){pendingKelly=0;kellyOptions()}
  if(screen==='world'){
   let dx=Number(down('r'))-Number(down('l')),dy=Number(down('d'))-Number(down('u'));
   let beforeX=player.x,beforeY=player.y;if((area==='bunnyLesson'||area==='bunnyLong'))rideTick(dt,t,dx,dy);else move(dx,dy,dt*100);player.walk=Math.hypot(player.x-beforeX,player.y-beforeY)>.01?player.walk+dt:0
@@ -1662,16 +1732,16 @@ function tick(t){let dt=Math.min(.05,(t-last)/1000);last=t;advanceTravel(t);adva
  lessonUpdate(dt,t);updateStudentReturns();if(t-lastLocationSave>300){lastLocationSave=t;saveLocation()}render();requestAnimationFrame(tick)
 }
 let lastLocationSave=0;
-function saveLocation(){if(!gotReady||pendingTravel||restoringNamedSave)return;try{let l=activeLesson,record=hikeSession?{...hikeSession.safe,rideMode:'',villageReturn}:downhillSession?.paid&&!downhillSession.clinic?{...(downhillSession.finishLocation||villageReturn),rideMode:'',villageReturn}:l?.finishing?{area:'schoolApproach',x:l.sport==='ski'?149:211,y:101,rideMode:'',villageReturn}:{area,x:player.x,y:player.y,facing:player.facing,villageReturn,rideMode,activeLesson:l,chairPhase,chairCompanion,chairElapsed:chairStarted===null?0:Math.max(0,performance.now()-chairStarted)};localStorage.setItem('sundance-v10-location',JSON.stringify(record))}catch{}}
+function saveLocation(){if(saveWritesPaused||!gotReady||pendingTravel||restoringNamedSave)return false;try{let l=activeLesson,record=hikeSession?{...hikeSession.safe,rideMode:'',villageReturn}:downhillSession?.paid&&!downhillSession.clinic?{...(downhillSession.finishLocation||villageReturn),rideMode:'',villageReturn}:l?.finishing?{area:'schoolApproach',x:l.sport==='ski'?149:211,y:101,rideMode:'',villageReturn}:{area,x:player.x,y:player.y,facing:player.facing,villageReturn,rideMode,activeLesson:l,chairPhase,chairCompanion,chairElapsed:chairStarted===null?0:Math.max(0,performance.now()-chairStarted)};localStorage.setItem('sundance-v10-location',JSON.stringify(record));return true}catch{return false}}
 function restoreLocation(){if(!gotReady)return false;try{let q=JSON.parse(localStorage.getItem('sundance-v10-location')||'null');if(!q||!scenes[q.area]||!Number.isFinite(q.x)||!Number.isFinite(q.y))return false;if((q.area==='bunnyLesson'||q.area==='bunnyLong')){if(!q.activeLesson?.kids||q.activeLesson.finishing)return false;activeLesson=q.activeLesson;activeLesson.plan=lessonPlan(activeLesson.level??(activeLesson.long?1:0),activeLesson.level==null&&activeLesson.long);installLessonCourse(activeLesson);activeLesson.gateHits??={};activeLesson.vx=activeLesson.vy=0;activeLesson.started=false;activeLesson.cueUntil=0;activeLesson.kids.forEach(k=>k.grace=0)}if(q.villageReturn)villageReturn=q.villageReturn;if(villageReturn.area==='rayBase')villageReturn={area:'schoolApproach',x:344,y:105};rideMode=q.rideMode||'';if(q.area==='rayBase')Object.assign(q,{area:'schoolApproach',x:344,y:105});
  if(q.area==='chair'&&['descend','descend-continue'].includes(q.chairPhase))Object.assign(q,{area:'raySummit',x:summitSpawn.x,y:summitSpawn.y,rideMode:''});rideMode=q.rideMode||'';
  enter(q.area,q.x,q.y);if(q.area==='chair'){chairCompanion=q.chairCompanion||null;chairPhase=['approach','midway','continue','summit','summit-return','to-reds','reds-base','from-reds',...Object.keys(mountainLiftPhases)].includes(q.chairPhase)?q.chairPhase:'approach';chairStarted=performance.now()-Math.min(CHAIR_RIDE_MS,Math.max(0,Number(q.chairElapsed)||0));if(chairPhase==='midway')midwayChoice();else if(chairPhase==='summit'||chairPhase==='summit-return')summitChoice(chairPhase==='summit-return');else if(chairPhase==='reds-base')redsChoice();else if(chairPhase.endsWith('-arrival')&&mountainLiftPhases[chairPhase])mountainLiftArrival(mountainLiftPhases[chairPhase])}if(mountainHub(q.area)&&!valid(player.x,player.y)){const sp=hubPoint(q.area);if(sp){player.x=sp.x;player.y=sp.y;saveLocation()}}if(q.area==='raySummit'&&!valid(player.x,player.y)){player.x=summitSpawn.x;player.y=summitSpawn.y;saveLocation()}if(q.area==='schoolApproach'&&rayActiveSlope(player.x,player.y)){player.x=344;player.y=91;saveLocation()}if(q.area==='schoolApproach'&&!valid(player.x,player.y)){const x=player.x,y=player.y;let safe=[];for(let dy=-20;dy<=20;dy++)for(let dx=-20;dx<=20;dx++)if(valid(x+dx,y+dy))safe.push({x:x+dx,y:y+dy,d:dx*dx+dy*dy});safe.sort((a,b)=>a.d-b.d);const p=safe[0]||{x:creek20.gateX-villageSplit,y:217};player.x=p.x;player.y=p.y;saveLocation()}player.facing=q.facing||'d';return true}catch{return false}}
-function restartGame(){if(typeof location!=='undefined')location.assign('./sprite-repair-v14.html')}
+function restartGame(){newGameFromMenu(false)}
 function startGameWithBundledFont(){
  if(gameFontsReady)return;
  gameFontsReady=true;
- if(gotReady&&health===0)patrolReturn();else if(!restoreLocation()){if(gotReady)enter('ticketApproach',64,350);else openWardrobe(true)}
- render();
+ if(titleWasPaused()){saveWritesPaused=true;openTitle(saveStartupWarning)}else if(gotReady&&health===0)patrolReturn();else if(!restoreLocation()){if(gotReady)enter('ticketApproach',64,350);else openWardrobe(true)}
+ if(saveStartupWarning&&!saveWritesPaused)say([saveStartupWarning]);render();
  const main=document.querySelector('main');
  main?.removeAttribute?.('data-game-font-pending');main?.removeAttribute?.('aria-busy');
  last=performance.now();
