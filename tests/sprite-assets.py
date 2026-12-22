@@ -28,3 +28,14 @@ for f in (a/'student-motion').glob('*.png'):
 assert kids==32
 assert Path('dist/assets/sprites-v14.js').read_text() in Path('dist/index.html').read_text()
 print(f'PASS {frames} padded base/gear atlas cells, {kids} student motion frames, binary transparency, shared gallery/game renderer')
+before=Image.open(a/'layers'/'base-wider-v24.png').convert('RGBA')
+after=Image.open(a/'layers'/'base-wider-v25.png').convert('RGBA')
+assert before.getchannel('A').tobytes()==after.getchannel('A').tobytes()
+for key,f in m['frames'].items():
+ x,y,w,h=f['rect'];u=before.crop((x,y,x+w,y+h));v=after.crop((x,y,x+w,y+h))
+ diffs=[(i%64,i//64) for i,(a0,b0) in enumerate(zip(u.get_flattened_data(),v.get_flattened_data())) if a0!=b0]
+ assert bool(diffs)==(f['facing']=='S'),key
+ assert all(26<=x<=38 and 18<=y<=30 for x,y in diffs),key
+ assert all(u.getpixel((x,y))[3]==255 for x,y in diffs)
+assert all('base-wider-v25' in (Path('dist')/n).read_text() for n in ('index.html','new-game.html','sprite-repair-v14.html'))
+print('PASS face-only pixel changes on all 11 front-facing frames; no alpha, scale, profile, or body changes')

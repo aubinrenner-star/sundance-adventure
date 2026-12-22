@@ -345,7 +345,7 @@
       "motion": "brake"
     }
   },
-  "base": "layers/base-wider-v24.png",
+  "base": "layers/base-wider-v25.png",
   "timingMs": {
     "walkStep": 120,
     "idle": 0,
