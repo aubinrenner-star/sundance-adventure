@@ -132,7 +132,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>UTAH • 01</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 18</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -286,6 +286,7 @@ const cafeScene=scene('cafe',256,240,s=>{box(0,0,256,240,'h');box(10,12,236,216,
 worldArt(cafeScene,'cafe-interior',0,0,256,240,true);
 const shopScene=scene('rentals',256,240,s=>{box(0,0,256,240,'h');block(s,0,0,256,35);block(s,0,0,17,240);block(s,239,0,17,240);block(s,0,229,256,11);block(s,18,25,65,49);block(s,88,43,84,38);block(s,178,24,56,57);block(s,18,103,52,43);block(s,18,172,39,43);block(s,58,204,32,12);block(s,206,104,32,46);
  add(s,129,86,'rentalStaff','Ski Shop counter');add(s,201,160,'exit','Upstairs');add(s,65,193,'changing','Changing room');
+ add(s,42,222,'changing','Changing room');label(s,49,161,'CHANGING ROOM',68);
 });worldArt(shopScene,'shop-interior',0,0,256,240,true);
 const yurtInterior=scene('yurt',208,156,s=>{
  ctx.fillStyle='#1c2930';ctx.fillRect(0,0,208,156);
@@ -316,6 +317,9 @@ function checkDoor(dx,dy){
  if(area==='cafe'&&dy>0&&Math.abs(player.x-128)<12&&player.y>=229){exitBuilding(true);return true}
  if(area==='yurt'&&dy>0&&Math.abs(player.x-104)<14&&player.y>=147){exitBuilding(true);return true}
  if(area==='rentals'&&dy<0&&Math.abs(player.x-220)<15&&player.y<=159){enter('cafe',213,166,true);return true}
+ // Curtain opens from the floor beside the bench or the strip in front.
+ // Travel requires facing into the entrance; walking past remains possible.
+ if(area==='rentals'&&((dx<0&&player.x>=61&&player.x<=66&&player.y>=187&&player.y<=201)||(dy<0&&player.x>=27&&player.x<=51&&player.y>=215&&player.y<=224))){openWardrobe();return true}
  return false
 }
 function beginTravel(p){pendingTravel={...p,started:performance.now(),arrived:false};travelShade.style.opacity=0}
@@ -401,7 +405,7 @@ const SundanceSprites = (() => {
  const layers={}, students={}, npcs={}, cache=new Map(), npcCache=new Map();
  function load(url){if(typeof Image==='undefined') return null; const img=new Image();img.src=url;return img}
  const ready=im=>!!(im&&im.complete&&im.naturalWidth&&im.naturalHeight);
- for(const n of ['base',...Object.values(names)])layers[n]=load('assets/characters/layers/'+n+'.png');
+ for(const n of ['base',...Object.values(names)])layers[n]=load('assets/characters/layers/'+(n==='base'?'base-warm-v18':n)+'.png');
  for(const sport of ['ski','snowboard'])for(let i=1;i<=4;i++)for(const motion of ['glide','turn-left','turn-right','brake']){const n=sport+'-student-'+i+'-'+motion;students[n]=load('assets/characters/student-motion/'+n+'.png')}
  for(const n of Object.keys(npcBounds))npcs[n]=load(npcBounds[n].image);
  for(const n of ['ski-flag','snowboard-flag'])npcs[n]=load('assets/world/'+n+'.png');
@@ -447,7 +451,7 @@ const SundanceSprites = (() => {
 const shopImages={};
 for(let e of catalog)shopImages[e.id]=typeof Image==='undefined'?null:Object.assign(new Image(),{src:e.room.rackSprite?'assets/shop/'+e.room.rackSprite:'assets/items/'+e.id+'.png'});
 function readyImage(im){return im&&im.complete&&im.naturalWidth}
-const BLAKE_WORLD_DRAW=36; // 12.5% visual increase; physics and equipment unchanged.
+const BLAKE_WORLD_DRAW=40; // Visual-only; feet and collision are unchanged.
 function drawWorldBlake(p,step){let f=({d:'s',u:'n',l:'w',r:'e'})[p.facing]||'s';SundanceSprites.blake(ctx,f+(step?step===1?'-step-a':'-step-b':'-idle'),equipped,p.x,p.y,BLAKE_WORLD_DRAW)}
 function drawDressing(){let c=overlay.querySelector('.dress-avatar');if(!c)return;let g=c.getContext('2d');g.clearRect(0,0,64,64);SundanceSprites.blake(g,'s-idle',equipped,32,56,64)}
 
@@ -631,7 +635,7 @@ function lessonDrawKids(l){
  return result
 }
 // Keep interaction and ground anchors unchanged. Readable in-room sizes, not gallery sizes.
-const npcSceneLooks={kelly:[22,26],yurtMom:[24,29],warmKid:[22,27],aubin:[27,32]};
+const npcSceneLooks={kelly:[22,26],yurtMom:[24,29],warmKid:[22,27],aubin:[34,40]};
 let shownArea='';
 /* Room art carries legacy lettering. Redraw only lettering rectangles so
    the accepted art, sign trim/icons, geometry and interaction tiles stay put. */
@@ -756,10 +760,65 @@ function change(k){
  if(screen==='map'){if(mapMode==='overview'){let delta=k==='l'||k==='u'?-1:1;mapRegion=(mapRegion+delta+4)%4;cursor=mapRegion}else{let n=mapLabels().length;if(n){mapRunIndex=(mapRunIndex+(k==='l'||k==='u'?-1:1)+n)%n;cursor=mapRunIndex}}return}
  if(k==='l'||k==='r'){let delta=k==='l'?-1:1;if(screen==='dress')dressCategory=(dressCategory+delta+4)%4;else if(screen==='bag')bagCategory=(bagCategory+delta+5)%5;else if(screen==='quests')questView=1-questView;else return;cursor=0;return}
  let n=count();if(n)cursor=(cursor+(k==='u'?-1:1)+n)%n}
+const gearReactions={
+ outdoorSki:['Sick skis. Look at those tips.','Bet those would be fun on a groomer.'],
+ outdoorBoard:['Ooh, that board looks fun.','That might even make my Step-Ins look good.'],
+ shop_skis:['Sick skis. Those look fast.','Wonder how those feel on a groomer.'],
+ ski_poles:['Nice poles. Mine never match.','Those grips look way better than mine.'],
+ all_mountain_snowboard:['That board looks like it could go anywhere.','I’d take that thing through the trees.'],
+ splitboard:['Ooh, a splitboard! I wonder how much that is.','Cam would talk me into that in about ten seconds.'],
+ ski_helmet:['An actual ski helmet. Fancy.','That might be an upgrade from the bike helmet.'],
+ ski_goggles:['Those might actually stay clear.','Hey, I could probably see through those.'],
+ riding_gloves:['Those look warm. And they match.','No more mitten on one hand, glove on the other.'],
+ snowboard_bindings:['Nice bindings. Still not my Step-Ins, though.','I wonder how these feel on a turn.'],
+ pocket_wax:['Pocket wax. That could come in handy.','I should probably wax my board at some point.'],
+ insulated_jacket:['That jacket looks warm.','Not nearly enough purple for me, but I like it.'],
+ snow_pants:['Look at that. No knee patch.','Those look like they’d keep the snow out.'],
+ avalanche_pack_kit:['An avalanche kit. I’ll need that for the backcountry.','Cam would want me to have one of those.'],
+ ski_boots:['Those ski boots actually match.','I wonder if I could wear those all day.'],
+ snowboard_boots:['That pair looks comfier than my old boots.','Oooh, real snowboard boots.']
+};
+const gearReactionVisits=new Map(),shelfVisits=new Map();
+function reactToGear(id){
+ const lines=gearReactions[id];if(!lines)return false;
+ const n=gearReactionVisits.get(id)||0;gearReactionVisits.set(id,n+1);
+ say([lines[n%lines.length]]);return true;
+}
+function inspectWorldGear(){
+ const [dx,dy]=({u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]})[player.facing]||[0,1];
+ const px=player.x,py=player.y-3,reach=15;
+ function faces(x,y,w,h){
+  let ax=Math.max(x,Math.min(px,x+w)),ay=Math.max(y,Math.min(py,y+h));
+  let width=x+w/2-px,height=y+h/2-py,d=Math.hypot(ax-px,ay-py);
+  return d<=reach&&width*dx+height*dy>0?d:Infinity;
+ }
+ if(area==='schoolApproach'){
+  const spots=[[147,'outdoorSki'],[209,'outdoorBoard']].map(([x,id])=>({id,d:faces(x,106,40,24)})).filter(r=>Number.isFinite(r.d)).sort((a,b)=>a.d-b.d);
+  return spots.length?reactToGear(spots[0].id):false;
+ }
+ if(area!=='rentals')return false;
+ // Shelves can be approached from the floor. Pick the closest visible
+ // column, and alternate rows for the upper/lower items in that column.
+ const fixture=[
+  {rect:[18,25,65,49],family:'left',columns:[['ski_helmet','riding_gloves'],['snowboard_bindings'],['ski_goggles','pocket_wax']]},
+  {rect:[178,24,56,57],family:'right',columns:[['insulated_jacket','ski_boots'],['snow_pants'],['avalanche_pack_kit','snowboard_boots']]},
+  {rect:[18,103,52,43],family:'rack',columns:[['shop_skis'],['ski_poles'],['all_mountain_snowboard'],['splitboard']]}
+ ].map(s=>({...s,d:faces(...s.rect)})).filter(s=>Number.isFinite(s.d)).sort((a,b)=>a.d-b.d)[0];
+ if(!fixture)return false;
+ const stock=fixture.columns.map((ids,index)=>{
+  let active=ids.filter(id=>!purchased[id]);
+  let x=ids.reduce((v,id)=>v+catalog.find(e=>e.id===id).room.anchor[0]*256/1295,0)/ids.length;
+  return {index,active,d:Math.abs(x-px)};
+ }).filter(s=>s.active.length).sort((a,b)=>a.d-b.d);
+ if(!stock.length)return false;
+ const {index,active}=stock[0],key=fixture.family+index,n=shelfVisits.get(key)||0;
+ shelfVisits.set(key,n+1);
+ return reactToGear(active[n%active.length]);
+}
 function select(){
   if(pendingTravel||pendingKelly||activeLesson?.finishing)return;
  if(screen==='browse'){inspectBrowse()}else if(screen==='browseDetail'){confirmBrowse()}else if(screen==='dress'){if(cursor===dressItems().length)finishWardrobe();else toggleGear(dressItems()[cursor]);}
- else if(screen==='world'){if((area==='bunnyLesson'||area==='bunnyLong')){regroup();return}let e=nearest();if(e)talk(e);}
+ else if(screen==='world'){if((area==='bunnyLesson'||area==='bunnyLong')){regroup();return}let e=nearest();if(e)talk(e);else inspectWorldGear();}
  else if(screen==='menu'){let choice=mainItems[cursor];if(choice==='Resume')close();else if(choice==='Restart Game'){say(['Restart Game? This clears your active save.'],[{label:'No, keep playing',action:openMenu},{label:'Yes, restart',action:restartGame}],false,null,openMenu)}else{screen=choice==='Bag'?'bag':'quests';cursor=0;if(screen==='bag')bagCategory=0;else questView=0}}
  else if(screen==='choice'){responses[cursor].action()}
  else if(screen==='dialog'){let next=dialogueNext;dialogueNext=null;if(next)next();else close()}

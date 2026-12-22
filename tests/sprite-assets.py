@@ -15,6 +15,11 @@ for name,rule in [('base',{'drawIn':['walk','ski','snowboard']}),*m['equipped'].
   assert not bb or min(bb[:2])>0 and max(bb[2:])<64,(name,key,bb)
   assert set(alpha.getdata())<={0,255},(name,key)
   frames+=1
+warm=Image.open(a/'layers'/'base-warm-v18.png').convert('RGBA')
+base=Image.open(a/'layers'/'base.png').convert('RGBA')
+assert warm.size==base.size and warm.getchannel('A').tobytes()==base.getchannel('A').tobytes()
+edits=[(p,q) for p,q in zip(base.get_flattened_data(),warm.get_flattened_data()) if p!=q]
+assert len(edits)>3000 and all(p[3]==q[3]==255 and tuple(x-y for x,y in zip(p,q))==(12,20,22,0) for p,q in edits)
 kids=0
 for f in (a/'student-motion').glob('*.png'):
  im=Image.open(f).convert('RGBA');alpha=im.getchannel('A');bb=alpha.getbbox()

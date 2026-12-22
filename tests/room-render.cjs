@@ -32,6 +32,6 @@ for (const file of files) {
   assert.match(html,/let yy=90-i\*19/);
   assert.match(html,/p.y-KID_LINE_H,KID_LINE_W,KID_LINE_H/);
   assert.doesNotMatch(html,/ctx.drawImage\(s.bg,120,50,86,16/);
-  assert.match(html,/yurtMom:\[24,29\],warmKid:\[22,27\],aubin:\[27,32\]/);
+  assert.match(html,/yurtMom:\[24,29\],warmKid:\[22,27\],aubin:\[34,40\]/);
 }
 console.log('PASS higher-resolution Yurt/Café/Shop paint, no recropped low-resolution counter, fixed waist crop; node draw-call checks.');

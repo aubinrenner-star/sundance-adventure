@@ -173,3 +173,39 @@ assert.deepEqual(Array.from(run("SundanceSprites.visible('snowboard-glide',{boar
 assert.deepEqual(Array.from(run("SundanceSprites.visible('ski-glide',{board:true,bindings:true,skis:true,ski_poles:true,ski_helmet:true})")),['staff-loaner-skis','ski-poles','base','ski-helmet']);
 assert.equal(run('Object.keys(SundanceSprites.poses).length'),20);
 console.log('PASS v14: startup, locker, shop Get Ready return and save integrity; mode-specific layer composition and 20 pose mapping.');
+
+// The actual shop curtain can be reached beside and below the bench.
+run("enter('rentals',108,224); close(); move(-1,0,66)");
+assert.equal(run('player.x'),42);assert.equal(run('player.y'),224);
+assert.equal(run('screen'),'world','walking along the bench is not an accidental entry');
+run("move(0,-1,6)");assert.equal(run('screen'),'dress','push up into the curtain from the bench aisle');
+run("back()");assert.equal(run('area'),'rentals');
+run("enter('rentals',108,193); close(); move(-1,0,53)");
+assert.equal(run('screen'),'dress','approach the curtain from the right');
+run("back()");assert.equal(run('area'),'rentals');
+// The visible bench and curtain remain solid; the open strips aren't.
+assert.equal(run('valid(75,212)'),false);
+assert.equal(run('valid(71,224)'),true);
+run("enter('yurt',89,119);close();move(-1,0,45);move(0,-1,34)");
+assert.equal(run('player.x'),44); assert.equal(Math.round(run('player.y')),85);
+assert.equal(run('nearest().type'),'otherLocker');
+console.log('PASS walking around both benches, both shop curtain approaches, and interaction at yurt lockers.');
+// World display inspection uses A, rotates lines, and never spends coins.
+run("enter('schoolApproach',165,139);player.facing='u';select()");
+assert.match(run('dialogue[0]'),/Sick skis/);
+run("close();select()");assert.match(run('dialogue[0]'),/groomer/);
+run("enter('schoolApproach',232,139);player.facing='u';select()");
+assert.match(run('dialogue[0]'),/board looks fun/);
+run("enter('rentals',63,156);player.facing='u';purchased.splitboard=false;select()");
+assert.match(run('dialogue[0]'),/splitboard! I wonder how much/);
+let beforeInspectCoins=run('coins');
+run("close();select()");assert.match(run('dialogue[0]'),/Cam would talk/);
+assert.equal(run('coins'),beforeInspectCoins);
+run("close();purchased.splitboard=true;select()");
+assert.doesNotMatch(run('dialogue[0]'),/splitboard|Cam would/);
+run("enter('rentals',38,82);player.facing='u';purchased.ski_helmet=false;purchased.riding_gloves=false;select()");
+assert.match(run('dialogue[0]'),/actual ski helmet/);
+run("close();select()");assert.match(run('dialogue[0]'),/Those look warm/);
+run("enter('rentals',128,100);player.facing='u';select()");
+assert.match(run('dialogue[0]'),/buying or selling/);
+console.log('PASS rack and shelf A reactions, rotation, purchased stock, and counter priority.');
