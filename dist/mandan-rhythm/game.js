@@ -5,13 +5,17 @@
  const embedded=window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1';
  const send=(type,data={})=>{if(embedded)window.parent.postMessage({type,...data},location.origin)};
  const setHint=x=>{hint.textContent=x;send('sundance-hike-hint',{text:x})};
- let avatarFrames={},boardArt='yard-sale-special';
+ let avatarFrames={},boardArt='yard-sale-special',mainBest=0,mainCoins=0;
  const boardLayers={};
  for(const k of ['carry-yard-sale-special','carry-all-mountain-snowboard','carry-splitboard','tour-splitboard'])for(const p of ['idle','step-a','step-b']){let im=new Image();im.src='../mandan-hike/assets/'+k+'-'+p+'.png';boardLayers[k+'-'+p]=im;}
  const warningSign=new Image();warningSign.src='assets/mandan-warning-sign.png';
  const imgs={};for(const m of ['carry','tour'])for(const p of ['idle','step-a','step-b']){let i=new Image();i.src='assets/preview-'+m+'-'+p+'.png';imgs[m+'-'+p]=i}
  let state='choose',s=start(),choice=0,owned=new URLSearchParams(location.search).get('splitboard')!=='0',menuMessage='',last=performance.now(),scroll=0,visualProgress=0;
- const getBest=mode=>{try{return JSON.parse(localStorage.getItem('sundance-rhythm-best-'+mode)||'null')}catch{return null}};
+ const recordKey='sundance-rhythm-records-v2';
+ function loadRecords(){try{const r=JSON.parse(localStorage.getItem(recordKey)||'null');if(r)return r;const old={coins:0,carry:null,tour:null};for(const mode of ['carry','tour'])old[mode]=JSON.parse(localStorage.getItem('sundance-rhythm-best-'+mode)||'null');return old}catch{return {coins:0,carry:null,tour:null}}}
+ let demoRecords=embedded?{coins:0}:loadRecords();
+ const bestScore=()=>embedded?mainBest:demoRecords[s.mode]?.score||0;
+ const coinCount=()=>embedded?mainCoins:demoRecords.coins||0;
  const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
  function text(str,x,y,size=10,c='#233749',align='center'){g.font=size+'px MonogramExtended,monospace';g.textAlign=align;g.fillStyle=c;g.fillText(str,x,y)}
  function tree(x,y){box(x+5,y+12,3,7,'#755a4e');for(let j=0;j<4;j++){box(x+5-j*1.6,y+3+j*4,3+j*3.2,5,'#365e60');box(x+5-j*1.6,y+j*4,3+j*3.2,2,'#eef7fb')}}
@@ -47,7 +51,7 @@
   if(s.t>=s.restUntil){for(let i=3;i>=0;i--){let dt=s.target+i*c.beat-s.t;let y=123-(dt/1400)*30;if(y<98||y>131)continue;let dir=expected(s,i);const active=i===0&&Math.abs(dt)<=c.window;box(68,y-6,24,12,active?'#f1cf77':'#698a9d');symbol(dir,80,y,active?'#543f33':'#e9f1f5')}}
   else text('RESTING...',80,113,13,'#fff3cf');
   text('HIT ON LINE',80,142,9,'#d5e6ef');
-  hud.textContent=Math.round(s.progress)+'% · '+Math.floor(s.t/1000)+'s · '+s.score+' PTS';
+  hud.textContent=Math.round(s.progress)+'% · '+s.score+' PTS · BEST '+bestScore();
  }
  function rows(items){
   return items.map((x,i)=>'<div class="row'+(i===choice?' selected':'')+'"><span class="cursor">'+(i===choice?'▶':'')+'</span>'+x+'</div>').join('')
@@ -61,13 +65,13 @@
   }else if(state==='pause'){
     overlay.innerHTML='<div class="panel"><h1>PAUSED</h1>'+rows(['Resume','Rest (+32 energy)','Restart hike',embedded?'Leave hike':'Gear menu'])+'</div>';setHint('↑ ↓ Select · A Confirm');
   }else if(state==='done'){
-    const previous=embedded?null:getBest(s.mode);
-    overlay.innerHTML='<div class="panel"><h1>RIDGE REACHED!</h1><p>'+s.score+' pts · '+(s.t/1000).toFixed(1)+'s</p><p class="secondary">Perfect '+s.perfect+' · Streak '+s.bestStreak+' · Rests '+s.restCount+'</p><p class="secondary">'+(embedded?'Nice climb!':s.record?'New personal best!':'Best: '+previous?.score+' pts')+'</p>'+rows(embedded?['Continue to ridge','Try again','Leave hike']:['Try again','Gear menu'])+'</div>';setHint('↑ ↓ Select · A Confirm');
+    const best=bestScore();
+    overlay.innerHTML='<div class="panel"><h1>RIDGE REACHED!</h1><p>'+s.score+' pts · '+(s.t/1000).toFixed(1)+'s</p><p class="secondary">Perfect '+s.perfect+' · Streak '+s.bestStreak+' · Rests '+s.restCount+'</p><p class="secondary">'+(s.record?'New high score! +1 coin':'Best: '+best+' pts')+' · Coins '+coinCount()+'</p>'+rows(embedded?['Continue to ridge','Try again','Leave hike']:['Try again','Gear menu'])+'</div>';setHint('↑ ↓ Select · A Confirm');
   }
  }
  function showChoose(){if(embedded){send('sundance-hike-quit');return}state='choose';choice=0;s=start('carry');visualProgress=0;menuMessage='';menu()}
  function begin(mode){state='play';s=start(mode);visualProgress=0;last=performance.now();overlay.hidden=true;hint.textContent='Match ↑ ↓ ← → A B · MENU Rest'}
- function showResult(){state='done';choice=0;const previous=embedded?null:getBest(s.mode);let best=!previous||s.score>previous.score||s.score===previous.score&&s.t<previous.time;s.record=best;if(best&&!embedded){try{localStorage.setItem('sundance-rhythm-best-'+s.mode,JSON.stringify({score:s.score,time:s.t}))}catch{}}menu()}
+ function showResult(){state='done';choice=0;s.record=false;if(embedded){send('sundance-hike-score',{score:s.score,progress:100})}else if(s.score>bestScore()){s.record=true;demoRecords={...demoRecords,[s.mode]:{score:s.score,time:s.t},coins:coinCount()+1};try{localStorage.setItem(recordKey,JSON.stringify(demoRecords))}catch{}}menu()}
  function press(k){
   if(state==='loading')return;
   if(k==='menu'){
@@ -100,10 +104,11 @@
   window.addEventListener('message',e=>{const m=e.data;if(e.source!==window.parent||e.origin!==location.origin||!m)return;
    if(m.type==='sundance-hike-start'&&state==='loading'){
     if(!['carry','tour'].includes(m.mode))return;
+    mainBest=Number.isInteger(m.best)?m.best:0;mainCoins=Number.isInteger(m.coins)?m.coins:0;
     boardArt=['yard-sale-special','all-mountain-snowboard','splitboard'].includes(m.board)?m.board:'yard-sale-special';
     for(const pose of ['idle','step-a','step-b']){const url=m.frames?.[pose];if(typeof url==='string'&&url.startsWith('data:image/png')){const im=new Image();im.src=url;avatarFrames[pose]=im}}
     begin(m.mode);
-   }else if(m.type==='sundance-hike-key'&&m.down===true)press(m.key);
+   }else if(m.type==='sundance-hike-record'&&state==='done'){if(Number.isInteger(m.best))mainBest=m.best;if(Number.isInteger(m.coins))mainCoins=m.coins;s.record=m.coin===1;menu()}else if(m.type==='sundance-hike-key'&&m.down===true)press(m.key);
   });
   send('sundance-hike-ready');
  }else showChoose();requestAnimationFrame(tick);

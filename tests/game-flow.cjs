@@ -770,6 +770,12 @@ run("globalThis.hikeEmits=[];hikeSession.frame.contentWindow={postMessage:m=>hik
 run("hikeMsg('sundance-hike-complete')");assert.equal(run('area'),'raySummit','completion before readiness is ignored');
 run("hikeMsg('sundance-hike-ready','https://foreign.invalid')");assert.equal(run('hikeEmits.length'),0);
 run("hikeMsg('sundance-hike-ready')");assert.equal(run('hikeEmits[0].mode'),'carry');assert.equal(run('hikeEmits[0].board'),'yard-sale-special');assert.equal(run('Object.keys(hikeEmits[0].frames).length'),3);
+run("globalThis.hikeScore=(score,progress=100)=>handleHikeMessage({source:hikeSession.frame.contentWindow,origin:'',data:{type:'sundance-hike-score',score,progress}})");
+run('hikeScore(120,99)');assert.equal(run('coins'),hikeMoney);
+run('hikeScore(120)');assert.equal(run('coins'),hikeMoney+1);assert.equal(run('hikeRecords.carry'),120);assert.equal(run('hikeEmits.at(-1).coin'),1);
+run('hikeScore(120);hikeScore(119);hikeScore(10001)');assert.equal(run('coins'),hikeMoney+1);assert.equal(run('hikeRecords.carry'),120);
+run('hikeScore(200)');assert.equal(run('coins'),hikeMoney+2);assert.equal(run('hikeRecords.carry'),200);
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).hikeRecords.carry,200);
 run("setHeld('hike-test','a');release('hike-test');setHeld('hike-menu','m');release('hike-menu')");
 assert.equal(run("hikeEmits.filter(m=>m.type==='sundance-hike-key').length"),4);assert.equal(run('hikeEmits.at(-1).key'),'menu');
 run("saveLocation()");assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,'raySummit');
@@ -784,7 +790,7 @@ assert.equal(run('hikeSession.mode'),'tour');assert.equal(run('hikeEmits.at(-1).
 run("hikeMsg('sundance-hike-quit')");assert.equal(run('area'),'mandanHikeBase');assert.equal(run('player.x'),96);assert.equal(run('player.y'),88);
 run("talk(entities[0]);select();hikeSession.frame.contentWindow={postMessage:m=>hikeEmits.push(m)};hikeMsg('sundance-hike-ready')");assert.equal(run('hikeSession.mode'),'carry');assert.equal(run('hikeEmits.at(-1).board'),'splitboard');run("hikeMsg('sundance-hike-complete')");
 assert.equal(run('area'),'mandan');assert.ok(run("entities.some(e=>e.route==='boot-hill')"));
-assert.equal(run('coins'),hikeMoney);assert.equal(run('health'),hikeHealth);assert.equal(run('JSON.stringify(runSunAwards)'),hikeSun);
+assert.equal(run('coins'),hikeMoney+2);assert.equal(run('health'),hikeHealth);assert.equal(run('JSON.stringify(runSunAwards)'),hikeSun);
 run("enter('mandan',120,88);launchDownhill('','mandan');downhillSession.frame.contentWindow={postMessage:()=>{}};offerBootHillEncounter(downhillSession)");
 assert.equal(run('responses[0].label'),'Relive the chase');run('cursor=1;select()');assert.equal(run('screen'),'downhill');assert.equal(run('downhillSession.paused'),false);
 run('leaveDownhill();startBootHillChase();chaseSession.frame.contentWindow={postMessage:()=>{}}');

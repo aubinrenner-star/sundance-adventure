@@ -157,7 +157,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 59</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 60</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/dialogue-sheet.js"></script><script src="assets/lift-ride-v35.js"></script><script src="assets/trail-routes-v35.js"></script><script src="assets/mountain-hubs-v50.js"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -535,7 +535,7 @@ let visited=!newGameThisLoad&&readFlag('sundance-v10-met-instructor'),hasPass=!n
 let reportDone=!newGameThisLoad&&readFlag('sundance-v10-report-done')||lessonDone,lessonKnown=!newGameThisLoad&&readFlag('sundance-v10-lesson-known')||lessonDone;
 const CHAIR_RIDE_MS=10000,CHAIR_TREE_MS_PER_PIXEL=100,CHAIR_SKIER_MS_PER_PIXEL=50;
 let wornPass='',checkingPass=false,chairStarted=null,chairPhase='approach',chairCompanion=null;
-let hikeSession=null,chaseSession=null,downhillSession=null,downhillSeq=0,downhillHint='',downhillProgress={version:8,slots:[null,null,null,null],landings:{},learned:[],total:0,best:0},runSunAwards={},clinicLandings={},nadiaDeparted=false;
+let hikeSession=null,hikeRecords={carry:0,tour:0},chaseSession=null,downhillSession=null,downhillSeq=0,downhillHint='',downhillProgress={version:8,slots:[null,null,null,null],landings:{},learned:[],total:0,best:0},runSunAwards={},clinicLandings={},nadiaDeparted=false;
 let waxArmed=false;let studentReturnAt={ski:0,snowboard:0},baileysUsed=false,baileysUntil=0,npcDizzyUntil={};
 const BAILEYS_DURATION_MS=45000,studentFirstDelay=30000,studentNextDelay=10000;
 const MAX_HEARTS=5,FIRST_AID_CHARGES=3,FIRST_AID_HEAL=2,FIRST_AID_PRICE=6,FIRST_AID_ID='first-aid-kit';
@@ -544,9 +544,9 @@ const rayFinishLocation=Object.freeze({area:'schoolApproach',x:344,y:105});
 const limitInt=(n,max,fallback)=>Number.isInteger(n)?Math.min(max,Math.max(0,n)):fallback;
 let health=MAX_HEARTS,firstAidCharges=0,camAidCharges=FIRST_AID_CHARGES,healthFill=null,healthHudKey='',patrolChatterStage=0,patrolTreated=false;
 let runMarks={},sunSpent=0,sunGoods={},camPackClaimed=false,cocoaState=0,cocoaStory=false,bookState=0,kidsCheck=0,bookTaken=false,kidGift=false,purchased={},sold={},food={},basis={};let day=1,dayPassDay=0,coins=0,carChecked={},foundItems={},buddyPassCount=0,pantsOwned=false,skisOwned=false,lessonCount=0,lessonProgress={solo:0,group:0},studentsUsed={ski:0,snowboard:0};
-try{let x=JSON.parse(newGameThisLoad?'{}':localStorage.getItem('sundance-v10-progress')||'{}');health=limitInt(x.health,MAX_HEARTS,MAX_HEARTS);patrolChatterStage=limitInt(x.patrolChatterStage,3,0);patrolTreated=!!x.patrolTreated;firstAidCharges=limitInt(x.firstAidCharges,FIRST_AID_CHARGES,0);camAidCharges=limitInt(x.camAidCharges,FIRST_AID_CHARGES,FIRST_AID_CHARGES);waxArmed=!!x.waxArmed;runMarks=x.runMarks||{};downhillProgress=x.downhillProgress||downhillProgress;clinicLandings=x.clinicLandings||{};nadiaDeparted=!!x.nadiaDeparted;runSunAwards=x.runSunAwards||{};wornPass=x.wornPass||'';studentReturnAt=x.studentReturnAt||{ski:0,snowboard:0};baileysUsed=!!x.baileysUsed;baileysUntil=Number(x.baileysUntil)||0;npcDizzyUntil=x.npcDizzyUntil||{};for(let k of Object.keys(npcDizzyUntil))if(/:(cam|kasey|kelsie)$/i.test(k))delete npcDizzyUntil[k];sunSpent=Math.max(0,Math.floor(Number(x.sunSpent)||0));sunGoods=x.sunGoods||{};camPackClaimed=!!x.camPackClaimed;bookState=x.bookState||0;kidsCheck=x.kidsCheck||0;bookTaken=!!x.bookTaken;kidGift=!!x.kidGift;purchased=x.purchased||{};sold=x.sold||{};food=x.food||{};basis=x.basis||{};cocoaState=x.cocoaState||0;cocoaStory=!!x.cocoaStory;day=x.day||1;dayPassDay=x.dayPassDay||0;coins=Math.max(0,x.coins||0);carChecked=x.carChecked||{};foundItems=x.foundItems||{};buddyPassCount=x.buddyPassCount||0;pantsOwned=x.pantsOwned??(lessonKnown||lessonDone);skisOwned=!!x.skisOwned;lessonCount=x.lessonCount||0;lessonProgress={solo:Math.max(0,Math.floor(Number(x.lessonProgress?.solo)||0)),group:Math.max(0,Math.floor(Number(x.lessonProgress?.group)||0))};studentsUsed=x.studentsUsed||{ski:0,snowboard:0};reportDone=x.reportDone??reportDone;lessonDone=x.lessonDone??lessonDone;lessonKnown=x.lessonKnown??lessonKnown}catch{}
+try{let x=JSON.parse(newGameThisLoad?'{}':localStorage.getItem('sundance-v10-progress')||'{}');health=limitInt(x.health,MAX_HEARTS,MAX_HEARTS);patrolChatterStage=limitInt(x.patrolChatterStage,3,0);patrolTreated=!!x.patrolTreated;firstAidCharges=limitInt(x.firstAidCharges,FIRST_AID_CHARGES,0);camAidCharges=limitInt(x.camAidCharges,FIRST_AID_CHARGES,FIRST_AID_CHARGES);waxArmed=!!x.waxArmed;runMarks=x.runMarks||{};downhillProgress=x.downhillProgress||downhillProgress;clinicLandings=x.clinicLandings||{};nadiaDeparted=!!x.nadiaDeparted;runSunAwards=x.runSunAwards||{};hikeRecords={carry:limitInt(x.hikeRecords?.carry,10000,0),tour:limitInt(x.hikeRecords?.tour,10000,0)};wornPass=x.wornPass||'';studentReturnAt=x.studentReturnAt||{ski:0,snowboard:0};baileysUsed=!!x.baileysUsed;baileysUntil=Number(x.baileysUntil)||0;npcDizzyUntil=x.npcDizzyUntil||{};for(let k of Object.keys(npcDizzyUntil))if(/:(cam|kasey|kelsie)$/i.test(k))delete npcDizzyUntil[k];sunSpent=Math.max(0,Math.floor(Number(x.sunSpent)||0));sunGoods=x.sunGoods||{};camPackClaimed=!!x.camPackClaimed;bookState=x.bookState||0;kidsCheck=x.kidsCheck||0;bookTaken=!!x.bookTaken;kidGift=!!x.kidGift;purchased=x.purchased||{};sold=x.sold||{};food=x.food||{};basis=x.basis||{};cocoaState=x.cocoaState||0;cocoaStory=!!x.cocoaStory;day=x.day||1;dayPassDay=x.dayPassDay||0;coins=Math.max(0,x.coins||0);carChecked=x.carChecked||{};foundItems=x.foundItems||{};buddyPassCount=x.buddyPassCount||0;pantsOwned=x.pantsOwned??(lessonKnown||lessonDone);skisOwned=!!x.skisOwned;lessonCount=x.lessonCount||0;lessonProgress={solo:Math.max(0,Math.floor(Number(x.lessonProgress?.solo)||0)),group:Math.max(0,Math.floor(Number(x.lessonProgress?.group)||0))};studentsUsed=x.studentsUsed||{ski:0,snowboard:0};reportDone=x.reportDone??reportDone;lessonDone=x.lessonDone??lessonDone;lessonKnown=x.lessonKnown??lessonKnown}catch{}
 if(downhillProgress.version!==8){downhillProgress.learned=[...new Set([...(downhillProgress.learned||[]),...Object.keys(downhillProgress.landings||{}).filter(k=>downhillProgress.landings[k]>0)])];downhillProgress.slots=[...new Set((downhillProgress.slots||[]).filter(k=>downhillProgress.learned.includes(k)))].slice(0,4);while(downhillProgress.slots.length<4)downhillProgress.slots.push(null);downhillProgress.version=8}
-const saveProgress=()=>{try{localStorage.setItem('sundance-v10-progress',JSON.stringify({health,patrolChatterStage,patrolTreated,firstAidCharges,camAidCharges,waxArmed,clinicLandings,nadiaDeparted,runMarks,downhillProgress,runSunAwards,wornPass,studentReturnAt,baileysUsed,baileysUntil,npcDizzyUntil,sunSpent,sunGoods,camPackClaimed,bookState,kidsCheck,bookTaken,kidGift,purchased,sold,food,basis,cocoaState,cocoaStory,day,dayPassDay,coins,carChecked,foundItems,buddyPassCount,pantsOwned,skisOwned,lessonCount,lessonProgress,studentsUsed,reportDone,lessonDone,lessonKnown}))}catch{}};
+const saveProgress=()=>{try{localStorage.setItem('sundance-v10-progress',JSON.stringify({health,patrolChatterStage,patrolTreated,firstAidCharges,camAidCharges,waxArmed,clinicLandings,nadiaDeparted,runMarks,downhillProgress,runSunAwards,hikeRecords,wornPass,studentReturnAt,baileysUsed,baileysUntil,npcDizzyUntil,sunSpent,sunGoods,camPackClaimed,bookState,kidsCheck,bookTaken,kidGift,purchased,sold,food,basis,cocoaState,cocoaStory,day,dayPassDay,coins,carChecked,foundItems,buddyPassCount,pantsOwned,skisOwned,lessonCount,lessonProgress,studentsUsed,reportDone,lessonDone,lessonKnown}))}catch{}};
 function applyRunHealth(value){
  if(!Number.isInteger(value)||value<0||value>MAX_HEARTS||value>=health)return false;
  health=value;healthFill=null;saveProgress();return true;
@@ -745,7 +745,7 @@ function restoreNamedSlot(i,reload=true){
   localStorage.setItem('sundance-before-load-v1',JSON.stringify(before));
   try{for(const k of gameSaveKeys){if(typeof item.data[k]==='string')localStorage.setItem(k,item.data[k]);else localStorage.removeItem(k)}}
   catch(error){for(const k of gameSaveKeys){if(typeof before[k]==='string')localStorage.setItem(k,before[k]);else localStorage.removeItem(k)}throw error}
-  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=59')}
+  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=60')}
   return true;
  }catch{screen='saves';setSaveNotice('Could not load this save.');return false}
 }
@@ -1344,10 +1344,17 @@ function handleHikeMessage(e){
     if(performance.now()<deadline){setTimeout(sendFrames,50);return}
     hikeSession=null;h.frame.remove?.();clear();enter(h.origin.area,h.origin.x,h.origin.y);player.facing=h.origin.facing;saveLocation();say(['Your hiking outfit hasn’t loaded. Try again.']);render();return
    }
-   h.started=true;sendHike({type:'sundance-hike-start',mode:h.mode,board:h.board,frames:h.frames})};
+   h.started=true;sendHike({type:'sundance-hike-start',mode:h.mode,board:h.board,frames:h.frames,best:hikeRecords[h.mode]||0,coins})};
   sendFrames();return
  }
  if(!h.started)return;
+ if(m.type==='sundance-hike-score'){
+  const score=m.score;
+  if(m.progress!==100||!Number.isInteger(score)||score<=0||score>10000)return;
+  const prior=hikeRecords[h.mode]||0,earned=score>prior?1:0;
+  if(earned){hikeRecords[h.mode]=score;addCoins(1);ding();saveProgress()}
+  sendHike({type:'sundance-hike-record',best:hikeRecords[h.mode]||0,coin:earned,coins});return
+ }
  if(m.type==='sundance-hike-hint'&&typeof m.text==='string')h.hint=m.text.slice(0,160);
  if(m.type==='sundance-hike-complete'||m.type==='sundance-hike-quit'){
   const finished=m.type==='sundance-hike-complete';hikeSession=null;h.frame.remove?.();clear();

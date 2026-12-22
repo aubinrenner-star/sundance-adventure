@@ -26,7 +26,8 @@ for(let i=0;i<30&&!els.overlay.innerHTML.includes('RIDGE REACHED');i++){
  while(now<target){now=Math.min(now+16,target);anim(now)}
  handler({source:par,origin,data:{type:'sundance-hike-key',key:expectedChart[i],down:true}});
 }
-assert(els.overlay.innerHTML.includes('RIDGE REACHED'));assert(!msg.some(m=>m.type==='sundance-hike-complete'));
+assert(els.overlay.innerHTML.includes('RIDGE REACHED'));assert(!msg.some(m=>m.type==='sundance-hike-complete'));const scored=msg.find(m=>m.type==='sundance-hike-score');assert(scored&&scored.score>0&&scored.progress===100);
+handler({source:par,origin,data:{type:'sundance-hike-record',best:scored.score,coin:1,coins:4}});assert(els.overlay.innerHTML.includes('New high score! +1 coin'));assert(els.overlay.innerHTML.includes('Coins 4'));
 handler({source:par,origin,data:{type:'sundance-hike-key',key:'a',down:true}});assert(msg.some(m=>m.type==='sundance-hike-complete'));
 console.log('PASS authenticated embedded child, dynamic outfit and board underlay, six-key climb, explicit ridge arrival');
 for(const owned of [true,false]){
