@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const source=fs.readFileSync('dist/assets/dialogue-sheet.js','utf8')+'\n'+fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
+const source=fs.readFileSync('dist/assets/dialogue-sheet.js','utf8')+'\n'+fs.readFileSync('dist/assets/trail-routes-v35.js','utf8')+'\n'+fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
 let now=0;const noop=()=>{};const c2d=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});
 function elem(){const classes=new Set();return {style:{},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>{if(on===undefined)on=!classes.has(k);if(on)classes.add(k);else classes.delete(k);return on}},getContext:()=>c2d,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true}}
 let nav=elem(),overlay=elem(),cache=new Map(),uiElements=new Map();
@@ -124,7 +124,7 @@ walkTo('lift');assert.match(run('dialogue.join(" ")'),/Is that a bike helmet/);r
 run("screen='bag';bagCategory=3;cursor=2;select();select();back();back();close()");assert.equal(run('equipped.bindings'),false);
 walkTo('lift');assert.match(run('dialogue.join(" ")'),/bindings/);run('close()');walkTo('practice');assert.match(run('dialogue.join(" ")'),/bindings/);run('close()');
 run("toggleGear(starterItems[8])");walkTo('practice');run('select();close()');assert.equal(run('area'),'run');walkTo('finish');assert.match(run('dialogue[0]'),/Practice lap complete/);run('close()');
-walkTo('lift');let liftLocation=mapFromBag();assert.notEqual(liftLocation,baseMarker);run('back();close()');walkTo('lift');run('select();close()');assert.equal(run('area'),'chair');let chairMarker=mapFromBag();assert.notEqual(chairMarker,liftLocation);run('back();close();select();close()');assert.equal(run('area'),'run');let topMarker=mapFromBag();assert.notEqual(topMarker,chairMarker);run('back();close();player.y=175');let runMarker=mapFromBag();assert.notEqual(runMarker,topMarker);run('back();close()');walkTo('finish');run('close()');
+walkTo('lift');let liftLocation=mapFromBag();assert.notEqual(liftLocation,baseMarker);run('back();close()');walkTo('lift');run('select();close()');assert.equal(run('area'),'chair');let chairMarker=mapFromBag();assert.notEqual(chairMarker,liftLocation);run('back();close();select()');assert.equal(run('chairPhase'),'midway');assert.equal(run('responses[0].label'),'Get off here');run('select()');assert.equal(run('area'),'midway');let midwayMarker=mapFromBag();assert.notEqual(midwayMarker,chairMarker);run('back();close();exitBuilding();close()');
 travel('left','schoolApproach');travel('left','ticketApproach');assert.equal(run('coins'),finalCoins);
 assert.equal(JSON.parse(cache.get('sundance-v10-progress')).coins,finalCoins);
 console.log('PASS v11: approved village, map zoom/caller/marker, students, café, categories and exclusive pants; touch controls; no spawn quest; day pass low funds and purchase; staff check-in and one-time reward; completed quests; parking coins; reversible paths and walk-through doors; wardrobe return, map, rentals, lift and lesson gates.');
@@ -298,7 +298,7 @@ run("openSunExchange('cafe',close);cursor=1;select()");assert.match(run('dialogu
 run("const realSunTotal=sunTotal;"); // lexical helper for the sandbox comparison
 const richSun=new Map(cache);richSun.set('sundance-v10-progress',JSON.stringify({...JSON.parse(cache.get('sundance-v10-progress')),dayPassDay:0}));
 const sunVM=vm.createContext({document,localStorage:{getItem:k=>richSun.get(k),setItem:(k,v)=>richSun.set(k,v)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
-vm.runInContext(source.replace('const sunFound=()=>sunIds.reduce((n,id)=>n+Number(!!foundItems[id]),0);','const sunFound=()=>35;'),sunVM);
+vm.runInContext(source.replace('const sunFound=()=>sunIds.reduce((n,id)=>n+Number(!!foundItems[id]),0)+Object.keys(runSunAwards).filter(k=>runSunAwards[k]===true).length;','const sunFound=()=>35;'),sunVM);
 const sunRun=s=>vm.runInContext(s,sunVM);
 sunRun("openSunExchange('cafe',close);select();select();close();openSunExchange('cafe',close);cursor=1;select();select();close()");
 assert.equal(sunRun('sunGoods.specialty_drink'),1);assert.equal(sunRun('sunGoods.breakfast_meal'),1);
@@ -347,7 +347,7 @@ run("select();cursor=0;select()");assert.match(run('dialogue[0]'),/good/i);
 run("select()");assert.ok(run("responses.some(r=>r.label==='Board lift')"));
 run("cursor=responses.findIndex(r=>r.label==='Board lift');select()");assert.equal(run('area'),'chair');
 run("chairView(performance.now()+500);finishChair()");
-assert.equal(run('area'),'run');
+assert.equal(run('chairPhase'),'midway');run('cursor=1;select();finishChair()');assert.equal(run('area'),'raySummit');run('cursor=0;select()');
 assert.equal(run("scenes.schoolApproach.entities.some(e=>e.type==='practice')"),false);
 assert.equal(run("villageArt.some(e=>e[0]==='rays-lift-sign.svg'&&e[1]===581)"),true);
 assert.equal(run("scenes.schoolApproach.signs.some(e=>/RAY’S LIFT/.test(e.text))"),false,"sprite lettering has no floating UI overlay");
@@ -376,9 +376,9 @@ assert.ok(run('CHAIR_TREE_MS_PER_PIXEL>=120 && CHAIR_SKIER_MS_PER_PIXEL>=55'));
 run("activeLesson=null;pendingTravel=null;close();hasPass=true;wornPass='pass';equipped.board=true;equipped.bindings=true;enter('schoolApproach',344,90);startRun('ray');var rideAt=chairStarted;tick(rideAt+5000)");
 assert.equal(run('area'),'chair','ride does not end after the previous 4.6 seconds');
 run("tick(rideAt+CHAIR_RIDE_MS)");
-assert.equal(run('area'),'run','ride completes automatically at the new duration');
+assert.equal(run('chairPhase'),'midway','first ride reaches Midway automatically');assert.equal(run('screen'),'choice');run('cursor=1;select()');assert.equal(run('chairPhase'),'continue');var topAt=run('chairStarted');run('tick('+topAt+'+CHAIR_RIDE_MS)');assert.equal(run('area'),'raySummit');
 run("close();enter('schoolApproach',344,90);startRun('ray');select()");
-assert.equal(run('area'),'run','A still skips the ride');
+assert.equal(run('chairPhase'),'midway','A skips to Midway rather than bypassing the decision');run('cursor=0;select()');assert.equal(run('area'),'midway');
 console.log('PASS calmer 14-second chair animation, automatic arrival and skip.');
 
 run("activeLesson=null;pendingTravel=null;close();hasPass=true;wornPass='';screen='item';selected='pass';renderOverlay()");
@@ -450,3 +450,16 @@ assert.ok(pixels>10);
 c2d.fillRect=noop;
 assert.ok(JSON.parse(cache.get('sundance-v10-progress')).npcDizzyUntil['cafe:aubin']>0);
 console.log('PASS reusable bottle, adult-only independent share, children and liftie denied, and visible/expired spiral.');
+
+// v35: main wallet owns reward; duplicate completion cannot mint anything.
+run("close();hasPass=true;wornPass='pass';equipped.board=true;equipped.bindings=true;equipped.skis=false;equipped.shop_skis=false;enter('schoolApproach',344,90);startRun('ray');finishChair();cursor=0;select()");
+assert.equal(run("area"),'midway');assert.equal(run("launchDownhill()"),true);assert.equal(run("screen"),'downhill');
+const cash=run('coins'),suns=run('sunTotal()');
+run("bankDownhill({routeId:'stampede',score:270,coins:3,sunEligible:true,stats:{visited:['stampede-upper','center-aisle','lower-stampede','rays-run']},progress:{slots:['ollie','nollie','nosepress','tailpress'],landings:{ollie:2},learned:[],total:2,best:270}})");
+assert.equal(run('coins'),cash+3);assert.equal(run('sunTotal()'),suns+1);
+assert.equal(run("bankDownhill({routeId:'stampede',score:270,coins:3,sunEligible:true})"),false);
+assert.equal(run('coins'),cash+3);assert.equal(run("runMarks['center-aisle']"),true);
+run("leaveDownhill();enter('midway',80,82);launchDownhill();bankDownhill({routeId:'stampede',score:270,coins:2,sunEligible:true})");
+assert.equal(run('coins'),cash+5);assert.equal(run('sunTotal()'),suns+1);assert.equal(run("JSON.parse(localStorage.getItem('sundance-v10-progress')).runSunAwards.stampede"),true);
+run("leaveDownhill();enter('midway',80,82);launchDownhill();leaveDownhill()");assert.equal(run('coins'),cash+5);
+console.log('PASS Midway, actual route handoff, capped one-time reward, shared wallet and abort.');

@@ -1,0 +1,78 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+let t=1000,events=[],listener={};const ctx2=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
+const elements=new Map(),el=id=>{if(!elements.has(id))elements.set(id,{style:{},getContext:()=>ctx2,querySelectorAll:()=>[],querySelector:()=>null,classList:{add(){},remove(){},toggle(){}}});return elements.get(id)};
+const parent={postMessage:(m,origin)=>{assert.equal(origin,'https://example.test');events.push(JSON.parse(JSON.stringify(m)))}};
+const c=vm.createContext({document:{getElementById:el,querySelectorAll:()=>[],querySelector:()=>null},SundanceSprites:{blake(){}},Image:class{},parent,window:{},location:{origin:'https://example.test'},addEventListener:(k,h)=>listener[k]=h,requestAnimationFrame(){},performance:{now:()=>t},console});
+vm.runInContext(fs.readFileSync('dist/downhill/game.js','utf8'),c);const run=s=>vm.runInContext(s,c);
+assert.equal(events[0].type,'sundance-run-ready');
+const msg=(m,origin='https://example.test',source=parent)=>listener.message({origin,source,data:m});
+msg({type:'sundance-run-init',runId:'bad',route:{}},'https://evil.test');assert.equal(run('initialized'),false);
+msg({type:'sundance-run-init',runId:'r1',route:{id:'verified-run',name:'Verified Run',difficulty:'green'},progress:{slots:['nollie','ollie','nosepress','tailpress'],landings:{ollie:2},sunAwards:{'verified-run':true}},equipment:{board:true,pants:true},woozy:false});
+assert.equal(run('initialized'),true);assert.equal(run('runId'),'r1');assert.equal(run('course.preview'),true);assert.equal(run('state.landings.ollie'),2);assert.equal(run('eq.board'),true);
+assert.match(el('ui').innerHTML,/Verified Run/);msg({type:'sundance-run-key',key:'b',down:true,runId:'r1'});msg({type:'sundance-run-key',key:'b',down:false,runId:'r1'});assert.equal(run('mode'),'ride');
+run('run.x=center(155);run.y=140;checkFeature(140,151,1000)');assert.equal(run('mode'),'air');
+run('index=pickerSlots().indexOf("ollie");commit(1600);updateChoice(2230)');assert.equal(run('state.landings.ollie'),3);assert.equal(run('run.score'),42);
+run('run.x=center(340)-12;run.y=330;checkFeature(330,336,3000);index=pickerSlots().indexOf("ollie");commit(9000);updateChoice(9630)');assert.equal(run('run.falls'),1);
+run('run.crash=0;run.speed=32;checkTerrain(66,230,66,240);checkTerrain(66,230,66,240)');assert.equal(run('run.penalties'),25);assert.equal(run('run.hitHazards.size'),1);
+run('run.crash=0;checkTerrain(87,80,87,88);checkTerrain(87,80,87,88)');assert.equal(run('run.coins'),1);
+run('run.trickScore=500;run.elapsed=35;finish();finish()');let complete=events.filter(e=>e.type==='sundance-run-complete');assert.equal(complete.length,1);assert.equal(complete[0].result.sunEligible,false);assert.equal(complete[0].result.coins,1);assert.equal(complete[0].result.routeId,'verified-run');assert.equal(complete[0].result.progress.landings.ollie,3);assert.equal(complete[0].result.stats.visited[0],'intro');
+msg({type:'sundance-run-key',key:'a',down:true,runId:'r1'});msg({type:'sundance-run-key',key:'a',down:false,runId:'r1'});msg({type:'sundance-run-exit-request'});assert.equal(events.filter(e=>e.type==='sundance-run-exit').length,1);assert.equal(events.filter(e=>e.type==='sundance-run-complete').length,1);
+
+// Fixture graph, generic labels only. Both branches merge to final segment.
+let fixture={id:'fixture',name:'Fixture',difficulty:'green',segments:[
+ {id:'upper',name:'Upper',length:100,centerline:[{y:0,x:80},{y:100,x:95}],coins:[{id:'coin',y:10,x:80}],fork:{at:95,options:[{label:'Left branch',difficulty:'green',direction:'left',target:'left'},{label:'Right branch',difficulty:'blue',direction:'right',target:'right'}],defaultTarget:'left'}},
+ {id:'left',name:'Left branch',length:90,coins:[{id:'coin',y:10,x:80}],next:'merge'},
+ {id:'right',name:'Right branch',length:90,coins:[{id:'coin',y:10,x:80}],next:'merge'},
+ {id:'merge',name:'Lower',length:80,coins:[{id:'coin',y:10,x:80}]}
+]};
+function setup(){run('initialized=false;exitSent=false;run=null;mode="set";held.clear();padKey=null;last=0');msg({type:'sundance-run-init',runId:'r2',route:fixture,progress:{},equipment:{},woozy:false});run('start()')}
+setup();
+run('run.trickScore=120;run.elapsed=25;run.score=120;checkTerrain(80,0,80,10);maybeFork(90,97,1000)');
+assert.equal(run('mode'),'fork');assert.match(el('ui').innerHTML,/Left branch/);assert.match(el('ui').innerHTML,/Right branch/);
+assert.ok(el('ui').innerHTML.includes('↘'));assert.ok(el('ui').innerHTML.includes('↙'));
+run('chooseFork(1)');assert.equal(run('segment.id'),'right');assert.equal(run('run.score'),120);assert.equal(run('run.elapsed'),25);assert.equal(run('run.coins'),1);assert.equal(run('run.y'),0);assert.equal(run('run.routeNames.join(",")'),'Upper,Right branch');
+run('checkTerrain(80,0,80,10);run.y=89;run.speed=32;last=0;loop(50)');
+assert.equal(run('segment.id'),'merge');assert.equal(run('mode'),'ride');assert.equal(run('run.coins'),2);
+run('checkTerrain(80,0,80,10);run.y=79;run.speed=32;run.trickScore=300;last=50;loop(100);finish()');
+assert.equal(run('mode'),'finish');assert.equal(run('run.coins'),3);complete=events.filter(e=>e.type==='sundance-run-complete'&&e.runId==='r2');assert.equal(complete.length,1);assert.equal(complete[0].result.sunEligible,true);assert.equal(complete[0].result.stats.visited.join(','),'upper,right,merge');
+setup();t=500;run('maybeFork(90,97,500)');msg({type:'sundance-run-pause',paused:true});assert.equal(run('paused'),true);
+t=5500;run('loop(5500)');assert.equal(run('mode'),'fork');assert.equal(run('run.elapsed'),0);
+msg({type:'sundance-run-pause',paused:false});assert.equal(run('paused'),false);
+run('updateFork(6500)');assert.equal(run('mode'),'fork');run('updateFork(7301)');assert.equal(run('segment.id'),'left');assert.equal(run('mode'),'ride');
+
+// Repetition and speed scoring unchanged from Lab 07.
+run('initialized=false;exitSent=false;run=null;mode="set"');msg({type:'sundance-run-init',runId:'r3',route:{id:'test',name:'Fixture'},progress:{}});run('start()');
+for(let i=0;i<6;i++)run("mode='air';jump={feature:FEATURES["+i+"],opened:0,peak:12};index=pickerSlots().indexOf('nollie');commit(100);finishJump()");
+run('run.elapsed=20;finish()');assert.equal(run('run.trickScore'),182);assert.equal(run('run.speedScore'),60);assert.equal(run('run.score'),242);assert.equal(run('run.sunEarned'),0);
+assert.ok(!fs.readFileSync('dist/downhill/game.js','utf8').includes('localStorage'));
+assert.ok(fs.readFileSync('dist/downhill/index.html','utf8').includes('width="320" height="288"'));
+console.log('PASS parent bridge, origin guard, timed fork/timeout, implicit merge, preservation/deduplication, six-move anti-spam scoring, one-time Sun Dollar, native canvas');
+// Real parent-authored 2017–18 graph: both verified branches rejoin and
+// contain enough varied starter feature opportunities for the 250-point goal.
+if(fs.existsSync('dist/assets/trail-routes-v35.js')){
+ vm.runInContext(fs.readFileSync('dist/assets/trail-routes-v35.js','utf8'),c);
+ let historical=JSON.parse(run('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35.stampede)'));
+ for(let branch=0;branch<2;branch++){
+  run('initialized=false;exitSent=false;run=null;mode="set";paused=false');
+  msg({type:'sundance-run-init',runId:'stampede'+branch,route:historical,progress:{}});
+  run('start()');
+  const first=run('segment.id');assert.equal(first,'stampede-upper');
+  // Execute all six opportunities, rotating choices; simulate segment traversals.
+  let count=0;
+  while(run("mode==='ride'")){
+   let len=run('FEATURES.length');
+   for(let i=0;i<len;i++){
+    const id=['ollie','nollie','nosepress','tailpress'][count%4];
+    run('run.crash=0;run.speed=48;enterFeature(FEATURES['+i+'],0);index=pickerSlots().indexOf('+JSON.stringify(id)+');commit(500);finishJump()');count++;
+   }
+   if(run('segment.fork!==null')){
+    run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');assert.equal(run('mode'),'fork');
+    run('chooseFork('+branch+')');assert.equal(run('segment.id'),branch===0?'stampede-main':'center-aisle');
+   }else if(run('segment.next!==null'))run('travelTo(segment.next)');else run('run.elapsed=29;finish()');
+  }
+  assert.equal(count,6);assert.equal(run('mode'),'finish');assert.ok(run('run.score>=250'));assert.equal(run('run.sunEarned'),1);
+  assert.equal(run('run.visited.has("lower-stampede")'),true);
+  assert.equal(run('run.visited.has("rays-run")'),true);
+ }
+ console.log('PASS verified Stampede graph (both forks), six starter feature opportunities and reachable balanced score');
+}

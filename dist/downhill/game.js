@@ -1,0 +1,247 @@
+'use strict';
+const $=id=>document.getElementById(id),g=$('slope').getContext('2d'),ui=$('ui'), hint=$('hint');
+// Draw at 2x device raster, retaining the 160x144 world coordinates.
+// 80px art drawn at 40 logical units now maps 1:1 to its source pixels.
+g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
+const MOVES=[
+{id:'ollie',name:'Ollie',type:'AIR',points:42,window:1.85,desc:'A basic pop off the tail.',starter:true},
+{id:'nollie',name:'Nollie',type:'AIR',points:48,window:1.7,desc:'A small pop off the nose.',starter:true},
+{id:'nosepress',name:'Nose Press',type:'PRESS',points:46,window:1.75,desc:'Balance over the nose.',starter:true},
+{id:'tailpress',name:'Tail Press',type:'PRESS',points:46,window:1.75,desc:'Balance over the tail.',starter:true},
+{id:'indy',name:'Indy Grab',type:'GRAB',points:65,window:1.45,desc:'Learn from a friend.'},
+{id:'front180',name:'Frontside 180',type:'SPIN',points:80,window:1.35,desc:'Learn from a friend.'},
+{id:'tripod',name:'Tripod',type:'PRESS',points:75,window:1.4,desc:'Learn from a friend.'},
+{id:'tamedog',name:'Tame Dog',type:'FLIP',points:125,window:1.0,desc:'Learn from Brett.'},
+{id:'back360',name:'Backside 360',type:'SPIN',points:115,window:1.1,desc:'Learn from a friend.'}];
+const defaultProgress={slots:['ollie','nollie','nosepress','tailpress'],landings:{},learned:[],total:0,best:0,sunAwards:{},version:7};
+function cleanProgress(q){
+ const v={...defaultProgress,...(q||{}),version:7,landings:{},learned:[]};
+ v.learned=Array.isArray(q?.learned)?[...new Set(q.learned)].filter(id=>MOVES.some(m=>m.id===id)):[];
+ for(const m of MOVES)v.landings[m.id]=Math.max(0,Math.floor(Number(q?.landings?.[m.id])||0));
+ v.total=Math.max(0,Math.floor(Number(v.total)||0));v.best=Math.max(0,Math.floor(Number(v.best)||0));
+ const valid=Array.isArray(v.slots)&&v.slots.length===4&&new Set(v.slots).size===4&&v.slots.every(id=>MOVES.some(m=>m.id===id&&(m.starter||v.learned.includes(id))));
+ v.slots=valid?[...v.slots]:[...defaultProgress.slots];
+ v.sunAwards=q?.sunAwards&&typeof q.sunAwards==='object'?{...q.sunAwards}:{};for(const k of ['coins','sunDollars'])delete v[k];return v;
+}
+let state=cleanProgress(),runId=null,initialized=false,exitSent=false,lastHint='',woozy=false,paused=false,pauseAt=0;
+function send(type,payload={}){if(typeof parent==='object'&&parent!==window)parent.postMessage({type,runId,...payload},location.origin)}
+function save(){/* parent owns persistent progress; send only on full run or exit */}
+function exitRun(){if(exitSent||!initialized)return;exitSent=true;held.clear();send('sundance-run-exit',{progress:cleanProgress(state)});mode='exit'}
+function relayHint(){let h=hint.textContent;if(h!==lastHint){lastHint=h;send('sundance-run-hint',{text:h})}}
+const get=id=>MOVES.find(m=>m.id===id), level=id=>Math.min(3,1+Math.floor((state.landings[id]||0)/3)), unlocked=m=>Boolean(m.starter||state.learned.includes(m.id));
+const tier=id=>['','BEGINNER','PRACTICED','MASTERED'][level(id)], points=m=>m.points+15*(level(m.id)-1);let mode='set',index=0,slot=0,libraryIndex=0,run=null,jump=null,status='Pick a trick slot to change.',held=new Set(),last=0;
+// Repetition loses value within a run; diverse tricks remain more rewarding.
+function trickValue(m){if(!run||!['ride','air','perform','finish'].includes(mode))return points(m);const base=run.basePoints[m.id]??points(m),n=run.landCounts[m.id]||0;return Math.round(base*(n===0?1:n===1?.8:.5))}
+function pickerSlots(){return [...state.slots].sort((a,b)=>(mode==='air'?trickValue(get(a))-trickValue(get(b)):points(get(a))-points(get(b)))||MOVES.indexOf(get(a))-MOVES.indexOf(get(b)))}
+function selectedMove(){return get(pickerSlots()[index])}
+const varietyBonus=()=>Math.max(0,Math.min(18,(Object.keys(run.landCounts).length-1)*6));
+function peakHeight(feature,speed){const base={jump:12,bump:6,cliff:18}[feature.kind]||10;return Math.round(base*(.72+speed/128))}
+let eq={jacket:true,pants:true,gloves:true,helmet:false,goggles:false,board:true,boots:true,bindings:true};
+const TRICK_ACTION_MS=620;
+const CRASH_PENALTIES=Object.freeze({tree:15,rock:15,mogul:7,miss:10});
+const DIFFICULTY_TIME={green:1,blue:.79,black:.62};
+const timingLimit=(m,difficulty=bucket(segment?.difficulty||course.difficulty))=>Math.round((m.window*1000+100*(level(m.id)-1))*DIFFICULTY_TIME[difficulty]);
+const choiceLimit=()=>Math.max(...pickerSlots().map(id=>timingLimit(get(id))));
+const asset=name=>{let im=new Image();im.src='assets/world/winter/'+name+'.png';return im},pine=asset('pine-medium'),rock=asset('snow-boulder');
+const coinArt=new Image();coinArt.src='assets/items/coin.png';
+const coinIcon='<img src="assets/items/coin.png" class="money-icon" alt="Coins">';
+const sunIcon='<img src="assets/items/sundollar.png" class="money-icon" alt="Sun Dollars">';
+const ECONOMY=Object.freeze({green:{coinCap:3,target:250},blue:{coinCap:4,target:450},black:{coinCap:5,target:650}});
+let course={id:'practice-angled',name:'Practice',difficulty:'green',preview:true},reward=ECONOMY.green,segment=null,segments=[],forkChoice=null;
+const SPEED_BONUS_CAP=60;
+function speedBonus(seconds){return Math.round(Math.max(0,Math.min(SPEED_BONUS_CAP,(45-seconds)*SPEED_BONUS_CAP/25)))}
+const LAB_COINS=[{id:'c1',y:85,x:87},{id:'c2',y:465,x:48},{id:'c3',y:1000,x:111}];
+const LAB_HAZARDS=[{id:'h1',y:235,x:66,kind:'tree',r:7},{id:'h2',y:270,x:105,kind:'rock',r:6},{id:'h3',y:405,x:94,kind:'mogul',r:7},{id:'h4',y:610,x:43,kind:'tree',r:7},{id:'h5',y:665,x:103,kind:'rock',r:6},{id:'h6',y:810,x:66,kind:'mogul',r:7},{id:'h7',y:890,x:101,kind:'tree',r:7},{id:'h8',y:1170,x:55,kind:'rock',r:6}];
+function esc(x){return String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+function rideHUD(){return '<span class="trail">'+esc(segment?.name||course.name)+'</span><span>SCORE '+run.score+'</span><span>'+Math.floor(run.speed)+' SPD</span><span>'+coinIcon+' '+run.coins+'</span>'+(course.preview?'<span class="route-preview">LAYOUT PREVIEW</span>':'')}
+function bankHUD(){return '<span>'+esc(course.name)+(course.preview?' · layout preview':'')+'</span>'}
+const row=(m,i,sel,extra='')=>'<button class="move '+(sel?'current':'')+' '+extra+(mode==='air'||mode==='set'?' priced':'')+'" data-row="'+i+'" type="button"><span>▶</span><span>'+m.name+'</span>'+((mode==='air'||mode==='set')?'<span class="move-points">'+trickValue(m)+'</span>':'')+'</button>';
+const info=m=>'<div class="info"><div>TYPE/'+m.type+'</div><div>PTS '+trickValue(m)+'</div><div>LV '+level(m.id)+'/3</div></div>';
+function show(){
+ let m=selectedMove();let text='';
+ if(mode==='set'){text='<section class="panel full"><div class="topline"><span class="title">TRICKS</span><span class="mini">4/4 SET</span></div><div class="summary"><div class="caption"><div>BLAKE</div><div class="mini subtle">Goal '+reward.target+' pts</div><div class="mini">Successes: '+state.total+'</div><div class="mini">'+bankHUD()+'</div></div><canvas id="avatar" width="64" height="64"></canvas></div><div class="movebox">'+info(m)+'<div class="moves">'+pickerSlots().map((id,i)=>row(get(id),i,i===index)).join('')+'</div></div><div class="textbar mini">'+m.desc+' '+tier(m.id)+'</div></section>';hint.textContent='↑ ↓ Select · A Change · B Ride'}
+ else if(mode==='library'){let a=MOVES[libraryIndex];text='<section class="panel full"><div class="topline"><span class="title">LEARNED TRICKS</span><span class="mini">SLOT '+(slot+1)+'</span></div><div class="library-list">'+MOVES.map((m,i)=>row({...m,name:m.name+(unlocked(m)?state.slots.includes(m.id)?' · SET':'':' · LOCKED')},i,i===libraryIndex,unlocked(m)?'':'locked')).join('')+'</div><div class="textbar mini">'+(unlocked(a)?a.desc+' · LV '+level(a.id)+'/3':'Learn from a friend.')+'</div></section>';hint.textContent='A Equip · B Back'}
+ else if(mode==='ride'){text='<div class="hud">'+rideHUD()+'</div>';hint.textContent=run.message||'← → Carve · ↓ Speed up · ↑ Brake'}
+ else if(mode==='fork'){const remain=Math.max(0,(forkChoice.limit-(performance.now()-forkChoice.opened))/1000);text='<div class="hud">'+rideHUD()+'</div><section class="panel fork-panel"><div class="fork-title"><span>CHOOSE TRAIL</span><span id="forkClock">'+remain.toFixed(1)+'</span></div>'+forkChoice.options.map((o,i)=>'<button type="button" class="fork-option '+(i===index?'current':'')+'" data-fork="'+i+'"><span>▶</span><img alt="'+esc(o.difficulty)+'" src="downhill/assets/difficulty-'+esc(o.difficulty)+'.png"><span class="route-label">'+esc(o.label)+'</span><span>'+({left:'↙',right:'↘',straight:'↓'}[o.direction]||'↓')+'</span></button>').join('')+'</section>';hint.textContent='Choose trail quickly · A Select / B Continue'}
+ else if(mode==='air'){text='<div class="hud"><span>'+jump.feature.kind.toUpperCase()+'! CHOOSE TRICK</span><span>'+run.score+' PTS</span></div><div class="trick-clock"><span id="clockText">TIME '+(timingLimit(m)/1000).toFixed(1)+'</span><div class="clockbar"><span id="clockFill" style="width:100%"></span></div></div><div class="panel airmenu">'+info(m)+'<div class="moves">'+pickerSlots().map((id,i)=>row(get(id),i,i===index)).join('')+'</div></div>';hint.textContent='Choose a trick · B Skip'}
+ else if(mode==='perform'){text='<div class="hud"><span>'+jump.move.name+'</span><span>'+run.score+' PTS</span></div>';hint.textContent=jump.clean?'Nice!':'Too late!'}
+ else if(mode==='finish'){const unique=Object.keys(run.landCounts).length;text='<section class="panel full finish-panel"><div class="topline"><span class="title">RUN COMPLETE</span><span class="good">✓</span></div><div class="scorecard"><div><span>Trick points</span><span>+'+run.trickScore+'</span></div><div><span>Speed bonus</span><span>+'+run.speedScore+'</span></div><div><span>Variety bonus</span><span>+'+run.varietyScore+'</span></div><div><span>Wipeouts</span><span>-'+run.penalties+'</span></div><div class="score-total"><span>TOTAL / BEST</span><span>'+run.score+' / '+state.best+'</span></div><div class="run-stats"><span>TIME <b>'+run.elapsed.toFixed(1)+'s</b></span><span>TOP SPEED <b>'+Math.round(run.topSpeed)+'</b></span><span>TRICKS <b>'+run.clean+'/'+run.attempts+'</b></span><span>VARIETY <b>'+unique+'/'+state.slots.length+'</b></span><span>AVOIDED <b>'+(run.seenHazards.size-run.hitHazards.size)+'/'+run.seenHazards.size+'</b></span><span>FALLS <b>'+run.falls+'</b></span><span>PEAK AIR <b>'+run.peakAir+' ft</b></span><span>HITS <b>'+run.hitHazards.size+'</b></span></div><div class="score-reward"><span>'+coinIcon+' +'+run.coins+' '+sunIcon+' +'+run.sunEarned+'</span><span>Goal '+reward.target+'</span></div></div></section>';hint.textContent='A / B Return to village'}
+
+
+ ui.innerHTML=text;
+ const av=$('avatar');if(av)SundanceSprites.blake(av.getContext('2d'),'s-idle',eq,32,56,64);
+ ui.querySelectorAll('[data-fork]').forEach(btn=>btn.onclick=()=>chooseFork(+btn.dataset.fork));
+ ui.querySelectorAll('[data-row]').forEach(btn=>btn.onclick=()=>{let n=+btn.dataset.row;if(mode==='library'){if(libraryIndex===n)equip();else{libraryIndex=n;show()}}else if(mode==='air'){index=n;commit()}else{if(index===n)press('a');else{index=n;show()}}});
+
+}
+function openLibrary(){slot=state.slots.indexOf(pickerSlots()[index]);libraryIndex=MOVES.findIndex(m=>m.id===state.slots[slot]);mode='library';show()}
+function equip(){let m=MOVES[libraryIndex];if(!unlocked(m))return false;let other=state.slots.indexOf(m.id);if(other>=0){[state.slots[other],state.slots[slot]]=[state.slots[slot],state.slots[other]]}else state.slots[slot]=m.id;save();mode='set';index=pickerSlots().indexOf(m.id);show();return true}
+const LAB_FEATURES=[
+{y:155,kind:'jump',offset:0,width:32},{y:340,kind:'bump',offset:-12,width:29},
+{y:540,kind:'cliff',offset:13,width:27},{y:735,kind:'jump',offset:0,width:34},
+{y:930,kind:'bump',offset:10,width:30},{y:1115,kind:'cliff',offset:-10,width:30}];
+const LAB_END=1270;
+let COINS=LAB_COINS,HAZARDS=LAB_HAZARDS,FEATURES=LAB_FEATURES,END=LAB_END;
+const num=(v,f,lo,hi)=>Number.isFinite(Number(v))?Math.max(lo,Math.min(hi,Number(v))):f;
+const grade=v=>['green','blue','black','double-black'].includes(v)?v:'green';
+const bucket=v=>v==='double-black'?'black':v;
+function normalizeRoute(raw){
+ raw=raw||{};let id=String(raw.id||'practice-angled'),name=String(raw.name||'Practice'),difficulty=grade(raw.difficulty);
+ let defs=Array.isArray(raw.segments)&&raw.segments.length?raw.segments:null;
+ if(!defs)return {id,name,difficulty,preview:true,segments:[{id:'intro',name,difficulty,length:LAB_END,centerline:null,features:LAB_FEATURES,hazards:LAB_HAZARDS,coins:LAB_COINS,fork:null}],startSegment:'intro'};
+ let segs=defs.map((s,i)=>{
+  let len=num(s.length,LAB_END,30,100000),list=(src,fn)=>Array.isArray(src)?src.map(fn):[];
+  return {id:String(s.id||'seg'+i),name:String(s.name||name),difficulty:grade(s.difficulty||difficulty),length:len,next:s.next==null?null:String(s.next),
+   centerline:Array.isArray(s.centerline)?s.centerline.filter(p=>Number.isFinite(Number(p.y))&&Number.isFinite(Number(p.x))).map(p=>({y:num(p.y,0,0,len),x:num(p.x,80,20,140)})).sort((a,b)=>a.y-b.y):null,
+   features:list(s.features,(p,i)=>({id:String(p.id||'f'+i),y:num(p.y,0,0,len),kind:['jump','bump','cliff'].includes(p.kind)?p.kind:'bump',offset:num(p.offset,0,-48,48),width:num(p.width,28,4,60)})),
+   hazards:list(s.hazards,(p,i)=>({id:String(p.id||'h'+i),y:num(p.y,0,0,len),x:num(p.x,80,18,142),kind:['tree','rock','mogul'].includes(p.kind)?p.kind:'rock',r:num(p.r,6,3,20)})),
+   coins:list(s.coins,(p,i)=>({id:String(p.id||'c'+i),y:num(p.y,0,0,len),x:num(p.x,80,18,142)})),fork:s.fork||null};
+ });
+ for(const s of segs){
+  const rawFork=s.fork;let opts=(Array.isArray(rawFork?.options)?rawFork.options:[]).filter(o=>o&&segs.some(d=>d.id===String(o.target))&&String(o.target)!==s.id).slice(0,4).map(o=>{let target=segs.find(d=>d.id===String(o.target));return {label:String(o.label||target.name),difficulty:grade(o.difficulty||target.difficulty),direction:['left','right','straight'].includes(o.direction)?o.direction:'straight',target:target.id}});
+  s.fork=opts.length>1?{at:num(rawFork.at,s.length,10,s.length),options:opts,defaultTarget:opts.some(o=>o.target===String(rawFork.defaultTarget))?String(rawFork.defaultTarget):(opts.find(o=>o.direction==='straight')||opts[0]).target}:null;
+ }
+ return {id,name,difficulty,preview:!!raw.preview,segments:segs,startSegment:segs.some(s=>s.id===String(raw.startSegment))?String(raw.startSegment):segs[0].id};
+}
+function setSegment(id){
+ segment=segments.find(s=>s.id===id);if(!segment)return false;
+ END=segment.length;FEATURES=segment.features;COINS=segment.coins;HAZARDS=segment.hazards;
+ if(run){run.routeNames.push(segment.name);run.visited.add(segment.id)}return true
+}
+function keyFor(id){return segment.id+':'+id}
+function travelTo(id){if(!segments.some(s=>s.id===id)||run.visited.has(id))return false;setSegment(id);run.x=center(0);run.y=0;return true}
+function maybeFork(oldY,newY,now){
+ if(mode!=='ride'||!segment.fork)return false;
+ let f=segment.fork,opts=f.options.filter(o=>!run.visited.has(o.target));
+ if(!(oldY<f.at&&newY>=f.at)||run.forks.has(segment.id)||!opts.length)return false;
+ run.y=f.at;run.forks.add(segment.id);
+ if(opts.length===1)return travelTo(opts[0].target)
+ forkChoice={options:opts,opened:now,limit:1800,defaultTarget:opts.some(o=>o.target===f.defaultTarget)?f.defaultTarget:(opts.find(o=>o.direction==='straight')||opts[0]).target};
+ index=Math.max(0,opts.findIndex(o=>o.target===forkChoice.defaultTarget));mode='fork';padRepeatAt=Infinity;show();return true;
+}
+function chooseFork(i){
+ if(mode!=='fork'||!forkChoice)return false;const opt=forkChoice.options[i]||forkChoice.options.find(o=>o.target===forkChoice.defaultTarget);if(!opt)return false;
+ if(!travelTo(opt.target))return false;
+ mode='ride';index=0;forkChoice=null;held.clear();padKey=null;show();tell('Continuing on '+segment.name);return true;
+}
+function updateFork(t){if(mode!=='fork')return;const r=Math.max(0,forkChoice.limit-(t-forkChoice.opened));const c=$('forkClock');if(c)c.textContent=(r/1000).toFixed(1);if(r<=0)chooseFork(forkChoice.options.findIndex(o=>o.target===forkChoice.defaultTarget))}
+function start(){run=null;setSegment(course.startSegment);run={x:80,y:0,vx:0,speed:22,score:0,elapsed:0,trickScore:0,speedScore:0,varietyScore:0,basePoints:Object.fromEntries(state.slots.map(id=>[id,points(get(id))])),landCounts:{},attempts:0,peakAir:0,topSpeed:22,penalties:0,falls:0,clean:0,coins:0,sunEarned:0,paid:false,collected:new Set(),hitHazards:new Set(),seenHazards:new Set(),visited:new Set([segment.id]),forks:new Set(),routeNames:[segment.name],message:'',msgUntil:0,used:new Set(),crash:0};jump=null;mode='ride';index=0;held.clear();padKey=null;show()}
+function updateScore(){run.varietyScore=varietyBonus();run.score=Math.max(0,run.trickScore+run.varietyScore-run.penalties)}
+function wipeout(kind){const loss=CRASH_PENALTIES[kind];run.penalties+=loss;run.falls++;run.speed=Math.min(12,run.speed*.25);run.vx=0;run.crash=kind==='mogul'?650:1100;updateScore();tell('Wipeout! -'+loss+' pts');}
+function tell(s){run.message=s;run.msgUntil=performance.now()+2000;hint.textContent=s}
+function enterFeature(f,now=performance.now()){if(mode!=='ride'||run.crash>0||run.used.has(keyFor(f.id||f.y)))return false;run.used.add(keyFor(f.id||f.y));jump={feature:f,opened:now,peak:peakHeight(f,run.speed)};mode='air';index=0;run.vx=0;padRepeatAt=Infinity;show();return true}
+function checkFeature(oldY,newY,now=performance.now()){for(const f of FEATURES){if(run.used.has(keyFor(f.id||f.y))||!(oldY<f.y-5&&newY>=f.y-5))continue;if(run.crash<=0&&Math.abs(run.x-(center(f.y)+f.offset))<=f.width){run.y=f.y-5;return enterFeature(f,now)}run.used.add(keyFor(f.id||f.y))}return false}
+function commit(now=performance.now()){if(mode!=='air')return false;let m=selectedMove(),clean=now-jump.opened<=timingLimit(m);jump={...jump,move:m,at:now,clean,value:trickValue(m)};run.attempts++;mode='perform';show();return clean}
+function finishJump(){let q=jump;if(!q)return;if(q.clean&&q.move){let earned=q.value??trickValue(q.move),oldVar=run.varietyScore;run.landCounts[q.move.id]=(run.landCounts[q.move.id]||0)+1;if(q.move.type!=='PRESS')run.peakAir=Math.max(run.peakAir,q.peak);state.total++;state.landings[q.move.id]=(state.landings[q.move.id]||0)+1;run.clean++;run.trickScore+=earned;updateScore();save();tell('Clean landing! +'+earned+(run.varietyScore>oldVar?' · Variety +'+(run.varietyScore-oldVar):''))}else{wipeout('miss')}run.y=Math.max(run.y,q.feature.y+12);mode='ride';jump=null;show();hint.textContent=run.message}
+function skipFeature(){if(mode!=='air')return;run.y=Math.max(run.y,jump.feature.y+12);jump=null;mode='ride';show();tell('Passed the feature.')}
+function updateChoice(t){if(mode==='air'){const elapsed=t-jump.opened,limit=timingLimit(selectedMove()),remaining=Math.max(0,limit-elapsed);let label=$('clockText'),fill=$('clockFill');if(label)label.textContent='TIME '+(remaining/1000).toFixed(1);if(fill){fill.style.width=Math.min(100,remaining/limit*100)+'%';if(fill.classList)fill.classList.toggle('late',remaining===0)}if(elapsed>=choiceLimit()){run.attempts++;jump={...jump,at:t,clean:false,move:selectedMove()};mode='perform';show()}}else if(mode==='perform'&&t-jump.at>=TRICK_ACTION_MS)finishJump()}
+function press(k){if(mode==='fork'){if(k==='up'||k==='down'){index=(index+(k==='up'?forkChoice.options.length-1:1))%forkChoice.options.length;show()}else if(k==='a')chooseFork(index);else if(k==='b')chooseFork(forkChoice.options.findIndex(o=>o.target===forkChoice.defaultTarget));return}if(mode==='set'||mode==='air'){if(k==='up'||k==='down'){index=(index+(k==='up'?3:1))%4;show()}else if(k==='a'){if(mode==='set')openLibrary();else commit()}else if(k==='b'){if(mode==='set')start();else skipFeature()}}
+ else if(mode==='library'){if(k==='up'||k==='down'){libraryIndex=(libraryIndex+(k==='up'?MOVES.length-1:1))%MOVES.length;show()}else if(k==='a')equip();else if(k==='b'){mode='set';index=pickerSlots().indexOf(state.slots[slot]);show()}}
+ else if(mode==='ride'&&k==='down'&&!run.crash){run.speed=Math.min(64,run.speed+5)}else if(mode==='ride'&&!run.crash&&(k==='left'||k==='right')){run.x=Math.max(18,Math.min(142,run.x+(k==='left'?-2:2)));run.vx=k==='left'?-20:20}else if(mode==='finish'&&(k==='a'||k==='b'))exitRun()}
+function finish(){if(!run||run.paid)return;run.paid=true;run.speedScore=speedBonus(run.elapsed);run.score=Math.max(0,run.trickScore+run.varietyScore+run.speedScore-run.penalties);state.best=Math.max(state.best,run.score);
+ run.sunEarned=run.score>=reward.target&&!state.sunAwards[course.id]?1:0;mode='finish';held.clear();show();
+ send('sundance-run-complete',{result:{score:run.score,coins:Math.min(reward.coinCap,run.coins),sunEligible:!!run.sunEarned,routeId:course.id,progress:cleanProgress(state),stats:{elapsed:run.elapsed,clean:run.clean,attempts:run.attempts,peakAir:run.peakAir,topSpeed:Math.round(run.topSpeed),variety:Object.keys(run.landCounts).length,falls:run.falls,obstacles:run.seenHazards.size,hits:run.hitHazards.size,routeNames:run.routeNames,visited:[...run.visited],trickScore:run.trickScore,speedScore:run.speedScore,varietyScore:run.varietyScore,penalties:run.penalties}}});
+}
+function contactAt(o,x1,y1,x2,y2,r){if(o.y<Math.min(y1,y2)-r||o.y>Math.max(y1,y2)+r)return false;let p=y2===y1?0:Math.max(0,Math.min(1,(o.y-y1)/(y2-y1)));return Math.hypot(o.x-(x1+(x2-x1)*p),o.y-(y1+(y2-y1)*p))<=r}
+function checkTerrain(x1,y1,x2,y2){
+ for(const c of COINS)if(!run.collected.has(keyFor(c.id))&&contactAt(c,x1,y1,x2,y2,8)&&run.coins<reward.coinCap){run.collected.add(keyFor(c.id));run.coins++;tell('+1 coin')}
+ for(const h of HAZARDS){if(y2>=h.y-h.r)run.seenHazards.add(keyFor(h.id));if(!run.hitHazards.has(keyFor(h.id))&&run.crash<=0&&contactAt(h,x1,y1,x2,y2,h.r+3)){run.hitHazards.add(keyFor(h.id));run.seenHazards.add(keyFor(h.id));wipeout(h.kind)}}
+}
+
+function center(y){let p=segment?.centerline;if(!p||!p.length)return 80+Math.sin(y/110)*15;if(y<=p[0].y)return p[0].x;for(let i=1;i<p.length;i++)if(y<=p[i].y){let a=p[i-1],b=p[i],d=b.y-a.y;return d?a.x+(b.x-a.x)*(y-a.y)/d:b.x}return p[p.length-1].x}
+const worldForkMarker=new Image();worldForkMarker.src='downhill/assets/trail-fork-world-marker.png';
+// A modest diagonal projection, with the boarder's body never stretched.
+function project(x,y,sceneY){const d=y-sceneY;return {x:Math.round(x+d*.23),y:Math.round(58+d*.91),scale:1}}
+function sprite(im,x,y,w,h){if(im.complete&&im.naturalWidth)g.drawImage(im,Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
+function snow(sceneY){g.fillStyle='#edf4f7';g.fillRect(0,0,160,144);
+ const strip=(y,c,w)=>{let p=project(c-w,y,sceneY),q=project(c+w,y,sceneY);g.fillStyle='#b9d4e4';g.fillRect(p.x,p.y,q.x-p.x,8);g.fillStyle='#d9e8ef';g.fillRect(p.x+3,p.y,q.x-p.x-6,8);if(y%3===0){g.fillStyle='#ecf4f6';g.fillRect(p.x+13,p.y+3,3,1);g.fillRect(q.x-17,p.y+1,6,1)}};
+ for(let y=Math.floor((sceneY-68)/7)*7;y<sceneY+105;y+=7){
+  const fork=segment.fork;
+  if(fork&&y>=fork.at&&y<fork.at+110){const d=y-fork.at;let start=center(fork.at);
+   for(const o of fork.options){let off=o.direction==='left'?-1:o.direction==='right'?1:0;const c=start+off*Math.min(55,d*.85);strip(y,c,Math.max(19,48-Math.min(28,d*.7)))}
+  }else strip(y,center(y),48);
+ }
+ for(let y=Math.floor((sceneY-72)/29)*29;y<sceneY+105;y+=29){for(let x of [center(y)-64,center(y)+60]){let p=project(x,y,sceneY);sprite(pine,p.x-7*p.scale,p.y-17*p.scale,14*p.scale,21*p.scale)}}
+ if(segment.fork&&(!run.forks.has(segment.id)||mode==='fork')){let f=segment.fork,p=project(center(f.at)+38,f.at,sceneY);if(p.y>-20&&p.y<160)sprite(worldForkMarker,p.x-7,p.y-18,14,22)}
+ for(const f of FEATURES){let p=project(center(f.y)+f.offset,f.y,sceneY);if(p.y>160||p.y<-18)continue;let x=p.x,sy=p.y,w=Math.round(f.width*p.scale);
+ if(f.kind==='jump'){g.fillStyle='#6c8d9a';g.fillRect(x-w,sy-4,w*2,7);g.fillStyle='#fefbed';g.fillRect(x-w+1,sy-5,w*2-2,3)}
+ else if(f.kind==='bump'){g.fillStyle='#9bbacb';g.fillRect(x-w,sy,w*2,4);g.fillRect(x-w+8,sy-3,w*2-16,3);g.fillStyle='#fefbed';g.fillRect(x-w+12,sy-5,w*2-24,3)}
+ else{g.fillStyle='#657c8b';g.fillRect(x-w,sy-1,w*2,9);g.fillStyle='#edf3f6';g.fillRect(x-w,sy-5,w*2,4);for(let k=-w+4;k<w-3;k+=9)g.fillRect(x+k,sy+1,3,4)}
+ g.fillStyle='#475e75';g.fillRect(x-w-2,sy-14,2,12);g.fillRect(x+w,sy-14,2,12);g.fillStyle='#e7a94f';g.fillRect(x-w,sy-14,6,4);g.fillRect(x+w-6,sy-14,6,4)}
+ for(const h of HAZARDS){let p=project(h.x,h.y,sceneY);if(p.y>160||p.y<-18)continue;if(h.kind==='tree')sprite(pine,p.x-8*p.scale,p.y-20*p.scale,16*p.scale,22*p.scale);else if(h.kind==='rock')sprite(rock,p.x-6*p.scale,p.y-6*p.scale,12*p.scale,10*p.scale);else{g.fillStyle='#a9c3d3';g.fillRect(p.x-7,p.y,14,4);g.fillStyle='#f6fafb';g.fillRect(p.x-5,p.y-4,10,4);g.fillRect(p.x-2,p.y-6,5,2)}}
+ for(const c of COINS){if(run.collected.has(keyFor(c.id)))continue;let p=project(c.x,c.y,sceneY);if(p.y>150||p.y<-8)continue;if(coinArt.complete&&coinArt.naturalWidth)sprite(coinArt,p.x-4,p.y-7,9,9);else{g.fillStyle='#bd862a';g.fillRect(p.x-3,p.y-3,7,7);g.fillStyle='#f7d66d';g.fillRect(p.x-2,p.y-2,5,5)}}}
+// Each action is its own crisp, transparent sprite, not a stretched standing pose.
+const ACTIONS=['downhill','ollie','nollie','nosepress','tailpress','wipeout'];
+const actionFrames=Object.fromEntries(ACTIONS.map(name=>{const im=new Image();im.src='downhill/assets/'+name+'.png';return [name,im]}));
+// Exact palette masks from the approved action art and existing game equipment
+// atlases. Shared outline and the head/skin pixels are intentionally untouched.
+const palette=(from,to)=>Object.fromEntries(from.map((rgb,i)=>[rgb.join(','),to[i]]));
+const actionPalettes={
+ blackpants:palette([[183,61,80],[199,80,98],[125,41,56]],[[70,71,78],[101,102,108],[51,52,64]]),
+ snow_pants:palette([[183,61,80],[199,80,98],[125,41,56]],[[61,75,97],[115,127,147],[39,52,73]]),
+ insulated_jacket:palette([[136,75,170],[223,108,187],[94,191,193],[156,106,194],[97,58,132],[205,114,202],[241,161,217]],[[49,92,104],[228,212,164],[215,183,134],[69,112,124],[36,60,72],[215,183,134],[244,231,192]]),
+ all_mountain_snowboard:palette([[53,140,150],[97,193,195],[156,71,127]],[[206,148,63],[246,212,115],[169,77,60]]),
+ splitboard:palette([[53,140,150],[97,193,195],[156,71,127]],[[69,111,112],[198,184,120],[180,92,65]]),
+ riding_gloves:palette([[54,78,98],[104,131,147]],[[63,67,87],[181,117,76]]),
+ snowboard_boots:palette([[60,52,89],[137,115,172],[224,216,184]],[[52,51,57],[154,152,86],[107,112,81]])
+};
+const actionHeadgear={
+ helmet:'bike-helmet',ski_helmet:'ski-helmet',goggles:'fog-machines-goggles',ski_goggles:'ski-goggles'
+};
+const actionGearFrames=Object.fromEntries(ACTIONS.map(pose=>[pose,Object.fromEntries(Object.entries(actionHeadgear).map(([id,name])=>{const im=new Image();im.src='downhill/assets/'+pose+'-'+name+'.png';return [id,im]}))]));
+const actionCache=new Map();
+function actionEquipment(e){
+ return [e.snow_pants?'snow_pants':e.blackpants?'blackpants':null,e.insulated_jacket?'insulated_jacket':null,e.splitboard?'splitboard':e.all_mountain_snowboard?'all_mountain_snowboard':null,e.riding_gloves?'riding_gloves':null,e.snowboard_boots?'snowboard_boots':null,e.ski_helmet?'ski_helmet':e.helmet?'helmet':null,e.ski_goggles?'ski_goggles':e.goggles?'goggles':null].filter(Boolean);
+}
+function dressedAction(pose){
+ const im=actionFrames[pose],ids=actionEquipment(eq);
+ if(!im||!im.complete||!im.naturalWidth||!ids.length)return im;
+ const signature=pose+'|'+ids.join(',');if(actionCache.has(signature))return actionCache.get(signature);
+ const overlays=ids.filter(id=>actionHeadgear[id]).map(id=>actionGearFrames[pose][id]);
+ if(overlays.some(im=>!im.complete||!im.naturalWidth))return im;
+ const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,0,0);
+ const map=Object.assign({},...ids.filter(id=>actionPalettes[id]).map(id=>actionPalettes[id]));
+ if(Object.keys(map).length){const d=ctx.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const rgb=map[[p[i],p[i+1],p[i+2]].join(',')];if(rgb){p[i]=rgb[0];p[i+1]=rgb[1];p[i+2]=rgb[2]}}ctx.putImageData(d,0,0)}
+ for(const overlay of overlays)ctx.drawImage(overlay,0,0);
+ actionCache.set(signature,c);return c;
+}
+function drawRider(pose,x,y){
+ const im=dressedAction(pose);
+ if(im&&(im.naturalWidth||im.width)){
+  const size=(im.naturalWidth||im.width)/2;
+  g.imageSmoothingEnabled=false;
+  g.drawImage(im,Math.round(x-size/2),Math.round(y-32),size,(im.naturalHeight||im.height)/2);
+ } else SundanceSprites.blake(g,'snowboard-'+(pose==='wipeout'?'brake':ACTIONS.includes(pose)?'glide':pose),eq,x,y,32);
+}
+function loop(t){if(paused||exitSent){last=t;requestAnimationFrame(loop);return}if(padKey&&(mode==='set'||mode==='air'||mode==='library'||mode==='fork')&&t>=padRepeatAt){press(padKey);padRepeatAt=t+135}let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
+ if(run&&['ride','air','perform','fork'].includes(mode))run.elapsed+=dt;
+ if(mode==='ride'){let braking=held.has('up'),fast=held.has('down')||held.has('b'),target=(run.crash>0?8:braking?12:fast?64:32)*(woozy?.72:1);run.speed+=Math.max(-dt*75,Math.min(dt*48,target-run.speed));let dir=Number(held.has('right'))-Number(held.has('left')),vxTarget=run.crash>0?0:dir*(braking?42:76)*(woozy?.64:1),rate=dir?245:350;run.vx+=Math.max(-rate*dt,Math.min(rate*dt,vxTarget-run.vx));let oldX=run.x,oldY=run.y;run.x=Math.max(18,Math.min(142,run.x+run.vx*dt));run.y+=run.speed*dt;run.topSpeed=Math.max(run.topSpeed,run.speed);checkTerrain(oldX,oldY,run.x,run.y);run.crash=Math.max(0,run.crash-dt*1000);if(!maybeFork(oldY,run.y,t))checkFeature(oldY,run.y,t);if(mode==='ride'){if(run.y>=END){if(!segment.next||!travelTo(segment.next))finish();else{show();tell('Continuing on '+segment.name)}}else if(run.msgUntil&&t>run.msgUntil){run.message='';run.msgUntil=0;hint.textContent='← → Carve · ↓ Speed up · ↑ Brake'}if(mode==='ride'&&!run.message)hint.textContent=FEATURES.some(f=>f.y>=run.y&&f.y-run.y<52&&!run.used.has(keyFor(f.id||f.y)))?'Feature ahead! Steer toward it.':'← → Carve · ↓ Speed up · ↑ Brake';let hud=ui.querySelector('.hud');if(hud)hud.innerHTML=rideHUD()}}
+ updateChoice(t);updateFork(t);relayHint();
+ if(run&&mode!=='set'&&mode!=='library'&&mode!=='exit'){snow(run.y);let height=mode==='perform'?Math.round((jump.move.type==='PRESS'?3:jump.peak)*Math.cos(Math.PI*.5*Math.min(1,(t-jump.at)/TRICK_ACTION_MS))):mode==='air'?jump.peak:0;g.fillStyle='#89a8b8';let p=project(run.x,run.y,run.y);g.fillRect(p.x-6,p.y+1,12,2);let pose=held.has('up')?'brake':held.has('down')||held.has('b')?'downhill':run.vx<-8?'turn-left':run.vx>8?'turn-right':'glide';if(mode==='perform'&&jump.clean)pose=jump.move.id;if(run.crash>0||(mode==='perform'&&!jump.clean)){pose='wipeout';height=0;}drawRider(pose,p.x,p.y-height)}
+ if(mode==='set'){let av=$('avatar');if(av)SundanceSprites.blake(av.getContext('2d'),'s-idle',eq,32,56,64)}
+ requestAnimationFrame(loop)}
+const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',z:'a',x:'b',Enter:'a',Escape:'b'};let padKey=null,padRepeatAt=0;
+function down(k){if(held.has(k)||!initialized||exitSent||paused)return;held.add(k);press(k);if(['up','down','left','right'].includes(k)){padKey=k;padRepeatAt=performance.now()+280}}
+function up(k){held.delete(k);if(padKey===k){padKey=null;padRepeatAt=0}}
+function pauseRun(value,now=performance.now()){
+ if(value===paused)return;held.clear();padKey=null;padRepeatAt=0;
+ if(value){pauseAt=now;paused=true;return}
+ const span=Math.max(0,now-pauseAt);
+ if(jump){jump.opened+=span;if(jump.at!=null)jump.at+=span}
+ if(forkChoice)forkChoice.opened+=span;
+ if(run?.msgUntil)run.msgUntil+=span;
+ paused=false;last=now;
+}
+function initialize(m){
+ if(initialized)return false;initialized=true;runId=String(m.runId);state=cleanProgress(m.progress);course=normalizeRoute(m.route);segments=course.segments;reward=ECONOMY[bucket(course.difficulty)];
+ if(m.equipment&&typeof m.equipment==='object')eq={...m.equipment};woozy=!!m.woozy;setSegment(course.startSegment);show();relayHint();return true;
+}
+addEventListener('message',event=>{if(event.source!==parent||event.origin!==location.origin)return;let m=event.data;if(!m||typeof m!=='object')return;
+ if(m.type==='sundance-run-init'&&m.runId!=null)initialize(m);
+ else if(m.type==='sundance-run-key'&&initialized&&(!m.runId||String(m.runId)===runId)&&['up','down','left','right','a','b'].includes(m.key)){if(m.down===false)up(m.key);else down(m.key)}
+ else if(m.type==='sundance-run-exit-request'&&initialized)exitRun();
+ else if(m.type==='sundance-run-pause'&&initialized)pauseRun(!!m.paused);
+ else if(m.type==='sundance-run-release'){held.clear();padKey=null}
+});
+addEventListener('keydown',e=>{if(keys[e.key]){e.preventDefault();down(keys[e.key])}});addEventListener('keyup',e=>{if(keys[e.key])up(keys[e.key])});addEventListener('blur',()=>{held.clear();padKey=null});
+ui.innerHTML='<section class="panel full"><div class="title">Loading snowboarding…</div></section>';send('sundance-run-ready');requestAnimationFrame(loop);
