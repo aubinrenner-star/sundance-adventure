@@ -25,6 +25,6 @@ for (const file of files) {
   assert.match(html,/cafeStaff.*?"bounds": \[0, 0, 347, 470\]/);
   assert.match(html,/drawLessonArt\('cafeStaff',141,26,22,24\)/);
   assert.doesNotMatch(html,/ctx.drawImage\(s.bg,120,50,86,16/);
-  assert.match(html,/yurtMom:\[24,29\],warmKid:\[20,24\],aubin:\[24,28\]/);
+  assert.match(html,/yurtMom:\[24,29\],warmKid:\[20,24\],aubin:\[27,32\]/);
 }
 console.log('PASS higher-resolution Yurt/Café/Shop paint, no recropped low-resolution counter, fixed waist crop; node draw-call checks.');

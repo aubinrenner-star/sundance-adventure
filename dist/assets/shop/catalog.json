@@ -75,12 +75,12 @@
       },
       "zoom": {
         "skuSprite": "Ski-Goggles.png",
-        "displaySprite": "Ski-Goggles.png",
+        "displaySprite": "Ski-Goggles-Wall.png",
         "artBox": [
-          280,
+          288,
+          79,
           76,
-          92,
-          36
+          30
         ],
         "pegCenter": [
           326,
@@ -107,7 +107,7 @@
     {
       "id": "riding_gloves",
       "name": "Riding Gloves",
-      "displayLabel": "Riding gloves",
+      "displayLabel": "Gloves",
       "equipmentSlot": "hands",
       "description": "Insulated full-finger gloves with snug cuffs.",
       "buyCoins": 6,
@@ -145,7 +145,7 @@
           454,
           150,
           180,
-          52
+          70
         ],
         "labelCenter": [
           544,
@@ -320,12 +320,12 @@
       },
       "zoom": {
         "skuSprite": "Snow-Pants.png",
-        "displaySprite": "Snow-Pants.png",
+        "displaySprite": "Snow-Pants-Wall.png",
         "artBox": [
-          54,
-          420,
-          58,
-          92
+          61,
+          431,
+          44,
+          70
         ],
         "pegCenter": [
           83,
@@ -390,7 +390,7 @@
           172,
           522,
           151,
-          52
+          70
         ],
         "labelCenter": [
           247,
@@ -450,7 +450,7 @@
     {
       "id": "snowboard_boots",
       "name": "Snowboard Boots",
-      "displayLabel": "Snowboard boots",
+      "displayLabel": "Board boots",
       "equipmentSlot": "boots",
       "description": "Lace-up snowboard boots for compatible snowboard bindings.",
       "buyCoins": 10,
@@ -488,7 +488,7 @@
           500,
           522,
           151,
-          52
+          70
         ],
         "labelCenter": [
           575,
@@ -641,7 +641,7 @@
           336,
           820,
           151,
-          52
+          70
         ],
         "labelCenter": [
           411,
@@ -652,7 +652,7 @@
     {
       "id": "splitboard",
       "name": "Splitboard",
-      "displayLabel": "Splitboard",
+      "displayLabel": "Split board",
       "equipmentSlot": "board",
       "description": "A board that splits for the climb and joins for the ride down.",
       "buyCoins": 24,
@@ -692,7 +692,7 @@
           500,
           820,
           151,
-          52
+          70
         ],
         "labelCenter": [
           575,
