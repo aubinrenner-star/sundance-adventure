@@ -4,7 +4,7 @@ const E=DeliLab,$=id=>document.getElementById(id),g=$('screen').getContext('2d')
 const art={};for(const [id,path] of Object.entries({room:'assets/deli-interior.png',staff:'../assets/world/cafeStaff.png',blake:'../assets/characters/Blake-Standing.png'})){let i=new Image();i.src=path;art[id]=i}
 const gear={jacket:true,pants:true,gloves:true,boots:true};
 let state=E.create(),dirty=true,held=new Map(),pointers=new Map(),last=performance.now(),walkedAt=last;
-const iconFile={cookie:'../assets/items/cookie.png',sucker:'assets/sucker.svg',sandwich:'assets/sandwich.svg',coffee:'assets/coffee.svg',pastry:'assets/pastry.svg'};
+const iconFile={cookie:'../assets/items/cookie.png',sucker:'../assets/items/deli_sucker.png',sandwich:'../assets/items/deli_sandwich.png',coffee:'../assets/items/deli_coffee.png',pastry:'../assets/items/deli_pastry.png'};
 const coin='<img class="coin" src="../assets/items/coin.png" alt="">';
 function row(name,i,price='',img=''){return '<div class="row '+(state.cursor===i?'current':'')+'"><span class="which"><span class="cursor">'+(state.cursor===i?'▶':'')+'</span>'+(img?'<img src="'+img+'" alt="">':'')+name+'</span><span class="price">'+price+'</span></div>'}
 function panel(){if(!dirty)return;dirty=false;const o=$('overlay'),p=state.phase;o.hidden=p==='room';if(o.hidden){$('hint').textContent=E.DIR[state.facing]&&state.y<111?'A · Counter  •  D-pad Walk':'D-pad Walk · MENU';return}
