@@ -466,12 +466,12 @@ console.log('PASS Midway, actual route handoff, capped one-time reward, shared w
 
 // v36: landing is its own board-accessible room and requires moving to entrance.
 run("close();enter('schoolApproach',344,90);hasPass=true;wornPass='pass';equipped.board=true;equipped.bindings=true;startRun('ray');finishChair();cursor=0;select()");
-assert.equal(run('area'),'midway');assert.equal(run('player.x'),44);assert.equal(run('downhillSession'),null);
+assert.equal(run('area'),'midway');assert.equal(run('player.x'),24);assert.equal(run('downhillSession'),null);
 assert.equal(run("scenes.midway.entities.filter(e=>e.type==='board').length"),1);
 assert.equal(run("checkDoor(0,1)"),false);
 run("player.x=112;player.y=76;talk(entities.find(e=>e.type==='board'));select()");
 assert.equal(run("screen"),'map');run("back();back();close()");
-run("player.x=122;player.y=138;checkDoor(0,1)");assert.equal(run("screen"),'downhill');run("leaveDownhill()");
+run("player.x=339;player.y=94;checkDoor(1,0)");assert.equal(run("screen"),'downhill');run("leaveDownhill()");
 run("enter('schoolApproach',344,90);startRun('ray');finishChair();cursor=1;select();finishChair()");
 assert.equal(run('area'),'raySummit');assert.equal(run('responses[0].label'),'Ride down Ray’s');run('cursor=0;select()');
 assert.equal(run('area'),'chair');assert.equal(run('chairPhase'),'descend');
@@ -504,3 +504,24 @@ assert.equal(run("beginDownhillGear(downhillSession)"),false);run("leaveDownhill
 run("openBrowse('buy',catalog.findIndex(e=>e.id==='riding_gloves'));inspectBrowse();renderOverlay()");
 assert.match(overlay.innerHTML,/Coin pickup radius \+25%/);
 console.log('PASS one-start wax consumption and visible shop stat');
+// Build 38: two clean clinic attempts are required, no wallet payouts,
+ // Nadia’s optional one-time conversation and post-Stampede disappearance.
+run("close();downhillProgress={version:8,slots:[null,null,null,null],learned:[],landings:{},total:0,best:0};clinicLandings={};nadiaDeparted=false;enter('schoolApproach',257,135)");
+assert.equal(run("scenes.schoolApproach.entities.some(e=>e.type==='dani')"),true);
+run("daniTalk()");assert.match(run('dialogue[0]'),/here for the clinic/);
+run("select()");assert.match(run('responses[0].label'),/Ollie/);run("select()");
+assert.equal(run('downhillSession.clinic'),'ollie');let beforeClinicMoney=run('coins'),beforeClinicSun=run('sunTotal()');
+run("bankDownhill({routeId:'clinic-ollie',clinicMove:'ollie',clinicLandings:1});leaveDownhill();close()");
+assert.equal(run("clinicLandings.ollie"),1);assert.equal(run("downhillProgress.learned.includes('ollie')"),false);
+run("launchClinic('ollie');bankDownhill({routeId:'clinic-ollie',clinicMove:'ollie',clinicLandings:1});leaveDownhill();close()");
+assert.equal(run("downhillProgress.learned.includes('ollie')"),true);assert.equal(run('coins'),beforeClinicMoney);assert.equal(run('sunTotal()'),beforeClinicSun);
+run("enter('midway',190,98);nadiaBarked=false;nadiaApproach()");
+assert.match(run('dialogue[0]'),/Давай/);
+run("close();nadiaTalk();cursor=1;select()");assert.equal(run("downhillProgress.learned.includes('nosepress')"),false);
+run("nadiaTalk();cursor=0;select();close()");assert.equal(run("downhillProgress.learned.includes('nosepress')"),true);
+run("launchDownhill();bankDownhill({routeId:'stampede',score:100,coins:0,sunEligible:false});leaveDownhill();enter('midway',190,81)");
+assert.equal(run('nadiaDeparted'),true);assert.equal(run("nearest()?.type==='nadia'"),false);
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).nadiaDeparted,true);
+console.log('PASS Dani clinic earned move, Nadia Russian optional tutorial, and persisted departure');
+run("close();enter('schoolApproach',257,179)");walkTo('dani');assert.match(run('dialogue[0]'),/clinic/);
+console.log('PASS new instructor reachable from village path');

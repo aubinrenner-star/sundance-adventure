@@ -1,4 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const trained={version:8,learned:['ollie','nollie','nosepress','tailpress'],slots:['ollie','nollie','nosepress','tailpress']};
 let t=1000,events=[],listener={};const ctx2=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 const elements=new Map(),el=id=>{if(!elements.has(id))elements.set(id,{style:{},getContext:()=>ctx2,querySelectorAll:()=>[],querySelector:()=>null,classList:{add(){},remove(){},toggle(){}}});return elements.get(id)};
 const parent={postMessage:(m,origin)=>{assert.equal(origin,'https://example.test');events.push(JSON.parse(JSON.stringify(m)))}};
@@ -25,7 +26,7 @@ let fixture={id:'fixture',name:'Fixture',difficulty:'green',segments:[
  {id:'right',name:'Right branch',length:90,coins:[{id:'coin',y:10,x:80}],next:'merge'},
  {id:'merge',name:'Lower',length:80,coins:[{id:'coin',y:10,x:80}]}
 ]};
-function setup(){run('initialized=false;exitSent=false;run=null;mode="set";held.clear();padKey=null;last=0');msg({type:'sundance-run-init',runId:'r2',route:fixture,progress:{},equipment:{},woozy:false});run('start()')}
+function setup(){run('initialized=false;exitSent=false;run=null;mode="set";held.clear();padKey=null;last=0');msg({type:'sundance-run-init',runId:'r2',route:fixture,progress:trained,equipment:{},woozy:false});run('start()')}
 setup();
 run('run.trickScore=120;run.elapsed=25;run.score=120;checkTerrain(80,0,80,10);maybeFork(90,97,1000)');
 assert.equal(run('mode'),'fork');assert.match(el('ui').innerHTML,/Left branch/);assert.match(el('ui').innerHTML,/Right branch/);
@@ -41,7 +42,7 @@ msg({type:'sundance-run-pause',paused:false});assert.equal(run('paused'),false);
 run('updateFork(6500)');assert.equal(run('mode'),'fork');run('updateFork(7301)');assert.equal(run('segment.id'),'left');assert.equal(run('mode'),'ride');
 
 // Repetition and speed scoring unchanged from Lab 07.
-run('initialized=false;exitSent=false;run=null;mode="set"');msg({type:'sundance-run-init',runId:'r3',route:{id:'test',name:'Fixture'},progress:{}});run('start()');
+run('initialized=false;exitSent=false;run=null;mode="set"');msg({type:'sundance-run-init',runId:'r3',route:{id:'test',name:'Fixture'},progress:trained});run('start()');
 for(let i=0;i<6;i++)run("mode='air';jump={feature:FEATURES["+i+"],opened:0,peak:12};index=pickerSlots().indexOf('nollie');commit(100);finishJump()");
 run('run.elapsed=20;finish()');assert.equal(run('run.trickScore'),182);assert.equal(run('run.speedScore'),60);assert.equal(run('run.score'),242);assert.equal(run('run.sunEarned'),0);
 assert.ok(!fs.readFileSync('dist/downhill/game.js','utf8').includes('localStorage'));
@@ -54,7 +55,7 @@ if(fs.existsSync('dist/assets/trail-routes-v35.js')){
  let historical=JSON.parse(run('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35.stampede)'));
  for(let branch=0;branch<2;branch++){
   run('initialized=false;exitSent=false;run=null;mode="set";paused=false');
-  msg({type:'sundance-run-init',runId:'stampede'+branch,route:historical,progress:{}});
+  msg({type:'sundance-run-init',runId:'stampede'+branch,route:historical,progress:trained});
   run('start()');
   const first=run('segment.id');assert.equal(first,'stampede-upper');
   // Execute all six opportunities, rotating choices; simulate segment traversals.
@@ -107,3 +108,20 @@ run('woozy=true;run.speed=64;press("down")');assert.ok(run('run.speed')<55,'Bail
 assert.ok(events.some(e=>e.type==='sundance-run-start'&&e.runId==='gear37'));
 assert.equal(run('ridingStats({}).coinRadius'),8);
 console.log('PASS equipped-only stat effects, wax speed, and Baileys handicap');
+// Build 38: a new rider knows nothing, can ride and collect, and cannot select a locked trick.
+run('initialized=false;exitSent=false;run=null;mode="set";paused=false');
+msg({type:'sundance-run-init',runId:'fresh38',route:{id:'test',name:'No tricks'},progress:{version:8,slots:[null,null,null,null],learned:[]},equipment:{},woozy:false});
+assert.equal(run('state.slots.filter(Boolean).length'),0);
+assert.match(el('ui').innerHTML,/Attend Dani’s clinic/);
+run('openLibrary();libraryIndex=0');assert.equal(run('equip()'),false);
+run('mode="set";start()');assert.equal(run('enterFeature({id:"a",y:80,kind:"jump"},1000)'),false);
+run('checkTerrain(87,80,87,88)');assert.equal(run('run.coins'),1);assert.equal(run('mode'),'ride');
+// Clinic temporarily enables one move, even though the library is still locked.
+run('initialized=false;exitSent=false;run=null;mode="set"');
+msg({type:'sundance-run-init',runId:'clinic38',route:{id:'clinic-ollie',name:'Clinic'},progress:{version:8,slots:[null,null,null,null],learned:[]},clinicMove:'ollie',clinicNeeded:2,equipment:{}});
+assert.match(el('ui').innerHTML,/DANI’S CLINIC/);run('press("a")');
+for(let i=0;i<2;i++)run('run.crash=0;enterFeature({id:"practice'+i+'",y:'+(100+100*i)+',kind:"jump"},1000);commit(1100);finishJump()');
+assert.equal(run('run.landCounts.ollie'),2);assert.equal(run('state.landings.ollie'),0);
+run('finish()');assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='clinic38').result.clinicLandings,2);
+assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='clinic38').result.coins,0);
+console.log('PASS zero starter moves, locked library, ride without tricks, and real clinic practice');

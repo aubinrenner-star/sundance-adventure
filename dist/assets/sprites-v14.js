@@ -7,7 +7,7 @@ const SundanceSprites = (() => {
  for(const n of ['base',...Object.values(names)])layers[n]=load('assets/characters/layers-crew-v27/'+n+'.png');
  for(const sport of ['ski','snowboard'])for(let i=1;i<=4;i++)for(const motion of ['glide','turn-left','turn-right','brake']){const n=sport+'-student-'+i+'-'+motion;students[n]=load('assets/characters/student-motion/'+n+'.png')}
  for(const n of Object.keys(npcBounds))npcs[n]=load(npcBounds[n].image);
- for(const n of ['ski-flag','snowboard-flag','lift'])npcs[n]=load('assets/world/'+n+'.png');
+ for(const n of ['ski-flag','snowboard-flag','lift','dani','nadia','nadia-student','nadia-side','nadia-student-side'])npcs[n]=load('assets/world/'+n+'.png');
  function mode(key){return key.startsWith('ski-')?'ski':key.startsWith('snowboard-')?'snowboard':'walk'}
  function visible(key,eq){
    const kind=mode(key), active=new Map();

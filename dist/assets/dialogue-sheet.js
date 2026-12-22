@@ -290,6 +290,20 @@ const sundanceDialogueRows=Object.freeze({
   "baileys.share.no": "Never mind",
   "baileys.share.done": "{1}: Whoa. Feeling a little wobbly.",
   "baileys.share.refuse": "{1}: No thanks, I’m good.",
-  "liftie.slope.warn": "Hey, watch out! That’s an active run."
+  "liftie.slope.warn": "Hey, watch out! That’s an active run.",
+  "dani.clinic.greeting": "Oh, hey Blake! Are you here for the clinic?",
+  "dani.clinic.yes": "Yeah, teach me a trick!",
+  "dani.clinic.later": "Maybe later.",
+  "dani.clinic.choose": "Sweet! What do you want to practice?",
+  "dani.clinic.learned": "Nice! You’ve got it!",
+  "dani.clinic.retry": "Keep at it! Want to try again?",
+  "dani.clinic.gear": "Bring your snowboard and bindings to the clinic.",
+  "nadia.student.russian": "Давай, давай! Доворачивай до конца!",
+  "nadia.greeting": "Oh, hi Blake! Have you learned your Nose Press yet?",
+  "nadia.teach": "Not yet. Can you teach me?",
+  "nadia.later": "See you later.",
+  "nadia.trick": "Давай! Try it on the next run!",
+  "nadia.already": "Yep!",
+  "nadia.student.reply": "I’m working on my turns."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}
