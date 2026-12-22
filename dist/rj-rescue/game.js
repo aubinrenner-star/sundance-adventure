@@ -61,9 +61,11 @@ function render(){
  }
  if(state.phase!=='finish'&&state.phase!=='pop'){if(state.discovered)image('rj-buried',X+state.goal.x*TILE+7,Y+state.goal.y*TILE+13)}
  else{let t=state.phase==='pop'?Math.max(0,Math.min(1,(state.time-state.popStart)/.85)):1;let jump=Math.sin(t*Math.PI)*17;image('rj-rescued',X+state.goal.x*TILE+7,Y+state.goal.y*TILE+15-jump);if(t<1){for(let i=0;i<8;i++){let a=i*Math.PI/4;rect('#fff',X+state.goal.x*TILE+7+Math.cos(a)*20*t,Y+state.goal.y*TILE+7+Math.sin(a)*14*t,2,2)}}}
- if(state.roll){let r=state.roll,sy=Y+r.y*TILE;
-  if(r.warning>0){let sx=r.dir===1?1:151;rect('#efbf5d',sx,sy+1,8,12);rect('#78592d',sx+3,sy+3,2,5);rect('#78592d',sx+3,sy+9,2,2);for(let i=0;i<10;i+=2)rect('#f0cd79',X+i*TILE,sy+1,4,1)}
-  else{let cx=X+r.x*TILE+7,cy=sy+7;rect('#76a8c2',cx-5,cy-3,10,7);rect('#e9f6fa',cx-4,cy-5,8,10);rect('#fff',cx-3,cy-3,5,3);rect('#b1d6e5',cx-2,cy+2,6,3);rect('#d1e8ee',cx-6,cy+5,12,1)}
+ for(const r of state.activeRolls){
+  if(r.warning>0){
+   if(r.horizontal){const sy=Y+r.lane*TILE,sx=r.dir===1?1:151;rect('#efbf5d',sx,sy+1,8,12);rect('#78592d',sx+3,sy+3,2,5);rect('#78592d',sx+3,sy+9,2,2);for(let i=0;i<10;i+=2)rect('#f0cd79',X+i*TILE,sy+1,4,1)}
+   else{const sx=X+r.lane*TILE,sy=r.dir===1?14:125;rect('#efbf5d',sx+1,sy,12,8);rect('#78592d',sx+6,sy+1,2,4);rect('#78592d',sx+6,sy+6,2,1);for(let i=0;i<8;i+=2)rect('#f0cd79',sx+1,Y+i*TILE,1,4)}
+  }else{const cx=X+(r.horizontal?r.pos:r.lane)*TILE+7,cy=Y+(r.horizontal?r.lane:r.pos)*TILE+7;rect('#76a8c2',cx-5,cy-3,10,7);rect('#e9f6fa',cx-4,cy-5,8,10);rect('#fff',cx-3,cy-3,5,3);rect('#b1d6e5',cx-2,cy+2,6,3);rect('#d1e8ee',cx-6,cy+5,12,1)}
  }
  const px=X+state.x*TILE+7,py=Y+state.y*TILE+13;
  if(state.stun<=0||Math.floor(state.time*12)%2===0){image('blake',px,py);const [dx,dy]=E.DIR[state.facing],shx=px+dx*5,shy=py-7+dy*5;

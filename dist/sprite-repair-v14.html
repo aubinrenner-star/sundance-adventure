@@ -157,7 +157,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 100</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 101</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/dialogue-sheet.js?v=91"></script><script src="assets/lift-ride-v35.js?v=91"></script><script src="assets/trail-routes-v35.js?v=86"></script><script src="assets/mountain-hubs-v50.js"></script><script src="assets/bearclaw-rooms-v85.js?v=94"></script><script src="assets/bearclaw-market-v87.js?v=91"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -558,7 +558,7 @@ function freshStart(){
  if(!explicit)return false;
  let success=false;
  try{replaceActive({},'Before new game');success=true}catch{saveStartupWarning='Could not safely archive the previous game. Your current save was kept.'}
- try{history.replaceState(null,'','./index.html?build=100')}catch{}
+ try{history.replaceState(null,'','./index.html?build=101')}catch{}
  return success
 }
 const newGameThisLoad=freshStart();
@@ -799,7 +799,7 @@ function flushActive(){if(saveWritesPaused)return;const loc=saveLocation(),prog=
 function navigateActive(){
  // Keep this running page paused until its replacement has loaded.
  saveWritesPaused=true;restoringNamedSave=true;
- if(typeof location!=='undefined'){try{if(typeof location.replace==='function')location.replace('./index.html?build=100');else location.assign('./index.html?build=100')}catch{titleFailure('Saved. Please reopen the game to continue.')}}
+ if(typeof location!=='undefined'){try{if(typeof location.replace==='function')location.replace('./index.html?build=101');else location.assign('./index.html?build=101')}catch{titleFailure('Saved. Please reopen the game to continue.')}}
  return true
 }
 function titleFailure(message){titleNotice=message;screen='title';cursor=0;previousKey='';renderOverlay();return false}
@@ -1525,7 +1525,7 @@ function offerRJEncounter(d,m){
 }
 function startRJRescue(d=downhillSession){
  if(!d||d!==downhillSession||!d.rjOffered||!ownsAvalancheKit()||rjState!==1||rjSession)return false;
- clear();d.frame.hidden=true;overlay.classList.remove('downhill-choice');const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Dig RJ Out';frame.src='rj-rescue/?embedded=1&v=100';frame.setAttribute?.('aria-label','Dig RJ Out');
+ clear();d.frame.hidden=true;overlay.classList.remove('downhill-choice');const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Dig RJ Out';frame.src='rj-rescue/?embedded=1&v=101';frame.setAttribute?.('aria-label','Dig RJ Out');
  rjSession={frame,run:d,session:'rj-'+Date.now()+'-'+(++rjSequence),ready:false};screen='rj-rescue';overlay.hidden=true;document.querySelector('.screen').append(frame);render();return true
 }
 function finishRJRescue(outcome){
