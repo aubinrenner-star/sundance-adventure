@@ -77,7 +77,13 @@ function render(){
  $('hint').textContent=playing?'D-pad Aim / Move · A Shovel':state.phase==='finish'?'A · Continue': 'A · Select · MENU Pause';
 }
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',a:'a',z:'a',b:'b',x:'b',Enter:'a',Escape:'menu',m:'menu'},pointers=new Map();
-for(let b of document.querySelectorAll('[data-key]')){let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{b,k});b.classList.add('on');control(k,true)});let release=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);b.classList.remove('on');if(![...pointers.values()].some(p=>p.k===k))control(k,false)};for(let event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,release)}
-window.addEventListener('keydown',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)control(k,true)}});window.addEventListener('keyup',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();control(k,false)}});window.addEventListener('blur',()=>{state.held.clear();for(let {b} of pointers.values())b.classList.remove('on');pointers.clear()});
+function releasePointer(id,expected){const p=pointers.get(id);if(!p||(expected&&p.b!==expected))return;pointers.delete(id);p.b.classList.remove('on');if(![...pointers.values()].some(q=>q.k===p.k))control(p.k,false)}
+function releaseAll(){state.held.clear();for(const {b} of pointers.values())b.classList.remove('on');pointers.clear()}
+for(let b of document.querySelectorAll('[data-key]')){let k=b.dataset.key;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(pointers.has(e.pointerId))releasePointer(e.pointerId);if(E.DIR[k])for(const [id,p] of [...pointers])if(E.DIR[p.k]&&p.k!==k)releasePointer(id);b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{b,k});b.classList.add('on');control(k,true)});
+ const release=e=>releasePointer(e.pointerId,b);for(let event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,release)
+}
+window.addEventListener('pointerup',e=>releasePointer(e.pointerId));window.addEventListener('pointercancel',e=>releasePointer(e.pointerId));window.addEventListener('pagehide',releaseAll);
+window.addEventListener('keydown',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)control(k,true)}});window.addEventListener('keyup',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();control(k,false)}});window.addEventListener('blur',releaseAll);
 $('menu').onclick=toggle;
 function frame(t){let dt=Math.min(.08,Math.max(0,(t-last)/1000));last=t;if(!menu&&!hostPaused&&!sent)E.tick(state,dt);panel();render();requestAnimationFrame(frame)}panel();render();requestAnimationFrame(frame);
