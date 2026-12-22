@@ -1,0 +1,15 @@
+# Historic Handle Tow (review draft)
+
+The old surface lift is a distinct, reachable beginner area, not the three modern conveyor belts.
+- The resort's printed 2017 map labels Handle Tow at the Lower Village beginner area. [Period map](https://piste-maps.co.uk/Piste-Maps/USA/Sundance-Piste-Map-2017.pdf).
+- A local 2016 firsthand ski report recalls using the free handle tow for first lessons with his children and describes a short uphill walk there. [Beit Emmett, March 2016](https://beitemmett.blogspot.com/2016/03/yeti-eleven-sundance.html).
+- Ski Utah's 2021 beginner review also describes a free learner rope tow and short walk. [Ski Utah beginner runs](https://www.skiutah.com/blog/authors/yeti/the-best-beginner-and-intermediate).
+- The 2021 industry construction report distinguishes the former handle tow from the three SunKid conveyors replacing it. [SAM, November 2021](https://www.saminfo.com/construction-site-november-2021/).
+
+The game compresses the short village walk to a clearly marked trail gate (former temporary Ollie spot), opens a 192x256 beginner snowfield with lift cable/supports on the left and broad gentle open practice slope beside it. This is a stylized layout, not a surveyed building plan. The lift takes 3.6 seconds and requires skis/boots or snowboard/bindings but no pass. After reaching the top, ride down or look around; practice riding offers steering, up braking, down speed, pause/resume or return to tow base. No coins, lesson payment, tricks or health changes are granted. All rides return to the safe tow apron. Leaving/reloading mid-ride likewise restores to the apron; arrival on foot preserves the location. The signed southern exit returns directly to the village trail gate. Map marker uses the period map's existing Handle Tow base/summit anchors.
+
+Ollie retains the approved pink standing skier sprite, now at the learner hill rather than Ray's terminal. Aubin's existing check-in quest still credits the same persistent Ollie flag when Blake talks to her. No new reward or friend quest is added. Riding together can be layered onto this hub later.
+
+Verification: collision-aware BFS and actual walk/interact through the village gate and Ollie; equipment/pass distinction; timed ascent; steerable descent; pause; no payouts; save and reload; signed exit. Existing full game-flow suite also passes.
+
+Revised approved layout: the three prominent signs use fitted yellow trail-sign boards with the existing Monogram Extended text rather than floating text plates. The tow now has a detailed low loop, fixed moving grips travelling up and down opposite strands, return-side roller brackets, compact drive and return bullwheels, and load markers. This represents the old lift type rather than reproducing an unverified exact terminal design. The period firsthand account confirms grasping a bar to tow uphill, and [SunKid’s surface-lift reference](https://parkswatchscotland.co.uk/wp-content/uploads/2016/06/2014_0251_DET-VISUAL_INFORMATION_-_TOW_LIFT-100105314.pdf) illustrates a steel cable with fixed handle attachments.

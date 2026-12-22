@@ -324,6 +324,26 @@ const sundanceDialogueRows=Object.freeze({
   "kids.complete.again": "Aubin: Thanks for checking on the kids!",
   "kids.ollie.greeting": "Ollie: Hi, Dad!",
   "kids.ollie.okay": "Ollie: I’m doing great!",
-  "rj.kit.correction": "Blake: Actually, I don’t have one."
+  "rj.kit.correction": "Blake: Actually, I don’t have one.",
+  "ollie.worm.ask": "Ollie: Dad, I’m not riding the Handle Tow without my Wormie!",
+  "ollie.worm.help": "I’ll find one.",
+  "ollie.worm.need": "Ollie: The Ski Shop has them. It keeps my ski tips together!",
+  "ollie.worm.give": "Give Wormie",
+  "ollie.worm.thanks": "Ollie: Thanks, Dad! Now we can practice together!",
+  "ollie.burn.start": "Ollie: When I’m brave enough to ski without it, we can burn the worm!",
+  "ollie.ride.together": "Ride Handle Tow together",
+  "ollie.simon.ready": "Ollie: Let’s practice Pizza and French Fries!",
+  "ollie.simon.start": "Start practice",
+  "ollie.simon.more": "Ollie: Let’s do that again! I’m getting better.",
+  "ollie.simon.brave": "Ollie: I can ski without my Wormie now! Let’s go to the fire pit!",
+  "ollie.fire.ask": "Ollie: I’m ready! Bye, Wormie!",
+  "ollie.fire.confirm": "Burn the Worm",
+  "ollie.fire.done": "Ollie: I did it! Can I ride with you sometime?",
+  "ollie.join": "Ride with me",
+  "ollie.fire.later": "Maybe later",
+  "ollie.leave": "Wait here",
+  "ollie.joined": "Ollie: Yay! Let’s go!",
+  "ollie.wait": "Ollie: Okay! I’ll be at Handle Tow.",
+  "ollie.later": "Later"
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}

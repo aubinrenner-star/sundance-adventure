@@ -12,6 +12,8 @@ const required=loadKeys(entries[0]);
 assert.ok(required.size>250,'Missing game dialogue keys');
 for(const file of entries)assert.deepEqual(loadKeys(file),required,'Dialogue keys differ across '+file);
 for(const key of dynamicKeys)required.add(key);
+const ollieDictionary=fs.readFileSync("dist/index.html","utf8").match(/const ollieLines=\{([\s\S]*?)\n\};/)[1];
+for(const [,key] of ollieDictionary.matchAll(/^[ \t]*'(ollie\.[^']+)':/gm))required.add(key);
 const input=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
 const rows=(Array.isArray(input)?input:input.values);
 assert.deepEqual(rows[0],['Stable key','Area / speaker','Type','In-game wording','Substitutions (leave intact)'],'Read only Live Dialogue!A4:E400');

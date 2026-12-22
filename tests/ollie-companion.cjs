@@ -1,0 +1,32 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),P=require('../dist/pipeline/engine.js');
+const origin='https://game.local',events=[],nested=[],handlers={},draws=[],nodes=new Map();let iframe;
+const g=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});g.drawImage=(im,...coords)=>draws.push([im.src,...coords]);
+const el=id=>{if(!nodes.has(id))nodes.set(id,{style:{},getContext:()=>g,querySelectorAll:()=>[],querySelector:()=>null,classList:{add(){},remove(){},toggle(){}},append(x){iframe=x}});return nodes.get(id)};
+const doc={getElementById:el,querySelectorAll:()=>[],querySelector:()=>null,createElement(tag){if(tag==='iframe')return {contentWindow:{postMessage:m=>nested.push(m)},remove(){this.removed=true}};return {getContext:()=>g,toDataURL:()=> 'data:image/png;base64,TEST'}}};
+class ImageMock{constructor(){this.complete=true;this.naturalWidth=56;this.naturalHeight=84}}
+const parent={postMessage:m=>events.push(m)},c=vm.createContext({document:doc,SundanceSprites:{blake(){}},Image:ImageMock,parent,window:{},location:{origin},addEventListener:(k,h)=>(handlers[k]??=[]).push(h),requestAnimationFrame(){},performance:{now:()=>1000},console});
+vm.runInContext(fs.readFileSync('dist/downhill/game.js','utf8')+'\n'+fs.readFileSync('dist/assets/trail-routes-v35.js','utf8'),c);
+const r=s=>vm.runInContext(s,c),send=(source,data,o=origin)=>handlers.message.forEach(fn=>fn({source,data,origin:o}));
+const route=JSON.parse(r('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35["bishops-bowl"])'));
+function setup(companionOllie,extra={}){r('initialized=false;exitSent=false;paused=false;run=null;pipeSession=null;mode="set"');send(parent,{type:'sundance-run-init',runId:'ollie-run',route,health:5,pipelineEnabled:true,companionOllie,progress:{},...extra});r('start()')}
+send({}, {type:'sundance-run-init',runId:'fake',route,companionOllie:true});assert.equal(r('initialized'),false);send(parent,{type:'sundance-run-init',runId:'fake',route,companionOllie:true},'https://wrong.local');assert.equal(r('initialized'),false);
+setup(false);assert.equal(r('ollieCompanion'),null);assert.equal(r('drawOllie(run.y)'),false);
+setup('true');assert.equal(r('ollieCompanion'),null,'strict boolean opt-in');
+setup(true,{clinicMove:'ollie'});assert.equal(r('ollieCompanion'),null,'no companion in clinic');
+setup(true);assert.ok(r('ollieCompanion'));r('travelTo("bishop-bowl");run.y=110;run.x=80;run.speed=32;updateOllieCompanion(.05)');assert.equal(r('ollieCompanion.segment'),'bishop-bowl');assert.ok(r('ollieCompanion.y<run.y'));
+const before=r('JSON.stringify(run)');r('updateOllieCompanion(.2);drawOllie(run.y)');assert.equal(r('JSON.stringify(run)'),before);assert.equal(r('health'),5);assert.ok(draws.at(-1)[0].includes('Ollie-Ski-Glide.png'));assert.equal(draws.at(-1).at(-1),24);
+r('run.speed=0;drawOllie(run.y)');assert.ok(draws.at(-1)[0].includes('Ollie-Ski-Wedge.png'));
+r('rjCompanion={segment:segment.id,x:80,y:90,popAt:0};for(let i=0;i<10;i++){updateRJCompanion(.05);updateOllieCompanion(.05)}');assert.ok(r('rjCompanion.x-ollieCompanion.x')>15,'both children separated laterally');
+r('run.coins=1;travelTo("pipeline-upper")');assert.equal(r('mode'),'pipeline');send({}, {type:'sundance-pipeline-ready'});assert.equal(r('pipeSession.ready'),false);send(iframe.contentWindow,{type:'sundance-pipeline-ready'});assert.equal(nested.at(-1).companionOllie,true);assert.equal(nested.at(-1).companionRJ,true);assert.equal(nested.at(-1).coinAllowance,2);
+send(iframe.contentWindow,{type:'sundance-pipeline-complete',health:5,score:100,coins:1,time:15,landCounts:{},falls:0});assert.equal(r('mode'),'ride');assert.equal(r('segment.id'),'long-hollow-junction');r('run.y=20;updateOllieCompanion(.05)');assert.equal(r('ollieCompanion.segment'),'long-hollow-junction');assert.equal(r('run.coins'),2);assert.equal(r('health'),5);r('finish()');assert.equal(r('ollieCompanion'),null);
+setup(true);r('exitRun()');assert.equal(r('ollieCompanion'),null);setup(true);r('startRescue()');assert.equal(r('ollieCompanion'),null);
+setup(true);r('travelTo("bishop-bowl");travelTo("pipeline-upper")');send(iframe.contentWindow,{type:'sundance-pipeline-ready'});send(iframe.contentWindow,{type:'sundance-pipeline-health',health:0});send(iframe.contentWindow,{type:'sundance-pipeline-rescue',previousHealth:0,health:5});assert.equal(r('ollieCompanion'),null);
+console.log('PASS Ollie strict authenticated opt-in, glide/wedge size, no state effects, separate RJ line, through Pipeline and Long Hollow, absent clinic/finish/quit/rescue');
+const pc={},pn=new Map(),pm=[],cp={postMessage:m=>pm.push(m)},w={parent:cp,addEventListener:(k,h)=>pc[k]=h};const pe=id=>{if(!pn.has(id))pn.set(id,{getContext:()=>g,classList:{add(){},remove(){},toggle(){}}});return pn.get(id)};
+const ctx=vm.createContext({Pipeline:P,window:w,location:{origin,search:'?embedded=1'},URLSearchParams,document:{getElementById:pe,querySelectorAll:()=>[]},Image:ImageMock,localStorage:{getItem(){throw Error('forbidden')},setItem(){throw Error('forbidden')}},performance:{now:()=>0},requestAnimationFrame(){}});
+vm.runInContext(fs.readFileSync('dist/pipeline/game.js','utf8'),ctx);const q=s=>vm.runInContext(s,ctx),ps=(data,source=cp,o=origin)=>pc.message({data,source,origin:o});
+ps({type:'sundance-pipeline-init',companionOllie:true},{},origin);assert.equal(q('parentReady'),false);ps({type:'sundance-pipeline-init',companionOllie:true},cp,'https://wrong.local');assert.equal(q('parentReady'),false);
+ps({type:'sundance-pipeline-init',companionOllie:true,companionRJ:true,health:5,learned:[]});q('state.phase="ride";state.time=3');const old=q('JSON.stringify(state)');assert.equal(q('drawOlliePipeline()'),true);assert.ok(draws.at(-1)[0].endsWith('Ollie-Ski-Glide.png'));assert.equal(draws.at(-1).at(-1),46);assert.equal(q('JSON.stringify(state)'),old);assert.ok(q('Math.abs(ollieCarveX(2))<.6'));q('state.phase="finish"');assert.equal(q('drawOlliePipeline()'),false);q('state.phase="rescue"');assert.equal(q('drawOlliePipeline()'),false);console.log('PASS Pipeline authenticated Ollie flag, gentle cosmetic carve, no game state mutation, no terminal drawing');
+for(const [name,width,height] of [['Ollie-Ski-Glide.png',66,96],['Ollie-Ski-Wedge.png',83,96]]){const png=fs.readFileSync('dist/assets/characters/'+name);assert.equal(png.readUInt32BE(16),width);assert.equal(png.readUInt32BE(20),height)}
+console.log('PASS both actual approved Ollie motion assets present at original dimensions');
