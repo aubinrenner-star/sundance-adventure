@@ -13,3 +13,5 @@ Standalone /pipeline/ only, not yet integrated into main mountain route, never d
 - Version 67: larger non-overlapping detail panel with concise name / points / type, actual trick pose preview on loadout selections, no redundant (A) after Prepare tricks, thicker landing bar and LAND NOW cue aligned exactly with existing green timing window.
 
 - v70: faster lateral wall-to-wall response and recovery, unchanged B timing, 24 spaced collectible opportunities (16 ground, eight air), no main-wallet integration.
+
+- v72: descent progress ramps lateral speed 1.15→1.75 and forward momentum target 44→69, cap 52→82, giving larger late jumps and quicker wall-to-wall motion without altering the strict B timing percentages or 24 collectible placements.

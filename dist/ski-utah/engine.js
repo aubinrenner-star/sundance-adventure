@@ -23,9 +23,10 @@ function step(s){
  if(grow){s.catches++;if(!spawn(s)){finish(s,'FULL CLASS!');return true}}
  return true
 }
-function tick(s,ms){if(s.phase!=='play')return;s.time+=Math.max(0,ms);s.elapsed+=Math.max(0,Math.min(ms,STEP_MS*3));while(s.elapsed>=STEP_MS&&s.phase==='play'){s.elapsed-=STEP_MS;step(s)}}
-function visualPosition(s,index){const p=s.snake[index];if(!p||s.phase!=='play'||!s.previous)return p;const a=s.previous[index]||s.previous.at(-1)||p;const t=Math.max(0,Math.min(1,s.elapsed/TWEEN_MS));return {...p,x:a.x+(p.x-a.x)*t,y:a.y+(p.y-a.y)*t}}
-function cleanRecord(r){return {best:Math.max(0,Math.floor(Number(r?.best)||0)),demoCoins:Math.max(0,Math.floor(Number(r?.demoCoins)||0))}}
-function bankRecord(r,catches){const v=cleanRecord(r),score=Math.max(0,Math.floor(Number(catches)||0));if(score<=v.best)return {...v,earned:0};return {best:score,demoCoins:v.demoCoins+1,earned:1}}
-const api={W,H,STEP_MS,TWEEN_MS,DIR,visualPosition,create,start,turn,step,tick,spawn,bankRecord,cleanRecord};if(typeof module!=='undefined')module.exports=api;else root.SkiUtah=api;
+function stepDuration(s){return Math.max(115,STEP_MS-5*Math.max(0,s.catches-3))}
+function tick(s,ms){if(s.phase!=='play')return;s.time+=Math.max(0,ms);s.elapsed+=Math.max(0,Math.min(ms,STEP_MS*3));while(s.elapsed>=stepDuration(s)&&s.phase==='play'){s.elapsed-=stepDuration(s);step(s)}}
+function visualPosition(s,index){const p=s.snake[index];if(!p||s.phase!=='play'||!s.previous)return p;const a=s.previous[index]||s.previous.at(-1)||p;const t=Math.max(0,Math.min(1,s.elapsed/Math.min(TWEEN_MS,stepDuration(s)*.55)));return {...p,x:a.x+(p.x-a.x)*t,y:a.y+(p.y-a.y)*t}}
+function cleanRecord(r){return {best:Math.max(0,Math.floor(Number(r?.best)||0)),demoCoins:Math.max(0,Math.floor(Number(r?.demoCoins)||0)),sunDollars:Math.max(0,Math.floor(Number(r?.sunDollars)||0))}}
+function bankRecord(r,catches){const v=cleanRecord(r),score=Math.max(0,Math.floor(Number(catches)||0));if(score<=v.best)return {...v,earned:0};return {best:score,demoCoins:v.demoCoins,sunDollars:v.sunDollars+1,earned:1}}
+const api={W,H,STEP_MS,TWEEN_MS,stepDuration,DIR,visualPosition,create,start,turn,step,tick,spawn,bankRecord,cleanRecord};if(typeof module!=='undefined')module.exports=api;else root.SkiUtah=api;
 })(typeof window==='undefined'?globalThis:window);

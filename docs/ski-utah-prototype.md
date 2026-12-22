@@ -11,3 +11,5 @@ Deferred IDEA ONLY: Rob's Ski Utah quest (friend overwhelmed by large class; Bla
 Tests cover initial two students, exact growth per coin, safe spawn, legal grid turns, tail vacating, self/tree collision, full board finish, strict record ties/reload, real source UI in mocked console DOM/canvas physical control and replay. No actual iPhone visual browser verification performed.
 
 - v70: 245 ms steps and two queued legal turns; 105 ms sprite glide between true grid positions, slightly larger smoother-rendered existing person sprites. Actual coin and body/wall collisions remain grid-based.
+
+- v72: first three catches retain 245ms cadence; subsequent catches speed up by 5ms to a safe 115ms minimum with smooth movement and two legal buffered turns. A strictly better class score now earns one demo Sun Dollar, not a regular coin. Existing best and prior demo coins retained; no conversion to Sun Dollars or master integration.

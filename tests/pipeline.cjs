@@ -36,11 +36,11 @@ console.log('PASS physical D-pad/A loadout and trick selection, menu pause, resu
 const sweep=P.create(loadout,4321);P.start(sweep);
 function smoothCarve(s,wall){
  const k=wall<0?'left':'right';P.input(s,k,true);let ticks=0;
- while(!s.air){const x=s.x;P.tick(s,.01);ticks++;if(!s.air){assert.ok(Math.abs(s.x-x)<=.0147,'lateral ground move must remain continuous');assert.ok(Math.abs(s.v)<=1.461)}assert.ok(ticks<180,'wall-to-wall should be prompt')}
+ while(!s.air){const x=s.x;P.tick(s,.01);ticks++;if(!s.air){assert.ok(Math.abs(s.x-x)<=.0176,'lateral ground move must remain continuous');assert.ok(Math.abs(s.v)<=1.751)}assert.ok(ticks<180,'wall-to-wall should be prompt')}
  P.input(s,k,false);assert.equal(s.air.wall,wall);return ticks/100;
 }
 const firstSweep=smoothCarve(sweep,-1);assert.ok(firstSweep<.95);
-land(sweep,0);const oppositeSweep=smoothCarve(sweep,1);assert.ok(oppositeSweep<1.25);land(sweep,1);
+land(sweep,0);const oppositeSweep=smoothCarve(sweep,1);assert.ok(oppositeSweep<1.55);land(sweep,1);
 assert.equal(sweep.bestCombo,2);
 console.log('PASS fast continuous carving: first lip '+firstSweep.toFixed(2)+'s, opposite lip '+oppositeSweep.toFixed(2)+'s');
 let lap=P.create(loadout,783);P.start(lap);let side=-1,choice=0,loops=0;
@@ -51,3 +51,6 @@ while(lap.phase==='ride'&&loops++<60){
 assert.equal(lap.phase,'finish');assert.equal(lap.distance,P.LENGTH);assert.equal(lap.falls,0);assert.ok(lap.bestCombo>=12);assert.ok(lap.coins.size<10,'typical sweeping lap must collect single-digit coins');
 const straight=P.create(loadout);P.start(straight);while(straight.phase==='ride')P.tick(straight,.06);assert.equal(straight.coins.size,4);
 console.log('PASS full sweeping lap: combo '+lap.bestCombo+', coins '+lap.coins.size+' / 24, score '+lap.score+'; straight lap '+straight.coins.size+' coins');
+
+const rampEarly=P.create(loadout);P.start(rampEarly);const earlyTime=smoothCarve(rampEarly,-1),earlyPeak=rampEarly.air.peak;
+const rampLate=P.create(loadout);P.start(rampLate);rampLate.distance=P.LENGTH*.9;tick(rampLate,3);const lateTime=smoothCarve(rampLate,-1),latePeak=rampLate.air.peak;assert.ok(lateTime<earlyTime);assert.ok(latePeak>earlyPeak);assert.ok(rampLate.speed>rampEarly.speed);assert.ok(P.momentum(rampLate).cap>P.momentum(rampEarly).cap);console.log('PASS controlled opening, later fast carving and greater jump height');
