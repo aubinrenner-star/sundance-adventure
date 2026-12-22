@@ -4,7 +4,7 @@
 root.SundanceAudioManifest={
  version:1,
  scenes:{
-  title:null,village:null,cabin:null,lift:null,downhill:null,pipeline:null,park:null,
+  title:null,village:null,deli:null,cabin:null,lift:null,downhill:null,pipeline:null,park:null,
   lesson:null,'handle-tow':null,'ollie-simon':null,'rj-rescue':null,'boot-hill':null,
   mandan:null,nacho:null,'ski-utah':null,'snow-cannon':null,'trail-lab':null,'tamedog-lab':null,
   shop:null,interior:null,'fire-pit':null,results:null,creekside:null,yurt:null,'ski-shop':null,summit:null,'general-store':null

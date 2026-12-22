@@ -369,6 +369,9 @@ const sundanceDialogueRows=Object.freeze({
   "cam.trip.hike": "Let’s splitboard.",
   "cam.trip.complete": "Thanks, man. I’m going to go do a couple more runs.",
   "cam.trip.descend": "Cam: Let’s ride down together!",
-  "cam.trip.carry": "Cam: I’m sticking to splitboarding. I’ll catch you later."
+  "cam.trip.carry": "Cam: I’m sticking to splitboarding. I’ll catch you later.",
+  "cam.trip.ditched": "You ditched me! Want to go again?",
+  "cam.trip.retry": "Yeah, let’s go again.",
+  "cam.trip.retryLater": "Not right now."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}
