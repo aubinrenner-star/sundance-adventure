@@ -19,6 +19,7 @@ const SundanceLiftRide = (() => {
     front: load(root + 'chair-frame-front.png'),
     midway: load(root + 'midway-station-sign.png'),
     stampede: load(root + 'stampede-green-trail-sign.png'),
+    outlaw: load(root + 'outlaw-green-trail-sign.svg'),
     station: load(root + 'midway-terminal-clean.png'),
     pines: ['pine-tall.png', 'pine-medium.png', 'pine-small.png'].map(n => load(winter + n)),
     board: load(root + 'yard-sale-special-dangling.png'),
@@ -108,10 +109,11 @@ const SundanceLiftRide = (() => {
     const w = 52 * s, h = 58.5 * s;
     if (y + h >= -2 && y < 144) {
       // The historical Ray's terminal is reused; the first Ray's unloading
-      // point is named Midway, and only Stampede is marked as an exit.
+      // point is named Midway, with both green exits clearly marked.
       terminalBase(ctx,80-w/2,y,w,h);
       pic(ctx, assets.midway, 8, y + 47 * s, 54 * s, 22 * s);
-      pic(ctx, assets.stampede, 89, y + 62 * s, 69 * s, 22 * s);
+      pic(ctx, assets.outlaw, 1, y + 70 * s, 77 * s, 22 * s);
+      pic(ctx, assets.stampede, 89, y + 70 * s, 69 * s, 22 * s);
     }
   }
   function gearBoard(equipped) {
@@ -198,6 +200,6 @@ const SundanceLiftRide = (() => {
     ctx.restore();
     return true;
   }
-  function drawGround(ctx){ctx.save();ctx.imageSmoothingEnabled=false;terminalBase(ctx,54,10,52,59);pic(ctx,assets.midway,11,64,54,22);pic(ctx,assets.stampede,84,83,69,22);ctx.restore()}
-  return {draw,drawGround, phasePose, ready: () => [assets.approved, assets.back, assets.front, assets.midway, assets.stampede, assets.station, ...assets.pines].every(ready)};
+  function drawGround(ctx){ctx.save();ctx.imageSmoothingEnabled=false;terminalBase(ctx,54,10,52,59);pic(ctx,assets.midway,53,58,54,22);pic(ctx,assets.outlaw,1,83,77,22);pic(ctx,assets.stampede,84,83,69,22);ctx.restore()}
+  return {draw,drawGround, phasePose, ready: () => [assets.approved, assets.back, assets.front, assets.midway, assets.stampede, assets.outlaw, assets.station, ...assets.pines].every(ready)};
 })();

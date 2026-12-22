@@ -140,7 +140,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 39</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 40</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/dialogue-sheet.js"></script><script src="assets/lift-ride-v35.js"></script><script src="assets/trail-routes-v35.js"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -275,12 +275,9 @@ const villageScene=scene('ticketApproach',46*tile,24*tile,s=>{
  winterPaths([...pathRects,[48,368,32,16],[640,40,48,48],[creek20.gateX-10,221,20,25],[fire20.x-10,222,20,fire20.y-fire20.r-215]]);
  let reserved=new Set(lowerLayout.paths);for(let yy=15;yy<=23;yy++)for(let xx=22;xx<=42;xx++)reserved.add(xx+','+yy);for(let y=1;y<=8;y++)for(let x=29;x<=37;x++)reserved.add(x+','+y);
  for(let p of lowerLayout.pieces)for(let x=p.x-1;x<=p.x+p.w;x++)for(let y=p.y-1;y<=p.y+p.h;y++)reserved.add(x+','+y);
- for(let y=3;y<=22;y++)for(let x=2;x<=45;x++){if(reserved.has(x+','+y)||(x>=36&&x<=40&&y<=6))continue;let n=(x*53+y*79+x*y*17)%101;if(n<16){tree((x-1)*tile,(y-1)*tile);block(s,(x-1)*tile,(y-1)*tile+4,14,11)}else if(n<49)snowDetail(x*tile-9,y*tile-5,n%3)}
- for(let p of lowerLayout.pieces.filter(p=>p.kind==='tree')){let [x,y]=footprint(p);if(x>=345&&x<=652&&y>=224&&y<=337)continue;tree(x,y);block(s,x,y+4,14,11)}
- // Open active ski slope behind Ray's, stopping the forest at the ski-school lineup.
- ctx.fillStyle='#edf5fc';ctx.fillRect(584,0,152,157);
- winterPaths([[608,0,128,154],[640,40,48,48]]);
- s.obstacles=s.obstacles.filter(o=>!(o.x>=584&&o.y<157));
+ for(let y=3;y<=22;y++)for(let x=2;x<=45;x++){if(reserved.has(x+','+y)||(x>=36&&x<=40&&y<=6)||((x-1)*tile>=688&&(y-1)*tile<145))continue;let n=(x*53+y*79+x*y*17)%101;if(n<16){tree((x-1)*tile,(y-1)*tile);block(s,(x-1)*tile,(y-1)*tile+4,14,11)}else if(n<49)snowDetail(x*tile-9,y*tile-5,n%3)}
+ for(let p of lowerLayout.pieces.filter(p=>p.kind==='tree')){let [x,y]=footprint(p);if((x>=345&&x<=652&&y>=224&&y<=337)||(x>=688&&y<145))continue;tree(x,y);block(s,x,y+4,14,11)}
+ // The original walkable path is painted once above. The narrow active run beside it is plain textured snow, not a second path overlay. Its outer trees stay intact; only in-slope trees are omitted.
  let a=placeArt(s,'booth','booth',48,56);block(s,a.x+5,a.y+12,a.w-10,a.h-12);add(s,a.cx,a.bottom+5,'ticket','Ticket window');
  a=placeArt(s,'tickets','tickets',48,20);block(s,a.cx-3,a.bottom-8,6,8);
  a=placeArt(s,'map','map-board',68,52);block(s,a.x+4,a.y+2,a.w-8,a.h-6);add(s,a.cx,a.bottom+5,'board','Trail Map');
@@ -393,8 +390,8 @@ scene('midway',448,144,s=>{
  for(let x=0;x<448;x+=16){ctx.fillStyle=x%32?'#f4f9fc':'#f2f8fc';ctx.fillRect(x,61,16,56);for(let k=0;k<3;k++){ctx.fillStyle='#dcebf5';ctx.fillRect(x+(k*5+3)%12,65+(k*17+x)%48,2,1)}}
  s.obstacles=s.obstacles.filter(o=>!((o.x<16||o.x>432)&&o.y<117&&o.y+o.h>61));
  grove(s,[[15,27],[87,22],[125,19],[248,17],[328,29],[416,25],[23,130],[126,130],[218,130],[321,131],[430,131]]);
- block(s,52,58,6,9);block(s,164,58,6,9);block(s,203,17,60,44);block(s,395,58,7,10);
- add(s,52,76,'outlawSign','Outlaw Trail');add(s,233,72,'board','Trail Map');add(s,318,81,'nadia','Nadia');add(s,285,81,'nadia-student','Ski student');add(s,395,76,'stampede','Stampede');
+ block(s,174,81,6,8);block(s,152,17,60,44);block(s,257,55,6,9);
+ add(s,193,72,'board','Trail Map');add(s,259,70,'trailPost','Trail directions');add(s,390,81,'nadia','Nadia');add(s,356,81,'nadia-student','Ski student');
 });
 scene('raySummit',160,144,s=>{snow(s);winterPaths([[47,0,76,144]]);grove(s,[[20,45],[140,45],[22,96]]);block(s,54,15,52,44);add(s,80,83,'summitExit','Ride down Ray’s');label(s,80,72,'Ray’s Summit',70)});
 scene('run',160,288,s=>{snow(s);const trail=[];for(let y=16;y<272;y+=16){let center=80+Math.round(19*Math.sin(y/48));trail.push([center-32,y,64,16])}winterPaths(trail);for(const [x,y] of trail){if(y%32===0){for(let tx of [x-14,x+67]){tree(tx,y);block(s,tx,y+4,14,12)}}}flag(49,246);flag(111,246);box(49,246,64,2,'r');label(s,80,250,'FINISH',38);add(s,80,259,'finish','Finish lap')});
@@ -604,7 +601,7 @@ function restoreNamedSlot(i,reload=true){
   localStorage.setItem('sundance-before-load-v1',JSON.stringify(before));
   try{for(const k of gameSaveKeys){if(typeof item.data[k]==='string')localStorage.setItem(k,item.data[k]);else localStorage.removeItem(k)}}
   catch(error){for(const k of gameSaveKeys){if(typeof before[k]==='string')localStorage.setItem(k,before[k]);else localStorage.removeItem(k)}throw error}
-  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=39')}
+  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=40')}
   return true;
  }catch{screen='saves';setSaveNotice('Could not load this save.');return false}
 }
@@ -885,7 +882,7 @@ function camFire(){
 let nadiaBarked=false,nadiaFacingBlake=false;
 function daniTalk(){say([dialogueText("dani.clinic.greeting")],[{label:dialogueText("dani.clinic.yes"),action:()=>say([dialogueText("dani.clinic.choose")],[...Object.entries(clinicMoves).map(([id,name])=>({label:name+(downhillProgress.learned.includes(id)?' ✓':(' '+(clinicLandings[id]||0)+'/2')),action:()=>launchClinic(id)})),{label:'Leave',action:close}])},{label:dialogueText("dani.clinic.later"),action:close}])}
 function nadiaTalk(){if(nadiaDeparted)return close();const greet=()=>{nadiaFacingBlake=true;say([dialogueText("nadia.greeting")],downhillProgress.learned.includes('nosepress')?[{label:dialogueText("nadia.already"),action:()=>say([dialogueText("nadia.trick")])},{label:dialogueText("nadia.later"),action:close}]:[{label:dialogueText("nadia.teach"),action:()=>{teachTrick('nosepress');say([dialogueText("nadia.trick")])}},{label:dialogueText("nadia.later"),action:close}]);};if(!nadiaBarked){nadiaBarked=true;say([dialogueText("nadia.student.russian")],[],false,greet)}else greet()}
-function nadiaApproach(){if(area==='midway'&&screen==='world'&&!nadiaDeparted&&!nadiaBarked&&Math.hypot(player.x-318,player.y-81)<=27){nadiaBarked=true;clear();say([dialogueText("nadia.student.russian")]);return true}return false}
+function nadiaApproach(){if(area==='midway'&&screen==='world'&&!nadiaDeparted&&!nadiaBarked&&Math.hypot(player.x-390,player.y-81)<=27){nadiaBarked=true;clear();say([dialogueText("nadia.student.russian")]);return true}return false}
 function talk(e){
  switch(e.type){
  case 'ticket': ticket();break;
@@ -917,14 +914,14 @@ function talk(e){
  case 'lift':if(area==='schoolApproach')liftiePassCheck();else liftGreeting();break;
  case 'practice':if(ridingCheck())say([dialogueText("talk.practice.line.1")],[{label:dialogueText("talk.practice.reply.1"),action:()=>startRun('practice')},{label:dialogueText("talk.practice.reply.2"),action:close}]);break;
  case 'unload':finishChair();break;
- case 'outlawSign':say(['Outlaw Trail','Scoot left to the trail entrance.']);break;case 'stampede':say(['Stampede','Scoot right to the trail entrance.']);break;case 'summitExit':startReturnRay();break;
+ case 'trailPost':say(['← Outlaw Trail','Stampede →']);break;case 'summitExit':startReturnRay();break;
  case 'finish':let done=rideMode;if(done==='ray'||done==='practice'){runMarks[done]=true;saveProgress()}rideMode='';exitBuilding();say([(done==='lesson' ? dialogueText("talk.finish.line.1") : (done==='practice' ? dialogueText("talk.finish.line.2") : dialogueText("talk.finish.line.3")))]);break;
  case 'board':boardOptions();break;
  }
 }
 function nearest(){let px=player.x,py=player.y-3;let [dx,dy]=({u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]})[player.facing]||[0,1];return entities.filter(e=>(!nadiaDeparted||!['nadia','nadia-student'].includes(e.type))&&(e.type!=='student'||e.index>=studentsUsed[e.sport])&&(e.type!=='sunDollar'||!foundItems[e.sunId||'sundollar'])).map(e=>{if(e.type!=='car')return {e,d:Math.hypot(e.x-player.x,e.y-player.y)};let left=e.x-12,right=e.x+12,top=e.y-35,bottom=e.y-3;let ax=Math.max(left,Math.min(px,right)),ay=Math.max(top,Math.min(py,bottom)),distance=Math.hypot(ax-px,ay-py);let facing=(e.x-px)*dx+(e.y-19-py)*dy;return {e,d:distance<=14?distance+(facing<0?18:0):Infinity}}).filter(o=>o.d<=21).sort((a,b)=>a.d-b.d)[0]?.e}
 function valid(x,y){let s=scenes[area];return !rayActiveSlope(x,y)&&x>=9&&y>=18&&x<s.w-9&&y<s.h-5&&!obstacles.some(o=>(!o.student||o.student.index>=studentsUsed[o.student.sport])&&x+4>o.x&&x-4<o.x+o.w&&y>o.y&&y-5<o.y+o.h)}
-function rayActiveSlope(x,y){return area==='schoolApproach'&&((x>=264&&y<54)||(x>=370&&y<157))}
+function rayActiveSlope(x,y){return area==='schoolApproach'&&((x>=304&&y<54)||(x>=370&&y<145))}
 function warnActiveSlope(){clear();say([dialogueText("liftie.slope.warn")]);return true}
 function move(dx,dy,d){if(pendingTravel||pendingKelly||activeLesson?.finishing||area==='chair')return;if(dx||dy){if((area==='bunnyLesson'||area==='bunnyLong')&&(!equipped.pants||(activeLesson.sport==='ski'?(!hasSkis()||!hasSkiBoots()):(!hasBoard()||!hasBindings())))){say([dialogueText("move.line.1")]);return}if(area==='run'&&missingGear().length){ridingCheck();return}player.facing=dx?dx>0?'r':'l':dy>0?'d':'u';let n=Math.hypot(dx,dy);dx/=n;dy/=n;if(area==='midway'&&hasBoard()&&hasBindings()&&!hasSkis())d*=.63;if(woozy()){let steer=.24*Math.sin(performance.now()/600),vx=dx-dy*steer,vy=dy+dx*steer;dx=vx;dy=vy;d*=.7}let steps=Math.ceil(d/3);for(let i=0;i<steps;i++){let a=player.x+dx*d/steps,b=player.y+dy*d/steps;if(!rayActiveSlope(player.x,player.y)&&(rayActiveSlope(a,player.y)||rayActiveSlope(player.x,b)||rayActiveSlope(a,b))){warnActiveSlope();break}if(valid(a,player.y))player.x=a;if(valid(player.x,b))player.y=b;if(checkDoor(dx,dy)||checkTravel(dx,dy))break;}}}
 const overlay=document.querySelector('.overlay'),signLayer=document.querySelector('.signs');
@@ -989,9 +986,9 @@ function drawDizzySign(x,y,until,now=Date.now()){
  for(let r=0;r<glyph.length;r++)for(let c=0;c<9;c++)if(glyph[r][c]==='#')ctx.fillRect(x+c,y+r,1,1);
  return true;
 }
-const midwayGroundArt=Object.fromEntries([['outlaw','assets/world/lift-v35/outlaw-green-trail-sign.svg'],['midway','assets/world/lift-v35/midway-station-sign.png'],['stampede','assets/world/lift-v35/stampede-green-trail-sign.png'],['map','assets/world/map-board.png']].map(([id,src])=>{let im=typeof Image==='undefined'?null:new Image();if(im)im.src=src;return[id,im]}));
+const midwayGroundArt=Object.fromEntries([['directions','assets/world/lift-v35/midway-direction-post.svg'],['midway','assets/world/lift-v35/midway-station-sign.png'],['map','assets/world/map-board.png']].map(([id,src])=>{let im=typeof Image==='undefined'?null:new Image();if(im)im.src=src;return[id,im]}));
 function drawMidwayLanding(){
- for(const [id,x,y,w,h] of [['outlaw',12,40,84,24],['midway',137,40,54,22],['stampede',361,40,69,22],['map',198,13,68,52]]){const im=midwayGroundArt[id];if(readyImage(im)){ctx.imageSmoothingEnabled=false;ctx.drawImage(im,x,y,w,h)}}
+ for(const [id,x,y,w,h] of [['midway',150,68,54,22],['map',147,13,68,52],['directions',217,18,85,40]]){const im=midwayGroundArt[id];if(readyImage(im)){ctx.imageSmoothingEnabled=false;ctx.drawImage(im,x,y,w,h)}}
 }
 function drawMidwayBlake(p,step){
  if(!hasBoard()||!hasBindings()||hasSkis()){drawWorldBlake(p,step);return}
@@ -1008,7 +1005,7 @@ function chairView(t){
 }
 function midwayChoice(){
  chairPhase='midway';chairStarted=null;
- say(['Midway'],[{label:'Get off here',action:()=>{nadiaBarked=false;enter('midway',206,94);player.facing='u';saveLocation()}},{label:'Stay on Ray’s',action:continueRay}],false,null,continueRay);
+ say(['Midway'],[{label:'Get off here',action:()=>{nadiaBarked=false;enter('midway',224,96);player.facing='u';saveLocation()}},{label:'Stay on Ray’s',action:continueRay}],false,null,continueRay);
  saveLocation();
 }
 function continueRay(){chairPhase='continue';chairStarted=performance.now();close();saveLocation()}

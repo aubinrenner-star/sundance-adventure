@@ -466,7 +466,7 @@ console.log('PASS Midway, actual route handoff, capped one-time reward, shared w
 
 // v36: landing is its own board-accessible room and requires moving to entrance.
 run("close();enter('schoolApproach',344,90);hasPass=true;wornPass='pass';equipped.board=true;equipped.bindings=true;startRun('ray');finishChair();cursor=0;select()");
-assert.equal(run('area'),'midway');assert.equal(run('player.x'),206);assert.equal(run('downhillSession'),null);
+assert.equal(run('area'),'midway');assert.equal(run('player.x'),224);assert.equal(run('downhillSession'),null);
 assert.equal(run("scenes.midway.entities.filter(e=>e.type==='board').length"),1);
 assert.equal(run("checkDoor(0,1)"),false);
 run("player.x=112;player.y=76;talk(entities.find(e=>e.type==='board'));select()");
@@ -515,11 +515,11 @@ run("bankDownhill({routeId:'clinic-ollie',clinicMove:'ollie',clinicLandings:1});
 assert.equal(run("clinicLandings.ollie"),1);assert.equal(run("downhillProgress.learned.includes('ollie')"),false);
 run("launchClinic('ollie');bankDownhill({routeId:'clinic-ollie',clinicMove:'ollie',clinicLandings:1});leaveDownhill();close()");
 assert.equal(run("downhillProgress.learned.includes('ollie')"),true);assert.equal(run('coins'),beforeClinicMoney);assert.equal(run('sunTotal()'),beforeClinicSun);
-run("enter('midway',318,98);nadiaBarked=false;nadiaApproach()");
+run("enter('midway',390,98);nadiaBarked=false;nadiaApproach()");
 assert.match(run('dialogue[0]'),/Давай/);
 run("close();nadiaTalk();cursor=1;select()");assert.equal(run("downhillProgress.learned.includes('nosepress')"),false);
 run("nadiaTalk();cursor=0;select();close()");assert.equal(run("downhillProgress.learned.includes('nosepress')"),true);
-run("launchDownhill();bankDownhill({routeId:'stampede',score:100,coins:0,sunEligible:false});leaveDownhill();enter('midway',318,81)");
+run("launchDownhill();bankDownhill({routeId:'stampede',score:100,coins:0,sunEligible:false});leaveDownhill();enter('midway',390,81)");
 assert.equal(run('nadiaDeparted'),true);assert.equal(run("nearest()?.type==='nadia'"),false);
 assert.equal(JSON.parse(cache.get('sundance-v10-progress')).nadiaDeparted,true);
 console.log('PASS Dani clinic earned move, Nadia Russian optional tutorial, and persisted departure');
@@ -527,17 +527,17 @@ run("close();enter('schoolApproach',257,179)");walkTo('dani');assert.match(run('
 console.log('PASS new instructor reachable from village path');
 // Midway has two reachable exits, one reward per completed route; no extra merge payout.
 run("close();enter('schoolApproach',344,90);hasPass=true;wornPass='pass';equipped.board=true;equipped.bindings=true;startRun('ray');finishChair();cursor=0;select()");
-assert.equal(run('player.x'),206);assert.equal(run('scenes.midway.w'),448);
-assert.equal(run("scenes.midway.entities.some(e=>e.type==='outlawSign')"),true);
+assert.equal(run('player.x'),224);assert.equal(run('scenes.midway.w'),448);
+assert.equal(run("scenes.midway.entities.some(e=>e.type==='trailPost')"),true);
 run("player.x=14;player.y=94;checkDoor(-1,0)");assert.equal(run('downhillSession.route.id'),'outlaw-trail');
 let beforeOutlaw=run('coins'),beforeOutlawSun=run('sunTotal()');
 run("bankDownhill({routeId:'outlaw-trail',score:325,coins:9,sunEligible:true,stats:{visited:['outlaw-trail','stampede-merge','center-aisle','lower-stampede','rays-run']}})");
 assert.equal(run('coins'),beforeOutlaw+3);assert.equal(run('sunTotal()'),beforeOutlawSun+1);
 assert.equal(run("runMarks['outlaw-trail']"),true);assert.match(run('runCheckHTML()'),/Outlaw Trail/);
-run("leaveDownhill();enter('midway',206,94);player.x=14;checkDoor(-1,0);bankDownhill({routeId:'outlaw-trail',score:325,coins:0,sunEligible:true});leaveDownhill()");
+run("leaveDownhill();enter('midway',224,96);player.x=14;checkDoor(-1,0);bankDownhill({routeId:'outlaw-trail',score:325,coins:0,sunEligible:true});leaveDownhill()");
 assert.equal(run('sunTotal()'),beforeOutlawSun+1);
 console.log('PASS centered Midway, left and right exits, and Outlaw one-time completion/reward');
-run("close();enter('midway',206,94);for(let i=0;i<150&&screen==='world';i++)move(-1,0,5)");
-assert.equal(run('downhillSession.route.id'),'outlaw-trail');run("leaveDownhill();enter('midway',206,94);for(let i=0;i<150&&screen==='world';i++)move(1,0,5)");
+run("close();enter('midway',224,96);for(let i=0;i<150&&screen==='world';i++)move(-1,0,5)");
+assert.equal(run('downhillSession.route.id'),'outlaw-trail');run("leaveDownhill();enter('midway',224,96);for(let i=0;i<150&&screen==='world';i++)move(1,0,5)");
 assert.equal(run('downhillSession.route.id'),'stampede');run('leaveDownhill()');
 console.log('PASS actual scooting path from the central spawn to both runs');

@@ -58,4 +58,6 @@ html,body{height:100%;width:100%;padding:0;margin:0;overflow:hidden;display:bloc
 .fork-option>span:first-child{visibility:hidden}.fork-option.current>span:first-child{visibility:visible}
 .fork-option img{width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated}.fork-option .route-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .finish-panel .scorecard{font-size:5.4cqw}.finish-panel .title{white-space:nowrap}.clinic-demo{width:30cqw;height:28cqw;object-fit:contain;image-rendering:pixelated}
+
+.clinic-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:9}.clinic-confetti i{position:absolute;left:var(--x);top:-6%;width:1.7cqw;height:2.1cqw;background:var(--color);animation:clinic-party 1.65s var(--delay) ease-in 1 both}@keyframes clinic-party{0%{transform:translateY(0) rotate(0);opacity:1}85%{opacity:1}100%{transform:translateY(110cqw) rotate(var(--spin));opacity:0}}@media(prefers-reduced-motion:reduce){.clinic-confetti i{animation:none;top:var(--x);opacity:.5}}
 </style></head><body><div class="screen" id="screen"><canvas id="slope" width="320" height="288"></canvas><div id="ui"></div></div><div id="hint" aria-live="polite"></div><script src="assets/sprites-v14.js"></script><script src="downhill/game.js"></script></body></html>

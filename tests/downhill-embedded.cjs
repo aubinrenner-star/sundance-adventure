@@ -120,9 +120,9 @@ run('checkTerrain(87,80,87,88)');assert.equal(run('run.coins'),1);assert.equal(r
 run('initialized=false;exitSent=false;run=null;mode="set"');
 msg({type:'sundance-run-init',runId:'clinic38',route:{id:'clinic-ollie',name:'Clinic'},progress:{version:8,slots:[null,null,null,null],learned:[]},clinicMove:'ollie',clinicNeeded:2,equipment:{}});
 assert.match(el('ui').innerHTML,/DANI’S CLINIC/);run('press("a")');
-for(let i=0;i<2;i++)run('run.crash=0;enterFeature({id:"practice'+i+'",y:'+(100+100*i)+',kind:"jump"},1000);commit(1100);finishJump()');
+for(let i=0;i<2;i++){run('run.crash=0;enterFeature({id:"practice'+i+'",y:'+(100+100*i)+',kind:"jump"},1000)');assert.equal(run('mode'),'demo');assert.match(el('ui').innerHTML,/WATCH DANI/);assert.equal(run('commit(1100)'),false);run('updateChoice(2200)');assert.equal(run('mode'),'demo');run('updateChoice(2450)');assert.equal(run('mode'),'air');assert.equal(run('jump.opened'),2450);run('commit(2550);finishJump()');}
 assert.equal(run('run.landCounts.ollie'),2);assert.equal(run('state.landings.ollie'),0);
-run('finish()');assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='clinic38').result.clinicLandings,2);
+run('finish()');assert.match(el('ui').innerHTML,/clinic-confetti/);assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='clinic38').result.clinicLandings,2);
 assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='clinic38').result.coins,0);
 console.log('PASS zero starter moves, locked library, ride without tricks, and real clinic practice');
 // Build 39: Outlaw's one-choice merge waits for A; score, coins and trail
