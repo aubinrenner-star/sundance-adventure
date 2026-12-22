@@ -157,7 +157,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 46</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 47</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/dialogue-sheet.js"></script><script src="assets/lift-ride-v35.js"></script><script src="assets/trail-routes-v35.js"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -416,17 +416,17 @@ const summitDoor={x:120,y:72,exitY:92,roofY:32};
 const summitPaint=[
  ['lift-v35/ski-patrol-shack.png',91,32,58,39],
  ['map-board.png',230,39,48,37],
- ['summit-v43/shared-post.png',153,53,70,42],
+ ['summit-v43/shared-post.png',166,65,44,30],
  ['summit-v43/bench.png',231,89,30,14]
 ];
 const patrolPause=460,patrolHeartStep=235,patrolFullHold=380;let patrolTreatment=null;
 const summitTrails=[
- {id:'navajo-green',name:'Navajo Cat Track',kind:'green',degree:'Green · Easier',side:'left',edge:[1,6],art:[1,38,78,40]},
- {id:'navajo-blue',name:'Navajo Cat Track',kind:'blue',degree:'Blue · More difficult',side:'left',edge:[1,10],art:[1,106,78,40]},
- {id:'mandan-hike',name:'Mandan Hike',kind:'hike',degree:'Hike',side:'right',edge:[24,6],art:[316,38,66,40]},
- {id:'top-gun',name:'Top Gun',kind:'black',degree:'Black · Advanced',side:'right',edge:[24,10],art:[314,115,68,28],provisional:true},
- {id:'beyond-edge',name:'Beyond the Edge',kind:'black',degree:'Black · Advanced',side:'down',edge:[9,15],art:[99,176,73,40]},
- {id:'wedding-ring',name:'Wedding Ring',kind:'black',degree:'Black · Advanced',side:'down',edge:[15,15],art:[204,176,70,40]}
+ {id:'navajo-green',name:'Navajo Cat Track',kind:'green',degree:'Green · Easier',side:'left',edge:[1,6],art:[13,50,54,28]},
+ {id:'navajo-blue',name:'Navajo Cat Track',kind:'blue',degree:'Blue · More difficult',side:'left',edge:[1,10],art:[13,118,54,28]},
+ {id:'mandan-hike',name:'Mandan Hike',kind:'hike',degree:'Hike',side:'right',edge:[24,6],art:[325,50,48,28]},
+ {id:'top-gun',name:'Top Gun',kind:'black',degree:'Black · Advanced',side:'right',edge:[24,10],art:[324,115,48,28],provisional:true},
+ {id:'beyond-edge',name:'Beyond the Edge',kind:'black',degree:'Black · Advanced',side:'down',edge:[9,15],art:[109,188,52,28]},
+ {id:'wedding-ring',name:'Wedding Ring',kind:'black',degree:'Black · Advanced',side:'down',edge:[15,15],art:[214,188,50,28]}
 ];
 const summitTile=(n)=>(n-1)*16+8;
 const summitPaths=[[7,5,18,11],[1,5,8,7],[1,9,8,11],[17,5,24,7],[17,9,24,11],[8,10,11,15],[14,10,17,15]];
@@ -727,7 +727,7 @@ function restoreNamedSlot(i,reload=true){
   localStorage.setItem('sundance-before-load-v1',JSON.stringify(before));
   try{for(const k of gameSaveKeys){if(typeof item.data[k]==='string')localStorage.setItem(k,item.data[k]);else localStorage.removeItem(k)}}
   catch(error){for(const k of gameSaveKeys){if(typeof before[k]==='string')localStorage.setItem(k,before[k]);else localStorage.removeItem(k)}throw error}
-  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=46')}
+  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=47')}
   return true;
  }catch{screen='saves';setSaveNotice('Could not load this save.');return false}
 }
@@ -1403,7 +1403,7 @@ function renderHealthHud(){
 function render(){if(downhillSession&&screen==='downhill'){renderHealthHud();overlay.hidden=true;if(hint.textContent!==downhillHint)hint.textContent=downhillHint||'A/B · D-pad · MENU Leave run';return}village();renderOverlay();if(screen==='dress')drawDressing();renderNotice(performance.now());lessonHud();renderHealthHud();
  let e=nearest();let hints={dress:'← → Category · ↑ ↓ Gear · A Equip',menu:'↑ ↓ Select   A OK   B Back',choice:'↑ ↓ Select   A OK   B Back',dialog:'A / B Close',bag:'← → Category · A Inspect · B Back',quests:'← → Active / Completed · A Details',questDetail:'B Back',item:'A Select   B Back',map:mapMode==='overview'?'• You Are Here · ← → A Zoom · B Back':'↑ ↓ Run · A Highlight · B Back'};
  let s=hints[screen]||(area==='chair'?dialogueText("startRun.line.1")+' · '+dialogueText("startRun.line.2"):e?'A '+(e.type==='npc'?'Talk':['cafe','yurt','stairs','exit'].includes(e.type)?'Enter '+e.name:e.type==='board'?'Read Trail Map':e.name)+'   •   Explore freely':({ticketApproach:player.x<130?'Ticket Office ↑ · Follow the path':'Ski School → · Follow the path',schoolApproach:'Ski School · Tickets ←',rayBase:'Ray’s Base · Village left',landmarks:'Village landmarks · Return south'}[area]||'D-pad to explore'));
- if(screen==='world'&&area==='midway')s=e?.type==='board'?'A Read Trail Map':'← Outlaw Trail · Stampede →';if(screen==='world'&&area==='raySummit')s=e?'A · '+e.name:'Ray’s Summit · Follow the signs';if(screen==='world'&&area==='redsBase')s=e?'A · '+e.name:'Red’s Lift Base · Ray’s return is on the left';if(screen==='world'&&woozy()&&area!=='chair')s='Woozy · harder to steer';if(patrolTreatment)s='Ski Patrol · Getting patched up';if(hint.textContent!==s)hint.textContent=s
+ if(screen==='world'&&area==='midway')s=e?.type==='board'?'A Read Trail Map':'← Outlaw Trail · Stampede →';if(screen==='world'&&area==='raySummit'){const trail=e?.type==='summitTrail'?summitTrails.find(t=>t.id===e.trail):null;s=trail?'A · '+trail.name+' · '+({green:'Green',blue:'Blue',black:'Black',hike:'Hike'}[trail.kind]):e?'A · '+e.name:'Ray’s Summit · Follow the signs';}if(screen==='world'&&area==='redsBase')s=e?'A · '+e.name:'Red’s Lift Base · Ray’s return is on the left';if(screen==='world'&&woozy()&&area!=='chair')s='Woozy · harder to steer';if(patrolTreatment)s='Ski Patrol · Getting patched up';if(hint.textContent!==s)hint.textContent=s
 }
 const held=new Map(), down=k=>[...held.values()].includes(k);let nextRepeat=0,lastDirection='';
 function count(){return screen==='browse'?browseList().length:screen==='dress'?dressItems().length+1:screen==='menu'?mainItems.length:screen==='choice'?responses.length:screen==='bag'?bagItems().length:screen==='item'&&selected==='baileys'?shareOptions().length:screen==='quests'?groupedQuests().length:screen==='tricks'?trickLog.length:screen==='map'?(mapMode==='overview'?4:mapLabels().length):0}

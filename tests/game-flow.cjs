@@ -631,7 +631,7 @@ assert.equal(run('responses[0].label'),'Get off here');run('select()');
 assert.equal(run('area'),'raySummit');assert.equal(run('scenes.raySummit.w'),384);assert.equal(run('scenes.raySummit.h'),240);
 assert.equal(run('player.x'),184);assert.equal(run('player.y'),120);
 assert.equal(run("summitPaint.some(p=>/terminal|rays-summit-sign|reds/i.test(p[0]))"),false,'on-foot summit has no lift terminal or Ray’s Summit sign');
-assert.equal(run("summitTrails.every(t=>t.art[2]>=66&&t.art[3]>=28)"),true,'trail art stays at enlarged native sizes');
+assert.equal(run("summitTrails.every(t=>t.art[2]<=54&&t.art[3]<=28)"),true,'compact sign art stays within 54 by 28 logical pixels');assert.equal(run("summitPaint.find(p=>p[0].includes('shared-post')).slice(-2).join('x')"),'44x30');
 assert.equal(run("summitPaint.find(p=>p[0].includes('shack')).slice(-2).join('x')"),'58x39');
 assert.equal(run("summitPaint.find(p=>p[0]==='map-board.png').slice(-2).join('x')"),'48x37');
 assert.equal(run(`(()=>{const r=[...summitPaint.map(p=>p.slice(1)),...summitTrails.map(t=>t.art),[91,72,18,32]];return r.every(([x,y,w,h],i)=>x>=0&&y>=0&&x+w<=384&&y+h<=240&&r.slice(i+1).every(([a,b,c,d])=>x+w<=a||a+c<=x||y+h<=b||b+d<=y))})()`),true,'no major summit art or patroller overlaps');
