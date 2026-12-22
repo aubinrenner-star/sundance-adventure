@@ -6,7 +6,7 @@ globalThis.SundanceAudio?.scene('mandan');
  const embedded=window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1';
  const send=(type,data={})=>{if(embedded)window.parent.postMessage({type,...data},location.origin)};
  const setHint=x=>{hint.textContent=x;send('sundance-hike-hint',{text:x})};
- let avatarFrames={},boardArt='yard-sale-special',mainBest=0,mainCoins=0;
+ let avatarFrames={},boardArt='yard-sale-special',mainBest=0,mainCoins=0,companionCam=false,camFrames={};
  const routes={
   roundup:[{label:'Boot Hill',sign:'Boot-Hill',kind:'trail'},{label:'Marmot Gulch',sign:'Marmot-Gulch',kind:'trail'},{label:'Ray’s Summit',sign:'Ray-Summit',kind:'terminal'}],
   summit:[{label:'Marmot Gulch',sign:'Marmot-Gulch',kind:'trail'},{label:'Boot Hill',sign:'Boot-Hill',kind:'trail'},{label:'Roundup',sign:'Roundup',kind:'terminal'}]
@@ -46,6 +46,13 @@ globalThis.SundanceAudio?.scene('mandan');
   if(visualProgress>=70){const sign=ridgeSigns[arrival.sign],y=Math.round(-26+(visualProgress-70)*1.7);if(sign?.complete&&sign.naturalWidth)g.drawImage(sign,99,y,56,28);}
   const signY=Math.round(-55+scroll);if(warningSign.complete&&warningSign.naturalWidth&&signY>=-18&&signY<=90)g.drawImage(warningSign,119,signY,14,18);
   const p=s.t<s.poseUntil?(s.pose?'step-b':'step-a'):'idle';const im=imgs[s.mode+'-'+p];
+  // Cam's touring poses share Blake's stride cadence: decoration only, never a
+  // rhythm input or a second participant. Keep him below the landmark/HUD and
+  // clear of the approach feedback line.
+  const hiking=['play','celebrate','junction'].includes(state)||state==='pause'&&['play','celebrate','junction'].includes(pausedFrom);
+  if(companionCam&&hiking){
+   const cam=camFrames[p];if(cam?.complete&&cam.naturalWidth){box(100,77,14,2,'#bbd0dd');g.drawImage(cam,91,48,32,32)}
+  }
   box(73,69,14,2,'#bbd0dd');
   if(embedded){const body=avatarFrames[p],under=boardLayers[(s.mode==='tour'?'tour-splitboard':'carry-'+boardArt)+'-'+p];if(body?.complete&&body.naturalWidth){if(under?.complete&&under.naturalWidth)g.drawImage(under,64,40,32,32);g.drawImage(body,64,40,32,32)}}
   else if(im.complete&&im.naturalWidth)g.drawImage(im,64,40,32,32);
@@ -146,6 +153,8 @@ globalThis.SundanceAudio?.scene('mandan');
   window.addEventListener('message',e=>{const m=e.data;if(e.source!==window.parent||e.origin!==location.origin||!m)return;
    if(m.type==='sundance-hike-start'&&state==='loading'){
     if(!['carry','tour'].includes(m.mode))return;
+    companionCam=m.companionCam===true;
+    if(companionCam)for(const pose of ['idle','step-a','step-b']){const im=new Image();im.src='assets/cam-tour-'+pose+'.png';camFrames[pose]=im}
     approach=m.approach==='summit'?'summit':'roundup';startLeg=m.startLeg===2?2:0;
     mainBest=Number.isInteger(m.best)?m.best:0;mainCoins=Number.isInteger(m.coins)?m.coins:0;
     boardArt=['yard-sale-special','all-mountain-snowboard','splitboard'].includes(m.board)?m.board:'yard-sale-special';

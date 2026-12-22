@@ -3,13 +3,14 @@ const pipeAudio=(id)=>{try{window.SundanceAudio?.effect?.(id)}catch{}};
 const pipeAudioScene=()=>{try{window.SundanceAudio?.scene?.('pipeline')}catch{}};
 const P=Pipeline,$=id=>document.getElementById(id),canvas=$('screen'),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
 const embedded=!!window.parent&&window.parent!==window&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('embedded')==='1';
-let parentReady=!embedded,parentPaused=false,parentDone=false,entryOffset=0,available=P.TRICKS.filter(t=>t.id!=='tamedog'),allowedSlots=4,coinAllowance=3,lastHealth=5,companionRJ=false,companionOllie=false;
+let parentReady=!embedded,parentPaused=false,parentDone=false,entryOffset=0,available=P.TRICKS.filter(t=>t.id!=='tamedog'),allowedSlots=4,coinAllowance=3,lastHealth=5,companionRJ=false,companionOllie=false,companionCam=false;
 const send=(type,data={})=>{if(embedded)window.parent.postMessage({type,...data},location.origin)};
 const initialBest=()=>0;
 let rescueElapsed=0,lastHUD='',state=P.create(),last=performance.now(),shown='',best=0,lastMeter='',lastHint='',menuOpen=false,menuCursor=0,setupCursor=0,setupPose=null,records={time:null,height:0,coins:0,combo:0};try{if(!embedded){best=Math.max(0,Number(localStorage.getItem('pipeline-demo-best-v3'))||0);Object.assign(records,JSON.parse(localStorage.getItem('pipeline-demo-records-v3')||'{}'))}}catch{}
 const art=Object.fromEntries(['downhill','ollie','nollie','nosepress','tailpress','wipeout','tamedog-pop','tamedog-invert','tamedog-land','pipeline-left','pipeline-right','pine-small','pine-medium','snow-boulder','coin'].map(n=>{const im=new Image();im.src='assets/'+n+'.png';return[n,im]}));
 const patrolArt=Object.fromEntries(['patrol-ski-left','patrol-ski-right','patrol-sled-empty','patrol-sled-loaded'].map(n=>{const im=new Image();im.src='../downhill/assets/'+n+'.png';return[n,im]}));
 const rjSkier=new Image();rjSkier.src='../downhill/assets/rj-standing.png';
+const camRider=new Image();camRider.src='../assets/world/cam.png';
 const ollieSkier=new Image();ollieSkier.src='../assets/characters/Ollie-Standing-on-Skis.png';
 const ollieGlide=new Image();ollieGlide.src='../assets/characters/Ollie-Ski-Glide.png';
 const baseArt=new Image();baseArt.src='../assets/world/winter/rays-lift-base.png';
@@ -59,6 +60,13 @@ function drawRJPipeline(){
  return true
 }
 function ollieCarveX(time){return -.30+.24*Math.sin(time*1.05+.7)}
+function camCarveX(time){return .40+.22*Math.sin(time*.9+.3)}
+function drawCamPipeline(){
+ // Cam's outing is cosmetic, never a second player's wall launch or prize.
+ if(!companionCam||parentDone||state.phase!=='ride'||!camRider.complete||!camRider.naturalWidth)return false;
+ const [x,y]=surface(camCarveX(state.time),companionRJ?56:94),h=62,w=Math.max(1,Math.round(h*camRider.naturalWidth/(camRider.naturalHeight||h)));
+ rect('#aec7d4',x-9,y+1,18,2);g.drawImage(camRider,Math.round(x-w/2),Math.round(y-h),w,h);return true
+}
 function drawOlliePipeline(){
  // A gentle cosmetic skier line, never part of wall launches or player scoring.
  if(!companionOllie||parentDone||state.phase!=='ride')return false;const im=ollieGlide.complete&&ollieGlide.naturalWidth?ollieGlide:ollieSkier;if(!im.complete||!im.naturalWidth)return false;
@@ -92,7 +100,7 @@ function render(){
  let [x,y]=surface(state.x,142);
  for(let c of P.COINS){if(state.coins.has(c.id))continue;let [cx,cy]=surface(c.x,142+c.d-state.distance);cy-=c.h*30;if(cy<-16||cy>304)continue;image('coin',cx-7,cy-7,14,14)}
  if(state.phase==='rescue'){renderRescue(x,y);return}
- drawOlliePipeline();drawRJPipeline();
+ drawCamPipeline();drawOlliePipeline();drawRJPipeline();
  if(state.air){let q=state.air,f=q.t/q.duration;heightShadow(x,y);y-=P.currentHeight(state)*30;if(q.trick==='tamedog')drawTameDog(x,y,q);else image(q.trick||'downhill',x-39,y-39,78,78)}
  else if(state.crash>0)image('wipeout',x-40,y-40,80,80);
  else{heightShadow(x,y);image('downhill',x-40,y-40,80,80);}
@@ -150,7 +158,7 @@ function frame(t){const dt=Math.min(.06,Math.max(0,(t-last)/1000));if(parentRead
 if(!embedded)pipeAudioScene();
 if(embedded){
  window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==location.origin||!e.data||typeof e.data!=='object')return;const m=e.data;
- if(m.type==='sundance-pipeline-init'&&!parentReady){P.configureBrett(state,m.brettChallengeActive===true,m.tamedogLocked===true);available=P.TRICKS.filter(t=>(Array.isArray(m.learned)&&m.learned.includes(t.id))&&!(t.id==='tamedog'&&state.tamedogLocked));allowedSlots=Math.min(4,available.length);state.slotCount=allowedSlots;state.health=Math.max(1,Math.min(5,Math.round(Number(m.health)||5)));lastHealth=state.health;companionRJ=m.companionRJ===true;companionOllie=m.companionOllie===true;entryOffset=Math.max(0,Math.min(P.LENGTH-100,Math.round(Number(m.offset)||0)));state.distance=entryOffset;coinAllowance=Math.max(0,Math.min(3,Math.floor(Number(m.coinAllowance)||0)));best=Math.max(0,Math.floor(Number(m.best)||0));for(let id of ['downhill','ollie','nollie','nosepress','tailpress','wipeout','tamedog-pop','tamedog-invert','tamedog-land'])if(typeof m.frames?.[id]==='string'&&m.frames[id].startsWith('data:image/png'))art[id].src=m.frames[id];parentReady=true;pipeAudioScene();shown='';updatePanel()}
+ if(m.type==='sundance-pipeline-init'&&!parentReady){P.configureBrett(state,m.brettChallengeActive===true,m.tamedogLocked===true);available=P.TRICKS.filter(t=>(Array.isArray(m.learned)&&m.learned.includes(t.id))&&!(t.id==='tamedog'&&state.tamedogLocked));allowedSlots=Math.min(4,available.length);state.slotCount=allowedSlots;state.health=Math.max(1,Math.min(5,Math.round(Number(m.health)||5)));lastHealth=state.health;companionRJ=m.companionRJ===true;companionOllie=m.companionOllie===true;companionCam=m.companionCam===true;entryOffset=Math.max(0,Math.min(P.LENGTH-100,Math.round(Number(m.offset)||0)));state.distance=entryOffset;coinAllowance=Math.max(0,Math.min(3,Math.floor(Number(m.coinAllowance)||0)));best=Math.max(0,Math.floor(Number(m.best)||0));for(let id of ['downhill','ollie','nollie','nosepress','tailpress','wipeout','tamedog-pop','tamedog-invert','tamedog-land'])if(typeof m.frames?.[id]==='string'&&m.frames[id].startsWith('data:image/png'))art[id].src=m.frames[id];parentReady=true;pipeAudioScene();shown='';updatePanel()}
  else if(m.type==='sundance-pipeline-key'&&parentReady&&['up','down','left','right','a','b'].includes(m.key))control(m.key,m.down===true);
  else if(m.type==='sundance-pipeline-pause'){parentPaused=m.paused===true;state.held.clear();last=performance.now()}
  });

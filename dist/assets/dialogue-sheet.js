@@ -253,7 +253,7 @@ const sundanceDialogueRows=Object.freeze({
   "select.line.5": "7 = Day Pass",
   "camFire.greeting": "Cam: Hey, Blake. Come warm up.",
   "camFire.hey": "Hey, Cam.",
-  "camFire.invite": "You down for some backcountry splitboarding?",
+  "camFire.invite": "Want to splitboard Mandan together?",
   "camFire.yes": "Yeah, I’m down.",
   "camFire.later": "Maybe later.",
   "camFire.gear": "You’ll need a splitboard and avalanche gear before we go.",
@@ -358,6 +358,17 @@ const sundanceDialogueRows=Object.freeze({
   "ollie.fire.early.ask": "Burn the Worm now? Ollie still needs it to practice.",
   "ollie.fire.early.confirm": "Burn it",
   "ollie.fire.early.keep": "Keep it",
-  "ollie.fire.early.done": "The Worm is gone. Ollie still needs one."
+  "ollie.fire.early.done": "The Worm is gone. Ollie still needs one.",
+  "cam.trip.meet": "Sweet, I’ll meet you at Ray’s Lift.",
+  "cam.trip.lift": "Cam: Ready to head up?",
+  "cam.trip.ride": "Ride together",
+  "cam.trip.cancel": "Cancel the trip",
+  "cam.trip.cancelled": "Cam: No worries. I’ll be back by the fire.",
+  "cam.trip.gearMissing": "Cam: You still need a splitboard and avalanche kit.",
+  "cam.trip.summit": "Cam: Ready for the Mandan hike?",
+  "cam.trip.hike": "Let’s splitboard.",
+  "cam.trip.complete": "Thanks, man. I’m going to go do a couple more runs.",
+  "cam.trip.descend": "Cam: Let’s ride down together!",
+  "cam.trip.carry": "Cam: I’m sticking to splitboarding. I’ll catch you later."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}
