@@ -8,6 +8,7 @@
  let avatarFrames={},boardArt='yard-sale-special';
  const boardLayers={};
  for(const k of ['carry-yard-sale-special','carry-all-mountain-snowboard','carry-splitboard','tour-splitboard'])for(const p of ['idle','step-a','step-b']){let im=new Image();im.src='../mandan-hike/assets/'+k+'-'+p+'.png';boardLayers[k+'-'+p]=im;}
+ const warningSign=new Image();warningSign.src='assets/mandan-warning-sign.png';
  const imgs={};for(const m of ['carry','tour'])for(const p of ['idle','step-a','step-b']){let i=new Image();i.src='assets/preview-'+m+'-'+p+'.png';imgs[m+'-'+p]=i}
  let state='choose',s=start(),choice=0,owned=true,equippedSplit=false,menuMessage='',last=performance.now(),scroll=0,visualProgress=0;
  const getBest=mode=>{try{return JSON.parse(localStorage.getItem('sundance-rhythm-best-'+mode)||'null')}catch{return null}};
@@ -29,6 +30,7 @@
   visualProgress+=(s.progress-visualProgress)*.14;scroll=visualProgress*3.7;
   box(48,0,64,92,'#dcecf6');box(47,0,2,92,'#c4dcea');box(112,0,2,92,'#c4dcea');
   for(let i=0;i<9;i++){let y=(i*23+scroll)%112-20;tree(15+(i%2)*11,y);tree(127-(i%3)*7,y+7);box(55+(i*17)%47,y+8,3,1,'#c2dbeb')}
+  const signY=Math.round(-55+scroll);if(warningSign.complete&&warningSign.naturalWidth&&signY>=-18&&signY<=90)g.drawImage(warningSign,119,signY,14,18);
   const p=s.t<s.poseUntil?(s.pose?'step-b':'step-a'):'idle';const im=imgs[s.mode+'-'+p];
   box(73,69,14,2,'#bbd0dd');
   if(embedded){const body=avatarFrames[p],under=boardLayers[(s.mode==='tour'?'tour-splitboard':'carry-'+boardArt)+'-'+p];if(body?.complete&&body.naturalWidth){if(under?.complete&&under.naturalWidth)g.drawImage(under,64,40,32,32);g.drawImage(body,64,40,32,32)}}
