@@ -62,13 +62,14 @@ function render(){
  cannon(state.x);
  if(state.messageTime>0&&state.phase==='play'){g.save();g.font='30px MonogramExtended, monospace';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#fffdf1';g.strokeText(state.message,160,190);g.fillStyle='#32788b';g.fillText(state.message,160,190);g.restore()}
  let hud=$('hud');hud.hidden=state.phase!=='play'||menuOpen;let str='<span>WAVE '+state.wave+'</span><span>'+state.score+' PTS</span><span>'+state.patches.length+' LEFT</span>';if(str!==lastHud){lastHud=str;hud.innerHTML=str}
- let hint=state.phase==='play'?(MODE==='pivot'?'← → Tilt · Hold A':'← → Move · Hold A')+' · MENU Pause':state.phase==='finish'?'A · Retry wave '+state.checkpoint.wave:'A · Start';if(hint!==lastHint){lastHint=hint;$('hint').textContent=hint}
+ let hint=state.phase==='play'?(MODE==='pivot'?'← → Tilt · Hold A':'← → Move · Hold A')+' · MENU Pause':state.phase==='finish'?'A · Retry wave '+state.checkpoint.wave+' · B Leave':'A · Start';if(hint!==lastHint){lastHint=hint;$('hint').textContent=hint}
 }
-function drawMenu(){let o=$('overlay');o.hidden=false;o.classList.remove('full-screen');o.innerHTML='<div class="panel"><h1>MENU</h1>'+['Resume','Retry wave '+state.checkpoint.wave,'Instructions'].map((l,i)=>'<div class="pick-row '+(i===menuCursor?'current':'')+'">'+(i===menuCursor?'▶ ':'　')+l+'</div>').join('')+'<p class="secondary">A select · B back</p></div>'}
+function drawMenu(){let o=$('overlay');o.hidden=false;o.classList.remove('full-screen');o.innerHTML='<div class="panel"><h1>MENU</h1>'+['Resume','Retry wave '+state.checkpoint.wave,'Instructions','Leave'].map((l,i)=>'<div class="pick-row '+(i===menuCursor?'current':'')+'">'+(i===menuCursor?'▶ ':'　')+l+'</div>').join('')+'<p class="secondary">A select · B back</p></div>'}
 function closeMenu(){menuOpen=false;state.held.clear();last=performance.now();shown='';updatePanel()}
 function toggleMenu(){if(menuOpen){closeMenu();return}if(state.phase!=='play')return;menuOpen=true;menuCursor=0;state.held.clear();drawMenu()}
-function control(k,down){if(menuOpen){if(!down)return;if(k==='b')closeMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?2:1))%3;drawMenu()}else if(k==='a'){if(menuCursor===0)closeMenu();else{let again=menuCursor===1;reset();if(again)start()}}return}
+function control(k,down){if(menuOpen){if(!down)return;if(k==='b')closeMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawMenu()}else if(k==='a'){if(menuCursor===0)closeMenu();else{let again=menuCursor===1;reset();if(again)start()}}return}
  if(state.phase==='intro'&&down){if(state.checkpoint.wave>1&&['up','down'].includes(k)){introCursor=1-introCursor;shown='';updatePanel();return}if(k==='a'){if(introCursor===1)reset(true);start();return}}
+ if(down&&k==='b'&&state.phase==='finish'){reset();return}
  if(down&&k==='a'&&state.phase==='finish'){reset();start();return}
  if(down&&k==='b'&&state.phase==='play'){toggleMenu();return}S.input(state,k,down)
 }

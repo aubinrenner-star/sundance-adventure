@@ -3,7 +3,7 @@
  const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d');ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=false;
  const hud=document.getElementById('hud'),overlay=document.getElementById('overlay'),hint=document.getElementById('hint');
  const art={};for(const mode of ['carry','tour'])for(const pose of ['idle','step-a','step-b']){const k=mode+'-'+pose;art[k]=new Image();art[k].src='assets/preview-'+k+'.png'}
- let state='choose',p={...start},mode='carry',seconds=0,walk=0,started=false,last=performance.now(),choice=0,held=new Map();
+ let pauseFrom='play',pauseChoice=0,state='choose',p={...start},mode='carry',seconds=0,walk=0,started=false,last=performance.now(),choice=0,held=new Map();
  const controls=['up','down','left','right'];
  const labels={carry:'Carry snowboard',tour:'Splitboard touring'};
  const f=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
@@ -22,9 +22,16 @@
  }
  function draw(){let ox=Math.max(0,Math.min(W-160,Math.round(p.x-80))),oy=Math.max(0,Math.min(H-144,Math.round(p.y-79)));drawWorld(ox,oy);const pct=Math.max(0,Math.min(100,Math.round((start.y-p.y)/(start.y-goal.y)*100)));hud.textContent=(mode==='tour'?'SPLITBOARD':'HIKING')+'  ·  '+Math.floor(seconds)+'s  ·  '+pct+'%';}
  function showChoose(){state='choose';held.clear();overlay.hidden=false;overlay.innerHTML='<div class="panel"><h1>MANDAN HIKE</h1><p class="secondary">Climb to Boot Hill. Follow the snowy switchbacks.</p><button id="carry">▶ Carry board</button><button id="tour">Splitboard touring</button><p class="secondary">Splitboard = faster uphill.</p></div>';hint.textContent='Choose gear · A Start';choice=0;overlay.querySelector('#carry').onclick=()=>startRun('carry');overlay.querySelector('#tour').onclick=()=>startRun('tour');}
- function startRun(which){mode=which;p={...start};seconds=walk=0;started=false;state='play';overlay.hidden=true;held.clear();hint.textContent='D-pad: climb · B Retry';}
- function finish(){state='done';held.clear();overlay.hidden=false;overlay.innerHTML='<div class="panel"><h1>RIDGE REACHED!</h1><p>'+labels[mode]+' · '+seconds.toFixed(1)+'s</p><p class="secondary">Boot Hill is ahead.</p><button id="again">Try again</button><button id="swap">Switch gear</button></div>';overlay.querySelector('#again').onclick=()=>startRun(mode);overlay.querySelector('#swap').onclick=showChoose;hint.textContent='A Retry · MENU Gear';}
- function press(k,id){if(k==='menu'){showChoose();return}if(state==='choose'){if(k==='a')startRun(choice?'tour':'carry');else if(k==='down'||k==='up'){choice=1-choice;overlay.querySelector('#carry').textContent=(choice?'':'▶ ')+'Carry board';overlay.querySelector('#tour').textContent=(choice?'▶ ':'')+'Splitboard touring';}return}if(k==='b'||(k==='a'&&state==='done')){startRun(mode);return}if(state==='play'&&controls.includes(k))held.set(id,k)}
+ function startRun(which){mode=which;p={...start};seconds=walk=0;started=false;state='play';overlay.hidden=true;held.clear();hint.textContent='D-pad: climb · MENU Leave';}
+ function finish(){state='done';held.clear();overlay.hidden=false;overlay.innerHTML='<div class="panel"><h1>RIDGE REACHED!</h1><p>'+labels[mode]+' · '+seconds.toFixed(1)+'s</p><p class="secondary">Boot Hill is ahead.</p><button id="again">Try again</button><button id="swap">Switch gear</button></div>';overlay.querySelector('#again').onclick=()=>startRun(mode);overlay.querySelector('#swap').onclick=showChoose;hint.textContent='A Retry · B Leave';}
+ function drawPause(){overlay.hidden=false;overlay.innerHTML='<div class="panel"><h1>MENU</h1>'+['Resume','Retry','Leave hike'].map((l,i)=>'<div>'+(i===pauseChoice?'▶ ':'　')+l+'</div>').join('')+'<p>A select · B back</p></div>';hint.textContent='Choose an option'}
+ function resume(){state=pauseFrom;held.clear();if(state==='done')finish();else{overlay.hidden=true;hint.textContent='D-pad: climb · MENU Leave'}}
+ function press(k,id){
+  if(state==='pause'){if(k==='up'||k==='down'){pauseChoice=(pauseChoice+(k==='up'?2:1))%3;drawPause()}else if(k==='b'||k==='menu')resume();else if(k==='a'){if(pauseChoice===0)resume();else if(pauseChoice===1)startRun(mode);else showChoose()}return}
+  if(k==='menu'||k==='b'&&state==='play'){if(state==='play'||state==='done'){pauseFrom=state;state='pause';pauseChoice=0;held.clear();drawPause()}return}
+  if(state==='choose'){if(k==='a')startRun(choice?'tour':'carry');else if(k==='down'||k==='up'){choice=1-choice;overlay.querySelector('#carry').textContent=(choice?'':'▶ ')+'Carry board';overlay.querySelector('#tour').textContent=(choice?'▶ ':'')+'Splitboard touring';}return}
+  if(k==='b'&&state==='done'){showChoose();return}if(k==='a'&&state==='done'){startRun(mode);return}if(state==='play'&&controls.includes(k))held.set(id,k)
+ }
  function release(id){held.delete(id)}
  const keymap={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'a',z:'a',Escape:'b',x:'b',m:'menu'};
  for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(b.dataset.key,e.pointerId)});for(const e of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(e,x=>release(x.pointerId))}

@@ -22,7 +22,7 @@ const sundanceDialogueRows=Object.freeze({
   "confirmTicket.reply.2": "Cancel",
   "ticketMenu.line.1": "What can I get you?",
   "ticketMenu.reply.1": "Day Pass 100",
-  "ticketMenu.reply.2": "Buddy Pass 100",
+  "ticketMenu.reply.2": "Buddy Pass 50",
   "ticketMenu.reply.3": "Leave",
   "kellyOptions.line.1": "Kelly: Hey, Blake! Welcome back. You ready to teach?",
   "kellyOptions.reply.1": "Yeah, I’m ready",

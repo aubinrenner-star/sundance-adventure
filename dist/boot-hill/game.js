@@ -2,7 +2,7 @@
 const M=BootMaze,$=id=>document.getElementById(id),canvas=$('screen'),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
 // The parent game owns saves, health, currency and its own console controls.
 const embedded=typeof window!=='undefined'&&!!window.parent&&window.parent!==window;
-let sentOutcome=false,paused=false,lastHint='';
+let sentOutcome=false,paused=false,lastHint='',localMenu=false,menuCursor=0;
 function post(type,data={}){if(embedded)window.parent.postMessage({type,...data},window.location.origin)}
 function complete(outcome){
  if(!embedded||sentOutcome)return;
@@ -17,14 +17,14 @@ function reset(newSeed){if(newSeed)seed=(Math.imul(seed,1664525)+1013904223)>>>0
 function begin(){M.start(state);shown='';renderOverlay()}
 function fmt(t){return Math.floor(t/1000)+'s'}
 function renderOverlay(){
- if(shown===state.phase)return;shown=state.phase;const o=$('overlay');o.hidden=state.phase==='ride';
+ if(localMenu)return;if(shown===state.phase)return;shown=state.phase;const o=$('overlay');o.hidden=state.phase==='ride';
  if(state.phase==='intro'){
   o.innerHTML=embedded?'<div class="panel"><h1>BOOT HILL CHASE</h1><p>Uh oh. Ski Patrol saw you!</p><p class="secondary">A fictional flashback. Escape the snowy arcade maze!</p><button id="start">▶ Start chase (A)</button><button id="quit">Leave (B)</button><p class="secondary">D-pad: steer<br>A: boost &nbsp; B: brake</p></div>':'<div class="panel"><h1>BOOT HILL CHASE</h1><p>Uh oh. Ski Patrol saw you!</p><p class="secondary">Escape through the snowy maze. Follow the paths downhill and grab coins.</p><button id="start">▶ Start chase</button><p class="secondary">D-pad: steer<br>A: boost &nbsp; B: brake</p></div>';
   $('start').onclick=begin;if(embedded)$('quit').onclick=()=>complete('quit')
  }
  if(state.phase==='caught'||state.phase==='escaped'){
   const caught=state.phase==='caught';
-  const buttons=embedded?'<button id="continue">▶ Return to village (A)</button><p class="secondary">Maze coins don’t transfer.</p>':'<button id="again">▶ Retry maze</button><button id="another">▶ New maze</button><p class="secondary">Lab only • coins do not transfer.</p>';
+  const buttons=embedded?'<button id="continue">▶ Return to village (A)</button><p class="secondary">Maze coins don’t transfer.</p>':'<button id="again">▶ Retry maze</button><button id="another">▶ New maze</button><p class="secondary">B · Leave · Lab coins only.</p>';
   o.innerHTML='<div class="panel"><h1>'+ (caught?'BUSTED!':'YOU ESCAPED!')+'</h1><p>'+ (caught?'Patrol: Nice try, Blake. Back to the village you go.':'Blake: Not bad. See you at the bottom!')+'</p><p>Maze coins: '+state.collected+' &nbsp; Time: '+fmt(state.time)+'</p>'+buttons+'</div>';
   if(embedded)$('continue').onclick=()=>complete(state.phase);else{$('again').onclick=()=>reset(false);$('another').onclick=()=>reset(true)}
  }
@@ -55,14 +55,19 @@ function render(){
  const distance=Math.max(0,Math.round((1-state.player.y/(M.H-1))*100));$('hud').textContent='COINS '+state.collected+'  •  '+fmt(state.time)+'  •  '+distance+'% LEFT';
  if(state.phase==='ride'){setHint(state.time<4400?'Patrol is coming! Keep going.':'Steer · A boost '+Math.round(state.boost)+'% · B brake')}
 }
-const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'a',z:'a',b:'b',x:'b',d:'right',Enter:'a',Escape:'b'};
+const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'a',z:'a',b:'b',x:'b',d:'right',Enter:'a',Escape:'b',m:'menu'};
+function drawLocalMenu(){const o=$('overlay');o.hidden=false;o.innerHTML='<div class="panel"><h1>MENU</h1>'+['Resume','Retry','New maze','Leave'].map((label,i)=>'<div>'+(menuCursor===i?'▶ ':'　')+label+'</div>').join('')+'<p>A select · B back</p></div>'}
+function closeLocalMenu(){localMenu=false;paused=false;last=performance.now();shown='';renderOverlay()}
+function toggleLocalMenu(){if(embedded)return;if(localMenu){closeLocalMenu();return}if(state.phase==='intro')return;localMenu=true;paused=true;state.held.clear();menuCursor=0;drawLocalMenu()}
 function control(k,down){
+ if(!embedded&&localMenu){if(!down)return;if(k==='b'||k==='menu')closeLocalMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawLocalMenu()}else if(k==='a'){if(menuCursor===0)closeLocalMenu();else{localMenu=false;paused=false;reset(menuCursor===2);if(menuCursor!==3)begin()}}return}
+ if(!embedded&&k==='menu'&&down){toggleLocalMenu();return}
  if(paused||sentOutcome)return;
  if(down&&state.phase!=='ride'){
   if(embedded){
    if(state.phase==='intro'){if(k==='a')begin();else if(k==='b')complete('quit')}
    else if(k==='a'||k==='b')complete(state.phase);
-  }else if(k==='a'){if(state.phase==='intro')begin();else{reset(false);begin()}}else if(k==='b'&&state.phase!=='intro')reset(true);
+  }else if(k==='a'){if(state.phase==='intro')begin();else{reset(false);begin()}}else if(k==='b'&&state.phase!=='intro')reset(false);
   return;
  }
  M.input(state,k,down);
@@ -77,5 +82,5 @@ if(embedded)window.addEventListener('message',event=>{
 const pointers=new Map();
 for(const b of document.querySelectorAll('[data-key]')){const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{b,k});b.classList.add('on');control(k,true)});const release=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);b.classList.remove('on');control(k,false)};b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release)}
 window.addEventListener('keydown',e=>{const k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)control(k,true)}});window.addEventListener('keyup',e=>{const k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();control(k,false)}});window.addEventListener('blur',()=>{state.held.clear();for(const {b} of pointers.values())b.classList.remove('on');pointers.clear()});
-$('retry').onclick=()=>reset(false);$('new').onclick=()=>reset(true);
+$('m').onclick=toggleLocalMenu;
 function frame(t){if(!paused)M.tick(state,Math.min(80,t-last));last=t;renderOverlay();render();requestAnimationFrame(frame)}post('sundance-chase-ready');renderOverlay();requestAnimationFrame(frame);

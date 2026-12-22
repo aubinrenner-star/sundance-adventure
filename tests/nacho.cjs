@@ -24,3 +24,4 @@ store.set('nacho-demo-record-v2',JSON.stringify({best:400,height:120,coins:8}));
 press('b');assert.equal(run('state.phase'),'exited');assert.match(el('overlay').innerHTML,/BEARCLAW CABIN/);assert.equal(JSON.parse(store.get('nacho-demo-record-v2')).coins,8);press('a');assert.equal(run('state.phase'),'ride');
 assert.match(fs.readFileSync('dist/nacho/index.html','utf8'),/<footer><small>NACHO DEMO<\/small><button id="m">MENU<\/button><small>\/{7}<\/small><\/footer>/);
 console.log('PASS original physical console, A start/retry, D-pad motion, canvas render, menu pause/resume, scorecard and isolated records.');
+const beforeLeave=store.get('nacho-demo-record-v2');el('m').onclick();assert.match(el('overlay').innerHTML,/Leave/);press('up');press('a');assert.equal(run('state.phase'),'exited');assert.equal(store.get('nacho-demo-record-v2'),beforeLeave);console.log('PASS MENU Leave to Bearclaw cabin demo without extra reward');

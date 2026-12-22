@@ -41,10 +41,10 @@ function render(){
  if(state.message!==lastNotice){lastNotice=state.message;notice.textContent=state.message}
  $('hint').textContent=state.phase==='ride'?'← → Move basket · MENU Pause':state.phase==='finish'?'A · Retry · B · Leave':state.phase==='exited'?'Bearclaw Cabin':'A · Start stacking';
 }
-function drawMenu(){let o=$('overlay');o.hidden=false;o.classList.remove('full-screen');o.innerHTML='<div class="panel"><h1>MENU</h1>'+['Resume','Start over','Instructions'].map((l,i)=>'<div class="pick-row '+(i===menuCursor?'current':'')+'">'+(i===menuCursor?'▶ ':'　')+l+'</div>').join('')+'<p class="secondary">A select · B back</p></div>'}
+function drawMenu(){let o=$('overlay');o.hidden=false;o.classList.remove('full-screen');o.innerHTML='<div class="panel"><h1>MENU</h1>'+['Resume','Start over','Instructions','Leave'].map((l,i)=>'<div class="pick-row '+(i===menuCursor?'current':'')+'">'+(i===menuCursor?'▶ ':'　')+l+'</div>').join('')+'<p class="secondary">A select · B back</p></div>'}
 function closeMenu(){menuOpen=false;state.held.clear();last=performance.now();shown='';updatePanel()}
 function toggleMenu(){if(menuOpen){closeMenu();return}if(state.phase==='intro'||state.phase==='exited')return;menuOpen=true;menuCursor=0;state.held.clear();drawMenu()}
-function control(k,down){if(menuOpen){if(!down)return;if(k==='b')closeMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?2:1))%3;drawMenu()}else if(k==='a'){if(menuCursor===0)closeMenu();else{let again=menuCursor===1;reset();if(again)start()}}return}
+function control(k,down){if(menuOpen){if(!down)return;if(k==='b')closeMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawMenu()}else if(k==='a'){if(menuCursor===0)closeMenu();else if(menuCursor===3){menuOpen=false;state.phase='exited';state.held.clear();shown='';updatePanel()}else{let again=menuCursor===1;reset();if(again)start()}}return}
  if(down&&state.phase==='finish'&&k==='b'){state.phase='exited';state.held.clear();shown='';updatePanel();return}
  if(down&&(state.phase==='intro'||state.phase==='finish'||state.phase==='exited')&&k==='a'){if(state.phase!=='intro')reset();start();return}N.input(state,k,down)
 }

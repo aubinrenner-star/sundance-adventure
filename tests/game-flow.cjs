@@ -63,8 +63,8 @@ for(let id of ['car1','car1','car3']){run("talk(entities.find(e=>e.id==='"+id+"'
 run("talk(entities.find(e=>e.id==='car2'));cursor=1;select()");assert.equal(run('foundItems.pole'),undefined);
 run("talk(entities.find(e=>e.id==='car2'));select()");assert.equal(run('foundItems.pole'),true);
 run("talk(entities.find(e=>e.id==='car4'));select();talk(entities.find(e=>e.type==='sunDollar'));select()");assert.equal(run('foundItems.mitten&&foundItems.sundollar'),true);assert.equal(run('coins'),2);assert.equal(run('Object.keys(carChecked).length'),4);
-run('ticket();cursor=1;select();back()');assert.equal(run('responses[1].label'),'Buddy Pass 100');assert.equal(run('responses[1].coin'),true);run('cursor=1;select();select()');assert.match(run('dialogue[0]'),/enough coins/);run('select();cursor=3;select()');assert.equal(run('coins'),2);
-run('coins=102;ticket();cursor=1;select();select();select()');assert.equal(run('coins'),2);assert.equal(run('buddyPassCount'),1);assert.ok(run("inventory().some(x=>x.id==='buddy')"));
+run('ticket();cursor=1;select();back()');assert.equal(run('responses[1].label'),'Buddy Pass 50');assert.equal(run('responses[1].coin'),true);run('cursor=1;select();select()');assert.match(run('dialogue[0]'),/enough coins/);run('select();cursor=3;select()');assert.equal(run('coins'),2);
+run('coins=52;ticket();cursor=1;select();select();select()');assert.equal(run('coins'),2);assert.equal(run('buddyPassCount'),1);assert.ok(run("inventory().some(x=>x.id==='buddy')"));
 
 // Navigate to each real approved piece and door. Return route saves all items.
 run("player.x=64;player.y=356;move(0,1,23)");assert.equal(run('screen'),'dress');assert.equal(run('coins'),2);assert.equal(run('hasPass'),true);assert.equal(run('hasBrochure'),true);assert.equal(run('equipped.board'),true);run('back()');
@@ -108,7 +108,7 @@ let solo=rideLesson();assert.equal(run('lessonDone'),true);assert.equal(run('les
 assert.equal(run('knownQuests().filter(q=>q.title==="Teach One Lesson"&&q.status==="Completed").length'),1);
 walkTo('kelly');assert.match(run('dialogue[0]'),/pass is all set/);run('cursor=0;select();close()');
 walkToPoint(211,96);run('select();cursor=1;select();cursor=1;select();select()');run('advanceTravel(performance.now()+300)');assert.equal(run('activeLesson.n'),3);assert.equal(run('coins'),firstPay);
-assert.equal(run('activeLesson.level'),0);assert.equal(run('activeLesson.plan.gates.length'),2);let group=rideLesson();assert.equal(group.pay,3);assert.equal(group.falls,0);assert.deepEqual(JSON.parse(cache.get('sundance-v10-progress')).lessonProgress,{solo:1,group:1});assert.equal(run('lessonPlan(1).gates.length'),3);assert.ok(run('lessonPlan(1).gates[0][0]!==lessonPlan(1).gates[1][0]'));assert.ok(run('lessonPlan(2).end>lessonPlan(1).end'));assert.ok(run('lessonPlan(2).gates[0][2]<lessonPlan(1).gates[0][2]'));assert.equal(run('lessonCount'),2);assert.equal(run('coins'),firstPay+group.pay);assert.equal(run('studentsUsed.snowboard'),4);assert.equal(run('knownQuests().length'),2);assert.ok(run('[...notices,activeNotice].filter(Boolean).filter(x=>x.title==="Quest Completed: Teach One Lesson").length')<=1);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).lessonDone,true);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).coins,firstPay+group.pay);
+assert.equal(run('activeLesson.level'),0);assert.equal(run('activeLesson.plan.gates.length'),2);let group=rideLesson();assert.equal(group.pay,3);assert.equal(group.falls,0);assert.equal(run('lessonPayout(4,23,25,100)'),11);assert.equal(run('lessonPayout(4,23,25,0)'),0);assert.equal(run('lessonPayout(3,1,3,6)'),5);assert.equal(run('lessonPayout(4,0,2,0)'),4);assert.deepEqual(JSON.parse(cache.get('sundance-v10-progress')).lessonProgress,{solo:1,group:1});assert.equal(run('lessonPlan(1).gates.length'),3);assert.ok(run('lessonPlan(1).gates[0][0]!==lessonPlan(1).gates[1][0]'));assert.ok(run('lessonPlan(2).end>lessonPlan(1).end'));assert.ok(run('lessonPlan(2).gates[0][2]<lessonPlan(1).gates[0][2]'));assert.equal(run('lessonCount'),2);assert.equal(run('coins'),firstPay+group.pay);assert.equal(run('studentsUsed.snowboard'),4);assert.equal(run('knownQuests().length'),2);assert.ok(run('[...notices,activeNotice].filter(Boolean).filter(x=>x.title==="Quest Completed: Teach One Lesson").length')<=1);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).lessonDone,true);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).coins,firstPay+group.pay);
 console.log('PASS solo and group lesson, fall/catch-up, automatic finish and atomic payouts',solo,group);
 run("studentsUsed.snowboard=0;beginLesson('snowboard',3);advanceTravel(performance.now()+300)");
 assert.equal(run('activeLesson.level'),1);assert.equal(run("area"),'bunnyLong');
@@ -685,7 +685,7 @@ run("enter('raySummit',184,120)");walkTo('summitTrail');run('close()');
 run("player.x=9.5;player.y=88;checkDoor(-1,0)");assert.match(run('dialogue.join(" ")'),/Navajo Cat Track.*Green.*Follow the track/);
 run('select()');assert.equal(run('downhillSession.route.id'),'navajo-cat-track');assert.equal(run('downhillSession.sport'),'snowboard');
 run("toggleDownhillPause()");assert.equal(run('responses[1].label'),'Return to trail entrance');run('cursor=1;select()');
-assert.equal(run('area'),'raySummit');assert.equal(run('player.x'),24);assert.equal(run('valid(player.x,player.y)'),true);
+assert.equal(run('area'),'raySummit');assert.equal(run('player.x'),9.5);assert.equal(run('player.y'),88);assert.equal(run('valid(player.x,player.y)'),true);
 assert.equal(run('downhillSession'),null);assert.equal(run('health'),5);
 run("skisOwned=true;equipped.skis=true;equipped.loanerboots=true;launchDownhill('','navajo');downhillSession.frame.contentWindow={postMessage:(m)=>emits.push(m)};frameMsg({type:'sundance-run-ready'})");
 assert.equal(run('downhillSession.sport'),'ski');assert.equal(run('emits.at(-1).sport'),'ski');
@@ -791,12 +791,14 @@ run("showSummitTrail(summitTrails.find(t=>t.id==='mandan-hike'));select();hikeSe
 assert.equal(run('downhillSession.route.id'),'marmot-gulch');assert.ok(run('valid(player.x,player.y)'));run('leaveDownhill()');
 run("enter('mandanHikeBase',96,88);talk(entities[0]);select();hikeSession.frame.contentWindow={postMessage:m=>hikeEmits.push(m)};hikeMsg('sundance-hike-ready');reach(0);hikeScore(100,0,'ride');hikeMsg('sundance-hike-complete')");
 assert.equal(run('downhillSession.route.id'),'boot-hill');assert.ok(run('valid(player.x,player.y)'));run('leaveDownhill()');
-run("enter('mandanHikeBase',96,88);talk(entities[0]);select();hikeSession.frame.contentWindow={postMessage:m=>hikeEmits.push(m)};hikeMsg('sundance-hike-ready');hikeMsg('sundance-hike-quit')");assert.equal(run('area'),'mandanHikeBase');assert.equal(run('player.x'),96);assert.equal(run('player.y'),88);
+run("enter('mandanHikeBase',96,88);talk(entities[0]);select();hikeSession.frame.contentWindow={postMessage:m=>hikeEmits.push(m)};hikeMsg('sundance-hike-ready');reach(0);hikeMsg('sundance-hike-quit')");assert.equal(run('area'),'mandanHikeBase');assert.equal(run('player.x'),96);assert.equal(run('player.y'),88);
 run("talk(entities[0]);select();hikeSession.frame.contentWindow={postMessage:m=>hikeEmits.push(m)};hikeMsg('sundance-hike-ready');reach(0);hikeScore(100,0,'stop');hikeMsg('sundance-hike-complete')");assert.equal(run('area'),'mandan');assert.ok(run('valid(player.x,player.y)'));assert.ok(run("entities.some(e=>e.route==='mandan')"));
 assert.equal(run('coins'),hikeMoney+2);assert.equal(run('health'),hikeHealth);assert.equal(run('JSON.stringify(runSunAwards)'),hikeSun);
 run("enter('mandan',120,88);launchDownhill('','mandan');downhillSession.frame.contentWindow={postMessage:()=>{}};offerBootHillEncounter(downhillSession)");
 assert.equal(run('responses[0].label'),'Relive the chase');run('cursor=1;select()');assert.equal(run('screen'),'downhill');assert.equal(run('downhillSession.paused'),false);
-run('leaveDownhill();startBootHillChase();chaseSession.frame.contentWindow={postMessage:()=>{}}');
+run("leaveDownhill();enter('mandan',120,88);player.facing='l';startBootHillChase();chaseSession.frame.contentWindow={postMessage:()=>{}}");
+const quitMoney=run('coins');run('pauseChase();cursor=1;select()');assert.equal(run('area'),'mandan');assert.equal(run('player.x'),120);assert.equal(run('player.y'),88);assert.equal(run('player.facing'),'l');assert.equal(run('coins'),quitMoney);run('close()');
+run('startBootHillChase();chaseSession.frame.contentWindow={postMessage:()=>{}}');
 const chaseMoney=run('coins'),chaseHealth=run('health');
 run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{type:'sundance-chase-complete',outcome:'caught'}})");
 assert.equal(run('area'),'schoolApproach');assert.equal(run('coins'),chaseMoney);assert.equal(run('health'),chaseHealth);assert.equal(run('chaseSession'),null);

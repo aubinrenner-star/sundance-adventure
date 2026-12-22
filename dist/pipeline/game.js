@@ -16,7 +16,8 @@ function updatePanel(){
  if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>PIPELINE</h1><p>Alternate walls for combos.</p><p class="secondary">Tap B in the green landing zone.</p><div>▶ Prepare tricks</div></div>';
  if(state.phase==='prepare'){let t=P.TRICKS[setupCursor];o.innerHTML='<section class="panel full"><div class="topline"><span class="title">TRICKS</span><span class="mini">'+state.slots.length+'/4 SET</span></div><div class="summary"><div><div>BLAKE</div><div class="mini">Pipeline · Halfpipe</div><div class="mini">Best '+best+' pts</div></div><img class="trick-preview" src="assets/'+(setupPose||'downhill')+'.png" alt="Blake'+(setupPose?' demonstrating '+P.TRICKS.find(m=>m.id===setupPose)?.name:'')+'"></div><div class="movebox">'+info(t,'TYPE/'+(t.id.includes('press')?'PRESS':'AIR'))+'<div class="moves">'+moveRows(P.TRICKS.map(t=>t.id),setupCursor,true)+'</div></div><div class="textbar mini">'+(state.slots.length===4?'A Ride · B Undo':'↑ ↓ Select · A Set · B Undo')+'</div></section>'}
  if(state.phase==='ride'&&state.air?.pick){let t=P.TRICKS.find(t=>t.id===state.air.order[state.air.cursor]);o.innerHTML='<div class="panel airmenu">'+info(t,'TYPE/'+(t.id.includes('press')?'PRESS':'AIR'))+'<div class="moves">'+moveRows(state.air.order,state.air.cursor,false)+'</div></div>'}
- if(state.phase==='rescued')o.innerHTML='<div class="panel rescue-result"><h1>RAY’S LIFT</h1><p>All better, Blake.</p><p class="secondary">Ski patrol brought you safely to base.</p>'+heartHUD(5)+'<div>▶ Ride again</div></div>';
+ if(state.phase==='exited')o.innerHTML='<div class="panel rescue-result"><h1>RAY’S LIFT</h1><p>Fully healed.</p><p class="secondary">Ride back up to Pipeline to try again.</p></div>';
+ if(state.phase==='rescued')o.innerHTML='<div class="panel rescue-result"><h1>RAY’S LIFT</h1><p>All better, Blake.</p><p class="secondary">Ski patrol brought you safely to base.</p>'+heartHUD(5)+'<div>▶ Leave</div></div>';
  if(state.phase==='finish'){rememberBest();o.innerHTML='<section class="panel full finish-panel"><div class="topline"><span class="title">RUN COMPLETE</span><span>✓</span></div><div class="scorecard"><div><span>Clean tricks</span><span>'+state.landed+'</span></div><div><span>Missed tricks</span><span>'+state.missed+'</span></div><div><span>Best combo</span><span>×'+state.bestCombo+'</span></div><div class="score-total"><span>TOTAL / BEST</span><span>'+state.score+' / '+best+'</span></div><div class="run-stats"><span>TIME <b>'+state.time.toFixed(1)+'s</b></span><span>PEAK AIR <b>'+state.peak.toFixed(1)+'m</b></span><span>TRICKS <b>'+state.landed+'</b></span><span>VARIETY <b>'+state.variety.size+'/4</b></span><span>WIPEOUTS <b>'+state.falls+'</b></span><span>COINS <b>'+state.coins.size+'/'+P.COINS.length+'</b></span></div><div class="score-reward"><span><img src="assets/coin.png" alt="Coins"> +'+state.coins.size+'</span><span>A · Ride again</span></div></div><div class="mini">Records: '+(records.time?.toFixed(1)||'–')+'s / '+records.height.toFixed(1)+'m / '+records.coins+' coins.</div></section>'}
 
 }
@@ -37,7 +38,7 @@ function renderRescue(x,y){
 }
 function renderBase(){rect('#e5f0f6',0,0,320,288);rect('#d1e4ec',0,208,320,80);for(let i=0;i<3;i++){image('pine-medium',12+i*25,10+i*5,36,52);image('pine-medium',236+i*25,16+i*6,36,52)}if(baseArt.complete&&baseArt.naturalWidth)g.drawImage(baseArt,125,8,70,105);updateHUD('<span>RAY’S LIFT BASE</span>'+heartHUD(5));$('meter').hidden=true;$('hint').textContent='Fully healed · Ski patrol';}
 function render(){
- if(state.phase==='rescued'){renderBase();return}
+ if(['rescued','exited'].includes(state.phase)){renderBase();return}
  rect('#d8e8ef',0,0,320,288);
  // A projected U-section: the vertical cross-section curves upward at both walls.
  // World-depth controls both perspective width and visible bank rise; all riders and coins use the same projection.
@@ -66,7 +67,7 @@ function render(){
   g.strokeText(state.feedback,fx,fy);g.fillStyle=state.feedback==='NICE!'?'#2c774e':state.feedback==='OOF!'?'#a33142':'#8f612d';g.fillText(state.feedback,fx,fy);g.restore()
  }
  updateHUD('<span>'+state.score+' PTS · '+state.coins.size+' COINS · ×'+state.combo+'</span><span>'+Math.max(0,Math.ceil((1-state.distance/P.LENGTH)*100))+'%</span>'+(state.phase==='ride'?heartHUD(state.health??5):''));
- let hint=state.messageTime>0?state.message:state.phase==='ride'?'Momentum '+Math.round(state.speed)+' · '+(state.air?'Air time!':'Keep your flow'):'Pipeline';if(hint!==lastHint){lastHint=hint;$('hint').textContent=hint}
+ let hint=state.messageTime>0?state.message:state.phase==='ride'?'Momentum '+Math.round(state.speed)+' · '+(state.air?'Air time!':'Keep your flow'):state.phase==='finish'?'A · Ride again · B Leave':'Pipeline';if(hint!==lastHint){lastHint=hint;$('hint').textContent=hint}
  const meter=$('meter');meter.hidden=menuOpen||state.phase!=='ride'||!state.air;
  if(state.air){const q=state.air,p=Math.min(1,q.t/q.duration),landing=!q.pick,from=landing?(q.landFrom??.66):0,to=landing?(q.landTo??.99):(q.pickUntil??.57),label=q.land==='perfect'?'SET ✓':q.trick&&landing?(p>=from&&p<=to?'B • LAND NOW!':'B • LAND'):q.pick?'A • CHOOSE':'MISSED';
  let markup='<b class="'+(landing&&q.trick&&p>=from&&p<=to?'land-now':'')+'">'+label+' '+(q.pick?Math.max(0,q.duration*(q.pickUntil??.57)-q.t).toFixed(1)+'s':'')+'</b><div class="bar"><span class="zone" style="left:'+from*100+'%;width:'+(to-from)*100+'%"></span><span class="needle" style="left:'+p*100+'%"></span></div>';if(markup!==lastMeter){lastMeter=markup;meter.innerHTML=markup}}
@@ -79,15 +80,15 @@ function surface(x,y){
 }
 function heightShadow(x,y){rect('#aec7d4',x-12,y+19,24,3)}
 function drawMenu(){
- const options=['Resume','Start over','Instructions'];const o=$('overlay');o.hidden=false;
+ const options=['Resume','Start over','Instructions','Leave'];const o=$('overlay');o.hidden=false;
  o.innerHTML='<div class="panel"><h1>MENU</h1>'+options.map((label,i)=>'<div class="pick-row '+(menuCursor===i?'current':'')+'">'+(menuCursor===i?'▶ ':'　')+label+'</div>').join('')+'<p class="secondary">A select · B back</p></div>';
 
 }
 function menuAction(i){if(i===0){closeMenu();return}reset();if(i===1)prepare()}
 function closeMenu(){menuOpen=false;shown='';state.held.clear();last=performance.now();updatePanel()}
-function toggleMenu(){if(state.phase==='rescue')return;if(menuOpen){closeMenu();return}if(state.phase==='intro'){updatePanel();return}menuOpen=true;menuCursor=0;state.held.clear();drawMenu()}
+function toggleMenu(){if(['rescue','rescued','exited'].includes(state.phase))return;if(menuOpen){closeMenu();return}if(state.phase==='intro'){updatePanel();return}menuOpen=true;menuCursor=0;state.held.clear();drawMenu()}
 function control(k,down){
- if(menuOpen){if(!down)return;if(k==='b')closeMenu();else if(k==='a')menuAction(menuCursor);else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?2:1))%3;drawMenu()}return}
+ if(menuOpen){if(!down)return;if(k==='b')closeMenu();else if(k==='a')menuAction(menuCursor);else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawMenu()}return}
  if(!down){P.input(state,k,false);return}
  if(state.phase==='intro'){if(k==='a')prepare();return}
  if(state.phase==='prepare'){
@@ -96,7 +97,10 @@ function control(k,down){
   else if(k==='a'){if(state.slots.length===4){P.start(state)}else{let id=P.TRICKS[setupCursor].id;if(!state.slots.includes(id)){setupPose=id;state.slots.push(id);for(let i=0;i<4&&state.slots.includes(P.TRICKS[setupCursor].id);i++)setupCursor=(setupCursor+1)%4}}}
   updatePanel();return
  }
- if(['finish','rescued'].includes(state.phase)&&k==='a'){reset();prepare();return}
+ if(state.phase==='rescued'&&(k==='a'||k==='b')){state.phase='exited';shown='';updatePanel();return}
+ if(state.phase==='exited')return;
+ if(state.phase==='finish'&&k==='b'){reset();return}
+ if(state.phase==='finish'&&k==='a'){reset();prepare();return}
  P.input(state,k,true);updatePanel()
 }
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',z:'a',x:'b',a:'a',b:'b',Enter:'a',Escape:'b'};

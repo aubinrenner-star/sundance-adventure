@@ -17,7 +17,7 @@
  for(const k of ['carry-yard-sale-special','carry-all-mountain-snowboard','carry-splitboard','tour-splitboard'])for(const p of ['idle','step-a','step-b']){let im=new Image();im.src='../mandan-hike/assets/'+k+'-'+p+'.png';boardLayers[k+'-'+p]=im;}
  const warningSign=new Image();warningSign.src='assets/mandan-warning-sign.png';
  const imgs={};for(const m of ['carry','tour'])for(const p of ['idle','step-a','step-b']){let i=new Image();i.src='assets/preview-'+m+'-'+p+'.png';imgs[m+'-'+p]=i}
- let state='choose',s=start(),choice=0,owned=new URLSearchParams(location.search).get('splitboard')!=='0',menuMessage='',last=performance.now(),scroll=0,visualProgress=0;
+ let pausedFrom='play',pausedChoice=0,state='choose',s=start(),choice=0,owned=new URLSearchParams(location.search).get('splitboard')!=='0',menuMessage='',last=performance.now(),scroll=0,visualProgress=0;
  const recordKey='sundance-rhythm-records-v2';
  function loadRecords(){try{const r=JSON.parse(localStorage.getItem(recordKey)||'null');if(r)return r;const old={coins:0,carry:null,tour:null};for(const mode of ['carry','tour'])old[mode]=JSON.parse(localStorage.getItem('sundance-rhythm-best-'+mode)||'null');return old}catch{return {coins:0,carry:null,tour:null}}}
  let demoRecords=embedded?{coins:0}:loadRecords();
@@ -79,7 +79,7 @@
     overlay.innerHTML='<div class="panel"><h1>RHYTHM CLIMB</h1><p class="secondary">'+'How do you want to climb?'+'</p>'+rows(items)+(menuMessage?'<p class="secondary">'+menuMessage+'</p>':'')+'</div>';
     setHint('Choose your gear');
   }else if(state==='pause'){
-    overlay.innerHTML='<div class="panel"><h1>PAUSED</h1>'+rows(['Resume','Rest (+32 energy)','Restart this leg','Leave hike'])+'</div>';setHint('↑ ↓ Select · A Confirm');
+    overlay.innerHTML='<div class="panel"><h1>PAUSED</h1>'+rows(pausedFrom==='play'?['Resume','Rest (+32 energy)','Restart this leg','Leave hike']:['Resume','Leave hike'])+'</div>';setHint('↑ ↓ Select · A Confirm');
   }else if(state==='junction'){
     overlay.innerHTML='<div class="panel junction-panel"><h1>'+diamond+' '+arrival.label+'</h1>'+rows(['Ride '+arrival.label+' '+diamond,'Keep hiking toward '+routes[approach][leg+1].label])+'</div>';setHint('Choose your route');
   }else if(state==='exited'){
@@ -90,7 +90,7 @@
     overlay.innerHTML='<div class="panel hike-results"><h1>HIKE COMPLETE!</h1><p class="secondary">'+arrival.label+' · '+(leg+1)+'/3 legs</p><p>'+s.score+' pts · '+(s.t/1000).toFixed(1)+'s</p><p class="secondary">Perfect '+s.perfect+' · Streak '+s.bestStreak+' · Rests '+s.restCount+'</p>'+(s.record?'<div class="record"><strong>NEW HIGH SCORE!</strong><span><img src="../assets/items/coin.png" alt="Coin"> +1 coin</span></div>':'<p class="secondary">Best: '+best+' pts</p>')+rows(actions)+'</div>';setHint('A · Continue');
   }
  }
- function showChoose(){if(embedded){send('sundance-hike-quit');return}state='choose';choice=0;s=start();visualProgress=0;menuMessage='';menu()}
+ function showChoose(){if(embedded){state='leaving';send('sundance-hike-quit');return}state='choose';choice=0;s=start();visualProgress=0;menuMessage='';menu()}
  function begin(mode){state='play';leg=startLeg;lastReached=startLeg-1;arrival=routes[approach][leg];s=start(mode,scales[leg]);legStart={...s};visualProgress=0;celebration=0;last=performance.now();overlay.hidden=true;setHint('Match ↑ ↓ ← → A B · MENU Rest')}
  function nextLeg(){leg++;arrival=routes[approach][leg];advanceLeg(s,scales[leg]);legStart={...s};state='play';visualProgress=0;celebration=0;overlay.hidden=true;setHint('Keep hiking · '+arrival.label+' ahead')}
  function finishClimb(){state='celebrate';lastReached=leg;celebration=0;choice=0;overlay.hidden=true;setHint(arrival.label+' reached · A Continue');send('sundance-hike-reached',{leg,progress:100})}
@@ -100,15 +100,18 @@
   else if(s.score>bestScore()){s.record=true;demoRecords={...demoRecords,[s.mode]:{score:s.score,time:s.t},coins:coinCount()+1};try{localStorage.setItem(recordKey,JSON.stringify(demoRecords))}catch{}}
   menu()
  }
- function stopHike(){if(lastReached<startLeg){showChoose();return}if(leg>lastReached){s={...legStart};leg=lastReached;arrival=routes[approach][leg]}showResult('stop')}
+ function stopHike(){if(pausedFrom==='done'&&embedded){state='leaving';send('sundance-hike-complete',{stop:true,turnback:false})}else showChoose()}
+ function resumePause(){state=pausedFrom;choice=pausedChoice;if(state==='play'||state==='celebrate'){overlay.hidden=true;setHint(state==='celebrate'?arrival.label+' reached · A Continue':'Match ↑ ↓ ← → A B · MENU Rest')}else menu()}
  function press(k){
-  if(state==='loading')return;
+  if(state==='loading'||state==='leaving')return;
+  if(k==='menu'&&['play','celebrate','junction','done'].includes(state)){pausedFrom=state;pausedChoice=choice;state='pause';choice=0;menu();return}
   if(state==='celebrate'){if(k==='a'&&celebration>=900){if(leg===2)showResult('terminal');else{state='junction';choice=0;menu()}}return}
   if(state==='junction'){
    if(k==='up'||k==='down'){choice=1-choice;menu()}
    else if(k==='a'){if(choice===0)showResult('ride');else nextLeg()}return
   }
   if(state==='done'){
+   if(k==='b'){if(embedded){state='leaving';send('sundance-hike-complete',{stop:true,turnback:false})}else{state='exited';menu()}return}
    if(exitChoice==='terminal'&&(k==='up'||k==='down')){choice=1-choice;menu();return}
    if(k==='a'){const turnback=exitChoice==='terminal'&&choice===1;if(embedded)send('sundance-hike-complete',{stop:exitChoice==='stop',turnback});
     else if(turnback){approach=approach==='roundup'?'summit':'roundup';startLeg=0;begin(s.mode)}
@@ -116,7 +119,7 @@
   if(state==='exited'){if(k==='a'||k==='menu')showChoose();return}
   if(k==='menu'){
    if(state==='play'){state='pause';choice=0;menu()}
-   else if(state==='pause'){state='play';overlay.hidden=true;setHint('Match ↑ ↓ ← → A B · MENU Rest')}
+   else if(state==='pause'){resumePause()}
    else showChoose();
    return
   }
@@ -126,8 +129,8 @@
    return
   }
   if(state==='pause'){
-   if(k==='up'||k==='down'){choice=(choice+(k==='down'?1:3))%4;menu()}
-   else if(k==='b'||k==='a'){if(k==='b'||choice===0){state='play';overlay.hidden=true}else if(choice===1){rest(s);state='play';overlay.hidden=true}else if(choice===2){s={...legStart};state='play';visualProgress=0;overlay.hidden=true}else stopHike();if(state==='play')setHint('Match ↑ ↓ ← → A B · MENU Rest')}
+   if(k==='up'||k==='down'){let n=pausedFrom==='play'?4:2;choice=(choice+(k==='down'?1:n-1))%n;menu()}
+   else if(k==='b'||k==='a'){if(k==='b'||choice===0){resumePause();return}else if(pausedFrom!=='play'){stopHike();return}else if(choice===1){rest(s);state='play';overlay.hidden=true}else if(choice===2){s={...legStart};state='play';visualProgress=0;overlay.hidden=true}else stopHike();if(state==='play')setHint('Match ↑ ↓ ← → A B · MENU Rest')}
    return
   }
   if(lanes.includes(k)){tap(s,k);if(s.done)finishClimb()}
@@ -147,7 +150,7 @@
     boardArt=['yard-sale-special','all-mountain-snowboard','splitboard'].includes(m.board)?m.board:'yard-sale-special';
     for(const pose of ['idle','step-a','step-b']){const url=m.frames?.[pose];if(typeof url==='string'&&url.startsWith('data:image/png')){const im=new Image();im.src=url;avatarFrames[pose]=im}}
     begin(m.mode);
-   }else if(m.type==='sundance-hike-record'&&['celebrate','done'].includes(state)){if(Number.isInteger(m.best))mainBest=m.best;if(Number.isInteger(m.coins))mainCoins=m.coins;s.record=m.coin===1;if(state==='done')menu()}else if(m.type==='sundance-hike-key'&&m.down===true)press(m.key);
+   }else if(m.type==='sundance-hike-record'&&(['celebrate','done'].includes(state)||state==='pause'&&pausedFrom==='done')){if(Number.isInteger(m.best))mainBest=m.best;if(Number.isInteger(m.coins))mainCoins=m.coins;s.record=m.coin===1;if(state==='done')menu()}else if(m.type==='sundance-hike-key'&&m.down===true)press(m.key);
   });
   send('sundance-hike-ready');
  }else showChoose();requestAnimationFrame(tick);

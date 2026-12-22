@@ -26,12 +26,13 @@ function render(){
  // Distinct upright student silhouettes follow Blake's grid heading in exact order.
  for(let i=state.snake.length-1;i>=0;i--){let p=S.visualPosition(state,i),x=ORIGIN_X+p.x*CELL+CELL/2,y=ORIGIN_Y+p.y*CELL+CELL/2;rect('#b8d1db',x-6,y+6,12,2);drawSprite(i?'student-'+(1+((i-1)%4))+'-'+p.dir:'blake-'+p.dir,x,y,i?21:23)}
  let hud=$('hud');hud.hidden=state.phase!=='play'||menuOpen;let txt='<span>CLASS '+(state.snake.length-1)+'</span><span>COINS '+state.catches+'</span><span>BEST '+record.best+'</span>';if(txt!==lastHud){lastHud=txt;hud.innerHTML=txt}
- $('hint').textContent=state.phase==='play'?'D-pad · Guide the class · MENU Pause':state.phase==='finish'?'A · Replay':'A · Start';
+ $('hint').textContent=state.phase==='play'?'D-pad · Guide the class · MENU Pause':state.phase==='finish'?'A · Replay · B Leave':'A · Start';
 }
-function drawMenu(){const o=$('overlay');o.hidden=false;o.classList.remove('full-screen');o.innerHTML='<div class="panel"><h1>MENU</h1>'+['Resume','Restart','Instructions'].map((label,i)=>'<div class="pick-row '+(menuCursor===i?'current':'')+'">'+(menuCursor===i?'▶ ':'　')+label+'</div>').join('')+'<p class="secondary">A select · B back</p></div>'}
+function drawMenu(){const o=$('overlay');o.hidden=false;o.classList.remove('full-screen');o.innerHTML='<div class="panel"><h1>MENU</h1>'+['Resume','Restart','Instructions','Leave'].map((label,i)=>'<div class="pick-row '+(menuCursor===i?'current':'')+'">'+(menuCursor===i?'▶ ':'　')+label+'</div>').join('')+'<p class="secondary">A select · B back</p></div>'}
 function closeMenu(){menuOpen=false;last=performance.now();shown='';updatePanel()}
 function toggleMenu(){if(menuOpen){closeMenu();return}if(state.phase!=='play')return;menuOpen=true;menuCursor=0;drawMenu()}
-function control(k){if(menuOpen){if(k==='b')closeMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?2:1))%3;drawMenu()}else if(k==='a'){if(menuCursor===0)closeMenu();else{let again=menuCursor===1;reset();if(again)start()}}return}
+function control(k){if(menuOpen){if(k==='b')closeMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawMenu()}else if(k==='a'){if(menuCursor===0)closeMenu();else{let again=menuCursor===1;reset();if(again)start()}}return}
+ if(k==='b'&&state.phase==='finish'){reset();return}
  if(k==='a'&&(state.phase==='intro'||state.phase==='finish')){if(state.phase==='finish')reset();start()}else S.turn(state,k)}
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',a:'a',z:'a',b:'b',x:'b',Enter:'a',Escape:'b'};
 const pointers=new Map();for(let b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,b);b.classList.add('on');control(b.dataset.key)});const release=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);b.classList.remove('on')};b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release)}
