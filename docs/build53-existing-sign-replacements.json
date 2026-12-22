@@ -1,0 +1,844 @@
+[
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/DiamondBack-Monogram.png",
+    "target": "dist/assets/world/mountain-v50/DiamondBack-Monogram.png",
+    "asset_size": [
+      48,
+      24
+    ],
+    "display_size": [
+      48,
+      24
+    ],
+    "labels": [
+      "DIAMOND",
+      "BACK"
+    ],
+    "grade": "blue",
+    "direction": "right"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/Draft-Boot-Hill-56x28.png",
+    "target": "dist/assets/world/mountain-v50/Draft-Boot-Hill-56x28.png",
+    "asset_size": [
+      56,
+      28
+    ],
+    "display_size": [
+      56,
+      28
+    ],
+    "labels": [
+      "BOOT",
+      "HILL"
+    ],
+    "grade": "black",
+    "direction": "down"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/Draft-Expedition-56x28.png",
+    "target": "dist/assets/world/mountain-v50/Draft-Expedition-56x28.png",
+    "asset_size": [
+      56,
+      28
+    ],
+    "display_size": [
+      56,
+      28
+    ],
+    "labels": [
+      "EXPED",
+      "ITION"
+    ],
+    "grade": "black",
+    "direction": "down"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/Draft-Mandan-Hike-56x28.png",
+    "target": "dist/assets/world/mountain-v50/Draft-Mandan-Hike-56x28.png",
+    "asset_size": [
+      56,
+      28
+    ],
+    "display_size": [
+      56,
+      28
+    ],
+    "labels": [
+      "MANDAN",
+      "HIKE"
+    ],
+    "grade": "hike",
+    "direction": "right"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/Draft-Marmot-Gulch-56x28.png",
+    "target": "dist/assets/world/mountain-v50/Draft-Marmot-Gulch-56x28.png",
+    "asset_size": [
+      56,
+      28
+    ],
+    "display_size": [
+      56,
+      28
+    ],
+    "labels": [
+      "MARMOT",
+      "GULCH"
+    ],
+    "grade": "black",
+    "direction": "down"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/Draft-Roundup-56x28.png",
+    "target": "dist/assets/world/mountain-v50/Draft-Roundup-56x28.png",
+    "asset_size": [
+      56,
+      28
+    ],
+    "display_size": [
+      56,
+      28
+    ],
+    "labels": [
+      "ROUNDUP"
+    ],
+    "grade": "blue",
+    "direction": "right"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/Long-Hollow-Monogram.png",
+    "target": "dist/assets/world/mountain-v50/Long-Hollow-Monogram.png",
+    "asset_size": [
+      48,
+      24
+    ],
+    "display_size": [
+      48,
+      24
+    ],
+    "labels": [
+      "LONG",
+      "HOLLOW"
+    ],
+    "grade": "blue",
+    "direction": "left"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/Reds-Lift-Monogram.png",
+    "target": "dist/assets/world/mountain-v50/Reds-Lift-Monogram.png",
+    "asset_size": [
+      48,
+      24
+    ],
+    "display_size": [
+      48,
+      24
+    ],
+    "labels": [
+      "RED\u2019S",
+      "LIFT"
+    ],
+    "grade": "lift",
+    "direction": ""
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/Sunnyside-Monogram.png",
+    "target": "dist/assets/world/mountain-v50/Sunnyside-Monogram.png",
+    "asset_size": [
+      48,
+      24
+    ],
+    "display_size": [
+      48,
+      24
+    ],
+    "labels": [
+      "SUNNY",
+      "SIDE"
+    ],
+    "grade": "green",
+    "direction": "down"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/flathead-lower-lift.png",
+    "target": "dist/assets/world/mountain-v50/flathead-lower-lift.png",
+    "asset_size": [
+      68,
+      31
+    ],
+    "display_size": [
+      68,
+      31
+    ],
+    "labels": [
+      "FLATHEAD",
+      "LIFT"
+    ],
+    "grade": "lift",
+    "direction": ""
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/flathead-lower-sunnyside.png",
+    "target": "dist/assets/world/mountain-v50/flathead-lower-sunnyside.png",
+    "asset_size": [
+      68,
+      31
+    ],
+    "display_size": [
+      68,
+      31
+    ],
+    "labels": [
+      "SUNNYSIDE",
+      "CAT TRACK"
+    ],
+    "grade": "green",
+    "direction": "left"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/flathead-upper-bishops-cat-track.png",
+    "target": "dist/assets/world/mountain-v50/flathead-upper-bishops-cat-track.png",
+    "asset_size": [
+      68,
+      31
+    ],
+    "display_size": [
+      68,
+      31
+    ],
+    "labels": [
+      "BISHOP\u2019S",
+      "CAT TRACK"
+    ],
+    "grade": "black",
+    "direction": "left"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/flathead-upper-grizzly-bowl.png",
+    "target": "dist/assets/world/mountain-v50/flathead-upper-grizzly-bowl.png",
+    "asset_size": [
+      68,
+      31
+    ],
+    "display_size": [
+      68,
+      31
+    ],
+    "labels": [
+      "GRIZZLY",
+      "BOWL"
+    ],
+    "grade": "black",
+    "direction": "down"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/flathead-upper-grizzly-ridge.png",
+    "target": "dist/assets/world/mountain-v50/flathead-upper-grizzly-ridge.png",
+    "asset_size": [
+      68,
+      31
+    ],
+    "display_size": [
+      68,
+      31
+    ],
+    "labels": [
+      "GRIZZLY",
+      "RIDGE"
+    ],
+    "grade": "black",
+    "direction": "down"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/flathead-upper-juniors.png",
+    "target": "dist/assets/world/mountain-v50/flathead-upper-juniors.png",
+    "asset_size": [
+      68,
+      31
+    ],
+    "display_size": [
+      68,
+      31
+    ],
+    "labels": [
+      "JUNIOR\u2019S"
+    ],
+    "grade": "black",
+    "direction": "right"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/flathead-upper-station.png",
+    "target": "dist/assets/world/mountain-v50/flathead-upper-station.png",
+    "asset_size": [
+      61,
+      31
+    ],
+    "display_size": [
+      61,
+      31
+    ],
+    "labels": [
+      "FLATHEAD",
+      "UPPER"
+    ],
+    "grade": "lift",
+    "direction": ""
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/jakes-lower-base.png",
+    "target": "dist/assets/world/mountain-v50/jakes-lower-base.png",
+    "asset_size": [
+      68,
+      31
+    ],
+    "display_size": [
+      68,
+      31
+    ],
+    "labels": [
+      "JAKE\u2019S",
+      "LIFT"
+    ],
+    "grade": "lift",
+    "direction": ""
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/jakes-lower-mid-load.png",
+    "target": "dist/assets/world/mountain-v50/jakes-lower-mid-load.png",
+    "asset_size": [
+      68,
+      31
+    ],
+    "display_size": [
+      68,
+      31
+    ],
+    "labels": [
+      "JAKE\u2019S",
+      "MID-LOAD"
+    ],
+    "grade": "lift",
+    "direction": ""
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/jakes-lower-village.png",
+    "target": "dist/assets/world/mountain-v50/jakes-lower-village.png",
+    "asset_size": [
+      68,
+      31
+    ],
+    "display_size": [
+      68,
+      31
+    ],
+    "labels": [
+      "UPPER",
+      "VILLAGE"
+    ],
+    "grade": "walk",
+    "direction": "left"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/jakes-upper-lone-pine.png",
+    "target": "dist/assets/world/mountain-v50/jakes-upper-lone-pine.png",
+    "asset_size": [
+      68,
+      31
+    ],
+    "display_size": [
+      68,
+      31
+    ],
+    "labels": [
+      "LONE",
+      "PINE"
+    ],
+    "grade": "blue",
+    "direction": "left"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/jakes-upper-outlaw-trail.png",
+    "target": "dist/assets/world/mountain-v50/jakes-upper-outlaw-trail.png",
+    "asset_size": [
+      68,
+      31
+    ],
+    "display_size": [
+      68,
+      31
+    ],
+    "labels": [
+      "OUTLAW",
+      "TRAIL"
+    ],
+    "grade": "green",
+    "direction": "down"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/jakes-upper-station.png",
+    "target": "dist/assets/world/mountain-v50/jakes-upper-station.png",
+    "asset_size": [
+      61,
+      31
+    ],
+    "display_size": [
+      61,
+      31
+    ],
+    "labels": [
+      "JAKE\u2019S",
+      "UPPER"
+    ],
+    "grade": "lift",
+    "direction": ""
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/mandan-return.png",
+    "target": "dist/assets/world/mountain-v50/mandan-return.png",
+    "asset_size": [
+      56,
+      28
+    ],
+    "display_size": [
+      56,
+      28
+    ],
+    "labels": [
+      "RAY\u2019S",
+      "SUMMIT"
+    ],
+    "grade": "walk",
+    "direction": "left"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/reds-summit-amys-ridge.png",
+    "target": "dist/assets/world/mountain-v50/reds-summit-amys-ridge.png",
+    "asset_size": [
+      68,
+      31
+    ],
+    "display_size": [
+      68,
+      31
+    ],
+    "labels": [
+      "AMY\u2019S",
+      "RIDGE"
+    ],
+    "grade": "blue",
+    "direction": "left"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/reds-summit-bear-claw.png",
+    "target": "dist/assets/world/mountain-v50/reds-summit-bear-claw.png",
+    "asset_size": [
+      68,
+      31
+    ],
+    "display_size": [
+      68,
+      31
+    ],
+    "labels": [
+      "BEAR",
+      "CLAW"
+    ],
+    "grade": "blue",
+    "direction": "right"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/reds-summit-bishops-bowl.png",
+    "target": "dist/assets/world/mountain-v50/reds-summit-bishops-bowl.png",
+    "asset_size": [
+      68,
+      31
+    ],
+    "display_size": [
+      68,
+      31
+    ],
+    "labels": [
+      "BISHOP\u2019S",
+      "BOWL"
+    ],
+    "grade": "black",
+    "direction": "left"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/reds-summit-station.png",
+    "target": "dist/assets/world/mountain-v50/reds-summit-station.png",
+    "asset_size": [
+      61,
+      31
+    ],
+    "display_size": [
+      61,
+      31
+    ],
+    "labels": [
+      "RED\u2019S",
+      "SUMMIT"
+    ],
+    "grade": "lift",
+    "direction": ""
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/mountain-v50/reds-summit-wild-flower.png",
+    "target": "dist/assets/world/mountain-v50/reds-summit-wild-flower.png",
+    "asset_size": [
+      68,
+      31
+    ],
+    "display_size": [
+      68,
+      31
+    ],
+    "labels": [
+      "WILD",
+      "FLOWER"
+    ],
+    "grade": "blue",
+    "direction": "right"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/summit-v43/beyond-edge.png",
+    "target": "dist/assets/world/summit-v43/beyond-edge.png",
+    "asset_size": [
+      104,
+      56
+    ],
+    "display_size": [
+      52,
+      28
+    ],
+    "labels": [
+      "BEYOND",
+      "THE EDGE"
+    ],
+    "grade": "black",
+    "direction": "down"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/summit-v43/diamondback.png",
+    "target": "dist/assets/world/summit-v43/diamondback.png",
+    "asset_size": [
+      48,
+      28
+    ],
+    "display_size": [
+      48,
+      28
+    ],
+    "labels": [
+      "DIAMOND",
+      "BACK"
+    ],
+    "grade": "blue",
+    "direction": "right"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/summit-v43/mandan-hike.png",
+    "target": "dist/assets/world/summit-v43/mandan-hike.png",
+    "asset_size": [
+      96,
+      56
+    ],
+    "display_size": [
+      48,
+      28
+    ],
+    "labels": [
+      "MANDAN",
+      "HIKE"
+    ],
+    "grade": "hike",
+    "direction": "right"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/summit-v43/navajo-blue.png",
+    "target": "dist/assets/world/summit-v43/navajo-blue.png",
+    "asset_size": [
+      108,
+      56
+    ],
+    "display_size": [
+      54,
+      28
+    ],
+    "labels": [
+      "NAVAJO",
+      "CAT",
+      "TRACK"
+    ],
+    "grade": "blue",
+    "direction": "left"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/summit-v43/navajo-green.png",
+    "target": "dist/assets/world/summit-v43/navajo-green.png",
+    "asset_size": [
+      108,
+      56
+    ],
+    "display_size": [
+      54,
+      28
+    ],
+    "labels": [
+      "NAVAJO",
+      "CAT",
+      "TRACK"
+    ],
+    "grade": "green",
+    "direction": "left"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/summit-v43/top-gun.png",
+    "target": "dist/assets/world/summit-v43/top-gun.png",
+    "asset_size": [
+      96,
+      56
+    ],
+    "display_size": [
+      48,
+      28
+    ],
+    "labels": [
+      "TOP",
+      "GUN"
+    ],
+    "grade": "black",
+    "direction": "right"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/summit-v43/wedding-ring.png",
+    "target": "dist/assets/world/summit-v43/wedding-ring.png",
+    "asset_size": [
+      100,
+      56
+    ],
+    "display_size": [
+      50,
+      28
+    ],
+    "labels": [
+      "WEDDING",
+      "RING"
+    ],
+    "grade": "black",
+    "direction": "down"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/lift-v35/flathead-base-plaque.png",
+    "target": "dist/assets/world/lift-v35/flathead-base-plaque.png",
+    "asset_size": [
+      68,
+      31
+    ],
+    "display_size": [
+      68,
+      31
+    ],
+    "labels": [
+      "FLATHEAD",
+      "LIFT"
+    ],
+    "grade": "lift",
+    "direction": ""
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/lift-v35/flathead-upper-plaque.png",
+    "target": "dist/assets/world/lift-v35/flathead-upper-plaque.png",
+    "asset_size": [
+      61,
+      31
+    ],
+    "display_size": [
+      61,
+      31
+    ],
+    "labels": [
+      "FLATHEAD",
+      "UPPER"
+    ],
+    "grade": "lift",
+    "direction": ""
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/lift-v35/jakes-base-plaque.png",
+    "target": "dist/assets/world/lift-v35/jakes-base-plaque.png",
+    "asset_size": [
+      68,
+      31
+    ],
+    "display_size": [
+      68,
+      31
+    ],
+    "labels": [
+      "JAKE\u2019S",
+      "LIFT"
+    ],
+    "grade": "lift",
+    "direction": ""
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/lift-v35/jakes-midload-plaque.png",
+    "target": "dist/assets/world/lift-v35/jakes-midload-plaque.png",
+    "asset_size": [
+      68,
+      31
+    ],
+    "display_size": [
+      68,
+      31
+    ],
+    "labels": [
+      "JAKE\u2019S",
+      "MID-LOAD"
+    ],
+    "grade": "lift",
+    "direction": ""
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/lift-v35/jakes-upper-plaque.png",
+    "target": "dist/assets/world/lift-v35/jakes-upper-plaque.png",
+    "asset_size": [
+      61,
+      31
+    ],
+    "display_size": [
+      61,
+      31
+    ],
+    "labels": [
+      "JAKE\u2019S",
+      "UPPER"
+    ],
+    "grade": "lift",
+    "direction": ""
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/lift-v35/reds-upper-plaque.png",
+    "target": "dist/assets/world/lift-v35/reds-upper-plaque.png",
+    "asset_size": [
+      61,
+      31
+    ],
+    "display_size": [
+      61,
+      31
+    ],
+    "labels": [
+      "RED\u2019S",
+      "SUMMIT"
+    ],
+    "grade": "lift",
+    "direction": ""
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/lift-v35/midway-station-sign.png",
+    "target": "dist/assets/world/lift-v35/midway-station-sign.png",
+    "asset_size": [
+      108,
+      44
+    ],
+    "display_size": [
+      54,
+      22
+    ],
+    "labels": [
+      "MIDWAY"
+    ],
+    "grade": "",
+    "direction": ""
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/lift-v35/reds-lift-base-sign.png",
+    "target": "dist/assets/world/lift-v35/reds-lift-base-sign.png",
+    "asset_size": [
+      124,
+      56
+    ],
+    "display_size": [
+      62,
+      28
+    ],
+    "labels": [
+      "RED\u2019S",
+      "LIFT BASE"
+    ],
+    "grade": "",
+    "direction": ""
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/lift-v35/reds-lift-monogram.png",
+    "target": "dist/assets/world/lift-v35/reds-lift-monogram.png",
+    "asset_size": [
+      48,
+      24
+    ],
+    "display_size": [
+      48,
+      24
+    ],
+    "labels": [
+      "RED\u2019S",
+      "LIFT"
+    ],
+    "grade": "lift",
+    "direction": ""
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/lift-v35/reds-continuation-sign.png",
+    "target": "dist/assets/world/lift-v35/reds-continuation-sign.png",
+    "asset_size": [
+      38,
+      14
+    ],
+    "display_size": [
+      38,
+      14
+    ],
+    "labels": [
+      "RED\u2019S"
+    ],
+    "grade": "",
+    "direction": "right"
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/lift-v35/stampede-green-trail-sign.png",
+    "target": "dist/assets/world/lift-v35/stampede-green-trail-sign.png",
+    "asset_size": [
+      138,
+      44
+    ],
+    "display_size": [
+      69,
+      22
+    ],
+    "labels": [
+      "STAMPEDE"
+    ],
+    "grade": "green",
+    "direction": ""
+  },
+  {
+    "replacement": "Rays-Sign-Repairs/Previous-Repairs/lift-v35/outlaw-green-trail-sign.png",
+    "target": "dist/assets/world/lift-v35/outlaw-green-trail-sign.png",
+    "asset_size": [
+      154,
+      44
+    ],
+    "display_size": [
+      77,
+      22
+    ],
+    "labels": [
+      "OUTLAW TRAIL"
+    ],
+    "grade": "green",
+    "direction": ""
+  }
+]

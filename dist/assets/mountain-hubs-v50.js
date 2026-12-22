@@ -2010,6 +2010,25 @@ const SUNDANCE_HUBS={
   }
 };
 
+// Build 53: distinct departure through Cassidy's Traverse and Sunnyside proper.
+{
+ const base=SUNDANCE_HUBS.redsBase;
+ // User's compact Red's plaza: one visible lift, native-size map, bench beside post.
+ base.art=base.art.filter(a=>!a.file.includes('Rays-Back-Mountain-Arrival-Terminal')&&!a.file.includes('Rays-Return-Monogram'));
+ base.landmarks=base.landmarks.filter(e=>e.type!=='redsReturn');
+ Object.assign(base.art.find(a=>a.file.endsWith('/map-board.png')),{x:266,y:103,w:68,h:52,block:[269,112,62,41]});
+ Object.assign(base.landmarks.find(e=>e.type==='board'),{x:300,y:158});
+ Object.assign(base.art.find(a=>a.file.endsWith('/reds-shared-post.png')),{x:184,y:103,w:72,h:48,block:[217,143,6,8]});
+ Object.assign(base.landmarks.find(e=>e.type==='mountainDirections'),{x:220,y:154});
+ Object.assign(base.art.find(a=>a.file.endsWith('/bench.png')),{x:145,y:135,block:[146,142,28,7]});
+ Object.assign(base.landmarks.find(e=>e.type==='summitBench'),{x:160,y:151});
+ base.spawn={x:184,y:164};
+ const h=SUNDANCE_HUBS.flatheadUpper;
+ h.art.push({file:'mountain-v53/cassidys-traverse-right.png',x:302,y:48,w:68,h:31,block:[333,71,6,8]});
+ h.landmarks.push({route:'cassidys-traverse',name:'Cassidy’s Traverse',difficulty:'blue',x:336,y:82,type:'mountainTrail',routeSign:true});
+ h.exits.push({route:'cassidys-traverse',name:'Cassidy’s Traverse',difficulty:'blue',side:'right',x:372,y:72,edgeTile:[24,5],type:'mountainTrail'});
+ for(const e of [...SUNDANCE_HUBS.redsBase.exits,...SUNDANCE_HUBS.redsBase.landmarks])if(e.route==='sunnyside'){e.route='sunnyside-reds';e.name='Sunnyside'}
+}
 /* All coordinates remain at native game scale. Art is drawn at the designed sizes with
    interpolation disabled; loading is deferred until the host installs the scenes. */
 const mountainHubImages = new Map();

@@ -1,0 +1,1675 @@
+{
+  "source": "Build 52 asset directory audit and historical 2017–18 map; correct difficulty from Build 53 trail graph; official map park pattern used without claiming terrain grade",
+  "reference": "world/mountain-v50/flathead-upper-juniors.png",
+  "nativeSize": [
+    68,
+    31
+  ],
+  "font": "Monogram Extended 16px only; no resampling or shrunk glyphs",
+  "priorityMissingNine": [
+    "Hill’s Headwall",
+    "No Excuse",
+    "Freddie’s",
+    "Holman’s Hollow",
+    "Snow Stake",
+    "Cassidy’s Traverse",
+    "QuickDraw",
+    "Hawkeye",
+    "Last Chance"
+  ],
+  "created": [
+    {
+      "printedTrail": "Hill’s Headwall",
+      "grade": "black",
+      "text": [
+        "HILL’S",
+        "HEADWALL"
+      ],
+      "variants": [
+        {
+          "file": "hills-headwall-right.png",
+          "direction": "right",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "58740c2feb99a03b7bd342ec6f9aed47cf56aea9b997909d7de2041ee1f4ef12",
+          "displayLines": [
+            "HILL’S",
+            "HEADWALL"
+          ]
+        },
+        {
+          "file": "hills-headwall-left.png",
+          "direction": "left",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "7ed4c39a1b353517e096574d375a4e0da381d1b7e4efdd4d52af6ac63786ba3f",
+          "displayLines": [
+            "HILL’S",
+            "HEADWALL"
+          ]
+        },
+        {
+          "file": "hills-headwall-down.png",
+          "direction": "down",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "bdced85ff2a9525eec746eabb78a3e6ad3cae6ee03cc4cedf0c3b0ffc70f6bb2",
+          "displayLines": [
+            "HILL’S",
+            "HEADWALL"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "No Excuse",
+      "grade": "black",
+      "text": [
+        "NO EXCUSE"
+      ],
+      "variants": [
+        {
+          "file": "no-excuse-right.png",
+          "direction": "right",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "6608b45705e194542fc644a796b92f96813b0c6bfb839c01fbb02f0ebd3b1ece",
+          "displayLines": [
+            "NO",
+            "EXCUSE"
+          ]
+        },
+        {
+          "file": "no-excuse-left.png",
+          "direction": "left",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "500466403f39132aa708d38fdfa2aaa794963d333003add25c529f498afeba6a",
+          "displayLines": [
+            "NO",
+            "EXCUSE"
+          ]
+        },
+        {
+          "file": "no-excuse-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "38bbced929c3b0f7f095ac0fc81e83503e5dbeb4975fcad803930b2d7e0a5364",
+          "displayLines": [
+            "NO EXCUSE"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Freddie’s",
+      "grade": "black",
+      "text": [
+        "FREDDIE’S"
+      ],
+      "variants": [
+        {
+          "file": "freddies-right.png",
+          "direction": "right",
+          "fontPx": [
+            16
+          ],
+          "sha256": "f86ff0d5bb9143bb119b0b6e0abe76a686ac11a70c336503dedf310c1297eb9c",
+          "displayLines": [
+            "FREDDIE’S"
+          ]
+        },
+        {
+          "file": "freddies-left.png",
+          "direction": "left",
+          "fontPx": [
+            16
+          ],
+          "sha256": "d2a542d59fd7ceee250923c677ad726bf1bec7e9a84e8c13b45c48556b0b84d7",
+          "displayLines": [
+            "FREDDIE’S"
+          ]
+        },
+        {
+          "file": "freddies-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "5723d2c63910f4078705eb808fc63f685b4835f6a6593a4385c7ea9b1e00152d",
+          "displayLines": [
+            "FREDDIE’S"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Holman’s Hollow",
+      "grade": "black",
+      "text": [
+        "HOLMAN’S",
+        "HOLLOW"
+      ],
+      "variants": [
+        {
+          "file": "holmans-hollow-right.png",
+          "direction": "right",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "60bc5209b8b0198bba656a47962a1b1f65e27a1a8cefed81580b22d43c84527f",
+          "displayLines": [
+            "HOLMAN’S",
+            "HOLLOW"
+          ]
+        },
+        {
+          "file": "holmans-hollow-left.png",
+          "direction": "left",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "86408d5faaa89bc152daa59e94d213a525c43695c6949a586fdf45156091a03a",
+          "displayLines": [
+            "HOLMAN’S",
+            "HOLLOW"
+          ]
+        },
+        {
+          "file": "holmans-hollow-down.png",
+          "direction": "down",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "cc93ba343a26108f1e575b6eb22172dced18142a4d1d19605f6f578141f820af",
+          "displayLines": [
+            "HOLMAN’S",
+            "HOLLOW"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Snow Stake",
+      "grade": "black",
+      "text": [
+        "SNOW STAKE"
+      ],
+      "variants": [
+        {
+          "file": "snow-stake-right.png",
+          "direction": "right",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "7336f65d4ccd7203cefae73fce131b1f45a30bb764a179f96c6bcb370b48ea7c",
+          "displayLines": [
+            "SNOW",
+            "STAKE"
+          ]
+        },
+        {
+          "file": "snow-stake-left.png",
+          "direction": "left",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "2ecc9e36c3cf7acdc77a20a2778d04f6bcb8f1d476ae63d19c8a458d605b8ed1",
+          "displayLines": [
+            "SNOW",
+            "STAKE"
+          ]
+        },
+        {
+          "file": "snow-stake-down.png",
+          "direction": "down",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "ac8ee2221f95dc1805c1c8cd15ceb2200b94b3a1d6a741ed847a60e0b3bef850",
+          "displayLines": [
+            "SNOW",
+            "STAKE"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Cassidy’s Traverse",
+      "grade": "blue",
+      "text": [
+        "CASSIDY’S",
+        "TRAVERSE"
+      ],
+      "variants": [
+        {
+          "file": "cassidys-traverse-right.png",
+          "direction": "right",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "c0155722f6c5ba447ce9b5cb15c83e0456715a0624cc5d39b045051c00f920ec",
+          "displayLines": [
+            "CASSIDY’S",
+            "TRAVERSE"
+          ]
+        },
+        {
+          "file": "cassidys-traverse-left.png",
+          "direction": "left",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "c6a2660a625e573fc17ca54ea40ec7723c1d60e337fff638b1664973c4503f57",
+          "displayLines": [
+            "CASSIDY’S",
+            "TRAVERSE"
+          ]
+        },
+        {
+          "file": "cassidys-traverse-down.png",
+          "direction": "down",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "888aff339d6a96d9d9eda44691051cef95d8cbd18946118691272daa2879f335",
+          "displayLines": [
+            "CASSIDY’S",
+            "TRAVERSE"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "QuickDraw",
+      "grade": "black",
+      "text": [
+        "QUICKDRAW"
+      ],
+      "variants": [
+        {
+          "file": "quickdraw-right.png",
+          "direction": "right",
+          "fontPx": [
+            16
+          ],
+          "sha256": "e2927a44f771d38280b22ff57155aab8097b3943242ad70e202dd0a71f08faa0",
+          "displayLines": [
+            "QUICKDRAW"
+          ]
+        },
+        {
+          "file": "quickdraw-left.png",
+          "direction": "left",
+          "fontPx": [
+            16
+          ],
+          "sha256": "cf42734098c053bd3eca3c53d69c96b729d9e1b42482aa68ac548e1b4020bc07",
+          "displayLines": [
+            "QUICKDRAW"
+          ]
+        },
+        {
+          "file": "quickdraw-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "a3b16144a64dd16fd0555bcf592186cef1a23f8732f9de204f22038cc83d0c1a",
+          "displayLines": [
+            "QUICKDRAW"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Hawkeye",
+      "grade": "black",
+      "text": [
+        "HAWKEYE"
+      ],
+      "variants": [
+        {
+          "file": "hawkeye-right.png",
+          "direction": "right",
+          "fontPx": [
+            16
+          ],
+          "sha256": "7e48c22b2654d4334e0fd563ea2e226bc05d63b460b1b1c6e9d405675b60cd06",
+          "displayLines": [
+            "HAWKEYE"
+          ]
+        },
+        {
+          "file": "hawkeye-left.png",
+          "direction": "left",
+          "fontPx": [
+            16
+          ],
+          "sha256": "c8a096a7c63fbdce561e6c7acb4e39aa7f77f2b243f5d256cd2bf26b3329b9e7",
+          "displayLines": [
+            "HAWKEYE"
+          ]
+        },
+        {
+          "file": "hawkeye-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "25ec66e789da310379702b77fdcf149fd11635db66eafd3f651c2722bc1e6059",
+          "displayLines": [
+            "HAWKEYE"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Last Chance",
+      "grade": "blue",
+      "text": [
+        "LAST",
+        "CHANCE"
+      ],
+      "variants": [
+        {
+          "file": "last-chance-right.png",
+          "direction": "right",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "5e8681a78903c63c049d733d1827fc5dab6cbf9db0605d247c136f65f015cea0",
+          "displayLines": [
+            "LAST",
+            "CHANCE"
+          ]
+        },
+        {
+          "file": "last-chance-left.png",
+          "direction": "left",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "618b6719451cfbf381c870cc80e371fed79bc95a1b01573a780d266ac482d39c",
+          "displayLines": [
+            "LAST",
+            "CHANCE"
+          ]
+        },
+        {
+          "file": "last-chance-down.png",
+          "direction": "down",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "832dcae9f222dab27aa39add5f0fcff46b7a6b7820556e75cf186adc543dfb15",
+          "displayLines": [
+            "LAST",
+            "CHANCE"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Shauna’s",
+      "grade": "black",
+      "text": [
+        "SHAUNA’S"
+      ],
+      "variants": [
+        {
+          "file": "shaunas-right.png",
+          "direction": "right",
+          "fontPx": [
+            16
+          ],
+          "sha256": "0440e995e4d4d7f9de5e580cf0785671f1e2903fc1a043dd77e8010168447683",
+          "displayLines": [
+            "SHAUNA’S"
+          ]
+        },
+        {
+          "file": "shaunas-left.png",
+          "direction": "left",
+          "fontPx": [
+            16
+          ],
+          "sha256": "db9494133a85b1ad5eb9ef2a5b4d71448c7aa530c1eaf3c9d22f941cfb1593be",
+          "displayLines": [
+            "SHAUNA’S"
+          ]
+        },
+        {
+          "file": "shaunas-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "b0f63ca92478685179af273e35d71f6d3e46dd84094c91026a8b4b5cb59b753c",
+          "displayLines": [
+            "SHAUNA’S"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Shauna’s Secret",
+      "grade": "black",
+      "text": [
+        "SHAUNA’S",
+        "SECRET"
+      ],
+      "variants": [
+        {
+          "file": "shaunas-secret-right.png",
+          "direction": "right",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "b97d956a3535e86870c81b203d00665f105497979ed293f6b9ed92f1641d8680",
+          "displayLines": [
+            "SHAUNA’S",
+            "SECRET"
+          ]
+        },
+        {
+          "file": "shaunas-secret-left.png",
+          "direction": "left",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "aaa31b1f129bf425f063eaa2f37df1a0d8a03921c9a56bb58950d53217048f6d",
+          "displayLines": [
+            "SHAUNA’S",
+            "SECRET"
+          ]
+        },
+        {
+          "file": "shaunas-secret-down.png",
+          "direction": "down",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "8adc9d5b8c1dde8c393cd765f557b865fc0284e62d80feaee3d5ee4edd46d554",
+          "displayLines": [
+            "SHAUNA’S",
+            "SECRET"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Far East",
+      "grade": "black",
+      "text": [
+        "FAR EAST"
+      ],
+      "variants": [
+        {
+          "file": "far-east-right.png",
+          "direction": "right",
+          "fontPx": [
+            16
+          ],
+          "sha256": "355c65b8c403239e19c0ba915c44d19044c0fc8b79b7155504092151866567ee",
+          "displayLines": [
+            "FAR EAST"
+          ]
+        },
+        {
+          "file": "far-east-left.png",
+          "direction": "left",
+          "fontPx": [
+            16
+          ],
+          "sha256": "ea5228a221c16c44bf373e9b3f1405fe5dc7f0c4c20271710cdba012d918513b",
+          "displayLines": [
+            "FAR EAST"
+          ]
+        },
+        {
+          "file": "far-east-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "7752a126b541137a05ea7ed4914fbc0d57ce8e31be3a5a99b287418f2fb11cca",
+          "displayLines": [
+            "FAR EAST"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Jamie’s",
+      "grade": "black",
+      "text": [
+        "JAMIE’S"
+      ],
+      "variants": [
+        {
+          "file": "jamies-right.png",
+          "direction": "right",
+          "fontPx": [
+            16
+          ],
+          "sha256": "653b76085e4ff76841212fe8aac7c1ed2bb17f401ae68e9b8039d8c10f978954",
+          "displayLines": [
+            "JAMIE’S"
+          ]
+        },
+        {
+          "file": "jamies-left.png",
+          "direction": "left",
+          "fontPx": [
+            16
+          ],
+          "sha256": "68942727b76ff74ed5779726cb9bbf374fff3780e62979261c97fd6deeeb5951",
+          "displayLines": [
+            "JAMIE’S"
+          ]
+        },
+        {
+          "file": "jamies-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "725a18b1ab99c3272055b207caaaa812d05ad37365702f346a244e9ec5497f6c",
+          "displayLines": [
+            "JAMIE’S"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Pipeline",
+      "grade": "black",
+      "text": [
+        "PIPELINE"
+      ],
+      "variants": [
+        {
+          "file": "pipeline-right.png",
+          "direction": "right",
+          "fontPx": [
+            16
+          ],
+          "sha256": "47abfad5230416f39c92608a927d10d1a1d19083ca1df65b876184039270599c",
+          "displayLines": [
+            "PIPELINE"
+          ]
+        },
+        {
+          "file": "pipeline-left.png",
+          "direction": "left",
+          "fontPx": [
+            16
+          ],
+          "sha256": "5a963768ca8dd0978efd272f38acbfcebeb5e124123ede5c31190f18794c1fe6",
+          "displayLines": [
+            "PIPELINE"
+          ]
+        },
+        {
+          "file": "pipeline-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "3758dd15cad02dde7388ffbc00a73cdad482bb41c7e5d0ef24c64c747bb84b2a",
+          "displayLines": [
+            "PIPELINE"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "The Sting",
+      "grade": "black",
+      "text": [
+        "THE STING"
+      ],
+      "variants": [
+        {
+          "file": "the-sting-right.png",
+          "direction": "right",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "163dec62223273ba961d236e631c472af7246421376ae9fbd56bead10c9e0d5c",
+          "displayLines": [
+            "THE",
+            "STING"
+          ]
+        },
+        {
+          "file": "the-sting-left.png",
+          "direction": "left",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "85db3a0818bd051736038bdaa1b5ea5a9a9b4d91a3ae141e019850e40d9c14f9",
+          "displayLines": [
+            "THE",
+            "STING"
+          ]
+        },
+        {
+          "file": "the-sting-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "f4cd66289a8d832e943b9bba3df60084d2cec50dc52a81507dcd63a843360482",
+          "displayLines": [
+            "THE STING"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Tango / Jango",
+      "grade": "black",
+      "text": [
+        "TANGO"
+      ],
+      "variants": [
+        {
+          "file": "tango-right.png",
+          "direction": "right",
+          "fontPx": [
+            16
+          ],
+          "sha256": "28dd0847dd638fc7085129a45b87ded86e2b1b5559a61765ba0c9199d36f5249",
+          "displayLines": [
+            "TANGO"
+          ]
+        },
+        {
+          "file": "tango-left.png",
+          "direction": "left",
+          "fontPx": [
+            16
+          ],
+          "sha256": "e00965e92c99f0460a379e2900aef7d98c9b6387babe8d7e3f6ad2f3e94d8227",
+          "displayLines": [
+            "TANGO"
+          ]
+        },
+        {
+          "file": "tango-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "02399cffd19373e9cf5c30bef54b6e5ad163cca922221be7824decad695f0782",
+          "displayLines": [
+            "TANGO"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Jango (game alias; verify spelling)",
+      "grade": "black",
+      "text": [
+        "JANGO"
+      ],
+      "variants": [
+        {
+          "file": "jango-right.png",
+          "direction": "right",
+          "fontPx": [
+            16
+          ],
+          "sha256": "bd9b4af59d83469382ff26ac151f9a0c6d6baeb66f4c10dd01275df819ef7509",
+          "displayLines": [
+            "JANGO"
+          ]
+        },
+        {
+          "file": "jango-left.png",
+          "direction": "left",
+          "fontPx": [
+            16
+          ],
+          "sha256": "a3ab59524194ce48da077c05e1466f2b7422b3933dd6842985390f5f99f91bba",
+          "displayLines": [
+            "JANGO"
+          ]
+        },
+        {
+          "file": "jango-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "14a2e33e179e987f9974896ea78d29f05630ba6818daccae5bd9f13898918501",
+          "displayLines": [
+            "JANGO"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Wonderboy",
+      "grade": "double-black",
+      "text": [
+        "WONDERBOY"
+      ],
+      "variants": [
+        {
+          "file": "wonderboy-right.png",
+          "direction": "right",
+          "fontPx": [
+            16
+          ],
+          "sha256": "690c7cf496682f69db147aad32f1a36427e27406272bf9554672cf08e807d8d8",
+          "displayLines": [
+            "WONDERBOY"
+          ]
+        },
+        {
+          "file": "wonderboy-left.png",
+          "direction": "left",
+          "fontPx": [
+            16
+          ],
+          "sha256": "78f709bf8e51d451c9089b3df87d5e0fff3edcf92ddde757020aa595944c6616",
+          "displayLines": [
+            "WONDERBOY"
+          ]
+        },
+        {
+          "file": "wonderboy-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "d127ab7b0bd3ebbe619f4f3462879e1475bb56f33720b66de686eedde30cb64c",
+          "displayLines": [
+            "WONDERBOY"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Vertigo",
+      "grade": "double-black",
+      "text": [
+        "VERTIGO"
+      ],
+      "variants": [
+        {
+          "file": "vertigo-right.png",
+          "direction": "right",
+          "fontPx": [
+            16
+          ],
+          "sha256": "d5dd6d9817e75e9d3789e1bc65fb824a3bc6bbfc78cff9a7d0e272c3671f625c",
+          "displayLines": [
+            "VERTIGO"
+          ]
+        },
+        {
+          "file": "vertigo-left.png",
+          "direction": "left",
+          "fontPx": [
+            16
+          ],
+          "sha256": "9d266a4ce5b49abb9a4c99408dfbf03d40095427b459ef1d86a7298125c79872",
+          "displayLines": [
+            "VERTIGO"
+          ]
+        },
+        {
+          "file": "vertigo-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "da5120a054eabd844dba97fdfc3bb02e499c69d8c799ad72c8939b8ed7fdcce2",
+          "displayLines": [
+            "VERTIGO"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Redfinger",
+      "grade": "black",
+      "text": [
+        "REDFINGER"
+      ],
+      "variants": [
+        {
+          "file": "redfinger-right.png",
+          "direction": "right",
+          "fontPx": [
+            16
+          ],
+          "sha256": "821ac77d73d6a0202d73db76742c507979fc14999a9b71ca1b6c512f87a38620",
+          "displayLines": [
+            "REDFINGER"
+          ]
+        },
+        {
+          "file": "redfinger-left.png",
+          "direction": "left",
+          "fontPx": [
+            16
+          ],
+          "sha256": "bbe9daf9e967a044c04b0a950a318185d0865ec5568216fa05caaa836c3adb92",
+          "displayLines": [
+            "REDFINGER"
+          ]
+        },
+        {
+          "file": "redfinger-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "2cf528b3083c0cfeef17089dfb42ea23391505be5acbccb52d04bb294e7b03b3",
+          "displayLines": [
+            "REDFINGER"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Drop Out",
+      "grade": "black",
+      "text": [
+        "DROP OUT"
+      ],
+      "variants": [
+        {
+          "file": "drop-out-right.png",
+          "direction": "right",
+          "fontPx": [
+            16
+          ],
+          "sha256": "bc338bd9f86f22c63860ed24efe41d9b237f3f99cbcbd2a02d661102dba50f90",
+          "displayLines": [
+            "DROP OUT"
+          ]
+        },
+        {
+          "file": "drop-out-left.png",
+          "direction": "left",
+          "fontPx": [
+            16
+          ],
+          "sha256": "de64b459cecfb170335bd8048fda3d2314e3bdc15c72de126e66dcaf5a9931f6",
+          "displayLines": [
+            "DROP OUT"
+          ]
+        },
+        {
+          "file": "drop-out-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "f108192a5970855d91205e07cfda712863eaf77a8276b3ab1e89068db667112a",
+          "displayLines": [
+            "DROP OUT"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Badlands",
+      "grade": "black",
+      "text": [
+        "BADLANDS"
+      ],
+      "variants": [
+        {
+          "file": "badlands-right.png",
+          "direction": "right",
+          "fontPx": [
+            16
+          ],
+          "sha256": "f7589b6bef3e3b1585b599af8dc42213005c5a8b0185b48fd423b3facc9d4287",
+          "displayLines": [
+            "BADLANDS"
+          ]
+        },
+        {
+          "file": "badlands-left.png",
+          "direction": "left",
+          "fontPx": [
+            16
+          ],
+          "sha256": "8f5bd09adbeebfc6d86f8928937b92175c15f7ff1ff21bd2c607ff14c6482a14",
+          "displayLines": [
+            "BADLANDS"
+          ]
+        },
+        {
+          "file": "badlands-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "ccbae9c79f81d3a7275c72beb7cc6e7816e0eda46932e5d2138a7ae2d4ecc141",
+          "displayLines": [
+            "BADLANDS"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Tombstone",
+      "grade": "black",
+      "text": [
+        "TOMBSTONE"
+      ],
+      "variants": [
+        {
+          "file": "tombstone-right.png",
+          "direction": "right",
+          "fontPx": [
+            16
+          ],
+          "sha256": "796d6ef663346898b9c76afb6884fb6a1da55a84230e18158f8409108cf3cdb7",
+          "displayLines": [
+            "TOMBSTONE"
+          ]
+        },
+        {
+          "file": "tombstone-left.png",
+          "direction": "left",
+          "fontPx": [
+            16
+          ],
+          "sha256": "e89b2c2b97546db5cca344824179904e15917d3fd9c3a3a156bbea6df7a0c353",
+          "displayLines": [
+            "TOMBSTONE"
+          ]
+        },
+        {
+          "file": "tombstone-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "538a4d52a0e13bcef5d78bc03a860b93b5cb332563b09b9fde47f2285e28fb6f",
+          "displayLines": [
+            "TOMBSTONE"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Cotton Mouth",
+      "grade": "black",
+      "text": [
+        "COTTON",
+        "MOUTH"
+      ],
+      "variants": [
+        {
+          "file": "cotton-mouth-right.png",
+          "direction": "right",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "a138e64e413a884f010f3990ad97315376c5c8753285d1324d3a30f6f77b5a72",
+          "displayLines": [
+            "COTTON",
+            "MOUTH"
+          ]
+        },
+        {
+          "file": "cotton-mouth-left.png",
+          "direction": "left",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "8361a26d3ad7e9a910d8f86b87945d551662b3f01f7fc8a0908824988ec25d94",
+          "displayLines": [
+            "COTTON",
+            "MOUTH"
+          ]
+        },
+        {
+          "file": "cotton-mouth-down.png",
+          "direction": "down",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "408b6b2cd77dfac4f791a05062187ae2bb821dbde8e3e22fe0fa7d79aca39ac1",
+          "displayLines": [
+            "COTTON",
+            "MOUTH"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Montoya",
+      "grade": "blue",
+      "text": [
+        "MONTOYA"
+      ],
+      "variants": [
+        {
+          "file": "montoya-right.png",
+          "direction": "right",
+          "fontPx": [
+            16
+          ],
+          "sha256": "9f9223cb4a1a73791eb1575a8eb61f8ae774e4422ed5ac135680123f8876ff1e",
+          "displayLines": [
+            "MONTOYA"
+          ]
+        },
+        {
+          "file": "montoya-left.png",
+          "direction": "left",
+          "fontPx": [
+            16
+          ],
+          "sha256": "34c553a9c27ae0960b8ab2f5741a06fa192a70d61924cc6ebf73810698eb1ae0",
+          "displayLines": [
+            "MONTOYA"
+          ]
+        },
+        {
+          "file": "montoya-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "4c93f250b33c0a03723cc24755e1ea9d1aaf61ee37a357f48b498a8f20f6ebbe",
+          "displayLines": [
+            "MONTOYA"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Terrain Park",
+      "grade": "park feature only, no difficulty claimed",
+      "text": [
+        "TERRAIN",
+        "PARK"
+      ],
+      "variants": [
+        {
+          "file": "terrain-park-right.png",
+          "direction": "right",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "5a8f0218933a78941ffdd5cd04b347e5f26946cd0efc5384de1688589f615317",
+          "displayLines": [
+            "TERRAIN",
+            "PARK"
+          ]
+        },
+        {
+          "file": "terrain-park-left.png",
+          "direction": "left",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "edf400a67f27fc760fe5e41149f8d500297faf51ca510d493b14cd350de54873",
+          "displayLines": [
+            "TERRAIN",
+            "PARK"
+          ]
+        },
+        {
+          "file": "terrain-park-down.png",
+          "direction": "down",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "0acf5c721d48b9d80db30651dcd486be08f0fff6478aa828092266b7da4835c2",
+          "displayLines": [
+            "TERRAIN",
+            "PARK"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Flatnose",
+      "grade": "blue",
+      "text": [
+        "FLATNOSE"
+      ],
+      "variants": [
+        {
+          "file": "flatnose-right.png",
+          "direction": "right",
+          "fontPx": [
+            16
+          ],
+          "sha256": "6a7aaf50e5f2a1d09368599a100b0a95ee821a1a709b3ba69c0c5207e0cce037",
+          "displayLines": [
+            "FLATNOSE"
+          ]
+        },
+        {
+          "file": "flatnose-left.png",
+          "direction": "left",
+          "fontPx": [
+            16
+          ],
+          "sha256": "243e6781f3d87024f4b4e5209120ce14f9b4cef81c0ce7278e7682fc080a8e43",
+          "displayLines": [
+            "FLATNOSE"
+          ]
+        },
+        {
+          "file": "flatnose-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "13cc15c116561fb6b9bfebf61c268dabedd553cb9f0d102dfdec75ebb97ef855",
+          "displayLines": [
+            "FLATNOSE"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Rollers",
+      "grade": "blue",
+      "text": [
+        "ROLLERS"
+      ],
+      "variants": [
+        {
+          "file": "rollers-right.png",
+          "direction": "right",
+          "fontPx": [
+            16
+          ],
+          "sha256": "aac3e020a35994e2c7b3e6ee03e9baf09167a030e8ffeb648749be8caf62f1f9",
+          "displayLines": [
+            "ROLLERS"
+          ]
+        },
+        {
+          "file": "rollers-left.png",
+          "direction": "left",
+          "fontPx": [
+            16
+          ],
+          "sha256": "db55a12c5e6510a1d5849e709276c23d503f8d0ded8e3ca14a90e3e333b03d9f",
+          "displayLines": [
+            "ROLLERS"
+          ]
+        },
+        {
+          "file": "rollers-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "5b117a8fca15ccd91fefd6f9270677414f452c6c8ae0f958b84cb62ebe0a0a29",
+          "displayLines": [
+            "ROLLERS"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Center Aisle",
+      "grade": "green",
+      "text": [
+        "CENTER",
+        "AISLE"
+      ],
+      "variants": [
+        {
+          "file": "center-aisle-right.png",
+          "direction": "right",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "9a81b3442be8838337234ca91fc2c7aaf6f213b67d100ca67bc97520d8869478",
+          "displayLines": [
+            "CENTER",
+            "AISLE"
+          ]
+        },
+        {
+          "file": "center-aisle-left.png",
+          "direction": "left",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "595e31aaf18d7182968f5856fa49bd79165c78c3abcb07517b6f5f892dcd0f22",
+          "displayLines": [
+            "CENTER",
+            "AISLE"
+          ]
+        },
+        {
+          "file": "center-aisle-down.png",
+          "direction": "down",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "447c4fe17815b14c66e95dbcf488431d982ca8ca854ab94947967fe303ee7029",
+          "displayLines": [
+            "CENTER",
+            "AISLE"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Lower Stampede",
+      "grade": "green",
+      "text": [
+        "LOWER",
+        "STAMPEDE"
+      ],
+      "variants": [
+        {
+          "file": "lower-stampede-right.png",
+          "direction": "right",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "79526e3be381101b2d5fe83123ea2f7c45cdaab975daaaaf331210229376f194",
+          "displayLines": [
+            "LOWER",
+            "STAMPEDE"
+          ]
+        },
+        {
+          "file": "lower-stampede-left.png",
+          "direction": "left",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "5c48bf2619c3444f1f87b113884f56e6fcb906c0a64a4e9c501cbee0383e23e5",
+          "displayLines": [
+            "LOWER",
+            "STAMPEDE"
+          ]
+        },
+        {
+          "file": "lower-stampede-down.png",
+          "direction": "down",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "b834607fd020574b1d64ac83ad651039755a541d9426eb7f8150ee23e96215f6",
+          "displayLines": [
+            "LOWER",
+            "STAMPEDE"
+          ]
+        }
+      ]
+    },
+    {
+      "printedTrail": "Ray’s Run",
+      "grade": "green",
+      "text": [
+        "RAY’S RUN"
+      ],
+      "variants": [
+        {
+          "file": "rays-run-right.png",
+          "direction": "right",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "0dedb5f250957eacb06908a09f818f838523e1ac07492f0067345b3564b2703c",
+          "displayLines": [
+            "RAY’S",
+            "RUN"
+          ]
+        },
+        {
+          "file": "rays-run-left.png",
+          "direction": "left",
+          "fontPx": [
+            16,
+            16
+          ],
+          "sha256": "912a41d6e3a749865ebb4dd6e62cae5d27efef383e9ee0a00c717dbb46f249a4",
+          "displayLines": [
+            "RAY’S",
+            "RUN"
+          ]
+        },
+        {
+          "file": "rays-run-down.png",
+          "direction": "down",
+          "fontPx": [
+            16
+          ],
+          "sha256": "57bf752c0de689e1dc68780128541f3e3c056a4ec1067eed681f69fe5afe36e4",
+          "displayLines": [
+            "RAY’S RUN"
+          ]
+        }
+      ]
+    }
+  ],
+  "existing": [
+    {
+      "name": "Bear Claw",
+      "path": "mountain-v50/reds-summit-bear-claw.png",
+      "size": [
+        68,
+        31
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Wild Flower",
+      "path": "mountain-v50/reds-summit-wild-flower.png",
+      "size": [
+        68,
+        31
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Amy’s Ridge",
+      "path": "mountain-v50/reds-summit-amys-ridge.png",
+      "size": [
+        68,
+        31
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Bishop’s Bowl",
+      "path": "mountain-v50/reds-summit-bishops-bowl.png",
+      "size": [
+        68,
+        31
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Bishop’s Cat Track",
+      "path": "mountain-v50/flathead-upper-bishops-cat-track.png",
+      "size": [
+        68,
+        31
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Junior’s",
+      "path": "mountain-v50/flathead-upper-juniors.png",
+      "size": [
+        68,
+        31
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Grizzly Bowl",
+      "path": "mountain-v50/flathead-upper-grizzly-bowl.png",
+      "size": [
+        68,
+        31
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Grizzly Ridge",
+      "path": "mountain-v50/flathead-upper-grizzly-ridge.png",
+      "size": [
+        68,
+        31
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Roundup",
+      "path": "mountain-v50/Draft-Roundup-56x28.png",
+      "size": [
+        56,
+        28
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "DiamondBack",
+      "path": "mountain-v50/DiamondBack-Monogram.png",
+      "size": [
+        48,
+        24
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Mandan",
+      "path": "mountain-v50/Draft-Mandan-56x28.png",
+      "size": [
+        56,
+        28
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Sunnyside",
+      "path": "mountain-v50/Sunnyside-Monogram.png",
+      "size": [
+        48,
+        24
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Sunnyside Cat Track",
+      "path": "mountain-v50/flathead-lower-sunnyside.png",
+      "size": [
+        68,
+        31
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Boot Hill Exp.",
+      "path": "mountain-v50/Draft-Boot-Hill-56x28.png",
+      "size": [
+        56,
+        28
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Long Hollow",
+      "path": "mountain-v50/Long-Hollow-Monogram.png",
+      "size": [
+        48,
+        24
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Navajo Cat Track (green)",
+      "path": "summit-v43/navajo-green.png",
+      "size": [
+        108,
+        56
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Navajo Cat Track (blue)",
+      "path": "summit-v43/navajo-blue.png",
+      "size": [
+        108,
+        56
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Lone Pine",
+      "path": "mountain-v50/jakes-upper-lone-pine.png",
+      "size": [
+        68,
+        31
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Wedding Ring",
+      "path": "summit-v43/wedding-ring.png",
+      "size": [
+        100,
+        56
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Marmot Gulch",
+      "path": "mountain-v50/Draft-Marmot-Gulch-56x28.png",
+      "size": [
+        56,
+        28
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Top Gun",
+      "path": "summit-v43/top-gun.png",
+      "size": [
+        96,
+        56
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Beyond the Edge",
+      "path": "summit-v43/beyond-edge.png",
+      "size": [
+        104,
+        56
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Outlaw Trail",
+      "path": "mountain-v50/jakes-upper-outlaw-trail.png",
+      "size": [
+        68,
+        31
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Maverick",
+      "path": "mountain-v50/jakes-upper-maverick.png",
+      "size": [
+        68,
+        31
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    },
+    {
+      "name": "Stampede",
+      "path": "lift-v35/stampede-green-trail-sign.png",
+      "size": [
+        138,
+        44
+      ],
+      "alpha": true,
+      "status": "present; no duplicate requested"
+    }
+  ],
+  "notTrailLabels": [
+    "EAST LOT",
+    "WEST LOT",
+    "VILLAGE LOT"
+  ],
+  "notes": [
+    "Tango/Jango discrepancy: historical label data spells Tango; game graph uses Jango. Both rendered separately pending source spelling confirmation; do not deploy both as separate trails.",
+    "Terrain Park is a feature label; orange-hatch icon marks park, not a green/blue/black grade.",
+    "Boot Hill Expedition sign is present; no duplicate.",
+    "Sunnyside and Sunnyside Cat Track are distinct label/asset names; both already present.",
+    "Revised all signs at exact native Monogram 16px and split labels or moved marker to separate row to retain crisp glyphs."
+  ],
+  "rayPlaqueRepairs": {
+    "rays-summit-sign.png": "dist/assets/world/lift-v35/rays-summit-sign.png; actual usage lift-ride-v35.js:23+214; native logical 62×22 recreated at exact 16px font then enlarged 2×",
+    "Rays-Return-Monogram.png": "dist/assets/world/mountain-v50/Rays-Return-Monogram.png 48×24",
+    "rays-lift-sign.svg": "dist/assets/world/rays-lift-sign.svg 68×24; alternative PNG also supplied",
+    "note": "Shared trail signpost does not spell Ray’s and remains unchanged."
+  }
+}

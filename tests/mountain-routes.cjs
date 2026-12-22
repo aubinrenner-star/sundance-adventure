@@ -10,7 +10,7 @@ const msg=(m,origin='https://example.test',source=parent)=>listener.message({ori
 vm.runInContext(fs.readFileSync('dist/assets/trail-routes-v35.js','utf8'),c);
 const defs=JSON.parse(run('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35)'));
 let tested=0;
-const areas=new Set(['redsBase','redsSummit','jakesUpper','jakesLower','flatheadUpper','flatheadLower','midway']);
+const areas=new Set(['redsBase','redsSummit','jakesUpper','jakesLower','flatheadUpper','flatheadLower','midway','schoolApproach']);
 function paths(r){
  const segs=new Map(r.segments.map(s=>[s.id,s]));assert.equal(segs.size,r.segments.length);
  const out=[];
@@ -53,6 +53,8 @@ for(const [key,route] of Object.entries(defs)){
    }else if(run('!!segment.fork')){
     run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');
     assert.equal(run('mode'),'fork');
+    const opts=path[i]&&route.segments.find(s=>s.id===path[i]).fork?.options;
+    if(opts){assert.deepEqual(JSON.parse(run('JSON.stringify(forkChoice.options)')),opts);for(const o of opts){assert.ok(el('ui').innerHTML.includes(o.label.replace(/&/g,'&amp;')),'missing displayed option '+o.label);assert.ok(el('ui').innerHTML.includes('difficulty-'+o.difficulty+'.png'),'missing difficulty '+o.label)}}
     run('chooseFork(forkChoice.options.findIndex(o=>o.target==='+JSON.stringify(path[i+1])+'))');
    }else run('travelTo(segment.next)');
   }

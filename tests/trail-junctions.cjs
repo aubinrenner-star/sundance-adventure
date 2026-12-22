@@ -10,7 +10,7 @@ const msg=(m,origin='https://example.test',source=parent)=>listener.message({ori
 vm.runInContext(fs.readFileSync('dist/assets/trail-routes-v35.js','utf8'),c);
 const defs=JSON.parse(run('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35)'));
 let tested=0;
-const areas=new Set(['redsBase','redsSummit','jakesUpper','jakesLower','flatheadUpper','flatheadLower','midway']);
+const areas=new Set(['redsBase','redsSummit','jakesUpper','jakesLower','flatheadUpper','flatheadLower','midway','schoolApproach']);
 function paths(r){
  const segs=new Map(r.segments.map(s=>[s.id,s]));assert.equal(segs.size,r.segments.length);
  const out=[];
@@ -66,7 +66,7 @@ for(const [key,route] of Object.entries(defs)){
 }
 assert.equal(failures.length,0,JSON.stringify(failures));assert.ok(success>=51);assert.deepEqual([...prompted].sort(),[...required].sort());assert.ok(required.size>0);console.log('PASS '+success+' actual downhill paths; '+prompted.size+' unique named automatic merge prompts; every destination difficulty and label correct.');
 
-const walkChoices=(key,choices)=>{const r=defs[key],ids=[];let id=r.startSegment,j=0;for(let i=0;i<80&&id;i++){const seg=r.segments.find(s=>s.id===id);assert.ok(seg,id);ids.push(id);if(seg.fork){const target=choices[j++];assert.ok(seg.fork.options.some(o=>o.target===target),key+' missing '+target+' at '+id);id=target}else id=seg.next}assert.equal(j,choices.length,key);return {ids,destination:r.segments.find(s=>s.id===ids.at(-1)).destination?.area||'village'}};
+const walkChoices=(key,choices)=>{const r=defs[key],ids=[];let id=r.startSegment,j=0;for(let i=0;i<80&&id;i++){const seg=r.segments.find(s=>s.id===id);assert.ok(seg,id);ids.push(id);if(seg.fork){const target=choices[j++];assert.ok(seg.fork.options.some(o=>o.target===target),key+' missing '+target+' at '+id);id=target}else id=seg.next}assert.equal(j,choices.length,key);return {ids,destination:((r.segments.find(s=>s.id===ids.at(-1)).destination?.area==='schoolApproach')?'village':r.segments.find(s=>s.id===ids.at(-1)).destination?.area||'village')}};
 assert.deepEqual(walkChoices('wedding-ring',['midway-east-arrival']).ids,['wedding-ring','top-gun-lower','midway-east-arrival']);
 assert.equal(walkChoices('wedding-ring',['stampede-from-summit','center-aisle']).destination,'village');
 assert.equal(walkChoices('beyond-edge',['midway-east-arrival']).destination,'midway');
@@ -79,6 +79,18 @@ assert.equal(walkChoices('navajo-green',['jakes-green-arrival']).destination,'ja
 assert.deepEqual(walkChoices('maverick',['rollers-approach']).ids,['maverick-upper','rollers-approach','rollers','stampede-low-link','lower-stampede','rays-run']);
 assert.equal(walkChoices('maverick',['maverick-middle','maverick-jakes']).destination,'jakesLower');
 assert.equal(walkChoices('maverick',['maverick-middle','maverick-village']).destination,'village');
-assert.equal(walkChoices('lone-pine',[]).destination,'flatheadLower');
+assert.equal(walkChoices('lone-pine',['lone-pine-arrival']).destination,'flatheadLower');
 assert.equal(walkChoices('diamondback',[]).destination,'redsBase');
 console.log('PASS requested Ray’s/Jake’s travel sequences, Midway vs village forks, Cotton Mouth/Flatnose, and chair arrivals');
+
+// Back mountain routes: verify the user's requested Headwall/Snow Stake/Expedition chain
+// and the long Pipeline branch all the way to the explicit base stations.
+const ridge=walkChoices('bear-claw',['headwall-upper','headwall-lower','headwall-bear-join','snow-stake','expedition','stampede-main']);
+assert.equal(ridge.destination,'village');
+assert.ok(ridge.ids.includes('headwall-lower')&&ridge.ids.includes('snow-stake')&&ridge.ids.includes('roundup-east-return')&&ridge.ids.includes('stampede-after-roundup'));
+assert.equal(walkChoices('bishops-bowl',['bishop-bowl','flathead-arrival']).destination,'flatheadLower');
+assert.equal(walkChoices('bishops-bowl',['bishop-bowl','sunnyside','maverick-jakes']).destination,'jakesLower');
+assert.equal(walkChoices('bishops-bowl',['bishop-bowl','sunnyside','maverick-village']).destination,'village');
+assert.equal(walkChoices('amys-ridge',['amys-ridge-middle','amys-ridge-lower','flathead-upper-arrival']).destination,'flatheadUpper');
+for(const r of Object.values(defs))for(const s of r.segments)if(!s.next&&!s.fork&&!s.physicalFork)assert.ok(s.destination?.area&&Number.isFinite(s.destination.x)&&Number.isFinite(s.destination.y),r.name+': '+s.id+' missing explicit station');
+console.log('PASS Headwall -> Bear Claw -> Snow Stake -> Roundup -> Expedition -> Stampede, and Bishop’s Bowl -> Pipeline -> Long Hollow -> Flathead or Sunnyside -> Jake’s.');

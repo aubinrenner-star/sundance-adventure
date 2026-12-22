@@ -226,7 +226,7 @@ const SundanceLiftRide = (() => {
       fitTerminal(ctx,assets.raysBack,80,ry,52,56);
       pic(ctx,assets.redsBase,1,ry+45,62,28);
       pic(ctx,assets.redsLower,119,ry+4,39,32);
-      pic(ctx,assets.redsLiftSign,110,ry+38,48,24);
+      // Red's Base sign alone identifies the transfer; retain the real lift terminal in view.
     }
   }
   function gearBoard(equipped) {

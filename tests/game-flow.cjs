@@ -625,8 +625,8 @@ let redsAt=run('chairStarted');run('tick('+redsAt+'+CHAIR_RIDE_MS)');assert.equa
 assert.equal(run('responses.length'),1);assert.equal(run('responses[0].label'),'Get off here');
 run('select()');assert.equal(run('area'),'redsBase');assert.equal(run('valid(player.x,player.y)'),true);
 assert.equal(run('entities.some(e=>e.type==="summitPatroller")'),false,'Patrol is at the summit, not Reds');
-walkTo('mountainLift');assert.match(run('dialogue[0]'),/Red’s Lift/);run('close()');
-walkTo('redsReturn');run('select();finishChair()');assert.equal(run('chairPhase'),'summit-return');
+walkTo('mountainLift');assert.match(run('dialogue[0]'),/Red’s Lift/);run('close()');assert.equal(run('mountainHub().art.find(a=>a.file.endsWith("/map-board.png")).w'),68);
+walkTo('board');assert.ok(run('responses.some(r=>r.label.includes("Map"))'));run('close()');walkTo('summitBench');assert.match(run('dialogue[0]'),/view/);run('close()');assert.equal(run('entities.some(e=>e.type==="redsReturn")'),false);walkTo('mountainLift');assert.ok(!run('responses.some(r=>r.label.includes("Ray’s"))'));run('close();enter("chair",80,90);chairPhase="continue";finishChair()');assert.equal(run('chairPhase'),'summit');
 assert.equal(run('responses[0].label'),'Get off here');run('select()');
 assert.equal(run('area'),'raySummit');assert.equal(run('scenes.raySummit.w'),384);assert.equal(run('scenes.raySummit.h'),240);
 assert.equal(run('player.x'),184);assert.equal(run('player.y'),120);
@@ -771,3 +771,16 @@ const chaseMoney=run('coins'),chaseHealth=run('health');
 run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{type:'sundance-chase-complete',outcome:'caught'}})");
 assert.equal(run('area'),'schoolApproach');assert.equal(run('coins'),chaseMoney);assert.equal(run('health'),chaseHealth);assert.equal(run('chaseSession'),null);
 console.log('PASS expansion: all seven hubs, four lift rides and reloads, station-specific results/saves, both Mandan hike directions, and Boot Hill return without reward duplication.');
+
+// Check every terminal's bank, exact arrival coordinates, collision, and persisted location with
+// stale ticket booth return to reproduce the reported teleport and guard future routes.
+const allTerminals=run(`JSON.stringify((()=>{const seen=new Map();for(const [key,r] of Object.entries(SUNDANCE_TRAIL_ROUTES_V35))for(const s of r.segments)if(!s.next&&!s.fork&&!s.physicalFork&&s.destination&&!seen.has(s.id))seen.set(s.id,{key,route:r.id,id:s.id,d:s.destination});return [...seen.values()]})())`);
+const terminalRows=JSON.parse(allTerminals);
+for(const {key,route,id,d} of terminalRows){
+ run("enter('raySummit',184,120);villageReturn={area:'ticketApproach',x:64,y:350};healHealth(5)");
+ assert.ok(run(`launchDownhill('',${JSON.stringify(key)})`),key);
+ assert.ok(run(`bankDownhill({routeId:${JSON.stringify(route)},score:0,coins:0,sunEligible:false,stats:{terminalId:${JSON.stringify(id)},visited:[${JSON.stringify(id)}]}})`),id);
+ assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,d.area,id);
+ run('leaveDownhill()');assert.equal(run('area'),d.area,id);assert.equal(run('player.x'),d.x,id);assert.equal(run('player.y'),d.y,id);assert.ok(run('valid(player.x,player.y)'),id);
+}
+console.log('PASS all '+terminalRows.length+' explicit terminal arrival locations and reloads, even with stale ticket booth return');

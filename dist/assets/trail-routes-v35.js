@@ -93,7 +93,77 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
  // Roundup from the Mandan side joins Stampede ABOVE its Center Aisle fork.
  specs['roundup-merge'].next='stampede-after-roundup';
  define('stampede-after-roundup','Stampede','green',[[701,536],[682,572],[654,600],[615,663],[580,727]],310,'stampede','open groomer',{fork:pick(310,stampedeOptions,'stampede-main')});
+ // Build 53: Red's / Flathead connected graph, based on period map crop [850,700,2180,1800].
+ const bearOptions=[['Bear Claw','blue','straight','bear-claw-middle'],['Snow Stake','black','right','snow-stake']];
+ const flatheadReturnOptions=[['Flathead Lift','blue','straight','flathead-arrival'],['Sunnyside Cat Track','green','left','sunnyside']];
+ // Bear Claw, Wild Flower and Hill's Headwall upper approach.
+ Object.assign(specs['bear-claw-upper'],{points:[[945,84],[1000,100],[1076,118]],length:230,fork:pick(230,[['Bear Claw','blue','straight','bear-claw-top'],['Hill’s Headwall','black','right','headwall-upper']],'bear-claw-top')});delete specs['bear-claw-upper'].next;
+ define('bear-claw-top','Bear Claw','blue',[[1076,118],[1127,151],[1138,197],[1110,270],[1060,326]],340,'bear-claw','open curving groomer',{next:'bear-claw-shared'});
+ Object.assign(specs['wild-flower'],{points:[[945,84],[928,130],[977,199],[1024,272],[1060,326]]});
+ define('headwall-upper','Hill’s Headwall','black',[[1076,118],[1198,118],[1294,143],[1255,208],[1165,288]],430,'hills-headwall','steep wooded rock',{fork:pick(430,[['Hill’s Headwall','black','left','headwall-lower'],['Freddie’s','black','right','freddies']],'headwall-lower')});
+ define('headwall-lower','Hill’s Headwall','black',[[1165,288],[1135,309],[1098,328]],160,'hills-headwall','steep mogul',{fork:pick(160,[['Bear Claw','blue','left','headwall-bear-join'],['Holman’s Hollow','black','right','holmans-hollow']],'headwall-bear-join')});
+ define('headwall-bear-join','Bear Claw','blue',[[1098,328],[1060,326]],85,'bear-claw','slow',{next:'bear-claw-shared'});
+ define('freddies','Freddie’s','black',[[1165,288],[1170,350],[1182,407],[1190,463]],315,'freddies','steep wooded rock',{next:'roundup-east-upper'});
+ define('holmans-hollow','Holman’s Hollow','black',[[1098,328],[1112,396],[1129,462],[1138,522]],315,'holmans-hollow','steep wooded',{next:'roundup-east-middle'});
+ // No Excuse and Snow Stake junction on the shared blue corridor.
+ delete specs['bear-claw-shared'].physicalFork;Object.assign(specs['bear-claw-shared'],{points:[[1060,326],[1040,342],[1022,362]],length:130,next:'bear-claw-snow-junction'});
+ define('bear-claw-snow-junction','Bear Claw','blue',[[1022,362],[1008,384]],95,'bear-claw','slow',{fork:pick(95,bearOptions,'bear-claw-middle')});
+ define('snow-stake','Snow Stake','black',[[1022,362],[1050,427],[1075,492],[1101,566]],360,'snow-stake','steep wooded',{next:'roundup-east-lower'});
+ define('bear-claw-middle','Bear Claw','blue',[[1008,384],[987,420],[965,469]],220,'bear-claw','open',{next:'bear-claw-before-split'});
+ define('bear-claw-before-split','Bear Claw','blue',[[965,469],[949,512],[927,562]],220,'bear-claw','open',{next:'bear-claw-split'});
+ define('bear-claw-split','Bear Claw','blue',[[927,562],[926,574]],90,'bear-claw','slow',{physicalFork:{at:78,left:'bear-claw-inner',right:'bear-claw-outer'}});
+ // Both same-name lower Bear Claw lanes rejoin near Junior's and Last Chance.
+ Object.assign(specs['bear-claw-inner'],{points:[[926,574],[906,603],[896,630]],length:195,next:'bear-claw-inner-lower'});
+ define('bear-claw-inner-lower','Bear Claw','blue',[[896,630],[886,700],[880,768],[875,822]],320,'bear-claw','open',{next:'bear-claw-rejoin'});
+ Object.assign(specs['bear-claw-outer'],{points:[[926,574],[949,600],[984,646]],length:195,fork:pick(195,[['Bear Claw','blue','straight','bear-claw-outer-lower'],['Roundup','blue','right','roundup-east']],'bear-claw-outer-lower')});delete specs['bear-claw-outer'].next;
+ define('bear-claw-outer-lower','Bear Claw','blue',[[984,646],[978,708],[925,781],[875,822]],320,'bear-claw','open',{next:'bear-claw-rejoin'});
+ define('bear-claw-rejoin','Bear Claw','blue',[[875,822],[862,845]],90,'bear-claw','slow',{fork:pick(90,[['Bear Claw','blue','straight','bear-claw-lower'],['Last Chance','blue','right','last-chance']],'bear-claw-lower')});
+ define('last-chance','Last Chance','blue',[[875,822],[933,794],[1005,772],[1075,747]],310,'last-chance','open traverse',{next:'roundup-east-return'});
+ Object.assign(specs['bear-claw-lower'],{points:[[862,845],[826,890],[768,932],[788,960]]});
+ specs['juniors'].next='bear-claw-rejoin';Object.assign(specs.juniors,{points:[[688,485],[730,546],[765,650],[810,767],[875,822]]});
+ Object.assign(specs['badlands-exit'],{name:'Bear Claw',mark:'bear-claw'});
+ // Amy's Ridge / Cassidy's Traverse gives access to No Excuse and the two black connector slopes.
+ delete specs['amys-ridge'].destination;
+ Object.assign(specs['amys-ridge'],{points:[[945,84],[925,153],[910,198]],length:220,fork:pick(220,[['Amy’s Ridge','blue','left','amys-ridge-middle'],['No Excuse','black','right','no-excuse']],'amys-ridge-middle')});
+ define('no-excuse','No Excuse','black',[[910,198],[935,241],[974,297],[1022,362]],330,'no-excuse','steep rocky',{next:'bear-claw-snow-junction'});
+ define('amys-ridge-middle','Amy’s Ridge','blue',[[910,198],[890,257],[856,314]],210,'amys-ridge','wooded ridge',{fork:pick(210,[['Amy’s Ridge','blue','left','amys-ridge-lower'],['QuickDraw','black','right','quickdraw']],'amys-ridge-lower')});
+ define('amys-ridge-lower','Amy’s Ridge','blue',[[856,314],[811,357],[770,399],[727,425]],250,'amys-ridge','wooded ridge',{fork:pick(250,[['Flathead Upper Station','blue','left','flathead-upper-arrival'],['Cassidy’s Traverse','blue','right','cassidys-traverse']],'flathead-upper-arrival')});
+ define('flathead-upper-arrival','Flathead Upper Station','blue',[[727,425],[705,435]],80,'','slow',{destination:{area:'flatheadUpper',x:352,y:72}});
+ define('cassidys-traverse','Cassidy’s Traverse','blue',[[727,425],[766,441]],150,'cassidys-traverse','flat traverse',{fork:pick(150,[['Cassidy’s Traverse','blue','straight','cassidys-middle'],['Hawkeye','black','right','hawkeye']],'cassidys-middle')});
+ define('cassidys-middle','Cassidy’s Traverse','blue',[[766,441],[802,443],[845,440]],160,'cassidys-traverse','flat traverse',{fork:pick(160,[['Cassidy’s Traverse','blue','straight','cassidys-lower'],['QuickDraw','black','right','quickdraw-lower']],'cassidys-lower')});
+ define('cassidys-lower','Cassidy’s Traverse','blue',[[845,440],[900,444],[946,449],[965,469]],210,'cassidys-traverse','flat traverse',{next:'bear-claw-before-split'});
+ define('quickdraw','QuickDraw','black',[[856,314],[850,380],[845,440]],240,'quickdraw','steep wooded rock',{fork:pick(240,[['QuickDraw','black','straight','quickdraw-lower'],['Cassidy’s Traverse','blue','left','cassidys-lower']],'quickdraw-lower')});
+ define('quickdraw-lower','QuickDraw','black',[[845,440],[881,500],[927,562]],260,'quickdraw','steep wooded',{next:'bear-claw-split'});
+ define('hawkeye','Hawkeye','black',[[766,441],[802,483],[840,520],[871,574],[896,630]],385,'hawkeye','steep wooded rock',{next:'bear-claw-inner-lower'});
+ // Eastern blue corridor: every black tributary merges into Roundup and can return to the front.
+ define('roundup-east-upper','Roundup','blue',[[1190,463],[1165,493],[1138,522]],190,'roundup','open',{next:'roundup-east-middle'});
+ define('roundup-east-middle','Roundup','blue',[[1138,522],[1121,543],[1101,566]],180,'roundup','open',{next:'roundup-east-lower'});
+ define('roundup-east-lower','Roundup','blue',[[1101,566],[1079,605],[1067,662],[1068,711]],300,'roundup','flat traverse',{next:'roundup-east'});
+ define('roundup-east','Roundup','blue',[[984,646],[1024,683],[1068,711],[1075,747]],305,'roundup','flat traverse',{next:'roundup-east-return'});
+ define('roundup-east-return','Roundup','blue',[[1075,747],[1090,817],[1115,874],[1152,919]],390,'roundup','flat traverse',{next:'roundup-upper'});
+ // Bishop's Bowl and the Far East share the long Pipeline descent. The final connector
+ // is Long Hollow to Flathead, with Sunnyside as the signed front-side alternative.
+ delete specs['pipeline-approach'].destination;
+ Object.assign(specs['pipeline-approach'],{name:'Pipeline',points:[[168,1004],[179,1024],[164,1044]],next:'long-hollow-junction'});
+ for(const id of ['long-hollow','long-hollow-west']){delete specs[id].destination;specs[id].next='long-hollow-junction'}
+ define('long-hollow-junction','Long Hollow','blue',[[194,1030],[164,1035]],105,'long-hollow','slow',{fork:pick(105,flatheadReturnOptions,'flathead-arrival')});
+ define('flathead-arrival','Flathead Lift','blue',[[164,1035],[153,1035]],80,'','slow',{destination:{area:'flatheadLower',x:352,y:72}});
+ // Lone Pine runs TO the back mountain in the period map; the signed return is Sunnyside.
+ // Keep the descent to Flathead and the alternate front return, never a fake uphill chair teleport.
+ delete specs['lone-pine'].destination;
+ Object.assign(specs['lone-pine'],{fork:pick(360,[['Flathead Lift','blue','straight','lone-pine-arrival'],['Sunnyside Cat Track','green','left','sunnyside']],'lone-pine-arrival')});
+ define('lone-pine-arrival','Flathead Lift','blue',[[164,154],[153,154]],80,'','slow',{destination:{area:'flatheadLower',x:352,y:152}});
+ define('sunnyside-reds','Sunnyside','green',[[788,960],[747,989],[705,1022],[651,1040]],280,'sunnyside','flat traverse',{next:'sunnyside'});
+ // Flathead expert routes: Redfinger/Drop Out reach the same lower bowl/collector,
+ // and Grizzly Bowl/Ridge have a shared junction rather than artificial terminal portals.
+ Object.assign(specs['grizzly-bowl'],{points:[[659,485],[651,557],[608,653],[654,705]],length:365,fork:pick(365,[['Grizzly Bowl','black','left','grizzly-bowl-after-junction'],['Grizzly Ridge','black','right','grizzly-ridge-mid']],'grizzly-bowl-after-junction')});delete specs['grizzly-bowl'].next;
+ define('grizzly-bowl-after-junction','Grizzly Bowl','black',[[654,705],[596,795],[526,882],[436,928],[372,978]],345,'grizzly-bowl','steep open bowl',{next:'grizzly-bowl-lower'});
+ specs['flathead-ridge-access'].fork.options.push({label:'Grizzly Bowl',difficulty:'black',direction:'straight',target:'grizzly-bowl-after-junction'});
+ // An explicit Ray's base terminal protects completed front descents from the stale building return pointer.
+ route.segments.find(s=>s.id==='rays-run').destination={area:'schoolApproach',x:344,y:105};
  const starts = {"navajo-green":["navajo-green-arrival","navajo-cat-track","Navajo Cat Track","green",155],"navajo-blue":["navajo-blue","navajo-blue","Navajo Cat Track","blue",205],"outlaw-upper":["outlaw-upper-jakes","outlaw-trail","Outlaw Trail","green",190],"maverick":["maverick-upper","maverick","Maverick","blue",250],"lone-pine":["lone-pine","lone-pine","Lone Pine","blue",145],"long-hollow":["long-hollow","long-hollow","Long Hollow","blue",205],"sunnyside":["sunnyside","sunnyside-cat-track","Sunnyside Cat Track","green",280],"diamondback":["diamondback","diamondback","DiamondBack","blue",205],"bear-claw":["bear-claw-upper","bear-claw","Bear Claw","blue",400],"wild-flower":["wild-flower","wild-flower","Wild Flower","blue",380],"amys-ridge":["amys-ridge","amys-ridge","Amy’s Ridge","blue",205],"bishops-bowl":["summit-bishop-access","bishops-bowl","Bishop’s Bowl","black",340],"bishops-cat-track":["flathead-connector","bishops-cat-track","Bishop’s Cat Track","black",325],"juniors":["juniors","juniors","Junior’s","black",210],"grizzly-bowl":["grizzly-bowl","grizzly-bowl","Grizzly Bowl","black",310],"grizzly-ridge":["grizzly-ridge-upper","grizzly-ridge","Grizzly Ridge","black",300],"beyond-edge":["beyond-edge","beyond-edge","Beyond the Edge","black",245],"wedding-ring":["wedding-ring","wedding-ring","Wedding Ring","black",245],"top-gun":["top-gun","top-gun","Top Gun","black",315],"marmot-gulch":["marmot-gulch","marmot-gulch","Marmot Gulch","black",280],"mandan":["mandan","mandan","Mandan","blue",315],"boot-hill":["boot-hill","boot-hill","Boot Hill","black",325]};
+ starts['cassidys-traverse']=['cassidys-traverse','cassidys-traverse','Cassidy’s Traverse','blue',155];
+ starts['sunnyside-reds']=['sunnyside-reds','sunnyside','Sunnyside','green',280];
  const named={};
  for(const [id,s] of Object.entries(specs)){
   const {points,terrain,length,difficulty,mark,halfpipe,physicalFork,...extra}=s;
@@ -118,7 +188,7 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
  for(const s of route.segments)named[s.id]=s;
  named[merge.id]=merge;
  named['outlaw-shared']={...outlaw,id:'outlaw-shared',mark:'outlaw-trail',centerline:trace([[523,473],[544,514],[558,566],[602,578],[654,600]],outlaw.length)};
- for(const id of ['midway-east-arrival','upper-outlaw-continue','jakes-green-arrival','jakes-blue-arrival']){named[id].features=[];named[id].hazards=[];named[id].coins=[];}
+ for(const id of ['midway-east-arrival','upper-outlaw-continue','jakes-green-arrival','jakes-blue-arrival','flathead-arrival','lone-pine-arrival','flathead-upper-arrival']){named[id].features=[];named[id].hazards=[];named[id].coins=[];}
  const expansion={};
  for(const [key,[start,id,name,difficulty,goal]] of Object.entries(starts)){
   const reachable=new Map(),visit=k=>{if(reachable.has(k))return;const s=named[k];if(!s)throw new Error('Missing mountain segment '+k);reachable.set(k,s);if(s.next)visit(s.next);for(const o of s.fork?.options||[])visit(o.target);if(s.physicalFork){visit(s.physicalFork.left);visit(s.physicalFork.right)}};
