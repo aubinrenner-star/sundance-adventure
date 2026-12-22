@@ -10,7 +10,7 @@ function bearclawRoom(id=area){return id==='bearclawInterior'||id==='bearclawDec
 function bearclawImage(file){
  if(typeof Image==='undefined')return null;
  if(!bearclawImages.has(file)){
-  const im=new Image();im.src='assets/world/bearclaw-v85/'+file;bearclawImages.set(file,im);
+  const im=new Image();im.src=file==='brett-standing.png'?'assets/characters/standing/brett.png':'assets/world/bearclaw-v85/'+file;bearclawImages.set(file,im);
  }
  return bearclawImages.get(file);
 }
@@ -107,7 +107,7 @@ function installBearclawRooms(){
    add(s,216,118,'bearclawDeckCabin','Cabin door');
    add(s,120,161,'bearclawDeckExit','Return to summit');
  });
- for(const f of ['bearclaw-interior.png','bearclaw-deck-view.png','deck-picnic-table.png','brett.png','bearclaw-window-sky.png'])bearclawImage(f);
+ for(const f of ['bearclaw-interior.png','bearclaw-deck-view.png','deck-picnic-table.png','brett-standing.png','bearclaw-window-sky.png'])bearclawImage(f);
 }
 function drawBearclawRoom(id){
  // Sign face is blank art. Label is live Monogram, aligned to the real
@@ -156,12 +156,12 @@ function drawBearclawRoom(id){
 // Approved Brett PNG; preserve source identity, beanie/goggles/red bib and board.
 // Bottom-centre in the existing depth-sorted NPC loop, not baked into deck.
 function drawBearclawBrett(x,y){
- const im=bearclawImage('brett.png');
+ const im=bearclawImage('brett-standing.png');
  if(!im||!im.complete||!im.naturalWidth)return false;
  ctx.imageSmoothingEnabled=false;
- // Visible world height matches Blake’s roughly 26px body, including the board.
- const w=21,h=27;
- ctx.drawImage(im,8,8,285,368,Math.round(x-w/2),Math.round(y-h),w,h);
+ // Boardless standing pose, separate from the original riding PNG.
+ const h=27,w=Math.round(h*im.naturalWidth/im.naturalHeight);
+ ctx.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h);
  return true;
 }
 function bearclawTravel(to,point,facing){

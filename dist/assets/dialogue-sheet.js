@@ -354,6 +354,10 @@ const sundanceDialogueRows=Object.freeze({
   "brett.tamedog.deal": "Deal.",
   "brett.tamedog.success": "Okay, werk! You ate that. Beer’s on me!",
   "brett.tamedog.failure": "Oop. That was not the serve we ordered. Lesson time, Diva!",
-  "brett.tamedog.after": "Next round’s on you, queen."
+  "brett.tamedog.after": "Next round’s on you, queen.",
+  "ollie.fire.early.ask": "Burn the Worm now? Ollie still needs it to practice.",
+  "ollie.fire.early.confirm": "Burn it",
+  "ollie.fire.early.keep": "Keep it",
+  "ollie.fire.early.done": "The Worm is gone. Ollie still needs one."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}

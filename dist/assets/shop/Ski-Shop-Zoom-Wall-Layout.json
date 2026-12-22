@@ -426,6 +426,36 @@
         575,
         846
       ]
+    },
+    {
+      "skuSprite": "wormie.png",
+      "displaySprite": "wormie.png",
+      "artBox": [
+        65,
+        895,
+        64,
+        64
+      ],
+      "pegCenter": [
+        97,
+        894
+      ],
+      "tagBox": [
+        150,
+        905,
+        78,
+        44
+      ],
+      "labelBox": [
+        245,
+        900,
+        170,
+        52
+      ],
+      "labelCenter": [
+        330,
+        926
+      ]
     }
   ]
 }

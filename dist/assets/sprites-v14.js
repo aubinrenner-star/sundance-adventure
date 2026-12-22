@@ -7,6 +7,8 @@ const SundanceSprites = (() => {
  for(const n of ['base',...Object.values(names)])layers[n]=load('assets/characters/layers-crew-v27/'+n+'.png');
  for(const sport of ['ski','snowboard'])for(let i=1;i<=4;i++)for(const motion of ['glide','turn-left','turn-right','brake']){const n=sport+'-student-'+i+'-'+motion;students[n]=load('assets/characters/student-motion/'+n+'.png')}
  for(const n of Object.keys(npcBounds))npcs[n]=load(npcBounds[n].image);
+ // Unmounted world variants are separate from the approved riding PNGs.
+ for(const [name,file] of Object.entries({'cam-standing':'cam.png','ollie-standing':'Ollie-Standing-No-Skis.png','nadia-side-standing':'Nadia-Side-Standing-No-Skis.png','nadia-student-side-standing':'Nadia-Student-Side-Standing-No-Skis.png'}))npcs[name]=load('assets/characters/standing/'+file);
  for(const n of ['ski-flag','snowboard-flag','lift','dani','nadia','nadia-student','nadia-side','nadia-student-side','patrol-standing'])npcs[n]=load('assets/world/'+n+'.png');
  function mode(key){return key.startsWith('ski-')?'ski':key.startsWith('snowboard-')?'snowboard':'walk'}
  function visible(key,eq){

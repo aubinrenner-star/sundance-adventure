@@ -190,6 +190,18 @@
       "rotationDegCCW": 0,
       "rackSprite": "Splitboard-Rack-Upright.png",
       "rackScale": 3
+    },
+    {
+      "sprite": "wormie.png",
+      "label": "Worm",
+      "buyCoins": 3,
+      "shelf": "Right lower shelf",
+      "anchor": [
+        1170,
+        343
+      ],
+      "maxDrawPx": 46,
+      "rotationDegCCW": 0
     }
   ],
   "skiBundle": {

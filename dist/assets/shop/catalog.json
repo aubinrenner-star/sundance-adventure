@@ -699,6 +699,55 @@
           846
         ]
       }
+    },
+    {
+      "id": "wormie",
+      "name": "Worm",
+      "displayLabel": "Worm",
+      "equipmentSlot": null,
+      "description": "Keeps Ollie’s ski tips together · unlocks Handle Tow practice",
+      "buyCoins": 3,
+      "sellable": false,
+      "sellAtFullPriceBasis": null,
+      "sprite": "wormie.png",
+      "stockPerSave": 1,
+      "room": {
+        "anchor": [
+          1170,
+          343
+        ],
+        "maxDrawPx": 46
+      },
+      "zoom": {
+        "skuSprite": "wormie.png",
+        "displaySprite": "wormie.png",
+        "artBox": [
+          65,
+          895,
+          64,
+          64
+        ],
+        "pegCenter": [
+          97,
+          894
+        ],
+        "tagBox": [
+          150,
+          905,
+          78,
+          44
+        ],
+        "labelBox": [
+          245,
+          900,
+          170,
+          52
+        ],
+        "labelCenter": [
+          330,
+          926
+        ]
+      }
     }
   ],
   "bundle": {
