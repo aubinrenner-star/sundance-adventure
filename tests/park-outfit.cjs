@@ -14,3 +14,15 @@ assert.equal(C.draw('rear-downhill',base),base);const prior={...Object.fromEntri
  for(const [pose,p] of Object.entries(manifest.poses)){const original=await loadImage(root+'/assets/'+pose+'.png');const rendered=compositor.draw(pose,original);assert.notEqual(rendered,original);assert.equal(rendered.width,112);assert.equal(rendered.height,120);const data=rendered.getContext('2d').getImageData(0,0,112,120).data;assert.ok(data.some((v,i)=>i%4===3&&v>0));assert.ok(compositor.preview(pose,original).startsWith('data:image/png'));if(pose==='rear-slide') fs.writeFileSync('/tmp/park-slide-equipped.png',rendered.toBuffer('image/png'))}
  assert.deepEqual(warnings,[]);assert.ok(compositor.coverage().every(k=>k.includes(': no ')),'every current supported equipped snowboarding item has pose coverage');console.log('PASS nine real PNG outfit compositions, exact declared baseline, 12 options per pose, all equipped current board gear; unreleased bare-body geometry explicitly flagged');
 })().catch(e=>{console.error(e);process.exitCode=1})
+// Slow-network regression: no partially composed image may lose the equipped helmet.
+{const manifest={poses:{'rear-downhill':{...p,defaults:{helmet:null},layers:{body:'neutral-body'},options:{helmet:'helmet-neutral'}},'rear-tailpress':{...p,defaults:{helmet:null},layers:{body:'press-body'},options:{helmet:'helmet-press'}}}};
+ const pending=new Map(),drawn=[];const slow=O.createCompositor(manifest,{loadImage:(path,ok,bad)=>{const im={src:path,complete:false,naturalWidth:0,naturalHeight:0};pending.set(path,{im,ok,bad});return im},canvasFactory:()=>({getContext:()=>({drawImage:im=>drawn.push(im.src)}),toDataURL:()=> 'data:image/png;slow'})});
+ slow.setEquipment({helmet:true});
+ assert.equal(slow.readiness().pending,4);assert.equal(slow.readiness().ready,false);assert.equal(pending.size,4,'every pose and equipped helmet starts loading immediately');
+ const complete=key=>{const {im,ok}=pending.get(key);im.complete=true;im.naturalWidth=112;im.naturalHeight=120;ok()};
+ complete('neutral-body');complete('press-body');complete('helmet-neutral');
+ assert.equal(slow.readiness().ready,false);assert.equal(slow.draw('rear-tailpress',base),base,'never returns partially clothed new frame');assert.equal(drawn.length,0);
+ complete('helmet-press');assert.equal(slow.readiness().ready,true);
+ slow.draw('rear-downhill',base);slow.draw('rear-tailpress',base);assert.deepEqual(drawn,['neutral-body','helmet-neutral','press-body','helmet-press']);
+ console.log('PASS slow network: preloads both poses and helmet layers in parallel; ride gate waits; both completed poses retain helmet');
+}

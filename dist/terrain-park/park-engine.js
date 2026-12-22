@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 const LINES=[
- {id:'green',name:'Easy Line',desc:'Wide boxes & little jumps',length:625,window:1.45,balance:1,landWindow:.20,features:[[95,80,'box',24],[205,45,'jump',25],[330,115,'box',25],[445,80,'jump',26],[555,80,'rail',22]]},
+ {id:'green',name:'Easy Line',desc:'Wide boxes & little jumps',length:625,window:1.45,balance:.68,landWindow:.20,features:[[95,80,'box',24],[205,45,'jump',25],[330,115,'box',25],[445,80,'jump',26],[555,80,'rail',22]]},
  {id:'blue',name:'Progression Line',desc:'Rails, boxes & bigger air',length:740,window:1.25,balance:1.18,landWindow:.17,features:[[95,47,'rail',21],[205,110,'jump',23],[325,80,'box',23],[440,49,'rail',20],[555,111,'jump',23],[675,80,'box',21]]},
  {id:'black',name:'Expert Line',desc:'Narrow rails & quick landings',length:820,window:1.1,balance:1.4,landWindow:.145,features:[[95,110,'rail',18],[205,40,'jump',20],[315,82,'rail',17],[425,116,'box',19],[535,50,'jump',19],[645,108,'rail',17],[755,80,'jump',20]]}
 ].map(l=>({...l,features:l.features.map(([y,x,type,width],index)=>({id:index,y,x,type,width,variant:type==='rail'?(l.id==='green'?'red-rail':l.id==='blue'?(index===0?'a-frame':'rainbow-rail'):(index===0?'zigzag-rail':index===2?'a-frame':'rainbow-rail')):type==='box'?(l.id==='green'?'wide-box':'raised-box'):l.id==='black'&&index===6?'quarter-pipe':'kicker'})),coins:[{id:0,y:48,x:80},{id:1,y:Math.round(l.length*.48),x:40},{id:2,y:l.length-38,x:110}]}));
@@ -25,7 +25,7 @@ const RAIL_TRACKS={
  'wide-box':[[0,36,51,3],[1,36,12,3]],'raised-box':[[0,36,46,7],[1,36,7,7]]};
 const balanceDuration=f=>2+(f?.type==='rail'?.2:0);
 function railProfile(f,t){const points=RAIL_TRACKS[f?.variant]||RAIL_TRACKS['wide-box'];t=clamp(t,0,1);let a=points[0],b=points[points.length-1];for(let i=1;i<points.length;i++)if(t<=points[i][0]){a=points[i-1];b=points[i];break}const k=(t-a[0])/(b[0]-a[0]),lerp=i=>a[i]+(b[i]-a[i])*k;return {u:lerp(1)/72,v:lerp(2)/72,x:f.x+(lerp(1)/72-.5)*37,height:lerp(3)}}
-function landingWindow(s){const i=s.line;return {duration:1.25,from:.58+i*.035,to:.98-i*.025}}
+function landingWindow(s){const i=s.line;return {duration:1.25,from:i===0?.50:.58+i*.035,to:.98-i*.025}}
 function openMenu(s){if(s.run)s.run.upHeldAt=null;if(s.mode==='instructions'){s.mode='menu'}else if(s.mode==='menu'){s.mode=s.resumeMode;s.resumeMode=null}else if(['ride','trick','takeoff','balance','land','prepare'].includes(s.mode)){s.resumeMode=s.mode;s.mode='menu';s.menuIndex=0}s.held.clear()}
 function chooseLine(s,n){s.line=clamp(n,0,LINES.length-1);s.index=s.line}
 function endFeature(s,success){const r=s.run,f=r.feature;if(!f)return;
@@ -40,11 +40,11 @@ function endFeature(s,success){const r=s.run,f=r.feature;if(!f)return;
 function missed(s,f){const r=s.run;r.missedFeatures.add(f.id);r.missed=r.missedFeatures.size;r.combo=0;r.feature=null;r.move=null;r.pickerOrder=null;r.takeoffArmed=false;r.stage=0;r.message='Missed feature';r.messageTime=1;s.mode='ride';s.held.delete('up');s.held.delete('down')}
 function cancelPicker(s){const r=s.run;if(s.mode!=='trick'||!r.feature)return false;r.used.add(r.feature.id);missed(s,r.feature);return true}
 function readyApproach(s,f){const r=s.run;r.feature=f;r.stage=0;r.balance=0;r.unstable=0;r.move=null;r.takeoffArmed=false;r.pickerOrder=null}
-function openApproach(s,f){const r=s.run;r.feature=f;r.stage=0;r.move=null;r.takeoffArmed=true;r.flatHop=0;r.upHeldAt=null;r.launchY=r.y;r.launchDistance=Math.max(1,f.y-4-r.y);r.pickerSpeed=Math.min(Math.max(23,r.speed),Math.max(2,r.launchDistance/.72));r.speed=r.pickerSpeed;s.held.delete('up');s.held.delete('down');s.index=0;s.mode='trick';r.pickerOrder=shuffled(s,f)}
+function openApproach(s,f){const r=s.run;r.feature=f;r.stage=0;r.move=null;r.takeoffArmed=true;r.flatHop=0;r.upHeldAt=null;r.launchY=r.y;r.launchDistance=Math.max(1,f.y-4-r.y);const grace=[1.35,1.02,.75][s.line];r.pickerSpeed=Math.min(Math.max(23,r.speed),Math.max(.1,r.launchDistance/grace));r.speed=r.pickerSpeed;s.held.delete('up');s.held.delete('down');s.index=0;s.mode='trick';r.pickerOrder=shuffled(s,f)}
 function beginLanding(s){s.mode='land';s.run.stage=0;s.held.clear()}
 function select(s,id){if(s.mode!=='trick')return false;const m=choices(s)[id];if(!m)return false;s.run.move=m;s.mode='ride';s.held.delete('up');s.held.delete('down');return true}
 function contactFeature(s,f,aligned){const r=s.run;r.used.add(f.id);if(!aligned||r.flash>0||!pool(s,f).length){missed(s,f);return;}if(r.feature?.id!==f.id||!r.move||!r.takeoffArmed){r.feature=f;endFeature(s,false);return;}r.entryX=r.x;r.flatHop=0;r.takeoffArmed=false;r.y=f.y-4;r.vx=0;r.upHeldAt=null;s.held.clear();r.stage=0;if(f.type==='jump')beginLanding(s);else s.mode='takeoff';}
-function approachSeconds(s){const r=s.run;return r?.feature?Math.max(0,(r.feature.y-4-r.y)/Math.max(1,r.takeoffArmed?r.pickerSpeed:r.speed)):0}
+function approachSeconds(s){const r=s.run;return r?.feature?Math.max(0,(r.feature.y-4-r.y)/Math.max(.1,r.takeoffArmed?r.pickerSpeed:r.speed)):0}
 function approachLift(r){return r?.takeoffArmed&&r.feature?12*Math.sin(Math.PI*.5*clamp((r.y-r.launchY)/Math.max(1,r.launchDistance),0,1)):0}
 function land(s){if(s.mode!=='land')return false;const {duration,from,to}=landingWindow(s),r=s.run,t=r.stage/duration;if(t<from){r.message='Too early · B in green';r.messageTime=1;return false}const good=t<=to;endFeature(s,good);return good}
 function finish(s){if(s.mode==='results'||s.mode==='rescue'||s.mode==='rescued'||s.run?.health<=0)return;let r=s.run,l=LINES[s.line],bonus=Math.round(clamp((l.length/38+8-r.rideTime)*3,0,45)),total=r.score+bonus;
@@ -60,7 +60,7 @@ function press(s,k){
  if(s.mode==='results'){if(k==='a')start(s);if(k==='b'){s.mode='select';s.held.clear()}return}
  if(s.mode==='trick'){if(k==='up')s.index=(s.index+choices(s).length-1)%choices(s).length;if(k==='down')s.index=(s.index+1)%choices(s).length;if(k==='a')select(s,s.index);return}
  if(s.mode==='land'){if(k==='b')land(s);return}
- if(s.mode==='ride'&&k==='a'&&s.run&&!s.run.hop&&!s.run.flash){const r=s.run;if(r.feature){if(!r.takeoffArmed)openApproach(s,r.feature);return}if(r.flatHop<=0)r.flatHop=.38;return}
+ if(s.mode==='ride'&&k==='a'&&s.run&&!s.run.hop&&!s.run.flash){const r=s.run;if(r.feature){if(!r.takeoffArmed)openApproach(s,r.feature);return}const f=LINES[s.line].features.find(f=>!r.used.has(f.id)&&f.y-4>r.y);if(f&&pool(s,f).length&&f.y-4-r.y<=[66,54,44][s.line]){openApproach(s,f);return}if(r.flatHop<=0)r.flatHop=.38;return}
  // B is reserved for landings during play; MENU opens the pause menu.
 }
 function input(s,k,down){if(down){if(s.held.has(k))return;s.held.add(k);if(k==='up'&&s.mode==='ride'&&s.run&&!s.run.hop&&!s.run.takeoffArmed)s.run.upHeldAt=s.run.time;press(s,k)}else{const active=s.held.has(k);s.held.delete(k);if(k==='up'&&s.run){const r=s.run,at=r.upHeldAt;r.upHeldAt=null;if(active&&s.mode==='ride'&&!r.hop&&!r.takeoffArmed&&r.flash<=0&&at!==null&&r.time-at<=.22&&r.y>0){for(const c of LINES[s.line].coins)if(c.y<=r.y)r.coinPassed.add(c.id);r.speed=0;r.vx=0;r.flatHop=0;r.takeoffArmed=false;r.hop={from:r.y,to:Math.max(0,r.y-24),elapsed:0,duration:.34};r.message='Hop uphill!';r.messageTime=.6}}}}
@@ -83,9 +83,9 @@ function tick(s,dt){if(!s.run||!['ride','trick','takeoff','balance','land','resc
  }else if(s.mode==='takeoff'){r.stage+=dt;const k=clamp(r.stage/TAKEOFF_DURATION,0,1);r.y=r.feature.y-4+k*3;r.x=r.entryX+(railProfile(r.feature,0).x-r.entryX)*k;if(k>=1){s.mode='balance';r.stage=0;s.held.clear()}}else if(s.mode==='balance'){
   r.stage+=dt;const phase=Math.min(1,r.stage/balanceDuration(r.feature));r.y=r.feature.y-1+phase*16;r.x=railProfile(r.feature,phase).x;const dir=Number(s.held.has('right'))-Number(s.held.has('left')),drift=((r.feature.id%2?1:-1)*(r.feature.type==='rail'?.73:.45)+Math.sin(r.stage*4.7+r.feature.id*1.7)*.52)*l.balance*(r.move?.id===BASIC.id ? .50 : 1);
   r.balance=clamp(r.balance+(drift+dir*1.45)*dt,-1.4,1.4);
-  r.unstable=Math.abs(r.balance)>.92?r.unstable+dt:Math.max(0,r.unstable-dt*2.5);
-  if(r.unstable>.27){endFeature(s,false);return}
-  if(r.stage>=balanceDuration(r.feature)){if(Math.abs(r.balance)>.85)endFeature(s,false);else beginLanding(s)}
+  const safe=s.line===0?1.13:.92;r.unstable=Math.abs(r.balance)>safe?r.unstable+dt:Math.max(0,r.unstable-dt*2.5);
+  if(r.unstable>(s.line===0?.4:.27)){endFeature(s,false);return}
+  if(r.stage>=balanceDuration(r.feature)){if(Math.abs(r.balance)>(s.line===0?1.0:.85))endFeature(s,false);else beginLanding(s)}
  }else if(s.mode==='land'){r.stage+=dt;if(r.feature.type==='jump')r.y=r.feature.y-4+Math.min(1,r.stage/landingWindow(s).duration)*19;if(r.stage>landingWindow(s).duration)endFeature(s,false)}
 }
 const api={LINES,TRICKS,JUMP,BASIC,create,prepare,start,choices,landingWindow,openMenu,chooseLine,tick,input,press,select,land,finish,clamp,approachSeconds,railProfile,balanceDuration,TAKEOFF_DURATION,approachLift};
