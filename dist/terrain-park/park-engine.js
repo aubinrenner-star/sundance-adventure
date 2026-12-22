@@ -1,9 +1,9 @@
 (function(root){
 'use strict';
 const LINES=[
- {id:'green',name:'Easy Line',desc:'Wide boxes & little jumps',length:625,window:2.2,balance:1,landWindow:.20,features:[[95,80,'box',24],[205,45,'jump',25],[330,115,'box',25],[445,80,'jump',26],[555,80,'rail',22]]},
- {id:'blue',name:'Progression Line',desc:'Rails, boxes & bigger air',length:740,window:1.8,balance:1.18,landWindow:.17,features:[[95,47,'rail',21],[205,110,'jump',23],[325,80,'box',23],[440,49,'rail',20],[555,111,'jump',23],[675,80,'box',21]]},
- {id:'black',name:'Expert Line',desc:'Narrow rails & quick landings',length:820,window:1.45,balance:1.4,landWindow:.145,features:[[95,110,'rail',18],[205,40,'jump',20],[315,82,'rail',17],[425,116,'box',19],[535,50,'jump',19],[645,108,'rail',17],[755,80,'jump',20]]}
+ {id:'green',name:'Easy Line',desc:'Wide boxes & little jumps',length:625,window:1.45,balance:1,landWindow:.20,features:[[95,80,'box',24],[205,45,'jump',25],[330,115,'box',25],[445,80,'jump',26],[555,80,'rail',22]]},
+ {id:'blue',name:'Progression Line',desc:'Rails, boxes & bigger air',length:740,window:1.25,balance:1.18,landWindow:.17,features:[[95,47,'rail',21],[205,110,'jump',23],[325,80,'box',23],[440,49,'rail',20],[555,111,'jump',23],[675,80,'box',21]]},
+ {id:'black',name:'Expert Line',desc:'Narrow rails & quick landings',length:820,window:1.1,balance:1.4,landWindow:.145,features:[[95,110,'rail',18],[205,40,'jump',20],[315,82,'rail',17],[425,116,'box',19],[535,50,'jump',19],[645,108,'rail',17],[755,80,'jump',20]]}
 ].map(l=>({...l,features:l.features.map(([y,x,type,width],index)=>({id:index,y,x,type,width,variant:type==='rail'?(l.id==='green'?'red-rail':l.id==='blue'?(index===0?'a-frame':'rainbow-rail'):(index===0?'zigzag-rail':index===2?'a-frame':'rainbow-rail')):type==='box'?(l.id==='green'?'wide-box':'raised-box'):l.id==='black'&&index===6?'quarter-pipe':'kicker'})),coins:[{id:0,y:48,x:80},{id:1,y:Math.round(l.length*.48),x:40},{id:2,y:l.length-38,x:110}]}));
 const TRICKS=[{id:'ollie',name:'Ollie',score:30,type:'air'},{id:'nollie',name:'Nollie',score:42,type:'air'},{id:'nosepress',name:'Nose Press',score:40,type:'press'},{id:'tailpress',name:'Tail Press',score:44,type:'press'}];const JUMP=TRICKS.filter(t=>t.type==='air');const BASIC={id:'fifty-fifty',name:'Slide',score:20,type:'slide',pose:'slide'};const MOVE_LIST=[...TRICKS,BASIC];
 // Existing approved trick pose IDs only. The park prototype does not unlock
@@ -63,7 +63,7 @@ function tick(s,dt){if(!s.run||!['ride','trick','balance','land'].includes(s.mod
   r.rideTime+=dt;
   if(r.hop){const h=r.hop;h.elapsed+=dt;r.y=h.from+(h.to-h.from)*Math.min(1,h.elapsed/h.duration);r.speed=0;if(h.elapsed>=h.duration){for(const f of l.features)if(!r.completed.has(f.id)&&r.y<f.y-4&&h.from>=f.y-4)r.used.delete(f.id);r.hop=null;if(r.feature&&!r.completed.has(r.feature.id)){r.feature=null;r.move=null;r.pickerOrder=null}}return}
   // Picker keeps the rider moving; vertical input navigates instead of changing speed.
-  if(s.mode==='ride'&&!r.feature&&!r.hop&&r.flash===0&&r.speed>8){const f=l.features.find(f=>!r.used.has(f.id)&&f.y-4>r.y);if(f&&pool(s,f).length&&f.y-4-r.y<=Math.min(90,Math.max(46,r.speed*(l.window+.35))))openApproach(s,f)}
+  if(s.mode==='ride'&&!r.feature&&!r.hop&&r.flash===0&&r.speed>8){const f=l.features.find(f=>!r.used.has(f.id)&&f.y-4>r.y);if(f&&pool(s,f).length&&f.y-4-r.y<=Math.min(80,Math.max(23,r.speed)*l.window))openApproach(s,f)}
   const oldY=r.y,oldX=r.x,picking=s.mode==='trick',fast=!picking&&s.held.has('down'),brake=!picking&&s.held.has('up'),target=r.flash>0?15:picking?r.pickerSpeed:brake?0:fast?54:23;
   r.speed+=clamp(target-r.speed,-90*dt,52*dt);r.top=Math.max(r.top,r.speed);
   const dir=Number(s.held.has('right'))-Number(s.held.has('left')),vx=dir*(brake?51:75);r.vx+=clamp(vx-r.vx,-280*dt,280*dt);
