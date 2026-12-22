@@ -29,7 +29,7 @@ for(let i=0;i<30&&!msg.some(m=>m.type==='sundance-hike-score');i++){
 }
 assert(els.overlay.hidden);assert(labels.includes('ALMOST THERE!'));assert(!msg.some(m=>m.type==='sundance-hike-complete'));const scored=msg.find(m=>m.type==='sundance-hike-score');assert(scored&&scored.score>0&&scored.progress===100);
 handler({source:par,origin,data:{type:'sundance-hike-record',best:scored.score,coin:1,coins:4}});assert(els.overlay.hidden);
-for(let i=0;i<105;i++){now+=16;anim(now)}assert(labels.includes('YOU MADE IT!'));assert(draw.some(p=>p.includes('Draft-Boot-Hill')));assert(els.overlay.innerHTML.includes('MANDAN RIDGE!'));assert(els.overlay.innerHTML.includes('Boot Hill ahead'));assert(els.overlay.innerHTML.includes('New high score! +1 coin'));assert(els.overlay.innerHTML.includes('Coins 4'));
+for(let i=0;i<250;i++){now+=16;anim(now)}assert(els.overlay.hidden);assert(labels.includes('A  CONTINUE'));assert(labels.includes('YOU MADE IT!'));handler({source:par,origin,data:{type:'sundance-hike-key',key:'a',down:true}});assert(draw.some(p=>p.includes('Draft-Boot-Hill')));assert(els.overlay.innerHTML.includes('MANDAN RIDGE!'));assert(els.overlay.innerHTML.includes('Boot Hill ahead'));assert(els.overlay.innerHTML.includes('New high score! +1 coin'));assert(els.overlay.innerHTML.includes('Coins 4'));
 handler({source:par,origin,data:{type:'sundance-hike-key',key:'a',down:true}});assert(msg.some(m=>m.type==='sundance-hike-complete'));
 console.log('PASS authenticated embedded child, dynamic outfit and board underlay, six-key climb, explicit ridge arrival');
 for(const owned of [true,false]){

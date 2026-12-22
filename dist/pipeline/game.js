@@ -1,41 +1,58 @@
 'use strict';
 const P=Pipeline,$=id=>document.getElementById(id),canvas=$('screen'),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
-let state=P.create(),last=performance.now(),shown='',best=0,lastMeter='',lastHint='',menuOpen=false,menuCursor=0,setupCursor=0,records={time:null,height:0,coins:0,combo:0};try{best=Math.max(0,Number(localStorage.getItem('pipeline-demo-best'))||0);Object.assign(records,JSON.parse(localStorage.getItem('pipeline-demo-records')||'{}'))}catch{}
+let state=P.create(),last=performance.now(),shown='',best=0,lastMeter='',lastHint='',menuOpen=false,menuCursor=0,setupCursor=0,records={time:null,height:0,coins:0,combo:0};try{best=Math.max(0,Number(localStorage.getItem('pipeline-demo-best-v2'))||0);Object.assign(records,JSON.parse(localStorage.getItem('pipeline-demo-records-v2')||'{}'))}catch{}
 const art=Object.fromEntries(['downhill','ollie','nollie','nosepress','tailpress','wipeout','pipeline-left','pipeline-right','pine-small','pine-medium','snow-boulder','coin'].map(n=>{const im=new Image();im.src='assets/'+n+'.png';return[n,im]}));
 function reset(){menuOpen=false;state=P.create();setupCursor=0;shown='';lastMeter='';updatePanel()}
 function prepare(){state.phase='prepare';shown='';updatePanel()}
-function rememberBest(){best=Math.max(best,state.score);records.time=state.time>0?(records.time?Math.min(records.time,state.time):state.time):records.time;records.height=Math.max(records.height,state.peak);records.coins=Math.max(records.coins,state.coins.size);records.combo=Math.max(records.combo,state.bestCombo);try{localStorage.setItem('pipeline-demo-best',String(best));localStorage.setItem('pipeline-demo-records',JSON.stringify(records))}catch{}}
+function moveRows(ids,cursor,setup){return ids.map((id,i)=>{const t=P.TRICKS.find(t=>t.id===id);return '<div class="move priced '+(cursor===i?'current':'')+'"><span>▶</span><span>'+t.name+'</span><span class="move-points">'+(setup&&state.slots.includes(id)?'✓'+(state.slots.indexOf(id)+1):t.points)+'</span></div>'}).join('')}
+function info(t,tail=''){return '<div class="info"><span>'+t.name+'</span><br><span>PTS '+t.points+'</span><br><span>'+tail+'</span></div>'}
+function rememberBest(){best=Math.max(best,state.score);records.time=state.time>0?(records.time?Math.min(records.time,state.time):state.time):records.time;records.height=Math.max(records.height,state.peak);records.coins=Math.max(records.coins,state.coins.size);records.combo=Math.max(records.combo,state.bestCombo);try{localStorage.setItem('pipeline-demo-best-v2',String(best));localStorage.setItem('pipeline-demo-records-v2',JSON.stringify(records))}catch{}}
 function updatePanel(){
  if(menuOpen)return;
  let o=$('overlay'),sig=state.phase+'|'+(state.phase==='prepare'?setupCursor+'|'+state.slots.join(','):state.air?.pick?state.air.cursor:'');
- if(shown===sig)return;shown=sig;o.hidden=state.phase==='ride'&&!state.air?.pick;o.classList.toggle?.('air-pick',state.phase==='ride'&&!!state.air?.pick);
- if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>PIPELINE</h1><p>Natural halfpipe challenge</p><p class="secondary">Alternate walls for combos. Tap B in the landing zone to stick your trick.</p><div>▶ Prepare tricks (A)</div></div>';
- if(state.phase==='prepare'){let choices=P.TRICKS.map((t,i)=>'<div class="pick-row '+(setupCursor===i?'current':'')+'"><span>'+(setupCursor===i?'▶ ':'　')+t.name+'</span><span>'+(state.slots.includes(t.id)?'✓ '+(state.slots.indexOf(t.id)+1):t.points+' pts')+'</span></div>').join('');
- o.innerHTML='<div class="panel"><h1>TRICK LOADOUT '+state.slots.length+'/4</h1><p class="secondary">Choose four moves in picker order.</p>'+choices+'<div>'+ (state.slots.length===4?'A · Drop in':'A · Add trick')+'　 B · Undo</div></div>'}
- if(state.phase==='ride'&&state.air?.pick)o.innerHTML='<div class="air-picker"><div class="air-title">PICK TRICK · A</div>'+state.slots.map((id,i)=>{let t=P.TRICKS.find(t=>t.id===id);return '<div class="pick-row '+(state.air.cursor===i?'current':'')+'"><span>'+(state.air.cursor===i?'▶ ':'　')+t.name+'</span><span>'+t.points+'</span></div>'}).join('')+'</div>';
- if(state.phase==='finish'){rememberBest();o.innerHTML='<div class="panel"><h1>PIPELINE COMPLETE</h1><p>Score '+state.score+' · Best '+best+'</p><p>Time '+state.time.toFixed(1)+'s · Height '+state.peak.toFixed(1)+'m</p><p>Tricks '+state.landed+' · Variety '+state.variety.size+'/4</p><p>Combo ×'+state.bestCombo+' · Falls '+state.falls+'</p><p>Coins '+state.coins.size+'/'+P.COINS.length+'</p><div>▶ Ride again (A)</div><p class="secondary">Records: '+(records.time?.toFixed(1)||'–')+'s / '+records.height.toFixed(1)+'m / '+records.coins+' coins. Demo only.</p></div>'}
+ if(shown===sig)return;shown=sig;o.classList.toggle?.('full-screen',state.phase==='prepare'||state.phase==='finish');o.hidden=state.phase==='ride'&&!state.air?.pick;o.classList.toggle?.('air-pick',state.phase==='ride'&&!!state.air?.pick);
+ if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>PIPELINE</h1><p>Natural halfpipe challenge</p><p class="secondary">Alternate walls for combos. A picks a trick, then A again in the green zone lands it.</p><div>▶ Prepare tricks (A)</div></div>';
+ if(state.phase==='prepare'){let t=P.TRICKS[setupCursor];o.innerHTML='<section class="panel full"><div class="topline"><span class="title">TRICKS</span><span class="mini">'+state.slots.length+'/4 SET</span></div><div class="summary"><div><div>BLAKE</div><div class="mini">Pipeline · Halfpipe</div><div class="mini">Best '+best+' pts</div></div><img src="assets/downhill.png" alt="Blake"></div><div class="movebox">'+info(t,'TYPE/'+(t.id.includes('press')?'PRESS':'AIR'))+'<div class="moves">'+moveRows(P.TRICKS.map(t=>t.id),setupCursor,true)+'</div></div><div class="textbar mini">'+(state.slots.length===4?'A Ride · B Undo':'↑ ↓ Select · A Set · B Undo')+'</div></section>'}
+ if(state.phase==='ride'&&state.air?.pick){let t=P.TRICKS.find(t=>t.id===state.slots[state.air.cursor]);o.innerHTML='<div class="panel airmenu">'+info(t,'TYPE/'+(t.id.includes('press')?'PRESS':'AIR'))+'<div class="moves">'+moveRows(state.slots,state.air.cursor,false)+'</div></div>'}
+ if(state.phase==='finish'){rememberBest();o.innerHTML='<section class="panel full finish-panel"><div class="topline"><span class="title">RUN COMPLETE</span><span>✓</span></div><div class="scorecard"><div><span>Clean tricks</span><span>'+(state.landed-state.sloppy)+'</span></div><div><span>Sloppy tricks</span><span>'+state.sloppy+'</span></div><div><span>Best combo</span><span>×'+state.bestCombo+'</span></div><div class="score-total"><span>TOTAL / BEST</span><span>'+state.score+' / '+best+'</span></div><div class="run-stats"><span>TIME <b>'+state.time.toFixed(1)+'s</b></span><span>PEAK AIR <b>'+state.peak.toFixed(1)+'m</b></span><span>TRICKS <b>'+state.landed+'</b></span><span>VARIETY <b>'+state.variety.size+'/4</b></span><span>WIPEOUTS <b>'+state.falls+'</b></span><span>COINS <b>'+state.coins.size+'/'+P.COINS.length+'</b></span></div><div class="score-reward"><span><img src="assets/coin.png" alt="Coins"> +'+state.coins.size+'</span><span>A · Ride again</span></div></div><div class="mini">Records: '+(records.time?.toFixed(1)||'–')+'s / '+records.height.toFixed(1)+'m / '+records.coins+' coins.</div></section>'}
+
 }
 function rect(c,x,y,w,h){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 function image(n,x,y,w,h){let im=art[n];if(im.complete&&im.naturalWidth)g.drawImage(im,Math.round(x),Math.round(y),w,h)}
 function poly(c,pts){g.fillStyle=c;g.beginPath();g.moveTo(...pts[0]);for(let p of pts.slice(1))g.lineTo(...p);g.closePath();g.fill()}
 function render(){
  rect('#d8e8ef',0,0,320,288);
- // A gentle meander plus continuous high snow banks. Gully remains centered under rider.
- for(let y=-8;y<296;y+=8){let bend=Math.round(9*Math.sin((state.distance+y)/160)),l=52+bend,r=268+bend;rect('#f8fbfe',l,y,r-l,8);rect('#a8c9d9',l-31,y,31,8);rect('#c2dce6',l-22,y,22,8);rect('#e7f3f7',l-9,y,9,8);rect('#a8c9d9',r,y,31,8);rect('#c2dce6',r,y,22,8);rect('#e7f3f7',r,y,9,8);rect('#e1edf3',l+14,y+1,3,5);rect('#e1edf3',r-16,y+1,3,5)}
- let shift=state.distance%68;
- for(let row=-1;row<6;row++){let y=row*68-shift,bend=Math.round(9*Math.sin((state.distance+y)/160));image('pipeline-left',26+bend,y,42,58);image('pipeline-right',252+bend,y,42,58);image(row%2?'pine-small':'pine-medium',3,y-8,28,36);if(row%2===0)image('pine-small',290,y+20,28,34);rect('#dce8ed',143,y+17,15,2)}
- let bend=Math.round(9*Math.sin((state.distance+142)/160));let x=160+bend+state.x*100,y=142;
- for(let c of P.COINS){if(state.coins.has(c.id))continue;let cy=142+c.d-state.distance-c.h*30;if(cy<-16||cy>304)continue;let cx=160+bend+c.x*100;image('coin',cx-7,cy-7,14,14)}
+ // A projected U-section: the vertical cross-section curves upward at both walls.
+ // World-depth controls both perspective width and visible bank rise; all riders and coins use the same projection.
+ const distance=state.distance;
+ const stops=[-1.46,-1.18,-1.06,-1,-.88,-.78,-.66,-.50,-.30,0,.30,.50,.66,.78,.88,1,1.06,1.18,1.46];
+ const shades=['#e8f3f7','#dcecf4','#faffff','#8bafc4','#9cbcd0','#b0cddd','#c9e0e9','#dfedf2','#f3f8fa','#f7fbfc','#ecf5f8','#dbeaf1','#c6dce8','#b5d0dd','#a0c0d1','#f8fcfd','#dbe9ef','#e7f0f5'];
+ let prev=stops.map(x=>surface(x,-78));
+ for(let y=-66;y<=366;y+=12){
+  let next=stops.map(x=>surface(x,y));for(let i=0;i<stops.length-1;i++)poly(shades[i],[prev[i],prev[i+1],next[i+1],next[i]]);
+  prev=next
+ }
+ // Fine, curved grooming lines exaggerate the bowl cross-section, rather than fence-like blocks.
+ for(let row=-1;row<7;row++){let y=row*68-distance%68;g.beginPath();g.strokeStyle='#a9cad9';g.lineWidth=.75;for(let i=0;i<=32;i++){let p=surface(-1+i/16,y);i===0?g.moveTo(...p):g.lineTo(...p)}g.stroke();
+  let [lx,ly]=surface(-1.28,y),[rx,ry]=surface(1.28,y+28);image(row%2?'pine-small':'pine-medium',lx-12,ly-30,24,34);if(row%2===0)image('pine-small',rx-10,ry-30,24,34);
+ }
+ let [x,y]=surface(state.x,142);
+ for(let c of P.COINS){if(state.coins.has(c.id))continue;let [cx,cy]=surface(c.x,142+c.d-state.distance);cy-=c.h*30;if(cy<-16||cy>304)continue;image('coin',cx-7,cy-7,14,14)}
  if(state.air){let q=state.air,f=q.t/q.duration;heightShadow(x,y);y-=P.currentHeight(state)*30;image(q.trick||'downhill',x-39,y-39,78,78)}
  else if(state.crash>0)image('wipeout',x-40,y-40,80,80);
  else{heightShadow(x,y);image('downhill',x-40,y-40,80,80);}
- if(!menuOpen&&state.phase==='ride'&&!state.air&&!state.crash&&Math.abs(state.x)>.68&&state.speed>30){let sx=state.x<0?43:260;rect('#fffdf1',sx,91,25,16);rect('#365e67',sx,91,25,2);g.fillStyle='#263746';g.font='16px MonogramExtended, monospace';g.fillText('↑',sx+8,103)}
- if(state.distance> P.LENGTH-180){let y=142-(P.LENGTH-state.distance);rect('#445e68',80,y,160,8);for(let i=0;i<10;i++)rect(i%2?'#fff9e1':'#46565b',80+i*16,y,16,8)}
+ if(state.distance>P.LENGTH-180){let y=142+(P.LENGTH-state.distance);for(let i=0;i<16;i++){let l=-1+i/8,r=l+1/8;poly(i%2?'#fff9e1':'#46565b',[surface(l,y),surface(r,y),surface(r,y+7),surface(l,y+7)])}}
  $('hud').textContent=state.score+' PTS · '+state.coins.size+' COINS · ×'+state.combo+' · '+Math.max(0,Math.ceil((1-state.distance/P.LENGTH)*100))+'% LEFT';
  let hint=state.messageTime>0?state.message:state.phase==='ride'?'Momentum '+Math.round(state.speed)+' · '+(state.air?'Air time!':'Keep your flow'):'Pipeline • natural halfpipe';if(hint!==lastHint){lastHint=hint;$('hint').textContent=hint}
  const meter=$('meter');meter.hidden=menuOpen||state.phase!=='ride'||!state.air;
- if(state.air){const q=state.air,p=Math.min(1,q.t/q.duration),landing=!q.pick,from=landing?.66:0,to=landing?.99:.57,label=q.land==='perfect'?'SET ✓':q.trick&&landing?'B • LAND':q.pick?'A • CHOOSE':'SAFE HOP';
- let markup='<b>'+label+'</b><div class="bar"><span class="zone" style="left:'+from*100+'%;width:'+(to-from)*100+'%"></span><span class="needle" style="left:'+p*100+'%"></span></div>';if(markup!==lastMeter){lastMeter=markup;meter.innerHTML=markup}}
+ if(state.air){const q=state.air,p=Math.min(1,q.t/q.duration),landing=!q.pick,from=landing?.66:0,to=landing?.99:.57,label=q.land==='perfect'?'SET ✓':q.trick&&landing?'A • LAND':q.pick?'A • CHOOSE':'SAFE HOP';
+ let markup='<b>'+label+' '+(q.pick?Math.max(0,q.duration*.57-q.t).toFixed(1)+'s':'')+'</b><div class="bar"><span class="zone" style="left:'+from*100+'%;width:'+(to-from)*100+'%"></span><span class="needle" style="left:'+p*100+'%"></span></div>';if(markup!==lastMeter){lastMeter=markup;meter.innerHTML=markup}}
+}
+function surface(x,y){
+ let depth=Math.max(0,Math.min(1,y/288)),width=78+44*depth,bend=Math.round(8*Math.sin((state.distance+y)/260));
+ // The inner wall rises quadratically, then curls onto a flat snowbank shoulder.
+ let z=Math.min(1,Math.abs(x)),rise=(20+25*depth)*Math.pow(z,2.7);
+ return [160+bend+x*width,y-rise]
 }
 function heightShadow(x,y){rect('#aec7d4',x-12,y+19,24,3)}
 function drawMenu(){

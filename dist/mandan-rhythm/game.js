@@ -58,8 +58,8 @@
   else text('RESTING...',80,113,13,'#fff3cf');
   text('HIT ON LINE',80,142,9,'#d5e6ef');
   if(state==='celebrate'){
-   box(0,92,160,52,'#243b4b');text('YOU MADE IT!',80,110,15,'#fff3cf');text('MANDAN RIDGE',80,124,12,'#dbf3ea');text(arrival.label,80,137,9,'#d5e6ef');
-   const colors=['#e7bb59','#b44972','#388c90','#6b80c1','#ea8866'];for(let i=0;i<44;i++){const age=celebration/1000,x=(i*43+7+Math.sin(i+age*3)*9+160)%160,y=(i*19%73-40)+age*(42+i%5*9);if(y>13&&y<92)box(x,y,2+i%2,2,colors[i%colors.length]);}
+   box(0,92,160,52,'#243b4b');text('YOU MADE IT!',80,105,15,'#fff3cf');text('MANDAN RIDGE',80,117,12,'#dbf3ea');text(arrival.label,80,129,9,'#d5e6ef');if(celebration>=900)text('A  CONTINUE',80,141,9,'#fff3cf');
+   const colors=['#e7bb59','#b44972','#388c90','#6b80c1','#ea8866'];for(let i=0;celebration<2600&&i<44;i++){const age=celebration/1000,x=(i*43+7+Math.sin(i+age*3)*9+160)%160,y=(i*19%73-40)+age*(42+i%5*9);if(y>13&&y<92)box(x,y,2+i%2,2,colors[i%colors.length]);}
   }
   hud.textContent=Math.round(s.progress)+'% · '+s.score+' PTS · BEST '+bestScore();
  }
@@ -81,10 +81,11 @@
  }
  function showChoose(){if(embedded){send('sundance-hike-quit');return}state='choose';choice=0;s=start('carry');visualProgress=0;menuMessage='';menu()}
  function begin(mode){state='play';s=start(mode);visualProgress=0;celebration=0;last=performance.now();overlay.hidden=true;hint.textContent='Match ↑ ↓ ← → A B · MENU Rest'}
- function finishClimb(){state='celebrate';celebration=0;choice=0;s.record=false;overlay.hidden=true;setHint('You made it! · Mandan Ridge');if(embedded){send('sundance-hike-score',{score:s.score,progress:100})}else if(s.score>bestScore()){s.record=true;demoRecords={...demoRecords,[s.mode]:{score:s.score,time:s.t},coins:coinCount()+1};try{localStorage.setItem(recordKey,JSON.stringify(demoRecords))}catch{}}}
+ function finishClimb(){state='celebrate';celebration=0;choice=0;s.record=false;overlay.hidden=true;setHint('You made it! · A to continue');if(embedded){send('sundance-hike-score',{score:s.score,progress:100})}else if(s.score>bestScore()){s.record=true;demoRecords={...demoRecords,[s.mode]:{score:s.score,time:s.t},coins:coinCount()+1};try{localStorage.setItem(recordKey,JSON.stringify(demoRecords))}catch{}}}
  function showResult(){state='done';choice=0;menu()}
  function press(k){
-  if(state==='loading'||state==='celebrate')return;
+  if(state==='loading')return;
+  if(state==='celebrate'){if(k==='a'&&celebration>=900)showResult();return}
   if(k==='menu'){
    if(state==='play'){state='pause';choice=0;menu()}
    else if(state==='pause'){state='play';overlay.hidden=true;hint.textContent='Match ↑ ↓ ← → A B · MENU Rest'}
@@ -109,7 +110,7 @@
  const keys={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'a',z:'a',x:'b',Escape:'b',m:'menu'};
  document.addEventListener('keydown',e=>{if(keys[e.key]){e.preventDefault();if(!e.repeat)press(keys[e.key])}});
  for(const b of document.querySelectorAll('[data-key]'))b.addEventListener('pointerdown',e=>{e.preventDefault();press(b.dataset.key)});
- function tick(t){let dt=Math.min(50,Math.max(0,t-last));last=t;if(state==='play')update(s,dt);else if(state==='celebrate'){celebration+=dt;if(celebration>=1600)showResult()}render();requestAnimationFrame(tick)}
+ function tick(t){let dt=Math.min(50,Math.max(0,t-last));last=t;if(state==='play')update(s,dt);else if(state==='celebrate'){celebration=Math.min(2600,celebration+dt)}render();requestAnimationFrame(tick)}
  if(embedded){
   state='loading';overlay.hidden=false;overlay.innerHTML='<div class="panel"><h1>MANDAN HIKE</h1><p>Getting your gear ready…</p></div>';setHint('Mandan Hike · Loading gear');
   window.addEventListener('message',e=>{const m=e.data;if(e.source!==window.parent||e.origin!==location.origin||!m)return;
