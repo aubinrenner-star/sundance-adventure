@@ -94,13 +94,13 @@ run('scoreNachos(4,4000)');assert.equal(run('coins'),14);assert.equal(run('nacho
 run("handleNachoMessage({source:nachoSession.frame.contentWindow,origin:'',data:{type:'sundance-nacho-quit',session:nachoSession.session}})");assert.equal(run('area'),'bearclawInterior');assert.equal(run('nachoSession'),null);const saved=JSON.parse(cache.get('sundance-v10-progress'));assert.equal(saved.coins,14);assert.equal(saved.nachoRecord.best,155);assert.equal(saved.food.nachos,1);
 run('coins=0;bearclawTalk()');assert.match(run('dialogue[0]'),/Nachos again/);assert.equal(run('responses[0].label'),'Complimentary nachos');run('responses[0].action()');assert.equal(run('screen'),'nacho');assert.equal(run('coins'),0);run('leaveNachoOrder()');assert.equal(run('food.nachos'),1);assert.equal(run('purchaseBearclaw(BEARCLAW_MENU[1])'),false);assert.equal(run('nachoSession'),null);assert.equal(run('coins'),0);
 console.log('PASS Bearclaw prices and food Bag; authenticated Nacho order, no charge before finish, once-only complimentary plate, strict new record rewards, cancel, refund guard, return to cabin, persisted save and free entry at zero coins');
-// Brett's opening dialogue is live; do not unlock an unapproved animation.
+// Brett's opening dialogue and explicit Deal gate are live.
 run("enter('bearclawDeck',100,100);talk({type:'brett'})");
 assert.match(run('dialogue[0]'),/^Hey, diva!/);
-assert.match(run('responses[0].label'),/Tame Dog/);
-run('responses[0].action()');
+assert.match(run('responses[1].label'),/Tame Dog/);
+run('responses[1].action()');
 assert.match(run('dialogue.join(" ")'),/beer is on me.*No shade/);
 assert.equal(run('downhillProgress.learned.includes("tamedog")'),false);
-run('responses[0].action()');
+run('responses[1].action()');
 assert.equal(run('screen'),'world');
-console.log('PASS Brett revised greeting, optional explanation and beer/lesson stakes; no premature trick unlock');
+console.log('PASS Brett revised greeting, optional explanation and beer/lesson stakes; no unlock before Deal');

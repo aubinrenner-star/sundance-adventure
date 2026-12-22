@@ -22,3 +22,6 @@ Aubin approved Brett’s proposed dialogue and the rear-camera Tame Dog poses on
 
 ## Build 112 dialogue
 Aubin requested “Hey, diva!” and natural queer slang. The greeting, explanation and beer/lesson stakes are now live in the main Bearclaw deck dialogue. The remaining reward and failure lines are revised in Draft Dialogue. Quest activation and normal/Pipeline unlock remain separate until the continuous cartwheel animation review. The terrain park and animation lab in Build 111 contain the continuous preview.
+
+## Build 113
+Aubin approved the continuous cartwheel. The quest and gear-composited normal/Pipeline Tame Dog are integrated. Standard runs use automatic feature entry, then A to select Tame Dog and B in its landing window; Pipeline retains automatic wall launch, A for selection, B for landing. Terrain Park remains jump-first. Return for a beer on successful normal/Pipeline challenge; a failed chosen attempt requires another lesson. No new main park entry was introduced. Wormie’s explicit shop benefit and 3-coin price are retained.

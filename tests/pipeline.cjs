@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),P=require('../dist/pipeline/engine.js'),fs=require('node:fs'),vm=require('node:vm');
-const loadout=P.TRICKS.map(t=>t.id), tick=(s,d)=>{for(let t=0;t<d;t+=.01)P.tick(s,.01)},tap=(s,k)=>{P.input(s,k,true);P.input(s,k,false)};
+const loadout=P.TRICKS.filter(t=>t.id!=='tamedog').map(t=>t.id), tick=(s,d)=>{for(let t=0;t<d;t+=.01)P.tick(s,.01)},tap=(s,k)=>{P.input(s,k,true);P.input(s,k,false)};
 function carve(s,wall){let key=wall<0?'left':'right';P.input(s,key,true);let i=0;while(!s.air){P.tick(s,.01);assert.ok(++i<500,'automatic lip launch')}P.input(s,key,false);assert.equal(s.air.wall,wall);assert.equal(s.air.pick,true)}
 function land(s,choice=0){let q=s.air;const i=q.order.indexOf(loadout[choice]);assert.ok(i>=0);for(let j=0;j<i;j++)tap(s,'down');tap(s,'a');assert.equal(q.trick,loadout[choice]);assert.equal(q.pick,false);tick(s,q.duration*.82);tap(s,'b');assert.equal(q.land,'perfect');tick(s,q.duration*.5);assert.equal(s.air,null);assert.equal(s.crash,0)}
 assert.equal(P.LENGTH,4660);assert.equal(P.COINS.length,24);assert.equal(P.COINS.filter(c=>c.h===0).length,16);assert.equal(P.COINS.filter(c=>c.h>0).length,8);assert.ok(P.COINS.every((c,i)=>!i||c.d-P.COINS[i-1].d>=190));assert.ok(P.COINS.every(c=>c.d<P.LENGTH));
@@ -10,7 +10,7 @@ carve(s,-1);tap(s,'a');tick(s,s.air.duration*.18);tap(s,'b');tick(s,s.air.durati
 carve(s,1);tick(s,s.air.duration*1.1);assert.equal(s.falls,2,'missed picker wipes out');assert.equal(s.feedback,'OOF!');
 let guard=0;while(s.phase==='ride'){P.tick(s,.04);assert.ok(++guard<4200)}
 assert.equal(s.phase,'finish');assert.equal(s.distance,P.LENGTH);
-const low=P.create(loadout);P.start(low);low.speed=33;low.x=-.8;tap(low,'a');const high=P.create(loadout);P.start(high);high.speed=78;high.x=.8;tap(high,'a');assert.ok(high.air.peak>low.air.peak);
+const low=P.create(loadout);P.start(low);low.speed=33;low.x=-.8;P.input(low,'left',true);P.tick(low,.01);P.input(low,'left',false);const high=P.create(loadout);P.start(high);high.speed=78;high.x=.8;P.input(high,'right',true);P.tick(high,.01);P.input(high,'right',false);assert.ok(high.air.peak>low.air.peak);
 const cancel=P.create(loadout);P.start(cancel);carve(cancel,1);tap(cancel,'b');assert.equal(cancel.air.trick,null);assert.equal(cancel.air.pick,true,'B does not skip picker');tick(cancel,cancel.air.duration*1.1);assert.equal(cancel.falls,1);
 const landing=P.create(loadout);P.start(landing);carve(landing,-1);tap(landing,'a');tick(landing,landing.air.duration*.80);tap(landing,'a');assert.equal(landing.air.land,null,'A does not land trick');tap(landing,'b');assert.equal(landing.air.land,'perfect','B lands trick in green');
 const missedLanding=P.create(loadout);P.start(missedLanding);carve(missedLanding,1);tap(missedLanding,'a');tick(missedLanding,missedLanding.air.duration*1.02);assert.equal(missedLanding.feedback,'OOF!');assert.equal(missedLanding.falls,1);assert.match(missedLanding.message,/Try again/);
