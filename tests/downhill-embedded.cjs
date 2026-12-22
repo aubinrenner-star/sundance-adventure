@@ -93,3 +93,17 @@ setup();run('enterFeature({y:55,kind:"jump",width:20,offset:0},1000);index=picke
 run('let impactDraws=0;const oldImpact=drawImpact;drawImpact=(x,y)=>{impactDraws++;oldImpact(x,y)};last=9000;loop(9001)');
 assert.equal(run('impactDraws'),1);
 console.log('PASS four distinct selected action sprites, collision and failed trick OOF feedback');
+// Build 37: every advertised stat affects actual run rules, with unmodified base and capped wallet.
+run('initialized=false;exitSent=false;run=null;mode="set"');
+msg({type:'sundance-run-init',runId:'gear37',route:{id:'test',name:'Gear Test'},progress:{},equipment:{ski_helmet:true,ski_goggles:true,riding_gloves:true,snowboard_bindings:true,insulated_jacket:true,snow_pants:true,snowboard_boots:true,all_mountain_snowboard:true},wax:true,woozy:false});
+assert.equal(run('gearStats.coinRadius'),10);assert.equal(run('gearStats.speed'),1.1);
+assert.equal(run('timingLimit(get("ollie"))'),2135);
+assert.equal(run('trickValue(get("ollie"))'),49);
+assert.equal(run('peakHeight({kind:"jump"},64)'),17);
+run('start();wipeout("tree")');assert.equal(run('run.crash'),880);assert.equal(run('run.penalties'),12);
+run('run.crash=0;checkTerrain(96,80,96,88)');assert.equal(run('run.coins'),1);
+run('run.speed=64;press("down")');assert.ok(run('run.speed')>64);
+run('woozy=true;run.speed=64;press("down")');assert.ok(run('run.speed')<55,'Baileys detriment persists with wax');
+assert.ok(events.some(e=>e.type==='sundance-run-start'&&e.runId==='gear37'));
+assert.equal(run('ridingStats({}).coinRadius'),8);
+console.log('PASS equipped-only stat effects, wax speed, and Baileys handicap');

@@ -489,3 +489,18 @@ assert.ok(run("player.y<91"),'still can reach liftie');
 run("close();hasPass=true;wornPass='pass';startRun('ray',{id:'cam'})");
 assert.equal(run("chairCompanion.id"),'cam');assert.equal(JSON.parse(cache.get('sundance-v10-location')).chairCompanion.id,'cam');
 console.log('PASS active slope blocked with live-sheet warning; lift path open; companion seat persistence.');
+// Build 37: the full stock is labeled, and wax can be armed, saved, and consumed at run start.
+assert.equal(run('catalog.every(it=>!!gearBenefits[it.id])'),true);
+run("close();purchased.pocket_wax=true;selected='pocket_wax';screen='item';select()");
+assert.equal(run("waxArmed"),true);assert.equal(run("!!purchased.pocket_wax"),false);
+assert.equal(run("JSON.parse(localStorage.getItem('sundance-v10-progress')).waxArmed"),true);
+run("close();enter('midway',44,86);hasPass=true;equipped.board=true;equipped.bindings=true;equipped.skis=false;equipped.shop_skis=false;launchDownhill()");
+assert.equal(run("downhillSession.wax"),true);run("leaveDownhill()");
+assert.equal(run("waxArmed"),true,'wax survives cancel before starting');
+console.log('PASS 14 catalog stat labels and persistent explicit wax application');
+run("enter('midway',44,86);launchDownhill();beginDownhillGear(downhillSession)");
+assert.equal(run("waxArmed"),false);assert.equal(run("JSON.parse(localStorage.getItem('sundance-v10-progress')).waxArmed"),false);
+assert.equal(run("beginDownhillGear(downhillSession)"),false);run("leaveDownhill()");
+run("openBrowse('buy',catalog.findIndex(e=>e.id==='riding_gloves'));inspectBrowse();renderOverlay()");
+assert.match(overlay.innerHTML,/Coin pickup radius \+25%/);
+console.log('PASS one-start wax consumption and visible shop stat');
