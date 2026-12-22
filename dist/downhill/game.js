@@ -144,7 +144,7 @@ function pipePost(type,data={}){pipeSession?.frame?.contentWindow?.postMessage({
 function beginPipe(target){
  let chain=[],cur=target;while(cur&&cur.name==='Pipeline'&&!chain.includes(cur.id)){chain.push(cur.id);cur=segments.find(s=>s.id===cur.next)}
  if(!cur||!chain.length)return false;
- const frame=document.createElement('iframe');frame.className='pipeline-frame';frame.title='Pipeline';frame.src='pipeline/?embedded=1&v=107';document.getElementById('screen').append(frame);
+ const frame=document.createElement('iframe');frame.className='pipeline-frame';frame.title='Pipeline';frame.src='pipeline/?embedded=1&v=108';document.getElementById('screen').append(frame);
  pipeSession={frame,entry:target.id,chain,resume:cur.id,ready:false,finished:false,healthAtEntry:health};mode='pipeline';held.clear();padKey=null;forkChoice=null;ui.innerHTML='';hint.textContent='Pipeline · Prepare tricks';relayHint();return true
 }
 function pipeArt(){let frames={};for(let pose of ACTIONS){try{const im=dressedAction(pose);if(!im||!(im.naturalWidth||im.width))continue;const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;c.getContext('2d').drawImage(im,0,0);frames[pose]=c.toDataURL()}catch{}}return frames}

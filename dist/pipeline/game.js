@@ -43,10 +43,11 @@ function renderRescue(x,y){
  updateHUD('<span>SKI PATROL RESCUE</span>'+heartHUD(0));$('hint').textContent=e<2.4?'Ski patrol is on the way…':e<3.2?'Easy, Blake. Let’s get you loaded.':'Taking you down the mountain…';$('meter').hidden=true;
 }
 function renderBase(){rect('#e5f0f6',0,0,320,288);rect('#d1e4ec',0,208,320,80);for(let i=0;i<3;i++){image('pine-medium',12+i*25,10+i*5,36,52);image('pine-medium',236+i*25,16+i*6,36,52)}if(baseArt.complete&&baseArt.naturalWidth)g.drawImage(baseArt,125,8,70,105);updateHUD('<span>RAY’S LIFT BASE</span>'+heartHUD(5));$('meter').hidden=true;$('hint').textContent='Fully healed · Ski patrol';}
+function rjCarveX(time){return .86*Math.sin(time*1.7-.45)}
 function drawRJPipeline(){
- // A cosmetic skier in the middle of the pipe, never participating in player physics.
+ // A cosmetic child skier carves across the banks, without tricks or player physics.
  if(!companionRJ||state.phase!=='ride')return false;
- const [x,y]=surface(.14*Math.sin(state.time*1.8),96);
+ const [x,y]=surface(rjCarveX(state.time),96);
  rect('#aec7d4',x-8,y+1,16,2);
  if(rjSkier.complete&&rjSkier.naturalWidth){const h=54,w=Math.max(1,Math.round(h*rjSkier.naturalWidth/(rjSkier.naturalHeight||h)));g.drawImage(rjSkier,Math.round(x-w/2),Math.round(y-h),w,h)}
  return true
