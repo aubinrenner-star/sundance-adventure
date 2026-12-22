@@ -13,3 +13,5 @@ Tests cover initial two students, exact growth per coin, safe spawn, legal grid 
 - v70: 245 ms steps and two queued legal turns; 105 ms sprite glide between true grid positions, slightly larger smoother-rendered existing person sprites. Actual coin and body/wall collisions remain grid-based.
 
 - v72: first three catches retain 245ms cadence; subsequent catches speed up by 5ms to a safe 115ms minimum with smooth movement and two legal buffered turns. A strictly better class score now earns one demo Sun Dollar, not a regular coin. Existing best and prior demo coins retained; no conversion to Sun Dollars or master integration.
+
+- v73: device focus/blur no longer opens Menu; only an explicit MENU press does. A truly hidden document freezes the simulation silently and clears held button visuals. Returning to it resumes without a restart screen.
