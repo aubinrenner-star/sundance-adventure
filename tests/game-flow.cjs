@@ -337,7 +337,7 @@ run("hasPass=false;dayPassDay=0;equipped.board=true;equipped.bindings=true;selec
 assert.match(run("dialogue.join(' ')"),/pass/i,'no free boarding shortcut');
 assert.equal(run("scenes.schoolApproach.signs.some(s=>s.text==='OWL BAR ›')"),false);
 run("close();hasPass=true;wornPass='';player.x=344;player.y=80;player.facing='u';select()");
-assert.equal(run('responses[0].label'),'Equip a pass');
+assert.equal(run('responses[0].label'),'Bag');
 run("select();select();select()");
 assert.equal(run("wornPass"),"pass");
 assert.equal(JSON.parse(cache.get('sundance-v10-progress')).wornPass,'pass');
@@ -370,3 +370,13 @@ assert.equal(run("activeLesson.lastHazard"),run("hazard.y"));
 assert.ok(run("activeLesson.vy<35"));
 assert.equal(run("activeLesson.finishing"),false);
 console.log('PASS beginner and progressively longer lesson layouts, seeded obstacle placement, gate clearance, and obstacle slowdown.');
+
+assert.equal(run('CHAIR_RIDE_MS'),14000);
+assert.ok(run('CHAIR_TREE_MS_PER_PIXEL>=120 && CHAIR_SKIER_MS_PER_PIXEL>=55'));
+run("activeLesson=null;pendingTravel=null;close();hasPass=true;wornPass='pass';equipped.board=true;equipped.bindings=true;enter('schoolApproach',344,90);startRun('ray');var rideAt=chairStarted;tick(rideAt+5000)");
+assert.equal(run('area'),'chair','ride does not end after the previous 4.6 seconds');
+run("tick(rideAt+CHAIR_RIDE_MS)");
+assert.equal(run('area'),'run','ride completes automatically at the new duration');
+run("close();enter('schoolApproach',344,90);startRun('ray');select()");
+assert.equal(run('area'),'run','A still skips the ride');
+console.log('PASS calmer 14-second chair animation, automatic arrival and skip.');
