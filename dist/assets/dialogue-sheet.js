@@ -282,6 +282,10 @@ const sundanceDialogueRows=Object.freeze({
   "lifty.pass.valid": "Yep. You’re good.",
   "ticketMenu.reply.sun": "Day Pass 15",
   "lifty.pass.equip": "Bag",
-  "lifty.pass.none": "I don’t have a pass"
+  "lifty.pass.none": "I don’t have a pass",
+  "baileys.drink.ask": "Drink the Baileys? It’ll make walking and steering harder for a little while.",
+  "baileys.drink.yes": "Drink it",
+  "baileys.drink.no": "Never mind",
+  "baileys.drink.done": "Oof. A little wobbly."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}
