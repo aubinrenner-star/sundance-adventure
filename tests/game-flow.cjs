@@ -95,7 +95,16 @@ function rideLesson(group=false){
  let falls=run('activeLesson.falls');
  for(let i=0;i<1800&&!run('activeLesson.finishing');i++){if(run('activeLesson.kids.some(k=>k.behind)')){run("setHeld('test','u')");for(let j=0;j<400&&!run('activeLesson.kids.some(k=>k.behind&&Math.hypot(k.x-player.x,k.y-player.y)<21)');j++)frame();run("release('test');select()");}frame()}
  assert.equal(run('activeLesson.finishing'),true);assert.equal(uiElements.get('.confetti').hidden,false);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).lessonDone,true);let committedPay=run('coins'),pay=run('activeLesson.result.pay');for(let i=0;i<500&&run("area==='bunnyLesson'||area==='bunnyLong'||pendingTravel");i++)frame();assert.equal(run('area'),'schoolApproach');assert.equal(uiElements.get('.confetti').hidden,true);assert.equal(run('coins'),committedPay);return {falls,pay}}
-assert.equal(run('activeLesson.plan.gates.length'),2);assert.equal(run('activeLesson.level'),0);let solo=rideLesson();assert.equal(run('lessonDone'),true);assert.equal(run('lessonCount'),1);let firstPay=run('coins');assert.ok(firstPay>=4&&firstPay<=5);assert.equal(run('studentsUsed.snowboard'),1);
+assert.equal(run('activeLesson.plan.gates.length'),2);assert.equal(run('activeLesson.level'),0);let beforeExit=run('coins');
+run("back();advanceTravel(performance.now()+300)");
+assert.equal(run('area'),'schoolApproach');
+assert.equal(run('activeLesson'),null);
+assert.equal(run('coins'),beforeExit);
+assert.equal(run('studentsUsed.snowboard'),0);
+assert.equal(run('lessonCount'),0);
+assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,'schoolApproach');
+run("beginLesson('snowboard',1);advanceTravel(performance.now()+300)");
+let solo=rideLesson();assert.equal(run('lessonDone'),true);assert.equal(run('lessonCount'),1);let firstPay=run('coins');assert.ok(firstPay>=4&&firstPay<=5);assert.equal(run('studentsUsed.snowboard'),1);
 assert.equal(run('knownQuests().filter(q=>q.title==="Teach One Lesson"&&q.status==="Completed").length'),1);
 walkTo('kelly');assert.match(run('dialogue[0]'),/pass is all set/);run('cursor=0;select();close()');
 walkToPoint(211,96);run('select();cursor=1;select();cursor=1;select();select()');run('advanceTravel(performance.now()+300)');assert.equal(run('activeLesson.n'),3);assert.equal(run('coins'),firstPay);
@@ -262,10 +271,10 @@ assert.match(run('dialogue[0]'),/toasty/);run('close()');
 walkTo('cam');assert.match(run('dialogue[0]'),/Come warm up/);
 run("select();cursor=1;select()");assert.equal(run('!!purchased.avalanche_pack_kit'),false);
 run("close();camFire();select();select();select()");assert.match(run('dialogue[0]'),/extra avalanche pack/);
-run("select()");assert.equal(run('camPackClaimed&&purchased.avalanche_pack_kit'),true);
+run("select()");assert.equal(run('camPackClaimed&&purchased.avalanche_pack_kit'),true);assert.match(run('dialogue[0]'),/Come back when you’re ready/);
 assert.equal(run("!!inventory().find(it=>it.id==='avalanche_pack_kit')"),true);
 assert.equal(JSON.parse(cache.get('sundance-v10-progress')).camPackClaimed,true);
-run("close();camFire();select();select();select()");assert.match(run('dialogue[0]'),/already got a pack/);
+run("close();camFire();select();select();select()");assert.match(run('dialogue[0]'),/already got a pack.*Come back when you’re ready/);
 run("delete purchased.avalanche_pack_kit; close();camFire();select();select();select()");assert.match(run('dialogue[0]'),/one spare/);
 console.log('PASS path-facing entry, safe exit, full fire-pit loop, both interactions, and Cam’s one-time pack.');
 
