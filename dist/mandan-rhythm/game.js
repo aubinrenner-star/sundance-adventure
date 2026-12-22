@@ -71,6 +71,7 @@
  function rows(items){
   return items.map((x,i)=>'<div class="row'+(i===choice?' selected':'')+'"><span class="cursor">'+(i===choice?'▶':'')+'</span>'+x+'</div>').join('')
  }
+ const diamond='<img class="junction-difficulty" src="../downhill/assets/difficulty-black.png" alt="Black diamond">';
  function menu(){
   overlay.hidden=false;
   if(state==='choose'){
@@ -80,12 +81,13 @@
   }else if(state==='pause'){
     overlay.innerHTML='<div class="panel"><h1>PAUSED</h1>'+rows(['Resume','Rest (+32 energy)','Restart this leg','Leave hike'])+'</div>';setHint('↑ ↓ Select · A Confirm');
   }else if(state==='junction'){
-    overlay.innerHTML='<div class="panel"><h1>'+arrival.label.toUpperCase()+'</h1><p class="secondary">◆ Black Diamond · Junction '+(leg+1)+'/3</p>'+rows(['Ride '+arrival.label,'Keep hiking','Stop here'])+'</div>';setHint('↑ ↓ Choose · A Select · B Stop');
+    overlay.innerHTML='<div class="panel junction-panel"><h1>'+diamond+' '+arrival.label+'</h1>'+rows(['Ride '+arrival.label+' '+diamond,'Keep hiking toward '+routes[approach][leg+1].label])+'</div>';setHint('Choose your route');
   }else if(state==='exited'){
     overlay.innerHTML='<div class="panel"><h1>MANDAN HIKE</h1><p>'+arrival.label+'</p><p class="secondary">Connector demo complete.</p></div>';setHint('A · Gear menu');
   }else if(state==='done'){
-    const best=bestScore(),action=exitChoice==='ride'?'Ride '+arrival.label:exitChoice==='terminal'?(approach==='summit'?'Continue Roundup':'Exit at Ray’s Summit'):'Exit here';
-    overlay.innerHTML='<div class="panel hike-results"><h1>HIKE COMPLETE!</h1><p class="secondary">'+arrival.label+' · '+(leg+1)+'/3 legs</p><p>'+s.score+' pts · '+(s.t/1000).toFixed(1)+'s</p><p class="secondary">Perfect '+s.perfect+' · Streak '+s.bestStreak+' · Rests '+s.restCount+'</p>'+(s.record?'<div class="record"><strong>NEW HIGH SCORE!</strong><span><img src="../assets/items/coin.png" alt="Coin"> +1 coin</span></div>':'<p class="secondary">Best: '+best+' pts</p>')+'<p class="secondary">Coins '+coinCount()+'</p>'+rows([action])+'<p class="secondary">B · Stop at junction</p></div>';setHint('A · Continue   B · Stop here');
+    const best=bestScore(),action=exitChoice==='ride'?'Ride '+arrival.label:exitChoice==='terminal'?(approach==='summit'?'Continue Roundup':'Exit at Ray’s Summit'):'Return to '+arrival.label;
+    const actions=exitChoice==='terminal'?[action,'Turn back toward '+(approach==='roundup'?'Marmot Gulch':'Boot Hill')]:[action];
+    overlay.innerHTML='<div class="panel hike-results"><h1>HIKE COMPLETE!</h1><p class="secondary">'+arrival.label+' · '+(leg+1)+'/3 legs</p><p>'+s.score+' pts · '+(s.t/1000).toFixed(1)+'s</p><p class="secondary">Perfect '+s.perfect+' · Streak '+s.bestStreak+' · Rests '+s.restCount+'</p>'+(s.record?'<div class="record"><strong>NEW HIGH SCORE!</strong><span><img src="../assets/items/coin.png" alt="Coin"> +1 coin</span></div>':'<p class="secondary">Best: '+best+' pts</p>')+rows(actions)+'</div>';setHint('A · Continue');
   }
  }
  function showChoose(){if(embedded){send('sundance-hike-quit');return}state='choose';choice=0;s=start();visualProgress=0;menuMessage='';menu()}
@@ -103,11 +105,14 @@
   if(state==='loading')return;
   if(state==='celebrate'){if(k==='a'&&celebration>=900){if(leg===2)showResult('terminal');else{state='junction';choice=0;menu()}}return}
   if(state==='junction'){
-   if(k==='up'||k==='down'){choice=(choice+(k==='down'?1:2))%3;menu()}
-   else if(k==='b'||k==='a'&&choice===2)showResult('stop');
+   if(k==='up'||k==='down'){choice=1-choice;menu()}
    else if(k==='a'){if(choice===0)showResult('ride');else nextLeg()}return
   }
-  if(state==='done'){if(k==='a'||k==='b'){if(embedded)send('sundance-hike-complete',{stop:k==='b'});else{state='exited';menu()}}return}
+  if(state==='done'){
+   if(exitChoice==='terminal'&&(k==='up'||k==='down')){choice=1-choice;menu();return}
+   if(k==='a'){const turnback=exitChoice==='terminal'&&choice===1;if(embedded)send('sundance-hike-complete',{stop:exitChoice==='stop',turnback});
+    else if(turnback){approach=approach==='roundup'?'summit':'roundup';startLeg=0;begin(s.mode)}
+    else{state='exited';menu()}}return}
   if(state==='exited'){if(k==='a'||k==='menu')showChoose();return}
   if(k==='menu'){
    if(state==='play'){state='pause';choice=0;menu()}
