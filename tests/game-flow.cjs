@@ -779,7 +779,7 @@ assert.equal(JSON.parse(cache.get('sundance-v10-progress')).hikeRecords.carry,20
 run("setHeld('hike-test','a');release('hike-test');setHeld('hike-menu','m');release('hike-menu')");
 assert.equal(run("hikeEmits.filter(m=>m.type==='sundance-hike-key').length"),4);assert.equal(run('hikeEmits.at(-1).key'),'menu');
 run("saveLocation()");assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,'raySummit');
-run("hikeMsg('sundance-hike-complete')");assert.equal(run('area'),'mandan');assert.equal(run('valid(player.x,player.y)'),true);assert.equal(run('hikeSession'),null);
+run("hikeMsg('sundance-hike-retry')");assert.equal(run('area'),'raySummit');assert.equal(run('responses[0].label'),'Carry board');assert.equal(run('responses[1].label'),'Equip splitboard');assert.equal(run('coins'),hikeMoney+2);run("select();hikeSession.frame.contentWindow={postMessage:m=>hikeEmits.push(m)};hikeMsg('sundance-hike-ready');hikeMsg('sundance-hike-complete')");assert.equal(run('area'),'mandan');assert.equal(run('valid(player.x,player.y)'),true);assert.equal(run('hikeSession'),null);
 assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,'mandan');
 run("mountainWalk(entities.find(e=>e.type==='mountainWalk'));advanceTravel(performance.now()+250)");
 assert.equal(run('area'),'raySummit');

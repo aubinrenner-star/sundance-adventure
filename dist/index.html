@@ -157,7 +157,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 63</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 65</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/dialogue-sheet.js"></script><script src="assets/lift-ride-v35.js"></script><script src="assets/trail-routes-v35.js"></script><script src="assets/mountain-hubs-v50.js"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -745,7 +745,7 @@ function restoreNamedSlot(i,reload=true){
   localStorage.setItem('sundance-before-load-v1',JSON.stringify(before));
   try{for(const k of gameSaveKeys){if(typeof item.data[k]==='string')localStorage.setItem(k,item.data[k]);else localStorage.removeItem(k)}}
   catch(error){for(const k of gameSaveKeys){if(typeof before[k]==='string')localStorage.setItem(k,before[k]);else localStorage.removeItem(k)}throw error}
-  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=63')}
+  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=65')}
   return true;
  }catch{screen='saves';setSaveNotice('Could not load this save.');return false}
 }
@@ -1331,7 +1331,7 @@ function startMandanHike(mode='carry'){
   toggleGear(it);
  }
  const board=equipped.splitboard?'splitboard':equipped.all_mountain_snowboard?'all-mountain-snowboard':'yard-sale-special';
- clear();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Mandan rhythm hike';frame.src='mandan-rhythm/?embedded=1';frame.setAttribute?.('aria-label','Mandan hike');
+ clear();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Mandan rhythm hike';frame.src='mandan-rhythm/?embedded=1&v=65';frame.setAttribute?.('aria-label','Mandan hike');
  hikeSession={frame,ready:false,origin:{area,x:player.x,y:player.y,facing:player.facing},mode,board,hint:'Match arrows + A/B · MENU Rest',frames:{}};
  screen='hike';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();return true
 }
@@ -1351,11 +1351,12 @@ function handleHikeMessage(e){
  if(m.type==='sundance-hike-score'){
   const score=m.score;
   if(m.progress!==100||!Number.isInteger(score)||score<=0||score>10000)return;
-  const prior=hikeRecords[h.mode]||0,earned=score>prior?1:0;
+  h.finished=true;const prior=hikeRecords[h.mode]||0,earned=score>prior?1:0;
   if(earned){hikeRecords[h.mode]=score;addCoins(1);ding();saveProgress()}
   sendHike({type:'sundance-hike-record',best:hikeRecords[h.mode]||0,coin:earned,coins});return
  }
  if(m.type==='sundance-hike-hint'&&typeof m.text==='string')h.hint=m.text.slice(0,160);
+ if(m.type==='sundance-hike-retry'&&h.finished){hikeSession=null;h.frame.remove?.();clear();enter(h.origin.area,h.origin.x,h.origin.y);player.facing=h.origin.facing;saveLocation();mandanHikeMenu();render();return}
  if(m.type==='sundance-hike-complete'||m.type==='sundance-hike-quit'){
   const finished=m.type==='sundance-hike-complete';hikeSession=null;h.frame.remove?.();clear();
   const p=finished?{area:'mandan',x:120,y:88}:h.origin;
