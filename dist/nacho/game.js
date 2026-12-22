@@ -1,17 +1,20 @@
 'use strict';
 const N=Nachos,$=id=>document.getElementById(id),canvas=$('screen'),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
-let state=N.create(Date.now()),last=performance.now(),shown='',menuOpen=false,menuCursor=0,best=0,bestHeight=0,lastPreview='',lastHud='',lastNotice='';
-try{best=Math.max(0,Number(localStorage.getItem('nacho-demo-best'))||0);bestHeight=Math.max(0,Number(localStorage.getItem('nacho-demo-height'))||0)}catch{}
+let state=N.create(Date.now()),last=performance.now(),shown='',menuOpen=false,menuCursor=0,best=0,bestHeight=0,lastPreview='',lastHud='',lastNotice='',demoCoins=0;
+const coinKey='nacho-demo-record-v2',finishedRounds=new WeakMap();
+function count(v){return Number.isSafeInteger(v)&&v>=0?v:0}
+function readRecord(){try{const r=JSON.parse(localStorage.getItem(coinKey)||'null');if(r&&typeof r==='object')return {best:count(r.best),height:count(r.height),coins:count(r.coins)};return {best:count(Number(localStorage.getItem('nacho-demo-best'))),height:count(Number(localStorage.getItem('nacho-demo-height'))),coins:0}}catch{return {best:0,height:0,coins:0}}}
+({best,height:bestHeight,coins:demoCoins}=readRecord());
 const art=Object.fromEntries(Object.keys(N.ART).map(id=>{let im=new Image();im.src='assets/'+id+'.png';return[id,im]}));
 function loaded(){return Object.values(art).every(im=>im.complete&&im.naturalWidth>0)}
 function reset(){state=N.create(Date.now());shown='';menuOpen=false;lastPreview='';updatePanel()}
 function start(){if(!loaded()){state.message='Loading ingredients…';state.messageTime=1;return}N.start(state);shown='';updatePanel()}
-function remember(){best=Math.max(best,state.score);bestHeight=Math.max(bestHeight,state.bestHeight);try{localStorage.setItem('nacho-demo-best',String(best));localStorage.setItem('nacho-demo-height',String(bestHeight))}catch{}}
+function remember(){if(finishedRounds.has(state))return finishedRounds.get(state);const prior=readRecord();best=Math.max(best,prior.best);bestHeight=Math.max(bestHeight,prior.height);demoCoins=Math.max(demoCoins,prior.coins);const newRecord=state.score>best;if(newRecord)demoCoins++;best=Math.max(best,state.score);bestHeight=Math.max(bestHeight,state.bestHeight);finishedRounds.set(state,newRecord);try{localStorage.setItem(coinKey,JSON.stringify({best,height:bestHeight,coins:demoCoins}))}catch{}return newRecord}
 function updatePanel(){
  if(menuOpen)return;
  let o=$('overlay'),sig=state.phase;if(shown===sig)return;shown=sig;o.hidden=state.phase==='ride';o.classList.toggle('full-screen',state.phase==='finish');
  if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>NACHO STACK</h1><p>Bearclaw Cabin</p><p class="secondary">Move the basket left and right to catch falling toppings. Build the highest nachos you can. Three misses end the round.</p><div>▶ Start (A)</div></div>';
- if(state.phase==='finish'){remember();o.innerHTML='<section class="panel full finish-panel"><div class="topline"><span class="title">NACHOS COMPLETE</span><span>✓</span></div><div class="scorecard"><div><span>Toppings</span><span>'+state.caught+'</span></div><div><span>Perfect catches</span><span>'+state.perfect+'</span></div><div><span>Best streak</span><span>×'+state.bestStreak+'</span></div><div class="score-total"><span>TOTAL / BEST</span><span>'+state.score+' / '+best+'</span></div><div class="run-stats"><span>HEIGHT <b>'+state.bestHeight+'px</b></span><span>MISSES <b>'+state.misses+'/3</b></span><span>TIME <b>'+state.time.toFixed(1)+'s</b></span><span>BEST HT <b>'+bestHeight+'px</b></span></div><div class="score-reward"><span>Demo only</span><span>A · Retry</span></div></div></section>'}
+ if(state.phase==='finish'){const record=remember();o.innerHTML='<section class="panel full finish-panel"><div class="topline"><span class="title">NACHOS COMPLETE</span><span>✓</span></div><div class="scorecard"><div><span>Toppings</span><span>'+state.caught+'</span></div><div><span>Perfect catches</span><span>'+state.perfect+'</span></div><div><span>Best streak</span><span>×'+state.bestStreak+'</span></div><div class="score-total"><span>TOTAL / BEST</span><span>'+state.score+' / '+best+'</span></div><div class="run-stats"><span>HEIGHT <b>'+state.bestHeight+'px</b></span><span>MISSES <b>'+state.misses+'/3</b></span><span>TIME <b>'+state.time.toFixed(1)+'s</b></span><span>BEST HT <b>'+bestHeight+'px</b></span></div>'+(record?'<div class="nacho-record"><strong>NEW HIGH SCORE!</strong><span><img src="../assets/items/coin.png" alt="Coin"> +1 coin</span></div>':'')+'<div class="score-reward"><span>Coins '+demoCoins+'</span><span>A · Retry</span></div></div></section>'}
 }
 function rect(c,x,y,w,h){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 function sprite(id,cx,y){let im=art[id],m=N.ART[id];if(im.complete&&im.naturalWidth)g.drawImage(im,Math.round(cx-m.anchor[0]),Math.round(y))}

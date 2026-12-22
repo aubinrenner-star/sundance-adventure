@@ -157,7 +157,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 60</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 66</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/dialogue-sheet.js"></script><script src="assets/lift-ride-v35.js"></script><script src="assets/trail-routes-v35.js"></script><script src="assets/mountain-hubs-v50.js"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -515,7 +515,7 @@ let screen='world', cursor=0, dialogue=[], responses=[], selected=0, questSelect
 // Explicit fresh-start link: back up and remove only this game's saved state,
  // then drop the query flag so ordinary refreshes retain the new playthrough.
 // This edition intentionally uses a separate save slot from V9.
-const explicitNewGame=false;
+const explicitNewGame=true;
 const gameSaveKeys=["sundance-v10-location","sundance-v10-bike-comment","sundance-v10-equipment","sundance-v10-lesson-cleared","sundance-v10-lesson-done","sundance-v10-lesson-known","sundance-v10-met-instructor","sundance-v10-pants-learned","sundance-v10-pass","sundance-v10-progress","sundance-v10-ready","sundance-v10-report-done","sundance-v10-trail-brochure","sundance-v10-upgrade-comment"];
 function freshStart(){
  const explicit=explicitNewGame||(typeof location!=='undefined'&&(/\/new-game\.html$/.test(location.pathname||'')||/(?:^|[?&])fresh=1(?:&|$)/.test(location.search||'')));
@@ -745,7 +745,7 @@ function restoreNamedSlot(i,reload=true){
   localStorage.setItem('sundance-before-load-v1',JSON.stringify(before));
   try{for(const k of gameSaveKeys){if(typeof item.data[k]==='string')localStorage.setItem(k,item.data[k]);else localStorage.removeItem(k)}}
   catch(error){for(const k of gameSaveKeys){if(typeof before[k]==='string')localStorage.setItem(k,before[k]);else localStorage.removeItem(k)}throw error}
-  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=60')}
+  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=66')}
   return true;
  }catch{screen='saves';setSaveNotice('Could not load this save.');return false}
 }
@@ -1311,28 +1311,33 @@ function mountainTrail(e){const key=e.route||e.trail;const route=typeof SUNDANCE
  const options=[{label:'Start downhill',action:()=>launchDownhill('',key)},{label:'Keep exploring',action:close}];
  say([route.name+' · '+degree,...(key==='navajo-green'?['Follow the track, then choose Jake’s or Outlaw.']:key==='navajo-blue'?['Watch for Cotton Mouth and Montoya.']:[])],options);
 }
-function mountainWalk(e){const dest=typeof e.to==='string'?{area:e.to}:e.to;if(!dest||!scenes[dest.area])return;if(dest.area==='mandan'&&['raySummit','mandanHikeBase'].includes(area)){mandanHikeMenu();return;}const p=mountainDestination(dest)||{area:dest.area,x:64,y:350};beginTravel({to:p.area,x:p.x,y:p.y,after:()=>{player.facing='d';saveLocation()}})}
-function mandanHikeMenu(){
+function mountainWalk(e){const dest=typeof e.to==='string'?{area:e.to}:e.to;if(!dest||!scenes[dest.area])return;if(dest.area==='mandan'&&['raySummit','mandanHikeBase'].includes(area)){mandanHikeMenu();return;}if(area==='mandan'&&dest.area==='raySummit'){mandanHikeMenu({approach:'roundup',startLeg:2});return;}const p=mountainDestination(dest)||{area:dest.area,x:64,y:350};beginTravel({to:p.area,x:p.x,y:p.y,after:()=>{player.facing='d';saveLocation()}})}
+function mandanHikeMenu(resume=null){
  const split=inventory().find(it=>it.id==='splitboard'&&it.kind==='gear');
- say(['Mandan Hike','How do you want to climb?'],[{label:'Carry board',action:()=>startMandanHike('carry')},{label:'Equip splitboard',action:()=>startMandanHike('tour')}],false,null,close)
+ say(['Mandan Hike','How do you want to climb?'],[{label:'Carry board',action:()=>startMandanHike('carry',resume)},{label:'Equip splitboard',action:()=>startMandanHike('tour',resume)}],false,null,close)
 }
 const hikeKeys={...downhillKeys,m:'menu'};
 function sendHike(m){hikeSession?.frame?.contentWindow?.postMessage(m,typeof location!=='undefined'?location.origin:'*')}
-function startMandanHike(mode='carry'){
- if(hikeSession||downhillSession||chaseSession||!['raySummit','mandanHikeBase'].includes(area))return false;
+const mandanJunctions={
+ summit:[{name:'Marmot Gulch',route:'marmot-gulch',area:'mandan',x:120,y:128},{name:'Boot Hill',route:'boot-hill',area:'mandan',x:280,y:121},{name:'Roundup',route:'roundup',area:'mandanHikeBase',x:96,y:88}],
+ roundup:[{name:'Boot Hill',route:'boot-hill',area:'mandan',x:280,y:121},{name:'Marmot Gulch',route:'marmot-gulch',area:'mandan',x:120,y:128},{name:'Ray’s Summit',area:'raySummit',x:350,y:88}]
+};
+function startMandanHike(mode='carry',resume=null){
+ if(hikeSession||downhillSession||chaseSession||!['raySummit','mandanHikeBase','mandan'].includes(area))return false;
  const split=ownedGear().find(it=>it.id==='splitboard'&&inventory().some(x=>x.id===it.id));
  if(mode==='tour'){
-  if(!split){say(['You don’t have a splitboard.'],[],false,mandanHikeMenu,mandanHikeMenu);return false}
+  if(!split){say(['You don’t have a splitboard.'],[],false,()=>mandanHikeMenu(resume),()=>mandanHikeMenu(resume));return false}
   if(!equipped.splitboard)toggleGear(split);
  }
  if(!equipped.splitboard&&!equipped.all_mountain_snowboard&&!equipped.board){
   const it=ownedGear().find(x=>x.id==='board'||x.id==='all_mountain_snowboard')||split;
-  if(!it){say(['You need a snowboard for this hike.'],[],false,mandanHikeMenu,mandanHikeMenu);return false}
+  if(!it){say(['You need a snowboard for this hike.'],[],false,()=>mandanHikeMenu(resume),()=>mandanHikeMenu(resume));return false}
   toggleGear(it);
  }
  const board=equipped.splitboard?'splitboard':equipped.all_mountain_snowboard?'all-mountain-snowboard':'yard-sale-special';
- clear();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Mandan rhythm hike';frame.src='mandan-rhythm/?embedded=1';frame.setAttribute?.('aria-label','Mandan hike');
- hikeSession={frame,ready:false,origin:{area,x:player.x,y:player.y,facing:player.facing},mode,board,hint:'Match arrows + A/B · MENU Rest',frames:{}};
+ clear();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Mandan rhythm hike';frame.src='mandan-rhythm/?embedded=1&v=connector';frame.setAttribute?.('aria-label','Mandan hike');
+ const origin={area,x:player.x,y:player.y,facing:player.facing},approach=resume?.approach==='roundup'||area!=='raySummit'?'roundup':'summit',startLeg=area==='mandan'?2:0;
+ hikeSession={frame,ready:false,origin,safe:origin,approach,startLeg,reached:startLeg-1,mode,board,hint:'Match arrows + A/B · MENU Rest',frames:{}};
  screen='hike';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();return true
 }
 function handleHikeMessage(e){
@@ -1344,23 +1349,30 @@ function handleHikeMessage(e){
     if(performance.now()<deadline){setTimeout(sendFrames,50);return}
     hikeSession=null;h.frame.remove?.();clear();enter(h.origin.area,h.origin.x,h.origin.y);player.facing=h.origin.facing;saveLocation();say(['Your hiking outfit hasn’t loaded. Try again.']);render();return
    }
-   h.started=true;sendHike({type:'sundance-hike-start',mode:h.mode,board:h.board,frames:h.frames,best:hikeRecords[h.mode]||0,coins})};
+   h.started=true;sendHike({type:'sundance-hike-start',mode:h.mode,board:h.board,frames:h.frames,approach:h.approach,startLeg:h.startLeg,best:hikeRecords[h.mode]||0,coins})};
   sendFrames();return
  }
  if(!h.started)return;
+ if(m.type==='sundance-hike-reached'){
+  if(h.finished||m.progress!==100||!Number.isInteger(m.leg)||m.leg!==h.reached+1||m.leg>2)return;
+  h.reached=m.leg;h.safe={...mandanJunctions[h.approach][h.reached],facing:'d'};saveLocation();return
+ }
  if(m.type==='sundance-hike-score'){
-  const score=m.score;
-  if(m.progress!==100||!Number.isInteger(score)||score<=0||score>10000)return;
-  const prior=hikeRecords[h.mode]||0,earned=score>prior?1:0;
+  const score=m.score,exit=m.exit,junction=mandanJunctions[h.approach][h.reached];
+  if(h.finished||h.reached<h.startLeg||m.leg!==h.reached||m.progress!==100||!Number.isInteger(score)||score<=0||score>10000)return;
+  if(!['stop','ride','terminal'].includes(exit)||exit==='ride'&&(h.reached===2||!junction.route)||exit==='terminal'&&h.reached!==2)return;
+  h.finished=true;h.exit=exit;const prior=hikeRecords[h.mode]||0,earned=score>prior?1:0;
   if(earned){hikeRecords[h.mode]=score;addCoins(1);ding();saveProgress()}
   sendHike({type:'sundance-hike-record',best:hikeRecords[h.mode]||0,coin:earned,coins});return
  }
  if(m.type==='sundance-hike-hint'&&typeof m.text==='string')h.hint=m.text.slice(0,160);
  if(m.type==='sundance-hike-complete'||m.type==='sundance-hike-quit'){
-  const finished=m.type==='sundance-hike-complete';hikeSession=null;h.frame.remove?.();clear();
-  const p=finished?{area:'mandan',x:120,y:88}:h.origin;
-  enter(p.area,p.x,p.y);player.facing=finished?'d':p.facing;saveLocation();render()
+  const finished=m.type==='sundance-hike-complete';if(finished&&!h.finished)return;
+  const p=h.safe,route=finished&&!m.stop&&h.exit!=='stop'?mandanJunctions[h.approach][h.reached]?.route:null;
+  hikeSession=null;h.frame.remove?.();clear();enter(p.area,p.x,p.y);player.facing=p.facing||'d';saveLocation();render();
+  if(route)launchDownhill('',route)
  }
+
 }
 if(typeof window!=='undefined')window.addEventListener('message',handleHikeMessage);
 function mountainDirections(){const entries=mountainHub()?.exits||[];const rows=entries.filter(e=>e.route).map(e=>({label:({left:'← ',right:'→ ',down:'↓ ',up:'↑ '}[e.side]||'')+(e.name||e.route),action:()=>say([e.name||e.route,'Follow the posted trail entrance.'])}));say(['Trail directions'],[...rows.slice(0,5),{label:'Leave',action:close}])}
@@ -1650,7 +1662,7 @@ function tick(t){let dt=Math.min(.05,(t-last)/1000);last=t;advanceTravel(t);adva
  lessonUpdate(dt,t);updateStudentReturns();if(t-lastLocationSave>300){lastLocationSave=t;saveLocation()}render();requestAnimationFrame(tick)
 }
 let lastLocationSave=0;
-function saveLocation(){if(!gotReady||pendingTravel||restoringNamedSave)return;try{let l=activeLesson,record=downhillSession?.paid&&!downhillSession.clinic?{...(downhillSession.finishLocation||villageReturn),rideMode:'',villageReturn}:l?.finishing?{area:'schoolApproach',x:l.sport==='ski'?149:211,y:101,rideMode:'',villageReturn}:{area,x:player.x,y:player.y,facing:player.facing,villageReturn,rideMode,activeLesson:l,chairPhase,chairCompanion,chairElapsed:chairStarted===null?0:Math.max(0,performance.now()-chairStarted)};localStorage.setItem('sundance-v10-location',JSON.stringify(record))}catch{}}
+function saveLocation(){if(!gotReady||pendingTravel||restoringNamedSave)return;try{let l=activeLesson,record=hikeSession?{...hikeSession.safe,rideMode:'',villageReturn}:downhillSession?.paid&&!downhillSession.clinic?{...(downhillSession.finishLocation||villageReturn),rideMode:'',villageReturn}:l?.finishing?{area:'schoolApproach',x:l.sport==='ski'?149:211,y:101,rideMode:'',villageReturn}:{area,x:player.x,y:player.y,facing:player.facing,villageReturn,rideMode,activeLesson:l,chairPhase,chairCompanion,chairElapsed:chairStarted===null?0:Math.max(0,performance.now()-chairStarted)};localStorage.setItem('sundance-v10-location',JSON.stringify(record))}catch{}}
 function restoreLocation(){if(!gotReady)return false;try{let q=JSON.parse(localStorage.getItem('sundance-v10-location')||'null');if(!q||!scenes[q.area]||!Number.isFinite(q.x)||!Number.isFinite(q.y))return false;if((q.area==='bunnyLesson'||q.area==='bunnyLong')){if(!q.activeLesson?.kids||q.activeLesson.finishing)return false;activeLesson=q.activeLesson;activeLesson.plan=lessonPlan(activeLesson.level??(activeLesson.long?1:0),activeLesson.level==null&&activeLesson.long);installLessonCourse(activeLesson);activeLesson.gateHits??={};activeLesson.vx=activeLesson.vy=0;activeLesson.started=false;activeLesson.cueUntil=0;activeLesson.kids.forEach(k=>k.grace=0)}if(q.villageReturn)villageReturn=q.villageReturn;if(villageReturn.area==='rayBase')villageReturn={area:'schoolApproach',x:344,y:105};rideMode=q.rideMode||'';if(q.area==='rayBase')Object.assign(q,{area:'schoolApproach',x:344,y:105});
  if(q.area==='chair'&&['descend','descend-continue'].includes(q.chairPhase))Object.assign(q,{area:'raySummit',x:summitSpawn.x,y:summitSpawn.y,rideMode:''});rideMode=q.rideMode||'';
  enter(q.area,q.x,q.y);if(q.area==='chair'){chairCompanion=q.chairCompanion||null;chairPhase=['approach','midway','continue','summit','summit-return','to-reds','reds-base','from-reds',...Object.keys(mountainLiftPhases)].includes(q.chairPhase)?q.chairPhase:'approach';chairStarted=performance.now()-Math.min(CHAIR_RIDE_MS,Math.max(0,Number(q.chairElapsed)||0));if(chairPhase==='midway')midwayChoice();else if(chairPhase==='summit'||chairPhase==='summit-return')summitChoice(chairPhase==='summit-return');else if(chairPhase==='reds-base')redsChoice();else if(chairPhase.endsWith('-arrival')&&mountainLiftPhases[chairPhase])mountainLiftArrival(mountainLiftPhases[chairPhase])}if(mountainHub(q.area)&&!valid(player.x,player.y)){const sp=hubPoint(q.area);if(sp){player.x=sp.x;player.y=sp.y;saveLocation()}}if(q.area==='raySummit'&&!valid(player.x,player.y)){player.x=summitSpawn.x;player.y=summitSpawn.y;saveLocation()}if(q.area==='schoolApproach'&&rayActiveSlope(player.x,player.y)){player.x=344;player.y=91;saveLocation()}if(q.area==='schoolApproach'&&!valid(player.x,player.y)){const x=player.x,y=player.y;let safe=[];for(let dy=-20;dy<=20;dy++)for(let dx=-20;dx<=20;dx++)if(valid(x+dx,y+dy))safe.push({x:x+dx,y:y+dy,d:dx*dx+dy*dy});safe.sort((a,b)=>a.d-b.d);const p=safe[0]||{x:creek20.gateX-villageSplit,y:217};player.x=p.x;player.y=p.y;saveLocation()}player.facing=q.facing||'d';return true}catch{return false}}

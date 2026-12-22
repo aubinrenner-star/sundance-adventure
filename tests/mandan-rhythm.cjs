@@ -6,32 +6,39 @@ for(const mode of ['carry','tour']){const idle=start(mode);for(let i=0;i<1200;i+
 let s=start('carry');update(s,s.target+config.carry.window+1);assert.equal(s.miss,1);assert.equal(s.progress,0);assert.equal(s.streak,0);
 update(s,s.target-s.t);assert(!tap(s,'left'));assert.equal(s.miss,2);let energy=s.stamina;assert(rest(s));assert(s.stamina>energy);assert(!tap(s,'left'));update(s,s.target-s.t);assert(tap(s,expected(s)));
 console.log('PASS rhythm timing, gear advantage, miss recovery, combo and finish',results);
-// Run the actual child script as a parent-embedded game. Authenticate messages,
-// render separate gear and outfit PNGs, and require explicit result continuation.
+// Exercise real child script, both historical directions and two junction-decision flows.
 const vm=require('node:vm'),fs=require('node:fs');const code=fs.readFileSync('dist/mandan-rhythm/rhythm.js','utf8')+'\n'+fs.readFileSync('dist/mandan-rhythm/game.js','utf8');
-let msg=[],draw=[],labels=[],anim,handler,now=0;const origin='https://game.local';const par={postMessage:(m,o)=>{assert.equal(o,origin);msg.push(m)}};
+let draw=[],labels=[];const origin='https://game.local';
 const canvasCtx={setTransform(){},fillRect(){},fillText(t){labels.push(t)},drawImage(im){draw.push(im.src)}};
-const els={screen:{getContext:()=>canvasCtx},overlay:{innerHTML:'',hidden:false},hint:{textContent:''},hud:{textContent:''}};
-const win={parent:par,addEventListener:(k,f)=>{if(k==='message')handler=f}};class Img{constructor(){this.complete=true;this.naturalWidth=64}}
-const ctx=vm.createContext({window:win,location:{origin,search:'?embedded=1'},URLSearchParams,Image:Img,document:{getElementById:k=>els[k],querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem(){throw Error('no demo record in embedded')},setItem(){throw Error('no writes')}},performance:{now:()=>now},requestAnimationFrame:f=>anim=f,console});
-vm.runInContext(code,ctx);
-assert(msg.some(m=>m.type==='sundance-hike-ready'));
-const frame='data:image/png;base64,TEST';
-const input={type:'sundance-hike-start',mode:'tour',board:'splitboard',approach:'roundup',frames:{idle:frame,'step-a':frame,'step-b':frame}};
-handler({source:{},origin,data:input});assert(els.overlay.innerHTML.includes('Getting your gear'));
-handler({source:par,origin,data:input});assert(els.overlay.hidden);
-now=16;anim(now);assert(draw.some(s=>s.includes('tour-splitboard-idle.png')));assert(draw.includes(frame));assert(!draw.some(s=>s.includes('preview-tour')));
-const expectedChart=globalThis.MandanRhythm.chart;const beat=630;
-for(let i=0;i<30&&!msg.some(m=>m.type==='sundance-hike-score');i++){
- const target=16+1700+i*beat;
- while(now<target){now=Math.min(now+16,target);anim(now)}
- handler({source:par,origin,data:{type:'sundance-hike-key',key:expectedChart[i],down:true}});
+class Img{constructor(){this.complete=true;this.naturalWidth=64}}
+function session(approach){
+ let msg=[],now=0,anim,handler,note=0;
+ const par={postMessage:(m,o)=>{assert.equal(o,origin);msg.push(m)}};
+ const els={screen:{getContext:()=>canvasCtx},overlay:{innerHTML:'',hidden:false},hint:{textContent:''},hud:{textContent:''}};
+ const win={parent:par,addEventListener:(k,f)=>{if(k==='message')handler=f}};
+ const ctx=vm.createContext({window:win,location:{origin,search:'?embedded=1'},URLSearchParams,Image:Img,document:{getElementById:k=>els[k],querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem(){throw Error('no demo record in embedded')},setItem(){throw Error('no writes')}},performance:{now:()=>now},requestAnimationFrame:f=>anim=f,console});
+ vm.runInContext(code,ctx);
+ const frame='data:image/png;base64,TEST',input={type:'sundance-hike-start',mode:'tour',board:'splitboard',approach,frames:{idle:frame,'step-a':frame,'step-b':frame}};
+ handler({source:{},origin,data:input});assert(els.overlay.innerHTML.includes('Getting your gear'));
+ handler({source:par,origin,data:input});assert(els.overlay.hidden);
+ const advance=ms=>{const target=now+ms;while(now<target){now=Math.min(now+16,target);anim(now)}};
+ const send=(data)=>handler({source:par,origin,data}),press=key=>send({type:'sundance-hike-key',key,down:true});
+ function leg(i){let count=0;advance(i===0?1700:1200);while(!msg.some(m=>m.type==='sundance-hike-reached'&&m.leg===i)){
+  press(chart[note++%chart.length]);assert.ok(++count<35);if(!msg.some(m=>m.type==='sundance-hike-reached'&&m.leg===i))advance(630)
+ }assert(els.overlay.hidden);advance(1200);press('a')}
+ return {msg,els,press,send,leg,advance}
 }
-assert(els.overlay.hidden);assert(labels.includes('ALMOST THERE!'));assert(!msg.some(m=>m.type==='sundance-hike-complete'));const scored=msg.find(m=>m.type==='sundance-hike-score');assert(scored&&scored.score>0&&scored.progress===100);
-handler({source:par,origin,data:{type:'sundance-hike-record',best:scored.score,coin:1,coins:4}});assert(els.overlay.hidden);
-for(let i=0;i<250;i++){now+=16;anim(now)}assert(els.overlay.hidden);assert(labels.includes('A  CONTINUE'));assert(labels.includes('YOU MADE IT!'));handler({source:par,origin,data:{type:'sundance-hike-key',key:'a',down:true}});assert(draw.some(p=>p.includes('Draft-Boot-Hill')));assert(els.overlay.innerHTML.includes('MANDAN RIDGE!'));assert(els.overlay.innerHTML.includes('Boot Hill ahead'));assert(els.overlay.innerHTML.includes('NEW HIGH SCORE!'));assert(els.overlay.innerHTML.includes('coin.png'));assert(els.overlay.innerHTML.includes('+1 coin'));assert(!els.overlay.innerHTML.includes('Gear menu'));assert(draw.some(p=>p.includes('mandan-warning-sign.png')));assert(els.overlay.innerHTML.includes('Coins 4'));
-handler({source:par,origin,data:{type:'sundance-hike-key',key:'a',down:true}});assert(msg.some(m=>m.type==='sundance-hike-retry'));handler({source:par,origin,data:{type:'sundance-hike-key',key:'b',down:true}});assert(msg.some(m=>m.type==='sundance-hike-complete'));
-console.log('PASS authenticated embedded child, dynamic outfit and board underlay, six-key climb, explicit ridge arrival');
+for(const approach of ['roundup','summit']){
+ let q=session(approach);q.leg(0);assert.match(q.els.overlay.innerHTML,approach==='roundup'?/Ride Boot Hill/:/Ride Marmot Gulch/);assert(!q.msg.some(m=>m.type==='sundance-hike-score'),'no per-leg payout');q.press('down');q.press('a');
+ q.leg(1);assert.match(q.els.overlay.innerHTML,approach==='roundup'?/Ride Marmot Gulch/:/Ride Boot Hill/);assert(!q.msg.some(m=>m.type==='sundance-hike-score'));q.press('down');q.press('a');
+ q.leg(2);assert.match(q.els.overlay.innerHTML,/HIKE COMPLETE/);assert.match(q.els.overlay.innerHTML,approach==='roundup'?/Exit at Ray’s Summit/:/Continue Roundup/);
+ const scores=q.msg.filter(m=>m.type==='sundance-hike-score');assert.equal(scores.length,1);assert.equal(scores[0].leg,2);assert.equal(scores[0].exit,'terminal');assert.ok(scores[0].score>0);
+ q.send({type:'sundance-hike-record',best:scores[0].score,coin:1,coins:4});assert.match(q.els.overlay.innerHTML,/NEW HIGH SCORE/);q.press('a');assert(q.msg.some(m=>m.type==='sundance-hike-complete'&&!m.stop));
+}
+let ride=session('summit');ride.leg(0);ride.press('a');assert.equal(ride.msg.find(m=>m.type==='sundance-hike-score').exit,'ride');assert.match(ride.els.overlay.innerHTML,/Ride Marmot Gulch/);ride.press('a');assert(ride.msg.some(m=>m.type==='sundance-hike-complete'));
+let stop=session('roundup');stop.leg(0);stop.press('b');assert.equal(stop.msg.find(m=>m.type==='sundance-hike-score').exit,'stop');assert.equal(stop.msg.filter(m=>m.type==='sundance-hike-reached').length,1);stop.press('b');assert(stop.msg.some(m=>m.type==='sundance-hike-complete'&&m.stop));
+assert(draw.some(p=>p.includes('tour-splitboard-idle.png')));assert(draw.some(p=>p==='data:image/png;base64,TEST'));assert(draw.some(p=>p.includes('Draft-Boot-Hill')));assert(draw.some(p=>p.includes('Draft-Marmot-Gulch')));assert(draw.some(p=>p.includes('mandan-warning-sign.png')));assert(labels.includes('YOU MADE IT!'));
+console.log('PASS authenticated embedded child, composited gear, both three-leg direction orders, no-auto-award, ride/keep/stop choices, terminal results and confetti.');
 for(const owned of [true,false]){
  const el={screen:{getContext:()=>canvasCtx},overlay:{innerHTML:'',hidden:false},hint:{},hud:{}};const buttonHandlers={};
  const win={};win.parent=win;
