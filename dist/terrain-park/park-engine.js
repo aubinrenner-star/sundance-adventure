@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 const LINES=[
- {id:'green',name:'Easy Line',desc:'Wide boxes & little jumps',length:625,window:1.45,balance:.68,landWindow:.20,features:[[95,80,'box',24],[205,45,'jump',25],[330,115,'box',25],[445,80,'jump',26],[555,80,'rail',22]]},
+ {id:'green',name:'Easy Line',desc:'Wide boxes & little jumps',length:625,window:1.45,balance:.68,landWindow:.20,features:[[95,80,'box',31],[205,45,'jump',32],[330,115,'box',25],[445,80,'jump',26],[555,80,'rail',22]]},
  {id:'blue',name:'Progression Line',desc:'Rails, boxes & bigger air',length:740,window:1.25,balance:1.18,landWindow:.17,features:[[95,47,'rail',21],[205,110,'jump',23],[325,80,'box',23],[440,49,'rail',20],[555,111,'jump',23],[675,80,'box',21]]},
  {id:'black',name:'Expert Line',desc:'Narrow rails & quick landings',length:820,window:1.1,balance:1.4,landWindow:.145,features:[[95,110,'rail',18],[205,40,'jump',20],[315,82,'rail',17],[425,116,'box',19],[535,50,'jump',19],[645,108,'rail',17],[755,80,'jump',20]]}
 ].map(l=>({...l,features:l.features.map(([y,x,type,width],index)=>({id:index,y,x,type,width,variant:type==='rail'?(l.id==='green'?'red-rail':l.id==='blue'?(index===0?'a-frame':'rainbow-rail'):(index===0?'zigzag-rail':index===2?'a-frame':'rainbow-rail')):type==='box'?(l.id==='green'?'wide-box':'raised-box'):l.id==='black'&&index===6?'quarter-pipe':'kicker'})),coins:[{id:0,y:48,x:80},{id:1,y:Math.round(l.length*.48),x:40},{id:2,y:l.length-38,x:110}]}));
@@ -25,7 +25,7 @@ const RAIL_TRACKS={
  'wide-box':[[0,36,51,3],[1,36,12,3]],'raised-box':[[0,36,46,7],[1,36,7,7]]};
 const balanceDuration=f=>2+(f?.type==='rail'?.2:0);
 function railProfile(f,t){const points=RAIL_TRACKS[f?.variant]||RAIL_TRACKS['wide-box'];t=clamp(t,0,1);let a=points[0],b=points[points.length-1];for(let i=1;i<points.length;i++)if(t<=points[i][0]){a=points[i-1];b=points[i];break}const k=(t-a[0])/(b[0]-a[0]),lerp=i=>a[i]+(b[i]-a[i])*k;return {u:lerp(1)/72,v:lerp(2)/72,x:f.x+(lerp(1)/72-.5)*37,height:lerp(3)}}
-function landingWindow(s){const i=s.line;return {duration:1.25,from:i===0?.50:.58+i*.035,to:.98-i*.025}}
+function landingWindow(s){const i=s.line;if(i===0){const first=s.run?.feature?.id===0||s.run?.feature?.id===1;return first?{duration:1.6,from:.38,to:.99}:{duration:1.4,from:.43,to:.99}}return {duration:1.25,from:.58+i*.035,to:.98-i*.025}}
 function openMenu(s){if(s.run)s.run.upHeldAt=null;if(s.mode==='instructions'){s.mode='menu'}else if(s.mode==='menu'){s.mode=s.resumeMode;s.resumeMode=null}else if(['ride','trick','takeoff','balance','land','prepare'].includes(s.mode)){s.resumeMode=s.mode;s.mode='menu';s.menuIndex=0}s.held.clear()}
 function chooseLine(s,n){s.line=clamp(n,0,LINES.length-1);s.index=s.line}
 function endFeature(s,success){const r=s.run,f=r.feature;if(!f)return;
@@ -40,7 +40,7 @@ function endFeature(s,success){const r=s.run,f=r.feature;if(!f)return;
 function missed(s,f){const r=s.run;r.missedFeatures.add(f.id);r.missed=r.missedFeatures.size;r.combo=0;r.feature=null;r.move=null;r.pickerOrder=null;r.takeoffArmed=false;r.stage=0;r.message='Missed feature';r.messageTime=1;s.mode='ride';s.held.delete('up');s.held.delete('down')}
 function cancelPicker(s){const r=s.run;if(s.mode!=='trick'||!r.feature)return false;r.used.add(r.feature.id);missed(s,r.feature);return true}
 function readyApproach(s,f){const r=s.run;r.feature=f;r.stage=0;r.balance=0;r.unstable=0;r.move=null;r.takeoffArmed=false;r.pickerOrder=null}
-function openApproach(s,f){const r=s.run;r.feature=f;r.stage=0;r.move=null;r.takeoffArmed=true;r.flatHop=0;r.upHeldAt=null;r.launchY=r.y;r.launchDistance=Math.max(1,f.y-4-r.y);const grace=[1.35,1.02,.75][s.line];r.pickerSpeed=Math.min(Math.max(23,r.speed),Math.max(.1,r.launchDistance/grace));r.speed=r.pickerSpeed;s.held.delete('up');s.held.delete('down');s.index=0;s.mode='trick';r.pickerOrder=shuffled(s,f)}
+function openApproach(s,f){const r=s.run;r.feature=f;r.stage=0;r.move=null;r.takeoffArmed=true;r.flatHop=0;r.upHeldAt=null;r.launchY=r.y;r.launchDistance=Math.max(1,f.y-4-r.y);const grace=[1.6,1.02,.75][s.line],maxAir=s.line===0?1.95:99;r.pickerSpeed=Math.min(Math.max(23,r.speed,r.launchDistance/maxAir),Math.max(.1,r.launchDistance/grace));r.speed=r.pickerSpeed;s.held.delete('up');s.held.delete('down');s.index=0;s.mode='trick';r.pickerOrder=shuffled(s,f)}
 function beginLanding(s){s.mode='land';s.run.stage=0;s.held.clear()}
 function select(s,id){if(s.mode!=='trick')return false;const m=choices(s)[id];if(!m)return false;s.run.move=m;s.mode='ride';s.held.delete('up');s.held.delete('down');return true}
 function contactFeature(s,f,aligned){const r=s.run;r.used.add(f.id);if(!aligned||r.flash>0||!pool(s,f).length){missed(s,f);return;}if(r.feature?.id!==f.id||!r.move||!r.takeoffArmed){r.feature=f;endFeature(s,false);return;}r.entryX=r.x;r.flatHop=0;r.takeoffArmed=false;r.y=f.y-4;r.vx=0;r.upHeldAt=null;s.held.clear();r.stage=0;if(f.type==='jump')beginLanding(s);else s.mode='takeoff';}
@@ -70,7 +70,7 @@ function tick(s,dt){if(!s.run||!['ride','trick','takeoff','balance','land','resc
   r.rideTime+=dt;
   if(r.hop){const h=r.hop;h.elapsed+=dt;r.y=h.from+(h.to-h.from)*Math.min(1,h.elapsed/h.duration);r.speed=0;if(h.elapsed>=h.duration){for(const f of l.features)if(!r.completed.has(f.id)&&r.y<f.y-4&&h.from>=f.y-4)r.used.delete(f.id);r.hop=null;if(r.feature&&!r.completed.has(r.feature.id)){r.feature=null;r.move=null;r.pickerOrder=null;r.takeoffArmed=false}}return}
   // Picker keeps the rider moving; vertical input navigates instead of changing speed.
-  if(s.mode==='ride'&&!r.feature&&!r.hop&&r.flash===0&&r.speed>8){const f=l.features.find(f=>!r.used.has(f.id)&&f.y-4>r.y);if(f&&pool(s,f).length&&f.y-4-r.y<=Math.min(80,Math.max(23,r.speed)*(l.window+.35)))readyApproach(s,f)}
+  if(s.mode==='ride'&&!r.feature&&!r.hop&&r.flash===0&&r.speed>8){const f=l.features.find(f=>!r.used.has(f.id)&&f.y-4>r.y);if(f&&pool(s,f).length&&f.y-4-r.y<=Math.min(88,Math.max(s.line===0?66:0,Math.max(23,r.speed)*(l.window+.35))))readyApproach(s,f)}
   const oldY=r.y,oldX=r.x,picking=s.mode==='trick',airborne=r.takeoffArmed,fast=!airborne&&s.held.has('down'),brake=!airborne&&s.held.has('up'),target=r.flash>0?15:airborne?r.pickerSpeed:brake?0:fast?54:23;
   r.speed+=clamp(target-r.speed,-90*dt,52*dt);r.top=Math.max(r.top,r.speed);
   const dir=Number(s.held.has('right'))-Number(s.held.has('left')),vx=dir*(brake?51:75);r.vx+=clamp(vx-r.vx,-280*dt,280*dt);
