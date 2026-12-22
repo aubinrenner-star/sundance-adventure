@@ -39,10 +39,14 @@
   box(6,19,55,7,'#526d7c');box(7,20,53,5,'#b7c5cb');box(7,20,Math.round(53*s.stamina/100),5,s.stamina<25?'#c45c50':'#3a9178');text('ENERGY',6,18,8,'#304b5d','left');text('x'+s.streak,152,26,12,'#30566a','right');
   if(s.t<s.feedbackUntil)text(s.last,80,84,12,s.last==='PERFECT!'?'#227b52':s.last==='GOOD!'?'#315c7e':'#9a4b47');
   box(0,92,160,52,'#243b4b');
-  for(let j=0;j<6;j++){let x=8+j*24,mid=x+12;box(x,95,23,39,'#344f61');box(x+1,122,21,2,'#bde3d7');symbol(lanes[j],mid,140,'#d5e6ef')}
+  // A single vertical sequence, not six parallel lanes. All six physical
+  // buttons still correspond to their own cue.
+  box(59,94,42,42,'#344f61');
+  box(55,122,50,2,'#bde3d7');
   const c=config[s.mode];
-  if(s.t>=s.restUntil){for(let i=3;i>=0;i--){let dt=s.target+i*c.beat-s.t;let y=123-(dt/1400)*30;if(y<98||y>131)continue;let dir=expected(s,i),x=20+lanes.indexOf(dir)*24;const active=Math.abs(dt)<=c.window;box(x-10,y-6,20,12,active?'#f1cf77':'#698a9d');symbol(dir,x,y,active?'#543f33':'#e9f1f5')}}
+  if(s.t>=s.restUntil){for(let i=3;i>=0;i--){let dt=s.target+i*c.beat-s.t;let y=123-(dt/1400)*30;if(y<98||y>131)continue;let dir=expected(s,i);const active=i===0&&Math.abs(dt)<=c.window;box(68,y-6,24,12,active?'#f1cf77':'#698a9d');symbol(dir,80,y,active?'#543f33':'#e9f1f5')}}
   else text('RESTING...',80,113,13,'#fff3cf');
+  text('HIT ON LINE',80,142,9,'#d5e6ef');
   hud.textContent=Math.round(s.progress)+'% · '+Math.floor(s.t/1000)+'s · '+s.score+' PTS';
  }
  function rows(items){
