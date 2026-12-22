@@ -26,6 +26,22 @@ const SundanceLiftRide = (() => {
     redsBase: load(root + 'reds-lift-base-sign.png'),
     transfer: load(root + 'reds-transfer-sign.png'),
     station: load(root + 'midway-terminal-clean.png'),
+    // Reuse the owner-approved historical hut, terminals and Monogram PNGs.
+    raysBack: load(root + 'rays-back-terminal.png'),
+    redsLower: load(root + 'reds-lower-terminal.png'),
+    redsLiftSign: load(root + 'reds-lift-monogram.png'),
+    openReturn: load(root + 'open-return-terminal.png'),
+    openDrive: load(root + 'open-drive-terminal.png'),
+    jakesUpper: load(root + 'jakes-upper-terminal.png'),
+    jakesMid: load(root + 'jakes-midload-terminal.png'),
+    operatorHut: load(root + 'operator-hut.png'),
+    redsUpperPlaque: load(root + 'reds-upper-plaque.png'),
+    jakesUpperPlaque: load(root + 'jakes-upper-plaque.png'),
+    jakesBasePlaque: load(root + 'jakes-base-plaque.png'),
+    jakesMidPlaque: load(root + 'jakes-midload-plaque.png'),
+    flatheadUpperPlaque: load(root + 'flathead-upper-plaque.png'),
+    flatheadBasePlaque: load(root + 'flathead-base-plaque.png'),
+    bearclaw: load(root + 'bearclaw-cabin.png'),
     pines: ['pine-tall.png', 'pine-medium.png', 'pine-small.png'].map(n => load(winter + n)),
     board: load(root + 'yard-sale-special-dangling.png'),
     all_mountain_snowboard: load(root + 'all-mountain-snowboard-dangling.png'),
@@ -49,6 +65,32 @@ const SundanceLiftRide = (() => {
     // Ground motion is continuous and the station freezes in the same place
     // on the last approach frame and first continuation frame.
     const t = clamp(elapsed / duration);
+    // Named new lifts preserve the same open-frame rear seat. Start with the
+    // lower terminal moving past the rider, pass the genuine Jake's mid-load,
+    // then approach the matching summit terminal. Arrival matches last frame.
+    const liftKind = {
+      'reds-up':'reds', 'reds-arrival':'reds',
+      'jakes-up':'jakes', 'jakes-arrival':'jakes',
+      'jakes-mid-up':'jakes-mid', 'jakes-mid-arrival':'jakes-mid',
+      'flathead-up':'flathead', 'flathead-arrival':'flathead',
+    }[phase];
+    if (liftKind) {
+      const isArrival = phase.endsWith('-arrival');
+      const u = isArrival ? 1 : t;
+      const pose = {worldMs: (liftKind === 'reds' ? 4 : liftKind.startsWith('jakes') ? 6 : 8)*duration + u*duration,
+        stationY:Infinity, stationScale:1, chairY:30, liftKind,
+        liftBaseY:8+u*280, liftUpperY:-272+u*280};
+      if (phase==='jakes-up') pose.liftMidY=-132+u*280;
+      if (phase==='jakes-mid-arrival') {
+        // A dedicated stopped mid-load shot is available if the host needs it.
+        pose.liftKind='jakes';
+        pose.liftBaseY=280;
+        pose.liftUpperY=-132;
+        pose.liftMidY=8;
+        pose.worldMs=6.5*duration;
+      }
+      return pose;
+    }
     // Reverse the travel past the historical midstation on the return ride.
     // Descending passengers reach the same frozen frame before proceeding.
     if (phase === 'descend-midway' || phase === 'return-midway')
@@ -120,7 +162,44 @@ const SundanceLiftRide = (() => {
     }
     pic(ctx, assets.station, x,y,w,h);
   }
+  function fitTerminal(ctx, im, cx, y, maxW=64, maxH=59) {
+    if (!ready(im)) {
+      terminalBase(ctx,cx-26,y,52,59);
+      return;
+    }
+    const scale=Math.min(maxW/im.naturalWidth,maxH/im.naturalHeight);
+    const w=Math.round(im.naturalWidth*scale),h=Math.round(im.naturalHeight*scale);
+    const x=Math.round(cx-w/2);
+    rect(ctx,'#abc8e2',x+4,y+h-3,Math.max(4,w-8),2);
+    rect(ctx,'#c7deef',x+2,y+h-1,Math.max(4,w-4),1);
+    pic(ctx,im,x,y,w,h);
+  }
+  function visibleStation(y) {return Number.isFinite(y) && y+80>=-2 && y<144;}
+  function newStation(ctx, pose) {
+    const k=pose.liftKind, base=pose.liftBaseY, upper=pose.liftUpperY, mid=pose.liftMidY;
+    if (visibleStation(base)) {
+      fitTerminal(ctx,k==='reds'?assets.redsLower:k==='flathead'?assets.openDrive:k==='jakes-mid'?assets.jakesMid:assets.openReturn,80,base);
+      if (k==='reds') pic(ctx,assets.redsLiftSign,4,base+35,48,24);
+      else if (k==='jakes') pic(ctx,assets.jakesBasePlaque,1,base+52,68,31);
+      else if (k==='jakes-mid') pic(ctx,assets.jakesMidPlaque,1,base+52,68,31);
+      else if (k==='flathead') pic(ctx,assets.flatheadBasePlaque,1,base+52,68,31);
+      if(k!=='reds') pic(ctx,assets.operatorHut,120,base+18,36,30);
+    }
+    if (visibleStation(mid)) {
+      // The old mid-load is an exposed low boarding guide, not a second lift.
+      fitTerminal(ctx,assets.jakesMid,80,mid,52,45);
+      pic(ctx,assets.jakesMidPlaque,1,mid+52,68,31);
+    }
+    if (visibleStation(upper)) {
+      fitTerminal(ctx,k.startsWith('jakes')?assets.jakesUpper:assets.openReturn,80,upper);
+      const plaque=k==='reds'?assets.redsUpperPlaque:k==='flathead'?assets.flatheadUpperPlaque:assets.jakesUpperPlaque;
+      pic(ctx,plaque,1,upper+49,61,31);
+      // Bearclaw is a separate summit landmark, off the groomed run.
+      if (k==='reds') pic(ctx,assets.bearclaw,119,upper+12,40,32);
+    }
+  }
   function station(ctx, pose) {
+    if(pose.liftKind) {newStation(ctx,pose);return;}
     const s = pose.stationScale, y = pose.stationY;
     const w = 52 * s, h = 58.5 * s;
     if (y + h >= -2 && y < 144) {
@@ -142,9 +221,12 @@ const SundanceLiftRide = (() => {
     }
     const ry=pose.redsY;
     if(Number.isFinite(ry) && ry+80>=-2 && ry<144) {
-      terminalBase(ctx,54,ry,52,59);
+      // The historical Ray's back return and Red's lower terminal are two
+      // different stations. Red's is visible off route, not in the chair lane.
+      fitTerminal(ctx,assets.raysBack,80,ry,52,56);
       pic(ctx,assets.redsBase,1,ry+45,62,28);
-      pic(ctx,assets.transfer,110,ry+34,48,28);
+      pic(ctx,assets.redsLower,119,ry+4,39,32);
+      pic(ctx,assets.redsLiftSign,110,ry+38,48,24);
     }
   }
   function gearBoard(equipped) {
@@ -225,12 +307,12 @@ const SundanceLiftRide = (() => {
     station(ctx, pose);
     // Keep exactly the same chair at a fixed viewpoint; the terminal passes
     // behind it as the rider ascends after choosing to stay aboard.
-    const bob = (phase.includes('midway') || phase==='summit' || phase==='reds-base') || elapsed===0 || elapsed>=duration ? 0 : Math.round(Math.sin(pose.worldMs / 1000));
+    const bob = (phase.includes('midway') || phase==='summit' || phase==='reds-base' || phase.endsWith('-arrival')) || elapsed===0 || elapsed>=duration ? 0 : Math.round(Math.sin(pose.worldMs / 1000));
     chair(ctx, 80, pose.chairY + bob, options.equipped, options.spriteRenderer, options.companion);
     if (typeof options.dizzyDrawer === 'function') options.dizzyDrawer(80, pose.chairY - 2);
     ctx.restore();
     return true;
   }
   function drawGround(ctx){ctx.save();ctx.imageSmoothingEnabled=false;terminalBase(ctx,54,10,52,59);pic(ctx,assets.midway,53,58,54,22);pic(ctx,assets.directionPost,37,83,85,40);ctx.restore()}
-  return {draw,drawGround, phasePose, ready: () => [assets.approved, assets.back, assets.front, assets.midway, assets.directionPost, assets.station, assets.summit, assets.patrolShack, assets.reds, assets.redsBase, assets.transfer, ...assets.pines].every(ready)};
+  return {draw,drawGround, phasePose, ready: () => [assets.approved, assets.back, assets.front, assets.midway, assets.directionPost, assets.station, assets.summit, assets.patrolShack, assets.reds, assets.redsBase, assets.transfer, assets.raysBack, assets.redsLower, assets.redsLiftSign, assets.openReturn, assets.openDrive, assets.jakesUpper, assets.jakesMid, assets.operatorHut, assets.redsUpperPlaque, assets.jakesUpperPlaque, assets.jakesBasePlaque, assets.jakesMidPlaque, assets.flatheadUpperPlaque, assets.flatheadBasePlaque, assets.bearclaw, ...assets.pines].every(ready)};
 })();

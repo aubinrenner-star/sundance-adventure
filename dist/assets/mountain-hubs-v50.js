@@ -1,0 +1,2091 @@
+// Approved overnight mountain hubs: coordinates are native logical pixels. Station footprints
+// are schematic interpretations of the historical 2017–18 layout, not physical surveyed positions.
+const SUNDANCE_HUBS={
+  "redsBase": {
+    "name": "Red’s Lift Base",
+    "w": 384,
+    "h": 240,
+    "paths": [
+      [
+        7,
+        5,
+        18,
+        12
+      ],
+      [
+        1,
+        6,
+        8,
+        8
+      ],
+      [
+        17,
+        8,
+        24,
+        10
+      ],
+      [
+        11,
+        11,
+        15,
+        15
+      ],
+      [
+        4,
+        1,
+        6,
+        7
+      ],
+      [
+        19,
+        1,
+        21,
+        9
+      ],
+      [
+        10,
+        4,
+        15,
+        7
+      ],
+      [
+        7,
+        3,
+        9,
+        7
+      ],
+      [
+        13,
+        3,
+        15,
+        7
+      ]
+    ],
+    "spawn": {
+      "x": 184,
+      "y": 120
+    },
+    "mapAnchor": [
+      159.064,
+      108.352
+    ],
+    "art": [
+      {
+        "file": "mountain-v50/Rays-Back-Mountain-Arrival-Terminal-Draft.png",
+        "x": 106,
+        "y": 5,
+        "w": 52,
+        "h": 56,
+        "block": [
+          110,
+          36,
+          44,
+          23
+        ]
+      },
+      {
+        "file": "mountain-v50/Reds-2017-Alpinstar-Bottom-Terminal.png",
+        "x": 194,
+        "y": 7,
+        "w": 80,
+        "h": 64,
+        "block": [
+          198,
+          46,
+          72,
+          23
+        ]
+      },
+      {
+        "file": "mountain-v50/Reds-Lift-Monogram.png",
+        "x": 150,
+        "y": 34,
+        "w": 48,
+        "h": 24,
+        "block": [
+          171,
+          51,
+          6,
+          7
+        ]
+      },
+      {
+        "file": "mountain-v50/Rays-Return-Monogram.png",
+        "x": 101,
+        "y": 65,
+        "w": 48,
+        "h": 24,
+        "block": [
+          122,
+          82,
+          6,
+          7
+        ]
+      },
+      {
+        "file": "mountain-v50/Reds-Liftie.png",
+        "x": 249,
+        "y": 73,
+        "w": 13,
+        "h": 25,
+        "block": [
+          251,
+          91,
+          9,
+          7
+        ]
+      },
+      {
+        "file": "mountain-v50/map-board.png",
+        "x": 260,
+        "y": 108,
+        "w": 54,
+        "h": 41,
+        "block": [
+          262,
+          118,
+          50,
+          29
+        ]
+      },
+      {
+        "file": "mountain-v50/reds-shared-post.png",
+        "x": 207,
+        "y": 106,
+        "w": 48,
+        "h": 32,
+        "block": [
+          229,
+          130,
+          5,
+          8
+        ]
+      },
+      {
+        "file": "mountain-v50/bench.png",
+        "x": 215,
+        "y": 152,
+        "w": 30,
+        "h": 14,
+        "block": [
+          216,
+          159,
+          28,
+          7
+        ]
+      },
+      {
+        "file": "mountain-v50/Long-Hollow-Monogram.png",
+        "x": 13,
+        "y": 79,
+        "w": 48,
+        "h": 24,
+        "block": [
+          34,
+          96,
+          6,
+          7
+        ]
+      },
+      {
+        "file": "mountain-v50/Sunnyside-Monogram.png",
+        "x": 201,
+        "y": 197,
+        "w": 48,
+        "h": 24,
+        "block": [
+          222,
+          214,
+          6,
+          7
+        ]
+      }
+    ],
+    "landmarks": [
+      {
+        "type": "redsReturn",
+        "name": "Ray’s return to summit",
+        "x": 125,
+        "y": 93
+      },
+      {
+        "type": "mountainLift",
+        "name": "Red’s Lift",
+        "x": 234,
+        "y": 75,
+        "lift": "reds"
+      },
+      {
+        "type": "mountainLiftie",
+        "name": "Red’s Liftie",
+        "x": 255,
+        "y": 100,
+        "lift": "reds"
+      },
+      {
+        "type": "board",
+        "name": "Trail Map",
+        "x": 287,
+        "y": 151
+      },
+      {
+        "type": "mountainDirections",
+        "name": "Trail directions",
+        "x": 232,
+        "y": 142
+      },
+      {
+        "type": "summitBench",
+        "name": "Bench",
+        "x": 230,
+        "y": 170
+      },
+      {
+        "route": "long-hollow",
+        "name": "Long Hollow",
+        "difficulty": "blue",
+        "x": 37,
+        "y": 106,
+        "type": "mountainTrail",
+        "routeSign": true
+      },
+      {
+        "route": "sunnyside",
+        "name": "Sunnyside Cat Track",
+        "difficulty": "green",
+        "x": 225,
+        "y": 224,
+        "type": "mountainTrail",
+        "routeSign": true
+      }
+    ],
+    "exits": [
+      {
+        "route": "long-hollow",
+        "name": "Long Hollow",
+        "difficulty": "blue",
+        "side": "left",
+        "x": 12,
+        "y": 120,
+        "edgeTile": [
+          1,
+          8
+        ],
+        "type": "mountainTrail"
+      },
+      {
+        "route": "sunnyside",
+        "name": "Sunnyside Cat Track",
+        "difficulty": "green",
+        "side": "down",
+        "x": 200,
+        "y": 232,
+        "edgeTile": [
+          13,
+          15
+        ],
+        "type": "mountainTrail"
+      }
+    ],
+    "arrivalLanes": [
+      {
+        "route": "diamondback",
+        "difficulty": "blue",
+        "side": "R",
+        "edgeTile": [
+          24,
+          9
+        ],
+        "x": 352,
+        "y": 136,
+        "aliases": []
+      },
+      {
+        "route": "bear-claw",
+        "difficulty": "blue",
+        "side": "U",
+        "edgeTile": [
+          20,
+          1
+        ],
+        "x": 312,
+        "y": 40,
+        "aliases": [
+          "wild-flower",
+          "juniors",
+          "hills-headwall"
+        ]
+      },
+      {
+        "route": "badlands",
+        "difficulty": "black",
+        "side": "U",
+        "edgeTile": [
+          5,
+          1
+        ],
+        "x": 72,
+        "y": 40,
+        "aliases": []
+      }
+    ],
+    "arrivals": {
+      "diamondback": {
+        "x": 352,
+        "y": 136
+      },
+      "bear-claw": {
+        "x": 312,
+        "y": 40
+      },
+      "wild-flower": {
+        "x": 312,
+        "y": 40
+      },
+      "juniors": {
+        "x": 312,
+        "y": 40
+      },
+      "hills-headwall": {
+        "x": 312,
+        "y": 40
+      },
+      "badlands": {
+        "x": 72,
+        "y": 40
+      }
+    },
+    "directions": [
+      "← Long Hollow · Blue",
+      "↓ Sunnyside · Green"
+    ]
+  },
+  "redsSummit": {
+    "name": "Red’s Summit / Bearclaw",
+    "w": 384,
+    "h": 240,
+    "paths": [
+      [
+        6,
+        4,
+        19,
+        12
+      ],
+      [
+        1,
+        5,
+        8,
+        7
+      ],
+      [
+        1,
+        10,
+        8,
+        12
+      ],
+      [
+        18,
+        4,
+        24,
+        6
+      ],
+      [
+        18,
+        10,
+        24,
+        12
+      ],
+      [
+        11,
+        1,
+        15,
+        5
+      ],
+      [
+        4,
+        5,
+        7,
+        8
+      ]
+    ],
+    "spawn": {
+      "x": 200,
+      "y": 120
+    },
+    "mapAnchor": [
+      177.608,
+      34.45
+    ],
+    "art": [
+      {
+        "file": "mountain-v50/open_return.png",
+        "x": 169,
+        "y": 0,
+        "w": 62,
+        "h": 64,
+        "block": [
+          173,
+          39,
+          54,
+          23
+        ]
+      },
+      {
+        "file": "mountain-v50/Draft-Bearclaw-Cabin-76x60.png",
+        "x": 34,
+        "y": 0,
+        "w": 76,
+        "h": 60,
+        "block": [
+          37,
+          26,
+          69,
+          33
+        ]
+      },
+      {
+        "file": "mountain-v50/Draft-Bearclaw-Leaning-Skis-12x26.png",
+        "x": 76,
+        "y": 27,
+        "w": 12,
+        "h": 26
+      },
+      {
+        "file": "mountain-v50/Draft-Bearclaw-Post-Sign-56x24.png",
+        "x": 102,
+        "y": 70,
+        "w": 56,
+        "h": 24,
+        "block": [
+          125,
+          87,
+          5,
+          7
+        ]
+      },
+      {
+        "file": "mountain-v50/Draft-Bearclaw-Picnic-Table-28x18.png",
+        "x": 103,
+        "y": 34,
+        "w": 28,
+        "h": 18,
+        "block": [
+          105,
+          43,
+          24,
+          8
+        ]
+      },
+      {
+        "file": "mountain-v50/Draft-Bearclaw-Picnic-Table-28x18.png",
+        "x": 129,
+        "y": 34,
+        "w": 28,
+        "h": 18,
+        "block": [
+          131,
+          43,
+          24,
+          8
+        ]
+      },
+      {
+        "file": "mountain-v50/map-board.png",
+        "x": 239,
+        "y": 77,
+        "w": 54,
+        "h": 41,
+        "block": [
+          241,
+          87,
+          50,
+          29
+        ]
+      },
+      {
+        "file": "mountain-v50/bench.png",
+        "x": 251,
+        "y": 128,
+        "w": 30,
+        "h": 14,
+        "block": [
+          252,
+          135,
+          28,
+          7
+        ]
+      },
+      {
+        "file": "mountain-v50/reds-summit-bishops-bowl.png",
+        "x": 16,
+        "y": 80,
+        "w": 68,
+        "h": 31,
+        "block": [
+          47,
+          103,
+          6,
+          8
+        ]
+      },
+      {
+        "file": "mountain-v50/reds-summit-amys-ridge.png",
+        "x": 16,
+        "y": 144,
+        "w": 68,
+        "h": 31,
+        "block": [
+          47,
+          167,
+          6,
+          8
+        ]
+      },
+      {
+        "file": "mountain-v50/reds-summit-bear-claw.png",
+        "x": 302,
+        "y": 48,
+        "w": 68,
+        "h": 31,
+        "block": [
+          333,
+          71,
+          6,
+          8
+        ]
+      },
+      {
+        "file": "mountain-v50/reds-summit-wild-flower.png",
+        "x": 302,
+        "y": 144,
+        "w": 68,
+        "h": 31,
+        "block": [
+          333,
+          167,
+          6,
+          8
+        ]
+      },
+      {
+        "file": "mountain-v50/reds-summit-station.png",
+        "x": 159,
+        "y": 66,
+        "w": 61,
+        "h": 31,
+        "block": [
+          186,
+          89,
+          6,
+          8
+        ]
+      }
+    ],
+    "landmarks": [
+      {
+        "type": "mountainCabin",
+        "name": "Bearclaw Cabin",
+        "x": 94,
+        "y": 66
+      },
+      {
+        "type": "board",
+        "name": "Trail Map",
+        "x": 266,
+        "y": 120
+      },
+      {
+        "type": "summitBench",
+        "name": "Bench",
+        "x": 266,
+        "y": 144
+      },
+      {
+        "type": "mountainInfo",
+        "name": "Red’s Summit",
+        "x": 190,
+        "y": 100,
+        "lines": [
+          "Red’s Summit · 8,250 ft",
+          "Bearclaw Cabin is open."
+        ]
+      },
+      {
+        "route": "bishops-bowl",
+        "name": "Bishop’s Bowl",
+        "difficulty": "black",
+        "x": 50,
+        "y": 114,
+        "type": "mountainTrail",
+        "routeSign": true
+      },
+      {
+        "route": "amys-ridge",
+        "name": "Amy’s Ridge",
+        "difficulty": "blue",
+        "x": 50,
+        "y": 178,
+        "type": "mountainTrail",
+        "routeSign": true
+      },
+      {
+        "route": "bear-claw",
+        "name": "Bear Claw",
+        "difficulty": "blue",
+        "x": 336,
+        "y": 82,
+        "type": "mountainTrail",
+        "routeSign": true
+      },
+      {
+        "route": "wild-flower",
+        "name": "Wild Flower",
+        "difficulty": "blue",
+        "x": 336,
+        "y": 178,
+        "type": "mountainTrail",
+        "routeSign": true
+      }
+    ],
+    "exits": [
+      {
+        "route": "bishops-bowl",
+        "name": "Bishop’s Bowl",
+        "difficulty": "black",
+        "side": "left",
+        "x": 12,
+        "y": 88,
+        "edgeTile": [
+          1,
+          6
+        ],
+        "type": "mountainTrail"
+      },
+      {
+        "route": "amys-ridge",
+        "name": "Amy’s Ridge",
+        "difficulty": "blue",
+        "side": "left",
+        "x": 12,
+        "y": 168,
+        "edgeTile": [
+          1,
+          11
+        ],
+        "type": "mountainTrail"
+      },
+      {
+        "route": "bear-claw",
+        "name": "Bear Claw",
+        "difficulty": "blue",
+        "side": "right",
+        "x": 372,
+        "y": 72,
+        "edgeTile": [
+          24,
+          5
+        ],
+        "type": "mountainTrail"
+      },
+      {
+        "route": "wild-flower",
+        "name": "Wild Flower",
+        "difficulty": "blue",
+        "side": "right",
+        "x": 372,
+        "y": 168,
+        "edgeTile": [
+          24,
+          11
+        ],
+        "type": "mountainTrail"
+      }
+    ],
+    "arrivalLanes": [],
+    "arrivals": {}
+  },
+  "jakesUpper": {
+    "name": "Jake’s Upper Station",
+    "w": 384,
+    "h": 240,
+    "paths": [
+      [
+        7,
+        4,
+        18,
+        12
+      ],
+      [
+        1,
+        6,
+        8,
+        8
+      ],
+      [
+        17,
+        4,
+        24,
+        6
+      ],
+      [
+        17,
+        9,
+        24,
+        11
+      ],
+      [
+        8,
+        11,
+        11,
+        15
+      ],
+      [
+        14,
+        11,
+        17,
+        15
+      ],
+      [
+        10,
+        1,
+        15,
+        5
+      ]
+    ],
+    "spawn": {
+      "x": 200,
+      "y": 120
+    },
+    "mapAnchor": [
+      104.648,
+      120.342
+    ],
+    "art": [
+      {
+        "file": "mountain-v50/closed_drive.png",
+        "x": 149,
+        "y": 0,
+        "w": 68,
+        "h": 64,
+        "block": [
+          153,
+          39,
+          60,
+          23
+        ]
+      },
+      {
+        "file": "mountain-v50/map-board.png",
+        "x": 223,
+        "y": 77,
+        "w": 54,
+        "h": 41,
+        "block": [
+          225,
+          87,
+          50,
+          29
+        ]
+      },
+      {
+        "file": "mountain-v50/bench.png",
+        "x": 235,
+        "y": 127,
+        "w": 30,
+        "h": 14,
+        "block": [
+          236,
+          134,
+          28,
+          7
+        ]
+      },
+      {
+        "file": "mountain-v50/jakes-upper-lone-pine.png",
+        "x": 16,
+        "y": 80,
+        "w": 68,
+        "h": 31,
+        "block": [
+          47,
+          103,
+          6,
+          8
+        ]
+      },
+      {
+        "file": "mountain-v50/jakes-upper-outlaw-trail.png",
+        "x": 82,
+        "y": 176,
+        "w": 68,
+        "h": 31,
+        "block": [
+          113,
+          199,
+          6,
+          8
+        ]
+      },
+      {
+        "file": "mountain-v50/jakes-upper-maverick.png",
+        "x": 216,
+        "y": 176,
+        "w": 68,
+        "h": 31,
+        "block": [
+          247,
+          199,
+          6,
+          8
+        ]
+      },
+      {
+        "file": "mountain-v50/jakes-upper-station.png",
+        "x": 143,
+        "y": 66,
+        "w": 61,
+        "h": 31,
+        "block": [
+          170,
+          89,
+          6,
+          8
+        ]
+      }
+    ],
+    "landmarks": [
+      {
+        "type": "board",
+        "name": "Trail Map",
+        "x": 250,
+        "y": 120
+      },
+      {
+        "type": "summitBench",
+        "name": "Bench",
+        "x": 250,
+        "y": 143
+      },
+      {
+        "type": "mountainInfo",
+        "name": "Jake’s Upper Station",
+        "x": 174,
+        "y": 100,
+        "lines": [
+          "Jake’s Upper Station",
+          "For the back mountain, take Lone Pine."
+        ]
+      },
+      {
+        "route": "lone-pine",
+        "name": "Lone Pine",
+        "difficulty": "blue",
+        "x": 50,
+        "y": 114,
+        "type": "mountainTrail",
+        "routeSign": true
+      },
+      {
+        "route": "outlaw-upper",
+        "name": "Outlaw Trail",
+        "difficulty": "green",
+        "x": 116,
+        "y": 210,
+        "type": "mountainTrail",
+        "routeSign": true
+      },
+      {
+        "route": "maverick",
+        "name": "Maverick",
+        "difficulty": "blue",
+        "x": 250,
+        "y": 210,
+        "type": "mountainTrail",
+        "routeSign": true
+      }
+    ],
+    "exits": [
+      {
+        "route": "lone-pine",
+        "name": "Lone Pine",
+        "difficulty": "blue",
+        "side": "left",
+        "x": 12,
+        "y": 104,
+        "edgeTile": [
+          1,
+          7
+        ],
+        "type": "mountainTrail"
+      },
+      {
+        "route": "outlaw-upper",
+        "name": "Outlaw Trail",
+        "difficulty": "green",
+        "side": "down",
+        "x": 136,
+        "y": 232,
+        "edgeTile": [
+          9,
+          15
+        ],
+        "type": "mountainTrail"
+      },
+      {
+        "route": "maverick",
+        "name": "Maverick",
+        "difficulty": "blue",
+        "side": "down",
+        "x": 232,
+        "y": 232,
+        "edgeTile": [
+          15,
+          15
+        ],
+        "type": "mountainTrail"
+      }
+    ],
+    "arrivalLanes": [
+      {
+        "route": "navajo-green",
+        "difficulty": "green",
+        "side": "R",
+        "edgeTile": [
+          24,
+          5
+        ],
+        "x": 352,
+        "y": 72,
+        "aliases": [
+          "navajo"
+        ]
+      },
+      {
+        "route": "navajo-blue",
+        "difficulty": "blue",
+        "side": "R",
+        "edgeTile": [
+          24,
+          10
+        ],
+        "x": 352,
+        "y": 152,
+        "aliases": []
+      }
+    ],
+    "arrivals": {
+      "navajo-green": {
+        "x": 352,
+        "y": 72
+      },
+      "navajo": {
+        "x": 352,
+        "y": 72
+      },
+      "navajo-blue": {
+        "x": 352,
+        "y": 152
+      }
+    }
+  },
+  "jakesLower": {
+    "name": "Jake’s Lower Station / Mid-load",
+    "w": 384,
+    "h": 240,
+    "paths": [
+      [
+        5,
+        1,
+        15,
+        6
+      ],
+      [
+        5,
+        5,
+        20,
+        6
+      ],
+      [
+        16,
+        1,
+        24,
+        4
+      ],
+      [
+        14,
+        3,
+        18,
+        6
+      ],
+      [
+        13,
+        7,
+        14,
+        8
+      ],
+      [
+        5,
+        8,
+        19,
+        9
+      ],
+      [
+        5,
+        9,
+        10,
+        12
+      ],
+      [
+        8,
+        8,
+        19,
+        15
+      ],
+      [
+        1,
+        11,
+        10,
+        13
+      ]
+    ],
+    "spawn": {
+      "x": 200,
+      "y": 184
+    },
+    "mapAnchor": [
+      72.424,
+      173.534
+    ],
+    "art": [
+      {
+        "file": "mountain-v50/open_return.png",
+        "x": 113,
+        "y": 145,
+        "w": 60,
+        "h": 64,
+        "block": [
+          117,
+          184,
+          52,
+          23
+        ]
+      },
+      {
+        "file": "mountain-v50/operator_hut.png",
+        "x": 32,
+        "y": 198,
+        "w": 44,
+        "h": 38,
+        "block": [
+          34,
+          213,
+          40,
+          22
+        ]
+      },
+      {
+        "file": "mountain-v50/midload.png",
+        "x": 127,
+        "y": 0,
+        "w": 60,
+        "h": 47,
+        "block": [
+          129,
+          8,
+          56,
+          35
+        ]
+      },
+      {
+        "file": "mountain-v50/smo.png",
+        "x": 283,
+        "y": 165,
+        "w": 76,
+        "h": 60,
+        "block": [
+          288,
+          183,
+          66,
+          39
+        ]
+      },
+      {
+        "file": "mountain-v50/map-board.png",
+        "x": 260,
+        "y": 46,
+        "w": 54,
+        "h": 41,
+        "block": [
+          262,
+          56,
+          50,
+          29
+        ]
+      },
+      {
+        "file": "mountain-v50/bench.png",
+        "x": 319,
+        "y": 72,
+        "w": 30,
+        "h": 14,
+        "block": [
+          320,
+          79,
+          28,
+          7
+        ]
+      },
+      {
+        "file": "mountain-v50/jakes-lower-mid-load.png",
+        "x": 191,
+        "y": 15,
+        "w": 68,
+        "h": 31,
+        "block": [
+          222,
+          38,
+          6,
+          8
+        ]
+      },
+      {
+        "file": "mountain-v50/jakes-lower-base.png",
+        "x": 184,
+        "y": 140,
+        "w": 68,
+        "h": 31,
+        "block": [
+          215,
+          163,
+          6,
+          8
+        ]
+      },
+      {
+        "file": "mountain-v50/jakes-lower-village.png",
+        "x": 16,
+        "y": 132,
+        "w": 68,
+        "h": 31,
+        "block": [
+          47,
+          155,
+          6,
+          8
+        ]
+      }
+    ],
+    "landmarks": [
+      {
+        "type": "mountainLift",
+        "name": "Jake’s Lift – base",
+        "x": 193,
+        "y": 180,
+        "lift": "jakes"
+      },
+      {
+        "type": "mountainLift",
+        "name": "Jake’s Lift – mid-load",
+        "x": 192,
+        "y": 52,
+        "lift": "jakes-mid"
+      },
+      {
+        "type": "mountainInfo",
+        "name": "Lift operator",
+        "x": 80,
+        "y": 204,
+        "lines": [
+          "Jake’s lower load.",
+          "Walk across the marked crossing to the mid-load."
+        ]
+      },
+      {
+        "type": "mountainInfo",
+        "name": "SMO 2.0",
+        "x": 279,
+        "y": 200,
+        "lines": [
+          "SMO 2.0 · Rentals and retail",
+          "The main ski shop is in the village."
+        ]
+      },
+      {
+        "type": "board",
+        "name": "Trail Map",
+        "x": 287,
+        "y": 90
+      },
+      {
+        "type": "summitBench",
+        "name": "Bench",
+        "x": 334,
+        "y": 91
+      },
+      {
+        "type": "mountainInfo",
+        "name": "Road crossing",
+        "x": 232,
+        "y": 105,
+        "lines": [
+          "Walk across the marked crossing.",
+          "Look both ways!"
+        ]
+      },
+      {
+        "type": "mountainWalk",
+        "name": "Upper Village",
+        "difficulty": "walk",
+        "x": 50,
+        "y": 166,
+        "to": {
+          "area": "ticketApproach",
+          "x": 280,
+          "y": 200
+        },
+        "routeSign": true
+      }
+    ],
+    "exits": [
+      {
+        "type": "mountainWalk",
+        "name": "Upper Village",
+        "difficulty": "walk",
+        "side": "left",
+        "x": 12,
+        "y": 184,
+        "edgeTile": [
+          1,
+          12
+        ],
+        "to": {
+          "area": "ticketApproach",
+          "x": 280,
+          "y": 200
+        }
+      }
+    ],
+    "arrivalLanes": [
+      {
+        "route": "maverick",
+        "difficulty": "blue",
+        "side": "R",
+        "edgeTile": [
+          24,
+          2
+        ],
+        "x": 352,
+        "y": 24,
+        "aliases": [
+          "sunnyside"
+        ]
+      }
+    ],
+    "arrivals": {
+      "maverick": {
+        "x": 352,
+        "y": 24
+      },
+      "sunnyside": {
+        "x": 352,
+        "y": 24
+      }
+    },
+    "road": true
+  },
+  "flatheadUpper": {
+    "name": "Flathead Upper Station",
+    "w": 384,
+    "h": 240,
+    "paths": [
+      [
+        6,
+        4,
+        19,
+        12
+      ],
+      [
+        1,
+        4,
+        8,
+        6
+      ],
+      [
+        17,
+        4,
+        24,
+        6
+      ],
+      [
+        17,
+        9,
+        24,
+        11
+      ],
+      [
+        8,
+        11,
+        11,
+        15
+      ],
+      [
+        14,
+        11,
+        17,
+        15
+      ],
+      [
+        10,
+        1,
+        15,
+        5
+      ]
+    ],
+    "spawn": {
+      "x": 184,
+      "y": 120
+    },
+    "mapAnchor": [
+      149.64,
+      63.444
+    ],
+    "art": [
+      {
+        "file": "mountain-v50/open_return.png",
+        "x": 149,
+        "y": 0,
+        "w": 62,
+        "h": 64,
+        "block": [
+          153,
+          39,
+          54,
+          23
+        ]
+      },
+      {
+        "file": "mountain-v50/map-board.png",
+        "x": 223,
+        "y": 77,
+        "w": 54,
+        "h": 41,
+        "block": [
+          225,
+          87,
+          50,
+          29
+        ]
+      },
+      {
+        "file": "mountain-v50/bench.png",
+        "x": 235,
+        "y": 127,
+        "w": 30,
+        "h": 14,
+        "block": [
+          236,
+          134,
+          28,
+          7
+        ]
+      },
+      {
+        "file": "mountain-v50/flathead-upper-bishops-cat-track.png",
+        "x": 16,
+        "y": 48,
+        "w": 68,
+        "h": 31,
+        "block": [
+          47,
+          71,
+          6,
+          8
+        ]
+      },
+      {
+        "file": "mountain-v50/flathead-upper-juniors.png",
+        "x": 302,
+        "y": 128,
+        "w": 68,
+        "h": 31,
+        "block": [
+          333,
+          151,
+          6,
+          8
+        ]
+      },
+      {
+        "file": "mountain-v50/flathead-upper-grizzly-bowl.png",
+        "x": 82,
+        "y": 176,
+        "w": 68,
+        "h": 31,
+        "block": [
+          113,
+          199,
+          6,
+          8
+        ]
+      },
+      {
+        "file": "mountain-v50/flathead-upper-grizzly-ridge.png",
+        "x": 216,
+        "y": 176,
+        "w": 68,
+        "h": 31,
+        "block": [
+          247,
+          199,
+          6,
+          8
+        ]
+      },
+      {
+        "file": "mountain-v50/flathead-upper-station.png",
+        "x": 143,
+        "y": 66,
+        "w": 61,
+        "h": 31,
+        "block": [
+          170,
+          89,
+          6,
+          8
+        ]
+      }
+    ],
+    "landmarks": [
+      {
+        "type": "board",
+        "name": "Trail Map",
+        "x": 250,
+        "y": 120
+      },
+      {
+        "type": "summitBench",
+        "name": "Bench",
+        "x": 250,
+        "y": 143
+      },
+      {
+        "type": "mountainInfo",
+        "name": "Flathead Upper Station",
+        "x": 174,
+        "y": 100,
+        "lines": [
+          "Flathead Upper Station",
+          "Most descents here are advanced."
+        ]
+      },
+      {
+        "route": "bishops-cat-track",
+        "name": "Bishop’s Cat Track",
+        "difficulty": "black",
+        "x": 50,
+        "y": 82,
+        "type": "mountainTrail",
+        "routeSign": true
+      },
+      {
+        "route": "juniors",
+        "name": "Junior’s",
+        "difficulty": "black",
+        "x": 336,
+        "y": 162,
+        "type": "mountainTrail",
+        "routeSign": true
+      },
+      {
+        "route": "grizzly-bowl",
+        "name": "Grizzly Bowl",
+        "difficulty": "black",
+        "x": 116,
+        "y": 210,
+        "type": "mountainTrail",
+        "routeSign": true
+      },
+      {
+        "route": "grizzly-ridge",
+        "name": "Grizzly Ridge",
+        "difficulty": "black",
+        "x": 250,
+        "y": 210,
+        "type": "mountainTrail",
+        "routeSign": true
+      }
+    ],
+    "exits": [
+      {
+        "route": "bishops-cat-track",
+        "name": "Bishop’s Cat Track",
+        "difficulty": "black",
+        "side": "left",
+        "x": 12,
+        "y": 72,
+        "edgeTile": [
+          1,
+          5
+        ],
+        "type": "mountainTrail"
+      },
+      {
+        "route": "juniors",
+        "name": "Junior’s",
+        "difficulty": "black",
+        "side": "right",
+        "x": 372,
+        "y": 152,
+        "edgeTile": [
+          24,
+          10
+        ],
+        "type": "mountainTrail"
+      },
+      {
+        "route": "grizzly-bowl",
+        "name": "Grizzly Bowl",
+        "difficulty": "black",
+        "side": "down",
+        "x": 136,
+        "y": 232,
+        "edgeTile": [
+          9,
+          15
+        ],
+        "type": "mountainTrail"
+      },
+      {
+        "route": "grizzly-ridge",
+        "name": "Grizzly Ridge",
+        "difficulty": "black",
+        "side": "down",
+        "x": 232,
+        "y": 232,
+        "edgeTile": [
+          15,
+          15
+        ],
+        "type": "mountainTrail"
+      }
+    ],
+    "arrivalLanes": [
+      {
+        "route": "amys-ridge",
+        "difficulty": "blue",
+        "side": "R",
+        "edgeTile": [
+          24,
+          5
+        ],
+        "x": 352,
+        "y": 72,
+        "aliases": [
+          "bishops-bowl"
+        ]
+      }
+    ],
+    "arrivals": {
+      "amys-ridge": {
+        "x": 352,
+        "y": 72
+      },
+      "bishops-bowl": {
+        "x": 352,
+        "y": 72
+      }
+    }
+  },
+  "flatheadLower": {
+    "name": "Flathead Lower Station",
+    "w": 384,
+    "h": 240,
+    "paths": [
+      [
+        6,
+        4,
+        19,
+        12
+      ],
+      [
+        17,
+        4,
+        24,
+        6
+      ],
+      [
+        17,
+        9,
+        24,
+        11
+      ],
+      [
+        1,
+        10,
+        8,
+        12
+      ],
+      [
+        11,
+        1,
+        15,
+        6
+      ]
+    ],
+    "spawn": {
+      "x": 200,
+      "y": 120
+    },
+    "mapAnchor": [
+      85.8,
+      114.674
+    ],
+    "art": [
+      {
+        "file": "mountain-v50/open_drive.png",
+        "x": 169,
+        "y": 0,
+        "w": 62,
+        "h": 64,
+        "block": [
+          173,
+          39,
+          54,
+          23
+        ]
+      },
+      {
+        "file": "mountain-v50/operator_hut.png",
+        "x": 83,
+        "y": 52,
+        "w": 38,
+        "h": 32,
+        "block": [
+          85,
+          65,
+          34,
+          17
+        ]
+      },
+      {
+        "file": "mountain-v50/map-board.png",
+        "x": 252,
+        "y": 77,
+        "w": 54,
+        "h": 41,
+        "block": [
+          254,
+          87,
+          50,
+          29
+        ]
+      },
+      {
+        "file": "mountain-v50/bench.png",
+        "x": 264,
+        "y": 128,
+        "w": 30,
+        "h": 14,
+        "block": [
+          265,
+          135,
+          28,
+          7
+        ]
+      },
+      {
+        "file": "mountain-v50/flathead-lower-sunnyside.png",
+        "x": 16,
+        "y": 144,
+        "w": 68,
+        "h": 31,
+        "block": [
+          47,
+          167,
+          6,
+          8
+        ]
+      },
+      {
+        "file": "mountain-v50/flathead-lower-lift.png",
+        "x": 175,
+        "y": 68,
+        "w": 68,
+        "h": 31,
+        "block": [
+          206,
+          91,
+          6,
+          8
+        ]
+      }
+    ],
+    "landmarks": [
+      {
+        "type": "mountainLift",
+        "name": "Flathead Lift",
+        "x": 200,
+        "y": 64,
+        "lift": "flathead"
+      },
+      {
+        "type": "board",
+        "name": "Trail Map",
+        "x": 279,
+        "y": 120
+      },
+      {
+        "type": "summitBench",
+        "name": "Bench",
+        "x": 279,
+        "y": 144
+      },
+      {
+        "type": "mountainInfo",
+        "name": "Flathead operator",
+        "x": 126,
+        "y": 84,
+        "lines": [
+          "Flathead Lift.",
+          "Take Sunnyside to return to the front mountain."
+        ]
+      },
+      {
+        "route": "sunnyside",
+        "name": "Sunnyside Cat Track",
+        "difficulty": "green",
+        "x": 50,
+        "y": 178,
+        "type": "mountainTrail",
+        "routeSign": true
+      }
+    ],
+    "exits": [
+      {
+        "route": "sunnyside",
+        "name": "Sunnyside Cat Track",
+        "difficulty": "green",
+        "side": "left",
+        "x": 12,
+        "y": 168,
+        "edgeTile": [
+          1,
+          11
+        ],
+        "type": "mountainTrail"
+      }
+    ],
+    "arrivalLanes": [
+      {
+        "route": "long-hollow",
+        "difficulty": "blue",
+        "side": "R",
+        "edgeTile": [
+          24,
+          5
+        ],
+        "x": 352,
+        "y": 72,
+        "aliases": [
+          "pipeline",
+          "grizzly-bowl",
+          "grizzly-ridge",
+          "bishops-cat-track",
+          "redfinger",
+          "drop-out",
+          "tombstone"
+        ]
+      },
+      {
+        "route": "lone-pine",
+        "difficulty": "blue",
+        "side": "R",
+        "edgeTile": [
+          24,
+          10
+        ],
+        "x": 352,
+        "y": 152,
+        "aliases": []
+      }
+    ],
+    "arrivals": {
+      "long-hollow": {
+        "x": 352,
+        "y": 72
+      },
+      "pipeline": {
+        "x": 352,
+        "y": 72
+      },
+      "grizzly-bowl": {
+        "x": 352,
+        "y": 72
+      },
+      "grizzly-ridge": {
+        "x": 352,
+        "y": 72
+      },
+      "bishops-cat-track": {
+        "x": 352,
+        "y": 72
+      },
+      "redfinger": {
+        "x": 352,
+        "y": 72
+      },
+      "drop-out": {
+        "x": 352,
+        "y": 72
+      },
+      "tombstone": {
+        "x": 352,
+        "y": 72
+      },
+      "lone-pine": {
+        "x": 352,
+        "y": 152
+      }
+    }
+  },
+  "mandan": {
+    "name": "Mandan Hike Landing",
+    "w": 384,
+    "h": 176,
+    "paths": [
+      [
+        1,
+        5,
+        8,
+        7
+      ],
+      [
+        7,
+        4,
+        17,
+        8
+      ],
+      [
+        10,
+        7,
+        13,
+        11
+      ],
+      [
+        16,
+        5,
+        24,
+        7
+      ]
+    ],
+    "spawn": {
+      "x": 120,
+      "y": 88
+    },
+    "mapAnchor": [
+      180.04,
+      109.006
+    ],
+    "art": [
+      {
+        "file": "mountain-v50/mandan-return.png",
+        "x": 16,
+        "y": 58,
+        "w": 56,
+        "h": 28,
+        "block": [
+          41,
+          79,
+          6,
+          7
+        ]
+      },
+      {
+        "file": "mountain-v50/Draft-Marmot-Gulch-56x28.png",
+        "x": 86,
+        "y": 140,
+        "w": 56,
+        "h": 28,
+        "block": [
+          111,
+          161,
+          6,
+          7
+        ]
+      },
+      {
+        "file": "mountain-v50/Draft-Mandan-56x28.png",
+        "x": 272,
+        "y": 48,
+        "w": 56,
+        "h": 28,
+        "block": [
+          297,
+          69,
+          6,
+          7
+        ]
+      }
+    ],
+    "landmarks": [
+      {
+        "type": "mountainWalk",
+        "name": "Back to Ray’s Summit",
+        "difficulty": "walk",
+        "x": 44,
+        "y": 89,
+        "to": {
+          "area": "raySummit",
+          "x": 350,
+          "y": 88
+        },
+        "routeSign": true
+      },
+      {
+        "route": "marmot-gulch",
+        "name": "Marmot Gulch",
+        "difficulty": "black",
+        "x": 114,
+        "y": 169,
+        "type": "mountainTrail",
+        "routeSign": true
+      },
+      {
+        "route": "mandan",
+        "name": "Mandan",
+        "difficulty": "blue",
+        "x": 300,
+        "y": 79,
+        "type": "mountainTrail",
+        "routeSign": true
+      }
+    ],
+    "exits": [
+      {
+        "type": "mountainWalk",
+        "name": "Back to Ray’s Summit",
+        "difficulty": "walk",
+        "side": "left",
+        "x": 12,
+        "y": 88,
+        "edgeTile": [
+          1,
+          6
+        ],
+        "to": {
+          "area": "raySummit",
+          "x": 350,
+          "y": 88
+        }
+      },
+      {
+        "route": "marmot-gulch",
+        "name": "Marmot Gulch",
+        "difficulty": "black",
+        "side": "down",
+        "x": 184,
+        "y": 168,
+        "edgeTile": [
+          12,
+          11
+        ],
+        "type": "mountainTrail"
+      },
+      {
+        "route": "mandan",
+        "name": "Mandan",
+        "difficulty": "blue",
+        "side": "right",
+        "x": 372,
+        "y": 88,
+        "edgeTile": [
+          24,
+          6
+        ],
+        "type": "mountainTrail"
+      }
+    ],
+    "arrivalLanes": [],
+    "arrivals": {}
+  }
+};
+
+/* All coordinates remain at native game scale. Art is drawn at the designed sizes with
+   interpolation disabled; loading is deferred until the host installs the scenes. */
+const mountainHubImages = new Map();
+function installMountainHubs(){
+ for (const [id,h] of Object.entries(SUNDANCE_HUBS)){
+  // The source artwork uses one-based 16px tiles; inclusive path rectangles.
+  const rects=h.paths.map(([x1,y1,x2,y2])=>[(x1-1)*16,(y1-1)*16,(x2-x1+1)*16,(y2-y1+1)*16]);
+  scene(id,h.w,h.h,s=>{
+   snow(s);
+   winterPaths(rects);
+   // Inbound and outbound lanes erase the perimeter wall only where the
+   // actual signed path crosses it. No lift cable becomes a walking portal.
+   const lanes=[...h.exits,...h.arrivalLanes];
+   s.obstacles=s.obstacles.filter(o=>!lanes.some(e=>{
+    const side=({L:'left',R:'right',D:'down',U:'up'})[e.side]||e.side;
+    const [tx,ty]=e.edgeTile||[];
+    if(!tx)return false;
+    const cx=(tx-1)*16+8,cy=(ty-1)*16+8;
+    if(side==='left'||side==='right'){
+     const edge=side==='left'?o.x<16:o.x+o.w>h.w-16;
+     return edge&&o.y<cy+20&&o.y+o.h>cy-20;
+    }
+    const edge=side==='up'?o.y<16:o.y+o.h>h.h-16;
+    return edge&&o.x<cx+20&&o.x+o.w>cx-20;
+   }));
+   // A few natural snow-covered trees frame the compact station without
+   // encroaching on the approved clearing or signage.
+   const grovePoints=[];
+   for(let y=22;y<h.h-26;y+=28)for(let x=20;x<h.w-26;x+=32){
+    if((x+3*y+id.length)%5>2)continue;
+    const overlapsPath=rects.some(([a,b,w,k])=>x+17>a&&x-4<a+w&&y+23>b&&y-6<b+k);
+    const overlapsArt=h.art.some(a=>x+18>a.x&&x-5<a.x+a.w&&y+24>a.y&&y-5<a.y+a.h);
+    if(!overlapsPath&&!overlapsArt)grovePoints.push([x,y]);
+   }
+   grove(s,grovePoints);
+   if(h.road){
+    // Historical Jake's mid-load crossing: walk through the marked gap only.
+    ctx.fillStyle='#aaa79e';ctx.fillRect(0,96,h.w,16);
+    ctx.fillStyle='#e9dfc5';for(let x=2;x<h.w;x+=14)ctx.fillRect(x,103,7,1);
+    ctx.fillStyle='#ece7da';ctx.fillRect(192,96,32,16);
+    ctx.fillStyle='#a5a197';for(let y=98;y<112;y+=4)ctx.fillRect(192,y,32,2);
+    block(s,0,96,192,16);block(s,224,96,h.w-224,16);
+   }
+   for(const a of h.art)if(a.block)block(s,...a.block);
+   for(const e of [...h.landmarks,...h.exits]){
+    add(s,e.x,e.y,e.type,e.name);
+    Object.assign(s.entities.at(-1),e);
+   }
+   // Arrival arrows are deliberately distinct from departure arrows.
+   // They identify traversable arrival snow, not gates to ski uphill.
+   function laneArrow(e,inbound){
+    const side=({L:'left',R:'right',D:'down',U:'up'})[e.side]||e.side;
+    const [tx,ty]=e.edgeTile, cx=(tx-1)*16+8,cy=(ty-1)*16+8;
+    let x=cx,y=cy;
+    if(side==='left')x=14;if(side==='right')x=h.w-15;
+    if(side==='up')y=12;if(side==='down')y=h.h-10;
+    let [dx,dy]=({left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]})[side];
+    if(inbound){dx=-dx;dy=-dy;}
+    ctx.fillStyle=({blue:'#397eae',black:'#3a404a',green:'#377b59',walk:'#5a7e80'})[e.difficulty]||'#397eae';
+    for(let i=-5;i<=5;i++)ctx.fillRect(x+dx*i,y+dy*i,2,2);
+    for(let j=1;j<=4;j++)for(const d of [-1,1])ctx.fillRect(x+dx*(5-j)+dy*j*d,y+dy*(5-j)+dx*j*d,2,2);
+   }
+   for(const e of h.exits)laneArrow(e,false);
+   for(const a of h.arrivalLanes)laneArrow(a,true);
+  });
+  if(typeof Image!=='undefined')for(const a of h.art){
+   if(mountainHubImages.has(a.file))continue;
+   let im=new Image();im.src='assets/world/'+a.file;mountainHubImages.set(a.file,im);
+  }
+ }
+}
+function drawMountainHub(id){
+ const h=SUNDANCE_HUBS[id];if(!h)return;
+ ctx.imageSmoothingEnabled=false;
+ for(const a of h.art){
+  const im=mountainHubImages.get(a.file);
+  if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,a.x,a.y,a.w,a.h);
+ }
+}

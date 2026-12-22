@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const source=fs.readFileSync('dist/assets/dialogue-sheet.js','utf8')+'\n'+fs.readFileSync('dist/assets/trail-routes-v35.js','utf8')+'\n'+fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
+const source=fs.readFileSync('dist/assets/dialogue-sheet.js','utf8')+'\n'+fs.readFileSync('dist/assets/trail-routes-v35.js','utf8')+'\n'+fs.readFileSync('dist/assets/mountain-hubs-v50.js','utf8')+'\n'+fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
 let now=0;const noop=()=>{};const c2d=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});
 function elem(){const classes=new Set();return {style:{},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>{if(on===undefined)on=!classes.has(k);if(on)classes.add(k);else classes.delete(k);return on}},getContext:()=>c2d,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true}}
 let nav=elem(),overlay=elem(),cache=new Map(),uiElements=new Map();
@@ -31,7 +31,7 @@ function walkTo(type){
  if(!end)return null;let out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse();
  function nearestAt(x,y){return entities.map(e=>({e,d:Math.hypot(e.x-x,e.y-y)})).filter(o=>o.d<=21).sort((a,b)=>a.d-b.d)[0]?.e}})()`);
  assert.ok(path,'reachable '+type+' in '+run('area'));
- for(let [x,y] of path)run('move('+x+'-player.x,'+y+'-player.y,Math.hypot('+x+'-player.x,'+y+'-player.y)/(["midway","raySummit","redsBase"].includes(area)&&hasBoard()&&hasBindings()&&!hasSkis()?.63:1))');
+ for(let [x,y] of path)run('move('+x+'-player.x,'+y+'-player.y,Math.hypot('+x+'-player.x,'+y+'-player.y)/(isMountainHub()&&area!=="mandan"&&hasBoard()&&hasBindings()&&!hasSkis()?.63:1))');
  assert.equal(run('nearest()?.type'),type);run('select()');
 }
 
@@ -625,7 +625,7 @@ let redsAt=run('chairStarted');run('tick('+redsAt+'+CHAIR_RIDE_MS)');assert.equa
 assert.equal(run('responses.length'),1);assert.equal(run('responses[0].label'),'Get off here');
 run('select()');assert.equal(run('area'),'redsBase');assert.equal(run('valid(player.x,player.y)'),true);
 assert.equal(run('entities.some(e=>e.type==="summitPatroller")'),false,'Patrol is at the summit, not Reds');
-walkTo('redsLift');assert.match(run('dialogue[0]'),/isn’t open yet/);run('close()');
+walkTo('mountainLift');assert.match(run('dialogue[0]'),/Red’s Lift/);run('close()');
 walkTo('redsReturn');run('select();finishChair()');assert.equal(run('chairPhase'),'summit-return');
 assert.equal(run('responses[0].label'),'Get off here');run('select()');
 assert.equal(run('area'),'raySummit');assert.equal(run('scenes.raySummit.w'),384);assert.equal(run('scenes.raySummit.h'),240);
@@ -678,11 +678,11 @@ run("applyRunHealth(4)");walkTo('summitPatroller');assert.equal(run('dialogue[0]
 run('select();health=5;saveProgress()');assert.equal(run('patrolChatterStage'),3);
 assert.equal(run("scenes.raySummit.entities.some(e=>/return|onward/i.test(e.type))"),false);
 run('continueToReds()');assert.equal(run('area'),'raySummit','cannot reboard Ray’s after unloading');
-run("player.x=9.5;player.y=152;checkDoor(-1,0)");assert.match(run('dialogue.join(" ")'),/Navajo Cat Track.*Blue.*isn’t open yet/);run('close()');
-run("player.x=373;player.y=152;checkDoor(1,0)");assert.match(run('dialogue.join(" ")'),/Top Gun.*provisional/);run('close()');
-run("player.x=136;player.y=230;checkDoor(0,1)");assert.match(run('dialogue.join(" ")'),/Beyond the Edge.*isn’t open yet/);run('close()');
+run("player.x=9.5;player.y=152;checkDoor(-1,0)");assert.match(run('dialogue.join(" ")'),/Navajo Cat Track.*Blue/);run('close()');
+run("player.x=373;player.y=152;checkDoor(1,0)");assert.match(run('dialogue.join(" ")'),/Top Gun.*Black/);run('close()');
+run("player.x=136;player.y=230;checkDoor(0,1)");assert.match(run('dialogue.join(" ")'),/Beyond the Edge.*Black/);run('close()');
 run("enter('raySummit',184,120)");walkTo('summitTrail');run('close()');
-run("player.x=9.5;player.y=88;checkDoor(-1,0)");assert.match(run('dialogue.join(" ")'),/Navajo Cat Track.*Green.*Open downhill/);
+run("player.x=9.5;player.y=88;checkDoor(-1,0)");assert.match(run('dialogue.join(" ")'),/Navajo Cat Track.*Green.*Follow the track/);
 run('select()');assert.equal(run('downhillSession.route.id'),'navajo-cat-track');assert.equal(run('downhillSession.sport'),'snowboard');
 run("toggleDownhillPause()");assert.equal(run('responses[1].label'),'Return to trail entrance');run('cursor=1;select()');
 assert.equal(run('area'),'raySummit');assert.equal(run('player.x'),24);assert.equal(run('valid(player.x,player.y)'),true);
@@ -719,3 +719,45 @@ vm.runInContext(source,oldSummit);
 assert.equal(vm.runInContext('area',oldSummit),'raySummit');assert.equal(vm.runInContext('player.x',oldSummit),184);assert.equal(vm.runInContext('coins',oldSummit),beforeNavajoWallet+3);
 assert.equal(vm.runInContext('rideMode',oldSummit),'');
 console.log('PASS Summit unload-only, real Red’s transfer, health-reactive patrol and door-only aid, snowboard/ski Navajo descent, no-reward abort, capped payout, legacy save migration and Trick Log.');
+
+// Build 50: all approved new station hubs connected to the same game and save slot.
+const hubIds=['redsBase','redsSummit','jakesUpper','jakesLower','flatheadUpper','flatheadLower','mandan'];
+for(const id of hubIds){
+ run(`{const h=mountainHub('${id}');enter('${id}',h.spawn.x,h.spawn.y);}`);
+ assert.equal(run('valid(player.x,player.y)'),true,'safe hub spawn '+id);
+ assert.ok(run('currentMapMarker().every(Number.isFinite)'),'map marker '+id);
+ for(const e of run('mountainHub().exits'))if(e.route)assert.equal(run(`!!SUNDANCE_TRAIL_ROUTES_V35[${JSON.stringify(e.route)}]`),true,e.route);
+}
+run("equipped.skis=false;equipped.shop_skis=false;equipped.board=true;equipped.bindings=true;health=5");
+for(const [from,key,arr,to] of [['redsBase','reds','reds-arrival','redsSummit'],['jakesLower','jakes','jakes-arrival','jakesUpper'],['jakesLower','jakes-mid','jakes-arrival','jakesUpper'],['flatheadLower','flathead','flathead-arrival','flatheadUpper']]){
+ run(`{const h=mountainHub('${from}');enter('${from}',h.spawn.x,h.spawn.y);mountainLiftTalk('${key}');select();}`);
+ assert.equal(run('area'),'chair','boarding '+key);
+ run('finishChair()');assert.equal(run('chairPhase'),arr);assert.equal(run('screen'),'choice');
+ const arrivalSave=JSON.parse(cache.get('sundance-v10-location'));assert.equal(arrivalSave.chairPhase,arr);
+ const reload=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
+ vm.runInContext(source,reload);
+ assert.equal(vm.runInContext('chairPhase',reload),arr);
+ assert.equal(vm.runInContext('responses[0].label',reload),'Get off here');
+ run('select()');assert.equal(run('area'),to);assert.equal(run('valid(player.x,player.y)'),true);
+}
+const bankCases=[['redsBase','long-hollow','flatheadLower'],['redsSummit','bear-claw','redsBase'],['jakesUpper','lone-pine','flatheadLower'],['raySummit','navajo-green','jakesUpper'],['flatheadUpper','juniors','redsBase'],['jakesUpper','outlaw-upper','midway']];
+for(const [from,key,to] of bankCases){
+ const hint=run(`(() =>{const h=mountainHub('${from}');enter('${from}',h?.spawn.x||184,h?.spawn.y||120);const route=SUNDANCE_TRAIL_ROUTES_V35['${key}'];const target=route.segments.find(s=>s.destination?.area==='${to}');return {id:route.id,terminal:target.id};})()`);
+ assert.equal(run(`launchDownhill('','${key}')`),true);
+ let money=run('coins');
+ assert.equal(run(`bankDownhill({routeId:'${hint.id}',score:0,coins:1,sunEligible:false,stats:{terminalId:'${hint.terminal}',visited:['${hint.terminal}']}})`),true);
+ assert.equal(run('coins'),money+1);
+ let saved=JSON.parse(cache.get('sundance-v10-location'));assert.equal(saved.area,to,'banked destination restore '+key);
+ run('leaveDownhill()');assert.equal(run('area'),to);assert.equal(run('valid(player.x,player.y)'),true,'arrival '+key);
+}
+run("enter('raySummit',184,120);showSummitTrail(summitTrails.find(t=>t.id==='mandan-hike'));select();advanceTravel(performance.now()+250)");
+assert.equal(run('area'),'mandan');assert.equal(run('valid(player.x,player.y)'),true);
+run("mountainWalk(entities.find(e=>e.type==='mountainWalk'));advanceTravel(performance.now()+250)");
+assert.equal(run('area'),'raySummit');
+run("enter('mandan',120,88);launchDownhill('','mandan');downhillSession.frame.contentWindow={postMessage:()=>{}};offerBootHillEncounter(downhillSession)");
+assert.equal(run('responses[0].label'),'Relive the chase');run('cursor=1;select()');assert.equal(run('screen'),'downhill');assert.equal(run('downhillSession.paused'),false);
+run('leaveDownhill();startBootHillChase();chaseSession.frame.contentWindow={postMessage:()=>{}}');
+const chaseMoney=run('coins'),chaseHealth=run('health');
+run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{type:'sundance-chase-complete',outcome:'caught'}})");
+assert.equal(run('area'),'schoolApproach');assert.equal(run('coins'),chaseMoney);assert.equal(run('health'),chaseHealth);assert.equal(run('chaseSession'),null);
+console.log('PASS expansion: all seven hubs, four lift rides and reloads, station-specific results/saves, both Mandan hike directions, and Boot Hill return without reward duplication.');

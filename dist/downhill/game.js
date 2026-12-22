@@ -36,7 +36,7 @@ function trickValue(m){const bonus=gearStats.trick*(m.type==='PRESS'?1:gearStats
 function pickerSlots(){if(mode==='air'&&clinicMove)return [clinicMove];let ids=mode==='air'?state.slots.filter(Boolean):[...state.slots];return ids.sort((a,b)=>a===null?1:b===null?-1:(mode==='air'?trickValue(get(a))-trickValue(get(b)):points(get(a))-points(get(b)))||MOVES.indexOf(get(a))-MOVES.indexOf(get(b)))}
 function selectedMove(){return get(pickerSlots()[index])}
 const varietyBonus=()=>Math.max(0,Math.min(18,(Object.keys(run.landCounts).length-1)*6));
-function peakHeight(feature,speed){const base={jump:12,bump:6,cliff:18}[feature.kind]||10;return Math.round(base*(.72+speed/128)*gearStats.air)}
+function peakHeight(feature,speed){const base={jump:12,bump:6,cliff:18,rail:3,box:3}[feature.kind]||10;return Math.round(base*(.72+speed/128)*gearStats.air)}
 let clinicMove=null,clinicNeeded=2,sport='snowboard';
 const clinicPose=new Image(),clinicRidePose=new Image();clinicRidePose.src='assets/world/dani-downhill.png';
 let eq={jacket:true,pants:true,gloves:true,helmet:false,goggles:false,board:true,boots:true,bindings:true};
@@ -44,7 +44,8 @@ const TRICK_ACTION_MS=620,CLINIC_DEMO_MS=1450;
 function ridingStats(e={},wax=false){return {speed:wax?1.1:1,accel:e.insulated_jacket?1.1:1,air:e.snowboard_boots?1.15:1,airScore:e.snowboard_boots?1.05:1,trick:e.all_mountain_snowboard?1.1:1,coinRadius:e.riding_gloves?10:8,recovery:e.ski_helmet?.8:1,penalty:e.snow_pants?.8:1,vision:e.ski_goggles?1.1:1,landing:e.snowboard_bindings?100:0}}
 let gearStats=ridingStats();
 const injurySpeed=()=>health===1?.9:1;
-const trailPace=(y=run?.y??0)=>(segment?.flatPatches||[]).find(p=>y>=p.from&&y<p.to)?.factor||1;
+const flatPatch=(y=run?.y??0)=>(segment?.flatPatches||[]).find(p=>y>=p.from&&y<p.to);
+const trailPace=(y=run?.y??0)=>flatPatch(y)?.factor||1;
 const CRASH_PENALTIES=Object.freeze({tree:15,rock:15,mogul:7,miss:10,gate:10});
 const DIFFICULTY_TIME={green:1,blue:.79,black:.62};
 const timingLimit=(m,difficulty=bucket(segment?.difficulty||course.difficulty))=>Math.round((m.window*1000+100*(level(m.id)-1))*DIFFICULTY_TIME[difficulty]*gearStats.vision+gearStats.landing);
@@ -83,7 +84,7 @@ function show(){
  else if(mode==='perform'){text='<div class="hud"><span>'+jump.move.name+'</span><span>'+run.score+' PTS</span>'+heartHUD()+'</div>';hint.textContent=jump.clean?'Nice!':'Too late!'}
  else if(mode==='rescue'){text='<div class="hud"><span>SKI PATROL RESCUE</span>'+heartHUD()+'</div>';hint.textContent=rescue?.elapsed<2.4?'Ski patrol is on the way…':rescue?.elapsed<3.2?'Easy, Blake. Let’s get you loaded.':'Taking you down the mountain…'}
  else if(mode==='finish'&&clinicMove){let n=run.landCounts[clinicMove]||0;text='<section class="panel full finish-panel"><div class="topline"><span class="title">CLINIC COMPLETE</span></div><div class="scorecard"><div><span>'+get(clinicMove).name+'</span><span>'+n+' landed</span></div><div><span>'+ (n>=clinicNeeded?'Trick learned!':'Practice again')+'</span></div><div><span>A / B Return to Dani</span></div></div></section>';hint.textContent='A / B Return to Dani';text+='<div class="clinic-confetti" aria-hidden="true">'+Array.from({length:24},(_,i)=>'<i style="--x:'+(i*37%100)+'%;--delay:'+(i%6)*65+'ms;--spin:'+((i%2?1:-1)*(90+i*17))+'deg;--color:'+['#ecad42','#e56a66','#397a79','#8467ae','#f8df92'][i%5]+'"></i>').join('')+'</div>'}
- else if(mode==='finish'){const unique=Object.keys(run.landCounts).length;text='<section class="panel full finish-panel"><div class="topline"><span class="title">RUN COMPLETE</span><span class="good">✓</span></div><div class="scorecard"><div><span>Trick points</span><span>+'+run.trickScore+'</span></div>'+(run.gateScore?'<div><span>Village gates</span><span>+'+run.gateScore+'</span></div>':'')+'<div><span>Speed bonus</span><span>+'+run.speedScore+'</span></div><div><span>Variety bonus</span><span>+'+run.varietyScore+'</span></div><div><span>Wipeouts</span><span>-'+run.penalties+'</span></div><div class="score-total"><span>TOTAL / BEST</span><span>'+run.score+' / '+state.best+'</span></div><div class="run-stats"><span>TIME <b>'+run.elapsed.toFixed(1)+'s</b></span><span>TOP SPEED <b>'+Math.round(run.topSpeed)+'</b></span><span>TRICKS <b>'+run.clean+'/'+run.attempts+'</b></span><span>VARIETY <b>'+unique+'/'+state.slots.length+'</b></span><span>AVOIDED <b>'+(run.seenHazards.size-run.hitHazards.size)+'/'+run.seenHazards.size+'</b></span><span>FALLS <b>'+run.falls+'</b></span><span>PEAK AIR <b>'+run.peakAir+' ft</b></span><span>HITS <b>'+run.hitHazards.size+'</b></span></div><div class="score-reward"><span>'+coinIcon+' +'+run.coins+' '+sunIcon+' +'+run.sunEarned+'</span><span>Goal '+reward.target+'</span></div></div></section>';hint.textContent='A / B Return to village'}
+ else if(mode==='finish'){const unique=Object.keys(run.landCounts).length;text='<section class="panel full finish-panel"><div class="topline"><span class="title">RUN COMPLETE</span><span class="good">✓</span></div><div class="scorecard"><div><span>Trick points</span><span>+'+run.trickScore+'</span></div>'+(run.gateScore?'<div><span>Village gates</span><span>+'+run.gateScore+'</span></div>':'')+'<div><span>Speed bonus</span><span>+'+run.speedScore+'</span></div><div><span>Variety bonus</span><span>+'+run.varietyScore+'</span></div><div><span>Wipeouts</span><span>-'+run.penalties+'</span></div><div class="score-total"><span>TOTAL / BEST</span><span>'+run.score+' / '+state.best+'</span></div><div class="run-stats"><span>TIME <b>'+run.elapsed.toFixed(1)+'s</b></span><span>TOP SPEED <b>'+Math.round(run.topSpeed)+'</b></span><span>TRICKS <b>'+run.clean+'/'+run.attempts+'</b></span><span>VARIETY <b>'+unique+'/'+state.slots.length+'</b></span><span>AVOIDED <b>'+(run.seenHazards.size-run.hitHazards.size)+'/'+run.seenHazards.size+'</b></span><span>FALLS <b>'+run.falls+'</b></span><span>PEAK AIR <b>'+run.peakAir+' ft</b></span><span>HITS <b>'+run.hitHazards.size+'</b></span></div><div class="score-reward"><span>'+coinIcon+' +'+run.coins+' '+sunIcon+' +'+run.sunEarned+'</span><span>Goal '+reward.target+'</span></div></div></section>';hint.textContent=segment?.destination?'A / B Continue to station':'A / B Return to village'}
 
 
  ui.innerHTML=text;
@@ -109,19 +110,20 @@ function normalizeRoute(raw){
  if(!defs)return {id,name,difficulty,preview:true,segments:[{id:'intro',name,difficulty,length:LAB_END,centerline:null,features:LAB_FEATURES,hazards:LAB_HAZARDS,coins:LAB_COINS,fork:null}],startSegment:'intro'};
  let segs=defs.map((s,i)=>{
   let len=num(s.length,LAB_END,30,100000),list=(src,fn)=>Array.isArray(src)?src.map(fn):[];
-  return {id:String(s.id||'seg'+i),name:String(s.name||name),difficulty:grade(s.difficulty||difficulty),length:len,wooded:!!s.wooded,trailHalfWidth:num(s.trailHalfWidth,s.wooded?39:48,30,62),flatPatches:list(s.flatPatches,p=>({from:num(p.from,0,0,len),to:num(p.to,0,0,len),factor:num(p.factor,1,.65,1)})).filter(p=>p.to>p.from),next:s.next==null?null:String(s.next),
+  return {id:String(s.id||'seg'+i),name:String(s.name||name),difficulty:grade(s.difficulty||difficulty),length:len,wooded:!!s.wooded,trailHalfWidth:num(s.trailHalfWidth,s.wooded?39:48,30,62),flatPatches:list(s.flatPatches,p=>({from:num(p.from,0,0,len),to:num(p.to,0,0,len),factor:num(p.factor,1,.65,1),scoot:!!p.scoot})).filter(p=>p.to>p.from),next:s.next==null?null:String(s.next),
    centerline:Array.isArray(s.centerline)?s.centerline.filter(p=>Number.isFinite(Number(p.y))&&Number.isFinite(Number(p.x))).map(p=>({y:num(p.y,0,0,len),x:num(p.x,80,20,140)})).sort((a,b)=>a.y-b.y):null,
-   features:list(s.features,(p,i)=>({id:String(p.id||'f'+i),y:num(p.y,0,0,len),kind:['jump','bump','cliff'].includes(p.kind)?p.kind:'bump',offset:num(p.offset,0,-48,48),width:num(p.width,28,4,60)})),
+   features:list(s.features,(p,i)=>({id:String(p.id||'f'+i),y:num(p.y,0,0,len),kind:['jump','bump','cliff','rail','box'].includes(p.kind)?p.kind:'bump',offset:num(p.offset,0,-48,48),width:num(p.width,28,4,60)})),
    hazards:list(s.hazards,(p,i)=>({id:String(p.id||'h'+i),y:num(p.y,0,0,len),x:num(p.x,80,18,142),kind:['tree','rock','mogul'].includes(p.kind)?p.kind:'rock',r:num(p.r,6,3,20)})),
    coins:list(s.coins,(p,i)=>({id:String(p.id||'c'+i),y:num(p.y,0,0,len),x:num(p.x,80,18,142)})),
    gates:list(s.gates,(p,i)=>({id:String(p.id||'gate'+i),art:['outlaw-saloon','outlaw-wheel','outlaw-sheriff'].includes(p.art)?p.art:null,y:num(p.y,0,0,len),offset:num(p.offset,0,-36,36)})).filter(p=>p.art),
-   scenery:list(s.scenery,p=>({art:['outlaw-grave-tall','outlaw-grave-small'].includes(p.art)?p.art:null,y:num(p.y,0,0,len),offset:num(p.offset,0,-70,70)})).filter(p=>p.art),fork:s.fork||null};
+   halfpipe:!!s.halfpipe,mark:typeof s.mark==='string'?s.mark:null,physicalFork:s.physicalFork||null,destination:s.destination||null,scenery:list(s.scenery,p=>({art:['outlaw-grave-tall','outlaw-grave-small'].includes(p.art)?p.art:null,y:num(p.y,0,0,len),offset:num(p.offset,0,-70,70)})).filter(p=>p.art),fork:s.fork||null};
  });
  for(const s of segs){
+  if(s.physicalFork&&!(segs.some(d=>d.id===s.physicalFork.left)&&segs.some(d=>d.id===s.physicalFork.right)))s.physicalFork=null;
   const rawFork=s.fork;let opts=(Array.isArray(rawFork?.options)?rawFork.options:[]).filter(o=>o&&segs.some(d=>d.id===String(o.target))&&String(o.target)!==s.id).slice(0,4).map(o=>{let target=segs.find(d=>d.id===String(o.target));return {label:String(o.label||target.name),difficulty:grade(o.difficulty||target.difficulty),direction:['left','right','straight'].includes(o.direction)?o.direction:'straight',target:target.id}});
   s.fork=opts.length>1||(opts.length===1&&rawFork.confirm)?{confirm:!!rawFork.confirm,at:num(rawFork.at,s.length,10,s.length),options:opts,defaultTarget:opts.some(o=>o.target===String(rawFork.defaultTarget))?String(rawFork.defaultTarget):(opts.find(o=>o.direction==='straight')||opts[0]).target}:null;
  }
- return {id,name,difficulty,speedScale:num(raw.speedScale,1,1,2),goal:num(raw.goal,ECONOMY[bucket(difficulty)].target,1,10000),preview:!!raw.preview,segments:segs,startSegment:segs.some(s=>s.id===String(raw.startSegment))?String(raw.startSegment):segs[0].id};
+ return {id,name,difficulty,speedScale:num(raw.speedScale,1,1,2),coinCap:num(raw.coinCap,ECONOMY[bucket(difficulty)].coinCap,0,5),goal:num(raw.goal,ECONOMY[bucket(difficulty)].target,1,10000),preview:!!raw.preview,segments:segs,startSegment:segs.some(s=>s.id===String(raw.startSegment))?String(raw.startSegment):segs[0].id};
 }
 function setSegment(id){
  segment=segments.find(s=>s.id===id);if(!segment)return false;
@@ -131,7 +133,12 @@ function setSegment(id){
 function keyFor(id){return segment.id+':'+id}
 function travelTo(id){if(!segments.some(s=>s.id===id)||run.visited.has(id))return false;setSegment(id);run.x=center(0);run.y=0;return true}
 function maybeFork(oldY,newY,now){
- if(mode!=='ride'||!segment.fork)return false;
+ if(mode!=='ride')return false;
+ if(segment.physicalFork&&oldY<segment.physicalFork.at&&newY>=segment.physicalFork.at){
+  const f=segment.physicalFork,target=run.x<center(f.at)?f.left:f.right;
+  if(travelTo(target)){show();tell('Continuing on '+segment.name);return true}
+ }
+ if(!segment.fork)return false;
  let f=segment.fork,opts=f.options.filter(o=>!run.visited.has(o.target));
  if(!(oldY<f.at&&newY>=f.at)||run.forks.has(segment.id)||!opts.length)return false;
  run.y=f.at;run.forks.add(segment.id);
@@ -160,7 +167,7 @@ function press(k){if(mode==='fork'){if(k==='up'||k==='down'){index=(index+(k==='
  else if(mode==='ride'&&k==='down'&&!run.crash){run.speed=Math.min(64*gearStats.speed*(woozy?.72:1)*injurySpeed()*trailPace(),run.speed+5*gearStats.accel)}else if(mode==='ride'&&!run.crash&&(k==='left'||k==='right')){run.x=Math.max(18,Math.min(142,run.x+(k==='left'?-2:2)));run.vx=k==='left'?-20:20}else if(mode==='finish'&&(k==='a'||k==='b'))exitRun()}
 function finish(){if(!run||run.paid||mode==='rescue'||health===0)return;run.paid=true;if(clinicMove){mode='finish';held.clear();show();send('sundance-run-complete',{health,result:{health,routeId:course.id,clinicMove,clinicLandings:run.landCounts[clinicMove]||0,score:0,coins:0,sunEligible:false}});return}run.speedScore=speedBonus(run.elapsed);run.score=Math.max(0,run.trickScore+run.gateScore+run.varietyScore+run.speedScore-run.penalties);state.best=Math.max(state.best,run.score);
  run.sunEarned=run.score>=reward.target&&!state.sunAwards[course.id]?1:0;mode='finish';held.clear();show();
- send('sundance-run-complete',{health,result:{health,score:run.score,coins:Math.min(reward.coinCap,run.coins),sunEligible:!!run.sunEarned,routeId:course.id,progress:cleanProgress(state),stats:{elapsed:run.elapsed,clean:run.clean,attempts:run.attempts,peakAir:run.peakAir,topSpeed:Math.round(run.topSpeed),variety:Object.keys(run.landCounts).length,falls:run.falls,obstacles:run.seenHazards.size,hits:run.hitHazards.size,routeNames:run.routeNames,visited:[...run.visited],trickScore:run.trickScore,gateScore:run.gateScore,gatesPassed:run.passedGates.size,speedScore:run.speedScore,varietyScore:run.varietyScore,penalties:run.penalties}}});
+ send('sundance-run-complete',{health,result:{health,score:run.score,coins:Math.min(reward.coinCap,run.coins),sunEligible:!!run.sunEarned,routeId:course.id,progress:cleanProgress(state),stats:{terminalId:segment.id,trailMarks:[...new Set([...run.visited].map(id=>{const s=segments.find(p=>p.id===id);return s?.mark??id}).filter(Boolean))],elapsed:run.elapsed,clean:run.clean,attempts:run.attempts,peakAir:run.peakAir,topSpeed:Math.round(run.topSpeed),variety:Object.keys(run.landCounts).length,falls:run.falls,obstacles:run.seenHazards.size,hits:run.hitHazards.size,routeNames:run.routeNames,visited:[...run.visited],trickScore:run.trickScore,gateScore:run.gateScore,gatesPassed:run.passedGates.size,speedScore:run.speedScore,varietyScore:run.varietyScore,penalties:run.penalties}}});
 }
 function contactAt(o,x1,y1,x2,y2,r){
  // Test the nearest point on the full swept movement segment, not only the
@@ -196,6 +203,7 @@ function checkTerrain(x1,y1,x2,y2){
 }
 
 function center(y){let p=segment?.centerline;if(!p||!p.length)return 80+Math.sin(y/110)*15;if(y<=p[0].y)return p[0].x;for(let i=1;i<p.length;i++)if(y<=p[i].y){let a=p[i-1],b=p[i],d=b.y-a.y;return d?a.x+(b.x-a.x)*(y-a.y)/d:b.x}return p[p.length-1].x}
+const expansionArt=Object.fromEntries(['pipeline-left','pipeline-right','park-box','park-rail','park-kicker','expert-rock'].map(n=>{const im=new Image();im.src='downhill/assets/'+n+'.png';return [n,im]}));
 const worldForkMarker=new Image();worldForkMarker.src='downhill/assets/trail-fork-world-marker.png';
 // A modest diagonal projection, with the boarder's body never stretched.
 function project(x,y,sceneY){const d=y-sceneY;return {x:Math.round(x+d*.23),y:Math.round(58+d*.91),scale:1}}
@@ -220,19 +228,26 @@ function drawGraves(sceneY){for(const d of segment?.scenery||[]){const im=villag
 function snow(sceneY){g.fillStyle='#edf4f7';g.fillRect(0,0,160,144);
  const strip=(y,c,w)=>{let p=project(c-w,y,sceneY),q=project(c+w,y,sceneY);g.fillStyle='#b9d4e4';g.fillRect(p.x,p.y,q.x-p.x,8);g.fillStyle='#d9e8ef';g.fillRect(p.x+3,p.y,q.x-p.x-6,8);if(y%3===0){g.fillStyle='#ecf4f6';g.fillRect(p.x+13,p.y+3,3,1);g.fillRect(q.x-17,p.y+1,6,1)}};
  for(let y=Math.floor((sceneY-68)/7)*7;y<sceneY+105;y+=7){
+  const physical=segment.physicalFork;
+  if(physical&&y>=physical.at-45&&y<=physical.at+28){const d=Math.max(0,y-physical.at+45);let c=center(physical.at);strip(y,c-Math.min(34,d*.65),23);strip(y,c+Math.min(34,d*.65),23);continue}
   const fork=segment.fork;
   if(fork&&y>=fork.at&&y<fork.at+110){const d=y-fork.at;let start=center(fork.at);
    for(const o of fork.options){let off=o.direction==='left'?-1:o.direction==='right'?1:0;const c=start+off*Math.min(55,d*.85);strip(y,c,Math.max(19,48-Math.min(28,d*.7)))}
   }else strip(y,center(y),segment.trailHalfWidth||(segment.wooded?39:48));
  }
- const treeStep=segment.wooded?15:29;for(let y=Math.floor((sceneY-72)/treeStep)*treeStep;y<sceneY+105;y+=treeStep){for(let x of segment.wooded?[center(y)-56,center(y)+53,center(y)-76,center(y)+73]:[center(y)-64,center(y)+60]){const r=backgroundTreeRect(x,y,sceneY);if(gateVisualClearance(r,sceneY))sprite(pine,r.x,r.y,r.w,r.h)}}
+ if(segment.halfpipe){
+  const step=37;
+  for(let y=Math.floor((sceneY-70)/step)*step;y<sceneY+105;y+=step){for(const side of [-1,1]){const p=project(center(y)+side*45,y,sceneY);sprite(expansionArt[side<0?'pipeline-left':'pipeline-right'],p.x-16,p.y-32,32,44)}}
+ }
+ const treeStep=segment.halfpipe?90:segment.wooded?15:29;for(let y=Math.floor((sceneY-72)/treeStep)*treeStep;y<sceneY+105;y+=treeStep){for(let x of segment.wooded?[center(y)-56,center(y)+53,center(y)-76,center(y)+73]:[center(y)-64,center(y)+60]){const r=backgroundTreeRect(x,y,sceneY);if(gateVisualClearance(r,sceneY))sprite(pine,r.x,r.y,r.w,r.h)}}
  if(segment.fork&&(!run.forks.has(segment.id)||mode==='fork')){let f=segment.fork,p=project(center(f.at)+38,f.at,sceneY);if(p.y>-20&&p.y<160)sprite(worldForkMarker,p.x-7,p.y-18,14,22)}
  for(const f of FEATURES){let p=project(center(f.y)+f.offset,f.y,sceneY);if(p.y>160||p.y<-18)continue;let x=p.x,sy=p.y,w=Math.round(f.width*p.scale);
+ if(f.kind==='rail'||f.kind==='box'){const im=expansionArt['park-'+f.kind];sprite(im,x-14,sy-15,28,19);continue}
  if(f.kind==='jump'){g.fillStyle='#6c8d9a';g.fillRect(x-w,sy-4,w*2,7);g.fillStyle='#fefbed';g.fillRect(x-w+1,sy-5,w*2-2,3)}
  else if(f.kind==='bump'){g.fillStyle='#9bbacb';g.fillRect(x-w,sy,w*2,4);g.fillRect(x-w+8,sy-3,w*2-16,3);g.fillStyle='#fefbed';g.fillRect(x-w+12,sy-5,w*2-24,3)}
  else{g.fillStyle='#657c8b';g.fillRect(x-w,sy-1,w*2,9);g.fillStyle='#edf3f6';g.fillRect(x-w,sy-5,w*2,4);for(let k=-w+4;k<w-3;k+=9)g.fillRect(x+k,sy+1,3,4)}
  g.fillStyle='#475e75';g.fillRect(x-w-2,sy-14,2,12);g.fillRect(x+w,sy-14,2,12);g.fillStyle='#e7a94f';g.fillRect(x-w,sy-14,6,4);g.fillRect(x+w-6,sy-14,6,4)}
- for(const h of HAZARDS){let p=project(h.x,h.y,sceneY);if(p.y>160||p.y<-18)continue;if(h.kind==='tree')sprite(pine,p.x-8*p.scale,p.y-20*p.scale,16*p.scale,22*p.scale);else if(h.kind==='rock')sprite(rock,p.x-6*p.scale,p.y-6*p.scale,12*p.scale,10*p.scale);else{g.fillStyle='#a9c3d3';g.fillRect(p.x-7,p.y,14,4);g.fillStyle='#f6fafb';g.fillRect(p.x-5,p.y-4,10,4);g.fillRect(p.x-2,p.y-6,5,2)}}
+ for(const h of HAZARDS){let p=project(h.x,h.y,sceneY);if(p.y>160||p.y<-18)continue;if(h.kind==='tree')sprite(pine,p.x-8*p.scale,p.y-20*p.scale,16*p.scale,22*p.scale);else if(h.kind==='rock')sprite(bucket(segment.difficulty)==='black'&&expansionArt['expert-rock'].complete&&expansionArt['expert-rock'].naturalWidth?expansionArt['expert-rock']:rock,p.x-6*p.scale,p.y-6*p.scale,12*p.scale,10*p.scale);else{g.fillStyle='#a9c3d3';g.fillRect(p.x-7,p.y,14,4);g.fillStyle='#f6fafb';g.fillRect(p.x-5,p.y-4,10,4);g.fillRect(p.x-2,p.y-6,5,2)}}
  for(const c of COINS){if(run.collected.has(keyFor(c.id)))continue;let p=project(c.x,c.y,sceneY);if(p.y>150||p.y<-8)continue;if(coinArt.complete&&coinArt.naturalWidth)sprite(coinArt,p.x-4,p.y-7,9,9);else{g.fillStyle='#bd862a';g.fillRect(p.x-3,p.y-3,7,7);g.fillStyle='#f7d66d';g.fillRect(p.x-2,p.y-2,5,5)}}}
 // Each action is its own crisp, transparent sprite, not a stretched standing pose.
 const ACTIONS=['downhill','ollie','nollie','nosepress','tailpress','wipeout'];
@@ -350,7 +365,9 @@ function rescueFrame(dt){
 function loop(t){if(paused||exitSent){last=t;requestAnimationFrame(loop);return}if(padKey&&(mode==='set'||mode==='air'||mode==='library'||mode==='fork')&&t>=padRepeatAt){press(padKey);padRepeatAt=t+135}let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
  if(mode==='rescue'){rescueFrame(dt);requestAnimationFrame(loop);return}
  if(run&&['ride','air','perform','fork'].includes(mode))run.elapsed+=dt;
- if(mode==='ride'){let braking=held.has('up'),fast=held.has('down')||held.has('b'),target=(run.crash>0?8:braking?12:fast?64:32)*(woozy?.72:1)*(run.crash>0||braking?1:gearStats.speed*injurySpeed()*trailPace());run.speed+=Math.max(-dt*75,Math.min(dt*48*gearStats.accel,target-run.speed));let dir=Number(held.has('right'))-Number(held.has('left')),vxTarget=run.crash>0?0:dir*(braking?42:76)*(woozy?.64:1),rate=dir?245:350;run.vx+=Math.max(-rate*dt,Math.min(rate*dt,vxTarget-run.vx));let oldX=run.x,oldY=run.y;run.x=Math.max(18,Math.min(142,run.x+run.vx*dt));run.y+=run.speed*dt;run.topSpeed=Math.max(run.topSpeed,run.speed);checkTerrain(oldX,oldY,run.x,run.y);if(mode==='rescue'){rescueFrame(0);requestAnimationFrame(loop);return}run.crash=Math.max(0,run.crash-dt*1000);if(!maybeFork(oldY,run.y,t))checkFeature(oldY,run.y,t);if(mode==='ride'){if(run.y>=END){if(!segment.next||!travelTo(segment.next))finish();else{show();tell('Continuing on '+segment.name)}}else if(run.msgUntil&&t>run.msgUntil){run.message='';run.msgUntil=0;hint.textContent='← → Carve · ↓ Speed up · ↑ Brake'}if(mode==='ride'&&!run.message)hint.textContent=sport!=='ski'&&FEATURES.some(f=>f.y>=run.y&&f.y-run.y<52&&!run.used.has(keyFor(f.id||f.y)))?'Feature ahead! Steer toward it.':trailPace()<1?'Flat traverse · Hold ↓ to keep moving':'← → Carve · ↓ Speed up · ↑ Brake';updateRideHUD(ui.querySelector('.hud'))}}
+ if(mode==='ride'&&segment.id==='boot-hill'&&!run.bootHillOffered){run.bootHillOffered=true;send('sundance-boot-hill-encounter');}
+ if(mode==='ride'){let braking=held.has('up'),fast=held.has('down')||held.has('b'),target=(run.crash>0?8:braking?12:fast?64:32)*(woozy?.72:1)*(run.crash>0||braking?1:gearStats.speed*injurySpeed()*trailPace());if(flatPatch()?.scoot&&!braking&&!fast&&run.speed<22)target=8;
+ run.speed+=Math.max(-dt*75,Math.min(dt*48*gearStats.accel,target-run.speed));let dir=Number(held.has('right'))-Number(held.has('left')),vxTarget=run.crash>0?0:dir*(braking?42:76)*(woozy?.64:1),rate=dir?245:350;run.vx+=Math.max(-rate*dt,Math.min(rate*dt,vxTarget-run.vx));let oldX=run.x,oldY=run.y;run.x=Math.max(18,Math.min(142,run.x+run.vx*dt));run.y+=run.speed*dt;run.topSpeed=Math.max(run.topSpeed,run.speed);checkTerrain(oldX,oldY,run.x,run.y);if(mode==='rescue'){rescueFrame(0);requestAnimationFrame(loop);return}run.crash=Math.max(0,run.crash-dt*1000);if(!maybeFork(oldY,run.y,t))checkFeature(oldY,run.y,t);if(mode==='ride'){if(run.y>=END){if(!segment.next||!travelTo(segment.next))finish();else{show();tell('Continuing on '+segment.name)}}else if(run.msgUntil&&t>run.msgUntil){run.message='';run.msgUntil=0;hint.textContent='← → Carve · ↓ Speed up · ↑ Brake'}if(mode==='ride'&&!run.message)hint.textContent=sport!=='ski'&&FEATURES.some(f=>f.y>=run.y&&f.y-run.y<52&&!run.used.has(keyFor(f.id||f.y)))?'Feature ahead! Steer toward it.':trailPace()<1?(flatPatch()?.scoot&&run.speed<22?'Scoot · Hold ↓ to push through':'Flat traverse · Hold ↓ to keep moving'):'← → Carve · ↓ Speed up · ↑ Brake';updateRideHUD(ui.querySelector('.hud'))}}
  updateChoice(t);updateFork(t);relayHint();
  if(run&&mode!=='set'&&mode!=='library'&&mode!=='exit'){snow(run.y);drawGraves(run.y);drawVillage(run.y,false);let height=mode==='perform'?Math.round((jump.move.type==='PRESS'?3:jump.peak)*Math.cos(Math.PI*.5*Math.min(1,(t-jump.at)/TRICK_ACTION_MS))):mode==='air'?jump.peak:0;g.fillStyle='#89a8b8';let p=project(run.x,run.y,run.y);g.fillRect(p.x-6,p.y+1,12,2);const pose=riderPose();if(pose==='wipeout')height=0;drawRider(pose,p.x,p.y-height);drawVillage(run.y,true);if(pose==='wipeout')drawImpact(p.x,p.y);if(clinicMove&&['ride','demo','air','perform'].includes(mode))drawClinicDani(t,p);}
  if(mode==='set'){let av=$('avatar');if(av)SundanceSprites.blake(av.getContext('2d'),'s-idle',eq,32,56,64)}
@@ -368,7 +385,7 @@ function pauseRun(value,now=performance.now()){
  paused=false;last=now;
 }
 function initialize(m){
- if(initialized)return false;initialized=true;runId=String(m.runId);health=m.health==null?5:Math.max(0,Math.min(5,Math.round(Number(m.health)||0)));rescue=null;state=cleanProgress(m.progress);course=normalizeRoute(m.route);sport=course.id==='navajo-cat-track'&&m.sport==='ski'?'ski':'snowboard';segments=course.segments;reward={...ECONOMY[bucket(course.difficulty)],target:course.goal||ECONOMY[bucket(course.difficulty)].target};
+ if(initialized)return false;initialized=true;runId=String(m.runId);health=m.health==null?5:Math.max(0,Math.min(5,Math.round(Number(m.health)||0)));rescue=null;state=cleanProgress(m.progress);course=normalizeRoute(m.route);sport=['navajo-cat-track','navajo-blue'].includes(course.id)&&m.sport==='ski'?'ski':'snowboard';segments=course.segments;reward={...ECONOMY[bucket(course.difficulty)],coinCap:course.coinCap??ECONOMY[bucket(course.difficulty)].coinCap,target:course.goal||ECONOMY[bucket(course.difficulty)].target};
  if(m.equipment&&typeof m.equipment==='object')eq={...m.equipment};woozy=!!m.woozy;clinicMove=['ollie','nollie','tailpress'].includes(m.clinicMove)?m.clinicMove:null;clinicNeeded=Math.min(2,Math.max(1,Number(m.clinicNeeded)||2));if(sport==='ski')clinicMove=null;if(clinicMove)clinicPose.src='assets/world/dani-'+clinicMove+'.png';gearStats=ridingStats(sport==='ski'?{...eq,snowboard_boots:false,snowboard_bindings:false,all_mountain_snowboard:false}:eq,!!m.wax);setSegment(course.startSegment);show();relayHint();return true;
 }
 addEventListener('message',event=>{if(event.source!==parent||event.origin!==location.origin)return;let m=event.data;if(!m||typeof m!=='object')return;
