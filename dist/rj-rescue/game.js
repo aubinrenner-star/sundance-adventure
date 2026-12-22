@@ -2,19 +2,22 @@
 const E=RJRescue,$=id=>document.getElementById(id),g=$('screen').getContext('2d');g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
 const embedded=new URLSearchParams(location.search).get('embedded')==='1'&&window.parent!==window;
 if(embedded)document.documentElement.classList.add('embedded');
+const defaultDigGear={jacket:true,pants:true,gloves:true,helmet:true,goggles:true,boots:true};
+let equippedDigGear={...defaultDigGear},startQueued=false;
+const gearReady=()=>typeof SundanceSprites==='undefined'||!!SundanceSprites.composite('s-idle',equippedDigGear);
 let chosenLevel=embedded?1:0;let session='',sent=false,state=E.create(undefined,chosenLevel),last=performance.now(),menu=false,menuIndex=0,instructions=false,hostPaused=false,shown='';
 const art={};for(let id of ['blake','rj-buried','rj-rescued']){let im=new Image();im.src='assets/'+id+'.png';art[id]=im}
 function send(type,extra={}){if(embedded)window.parent.postMessage({type,session,...extra},location.origin)}
 function finish(outcome){if(embedded){if(sent||!session)return;sent=true;send('sundance-rj-complete',{outcome});return}
  if(outcome==='quit'){state.phase='exited';state.held.clear();menu=false;instructions=false;shown='';panel()}
 }
-function reset(){state=E.create(undefined,chosenLevel);menu=false;instructions=false;shown='';last=performance.now();panel()}
+function reset(){startQueued=false;state=E.create(undefined,chosenLevel);menu=false;instructions=false;shown='';last=performance.now();panel()}
 function panel(){
- let s=state.phase,signature=[s,menu,menuIndex,instructions,session,sent,chosenLevel].join('|');if(signature===shown)return;shown=signature;let o=$('overlay');o.hidden=!menu&&s==='dig'||!menu&&s==='pop';
+ let s=state.phase,signature=[s,menu,menuIndex,instructions,session,sent,chosenLevel,gearReady()].join('|');if(signature===shown)return;shown=signature;let o=$('overlay');o.hidden=!menu&&s==='dig'||!menu&&s==='pop';
  if(o.hidden)return;
  if(instructions){o.innerHTML='<div class="panel"><h1>HOW TO DIG</h1><p>D-pad moves and aims.</p><p>A clears snow ahead. Search the snow for RJ. Easy 1–3 scoops, Medium 2–3, Hard 3–4.</p><p>Amber lines warn you. Move into another row or column to dodge.</p><p class="secondary">B · Back</p></div>';return}
  if(menu){o.innerHTML='<div class="panel"><h1>PAUSED</h1>'+['Resume','Instructions','Start over','Leave'].map((x,i)=>'<div class="row '+(i===menuIndex?'current':'')+'">'+(i===menuIndex?'▶ ':'　')+x+'</div>').join('')+'<p class="secondary">A · Confirm</p></div>';return}
- if(s==='intro')o.innerHTML='<div class="panel"><h1>DIG RJ OUT!</h1><p>Bishop’s Bowl</p><p class="secondary">RJ is stuck. Find him, then dig him free.</p>'+(!embedded?'<div class="difficulty-options">'+E.LEVELS.map((level,i)=>'<span class="'+(i===chosenLevel?'current':'')+'">'+level.name+'</span>').join('')+'</div>':'')+'<div class="start-row">'+(embedded&&!session?'Getting the shovel…':'Start')+'</div></div>';
+ if(s==='intro')o.innerHTML='<div class="panel"><h1>DIG RJ OUT!</h1><p>Bishop’s Bowl</p><p class="secondary">RJ is stuck. Find him, then dig him free.</p>'+(!embedded?'<div class="difficulty-options">'+E.LEVELS.map((level,i)=>'<span class="'+(i===chosenLevel?'current':'')+'">'+level.name+'</span>').join('')+'</div>':'')+'<div class="start-row">'+(embedded&&!session?'Getting the shovel…':!gearReady()?'Getting geared up…':'Start')+'</div></div>';
  else if(s==='finish')o.innerHTML='<div class="panel"><h1>RJ IS FREE!</h1><div>Snow scoops: '+state.scoops+'</div><div>Snowball bumps: '+state.bumps+'</div><div>✓ Rescue complete</div><p>'+ (embedded?'A · Continue riding':'A · Play again')+'</p>'+(embedded?'':'<p class="secondary">B · Leave</p>')+'</div>';
  else if(s==='exited')o.innerHTML='<div class="panel"><h1>BISHOP’S BOWL</h1><p>Rescue practice ended.</p><p>▶ A · Play again</p></div>';
 }
@@ -23,13 +26,13 @@ function control(k,down){
  if(sent||hostPaused)return;if(k==='menu'){if(down)toggle();return}if(!down){E.input(state,k,false);return}
  if(instructions){if(k==='b'||k==='a'){instructions=false;shown='';panel()}return}
  if(menu){if(k==='b'){toggle();return}if(k==='up'||k==='down'){menuIndex=(menuIndex+(k==='up'?3:1))%4;panel();return}if(k==='a'){if(menuIndex===0)toggle();else if(menuIndex===1){instructions=true;panel()}else if(menuIndex===2){reset();E.start(state);panel()}else finish('quit')}return}
- if(state.phase==='intro'){if(!embedded&&['left','right','up','down'].includes(k)){chosenLevel=Math.max(0,Math.min(2,chosenLevel+(['right','down'].includes(k)?1:-1)));state=E.create(undefined,chosenLevel);panel();return}if(k==='a'&&(!embedded||session)){E.start(state);panel()}else if(k==='b')finish('quit');return}
+ if(state.phase==='intro'){if(!embedded&&['left','right','up','down'].includes(k)){chosenLevel=Math.max(0,Math.min(2,chosenLevel+(['right','down'].includes(k)?1:-1)));state=E.create(undefined,chosenLevel);panel();return}if(k==='a'&&(!embedded||session)){if(gearReady()){E.start(state);panel()}else startQueued=true}else if(k==='b')finish('quit');return}
  if(state.phase==='finish'){if(k==='a'){if(embedded)finish('rescued');else reset()}else if(k==='b'){if(embedded)finish('rescued');else finish('quit')}return}
  if(state.phase==='exited'){if(k==='a')reset();return}
  if(state.phase==='dig'&&k==='b'){toggle();return}E.input(state,k,true)
 }
 function hostMessage(e){const m=e.data;if(!embedded||e.source!==window.parent||e.origin!==location.origin||!m||typeof m!=='object')return;
- if(m.type==='sundance-rj-init'&&!session&&typeof m.session==='string'&&m.session){session=m.session;panel();return}
+ if(m.type==='sundance-rj-init'&&!session&&typeof m.session==='string'&&m.session){session=m.session;if(m.equipment&&typeof m.equipment==='object')equippedDigGear=Object.fromEntries(Object.entries(m.equipment).filter(([k,v])=>v===true));panel();return}
  if(!session||m.session!==session)return;
  if(m.type==='sundance-rj-key'&&['up','down','left','right','a','b','menu'].includes(m.key))control(m.key,!!m.down);
  if(m.type==='sundance-rj-pause'){hostPaused=!!m.paused;state.held.clear()}
@@ -38,7 +41,7 @@ if(embedded){window.addEventListener('message',hostMessage);send('sundance-rj-re
 const TILE=14, X=10,Y=16;
 function rect(c,x,y,w,h){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 function cell(c,x,y,w,h){rect(c,X+x*TILE,Y+y*TILE,w,h)}
-function image(id,cx,bottom){let im=art[id];if(im.complete&&im.naturalWidth){const maxHeight=id==='rj-rescued'?16:id==='rj-buried'?14:23,scale=Math.min(.5,maxHeight/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;g.drawImage(im,Math.round(cx-w/2),Math.round(bottom-h),Math.round(w),Math.round(h))}}
+function image(id,cx,bottom){let im=art[id];if(im.complete&&im.naturalWidth){const maxHeight=id==='rj-rescued'?20:id==='rj-buried'?14:23,scale=Math.min(.5,maxHeight/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;g.drawImage(im,Math.round(cx-w/2),Math.round(bottom-h),Math.round(w),Math.round(h))}}
 function tree(x,y){rect('#385f63',x-1,y,3,9);rect('#3d6d67',x-2,y+1,5,4);rect('#437872',x-3,y+4,7,4);rect('#72988c',x-2,y+4,3,1);rect('#e8f5f7',x-1,y+1,2,1)}
 function render(){
  rect('#c3e1e8',0,0,160,144);rect('#d7edf0',1,15,158,116);
@@ -68,7 +71,7 @@ function render(){
   }else{const cx=X+(r.horizontal?r.pos:r.lane)*TILE+7,cy=Y+(r.horizontal?r.lane:r.pos)*TILE+7;rect('#76a8c2',cx-5,cy-3,10,7);rect('#e9f6fa',cx-4,cy-5,8,10);rect('#fff',cx-3,cy-3,5,3);rect('#b1d6e5',cx-2,cy+2,6,3);rect('#d1e8ee',cx-6,cy+5,12,1)}
  }
  const px=X+state.x*TILE+7,py=Y+state.y*TILE+13;
- if(state.stun<=0||Math.floor(state.time*12)%2===0){image('blake',px,py);const [dx,dy]=E.DIR[state.facing],shx=px+dx*5,shy=py-7+dy*5;
+ if(state.stun<=0||Math.floor(state.time*12)%2===0){const facing={up:'n',down:'s',left:'w',right:'e'}[state.facing]||'s';if(typeof SundanceSprites!=='undefined'){SundanceSprites.blake(g,facing+'-idle',equippedDigGear,px,py,27)}else image('blake',px,py);const [dx,dy]=E.DIR[state.facing],shx=px+dx*5,shy=py-7+dy*5;
   // Distinct short-handled shovel adjacent to the equipped rider, facing target.
   rect('#694b36',shx,shy,2,5);rect('#335f78',shx-2,shy+4,5,4);rect('#a2d3e0',shx-1,shy+4,3,2);
  }
@@ -86,4 +89,4 @@ for(let b of document.querySelectorAll('[data-key]')){let k=b.dataset.key;
 window.addEventListener('pointerup',e=>releasePointer(e.pointerId));window.addEventListener('pointercancel',e=>releasePointer(e.pointerId));window.addEventListener('pagehide',releaseAll);
 window.addEventListener('keydown',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)control(k,true)}});window.addEventListener('keyup',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();control(k,false)}});window.addEventListener('blur',releaseAll);
 $('menu').onclick=toggle;
-function frame(t){let dt=Math.min(.08,Math.max(0,(t-last)/1000));last=t;if(!menu&&!hostPaused&&!sent)E.tick(state,dt);panel();render();requestAnimationFrame(frame)}panel();render();requestAnimationFrame(frame);
+function frame(t){let dt=Math.min(.08,Math.max(0,(t-last)/1000));last=t;if(startQueued&&!menu&&!hostPaused&&!sent&&state.phase==='intro'&&gearReady()&&(!embedded||session)){startQueued=false;E.start(state)}if(!menu&&!hostPaused&&!sent)E.tick(state,dt);panel();render();requestAnimationFrame(frame)}panel();render();requestAnimationFrame(frame);
