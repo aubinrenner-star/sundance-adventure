@@ -125,9 +125,9 @@ const SUNDANCE_HUBS={
       {
         "file": "mountain-v50/Reds-Liftie.png",
         "x": 249,
-        "y": 73,
-        "w": 13,
-        "h": 25,
+        "y": 70,
+        "w": 14,
+        "h": 28,
         "block": [
           251,
           91,
