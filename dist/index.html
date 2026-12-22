@@ -558,9 +558,9 @@ const SundanceSprites = (() => {
    if(cache.size>=192)cache.delete(cache.keys().next().value);
    cache.set(signature,c);return c
  }
- function blake(g,key,eq,anchorX,anchorY,size=32){
+ function blake(g,key,eq,anchorX,anchorY,size=32,drawHeight=size){
    const c=composite(key,eq);if(!c)return false;const a=poses[key].anchor;
-   g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(anchorX-a[0]*size/64),Math.round(anchorY-a[1]*size/64),size,size);return true
+   g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(anchorX-a[0]*size/64),Math.round(anchorY-a[1]*drawHeight/64),size,drawHeight);return true
  }
  // Normalize source sprites at the *physical* 2x scene resolution, maintaining
  // aspect ratio and stable bottom-center anchors. Ignore transparent RGB and
@@ -584,7 +584,7 @@ const shopImages={};
 for(let e of catalog)shopImages[e.id]=typeof Image==='undefined'?null:Object.assign(new Image(),{src:e.room.rackSprite?'assets/shop/'+e.room.rackSprite:'assets/items/'+e.id+'.png'});
 function readyImage(im){return im&&im.complete&&im.naturalWidth}
 const BLAKE_WORLD_DRAW=40; // Visual-only; feet and collision are unchanged.
-function drawWorldBlake(p,step){let f=({d:'s',u:'n',l:'w',r:'e'})[p.facing]||'s';SundanceSprites.blake(ctx,f+(step?step===1?'-step-a':'-step-b':'-idle'),equipped,p.x,p.y,BLAKE_WORLD_DRAW)}
+function drawWorldBlake(p,step){let f=({d:'s',u:'n',l:'w',r:'e'})[p.facing]||'s';SundanceSprites.blake(ctx,f+(step?step===1?'-step-a':'-step-b':'-idle'),equipped,p.x,p.y,48,36)}
 function drawDressing(){let c=overlay.querySelector('.dress-avatar');if(!c)return;let g=c.getContext('2d');g.clearRect(0,0,64,64);SundanceSprites.blake(g,'s-idle',equipped,32,56,64)}
 
 const report={giver:'Ticket Attendant',title:'Report to Ski School',desc:'Check in at the green yurt across from Creekside.',requirement:'',reward:'1 coin',get status(){return reportDone?'Completed':'Active'}};

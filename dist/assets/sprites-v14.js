@@ -25,9 +25,9 @@ const SundanceSprites = (() => {
    if(cache.size>=192)cache.delete(cache.keys().next().value);
    cache.set(signature,c);return c
  }
- function blake(g,key,eq,anchorX,anchorY,size=32){
+ function blake(g,key,eq,anchorX,anchorY,size=32,drawHeight=size){
    const c=composite(key,eq);if(!c)return false;const a=poses[key].anchor;
-   g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(anchorX-a[0]*size/64),Math.round(anchorY-a[1]*size/64),size,size);return true
+   g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(anchorX-a[0]*size/64),Math.round(anchorY-a[1]*drawHeight/64),size,drawHeight);return true
  }
  // Normalize source sprites at the *physical* 2x scene resolution, maintaining
  // aspect ratio and stable bottom-center anchors. Ignore transparent RGB and
