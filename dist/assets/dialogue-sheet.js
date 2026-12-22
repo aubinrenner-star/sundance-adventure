@@ -345,15 +345,15 @@ const sundanceDialogueRows=Object.freeze({
   "ollie.joined": "Ollie: Yay! Let’s go!",
   "ollie.wait": "Ollie: Okay! I’ll be at Handle Tow.",
   "ollie.later": "Later",
-  "brett.tamedog.greeting": "Hey, diva! Think you can land a Tame Dog?",
+  "brett.tamedog.greeting": "Hey, Diva! Think you can land a Tame Dog?",
   "brett.tamedog.question": "What’s a Tame Dog?",
   "brett.tamedog.later": "Maybe later.",
   "brett.tamedog.explain": "It’s a cartwheel flip off the nose of your board. Stick the landing and the beer is on me, babe.",
-  "brett.tamedog.condition": "But if you eat it, diva, you’re taking a lesson. No shade!",
+  "brett.tamedog.condition": "But if you eat it, Diva, you’re taking a lesson. No shade!",
   "brett.tamedog.challenge": "You’re on.",
   "brett.tamedog.deal": "Deal.",
   "brett.tamedog.success": "Okay, werk! You ate that. Beer’s on me!",
-  "brett.tamedog.failure": "Oop. That was not the serve we ordered. Lesson time, diva!",
+  "brett.tamedog.failure": "Oop. That was not the serve we ordered. Lesson time, Diva!",
   "brett.tamedog.after": "Next round’s on you, queen."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}

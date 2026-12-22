@@ -96,7 +96,7 @@ run('coins=0;bearclawTalk()');assert.match(run('dialogue[0]'),/Nachos again/);as
 console.log('PASS Bearclaw prices and food Bag; authenticated Nacho order, no charge before finish, once-only complimentary plate, strict new record rewards, cancel, refund guard, return to cabin, persisted save and free entry at zero coins');
 // Brett's opening dialogue and explicit Deal gate are live.
 run("enter('bearclawDeck',100,100);talk({type:'brett'})");
-assert.match(run('dialogue[0]'),/^Hey, diva!/);
+assert.match(run('dialogue[0]'),/^Hey, Diva!/);
 assert.match(run('responses[1].label'),/Tame Dog/);
 run('responses[1].action()');
 assert.match(run('dialogue.join(" ")'),/beer is on me.*No shade/);
