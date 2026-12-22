@@ -5,11 +5,11 @@ const LINES=[
  {id:'blue',name:'Progression Line',desc:'Rails, boxes & bigger air',length:740,window:1.25,balance:1.18,landWindow:.17,features:[[95,47,'rail',21],[205,110,'jump',23],[325,80,'box',23],[440,49,'rail',20],[555,111,'jump',23],[675,80,'box',21]]},
  {id:'black',name:'Expert Line',desc:'Narrow rails & quick landings',length:820,window:1.1,balance:1.4,landWindow:.145,features:[[95,110,'rail',18],[205,40,'jump',20],[315,82,'rail',17],[425,116,'box',19],[535,50,'jump',19],[645,108,'rail',17],[755,80,'jump',20]]}
 ].map(l=>({...l,features:l.features.map(([y,x,type,width],index)=>({id:index,y,x,type,width,variant:type==='rail'?(l.id==='green'?'red-rail':l.id==='blue'?(index===0?'a-frame':'rainbow-rail'):(index===0?'zigzag-rail':index===2?'a-frame':'rainbow-rail')):type==='box'?(l.id==='green'?'wide-box':'raised-box'):l.id==='black'&&index===6?'quarter-pipe':'kicker'})),coins:[{id:0,y:48,x:80},{id:1,y:Math.round(l.length*.48),x:40},{id:2,y:l.length-38,x:110}]}));
-const TRICKS=[{id:'ollie',name:'Ollie',score:30,type:'air'},{id:'nollie',name:'Nollie',score:42,type:'air'},{id:'nosepress',name:'Nose Press',score:40,type:'press'},{id:'tailpress',name:'Tail Press',score:44,type:'press'}];const JUMP=TRICKS.filter(t=>t.type==='air');const BASIC={id:'fifty-fifty',name:'Slide',score:20,type:'slide',pose:'slide'};const MOVE_LIST=[...TRICKS,BASIC];
+const TRICKS=[{id:'ollie',name:'Ollie',score:30,type:'air',difficulty:1},{id:'nollie',name:'Nollie',score:42,type:'air',difficulty:1},{id:'nosepress',name:'Nose Press',score:40,type:'press',difficulty:1},{id:'tailpress',name:'Tail Press',score:44,type:'press',difficulty:1}];const JUMP=TRICKS.filter(t=>t.type==='air');const BASIC={id:'fifty-fifty',name:'Slide',score:20,type:'slide',pose:'slide',difficulty:1};const MOVE_LIST=[...TRICKS,BASIC];
 // Existing approved trick pose IDs only. The park prototype does not unlock
 // tricks or spend/award any currency in Blake's main adventure.
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-function create(seed=Date.now(),learned=TRICKS.map(t=>t.id)){const available=TRICKS.filter(t=>learned.includes(t.id));return{seed:seed>>>0||1,lastPickers:{},available,mode:'select',line:0,index:0,slots:[],resumeMode:null,menuIndex:0,instructionIndex:0,held:new Set(),best:{},run:null}};
+function create(seed=Date.now(),learned=TRICKS.map(t=>t.id)){const available=TRICKS.filter(t=>learned.includes(t.id));return{seed:seed>>>0||1,lastPickers:{},available,mode:'select',line:0,index:0,slots:[],resumeMode:null,menuIndex:0,instructionIndex:0,resultIndex:0,exitReason:null,held:new Set(),best:{},recordCoins:0,run:null}};
 function prepare(s){s.mode='prepare';s.slots=[];s.index=0;s.held.clear()}
 function start(s){if(s.slots.length!==s.available.length){prepare(s);return false}const l=LINES[s.line];s.run={x:80,y:0,vx:0,speed:20,top:20,time:0,rideTime:0,score:0,combo:0,bestCombo:0,passes:0,falls:0,missed:0,used:new Set(),completed:new Set(),missedFeatures:new Set(),upHeldAt:null,hop:null,flatHop:0,takeoffArmed:false,launchY:0,launchDistance:0,health:5,rescueElapsed:0,entryX:80,coinPassed:new Set(),coins:new Set(),variety:new Set(),tricks:{},feature:null,pickerOrder:null,pickerSpeed:23,stage:0,balance:0,unstable:0,move:null,message:'',messageTime:0,flash:0,result:null};s.mode='ride';s.held.clear()}
 function pool(s,f){const type=f?.type==='jump'?'air':'press';const list=s.slots.map(id=>TRICKS.find(t=>t.id===id)).filter(t=>t&&t.type===type);return type==='press'?[...list,BASIC]:list}
@@ -25,7 +25,15 @@ const RAIL_TRACKS={
  'wide-box':[[0,36,51,3],[1,36,12,3]],'raised-box':[[0,36,46,7],[1,36,7,7]]};
 const balanceDuration=f=>2+(f?.type==='rail'?.2:0);
 function railProfile(f,t){const points=RAIL_TRACKS[f?.variant]||RAIL_TRACKS['wide-box'];t=clamp(t,0,1);let a=points[0],b=points[points.length-1];for(let i=1;i<points.length;i++)if(t<=points[i][0]){a=points[i-1];b=points[i];break}const k=(t-a[0])/(b[0]-a[0]),lerp=i=>a[i]+(b[i]-a[i])*k;return {u:lerp(1)/72,v:lerp(2)/72,x:f.x+(lerp(1)/72-.5)*37,height:lerp(3)}}
-function landingWindow(s){const i=s.line;if(i===0){const first=s.run?.feature?.id===0||s.run?.feature?.id===1;return first?{duration:1.6,from:.38,to:.99}:{duration:1.4,from:.43,to:.99}}return {duration:1.25,from:.58+i*.035,to:.98-i*.025}}
+// Each future trick can declare its own challenge level, independent of trail rating.
+function moveDifficulty(s){return clamp(Math.round(Number(s.run?.move?.difficulty)||1),1,4)}
+function challengeScale(s){return [1,.83,.65,.50][moveDifficulty(s)-1]}
+function landingWindow(s){const i=s.line,first=s.run?.feature?.id===0||s.run?.feature?.id===1;
+ const base=i===0?(first?{duration:1.6,from:.38,to:.99}:{duration:1.4,from:.43,to:.99}):{duration:1.25,from:.58+i*.035,to:.98-i*.025};
+ const scale=challengeScale(s);if(scale===1)return base;const center=(base.from+base.to)/2,half=(base.to-base.from)*scale/2;return{duration:base.duration,from:center-half,to:center+half}}
+function balanceWindow(s){const half=(s.line===0?.30:.25)*challengeScale(s);return{from:.5-half,to:.5+half}}
+function selectLineAgain(s){s.mode='select';s.run=null;s.resumeMode=null;s.exitReason=null;s.held.clear()}
+function leavePark(s,reason){s.mode='exited';s.exitReason=reason;s.run=null;s.resumeMode=null;s.held.clear()}
 function openMenu(s){if(s.run)s.run.upHeldAt=null;if(s.mode==='instructions'){s.mode='menu'}else if(s.mode==='menu'){s.mode=s.resumeMode;s.resumeMode=null}else if(['ride','trick','takeoff','balance','land','prepare'].includes(s.mode)){s.resumeMode=s.mode;s.mode='menu';s.menuIndex=0}s.held.clear()}
 function chooseLine(s,n){s.line=clamp(n,0,LINES.length-1);s.index=s.line}
 function endFeature(s,success){const r=s.run,f=r.feature;if(!f)return;
@@ -48,16 +56,17 @@ function approachSeconds(s){const r=s.run;return r?.feature?Math.max(0,(r.featur
 function approachLift(r){return r?.takeoffArmed&&r.feature?8*Math.sin(Math.PI*.5*clamp((r.y-r.launchY)/Math.max(1,r.launchDistance),0,1)):0}
 function land(s){if(s.mode!=='land')return false;const {duration,from,to}=landingWindow(s),r=s.run,t=r.stage/duration;if(t<from){r.message='Too early · B in green';r.messageTime=1;return false}const good=t<=to;endFeature(s,good);return good}
 function finish(s){if(s.mode==='results'||s.mode==='rescue'||s.mode==='rescued'||s.run?.health<=0)return;let r=s.run,l=LINES[s.line],bonus=Math.round(clamp((l.length/38+8-r.rideTime)*3,0,45)),total=r.score+bonus;
- r.result={total,featureScore:r.score,speedBonus:bonus,time:r.time,top:Math.round(r.top),passes:r.passes,missed:r.missed,falls:r.falls,coins:r.coins.size,variety:r.variety.size,combo:r.bestCombo,best:Math.max(s.best[l.id]||0,total)};s.best[l.id]=r.result.best;s.mode='results';s.held.clear()
+ const prior=s.best[l.id]||0,record=total>prior;if(record)s.recordCoins++;r.result={total,featureScore:r.score,speedBonus:bonus,time:r.time,top:Math.round(r.top),passes:r.passes,missed:r.missed,falls:r.falls,coins:r.coins.size,variety:r.variety.size,combo:r.bestCombo,best:Math.max(prior,total),record};s.best[l.id]=r.result.best;s.mode='results';s.resultIndex=0;s.held.clear()
 }
 function press(s,k){
  if(s.mode==='select'){if(k==='up'||k==='left')chooseLine(s,(s.line+2)%3);if(k==='down'||k==='right')chooseLine(s,(s.line+1)%3);if(k==='a')prepare(s);return}
- if(s.mode==='menu'){if(k==='up'||k==='down')s.menuIndex=(s.menuIndex+(k==='up'?2:1))%3;if(k==='b')openMenu(s);if(k==='a'){if(s.menuIndex===0)openMenu(s);else if(s.menuIndex===1){s.mode='instructions';s.instructionIndex=0;s.held.clear()}else{s.mode='select';s.run=null;s.resumeMode=null;s.held.clear()}}return}
+ if(s.mode==='menu'){if(k==='up'||k==='down')s.menuIndex=(s.menuIndex+(k==='up'?3:1))%4;if(k==='b')openMenu(s);if(k==='a'){if(s.menuIndex===0)openMenu(s);else if(s.menuIndex===1){s.mode='instructions';s.instructionIndex=0;s.held.clear()}else if(s.menuIndex===2)selectLineAgain(s);else leavePark(s,'leave')}return}
  if(s.mode==='instructions'){if(k==='up'||k==='left')s.instructionIndex=(s.instructionIndex+2)%3;if(k==='down'||k==='right')s.instructionIndex=(s.instructionIndex+1)%3;if(k==='a'){if(s.instructionIndex===2){s.mode='menu';s.held.clear()}else s.instructionIndex++}if(k==='b'){s.mode='menu';s.held.clear()}return}
  if(s.mode==='prepare'){const total=s.available.length;if(total&&(k==='up'||k==='left'))s.index=(s.index+total-1)%total;if(total&&(k==='down'||k==='right'))s.index=(s.index+1)%total;if(k==='a'){if(s.slots.length===total){start(s);return}const id=s.available[s.index].id;if(!s.slots.includes(id)){s.slots.push(id);const n=s.available.findIndex(t=>!s.slots.includes(t.id));if(n>=0)s.index=n;}}if(k==='b'){if(s.slots.length)s.slots.pop();else s.mode='select'}return}
  if(s.mode==='rescued'){if(k==='a'||k==='b'){s.mode='select';s.run=null;s.held.clear()}return}
  if(s.mode==='rescue')return;
- if(s.mode==='results'){if(k==='a')start(s);if(k==='b'){s.mode='select';s.held.clear()}return}
+ if(s.mode==='results'){if(k==='up'||k==='down')s.resultIndex=1-s.resultIndex;if(k==='a'){if(s.resultIndex===0)leavePark(s,'continue');else selectLineAgain(s)}if(k==='b')selectLineAgain(s);return}
+ if(s.mode==='exited'){if(k==='a'||k==='b')selectLineAgain(s);return}
  if(s.mode==='trick'){if(k==='up')s.index=(s.index+choices(s).length-1)%choices(s).length;if(k==='down')s.index=(s.index+1)%choices(s).length;if(k==='a')select(s,s.index);return}
  if(s.mode==='land'){if(k==='b')land(s);return}
  if(s.mode==='ride'&&k==='a'&&s.run&&!s.run.hop&&!s.run.flash){const r=s.run;if(r.feature){if(!r.takeoffArmed)openApproach(s,r.feature);return}const f=LINES[s.line].features.find(f=>!r.used.has(f.id)&&f.y-4>r.y);if(f&&pool(s,f).length&&f.y-4-r.y<=[48,54,44][s.line]){openApproach(s,f);return}if(r.flatHop<=0)r.flatHop=.38;return}
@@ -81,13 +90,13 @@ function tick(s,dt){if(!s.run||!['ride','trick','takeoff','balance','land','resc
   }
   if(r.y>=l.length)finish(s);
  }else if(s.mode==='takeoff'){r.stage+=dt;const k=clamp(r.stage/TAKEOFF_DURATION,0,1);r.y=r.feature.y-4+k*3;r.x=r.entryX+(railProfile(r.feature,0).x-r.entryX)*k;if(k>=1){s.mode='balance';r.stage=0;s.held.clear()}}else if(s.mode==='balance'){
-  r.stage+=dt;const phase=Math.min(1,r.stage/balanceDuration(r.feature));r.y=r.feature.y-1+phase*16;r.x=railProfile(r.feature,phase).x;const dir=Number(s.held.has('right'))-Number(s.held.has('left')),drift=((r.feature.id%2?1:-1)*(r.feature.type==='rail'?.73:.45)+Math.sin(r.stage*4.7+r.feature.id*1.7)*.52)*l.balance*(r.move?.id===BASIC.id ? .50 : 1);
+  r.stage+=dt;const phase=Math.min(1,r.stage/balanceDuration(r.feature));r.y=r.feature.y-1+phase*16;r.x=railProfile(r.feature,phase).x;const dir=Number(s.held.has('right'))-Number(s.held.has('left')),drift=((r.feature.id%2?1:-1)*(r.feature.type==='rail'?.73:.45)+Math.sin(r.stage*4.7+r.feature.id*1.7)*.52)*l.balance*(r.move?.id===BASIC.id ? .50 : 1)*(1+.23*(moveDifficulty(s)-1));
   r.balance=clamp(r.balance+(drift+dir*1.45)*dt,-1.4,1.4);
-  const safe=s.line===0?1.13:.92;r.unstable=Math.abs(r.balance)>safe?r.unstable+dt:Math.max(0,r.unstable-dt*2.5);
-  if(r.unstable>(s.line===0?.4:.27)){endFeature(s,false);return}
-  if(r.stage>=balanceDuration(r.feature)){if(Math.abs(r.balance)>(s.line===0?1.0:.85))endFeature(s,false);else beginLanding(s)}
+  const safe=(s.line===0?1.13:.92)*challengeScale(s);r.unstable=Math.abs(r.balance)>safe?r.unstable+dt:Math.max(0,r.unstable-dt*2.5);
+  if(r.unstable>(s.line===0?.4:.27)*Math.max(.65,challengeScale(s))){endFeature(s,false);return}
+  if(r.stage>=balanceDuration(r.feature)){if(Math.abs(r.balance)>(s.line===0?1.0:.85)*challengeScale(s))endFeature(s,false);else beginLanding(s)}
  }else if(s.mode==='land'){r.stage+=dt;if(r.feature.type==='jump')r.y=r.feature.y-4+Math.min(1,r.stage/landingWindow(s).duration)*19;if(r.stage>landingWindow(s).duration)endFeature(s,false)}
 }
-const api={LINES,TRICKS,JUMP,BASIC,create,prepare,start,choices,landingWindow,openMenu,chooseLine,tick,input,press,select,land,finish,clamp,approachSeconds,railProfile,balanceDuration,TAKEOFF_DURATION,approachLift};
+const api={LINES,TRICKS,JUMP,BASIC,create,prepare,start,choices,landingWindow,balanceWindow,moveDifficulty,openMenu,chooseLine,tick,input,press,select,land,finish,clamp,approachSeconds,railProfile,balanceDuration,TAKEOFF_DURATION,approachLift};
 if(typeof module!=='undefined')module.exports=api;else root.ParkEngine=api;
 })(typeof window!=='undefined'?window:globalThis);
