@@ -1,22 +1,23 @@
 const assert=require('node:assert/strict'),P=require('../dist/pipeline/engine.js'),fs=require('node:fs'),vm=require('node:vm');
 const loadout=P.TRICKS.map(t=>t.id), tick=(s,d)=>{for(let t=0;t<d;t+=.01)P.tick(s,.01)},tap=(s,k)=>{P.input(s,k,true);P.input(s,k,false)};
 function carve(s,wall){let key=wall<0?'left':'right';P.input(s,key,true);let i=0;while(!s.air){P.tick(s,.01);assert.ok(++i<500,'automatic lip launch')}P.input(s,key,false);assert.equal(s.air.wall,wall);assert.equal(s.air.pick,true)}
-function land(s,choice=0,sloppy=false){let q=s.air;for(let i=0;i<choice;i++)tap(s,'down');tap(s,'a');assert.equal(q.trick,loadout[choice]);assert.equal(q.pick,false);tick(s,q.duration*(sloppy?.53:.82));tap(s,'a');assert.equal(q.land,sloppy?'sloppy':'perfect');tick(s,q.duration*.5);assert.equal(s.air,null);assert.equal(s.crash,0)}
-assert.equal(P.LENGTH,3380);assert.equal(P.COINS.length,52);assert.ok(P.COINS.every(c=>c.d<P.LENGTH));
-let s=P.create();P.start(s);assert.equal(s.phase,'intro','loadout required');s.slots=[...loadout];P.start(s);assert.equal(s.phase,'ride');
-carve(s,-1);land(s,0);carve(s,1);land(s,1);carve(s,-1);land(s,2);assert.equal(s.landed,3);assert.equal(s.bestCombo,3);assert.equal(s.variety.size,3);assert.ok(s.score>330);assert.ok(s.peak>1);
-carve(s,1);land(s,3,true);assert.equal(s.sloppy,1);assert.equal(s.falls,0);assert.equal(s.variety.size,4);
-carve(s,-1);tap(s,'a');tick(s,s.air.duration*.18);tap(s,'a');tick(s,s.air.duration*1.1);assert.equal(s.falls,1);assert.equal(s.combo,0);tick(s,1);
-carve(s,1);tick(s,s.air.duration*1.1);assert.equal(s.falls,1,'missed picker is safe');
-let guard=0;while(s.phase==='ride'){P.tick(s,.04);assert.ok(++guard<3200)}
+function land(s,choice=0){let q=s.air;const i=q.order.indexOf(loadout[choice]);assert.ok(i>=0);for(let j=0;j<i;j++)tap(s,'down');tap(s,'a');assert.equal(q.trick,loadout[choice]);assert.equal(q.pick,false);tick(s,q.duration*.82);tap(s,'b');assert.equal(q.land,'perfect');tick(s,q.duration*.5);assert.equal(s.air,null);assert.equal(s.crash,0)}
+assert.equal(P.LENGTH,4660);assert.equal(P.COINS.length,74);assert.ok(P.COINS.every(c=>c.d<P.LENGTH));
+let s=P.create([],10);P.start(s);assert.equal(s.phase,'intro','loadout required');s.slots=[...loadout];P.start(s);assert.equal(s.phase,'ride');
+carve(s,-1);const firstOrder=[...s.air.order];assert.deepEqual([...firstOrder].sort(),[...loadout].sort());land(s,0);assert.equal(s.feedback,'NICE!');assert.ok(s.feedbackTime>0);carve(s,1);assert.ok(s.air.order.every((id,i)=>id!==firstOrder[i]));assert.deepEqual([...s.air.order].sort(),[...loadout].sort());land(s,1);carve(s,-1);land(s,2);assert.equal(s.landed,3);assert.equal(s.bestCombo,3);assert.equal(s.variety.size,3);assert.ok(s.score>330);assert.ok(s.peak>1);
+carve(s,1);land(s,3);assert.equal(s.falls,0);assert.equal(s.variety.size,4);
+carve(s,-1);tap(s,'a');tick(s,s.air.duration*.18);tap(s,'b');tick(s,s.air.duration*1.1);assert.equal(s.falls,1);assert.equal(s.feedback,'OOF!');assert.match(s.message,/Try again/);assert.equal(s.combo,0);tick(s,1);
+carve(s,1);tick(s,s.air.duration*1.1);assert.equal(s.falls,2,'missed picker wipes out');assert.equal(s.feedback,'OOF!');
+let guard=0;while(s.phase==='ride'){P.tick(s,.04);assert.ok(++guard<4200)}
 assert.equal(s.phase,'finish');assert.equal(s.distance,P.LENGTH);
 const low=P.create(loadout);P.start(low);low.speed=33;low.x=-.8;tap(low,'a');const high=P.create(loadout);P.start(high);high.speed=78;high.x=.8;tap(high,'a');assert.ok(high.air.peak>low.air.peak);
-const cancel=P.create(loadout);P.start(cancel);carve(cancel,1);tap(cancel,'b');assert.equal(cancel.air.trick,null);assert.equal(cancel.air.pick,false);tick(cancel,cancel.air.duration*1.1);assert.equal(cancel.falls,0);
-const landing=P.create(loadout);P.start(landing);carve(landing,-1);tap(landing,'a');tick(landing,landing.air.duration*.80);tap(landing,'b');assert.equal(landing.air.land,null,'B does not land trick');tap(landing,'a');assert.equal(landing.air.land,'perfect','A lands trick in green');
+const cancel=P.create(loadout);P.start(cancel);carve(cancel,1);tap(cancel,'b');assert.equal(cancel.air.trick,null);assert.equal(cancel.air.pick,false);tick(cancel,cancel.air.duration*1.1);assert.equal(cancel.falls,1);
+const landing=P.create(loadout);P.start(landing);carve(landing,-1);tap(landing,'a');tick(landing,landing.air.duration*.80);tap(landing,'a');assert.equal(landing.air.land,null,'A does not land trick');tap(landing,'b');assert.equal(landing.air.land,'perfect','B lands trick in green');
+const missedLanding=P.create(loadout);P.start(missedLanding);carve(missedLanding,1);tap(missedLanding,'a');tick(missedLanding,missedLanding.air.duration*1.02);assert.equal(missedLanding.feedback,'OOF!');assert.equal(missedLanding.falls,1);assert.match(missedLanding.message,/Try again/);
 let q=P.create(loadout);P.start(q);let ground=P.COINS.find(c=>!c.h);q.distance=ground.d-5;q.x=ground.x;P.tick(q,.06);assert.ok(q.coins.has(ground.id));P.tick(q,.06);assert.equal(q.coins.size,1,'coin cannot be collected twice');
 let miss=P.create(loadout);P.start(miss);miss.distance=ground.d-5;miss.x=.65;P.tick(miss,.06);assert.equal(miss.coins.size,0,'ground coin requires actual lateral contact');
 let c=P.COINS.find(c=>c.h>0);let air=P.create(loadout);P.start(air);air.distance=c.d-5;air.x=c.x;air.speed=45;P.tick(air,.06);assert.ok(!air.coins.has(c.id),'ground rider cannot collect air coin');air.air={wall:Math.sign(c.x),t:.45,duration:1.8,peak:c.h/.7071,trick:null,land:null,cursor:0,pick:true};air.distance=c.d-5;P.tick(air,.06);assert.ok(air.coins.has(c.id),'air coin contact collects');let noContact=P.create(loadout);P.start(noContact);noContact.distance=c.d-5;noContact.x=-c.x;noContact.air={...air.air,t:.45};P.tick(noContact,.06);assert.ok(!noContact.coins.has(c.id),'wrong wall cannot collect');
-console.log('PASS loadout, automatic airborne picker, combo/variety, momentum height, sloppy/safe landings, bad landing wipeout, finish and real ground/air coin contacts.');
+console.log('PASS loadout, automatic airborne picker, combo/variety, momentum height, strict missed picker/landing wipeouts, B to land, finish and real ground/air coin contacts.');
 let draws=0,raf;const nodes=new Map,events={},store=new Map();let ctx=new Proxy({}, {get:(o,k)=>o[k]||(()=>draws++),set:(o,k,v)=>(o[k]=v,true)});
 function el(id){if(!nodes.has(id))nodes.set(id,{getContext:()=>ctx,classList:{add(){},remove(){},toggle(){}},addEventListener(k,h){this[k]=h},setPointerCapture(){}});return nodes.get(id)}
 let buttons=['up','down','left','right','a','b'].map(k=>Object.assign(el(k),{dataset:{key:k}}));
@@ -24,8 +25,8 @@ let vmctx=vm.createContext({Pipeline:P,document:{getElementById:el,querySelector
 vm.runInContext(fs.readFileSync('dist/pipeline/game.js','utf8'),vmctx);let r=s=>vm.runInContext(s,vmctx);
 function press(k){const e={pointerId:1,preventDefault(){}};el(k).pointerdown(e);el(k).pointerup(e)}
 assert.match(el('overlay').innerHTML,/Prepare tricks/);press('a');assert.match(el('overlay').innerHTML,/TRICKS/);for(let i=0;i<4;i++)press('a');assert.equal(r('state.slots.length'),4);press('a');assert.equal(r('state.phase'),'ride');
-const e={pointerId:1,preventDefault(){}};el('left').pointerdown(e);for(let i=1;i<35;i++)raf(i*40);el('left').pointerup(e);assert.ok(r('state.air'));assert.match(el('overlay').innerHTML,/airmenu/);press('down');press('a');assert.equal(r('state.air.trick'),'nollie');assert.ok(draws>100);
+const e={pointerId:1,preventDefault(){}};el('left').pointerdown(e);for(let i=1;i<35;i++)raf(i*40);el('left').pointerup(e);assert.ok(r('state.air'));assert.match(el('overlay').innerHTML,/airmenu/);const expected=r('state.air.order[1]');press('down');press('a');assert.equal(r('state.air.trick'),expected);assert.ok(draws>100);
 el('m').onclick();assert.equal(r('menuOpen'),true);const d=r('state.distance');raf(1440);assert.equal(r('state.distance'),d);press('b');assert.equal(r('menuOpen'),false);
-r('state.score=777;state.phase="finish"');raf(1480);assert.match(el('overlay').innerHTML,/RUN COMPLETE/);assert.equal(store.get('pipeline-demo-best-v2'),'777');press('a');assert.equal(r('state.phase'),'prepare');assert.equal(r('state.score'),0);
+r('state.score=777;state.phase="finish"');raf(1480);assert.match(el('overlay').innerHTML,/RUN COMPLETE/);assert.equal(store.get('pipeline-demo-best-v3'),'777');press('a');assert.equal(r('state.phase'),'prepare');assert.equal(r('state.score'),0);
 assert.match(fs.readFileSync('dist/pipeline/index.html','utf8'),/<footer><small>PIPELINE DEMO<\/small><button id="m">MENU<\/button><small>\/{7}<\/small><\/footer>/);assert.doesNotMatch(fs.readFileSync('dist/pipeline/game.js','utf8'),/\$\('start'\)\.onclick/);
 console.log('PASS physical D-pad/A loadout and trick selection, menu pause, results/best/replay, original console footer.');

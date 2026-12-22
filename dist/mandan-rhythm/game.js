@@ -70,8 +70,8 @@
   overlay.hidden=false;
   if(state==='choose'){
     let items=['Carry board','Equip splitboard'+(!owned?' (locked)':'')];
-    overlay.innerHTML='<div class="panel"><h1>RHYTHM CLIMB</h1><p class="secondary">'+'How do you want to climb?'+'</p>'+rows(items)+'<p class="secondary">'+(menuMessage||'↑ ↓ Select · A Confirm')+'</p></div>';
-    setHint('D-pad select · A confirm');
+    overlay.innerHTML='<div class="panel"><h1>RHYTHM CLIMB</h1><p class="secondary">'+'How do you want to climb?'+'</p>'+rows(items)+(menuMessage?'<p class="secondary">'+menuMessage+'</p>':'')+'</div>';
+    setHint('Choose your gear');
   }else if(state==='pause'){
     overlay.innerHTML='<div class="panel"><h1>PAUSED</h1>'+rows(['Resume','Rest (+32 energy)','Restart hike',embedded?'Leave hike':'Gear menu'])+'</div>';setHint('↑ ↓ Select · A Confirm');
   }else if(state==='done'){
