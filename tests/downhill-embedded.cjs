@@ -170,3 +170,43 @@ villageRun();run('const g0=segment.gates[0];let gx=center(g0.y)+g0.offset+18;che
 villageRun();run('let bypass=segment.gates[1],bx=center(bypass.y)+bypass.offset+43;checkTerrain(bx,bypass.y-2,bx,bypass.y+2)');assert.equal(run('run.gateScore'),0);assert.equal(run('run.penalties'),0);
 run('travelTo("stampede-merge")');assert.equal(run('segment.gates.length'),0);assert.equal(run('segment.scenery.length'),0);
 console.log('PASS Outlaw village three distinct gates +30 capped points, solid support collision, optional bypass, scorecard, and no gates in merged Stampede');
+// Persistent injury: every distinct wipeout loses exactly one heart, not every
+// overlap frame. Death pauses all ordinary gameplay, then rescue heals explicitly.
+function injuredRun(health,id,clinicMove=null){run('initialized=false;exitSent=false;run=null;mode="set";paused=false');msg({type:'sundance-run-init',runId:id,route:fixture,progress:trained,health,equipment:{},clinicMove});run('start()')}
+injuredRun(3,'health-cross');assert.equal(run('health'),3);assert.equal((run('heartHUD()').match(/filled/g)||[]).length,3);
+run('wipeout("tree");wipeout("tree")');assert.equal(run('health'),2);assert.equal(events.filter(e=>e.type==='sundance:health'&&e.runId==='health-cross').length,1);
+run('travelTo("right")');assert.equal(run('health'),2);run('exitRun()');assert.equal(events.filter(e=>e.type==='sundance-run-exit'&&e.runId==='health-cross').at(-1).health,2);
+injuredRun(2,'healthy-finish');run('run.trickScore=300;run.elapsed=40;finish()');
+const normalHealth=events.find(e=>e.type==='sundance-run-complete'&&e.runId==='healthy-finish');assert.equal(normalHealth.health,2);assert.equal(normalHealth.result.health,2);
+injuredRun(5,'patrol-rescue');
+for(let i=0;i<5;i++)run('run.crash=0;wipeout("rock")');
+assert.equal(run('health'),0);assert.equal(run('mode'),'rescue');assert.equal(run('riderPose()'),'wipeout');
+assert.deepEqual(events.filter(e=>e.type==='sundance:health'&&e.runId==='patrol-rescue').map(e=>e.health),[4,3,2,1,0]);
+run('finish();exitRun();down("right");pauseRun(true)');assert.equal(run('mode'),'rescue');assert.equal(run('paused'),false);
+run('rescueFrame(2.5)');assert.equal(run('rescue.phase'),'load');run('rescueFrame(.8)');assert.equal(run('rescue.phase'),'depart');run('rescueFrame(3)');assert.equal(run('health'),5);
+const rescues=events.filter(e=>e.type==='sundance:patrol-rescue'&&e.runId==='patrol-rescue');assert.equal(rescues.length,1);assert.equal(rescues[0].health,5);assert.equal(rescues[0].previousHealth,0);
+run('rescueFrame(10);finish();exitRun()');assert.equal(events.filter(e=>e.type==='sundance:patrol-rescue'&&e.runId==='patrol-rescue').length,1);
+assert.equal(events.filter(e=>['sundance-run-complete','sundance-run-exit'].includes(e.type)&&e.runId==='patrol-rescue').length,0);
+injuredRun(1,'clinic-rescue','ollie');run('wipeout("mogul");rescueFrame(6.3)');assert.equal(events.find(e=>e.type==='sundance:patrol-rescue'&&e.runId==='clinic-rescue').clinicMove,'ollie');assert.equal(events.filter(e=>e.type==='sundance-run-complete'&&e.runId==='clinic-rescue').length,0);
+injuredRun(0,'resume-injured');assert.equal(run('mode'),'rescue');
+console.log('PASS persistent health initialization, hearts, duplicate wipeout guard, segment/exit/complete health, five-heart rescue animation and no payout, clinic rescue and zero-heart resume');
+// Sled artwork has left-facing handles, so both empty and loaded frames must
+// mirror on right turns; sled precedes skier in the draw stack.
+run('let patrolDraws=[];const origPatrolSprite=patrolSprite;patrolSprite=(...args)=>{patrolDraws.push(args);origPatrolSprite(...args)}');
+for(const [elapsed,loaded,right] of [[.1,false,true],[.6,false,false],[3.3,true,true],[3.8,true,false]]){
+ run('patrolDraws=[];rescue.elapsed='+elapsed+';rescueFrame(0)');
+ const draws=JSON.parse(run('JSON.stringify(patrolDraws)'));
+ assert.equal(draws[0][0],loaded?'patrol-sled-loaded':'patrol-sled-empty');assert.equal(draws[0][4],right);
+ assert.equal(draws[1][0],right?'patrol-ski-right':'patrol-ski-left');
+ assert.ok(Math.abs(draws[0][1]-draws[1][1])<=18.01);
+}
+console.log('PASS empty/loaded sled mirrored with direction, continuous trailing positions, correct painter order');
+// Last-heart injury reduces regular and boosted downhill speed 10%, not steering.
+injuredRun(1,'last-heart-speed');
+assert.equal(run('injurySpeed()'),.9);
+run('run.speed=60;press("down")');assert.ok(Math.abs(run('run.speed')-57.6)<.001);
+run('run.speed=32;run.y=0;last=1000;loop(1050)');assert.ok(Math.abs(run('run.speed')-28.8)<.001);
+run('held.add("right");run.vx=0;last=1050;loop(1100)');assert.equal(run('run.vx'),12.25);
+injuredRun(2,'two-heart-speed');assert.equal(run('injurySpeed()'),1);
+run('run.speed=60;press("down")');assert.equal(run('run.speed'),64);
+console.log('PASS last-heart 10% speed handicap, normal steering and 2+ hearts unchanged');

@@ -541,3 +541,73 @@ run("close();enter('midway',224,96);for(let i=0;i<150&&screen==='world';i++)move
 assert.equal(run('downhillSession.route.id'),'outlaw-trail');run("leaveDownhill();enter('midway',224,96);for(let i=0;i<150&&screen==='world';i++)move(1,0,5)");
 assert.equal(run('downhillSession.route.id'),'stampede');run('leaveDownhill()');
 console.log('PASS actual scooting path from the central spawn to both runs');
+
+// Build 41: hearts, Ski Shop first aid, named snapshots and terminal Ski Patrol rescue.
+assert.equal(run('health'),5,'old/current saves without a heart field default to five');
+assert.equal(run("inventory().some(it=>it.id===FIRST_AID_ID)"),false);
+run("close();enter('rentals',129,87);coins=20;shopTalk();select()");
+assert.equal(run("browseList().filter(it=>it.id===FIRST_AID_ID).length"),1);
+run("cursor=browseList().findIndex(it=>it.id===FIRST_AID_ID);inspectBrowse();confirmBrowse();select()");
+assert.equal(run('firstAidCharges'),3);assert.equal(run('coins'),14);
+assert.equal(run("browseList().some(it=>it.id===FIRST_AID_ID)"),false);
+assert.equal(run("sellList().some(it=>it.id===FIRST_AID_ID)"),false);
+run("selected=FIRST_AID_ID;screen='item';select()");
+assert.equal(run('firstAidCharges'),3,'full hearts never use a charge');assert.match(run('dialogue[0]'),/No first aid used/);
+run("select();applyRunHealth(2);select()");
+assert.equal(run('health'),4);assert.equal(run('firstAidCharges'),2);
+run("select();select()");
+assert.equal(run('health'),5);assert.equal(run('firstAidCharges'),1);
+run("select();applyRunHealth(1);select();select()");
+assert.equal(run('firstAidCharges'),0);assert.equal(run('health'),3);assert.equal(run('screen'),'bag');
+assert.equal(run("inventory().some(it=>it.id===FIRST_AID_ID)"),false);
+assert.equal(run("browseList().some(it=>it.id===FIRST_AID_ID)"),true,'spent kits can be replaced');
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).health,3);
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).firstAidCharges,0);
+run("close();enter('yurt',104,135)");
+assert.equal(run('health'),3,'ordinary yurt entry preserves health');
+walkTo('firstAidStation');assert.equal(run('health'),5);assert.equal(run('area'),'yurt','aid leaves the real yurt intact');run('close()');
+run("applyRunHealth(2);aidStation({area:'schoolApproach',x:24,y:192});close()");
+assert.equal(run('health'),5);assert.equal(run('area'),'schoolApproach','future doorway service needs no interior');
+assert.equal(run('valid(player.x,player.y)'),true);
+assert.equal(run('acceptCamAid()'),false);assert.equal(run('camAidCharges'),3);
+for(let i=0;i<3;i++){
+ run("close();applyRunHealth(1);camFire();cursor=responses.findIndex(r=>r.label==='Do you have first aid?');select()");
+ assert.equal(run('health'),3);assert.equal(run('camAidCharges'),2-i);
+}
+run("close();applyRunHealth(2);camFire();cursor=responses.findIndex(r=>r.label==='Do you have first aid?');select()");
+assert.equal(run('health'),2);assert.equal(run('camAidCharges'),0);assert.match(run('dialogue[0]'),/out of supplies/);
+run("close();firstAidCharges=1;saveNamedSlot('Health A');aidStation();close();firstAidCharges=3;camAidCharges=3;saveNamedSlot('Health B')");
+const savedHealth=name=>JSON.parse(JSON.parse(cache.get('sundance-named-saves-v1')).find(x=>x.name===name).data['sundance-v10-progress']);
+assert.deepEqual([savedHealth('Health A').health,savedHealth('Health A').firstAidCharges,savedHealth('Health A').camAidCharges],[2,1,0]);
+assert.deepEqual([savedHealth('Health B').health,savedHealth('Health B').firstAidCharges,savedHealth('Health B').camAidCharges],[5,3,3]);
+
+// The actual message handler rejects spoofed, stale and increasing health values.
+run("close();applyRunHealth(4);enter('midway',44,86);launchDownhill();globalThis.emits=[];downhillSession.frame.contentWindow={postMessage:(m)=>emits.push(m)};globalThis.frameMsg=(data,origin='')=>handleDownhillMessage({source:downhillSession.frame.contentWindow,origin,data:{runId:downhillSession.id,...data}})");
+run("frameMsg({type:'sundance-run-ready'})");assert.equal(run('emits[0].health'),4);
+run("frameMsg({type:'sundance:health',health:2},'https://foreign.invalid');frameMsg({type:'sundance:health',health:1,runId:'stale'});frameMsg({type:'sundance:health',health:5});frameMsg({type:'sundance:health',health:1.5})");
+assert.equal(run('health'),4);
+run("frameMsg({type:'sundance:health',health:3});frameMsg({type:'sundance-run-exit',health:2})");
+assert.equal(run('health'),2);assert.equal(run('downhillSession'),null);
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).health,2,'normal abort retains injury');
+
+run("close();enter('midway',44,86);launchDownhill();downhillSession.frame.contentWindow={postMessage:(m)=>emits.push(m)};frameMsg({type:'sundance-run-ready'})");
+let heartBank=run('coins'),marksBefore=run('JSON.stringify(runMarks)'),sunsBefore=run('sunTotal()');
+run("frameMsg({type:'sundance:health',health:0})");
+assert.equal(run('health'),0);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).health,0);
+run("toggleDownhillPause();frameMsg({type:'sundance-run-complete',health:5,result:{routeId:'stampede',score:999,coins:3,sunEligible:true}});frameMsg({type:'sundance-run-exit',health:5})");
+assert.equal(run('screen'),'downhill');assert.equal(run('downhillSession.paid'),false);
+run("frameMsg({type:'sundance:patrol-rescue',health:5,previousHealth:0,routeId:'stampede'})");
+assert.equal(run('health'),5);assert.equal(run('downhillSession'),null);assert.equal(run('area'),'schoolApproach');assert.equal(run('valid(player.x,player.y)'),true);
+assert.equal(run('coins'),heartBank);assert.equal(run('JSON.stringify(runMarks)'),marksBefore);assert.equal(run('sunTotal()'),sunsBefore);
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).health,5);
+assert.match(run('dialogue[0]'),/Ski Patrol.*Five hearts restored/);
+assert.equal(run("document.querySelector('.health-hud').innerHTML.match(/health-heart filled/g).length"),5);
+assert.match(run("document.querySelector('.health-hud').innerHTML"),/filling/);
+
+// A closed/reloaded session during rescue still returns to safety, without a payout.
+run("close();enter('midway',44,86);applyRunHealth(0);saveLocation()");
+const interrupted=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
+vm.runInContext(source,interrupted);
+assert.equal(vm.runInContext('health',interrupted),5);assert.equal(vm.runInContext('area',interrupted),'schoolApproach');
+assert.equal(vm.runInContext('coins',interrupted),heartBank);assert.equal(vm.runInContext('JSON.stringify(runMarks)',interrupted),marksBefore);
+console.log('PASS five hearts, Ski Shop kit (3 charges), yurt/Cam first aid, independent named slots, authenticated downhill health, no-reward zero-heart rescue and reload recovery.');

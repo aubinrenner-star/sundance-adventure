@@ -60,4 +60,8 @@ html,body{height:100%;width:100%;padding:0;margin:0;overflow:hidden;display:bloc
 .finish-panel .scorecard{font-size:5.4cqw}.finish-panel .title{white-space:nowrap}.clinic-demo{width:30cqw;height:28cqw;object-fit:contain;image-rendering:pixelated}
 
 .clinic-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:9}.clinic-confetti i{position:absolute;left:var(--x);top:-6%;width:1.7cqw;height:2.1cqw;background:var(--color);animation:clinic-party 1.65s var(--delay) ease-in 1 both}@keyframes clinic-party{0%{transform:translateY(0) rotate(0);opacity:1}85%{opacity:1}100%{transform:translateY(110cqw) rotate(var(--spin));opacity:0}}@media(prefers-reduced-motion:reduce){.clinic-confetti i{animation:none;top:var(--x);opacity:.5}}
+
+.run-hearts{display:inline-flex;align-items:center;gap:2px;flex-shrink:0;line-height:1}
+.run-heart{height:clamp(6px,3.4cqw,12px);width:clamp(6px,3.4cqw,12px);display:block;clip-path:polygon(0 18%,18% 18%,18% 0,42% 0,42% 18%,58% 18%,58% 0,82% 0,82% 18%,100% 18%,100% 52%,50% 100%,0 52%);background:#9d2c42}
+.run-heart.empty{background:#b3bcc3}
 </style></head><body><div class="screen" id="screen"><canvas id="slope" width="320" height="288"></canvas><div id="ui"></div></div><div id="hint" aria-live="polite"></div><script src="assets/sprites-v14.js"></script><script src="downhill/game.js"></script></body></html>
