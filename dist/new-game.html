@@ -157,7 +157,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 111</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 112</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/dialogue-sheet.js?v=91"></script><script src="assets/lift-ride-v35.js?v=91"></script><script src="assets/trail-routes-v35.js?v=86"></script><script src="assets/mountain-hubs-v50.js"></script><script src="assets/bearclaw-rooms-v85.js?v=94"></script><script src="assets/bearclaw-market-v87.js?v=91"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -647,7 +647,7 @@ function freshStart(){
  if(!explicit)return false;
  let success=false;
  try{replaceActive({},'Before new game');success=true}catch{saveStartupWarning='Could not safely archive the previous game. Your current save was kept.'}
- try{history.replaceState(null,'','./index.html?build=111')}catch{}
+ try{history.replaceState(null,'','./index.html?build=112')}catch{}
  return success
 }
 const newGameThisLoad=freshStart();
@@ -901,7 +901,7 @@ function flushActive(){if(saveWritesPaused)return;const loc=saveLocation(),prog=
 function navigateActive(){
  // Keep this running page paused until its replacement has loaded.
  saveWritesPaused=true;restoringNamedSave=true;
- if(typeof location!=='undefined'){try{if(typeof location.replace==='function')location.replace('./index.html?build=111');else location.assign('./index.html?build=111')}catch{titleFailure('Saved. Please reopen the game to continue.')}}
+ if(typeof location!=='undefined'){try{if(typeof location.replace==='function')location.replace('./index.html?build=112');else location.assign('./index.html?build=112')}catch{titleFailure('Saved. Please reopen the game to continue.')}}
  return true
 }
 function titleFailure(message){titleNotice=message;screen='title';cursor=0;previousKey='';renderOverlay();return false}
@@ -1335,6 +1335,10 @@ let nadiaBarked=false,nadiaFacingBlake=false;
 function daniTalk(){say([dialogueText("dani.clinic.greeting")],[{label:dialogueText("dani.clinic.yes"),action:()=>say([dialogueText("dani.clinic.choose")],[...Object.entries(clinicMoves).map(([id,name])=>({label:name+(downhillProgress.learned.includes(id)?' ✓':(' '+(clinicLandings[id]||0)+'/2')),action:()=>launchClinic(id)})),{label:'Leave',action:close}])},{label:dialogueText("dani.clinic.later"),action:close}])}
 function nadiaTalk(){if(nadiaDeparted)return close();const greet=()=>{nadiaFacingBlake=true;say([dialogueText("nadia.greeting")],downhillProgress.learned.includes('nosepress')?[{label:dialogueText("nadia.already"),action:()=>say([dialogueText("nadia.trick")])},{label:dialogueText("nadia.later"),action:close}]:[{label:dialogueText("nadia.teach"),action:()=>{teachTrick('nosepress');say([dialogueText("nadia.trick")])}},{label:dialogueText("nadia.later"),action:close}]);};if(!nadiaBarked){nadiaBarked=true;say([dialogueText("nadia.student.russian")],[],false,greet)}else greet()}
 function nadiaApproach(){if(area==='midway'&&screen==='world'&&!nadiaDeparted&&!nadiaBarked&&Math.hypot(player.x-390,player.y-81)<=27){nadiaBarked=true;clear();say([dialogueText("nadia.student.russian")]);return true}return false}
+// Opening dialogue is live; the challenge unlock awaits the approved animation.
+function brettPreviewTalk(){
+ say([dialogueText("brett.tamedog.greeting")],[{label:dialogueText("brett.tamedog.question"),action:()=>say([dialogueText("brett.tamedog.explain"),dialogueText("brett.tamedog.condition")],[{label:dialogueText("brett.tamedog.later"),action:close}])},{label:dialogueText("brett.tamedog.later"),action:close}])
+}
 function talk(e){
  switch(e.type){
  case 'ticket': ticket();break;
@@ -1387,7 +1391,7 @@ function talk(e){
  case 'bearclawDeckCabin':enterBearclawInterior(true);break;
  case 'bearclawDeckExit':leaveBearclaw(true);break;
  case 'bearclawCounter':bearclawTalk();break;
- case 'brett':say(['Hey, Blake!']);break;
+ case 'brett':brettPreviewTalk();break;
  case 'bearclawSeat':say(['A good spot to rest.']);break;
  case 'bearclawView':say(['What a view!']);break;
  case 'mountainInfo':say(e.lines||[e.name||'Enjoy the mountain.']);break;
