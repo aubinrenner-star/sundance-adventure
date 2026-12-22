@@ -415,7 +415,7 @@ function rescueFrame(dt){
  drawVillage(run.y,true);
  relayHint();
 }
-function rjPosition(){if(!rjEncounterEnabled||segment?.id!=='bishop-bowl')return null;const y=segment.length*.5;return {x:Math.max(34,Math.min(133,center(y)+20)),y}}
+function rjPosition(){if(!rjEncounterEnabled||segment?.id!=='bishop-bowl')return null;const y=segment.length*.5;return {x:Math.max(27,Math.min(133,center(y)-(segment.trailHalfWidth||43)-8)),y}}
 function updateRJCompanion(dt){
  // Cosmetic only: RJ does not enter the player's hazard, gear, trick or coin systems.
  if(!rjCompanion||!run||!segment||!['ride','air','perform','fork'].includes(mode))return;
@@ -428,10 +428,11 @@ function drawRJ(sceneY,t=performance.now()){
  const f=rjCompanion?Math.max(0,Math.min(1,(t-r.popAt)/620)):1;
  const height=rjCompanion?Math.round(Math.sin(f*Math.PI)*12):0;
  if(rjCompanion&&f>0){g.fillStyle='#d4e6f2';g.fillRect(p.x-5,p.y+1,10,2);if(f<.75){g.fillStyle='#f6fbff';g.fillRect(p.x-9,p.y-2,3,2);g.fillRect(p.x+7,p.y-3,3,2)}}
- const art=rjCompanion?rjStanding:rjSnowbank;if(art.complete&&art.naturalWidth){const h=rjCompanion?20:Math.round(45*art.naturalHeight/art.naturalWidth),w=rjCompanion?Math.round(h*art.naturalWidth/art.naturalHeight):45;sprite(art,p.x-w/2,p.y-h-height,w,h)}else if(rjCompanion){g.fillStyle='#334b63';g.fillRect(p.x-3,p.y-18-height,6,5);g.fillStyle='#8897b9';g.fillRect(p.x-4,p.y-13-height,8,7);g.fillStyle='#c72d31';g.fillRect(p.x-3,p.y-6-height,2,5);g.fillRect(p.x+1,p.y-6-height,2,5);g.fillRect(p.x-5,p.y-1-height,10,1)}else{g.fillStyle='#d4e6f2';g.fillRect(p.x-14,p.y-5,28,5);g.fillStyle='#c72d31';g.fillRect(p.x-4,p.y-19,3,16);g.fillRect(p.x+3,p.y-17,3,14)}
+ const art=rjCompanion?rjStanding:rjSnowbank;if(art.complete&&art.naturalWidth){const h=rjCompanion?20:Math.round(52*art.naturalHeight/art.naturalWidth),w=rjCompanion?Math.round(h*art.naturalWidth/art.naturalHeight):52;sprite(art,p.x-w/2,p.y-h-height,w,h)}else if(rjCompanion){g.fillStyle='#334b63';g.fillRect(p.x-3,p.y-18-height,6,5);g.fillStyle='#8897b9';g.fillRect(p.x-4,p.y-13-height,8,7);g.fillStyle='#c72d31';g.fillRect(p.x-3,p.y-6-height,2,5);g.fillRect(p.x+1,p.y-6-height,2,5);g.fillRect(p.x-5,p.y-1-height,10,1)}else{g.fillStyle='#d4e6f2';g.fillRect(p.x-14,p.y-5,28,5);g.fillStyle='#c72d31';g.fillRect(p.x-4,p.y-19,3,16);g.fillRect(p.x+3,p.y-17,3,14)}
+ if(!rjCompanion){const y=Math.round(r.y/29)*29,x=center(y)-64,near=backgroundTreeRect(x,y,sceneY);sprite(pine,near.x,near.y,near.w,near.h)}
 }
 function renderRJPop(t){snow(run.y);drawLost(run.y);drawGraves(run.y);drawVillage(run.y,false);drawRJ(run.y,t);const p=project(run.x,run.y,run.y);drawRider('brake',p.x,p.y);drawVillage(run.y,true)}
-function maybeRJEncounter(t){const r=rjPosition();if(!rjEncounterEnabled||!r||!run||run.rjOffered||mode!=='ride'||run.crash>0||run.hop||run.y<r.y)return false;run.rjOffered=true;run.speed=0;run.vx=0;run.x=r.x-24;run.y=r.y+3;run.upHeldAt=null;snow(run.y);drawLost(run.y);drawGraves(run.y);drawVillage(run.y,false);drawRJ(run.y);const p=project(run.x,run.y,run.y);drawRider('brake',p.x,p.y);drawVillage(run.y,true);pauseRun(true,t);send('sundance-rj-encounter',{segmentId:segment.id});return true}
+function maybeRJEncounter(t){const r=rjPosition();if(!rjEncounterEnabled||!r||!run||run.rjOffered||mode!=='ride'||run.crash>0||run.hop||run.y<r.y)return false;run.rjOffered=true;run.speed=0;run.vx=0;run.x=r.x+30;run.y=r.y+3;run.upHeldAt=null;snow(run.y);drawLost(run.y);drawGraves(run.y);drawVillage(run.y,false);drawRJ(run.y);const p=project(run.x,run.y,run.y);drawRider('brake',p.x,p.y);drawVillage(run.y,true);pauseRun(true,t);send('sundance-rj-encounter',{segmentId:segment.id});return true}
 function loop(t){updateLostToast(t);if(mode==='pipeline'){last=t;requestAnimationFrame(loop);return}if(paused||exitSent){if(paused&&rjCompanion?.popping){renderRJPop(t);if(t-rjCompanion.popAt>=620)rjCompanion.popping=false}last=t;requestAnimationFrame(loop);return}if(padKey&&(mode==='set'||mode==='air'||mode==='library'||mode==='fork')&&t>=padRepeatAt){press(padKey);padRepeatAt=t+135}let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
  if(mode==='rescue'){rescueFrame(dt);requestAnimationFrame(loop);return}
  if(run&&(['ride','air','perform'].includes(mode)||(mode==='fork'&&forkChoice?.limit!==null)))run.elapsed+=dt;

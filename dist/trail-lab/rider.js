@@ -114,7 +114,7 @@ function normalizeRoute(raw){
  if(!defs)return {id,name,difficulty,preview:true,segments:[{id:'intro',name,difficulty,length:LAB_END,centerline:null,features:LAB_FEATURES,hazards:LAB_HAZARDS,coins:LAB_COINS,fork:null}],startSegment:'intro'};
  let segs=defs.map((s,i)=>{
   let len=num(s.length,LAB_END,30,100000),list=(src,fn)=>Array.isArray(src)?src.map(fn):[];
-  return {id:String(s.id||'seg'+i),name:String(s.name||name),difficulty:grade(s.difficulty||difficulty),length:len,wooded:!!s.wooded,trailHalfWidth:num(s.trailHalfWidth,s.wooded?39:48,24,62),labForest:s.labForest||'',labEdgeDrag:!!s.labEdgeDrag,labWidth:list(s.labWidth,p=>({y:num(p.y,0,0,len),w:num(p.w,39,24,62)})),flatPatches:list(s.flatPatches,p=>({from:num(p.from,0,0,len),to:num(p.to,0,0,len),factor:num(p.factor,1,.65,1),scoot:!!p.scoot})).filter(p=>p.to>p.from),next:s.next==null?null:String(s.next),
+  return {id:String(s.id||'seg'+i),name:String(s.name||name),difficulty:grade(s.difficulty||difficulty),length:len,wooded:!!s.wooded,trailHalfWidth:num(s.trailHalfWidth,s.wooded?39:48,24,62),labForest:s.labForest||'',labEdgeDrag:!!s.labEdgeDrag,labWidth:list(s.labWidth,p=>({y:num(p.y,0,0,len),w:num(p.w,39,24,s.labForest==='bowl'?72:62)})),flatPatches:list(s.flatPatches,p=>({from:num(p.from,0,0,len),to:num(p.to,0,0,len),factor:num(p.factor,1,.65,1),scoot:!!p.scoot})).filter(p=>p.to>p.from),next:s.next==null?null:String(s.next),
    centerline:Array.isArray(s.centerline)?s.centerline.filter(p=>Number.isFinite(Number(p.y))&&Number.isFinite(Number(p.x))).map(p=>({y:num(p.y,0,0,len),x:num(p.x,80,20,140)})).sort((a,b)=>a.y-b.y):null,
    features:list(s.features,(p,i)=>({id:String(p.id||'f'+i),y:num(p.y,0,0,len),kind:['jump','bump','cliff','rail','box'].includes(p.kind)?p.kind:'bump',offset:num(p.offset,0,-48,48),width:num(p.width,28,4,60),...(String(s.id)==='snow-stake'&&p.id==='snow-stake-stump'&&p.art==='snow-stump'&&p.kind==='jump'?{art:'snow-stump'}:{})})),
    hazards:list(s.hazards,(p,i)=>({id:String(p.id||'h'+i),y:num(p.y,0,0,len),x:num(p.x,80,18,142),kind:['tree','rock','mogul'].includes(p.kind)?p.kind:'rock',r:num(p.r,6,3,20)})),
@@ -280,9 +280,28 @@ function drawGraves(sceneY){for(const d of segment?.scenery||[]){const im=villag
 function labWidth(y){const a=segment.labWidth||[];if(!a.length)return segment.trailHalfWidth;if(y<=a[0].y)return a[0].w;for(let i=1;i<a.length;i++){if(y<=a[i].y){const p=a[i-1],q=a[i];return p.w+(q.w-p.w)*(y-p.y)/Math.max(1,q.y-p.y)}}return a.at(-1).w}
 function labEdgeFactor(){if(!segment?.labEdgeDrag||!run)return 1;const over=Math.abs(run.x-center(run.y))-labWidth(run.y);return over>0?Math.max(.53,1-over/36):1}
 function drawAspen(x,y,sceneY,seed){const p=project(x,y,sceneY),h=21+(seed%8),w=2+(seed%2),left=p.x-w/2;g.fillStyle='#b6cad2';g.fillRect(p.x-6,p.y+1,13,2);g.fillStyle='#6b7d81';g.fillRect(left-1,p.y-h,w+2,h);g.fillStyle='#e4ddd0';g.fillRect(left,p.y-h,w,h);g.fillStyle='#596c73';for(let i=5;i<h-2;i+=7)g.fillRect(left,p.y-i,w,1);for(let j=0;j<3;j++){let yy=p.y-h+5+j*6,side=(j+seed)%2?1:-1;g.fillStyle='#7b8890';for(let k=1;k<6;k++)g.fillRect(p.x+side*k,yy-k,1,2);g.fillStyle='#d9e8ec';g.fillRect(p.x+side*5-2,yy-5,5,2)}}
+// Open bowl cross-section: powder floor with softly cupped banks. The
+// shape is a compressed scenic interpretation, not a surveyed cross-section.
+function drawBowlSlice(y,sceneY){
+ const c=center(y),w=labWidth(y),p=project(c,y,sceneY),row=p.y;
+ function band(l,r,color){const a=project(c+l,y,sceneY),b=project(c+r,y,sceneY);g.fillStyle=color;g.fillRect(a.x,row,Math.max(1,b.x-a.x),4)}
+ // A little asymmetric relief makes the basin feel terrain-shaped, not a
+ // symmetrical paved stripe. Physics still uses the authored bowl width.
+ const left=7*Math.sin(y/37),right=8*Math.cos(y/51);
+ band(-w-22,w+22,'#b5cdda');
+ band(-w-8+left,w+8+right,'#c7dce6');
+ band(-w*.84+left,w*.84+right,'#e0edf3');
+ band(-w*.60+left,w*.63+right,'#f2f8fa');
+ // Wind lips on the outer shoulders, stable in world coordinates.
+ if(Math.floor(y/3)%9===0){band(-w*.93+left,-w*.74+left,'#d9e8ef');band(w*.76+right,w*.91+right,'#c4dce8')}
+ // Short drifting powder marks, no groomed center line or fixed lane.
+ const seed=Math.abs(Math.round(y/3))*13;
+ if(seed%7===0){const x=c+((seed*17)%101-50)*w/62,mark=project(x,y,sceneY);g.fillStyle='#d6e7ef';g.fillRect(mark.x,mark.y+2,5+seed%5,1)}
+}
 function snow(sceneY){g.fillStyle='#edf4f7';g.fillRect(0,0,160,144);
  const strip=(y,c,w)=>{let p=project(c-w,y,sceneY),q=project(c+w,y,sceneY);g.fillStyle='#b9d4e4';g.fillRect(p.x,p.y,q.x-p.x,4);g.fillStyle='#d9e8ef';g.fillRect(p.x+3,p.y,q.x-p.x-6,4);if(y%3===0){g.fillStyle='#ecf4f6';g.fillRect(p.x+13,p.y+3,3,1);g.fillRect(q.x-17,p.y+1,6,1)}};
  for(let y=Math.floor((sceneY-68)/3)*3;y<sceneY+105;y+=3){
+  if(segment.labForest==='bowl'){drawBowlSlice(y,sceneY);continue}
   const physical=segment.physicalFork;
   if(physical&&y>=physical.at-45&&y<=physical.at+28){const d=Math.max(0,y-physical.at+45);let c=center(physical.at);strip(y,c-Math.min(34,d*.65),23);strip(y,c+Math.min(34,d*.65),23);continue}
   const fork=segment.fork;
@@ -294,8 +313,8 @@ function snow(sceneY){g.fillStyle='#edf4f7';g.fillRect(0,0,160,144);
   const step=37;
   for(let y=Math.floor((sceneY-70)/step)*step;y<sceneY+105;y+=step){for(const side of [-1,1]){const p=project(center(y)+side*45,y,sceneY);sprite(expansionArt[side<0?'pipeline-left':'pipeline-right'],p.x-16,p.y-32,32,44)}}
  }
- const treeStep=segment.labForest==='aspen'?18:segment.labForest==='mixed'?20:segment.labForest==='open'?43:segment.wooded?15:29;
- for(let y=Math.floor((sceneY-72)/treeStep)*treeStep;y<sceneY+105;y+=treeStep){let seed=Math.abs(Math.round(y/treeStep))*13,margin=labWidth(y)+12;
+ const treeStep=segment.labForest==='aspen'?18:segment.labForest==='mixed'?20:segment.labForest==='open'?43:segment.labForest==='bowl'?30:segment.wooded?15:29;
+ for(let y=Math.floor((sceneY-72)/treeStep)*treeStep;y<sceneY+105;y+=treeStep){let seed=Math.abs(Math.round(y/treeStep))*13,margin=labWidth(y)+(segment.labForest==='bowl'?7:12);
   for(let side of [-1,1])for(let layer=0;layer<(segment.wooded?2:1);layer++){let x=center(y)+side*(margin+layer*17+(seed%7)-3),yy=y+((seed+layer*11+side*3)%11);let r=backgroundTreeRect(x,yy,sceneY);if(!gateVisualClearance({...r,y:r.y-7,h:r.h+7},sceneY)||!stumpVisualClearance(r,sceneY))continue;
   if(segment.labForest==='aspen'&&(seed+layer+(side===1?1:0))%4!==0||segment.labForest==='mixed'&&(seed+layer)%3===0)drawAspen(x,yy,sceneY,seed+layer);else sprite(pine,r.x,r.y,r.w,r.h)}
  }

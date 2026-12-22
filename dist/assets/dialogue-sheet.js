@@ -305,12 +305,12 @@ const sundanceDialogueRows=Object.freeze({
   "nadia.trick": "Давай! Try it on the next run!",
   "nadia.already": "Yep!",
   "nadia.student.reply": "I’m working on my turns.",
-  "rj.stuck": "RJ: Dad, I’m stuck! Help!",
-  "rj.kit.ready": "Blake: Hang on! I’ve got my avalanche kit.",
-  "rj.kit.missing": "RJ: Go get an avalanche kit so you can dig me out!",
-  "rj.dig": "Dig RJ out",
-  "rj.leave": "Keep riding",
-  "rj.get.kit": "Go get the kit",
+  "rj.stuck": "RJ: Dad, I’m stuck. Help.",
+  "rj.kit.ready": "I have one",
+  "rj.kit.missing": "RJ: I’ve already tried. We need an avalanche kit.",
+  "rj.dig": "I’ll help you.",
+  "rj.leave": "Get yourself out",
+  "rj.get.kit": "I’ll go get one.",
   "rj.rescued": "RJ: I meant to do that.",
   "rj.rescued.blake": "Blake: Glad you’re in one piece.",
   "kids.found.question": "Aubin: Have you found RJ yet?",
@@ -323,6 +323,7 @@ const sundanceDialogueRows=Object.freeze({
   "kids.complete": "Aubin: Both kids are okay? Great! Thanks for checking on them.",
   "kids.complete.again": "Aubin: Thanks for checking on the kids!",
   "kids.ollie.greeting": "Ollie: Hi, Dad!",
-  "kids.ollie.okay": "Ollie: I’m doing great!"
+  "kids.ollie.okay": "Ollie: I’m doing great!",
+  "rj.kit.correction": "Blake: Actually, I don’t have one."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}
