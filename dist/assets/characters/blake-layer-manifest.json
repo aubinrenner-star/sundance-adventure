@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "assetStatus": "Review-ready newly authored gear layers/motion; approved standing and riding sources unchanged. Not yet integrated or an approved replacement.",
+  "assetStatus": "Wider 20-frame likeness from approved Build 24 assets.",
   "frameSize": [
     64,
     64
@@ -345,7 +345,7 @@
       "motion": "brake"
     }
   },
-  "base": "layers/base.png",
+  "base": "layers/base-wider-v24.png",
   "timingMs": {
     "walkStep": 120,
     "idle": 0,

@@ -4,7 +4,7 @@ const SundanceSprites = (() => {
  const layers={}, students={}, npcs={}, cache=new Map(), npcCache=new Map();
  function load(url){if(typeof Image==='undefined') return null; const img=new Image();img.src=url;return img}
  const ready=im=>!!(im&&im.complete&&im.naturalWidth&&im.naturalHeight);
- for(const n of ['base',...Object.values(names)])layers[n]=load('assets/characters/layers/'+(n==='base'?'base-warm-v18':n)+'.png');
+ for(const n of ['base',...Object.values(names)])layers[n]=load('assets/characters/layers/'+(n==='base'?'base-wider-v24':n)+'.png');
  for(const sport of ['ski','snowboard'])for(let i=1;i<=4;i++)for(const motion of ['glide','turn-left','turn-right','brake']){const n=sport+'-student-'+i+'-'+motion;students[n]=load('assets/characters/student-motion/'+n+'.png')}
  for(const n of Object.keys(npcBounds))npcs[n]=load(npcBounds[n].image);
  for(const n of ['ski-flag','snowboard-flag'])npcs[n]=load('assets/world/'+n+'.png');

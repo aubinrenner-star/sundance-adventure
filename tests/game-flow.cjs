@@ -4,7 +4,7 @@ let now=0;const noop=()=>{};const c2d=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(
 function elem(){const classes=new Set();return {style:{},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>{if(on===undefined)on=!classes.has(k);if(on)classes.add(k);else classes.delete(k);return on}},getContext:()=>c2d,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true}}
 let nav=elem(),overlay=elem(),cache=new Map(),uiElements=new Map();
 const document={querySelector:k=>k==='nav'?nav:k==='.overlay'?overlay:(uiElements.has(k)?uiElements.get(k):(uiElements.set(k,elem()),uiElements.get(k))),querySelectorAll:()=>[],createElement:elem,getElementById:elem,addEventListener:noop};
-let ctx=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
+let ctx=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
 vm.runInContext(source,ctx);
 const run=s=>vm.runInContext(s,ctx);
 function event(x,y){return {pointerId:1,pointerType:'touch',clientX:x,clientY:y,preventDefault:noop}}
@@ -135,8 +135,8 @@ run("screen='bag';bagCategory=4;cursor=bagItems().findIndex(i=>i.id==='cocoa');s
 travel('left','schoolApproach');walkTo('yurt');walkTo('warmKid');assert.match(run('dialogue[0]'),/found it/);run('select()');walkTo('yurtMom');assert.match(run('dialogue[0]'),/hand it here/);run('select()');
 run("screen='bag';bagCategory=4;cursor=bagItems().findIndex(i=>i.id==='cocoa');select();select();back()");assert.equal(run('cocoaState'),2);assert.equal(run('screen'),'item');run('select();select();select()');assert.equal(run('cocoaState'),3);assert.equal(run('coins'),finalCoins+1);
 walkTo('warmKid');assert.match(run('dialogue[0]'),/marshmallows/);run('select()');walkTo('yurtMom');for(let j=0;j<5;j++)run('select()');assert.equal(run('responses.length'),2);run('cursor=1;select()');walkTo('yurtMom');assert.match(run('dialogue[0]'),/Stay warm/);run('select()');assert.equal(run('coins'),finalCoins+1);
-run('openMenu();cursor=3;select()');assert.equal(run('cursor'),0);assert.match(run('responses[0].label'),/keep playing/);run('select();back();saveLocation()');
-let resumedContext=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});vm.runInContext(source,resumedContext);const resume=s=>vm.runInContext(s,resumedContext);
+run('openMenu();cursor=mainItems.indexOf("Restart Game");select()');assert.equal(run('cursor'),0);assert.match(run('responses[0].label'),/keep playing/);run('select();back();saveLocation()');
+let resumedContext=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});vm.runInContext(source,resumedContext);const resume=s=>vm.runInContext(s,resumedContext);
 assert.equal(resume('screen'),'world');assert.equal(resume('area'),'yurt');assert.equal(resume('player.x'),run('player.x'));assert.equal(resume('coins'),finalCoins+1);assert.equal(resume('pantsOwned'),true);assert.equal(resume('cocoaState'),3);assert.equal(resume('lessonDone'),true);
 console.log('PASS cocoa quest, no duplicate payouts, contextual item use, both kid replies, story, restart default, normal reload.');
 // Creekside new slice: early book, precise transactions, stock and retained progress.
@@ -284,7 +284,7 @@ assert.equal(run('nearest()?.sunId'),'fireDollar');
 run("select();select()");assert.equal(run('sunTotal()'),3);assert.notEqual(run('nearest()?.sunId'),'fireDollar');
 const sunCoins=run('coins');
 run("selected='sundollar';screen='item';select();renderOverlay()");
-assert.equal(run('screen'),'sunCard');assert.match(overlay.innerHTML,/3 in your Bag/);assert.match(overlay.innerHTML,/15 = 1 lift ticket/);run('back()');assert.equal(run('screen'),'item');
+assert.equal(run('screen'),'sunCard');assert.match(overlay.innerHTML,/Quantity: 3/);assert.match(overlay.innerHTML,/15 = 1 day pass/);run('back()');assert.equal(run('screen'),'item');
 run("enter('landmarks',260,123);close();select();select();select()");assert.equal(run('sunTotal()'),3);
 run("cursor=1;select()");assert.equal(run('sunTotal()'),3,'cancel is free');
 run("cursor=0;select();cursor=0;select()");assert.equal(run('sunTotal()'),1);assert.equal(run('coins'),sunCoins);
@@ -307,3 +307,26 @@ assert.equal(sunRun('sunTotal()'),3);assert.equal(sunRun('coins'),sunCoins);
 sunRun("close();openSunExchange('ticket',close);select()");assert.match(sunRun('dialogue[0]'),/already have a Day Pass/);
 assert.equal(sunRun('sunTotal()'),3);
 console.log('PASS fireside discovery, Bag card, cancel, insufficient funds, all exchange tiers, and separate balances.');
+run("openMenu();cursor=mainItems.indexOf('Map');select()");
+assert.equal(run('screen'),'map');
+assert.equal(run('mapCaller'),'menu');
+run('back()');assert.equal(run('screen'),'menu');
+run("enter('run',50,255);rideMode='ray';talk(entities.find(e=>e.type==='finish'));openMap('menu')");
+assert.equal(run('runMarks.ray'),true);
+assert.match(run('mapHTML()'),/✓ Ray’s run/);
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).runMarks.ray,true);
+run("openMenu();cursor=mainItems.indexOf('Save Game');select();coins=17;saveNamedSlot('Blake');coins=40;saveNamedSlot('RJ')");
+assert.equal(run('namedSlots().length'),2);
+assert.equal(run("namedSlots().find(x=>x.name==='Blake').coins"),17);
+assert.equal(run("namedSlots().find(x=>x.name==='RJ').coins"),40);
+run("saveNamedSlot('Blake')");assert.equal(run('screen'),'choice');run('cursor=1;select()');
+assert.equal(run("namedSlots().find(x=>x.name==='Blake').coins"),17);
+run("restoreNamedSlot(namedSlots().findIndex(x=>x.name==='Blake'),false)");
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).coins,17);
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).runMarks.ray,true);
+assert.equal(run('namedSlots().length'),2);
+run("foundItems.pole=true;delete sold.pole;openBrowse('sell');cursor=browseList().findIndex(x=>x.id==='pole');select();renderOverlay()");
+assert.match(overlay.innerHTML,/Loose Ski Pole.*trade-body.*trade-footer.*data-trade-action>▶ Sell/);
+assert.equal(run("scenes.schoolApproach.entities.find(e=>e.type==='lift').y"),71-1);
+assert.equal(run("scenes.schoolApproach.signs.some(s=>s.text==='OWL BAR ›')"),false);
+console.log('PASS menu map, completed-run mark, independent named saves, compact sale footer and moved lift.');
