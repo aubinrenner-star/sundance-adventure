@@ -1,3 +1,4 @@
+globalThis.SundanceAudio?.scene('mandan');
 (() =>{
  const {W,H,T,paths,open,valid,start,goal,advance,finished}=MandanMaze;
  const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d');ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=false;
@@ -23,7 +24,7 @@
  function draw(){let ox=Math.max(0,Math.min(W-160,Math.round(p.x-80))),oy=Math.max(0,Math.min(H-144,Math.round(p.y-79)));drawWorld(ox,oy);const pct=Math.max(0,Math.min(100,Math.round((start.y-p.y)/(start.y-goal.y)*100)));hud.textContent=(mode==='tour'?'SPLITBOARD':'HIKING')+'  ·  '+Math.floor(seconds)+'s  ·  '+pct+'%';}
  function showChoose(){state='choose';held.clear();overlay.hidden=false;overlay.innerHTML='<div class="panel"><h1>MANDAN HIKE</h1><p class="secondary">Climb to Boot Hill. Follow the snowy switchbacks.</p><button id="carry">▶ Carry board</button><button id="tour">Splitboard touring</button><p class="secondary">Splitboard = faster uphill.</p></div>';hint.textContent='Choose gear · A Start';choice=0;overlay.querySelector('#carry').onclick=()=>startRun('carry');overlay.querySelector('#tour').onclick=()=>startRun('tour');}
  function startRun(which){mode=which;p={...start};seconds=walk=0;started=false;state='play';overlay.hidden=true;held.clear();hint.textContent='D-pad: climb · MENU Leave';}
- function finish(){state='done';held.clear();overlay.hidden=false;overlay.innerHTML='<div class="panel"><h1>RIDGE REACHED!</h1><p>'+labels[mode]+' · '+seconds.toFixed(1)+'s</p><p class="secondary">Boot Hill is ahead.</p><button id="again">Try again</button><button id="swap">Switch gear</button></div>';overlay.querySelector('#again').onclick=()=>startRun(mode);overlay.querySelector('#swap').onclick=showChoose;hint.textContent='A Retry · B Leave';}
+ function finish(){globalThis.SundanceAudio?.effect('game-success');state='done';held.clear();overlay.hidden=false;overlay.innerHTML='<div class="panel"><h1>RIDGE REACHED!</h1><p>'+labels[mode]+' · '+seconds.toFixed(1)+'s</p><p class="secondary">Boot Hill is ahead.</p><button id="again">Try again</button><button id="swap">Switch gear</button></div>';overlay.querySelector('#again').onclick=()=>startRun(mode);overlay.querySelector('#swap').onclick=showChoose;hint.textContent='A Retry · B Leave';}
  function drawPause(){overlay.hidden=false;overlay.innerHTML='<div class="panel"><h1>MENU</h1>'+['Resume','Retry','Leave hike'].map((l,i)=>'<div>'+(i===pauseChoice?'▶ ':'　')+l+'</div>').join('')+'<p>A select · B back</p></div>';hint.textContent='Choose an option'}
  function resume(){state=pauseFrom;held.clear();if(state==='done')finish();else{overlay.hidden=true;hint.textContent='D-pad: climb · MENU Leave'}}
  function press(k,id){

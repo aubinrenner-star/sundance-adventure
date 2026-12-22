@@ -1,4 +1,5 @@
 'use strict';
+globalThis.SundanceAudio?.scene('trail-lab');
 const $=id=>document.getElementById(id),{profiles,make}=TrailLab,all=SUNDANCE_TRAIL_ROUTES_V35;
 let selected='upper',frame=null,session=null,variant=null,ready=false,paused=false,seq=0,results={},held=new Set();
 const moves=['ollie','nollie','nosepress','tailpress'];

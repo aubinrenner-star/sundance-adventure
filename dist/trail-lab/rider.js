@@ -1,4 +1,5 @@
 'use strict';
+globalThis.SundanceAudio?.scene('trail-lab');
 const $=id=>document.getElementById(id),g=$('slope').getContext('2d'),ui=$('ui'), hint=$('hint');
 // Draw at 2x device raster, retaining the 160x144 world coordinates.
 // 80px art drawn at 40 logical units now maps 1:1 to its source pixels.

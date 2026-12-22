@@ -1,3 +1,4 @@
+globalThis.SundanceAudio?.scene('mandan');
 (()=>{
  const {config,expected,start,advanceLeg,update,tap,rest}=MandanRhythm,canvas=document.getElementById('screen'),g=canvas.getContext('2d');
  g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
@@ -93,7 +94,7 @@
  function showChoose(){if(embedded){state='leaving';send('sundance-hike-quit');return}state='choose';choice=0;s=start();visualProgress=0;menuMessage='';menu()}
  function begin(mode){state='play';leg=startLeg;lastReached=startLeg-1;arrival=routes[approach][leg];s=start(mode,scales[leg]);legStart={...s};visualProgress=0;celebration=0;last=performance.now();overlay.hidden=true;setHint('Match ↑ ↓ ← → A B · MENU Rest')}
  function nextLeg(){leg++;arrival=routes[approach][leg];advanceLeg(s,scales[leg]);legStart={...s};state='play';visualProgress=0;celebration=0;overlay.hidden=true;setHint('Keep hiking · '+arrival.label+' ahead')}
- function finishClimb(){state='celebrate';lastReached=leg;celebration=0;choice=0;overlay.hidden=true;setHint(arrival.label+' reached · A Continue');send('sundance-hike-reached',{leg,progress:100})}
+ function finishClimb(){globalThis.SundanceAudio?.effect('game-success');state='celebrate';lastReached=leg;celebration=0;choice=0;overlay.hidden=true;setHint(arrival.label+' reached · A Continue');send('sundance-hike-reached',{leg,progress:100})}
  function showResult(exit){
   exitChoice=exit;state='done';choice=0;s.record=false;
   if(embedded){send('sundance-hike-score',{score:s.score,progress:100,leg:lastReached,exit})}

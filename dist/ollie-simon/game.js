@@ -84,5 +84,16 @@ for(let b of document.querySelectorAll('[data-key]')){let k=b.dataset.key;b.addE
 window.addEventListener('pointerup',e=>releasePointer(e.pointerId));window.addEventListener('pointercancel',e=>releasePointer(e.pointerId));window.addEventListener('pagehide',releaseAll);window.addEventListener('blur',releaseAll);
 window.addEventListener('keydown',e=>{let k=normalize(e.key.toLowerCase());if(['a','b','menu','up','down','left','right'].includes(k)){e.preventDefault();if(!e.repeat)control(k,true)}});window.addEventListener('keyup',e=>{let k=normalize(e.key.toLowerCase());if(['a','b','menu','up','down','left','right'].includes(k)){e.preventDefault();control(k,false)}});
 $('menu').onclick=()=>toggle();
-function frame(t){let dt=Math.max(0,Math.min(.08,(t-last)/1000));last=t;if(!menu&&!instructions&&!hostPaused&&!sent)E.tick(state,dt);panel();render();requestAnimationFrame(frame)}
+
+// Audio observes committed gameplay events only; empty slots do nothing.
+globalThis.SundanceAudio?.scene('ollie-simon');
+let audioPrevious=null,audioPhase='',audioCounters={},audioCue='';
+function observeArcadeAudio(){
+ const current=state,phase=state.phase,counters={"score": "score"},transitions={"finish": "game-success"};
+ if(audioPrevious!==current){audioPrevious=current;audioPhase=phase;audioCounters=Object.fromEntries(Object.keys(counters).map(k=>[k,Number(current[k])||0]));audioCue='';return}
+ for(const [key,event] of Object.entries(counters)){const n=Number(current[key])||0;if(n>audioCounters[key])globalThis.SundanceAudio?.effect(event);audioCounters[key]=n}
+ if(phase!==audioPhase&&transitions[phase])globalThis.SundanceAudio?.effect(transitions[phase]);audioPhase=phase;
+ if(phase==='show'&&current.cue){const key=current.round+':'+current.index;if(audioCue!==key){audioCue=key;globalThis.SundanceAudio?.effect(current.cue==='a'?'pace-pizza':'pace-fries')}}
+}
+function frame(t){let dt=Math.max(0,Math.min(.08,(t-last)/1000));last=t;if(!menu&&!instructions&&!hostPaused&&!sent)E.tick(state,dt);observeArcadeAudio();panel();render();requestAnimationFrame(frame)}
 panel();render();requestAnimationFrame(frame);

@@ -90,4 +90,14 @@ for(let b of document.querySelectorAll('[data-key]')){let k=b.dataset.key;
 window.addEventListener('pointerup',e=>releasePointer(e.pointerId));window.addEventListener('pointercancel',e=>releasePointer(e.pointerId));window.addEventListener('pagehide',releaseAll);
 window.addEventListener('keydown',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)control(k,true)}});window.addEventListener('keyup',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();control(k,false)}});window.addEventListener('blur',releaseAll);
 $('menu').onclick=toggle;
-function frame(t){let dt=Math.min(.08,Math.max(0,(t-last)/1000));last=t;if(startQueued&&!menu&&!hostPaused&&!sent&&state.phase==='intro'&&gearReady()&&(!embedded||session)){startQueued=false;E.start(state)}if(!menu&&!hostPaused&&!sent)E.tick(state,dt);panel();render();requestAnimationFrame(frame)}panel();render();requestAnimationFrame(frame);
+
+// Audio observes committed gameplay events only; empty slots do nothing.
+globalThis.SundanceAudio?.scene('rj-rescue');
+let audioPrevious=null,audioPhase='',audioCounters={},audioCue='';
+function observeArcadeAudio(){
+ const current=state,phase=state.phase,counters={"scoops": "shovel", "bumps": "snowball"},transitions={"pop": "rescue"};
+ if(audioPrevious!==current){audioPrevious=current;audioPhase=phase;audioCounters=Object.fromEntries(Object.keys(counters).map(k=>[k,Number(current[k])||0]));audioCue='';return}
+ for(const [key,event] of Object.entries(counters)){const n=Number(current[key])||0;if(n>audioCounters[key])globalThis.SundanceAudio?.effect(event);audioCounters[key]=n}
+ if(phase!==audioPhase&&transitions[phase])globalThis.SundanceAudio?.effect(transitions[phase]);audioPhase=phase;
+}
+function frame(t){let dt=Math.min(.08,Math.max(0,(t-last)/1000));last=t;if(startQueued&&!menu&&!hostPaused&&!sent&&state.phase==='intro'&&gearReady()&&(!embedded||session)){startQueued=false;E.start(state)}if(!menu&&!hostPaused&&!sent)E.tick(state,dt);observeArcadeAudio();panel();render();requestAnimationFrame(frame)}panel();render();requestAnimationFrame(frame);

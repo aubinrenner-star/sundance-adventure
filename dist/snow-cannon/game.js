@@ -77,4 +77,14 @@ const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',a:
 const pointers=new Map();for(let b of document.querySelectorAll('[data-key]')){let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{b,k});b.classList.add('on');control(k,true)});const release=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);b.classList.remove('on');if(![...pointers.values()].some(p=>p.k===k))control(k,false)};b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release)}
 window.addEventListener('keydown',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)control(k,true)}});window.addEventListener('keyup',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();control(k,false)}});window.addEventListener('blur',()=>{state.held.clear();for(let {b} of pointers.values())b.classList.remove('on');pointers.clear()});
 $('m').onclick=toggleMenu;
-function frame(t){let dt=Math.min(60,Math.max(0,t-last));last=t;if(!menuOpen)S.tick(state,dt);if(savedWave!==state.checkpoint.wave)saveCheckpoint();updatePanel();render();requestAnimationFrame(frame)}updatePanel();requestAnimationFrame(frame);
+
+// Audio observes committed gameplay events only; empty slots do nothing.
+globalThis.SundanceAudio?.scene('snow-cannon');
+let audioPrevious=null,audioPhase='',audioCounters={},audioCue='';
+function observeArcadeAudio(){
+ const current=state,phase=state.phase,counters={"shotCount": "cannon", "cleared": "score", "wavesCleared": "game-success"},transitions={"finish": "run-complete"};
+ if(audioPrevious!==current){audioPrevious=current;audioPhase=phase;audioCounters=Object.fromEntries(Object.keys(counters).map(k=>[k,Number(current[k])||0]));audioCue='';return}
+ for(const [key,event] of Object.entries(counters)){const n=Number(current[key])||0;if(n>audioCounters[key])globalThis.SundanceAudio?.effect(event);audioCounters[key]=n}
+ if(phase!==audioPhase&&transitions[phase])globalThis.SundanceAudio?.effect(transitions[phase]);audioPhase=phase;
+}
+function frame(t){let dt=Math.min(60,Math.max(0,t-last));last=t;if(!menuOpen)S.tick(state,dt);observeArcadeAudio();if(savedWave!==state.checkpoint.wave)saveCheckpoint();updatePanel();render();requestAnimationFrame(frame)}updatePanel();requestAnimationFrame(frame);
