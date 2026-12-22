@@ -9,7 +9,7 @@ function updatePanel(){
  if(menuOpen)return;
  let o=$('overlay'),sig=state.phase+'|'+(state.phase==='prepare'?setupCursor+'|'+state.slots.join(','):state.air?.pick?state.air.cursor:'');
  if(shown===sig)return;shown=sig;o.hidden=state.phase==='ride'&&!state.air?.pick;o.classList.toggle?.('air-pick',state.phase==='ride'&&!!state.air?.pick);
- if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>PIPELINE</h1><p>Natural halfpipe challenge</p><p class="secondary">Build momentum, carve up either wall, pick a trick and tap B to land it. Alternate walls for combos.</p><div>▶ Prepare tricks (A)</div><p class="secondary">← → carve · ↓ gain speed · A select · B brake / land</p></div>';
+ if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>PIPELINE</h1><p>Natural halfpipe challenge</p><p class="secondary">Alternate walls for combos. Tap B in the landing zone to stick your trick.</p><div>▶ Prepare tricks (A)</div></div>';
  if(state.phase==='prepare'){let choices=P.TRICKS.map((t,i)=>'<div class="pick-row '+(setupCursor===i?'current':'')+'"><span>'+(setupCursor===i?'▶ ':'　')+t.name+'</span><span>'+(state.slots.includes(t.id)?'✓ '+(state.slots.indexOf(t.id)+1):t.points+' pts')+'</span></div>').join('');
  o.innerHTML='<div class="panel"><h1>TRICK LOADOUT '+state.slots.length+'/4</h1><p class="secondary">Choose four moves in picker order.</p>'+choices+'<div>'+ (state.slots.length===4?'A · Drop in':'A · Add trick')+'　 B · Undo</div></div>'}
  if(state.phase==='ride'&&state.air?.pick)o.innerHTML='<div class="air-picker"><div class="air-title">PICK TRICK · A</div>'+state.slots.map((id,i)=>{let t=P.TRICKS.find(t=>t.id===id);return '<div class="pick-row '+(state.air.cursor===i?'current':'')+'"><span>'+(state.air.cursor===i?'▶ ':'　')+t.name+'</span><span>'+t.points+'</span></div>'}).join('')+'</div>';
@@ -32,7 +32,7 @@ function render(){
  if(!menuOpen&&state.phase==='ride'&&!state.air&&!state.crash&&Math.abs(state.x)>.68&&state.speed>30){let sx=state.x<0?43:260;rect('#fffdf1',sx,91,25,16);rect('#365e67',sx,91,25,2);g.fillStyle='#263746';g.font='16px MonogramExtended, monospace';g.fillText('↑',sx+8,103)}
  if(state.distance> P.LENGTH-180){let y=142-(P.LENGTH-state.distance);rect('#445e68',80,y,160,8);for(let i=0;i<10;i++)rect(i%2?'#fff9e1':'#46565b',80+i*16,y,16,8)}
  $('hud').textContent=state.score+' PTS · '+state.coins.size+' COINS · ×'+state.combo+' · '+Math.max(0,Math.ceil((1-state.distance/P.LENGTH)*100))+'% LEFT';
- let hint=state.messageTime>0?state.message:state.phase==='ride'?'Momentum '+Math.round(state.speed)+' · '+(state.air?'Air time!':'Carve up either wall'):'Pipeline • natural halfpipe';if(hint!==lastHint){lastHint=hint;$('hint').textContent=hint}
+ let hint=state.messageTime>0?state.message:state.phase==='ride'?'Momentum '+Math.round(state.speed)+' · '+(state.air?'Air time!':'Keep your flow'):'Pipeline • natural halfpipe';if(hint!==lastHint){lastHint=hint;$('hint').textContent=hint}
  const meter=$('meter');meter.hidden=menuOpen||state.phase!=='ride'||!state.air;
  if(state.air){const q=state.air,p=Math.min(1,q.t/q.duration),landing=!q.pick,from=landing?.66:0,to=landing?.99:.57,label=q.land==='perfect'?'SET ✓':q.trick&&landing?'B • LAND':q.pick?'A • CHOOSE':'SAFE HOP';
  let markup='<b>'+label+'</b><div class="bar"><span class="zone" style="left:'+from*100+'%;width:'+(to-from)*100+'%"></span><span class="needle" style="left:'+p*100+'%"></span></div>';if(markup!==lastMeter){lastMeter=markup;meter.innerHTML=markup}}

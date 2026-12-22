@@ -6,6 +6,9 @@
  const send=(type,data={})=>{if(embedded)window.parent.postMessage({type,...data},location.origin)};
  const setHint=x=>{hint.textContent=x;send('sundance-hike-hint',{text:x})};
  let avatarFrames={},boardArt='yard-sale-special',mainBest=0,mainCoins=0;
+ const arrivals={roundup:{label:'Boot Hill ahead',sign:'Boot-Hill'},summit:{label:'Marmot Gulch ahead',sign:'Marmot-Gulch'},demo:{label:'Boot Hill ahead',sign:'Boot-Hill'}};
+ let arrival=Object.hasOwn(arrivals,new URLSearchParams(location.search).get('approach'))?arrivals[new URLSearchParams(location.search).get('approach')]:arrivals.demo,celebration=0;
+ const ridgeSigns={};for(const name of ['Boot-Hill','Marmot-Gulch']){const im=new Image();im.src='../assets/world/mountain-v50/Draft-'+name+'-56x28.png';ridgeSigns[name]=im}
  const boardLayers={};
  for(const k of ['carry-yard-sale-special','carry-all-mountain-snowboard','carry-splitboard','tour-splitboard'])for(const p of ['idle','step-a','step-b']){let im=new Image();im.src='../mandan-hike/assets/'+k+'-'+p+'.png';boardLayers[k+'-'+p]=im;}
  const warningSign=new Image();warningSign.src='assets/mandan-warning-sign.png';
@@ -33,7 +36,9 @@
   // Smooth scrolling snow and firs respond only to successful strides.
   visualProgress+=(s.progress-visualProgress)*.14;scroll=visualProgress*3.7;
   box(48,0,64,92,'#dcecf6');box(47,0,2,92,'#c4dcea');box(112,0,2,92,'#c4dcea');
-  for(let i=0;i<9;i++){let y=(i*23+scroll)%112-20;tree(15+(i%2)*11,y);tree(127-(i%3)*7,y+7);box(55+(i*17)%47,y+8,3,1,'#c2dbeb')}
+  for(let i=0;i<9;i++){let y=(i*23+scroll)%112-20;if(visualProgress<79||y>37){tree(15+(i%2)*11,y);tree(127-(i%3)*7,y+7)}box(55+(i*17)%47,y+8,3,1,'#c2dbeb')}
+  // A real landmark arrives with the terrain, not a stationary UI marker.
+  if(visualProgress>=70){const sign=ridgeSigns[arrival.sign],y=Math.round(-26+(visualProgress-70)*1.7);if(sign?.complete&&sign.naturalWidth)g.drawImage(sign,99,y,56,28);}
   const signY=Math.round(-55+scroll);if(warningSign.complete&&warningSign.naturalWidth&&signY>=-18&&signY<=90)g.drawImage(warningSign,119,signY,14,18);
   const p=s.t<s.poseUntil?(s.pose?'step-b':'step-a'):'idle';const im=imgs[s.mode+'-'+p];
   box(73,69,14,2,'#bbd0dd');
@@ -41,7 +46,8 @@
   else if(im.complete&&im.naturalWidth)g.drawImage(im,64,40,32,32);
   // Stamina + combo feedback integrated into upper half, timing notes below.
   box(6,19,55,7,'#526d7c');box(7,20,53,5,'#b7c5cb');box(7,20,Math.round(53*s.stamina/100),5,s.stamina<25?'#c45c50':'#3a9178');text('ENERGY',6,18,8,'#304b5d','left');text('x'+s.streak,152,26,12,'#30566a','right');
-  if(s.t<s.feedbackUntil)text(s.last,80,84,12,s.last==='PERFECT!'?'#227b52':s.last==='GOOD!'?'#315c7e':'#9a4b47');
+  if(state==='play'&&s.progress>=75){box(39,28,82,12,'#fffdf1');text('ALMOST THERE!',80,37,10,'#315c7e')}
+  if(state==='play'&&s.t<s.feedbackUntil)text(s.last,80,84,12,s.last==='PERFECT!'?'#227b52':s.last==='GOOD!'?'#315c7e':'#9a4b47');
   box(0,92,160,52,'#243b4b');
   // A single vertical sequence, not six parallel lanes. All six physical
   // buttons still correspond to their own cue.
@@ -51,6 +57,10 @@
   if(s.t>=s.restUntil){for(let i=3;i>=0;i--){let dt=s.target+i*c.beat-s.t;let y=123-(dt/1400)*30;if(y<98||y>131)continue;let dir=expected(s,i);const active=i===0&&Math.abs(dt)<=c.window;box(68,y-6,24,12,active?'#f1cf77':'#698a9d');symbol(dir,80,y,active?'#543f33':'#e9f1f5')}}
   else text('RESTING...',80,113,13,'#fff3cf');
   text('HIT ON LINE',80,142,9,'#d5e6ef');
+  if(state==='celebrate'){
+   box(0,92,160,52,'#243b4b');text('YOU MADE IT!',80,110,15,'#fff3cf');text('MANDAN RIDGE',80,124,12,'#dbf3ea');text(arrival.label,80,137,9,'#d5e6ef');
+   const colors=['#e7bb59','#b44972','#388c90','#6b80c1','#ea8866'];for(let i=0;i<44;i++){const age=celebration/1000,x=(i*43+7+Math.sin(i+age*3)*9+160)%160,y=(i*19%73-40)+age*(42+i%5*9);if(y>13&&y<92)box(x,y,2+i%2,2,colors[i%colors.length]);}
+  }
   hud.textContent=Math.round(s.progress)+'% · '+s.score+' PTS · BEST '+bestScore();
  }
  function rows(items){
@@ -66,14 +76,15 @@
     overlay.innerHTML='<div class="panel"><h1>PAUSED</h1>'+rows(['Resume','Rest (+32 energy)','Restart hike',embedded?'Leave hike':'Gear menu'])+'</div>';setHint('↑ ↓ Select · A Confirm');
   }else if(state==='done'){
     const best=bestScore();
-    overlay.innerHTML='<div class="panel"><h1>RIDGE REACHED!</h1><p>'+s.score+' pts · '+(s.t/1000).toFixed(1)+'s</p><p class="secondary">Perfect '+s.perfect+' · Streak '+s.bestStreak+' · Rests '+s.restCount+'</p><p class="secondary">'+(s.record?'New high score! +1 coin':'Best: '+best+' pts')+' · Coins '+coinCount()+'</p>'+rows(embedded?['Continue to ridge','Try again','Leave hike']:['Try again','Gear menu'])+'</div>';setHint('↑ ↓ Select · A Confirm');
+    overlay.innerHTML='<div class="panel"><h1>MANDAN RIDGE!</h1><p class="secondary">'+arrival.label+'</p><p>'+s.score+' pts · '+(s.t/1000).toFixed(1)+'s</p><p class="secondary">Perfect '+s.perfect+' · Streak '+s.bestStreak+' · Rests '+s.restCount+'</p><p class="secondary">'+(s.record?'New high score! +1 coin':'Best: '+best+' pts')+' · Coins '+coinCount()+'</p>'+rows(embedded?['Continue to ridge','Try again','Leave hike']:['Try again','Gear menu'])+'</div>';setHint('↑ ↓ Select · A Confirm');
   }
  }
  function showChoose(){if(embedded){send('sundance-hike-quit');return}state='choose';choice=0;s=start('carry');visualProgress=0;menuMessage='';menu()}
- function begin(mode){state='play';s=start(mode);visualProgress=0;last=performance.now();overlay.hidden=true;hint.textContent='Match ↑ ↓ ← → A B · MENU Rest'}
- function showResult(){state='done';choice=0;s.record=false;if(embedded){send('sundance-hike-score',{score:s.score,progress:100})}else if(s.score>bestScore()){s.record=true;demoRecords={...demoRecords,[s.mode]:{score:s.score,time:s.t},coins:coinCount()+1};try{localStorage.setItem(recordKey,JSON.stringify(demoRecords))}catch{}}menu()}
+ function begin(mode){state='play';s=start(mode);visualProgress=0;celebration=0;last=performance.now();overlay.hidden=true;hint.textContent='Match ↑ ↓ ← → A B · MENU Rest'}
+ function finishClimb(){state='celebrate';celebration=0;choice=0;s.record=false;overlay.hidden=true;setHint('You made it! · Mandan Ridge');if(embedded){send('sundance-hike-score',{score:s.score,progress:100})}else if(s.score>bestScore()){s.record=true;demoRecords={...demoRecords,[s.mode]:{score:s.score,time:s.t},coins:coinCount()+1};try{localStorage.setItem(recordKey,JSON.stringify(demoRecords))}catch{}}}
+ function showResult(){state='done';choice=0;menu()}
  function press(k){
-  if(state==='loading')return;
+  if(state==='loading'||state==='celebrate')return;
   if(k==='menu'){
    if(state==='play'){state='pause';choice=0;menu()}
    else if(state==='pause'){state='play';overlay.hidden=true;hint.textContent='Match ↑ ↓ ← → A B · MENU Rest'}
@@ -93,22 +104,23 @@
   if(state==='done'){
    if(k==='up'||k==='down'){choice=embedded?(choice+(k==='down'?1:2))%3:1-choice;menu()}else if(k==='a'){if(embedded){if(choice===0)send('sundance-hike-complete');else if(choice===1)begin(s.mode);else send('sundance-hike-quit')}else if(choice===0)begin(s.mode);else showChoose()}else if(k==='b'&&!embedded)showChoose();return
   }
-  if(lanes.includes(k)){tap(s,k);if(s.done)showResult()}
+  if(lanes.includes(k)){tap(s,k);if(s.done)finishClimb()}
  }
  const keys={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'a',z:'a',x:'b',Escape:'b',m:'menu'};
  document.addEventListener('keydown',e=>{if(keys[e.key]){e.preventDefault();if(!e.repeat)press(keys[e.key])}});
  for(const b of document.querySelectorAll('[data-key]'))b.addEventListener('pointerdown',e=>{e.preventDefault();press(b.dataset.key)});
- function tick(t){let dt=Math.min(50,Math.max(0,t-last));last=t;if(state==='play')update(s,dt);render();requestAnimationFrame(tick)}
+ function tick(t){let dt=Math.min(50,Math.max(0,t-last));last=t;if(state==='play')update(s,dt);else if(state==='celebrate'){celebration+=dt;if(celebration>=1600)showResult()}render();requestAnimationFrame(tick)}
  if(embedded){
   state='loading';overlay.hidden=false;overlay.innerHTML='<div class="panel"><h1>MANDAN HIKE</h1><p>Getting your gear ready…</p></div>';setHint('Mandan Hike · Loading gear');
   window.addEventListener('message',e=>{const m=e.data;if(e.source!==window.parent||e.origin!==location.origin||!m)return;
    if(m.type==='sundance-hike-start'&&state==='loading'){
     if(!['carry','tour'].includes(m.mode))return;
+    arrival=Object.hasOwn(arrivals,m.approach)?arrivals[m.approach]:arrivals.demo;
     mainBest=Number.isInteger(m.best)?m.best:0;mainCoins=Number.isInteger(m.coins)?m.coins:0;
     boardArt=['yard-sale-special','all-mountain-snowboard','splitboard'].includes(m.board)?m.board:'yard-sale-special';
     for(const pose of ['idle','step-a','step-b']){const url=m.frames?.[pose];if(typeof url==='string'&&url.startsWith('data:image/png')){const im=new Image();im.src=url;avatarFrames[pose]=im}}
     begin(m.mode);
-   }else if(m.type==='sundance-hike-record'&&state==='done'){if(Number.isInteger(m.best))mainBest=m.best;if(Number.isInteger(m.coins))mainCoins=m.coins;s.record=m.coin===1;menu()}else if(m.type==='sundance-hike-key'&&m.down===true)press(m.key);
+   }else if(m.type==='sundance-hike-record'&&['celebrate','done'].includes(state)){if(Number.isInteger(m.best))mainBest=m.best;if(Number.isInteger(m.coins))mainCoins=m.coins;s.record=m.coin===1;if(state==='done')menu()}else if(m.type==='sundance-hike-key'&&m.down===true)press(m.key);
   });
   send('sundance-hike-ready');
  }else showChoose();requestAnimationFrame(tick);
