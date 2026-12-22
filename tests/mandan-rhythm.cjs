@@ -1,7 +1,31 @@
-const assert=require('node:assert/strict');require('../dist/mandan-rhythm/rhythm.js');const {start,tap,update,rest,config}=MandanRhythm;
+const assert=require('node:assert/strict');require('../dist/mandan-rhythm/rhythm.js');const {start,tap,update,rest,config,expected,chart}=MandanRhythm;
 const results={};
-for(const mode of ['carry','tour']){const s=start(mode);for(let i=0;i<100&&!s.done;i++){update(s,s.target-s.t);assert(tap(s,s.note%2?'right':'left'));}assert(s.done);assert(s.score>0);assert.equal(s.miss,0);assert.equal(s.progress,100);results[mode]={time:s.t,steps:s.perfect,score:s.score};}
-assert(results.tour.time<results.carry.time);
+for(const mode of ['carry','tour']){const s=start(mode);for(let i=0;i<100&&!s.done;i++){update(s,s.target-s.t);assert(tap(s,expected(s)));}assert(s.done);assert(s.score>0);assert.equal(s.miss,0);assert.equal(s.progress,100);results[mode]={time:s.t,steps:s.perfect,score:s.score};}
+assert(results.tour.time<results.carry.time);assert.equal(new Set(chart).size,6);
 let s=start('carry');update(s,s.target+config.carry.window+1);assert.equal(s.miss,1);assert.equal(s.progress,0);assert.equal(s.streak,0);
-update(s,s.target-s.t);assert(!tap(s,'left'));assert.equal(s.miss,2);let energy=s.stamina;assert(rest(s));assert(s.stamina>energy);assert(!tap(s,'left'));update(s,s.target-s.t);assert(tap(s,s.note%2?'right':'left'));
+update(s,s.target-s.t);assert(!tap(s,'left'));assert.equal(s.miss,2);let energy=s.stamina;assert(rest(s));assert(s.stamina>energy);assert(!tap(s,'left'));update(s,s.target-s.t);assert(tap(s,expected(s)));
 console.log('PASS rhythm timing, gear advantage, miss recovery, combo and finish',results);
+// Run the actual child script as a parent-embedded game. Authenticate messages,
+// render separate gear and outfit PNGs, and require explicit result continuation.
+const vm=require('node:vm'),fs=require('node:fs');const code=fs.readFileSync('dist/mandan-rhythm/rhythm.js','utf8')+'\n'+fs.readFileSync('dist/mandan-rhythm/game.js','utf8');
+let msg=[],draw=[],anim,handler,now=0;const origin='https://game.local';const par={postMessage:(m,o)=>{assert.equal(o,origin);msg.push(m)}};
+const canvasCtx={setTransform(){},fillRect(){},fillText(){},drawImage(im){draw.push(im.src)}};
+const els={screen:{getContext:()=>canvasCtx},overlay:{innerHTML:'',hidden:false},hint:{textContent:''},hud:{textContent:''}};
+const win={parent:par,addEventListener:(k,f)=>{if(k==='message')handler=f}};class Img{constructor(){this.complete=true;this.naturalWidth=64}}
+const ctx=vm.createContext({window:win,location:{origin,search:'?embedded=1'},URLSearchParams,Image:Img,document:{getElementById:k=>els[k],querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem(){throw Error('no demo record in embedded')},setItem(){throw Error('no writes')}},performance:{now:()=>now},requestAnimationFrame:f=>anim=f,console});
+vm.runInContext(code,ctx);
+assert(msg.some(m=>m.type==='sundance-hike-ready'));
+const frame='data:image/png;base64,TEST';
+const input={type:'sundance-hike-start',mode:'tour',board:'splitboard',frames:{idle:frame,'step-a':frame,'step-b':frame}};
+handler({source:{},origin,data:input});assert(els.overlay.innerHTML.includes('Getting your gear'));
+handler({source:par,origin,data:input});assert(els.overlay.hidden);
+now=16;anim(now);assert(draw.some(s=>s.includes('tour-splitboard-idle.png')));assert(draw.includes(frame));assert(!draw.some(s=>s.includes('preview-tour')));
+const expectedChart=globalThis.MandanRhythm.chart;const beat=630;
+for(let i=0;i<30&&!els.overlay.innerHTML.includes('RIDGE REACHED');i++){
+ const target=16+1700+i*beat;
+ while(now<target){now=Math.min(now+16,target);anim(now)}
+ handler({source:par,origin,data:{type:'sundance-hike-key',key:expectedChart[i],down:true}});
+}
+assert(els.overlay.innerHTML.includes('RIDGE REACHED'));assert(!msg.some(m=>m.type==='sundance-hike-complete'));
+handler({source:par,origin,data:{type:'sundance-hike-key',key:'a',down:true}});assert(msg.some(m=>m.type==='sundance-hike-complete'));
+console.log('PASS authenticated embedded child, dynamic outfit and board underlay, six-key climb, explicit ridge arrival');

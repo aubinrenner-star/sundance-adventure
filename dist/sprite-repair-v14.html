@@ -157,7 +157,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 54</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 56</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/dialogue-sheet.js"></script><script src="assets/lift-ride-v35.js"></script><script src="assets/trail-routes-v35.js"></script><script src="assets/mountain-hubs-v50.js"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -535,7 +535,7 @@ let visited=!newGameThisLoad&&readFlag('sundance-v10-met-instructor'),hasPass=!n
 let reportDone=!newGameThisLoad&&readFlag('sundance-v10-report-done')||lessonDone,lessonKnown=!newGameThisLoad&&readFlag('sundance-v10-lesson-known')||lessonDone;
 const CHAIR_RIDE_MS=10000,CHAIR_TREE_MS_PER_PIXEL=100,CHAIR_SKIER_MS_PER_PIXEL=50;
 let wornPass='',checkingPass=false,chairStarted=null,chairPhase='approach',chairCompanion=null;
-let chaseSession=null,downhillSession=null,downhillSeq=0,downhillHint='',downhillProgress={version:8,slots:[null,null,null,null],landings:{},learned:[],total:0,best:0},runSunAwards={},clinicLandings={},nadiaDeparted=false;
+let hikeSession=null,hikePreviousBoard=null,chaseSession=null,downhillSession=null,downhillSeq=0,downhillHint='',downhillProgress={version:8,slots:[null,null,null,null],landings:{},learned:[],total:0,best:0},runSunAwards={},clinicLandings={},nadiaDeparted=false;
 let waxArmed=false;let studentReturnAt={ski:0,snowboard:0},baileysUsed=false,baileysUntil=0,npcDizzyUntil={};
 const BAILEYS_DURATION_MS=45000,studentFirstDelay=30000,studentNextDelay=10000;
 const MAX_HEARTS=5,FIRST_AID_CHARGES=3,FIRST_AID_HEAL=2,FIRST_AID_PRICE=6,FIRST_AID_ID='first-aid-kit';
@@ -631,7 +631,7 @@ function renderNotice(t){if(screen!=='world'||pendingTravel){if(activeNotice){no
 const addCoins=n=>{coins+=n;saveProgress();if(n>0)queueNotice('+'+n+' coin'+(n===1?'':'s'),'','coin')};
 const catalog=[{"id":"ski_helmet","name":"Ski Helmet","displayLabel":"Helmet","equipmentSlot":"helmet","description":"A snow helmet for riding the mountain.","buyCoins":10,"sellable":true,"sellAtFullPriceBasis":5,"sprite":"Ski-Helmet.png","stockPerSave":1,"room":{"anchor":[189,189],"maxDrawPx":82},"zoom":{"skuSprite":"Ski-Helmet.png","displaySprite":"Ski-Helmet.png","artBox":[64,48,85,92],"pegCenter":[106,42],"tagBox":[141,102,78,44],"labelBox":[16,150,180,52],"labelCenter":[106,176]}},{"id":"ski_goggles","name":"Ski Goggles","displayLabel":"Goggles","equipmentSlot":"goggles","description":"Goggles with amber lenses and an adjustable strap.","buyCoins":8,"sellable":true,"sellAtFullPriceBasis":4,"sprite":"Ski-Goggles.png","stockPerSave":1,"room":{"anchor":[322,196],"maxDrawPx":84},"zoom":{"skuSprite":"Ski-Goggles.png","displaySprite":"Ski-Goggles-Wall.png","artBox":[288,79,76,30],"pegCenter":[326,70],"tagBox":[365,102,78,44],"labelBox":[236,150,180,52],"labelCenter":[326,176]}},{"id":"riding_gloves","name":"Riding Gloves","displayLabel":"Gloves","equipmentSlot":"hands","description":"Insulated full-finger gloves with snug cuffs.","buyCoins":6,"sellable":true,"sellAtFullPriceBasis":3,"sprite":"Upgraded-Gloves.png","stockPerSave":1,"room":{"anchor":[166,282],"maxDrawPx":64},"zoom":{"skuSprite":"Upgraded-Gloves.png","displaySprite":"Upgraded-Gloves.png","artBox":[498,58,92,72],"pegCenter":[544,52],"tagBox":[583,102,78,44],"labelBox":[454,150,180,70],"labelCenter":[544,176]}},{"id":"snowboard_bindings","name":"Snowboard Bindings","displayLabel":"Bindings","equipmentSlot":"bindings","description":"Strap-in bindings for compatible snowboard boots and boards.","buyCoins":10,"sellable":true,"sellAtFullPriceBasis":5,"sprite":"Snowboard-Bindings.png","stockPerSave":1,"room":{"anchor":[267,281],"maxDrawPx":86},"zoom":{"skuSprite":"Snowboard-Bindings.png","displaySprite":"Snowboard-Bindings.png","artBox":[49,236,115,89],"pegCenter":[106,237],"tagBox":[145,288,78,44],"labelBox":[16,336,180,52],"labelCenter":[106,362]}},{"id":"pocket_wax","name":"Pocket Wax","displayLabel":"Pocket wax","equipmentSlot":null,"description":"A pocket-size bar of snowboard wax.","buyCoins":3,"sellable":false,"sellAtFullPriceBasis":null,"sprite":"Pocket-Wax.png","stockPerSave":1,"room":{"anchor":[363,281],"maxDrawPx":55},"zoom":{"skuSprite":"Pocket-Wax.png","displaySprite":"Pocket-Wax.png","artBox":[282,234,89,92],"pegCenter":[326,228],"tagBox":[363,288,78,44],"labelBox":[236,336,180,52],"labelCenter":[326,362]}},{"id":"insulated_jacket","name":"Insulated Jacket","displayLabel":"Jacket","equipmentSlot":"torso","description":"A teal shell with a warm lining.","buyCoins":12,"sellable":true,"sellAtFullPriceBasis":6,"sprite":"Insulated-Jacket.png","stockPerSave":1,"room":{"anchor":[939,211],"maxDrawPx":101},"zoom":{"skuSprite":"Insulated-Jacket.png","displaySprite":"Insulated-Jacket.png","artBox":[498,235,92,89],"pegCenter":[544,229],"tagBox":[583,288,78,44],"labelBox":[454,336,180,52],"labelCenter":[544,362]}},{"id":"snow_pants","name":"Snow Pants","displayLabel":"Snow pants","equipmentSlot":"legs","description":"Insulated riding pants. These are not staff red pants.","buyCoins":10,"sellable":true,"sellAtFullPriceBasis":5,"sprite":"Snow-Pants.png","stockPerSave":1,"room":{"anchor":[1033,210],"maxDrawPx":108},"zoom":{"skuSprite":"Snow-Pants.png","displaySprite":"Snow-Pants-Wall.png","artBox":[61,431,44,70],"pegCenter":[83,414],"tagBox":[105,474,78,44],"labelBox":[8,522,151,52],"labelCenter":[83,548]}},{"id":"avalanche_pack_kit","name":"Avalanche Pack Kit","displayLabel":"Avalanche kit","equipmentSlot":null,"description":"A reusable pack for later mountain outings.","buyCoins":14,"sellable":false,"sellAtFullPriceBasis":null,"sprite":"Avalanche-Pack-Kit.png","stockPerSave":1,"room":{"anchor":[1130,210],"maxDrawPx":105},"zoom":{"skuSprite":"Avalanche-Pack-Kit.png","displaySprite":"Avalanche-Pack-Kit.png","artBox":[210,420,74,92],"pegCenter":[247,414],"tagBox":[277,474,78,44],"labelBox":[172,522,151,70],"labelCenter":[247,548]}},{"id":"ski_boots","name":"Ski Boots","displayLabel":"Ski boots","equipmentSlot":"boots","description":"Rigid boots for skis, not snowboard bindings.","buyCoins":8,"sellable":true,"sellAtFullPriceBasis":4,"sprite":"Ski-Boots.png","stockPerSave":1,"room":{"anchor":[958,334],"maxDrawPx":110},"zoom":{"skuSprite":"Ski-Boots.png","displaySprite":"Ski-Boots.png","artBox":[354,424,115,83],"pegCenter":[411,425],"tagBox":[450,474,78,44],"labelBox":[336,522,151,52],"labelCenter":[411,548]}},{"id":"snowboard_boots","name":"Snowboard Boots","displayLabel":"Board boots","equipmentSlot":"boots","description":"Lace-up snowboard boots for compatible snowboard bindings.","buyCoins":10,"sellable":true,"sellAtFullPriceBasis":5,"sprite":"Snowboard-Boots.png","stockPerSave":1,"room":{"anchor":[1095,331],"maxDrawPx":93},"zoom":{"skuSprite":"Snowboard-Boots.png","displaySprite":"Snowboard-Boots.png","artBox":[529,423,92,85],"pegCenter":[575,417],"tagBox":[595,474,78,44],"labelBox":[500,522,151,70],"labelCenter":[575,548]}},{"id":"shop_skis","name":"Skis","displayLabel":"Skis","equipmentSlot":"skis","description":"Pair with ski boots to switch to skiing. Poles are optional.","buyCoins":12,"sellable":true,"sellAtFullPriceBasis":6,"sprite":"Skis.png","stockPerSave":1,"room":{"anchor":[143,605],"maxDrawPx":177,"rackSprite":"Skis-Rack-Upright.png","rackScale":3},"zoom":{"skuSprite":"Skis.png","displaySprite":"Skis-Rack-Upright.png","artBox":[62,626,42,177],"pegCenter":[83,620],"tagBox":[105,772,78,44],"labelBox":[8,820,151,52],"labelCenter":[83,846]}},{"id":"ski_poles","name":"Ski Poles","displayLabel":"Ski poles","equipmentSlot":"poles","description":"A matching pair of ski poles. Optional for skiing.","buyCoins":5,"sellable":true,"sellAtFullPriceBasis":2,"sprite":"Ski-Poles.png","stockPerSave":1,"room":{"anchor":[190,607],"maxDrawPx":165,"rackSprite":"Ski-Poles-Rack-Upright.png","rackScale":3},"zoom":{"skuSprite":"Ski-Poles.png","displaySprite":"Ski-Poles-Rack-Upright.png","artBox":[223,632,48,165],"pegCenter":[247,626],"tagBox":[269,772,78,44],"labelBox":[172,820,151,52],"labelCenter":[247,846]}},{"id":"all_mountain_snowboard","name":"All-Mountain Snowboard","displayLabel":"Snowboard","equipmentSlot":"board","description":"A regular snowboard for compatible snowboard boots and bindings.","buyCoins":14,"sellable":true,"sellAtFullPriceBasis":7,"sprite":"All-Mountain-Snowboard.png","stockPerSave":1,"room":{"anchor":[265,603],"maxDrawPx":181,"rackSprite":"All-Mountain-Snowboard-Rack-Upright.png","rackScale":3},"zoom":{"skuSprite":"All-Mountain-Snowboard.png","displaySprite":"All-Mountain-Snowboard-Rack-Upright.png","artBox":[387,623,48,183],"pegCenter":[411,617],"tagBox":[433,772,78,44],"labelBox":[336,820,151,70],"labelCenter":[411,846]}},{"id":"splitboard","name":"Splitboard","displayLabel":"Split board","equipmentSlot":"board","description":"A board that splits for the climb and joins for the ride down.","buyCoins":24,"sellable":true,"sellAtFullPriceBasis":12,"sprite":"Splitboard.png","stockPerSave":1,"room":{"anchor":[319,607],"maxDrawPx":173,"rackSprite":"Splitboard-Rack-Upright.png","rackScale":3},"zoom":{"skuSprite":"Splitboard.png","displaySprite":"Splitboard-Rack-Upright.png","artBox":[548,628,54,174],"pegCenter":[575,622],"tagBox":[595,772,78,44],"labelBox":[500,820,151,70],"labelCenter":[575,846]}}];
 const slots={helmet:"Helmet",goggles:"Goggles",hands:"Gloves",torso:"Jacket",legs:"Pants",boots:"Boots",bindings:"Bindings",skis:"Board",board:"Board",poles:"Poles"};
-const gearBenefits=Object.freeze({ski_helmet:'Recovery time −20%',ski_goggles:'Trick reaction time +10%',riding_gloves:'Coin pickup radius +25%',snowboard_bindings:'Landing window +0.1 sec',pocket_wax:'Glide speed +10% for one run',insulated_jacket:'Acceleration +10%',snow_pants:'Wipeout point loss −20%',avalanche_pack_kit:'Backcountry quest gear (future)',ski_boots:'Enables skiing with skis',snowboard_boots:'Jump height +15%; air trick points +5%',shop_skis:'Enables skiing with ski boots',ski_poles:'Optional ski gear; ski run benefits later',all_mountain_snowboard:'Trick points +10%',splitboard:'Backcountry route gear (future)',bundle:'Enables skiing',baileys:'Speed −28%; steering −36% while riding'});
+const gearBenefits=Object.freeze({ski_helmet:'Recovery time −20%',ski_goggles:'Trick reaction time +10%',riding_gloves:'Coin pickup radius +25%',snowboard_bindings:'Landing window +0.1 sec',pocket_wax:'Glide speed +10% for one run',insulated_jacket:'Acceleration +10%',snow_pants:'Wipeout point loss −20%',avalanche_pack_kit:'Backcountry quest gear (future)',ski_boots:'Enables skiing with skis',snowboard_boots:'Jump height +15%; air trick points +5%',shop_skis:'Enables skiing with ski boots',ski_poles:'Optional ski gear; ski run benefits later',all_mountain_snowboard:'Trick points +10%',splitboard:'Easier, faster uphill touring; backcountry gear',bundle:'Enables skiing',baileys:'Speed −28%; steering −36% while riding'});
 function statLine(it){let v=gearBenefits[it?.id];return v?'<p class="gear-stat">'+htmlEscape(v)+'</p>':''}
 const shopItems=catalog.map(e=>({id:e.id,name:e.name,desc:e.description,kind:e.equipmentSlot?"gear":"item",slot:slots[e.equipmentSlot],price:e.buyCoins}));
 const cafeItems=[{id:"cookie",name:"Cookie",price:2},{id:"hotcocoa",name:"Hot Cocoa",price:3},{id:"hotdog",name:"Hot Dog",price:5},{id:"beer",name:"Beer",price:5}];
@@ -745,7 +745,7 @@ function restoreNamedSlot(i,reload=true){
   localStorage.setItem('sundance-before-load-v1',JSON.stringify(before));
   try{for(const k of gameSaveKeys){if(typeof item.data[k]==='string')localStorage.setItem(k,item.data[k]);else localStorage.removeItem(k)}}
   catch(error){for(const k of gameSaveKeys){if(typeof before[k]==='string')localStorage.setItem(k,before[k]);else localStorage.removeItem(k)}throw error}
-  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=54')}
+  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=56')}
   return true;
  }catch{screen='saves';setSaveNotice('Could not load this save.');return false}
 }
@@ -1239,7 +1239,7 @@ function redsChoice(){
 }
 function showSummitTrail(t){
  if(!t)return;clear();
- if(t.id==='mandan-hike'){say(['Mandan Hike','A short hike over the ridge.'],[{label:'Start hiking',action:()=>mountainWalk({to:'mandan'})},{label:'Stay here',action:close}]);return}
+ if(t.id==='mandan-hike'){mountainWalk({to:'mandan'});return}
  mountainTrail({route:t.id,name:t.name,degree:t.degree});
 }
 function summitDirections(){
@@ -1311,7 +1311,58 @@ function mountainTrail(e){const key=e.route||e.trail;const route=typeof SUNDANCE
  const options=[{label:'Start downhill',action:()=>launchDownhill('',key)},{label:'Keep exploring',action:close}];
  say([route.name+' · '+degree,...(key==='navajo-green'?['Follow the track, then choose Jake’s or Outlaw.']:key==='navajo-blue'?['Watch for Cotton Mouth and Montoya.']:[])],options);
 }
-function mountainWalk(e){const dest=typeof e.to==='string'?{area:e.to}:e.to;if(!dest||!scenes[dest.area])return;const p=mountainDestination(dest)||{area:dest.area,x:64,y:350};beginTravel({to:p.area,x:p.x,y:p.y,after:()=>{player.facing='d';saveLocation()}})}
+function mountainWalk(e){const dest=typeof e.to==='string'?{area:e.to}:e.to;if(!dest||!scenes[dest.area])return;if(dest.area==='mandan'&&['raySummit','mandanHikeBase'].includes(area)){mandanHikeMenu();return;}const p=mountainDestination(dest)||{area:dest.area,x:64,y:350};beginTravel({to:p.area,x:p.x,y:p.y,after:()=>{player.facing='d';saveLocation()}})}
+function mandanHikeMenu(){
+ const split=inventory().find(it=>it.id==='splitboard'&&it.kind==='gear');
+ const mode=equipped.splitboard&&split?'Touring on the splitboard.':'Carry your snowboard up the ridge.';
+ say(['Mandan Hike',mode],[{label:'Start hike',action:startMandanHike},{label:equipped.splitboard&&split?'Unequip splitboard':'Equip splitboard',action:toggleMandanSplitboard},{label:'Leave',action:close}],false,null,close)
+}
+function toggleMandanSplitboard(){
+ const split=ownedGear().find(it=>it.id==='splitboard'&&inventory().some(x=>x.id===it.id));
+ if(!split){say(['You don’t have a splitboard.'],[],false,mandanHikeMenu,mandanHikeMenu);return}
+ if(equipped.splitboard){
+  const fallback=ownedGear().find(it=>it.id===hikePreviousBoard)||ownedGear().find(it=>it.id==='all_mountain_snowboard')||ownedGear().find(it=>it.id==='board');
+  if(!fallback){say(['The splitboard is your only snowboard.'],[],false,mandanHikeMenu,mandanHikeMenu);return}
+  if(!equipped[fallback.id])toggleGear(fallback);else toggleGear(split);
+ }else{hikePreviousBoard=['all_mountain_snowboard','board'].find(id=>equipped[id])||null;toggleGear(split)}
+ mandanHikeMenu()
+}
+const hikeKeys={...downhillKeys,m:'menu'};
+function sendHike(m){hikeSession?.frame?.contentWindow?.postMessage(m,typeof location!=='undefined'?location.origin:'*')}
+function startMandanHike(){
+ if(hikeSession||downhillSession||chaseSession||!['raySummit','mandanHikeBase'].includes(area))return false;
+ const hasSplit=inventory().some(it=>it.id==='splitboard')&&equipped.splitboard;
+ const board=hasSplit?'splitboard':equipped.all_mountain_snowboard?'all-mountain-snowboard':'yard-sale-special';
+ if(!hasSplit&&!equipped.all_mountain_snowboard&&!equipped.board){
+  const it=ownedGear().find(x=>x.id==='board'||x.id==='all_mountain_snowboard');
+  if(!it){say(['You need a snowboard for this hike.'],[],false,mandanHikeMenu,mandanHikeMenu);return false}
+  toggleGear(it);return startMandanHike()
+ }
+ clear();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Mandan rhythm hike';frame.src='mandan-rhythm/?embedded=1';frame.setAttribute?.('aria-label','Mandan hike');
+ hikeSession={frame,ready:false,origin:{area,x:player.x,y:player.y,facing:player.facing},mode:hasSplit?'tour':'carry',board,hint:'Match arrows + A/B · MENU Rest',frames:{}};
+ screen='hike';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();return true
+}
+function handleHikeMessage(e){
+ const h=hikeSession,m=e.data;if(!h||e.source!==h.frame.contentWindow||e.origin!==(typeof location!=='undefined'?location.origin:'')||!m||typeof m!=='object')return;
+ if(m.type==='sundance-hike-ready'&&!h.ready){
+  h.ready=true;const deadline=performance.now()+2000;
+  const sendFrames=()=>{if(hikeSession!==h)return;for(const pose of ['idle','step-a','step-b']){try{const c=typeof SundanceSprites!=='undefined'?SundanceSprites.composite('n-'+pose,equipped):null;h.frames[pose]=c?.toDataURL()||''}catch{h.frames[pose]=''}}
+   if(typeof Image!=='undefined'&&Object.values(h.frames).some(x=>!x.startsWith('data:image/png;base64,'))){
+    if(performance.now()<deadline){setTimeout(sendFrames,50);return}
+    hikeSession=null;h.frame.remove?.();clear();enter(h.origin.area,h.origin.x,h.origin.y);player.facing=h.origin.facing;saveLocation();say(['Your hiking outfit hasn’t loaded. Try again.']);render();return
+   }
+   h.started=true;sendHike({type:'sundance-hike-start',mode:h.mode,board:h.board,frames:h.frames})};
+  sendFrames();return
+ }
+ if(!h.started)return;
+ if(m.type==='sundance-hike-hint'&&typeof m.text==='string')h.hint=m.text.slice(0,160);
+ if(m.type==='sundance-hike-complete'||m.type==='sundance-hike-quit'){
+  const finished=m.type==='sundance-hike-complete';hikeSession=null;h.frame.remove?.();clear();
+  const p=finished?{area:'mandan',x:120,y:88}:h.origin;
+  enter(p.area,p.x,p.y);player.facing=finished?'d':p.facing;saveLocation();render()
+ }
+}
+if(typeof window!=='undefined')window.addEventListener('message',handleHikeMessage);
 function mountainDirections(){const entries=mountainHub()?.exits||[];const rows=entries.filter(e=>e.route).map(e=>({label:({left:'← ',right:'→ ',down:'↓ ',up:'↑ '}[e.side]||'')+(e.name||e.route),action:()=>say([e.name||e.route,'Follow the posted trail entrance.'])}));say(['Trail directions'],[...rows.slice(0,5),{label:'Leave',action:close}])}
 function mountainCabin(){say(['Bearclaw Cabin','Warm up and admire the view.'],[{label:'Rest a moment',action:()=>say(['What a view from up here.'])},{label:'Back to the mountain',action:close}])}
 function sendChase(m){chaseSession?.frame?.contentWindow?.postMessage(m,typeof location!=='undefined'?location.origin:'*')}
@@ -1477,7 +1528,7 @@ function renderHealthHud(){
   return '<span aria-hidden="true" class="health-heart'+(i<health?' filled':'')+(animated?' filling':'')+'"'+(animated?' style="--fill-delay:'+((i-filling.from)*90)+'ms"':'')+'></span>';
  }).join('');
 }
-function render(){if(chaseSession&&screen==='chase'){overlay.hidden=true;if(hint.textContent!==chaseSession.hint)hint.textContent=chaseSession.hint;return}if(downhillSession&&screen==='downhill'){renderHealthHud();overlay.hidden=true;if(hint.textContent!==downhillHint)hint.textContent=downhillHint||'A/B · D-pad · MENU Leave run';return}village();renderOverlay();if(screen==='dress')drawDressing();renderNotice(performance.now());lessonHud();renderHealthHud();
+function render(){if(hikeSession&&screen==='hike'){overlay.hidden=true;document.querySelector('.health-hud').hidden=true;if(hint.textContent!==hikeSession.hint)hint.textContent=hikeSession.hint;return}if(chaseSession&&screen==='chase'){overlay.hidden=true;if(hint.textContent!==chaseSession.hint)hint.textContent=chaseSession.hint;return}if(downhillSession&&screen==='downhill'){renderHealthHud();overlay.hidden=true;if(hint.textContent!==downhillHint)hint.textContent=downhillHint||'A/B · D-pad · MENU Leave run';return}village();renderOverlay();if(screen==='dress')drawDressing();renderNotice(performance.now());lessonHud();renderHealthHud();
  let e=nearest();let hints={dress:'← → Category · ↑ ↓ Gear · A Equip',menu:'↑ ↓ Select   A OK   B Back',choice:'↑ ↓ Select   A OK   B Back',dialog:'A / B Close',bag:'← → Category · A Inspect · B Back',quests:'← → Active / Completed · A Details',questDetail:'B Back',item:'A Select   B Back',map:mapMode==='overview'?'• You Are Here · ← → A Zoom · B Back':'↑ ↓ Run · A Highlight · B Back'};
  let s=hints[screen]||(area==='chair'?dialogueText("startRun.line.1")+' · '+dialogueText("startRun.line.2"):e?'A '+(e.type==='npc'?'Talk':['cafe','yurt','stairs','exit'].includes(e.type)?'Enter '+e.name:e.type==='board'?'Read Trail Map':e.name)+'   •   Explore freely':({ticketApproach:player.x<130?'Ticket Office ↑ · Follow the path':'Ski School → · Follow the path',schoolApproach:'Ski School · Tickets ←',rayBase:'Ray’s Base · Village left',landmarks:'Village landmarks · Return south'}[area]||'D-pad to explore'));
  if(screen==='world'&&area==='midway')s=e?.type==='board'?'A Read Trail Map':'← Outlaw Trail · Stampede →';if(screen==='world'&&area==='raySummit'){const trail=e?.type==='summitTrail'?summitTrails.find(t=>t.id===e.trail):null;s=trail?'A · '+trail.name+' · '+({green:'Green',blue:'Blue',black:'Black',hike:'Hike'}[trail.kind]):e?'A · '+e.name:'Ray’s Summit · Follow the signs';}if(screen==='world'&&mountainHub())s=e?'A · '+e.name:mountainHub().name+' · Follow the signs';else if(screen==='world'&&area==='redsBase')s=e?'A · '+e.name:'Red’s Lift Base · Ray’s return is on the left';if(screen==='world'&&woozy()&&area!=='chair')s='Woozy · harder to steer';if(patrolTreatment)s='Ski Patrol · Getting patched up';if(hint.textContent!==s)hint.textContent=s
@@ -1563,6 +1614,7 @@ function setHeld(id,k){if(patrolTreatment||!gameFontsReady||(area==='chair'&&['s
  let old=held.get(id);if(old===k)return;
  if(old)release(id);
  held.set(id,k);document.getElementById(k).classList.add('on');
+ if(hikeSession&&screen==='hike'){if(hikeKeys[k])sendHike({type:'sundance-hike-key',key:hikeKeys[k],down:true});return}
  if(chaseSession&&screen==='chase'){if(k==='m')sendChase({type:'sundance-chase-quit'});else if(downhillKeys[k])sendChase({type:'sundance-chase-key',key:downhillKeys[k],down:true});return}
  if(downhillSession&&screen==='downhill'){if(k==='m')toggleDownhillPause();else if(downhillKeys[k])sendRun({type:'sundance-run-key',key:downhillKeys[k],down:true});return}
  if(directions.includes(k)){
@@ -1571,7 +1623,7 @@ function setHeld(id,k){if(patrolTreatment||!gameFontsReady||(area==='chair'&&['s
  }else if(k==='a')select();else if(k==='b')back();else if(k==='m'){if(screen==='world'&&!pendingTravel)openMenu();else if(screen==='dress')finishWardrobe();else if(screen==='map')mapBack();else close();}
  render()
 }
-function release(id){saveLocation();let k=held.get(id);held.delete(id);if(chaseSession&&downhillKeys[k])sendChase({type:'sundance-chase-key',key:downhillKeys[k],down:false});if(downhillSession&&downhillKeys[k])sendRun({type:'sundance-run-key',key:downhillKeys[k],down:false});if(k==='d'&&!down('d'))creekExitGuard=false;if(k&&!down(k))document.getElementById(k).classList.remove('on')}
+function release(id){saveLocation();let k=held.get(id);held.delete(id);if(hikeSession&&hikeKeys[k])sendHike({type:'sundance-hike-key',key:hikeKeys[k],down:false});if(chaseSession&&downhillKeys[k])sendChase({type:'sundance-chase-key',key:downhillKeys[k],down:false});if(downhillSession&&downhillKeys[k])sendRun({type:'sundance-run-key',key:downhillKeys[k],down:false});if(k==='d'&&!down('d'))creekExitGuard=false;if(k&&!down(k))document.getElementById(k).classList.remove('on')}
 let nav=document.querySelector('nav');
 function navDir(e){let b=nav.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2;if(Math.abs(dx)<b.width/7&&Math.abs(dy)<b.height/7)return null;return Math.abs(dx)>Math.abs(dy)?dx<0?'l':'r':dy<0?'u':'d'}
 nav.onpointerdown=e=>{e.preventDefault();nav.setPointerCapture(e.pointerId);let k=navDir(e);if(k)setHeld(e.pointerId,k)}
