@@ -48,7 +48,7 @@ function drawRJPipeline(){
  if(!companionRJ||state.phase!=='ride')return false;
  const [x,y]=surface(.14*Math.sin(state.time*1.8),96);
  rect('#aec7d4',x-8,y+1,16,2);
- if(rjSkier.complete&&rjSkier.naturalWidth){const h=44,w=Math.max(1,Math.round(h*rjSkier.naturalWidth/(rjSkier.naturalHeight||h)));g.drawImage(rjSkier,Math.round(x-w/2),Math.round(y-h),w,h)}
+ if(rjSkier.complete&&rjSkier.naturalWidth){const h=54,w=Math.max(1,Math.round(h*rjSkier.naturalWidth/(rjSkier.naturalHeight||h)));g.drawImage(rjSkier,Math.round(x-w/2),Math.round(y-h),w,h)}
  return true
 }
 function render(){

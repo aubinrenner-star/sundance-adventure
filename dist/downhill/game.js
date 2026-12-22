@@ -144,7 +144,7 @@ function pipePost(type,data={}){pipeSession?.frame?.contentWindow?.postMessage({
 function beginPipe(target){
  let chain=[],cur=target;while(cur&&cur.name==='Pipeline'&&!chain.includes(cur.id)){chain.push(cur.id);cur=segments.find(s=>s.id===cur.next)}
  if(!cur||!chain.length)return false;
- const frame=document.createElement('iframe');frame.className='pipeline-frame';frame.title='Pipeline';frame.src='pipeline/?embedded=1&v=105';document.getElementById('screen').append(frame);
+ const frame=document.createElement('iframe');frame.className='pipeline-frame';frame.title='Pipeline';frame.src='pipeline/?embedded=1&v=107';document.getElementById('screen').append(frame);
  pipeSession={frame,entry:target.id,chain,resume:cur.id,ready:false,finished:false,healthAtEntry:health};mode='pipeline';held.clear();padKey=null;forkChoice=null;ui.innerHTML='';hint.textContent='Pipeline · Prepare tricks';relayHint();return true
 }
 function pipeArt(){let frames={};for(let pose of ACTIONS){try{const im=dressedAction(pose);if(!im||!(im.naturalWidth||im.width))continue;const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;c.getContext('2d').drawImage(im,0,0);frames[pose]=c.toDataURL()}catch{}}return frames}
@@ -428,7 +428,7 @@ function drawRJ(sceneY,t=performance.now()){
  const f=rjCompanion?Math.max(0,Math.min(1,(t-r.popAt)/620)):1;
  const height=rjCompanion?Math.round(Math.sin(f*Math.PI)*12):0;
  if(rjCompanion&&f>0){g.fillStyle='#d4e6f2';g.fillRect(p.x-5,p.y+1,10,2);if(f<.75){g.fillStyle='#f6fbff';g.fillRect(p.x-9,p.y-2,3,2);g.fillRect(p.x+7,p.y-3,3,2)}}
- const art=rjCompanion?rjStanding:rjSnowbank;if(art.complete&&art.naturalWidth){const h=rjCompanion?20:Math.round(52*art.naturalHeight/art.naturalWidth),w=rjCompanion?Math.round(h*art.naturalWidth/art.naturalHeight):52;sprite(art,p.x-w/2,p.y-h-height,w,h)}else if(rjCompanion){g.fillStyle='#334b63';g.fillRect(p.x-3,p.y-18-height,6,5);g.fillStyle='#8897b9';g.fillRect(p.x-4,p.y-13-height,8,7);g.fillStyle='#c72d31';g.fillRect(p.x-3,p.y-6-height,2,5);g.fillRect(p.x+1,p.y-6-height,2,5);g.fillRect(p.x-5,p.y-1-height,10,1)}else{g.fillStyle='#d4e6f2';g.fillRect(p.x-14,p.y-5,28,5);g.fillStyle='#c72d31';g.fillRect(p.x-4,p.y-19,3,16);g.fillRect(p.x+3,p.y-17,3,14)}
+ const art=rjCompanion?rjStanding:rjSnowbank;if(art.complete&&art.naturalWidth){const h=rjCompanion?28:Math.round(52*art.naturalHeight/art.naturalWidth),w=rjCompanion?Math.round(h*art.naturalWidth/art.naturalHeight):52;sprite(art,p.x-w/2,p.y-h-height,w,h)}else if(rjCompanion){g.fillStyle='#334b63';g.fillRect(p.x-3,p.y-18-height,6,5);g.fillStyle='#8897b9';g.fillRect(p.x-4,p.y-13-height,8,7);g.fillStyle='#c72d31';g.fillRect(p.x-3,p.y-6-height,2,5);g.fillRect(p.x+1,p.y-6-height,2,5);g.fillRect(p.x-5,p.y-1-height,10,1)}else{g.fillStyle='#d4e6f2';g.fillRect(p.x-14,p.y-5,28,5);g.fillStyle='#c72d31';g.fillRect(p.x-4,p.y-19,3,16);g.fillRect(p.x+3,p.y-17,3,14)}
  if(!rjCompanion){const y=Math.round(r.y/29)*29,x=center(y)-64,near=backgroundTreeRect(x,y,sceneY);sprite(pine,near.x,near.y,near.w,near.h)}
 }
 function renderRJPop(t){snow(run.y);drawLost(run.y);drawGraves(run.y);drawVillage(run.y,false);drawRJ(run.y,t);const p=project(run.x,run.y,run.y);drawRider('brake',p.x,p.y);drawVillage(run.y,true)}
