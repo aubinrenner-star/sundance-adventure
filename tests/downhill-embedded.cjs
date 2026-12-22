@@ -48,7 +48,7 @@ assert.ok(!fs.readFileSync('dist/downhill/game.js','utf8').includes('localStorag
 assert.ok(fs.readFileSync('dist/downhill/index.html','utf8').includes('width="320" height="288"'));
 console.log('PASS parent bridge, origin guard, timed fork/timeout, implicit merge, preservation/deduplication, six-move anti-spam scoring, one-time Sun Dollar, native canvas');
 // Real parent-authored 2017–18 graph: both verified branches rejoin and
-// contain enough varied starter feature opportunities for the 250-point goal.
+// contain enough varied starter feature opportunities for the 300-point goal.
 if(fs.existsSync('dist/assets/trail-routes-v35.js')){
  vm.runInContext(fs.readFileSync('dist/assets/trail-routes-v35.js','utf8'),c);
  let historical=JSON.parse(run('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35.stampede)'));
@@ -70,9 +70,26 @@ if(fs.existsSync('dist/assets/trail-routes-v35.js')){
     run('chooseFork('+branch+')');assert.equal(run('segment.id'),branch===0?'stampede-main':'center-aisle');
    }else if(run('segment.next!==null'))run('travelTo(segment.next)');else run('run.elapsed=29;finish()');
   }
-  assert.equal(count,6);assert.equal(run('mode'),'finish');assert.ok(run('run.score>=250'));assert.equal(run('run.sunEarned'),1);
+  assert.equal(count,6);assert.equal(run('mode'),'finish');assert.ok(run('run.score>=300'));assert.equal(run('run.sunEarned'),1);
   assert.equal(run('run.visited.has("lower-stampede")'),true);
   assert.equal(run('run.visited.has("rays-run")'),true);
  }
  console.log('PASS verified Stampede graph (both forks), six starter feature opportunities and reachable balanced score');
 }
+
+// Each picker selection must display its own action asset, regardless of held
+// steering or shifted rank, and every collision / missed trick shows OOF locally.
+const crypto=require('node:crypto');
+const trickIds=['ollie','nollie','nosepress','tailpress'];
+assert.equal(new Set(trickIds.map(id=>crypto.createHash('sha256').update(fs.readFileSync('dist/downhill/assets/'+id+'.png')).digest('hex'))).size,4);
+for(const id of trickIds){
+ setup();
+ run('enterFeature({y:55,kind:"jump",width:20,offset:0},1000);index=pickerSlots().indexOf('+JSON.stringify(id)+');commit(1200);held.add("down")');
+ assert.equal(run('riderPose()'),id);
+ assert.equal(run('actionFrames['+JSON.stringify(id)+'].src'),'downhill/assets/'+id+'.png');
+}
+setup();run('wipeout("tree")');assert.equal(run('riderPose()'),'wipeout');
+setup();run('enterFeature({y:55,kind:"jump",width:20,offset:0},1000);index=pickerSlots().indexOf("tailpress");commit(9000)');assert.equal(run('riderPose()'),'wipeout');
+run('let impactDraws=0;const oldImpact=drawImpact;drawImpact=(x,y)=>{impactDraws++;oldImpact(x,y)};last=9000;loop(9001)');
+assert.equal(run('impactDraws'),1);
+console.log('PASS four distinct selected action sprites, collision and failed trick OOF feedback');

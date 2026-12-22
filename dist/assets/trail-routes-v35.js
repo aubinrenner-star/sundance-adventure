@@ -18,7 +18,7 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
    hazards:hazards.map(([y,x,kind,r],i)=>({id:id+'-hazard-'+i,y,x,kind,r})),
    coins:coins.map(([y,x],i)=>({id:id+'-coin-'+i,y,x})),...extra};
  }
- const route={id:'stampede',name:'Stampede',difficulty:'green',startSegment:'stampede-upper',goal:250,coinCap:3,segments:[
+ const route={id:'stampede',name:'Stampede',difficulty:'green',startSegment:'stampede-upper',goal:300,coinCap:3,segments:[
   seg('stampede-upper','Stampede',420,upper,[[150,'jump',0,32],[340,'bump',-10,29]],[[235,66,'tree',7],[270,105,'rock',6]],[[85,87]],{fork:{at:408,options:[{label:'Stampede',difficulty:'green',direction:'left',target:'stampede-main'},{label:'Center Aisle',difficulty:'green',direction:'right',target:'center-aisle'}],defaultTarget:'stampede-main'}}),
   seg('stampede-main','Stampede',390,stampede,[[125,'jump',10,28],[300,'bump',0,34]],[[70,45,'tree',7],[218,103,'rock',6]],[[205,48]],{next:'lower-stampede'}),
   seg('center-aisle','Center Aisle',430,aisle,[[135,'jump',-9,28],[315,'bump',8,30]],[[60,45,'tree',7],[225,104,'rock',6]],[[215,52]],{next:'lower-stampede'}),

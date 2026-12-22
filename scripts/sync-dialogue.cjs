@@ -14,7 +14,7 @@ const rows=(Array.isArray(input)?input:input.values);
 assert.deepEqual(rows[0],['Stable key','Area / speaker','Type','In-game wording','Substitutions (leave intact)'],'Read only Live Dialogue!A4:E400');
 const pack=Object.create(null);
 for(const [key,,kind,wording,notes=''] of rows.slice(1)){
- if(!key)continue;
+ if(!key||['talk.unload.line.1','talk.unload.line.2'].includes(key))continue; // legacy old run entry, superseded by Midway choice; preserve archived sheet rows
  assert.ok(required.has(key), 'Unknown or draft dialogue key: '+key);
  assert.ok(!(key in pack),'Duplicate dialogue key: '+key);
  assert.ok(['Dialogue','Reply','Gear reaction','Phrase'].includes(kind),'Unknown dialogue kind: '+key);

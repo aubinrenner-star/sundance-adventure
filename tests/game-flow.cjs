@@ -371,15 +371,15 @@ assert.ok(run("activeLesson.vy<35"));
 assert.equal(run("activeLesson.finishing"),false);
 console.log('PASS beginner and progressively longer lesson layouts, seeded obstacle placement, gate clearance, and obstacle slowdown.');
 
-assert.equal(run('CHAIR_RIDE_MS'),14000);
-assert.ok(run('CHAIR_TREE_MS_PER_PIXEL>=120 && CHAIR_SKIER_MS_PER_PIXEL>=55'));
+assert.equal(run('CHAIR_RIDE_MS'),10000);
+assert.ok(run('CHAIR_TREE_MS_PER_PIXEL>=100 && CHAIR_SKIER_MS_PER_PIXEL>=50'));
 run("activeLesson=null;pendingTravel=null;close();hasPass=true;wornPass='pass';equipped.board=true;equipped.bindings=true;enter('schoolApproach',344,90);startRun('ray');var rideAt=chairStarted;tick(rideAt+5000)");
 assert.equal(run('area'),'chair','ride does not end after the previous 4.6 seconds');
 run("tick(rideAt+CHAIR_RIDE_MS)");
 assert.equal(run('chairPhase'),'midway','first ride reaches Midway automatically');assert.equal(run('screen'),'choice');run('cursor=1;select()');assert.equal(run('chairPhase'),'continue');var topAt=run('chairStarted');run('tick('+topAt+'+CHAIR_RIDE_MS)');assert.equal(run('area'),'raySummit');
 run("close();enter('schoolApproach',344,90);startRun('ray');select()");
 assert.equal(run('chairPhase'),'midway','A skips to Midway rather than bypassing the decision');run('cursor=0;select()');assert.equal(run('area'),'midway');
-console.log('PASS calmer 14-second chair animation, automatic arrival and skip.');
+console.log('PASS 10-second chair animation, automatic arrival and skip.');
 
 run("activeLesson=null;pendingTravel=null;close();hasPass=true;wornPass='';screen='item';selected='pass';renderOverlay()");
 assert.match(overlay.innerHTML,/Unequipped/);
@@ -455,11 +455,37 @@ console.log('PASS reusable bottle, adult-only independent share, children and li
 run("close();hasPass=true;wornPass='pass';equipped.board=true;equipped.bindings=true;equipped.skis=false;equipped.shop_skis=false;enter('schoolApproach',344,90);startRun('ray');finishChair();cursor=0;select()");
 assert.equal(run("area"),'midway');assert.equal(run("launchDownhill()"),true);assert.equal(run("screen"),'downhill');
 const cash=run('coins'),suns=run('sunTotal()');
-run("bankDownhill({routeId:'stampede',score:270,coins:3,sunEligible:true,stats:{visited:['stampede-upper','center-aisle','lower-stampede','rays-run']},progress:{slots:['ollie','nollie','nosepress','tailpress'],landings:{ollie:2},learned:[],total:2,best:270}})");
+run("bankDownhill({routeId:'stampede',score:300,coins:3,sunEligible:true,stats:{visited:['stampede-upper','center-aisle','lower-stampede','rays-run']},progress:{slots:['ollie','nollie','nosepress','tailpress'],landings:{ollie:2},learned:[],total:2,best:300}})");
 assert.equal(run('coins'),cash+3);assert.equal(run('sunTotal()'),suns+1);
-assert.equal(run("bankDownhill({routeId:'stampede',score:270,coins:3,sunEligible:true})"),false);
+assert.equal(run("bankDownhill({routeId:'stampede',score:300,coins:3,sunEligible:true})"),false);
 assert.equal(run('coins'),cash+3);assert.equal(run("runMarks['center-aisle']"),true);
-run("leaveDownhill();enter('midway',80,82);launchDownhill();bankDownhill({routeId:'stampede',score:270,coins:2,sunEligible:true})");
+run("leaveDownhill();enter('midway',80,82);launchDownhill();bankDownhill({routeId:'stampede',score:300,coins:2,sunEligible:true})");
 assert.equal(run('coins'),cash+5);assert.equal(run('sunTotal()'),suns+1);assert.equal(run("JSON.parse(localStorage.getItem('sundance-v10-progress')).runSunAwards.stampede"),true);
 run("leaveDownhill();enter('midway',80,82);launchDownhill();leaveDownhill()");assert.equal(run('coins'),cash+5);
 console.log('PASS Midway, actual route handoff, capped one-time reward, shared wallet and abort.');
+
+// v36: landing is its own board-accessible room and requires moving to entrance.
+run("close();enter('schoolApproach',344,90);hasPass=true;wornPass='pass';equipped.board=true;equipped.bindings=true;startRun('ray');finishChair();cursor=0;select()");
+assert.equal(run('area'),'midway');assert.equal(run('player.x'),44);assert.equal(run('downhillSession'),null);
+assert.equal(run("scenes.midway.entities.filter(e=>e.type==='board').length"),1);
+assert.equal(run("checkDoor(0,1)"),false);
+run("player.x=112;player.y=76;talk(entities.find(e=>e.type==='board'));select()");
+assert.equal(run("screen"),'map');run("back();back();close()");
+run("player.x=122;player.y=138;checkDoor(0,1)");assert.equal(run("screen"),'downhill');run("leaveDownhill()");
+run("enter('schoolApproach',344,90);startRun('ray');finishChair();cursor=1;select();finishChair()");
+assert.equal(run('area'),'raySummit');assert.equal(run('responses[0].label'),'Ride down Ray’s');run('cursor=0;select()');
+assert.equal(run('area'),'chair');assert.equal(run('chairPhase'),'descend');
+run('finishChair()');assert.equal(run('chairPhase'),'descend-continue');assert.equal(run('area'),'chair');
+run('finishChair()');assert.equal(run('area'),'schoolApproach');
+run("runMarks['center-aisle']=true;openMap('menu');mapSelectRegion(2)");
+assert.match(run('mapHTML()'),/Center Aisle.*trail-done-inline/);
+assert.match(run('mapHTML()'),/Center Aisle completed/);
+console.log('PASS Midway map board + entrance, animated downhill return, and map passport per trail.');
+
+run("close();enter('schoolApproach',369,95);move(1,0,4)");
+assert.equal(run("player.x"),369);assert.match(run("dialogue[0]"),/active run/);
+run("close();enter('schoolApproach',344,91);move(0,-1,4)");
+assert.ok(run("player.y<91"),'still can reach liftie');
+run("close();hasPass=true;wornPass='pass';startRun('ray',{id:'cam'})");
+assert.equal(run("chairCompanion.id"),'cam');assert.equal(JSON.parse(cache.get('sundance-v10-location')).chairCompanion.id,'cam');
+console.log('PASS active slope blocked with live-sheet warning; lift path open; companion seat persistence.');

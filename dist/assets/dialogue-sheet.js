@@ -202,8 +202,6 @@ const sundanceDialogueRows=Object.freeze({
   "talk.practice.line.1": "Optional beginner practice.",
   "talk.practice.reply.1": "Practice lap",
   "talk.practice.reply.2": "Leave",
-  "talk.unload.line.1": "Ray’s Lift • Top station",
-  "talk.unload.line.2": "Follow the slope to FINISH.",
   "talk.finish.line.1": "Lesson complete! Pass secured.",
   "talk.finish.line.2": "Practice lap complete!",
   "talk.finish.line.3": "Ray’s lap complete!",
@@ -291,6 +289,7 @@ const sundanceDialogueRows=Object.freeze({
   "baileys.share.yes": "Share",
   "baileys.share.no": "Never mind",
   "baileys.share.done": "{1}: Whoa. Feeling a little wobbly.",
-  "baileys.share.refuse": "{1}: No thanks, I’m good."
+  "baileys.share.refuse": "{1}: No thanks, I’m good.",
+  "liftie.slope.warn": "Hey, watch out! That’s an active run."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}

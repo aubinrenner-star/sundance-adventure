@@ -101,7 +101,7 @@ function normalizeRoute(raw){
   const rawFork=s.fork;let opts=(Array.isArray(rawFork?.options)?rawFork.options:[]).filter(o=>o&&segs.some(d=>d.id===String(o.target))&&String(o.target)!==s.id).slice(0,4).map(o=>{let target=segs.find(d=>d.id===String(o.target));return {label:String(o.label||target.name),difficulty:grade(o.difficulty||target.difficulty),direction:['left','right','straight'].includes(o.direction)?o.direction:'straight',target:target.id}});
   s.fork=opts.length>1?{at:num(rawFork.at,s.length,10,s.length),options:opts,defaultTarget:opts.some(o=>o.target===String(rawFork.defaultTarget))?String(rawFork.defaultTarget):(opts.find(o=>o.direction==='straight')||opts[0]).target}:null;
  }
- return {id,name,difficulty,preview:!!raw.preview,segments:segs,startSegment:segs.some(s=>s.id===String(raw.startSegment))?String(raw.startSegment):segs[0].id};
+ return {id,name,difficulty,goal:num(raw.goal,ECONOMY[bucket(difficulty)].target,1,10000),preview:!!raw.preview,segments:segs,startSegment:segs.some(s=>s.id===String(raw.startSegment))?String(raw.startSegment):segs[0].id};
 }
 function setSegment(id){
  segment=segments.find(s=>s.id===id);if(!segment)return false;
@@ -213,11 +213,25 @@ function drawRider(pose,x,y){
   g.drawImage(im,Math.round(x-size/2),Math.round(y-32),size,(im.naturalHeight||im.height)/2);
  } else SundanceSprites.blake(g,'snowboard-'+(pose==='wipeout'?'brake':ACTIONS.includes(pose)?'glide':pose),eq,x,y,32);
 }
+// Four tiny native pixel glyphs, outlined in snow so the impact reads against
+// any obstacle. Only the rider's local crash changes; the camera never flashes.
+const IMPACT_GLYPHS=['111101101101111','111101101101111','111100110100100','010010010000010'];
+function drawImpact(x,y){
+ const left=Math.round(x)-7,top=Math.round(y)-39;
+ const cells=[];for(let n=0;n<IMPACT_GLYPHS.length;n++)for(let i=0;i<15;i++)if(IMPACT_GLYPHS[n][i]==='1')cells.push([left+n*4+i%3,top+Math.floor(i/3)]);
+ g.fillStyle='#fffdf1';for(const [xx,yy] of cells)g.fillRect(xx-1,yy-1,3,3);
+ g.fillStyle='#81283f';for(const [xx,yy] of cells)g.fillRect(xx,yy,1,1);
+}
+function riderPose(){
+ if(run.crash>0||(mode==='perform'&&!jump.clean))return 'wipeout';
+ if(mode==='perform'&&jump.clean)return jump.move.id;
+ return held.has('up')?'brake':held.has('down')||held.has('b')?'downhill':run.vx<-8?'turn-left':run.vx>8?'turn-right':'glide';
+}
 function loop(t){if(paused||exitSent){last=t;requestAnimationFrame(loop);return}if(padKey&&(mode==='set'||mode==='air'||mode==='library'||mode==='fork')&&t>=padRepeatAt){press(padKey);padRepeatAt=t+135}let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
  if(run&&['ride','air','perform','fork'].includes(mode))run.elapsed+=dt;
  if(mode==='ride'){let braking=held.has('up'),fast=held.has('down')||held.has('b'),target=(run.crash>0?8:braking?12:fast?64:32)*(woozy?.72:1);run.speed+=Math.max(-dt*75,Math.min(dt*48,target-run.speed));let dir=Number(held.has('right'))-Number(held.has('left')),vxTarget=run.crash>0?0:dir*(braking?42:76)*(woozy?.64:1),rate=dir?245:350;run.vx+=Math.max(-rate*dt,Math.min(rate*dt,vxTarget-run.vx));let oldX=run.x,oldY=run.y;run.x=Math.max(18,Math.min(142,run.x+run.vx*dt));run.y+=run.speed*dt;run.topSpeed=Math.max(run.topSpeed,run.speed);checkTerrain(oldX,oldY,run.x,run.y);run.crash=Math.max(0,run.crash-dt*1000);if(!maybeFork(oldY,run.y,t))checkFeature(oldY,run.y,t);if(mode==='ride'){if(run.y>=END){if(!segment.next||!travelTo(segment.next))finish();else{show();tell('Continuing on '+segment.name)}}else if(run.msgUntil&&t>run.msgUntil){run.message='';run.msgUntil=0;hint.textContent='← → Carve · ↓ Speed up · ↑ Brake'}if(mode==='ride'&&!run.message)hint.textContent=FEATURES.some(f=>f.y>=run.y&&f.y-run.y<52&&!run.used.has(keyFor(f.id||f.y)))?'Feature ahead! Steer toward it.':'← → Carve · ↓ Speed up · ↑ Brake';let hud=ui.querySelector('.hud');if(hud)hud.innerHTML=rideHUD()}}
  updateChoice(t);updateFork(t);relayHint();
- if(run&&mode!=='set'&&mode!=='library'&&mode!=='exit'){snow(run.y);let height=mode==='perform'?Math.round((jump.move.type==='PRESS'?3:jump.peak)*Math.cos(Math.PI*.5*Math.min(1,(t-jump.at)/TRICK_ACTION_MS))):mode==='air'?jump.peak:0;g.fillStyle='#89a8b8';let p=project(run.x,run.y,run.y);g.fillRect(p.x-6,p.y+1,12,2);let pose=held.has('up')?'brake':held.has('down')||held.has('b')?'downhill':run.vx<-8?'turn-left':run.vx>8?'turn-right':'glide';if(mode==='perform'&&jump.clean)pose=jump.move.id;if(run.crash>0||(mode==='perform'&&!jump.clean)){pose='wipeout';height=0;}drawRider(pose,p.x,p.y-height)}
+ if(run&&mode!=='set'&&mode!=='library'&&mode!=='exit'){snow(run.y);let height=mode==='perform'?Math.round((jump.move.type==='PRESS'?3:jump.peak)*Math.cos(Math.PI*.5*Math.min(1,(t-jump.at)/TRICK_ACTION_MS))):mode==='air'?jump.peak:0;g.fillStyle='#89a8b8';let p=project(run.x,run.y,run.y);g.fillRect(p.x-6,p.y+1,12,2);const pose=riderPose();if(pose==='wipeout')height=0;drawRider(pose,p.x,p.y-height);if(pose==='wipeout')drawImpact(p.x,p.y)}
  if(mode==='set'){let av=$('avatar');if(av)SundanceSprites.blake(av.getContext('2d'),'s-idle',eq,32,56,64)}
  requestAnimationFrame(loop)}
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',z:'a',x:'b',Enter:'a',Escape:'b'};let padKey=null,padRepeatAt=0;
@@ -233,7 +247,7 @@ function pauseRun(value,now=performance.now()){
  paused=false;last=now;
 }
 function initialize(m){
- if(initialized)return false;initialized=true;runId=String(m.runId);state=cleanProgress(m.progress);course=normalizeRoute(m.route);segments=course.segments;reward=ECONOMY[bucket(course.difficulty)];
+ if(initialized)return false;initialized=true;runId=String(m.runId);state=cleanProgress(m.progress);course=normalizeRoute(m.route);segments=course.segments;reward={...ECONOMY[bucket(course.difficulty)],target:course.goal||ECONOMY[bucket(course.difficulty)].target};
  if(m.equipment&&typeof m.equipment==='object')eq={...m.equipment};woozy=!!m.woozy;setSegment(course.startSegment);show();relayHint();return true;
 }
 addEventListener('message',event=>{if(event.source!==parent||event.origin!==location.origin)return;let m=event.data;if(!m||typeof m!=='object')return;
