@@ -5,14 +5,17 @@ const LINES=[
  {id:'blue',name:'Progression Line',desc:'Rails, boxes & bigger air',length:740,window:1.8,balance:1.18,landWindow:.17,features:[[95,47,'rail',21],[205,110,'jump',23],[325,80,'box',23],[440,49,'rail',20],[555,111,'jump',23],[675,80,'box',21]]},
  {id:'black',name:'Expert Line',desc:'Narrow rails & quick landings',length:820,window:1.45,balance:1.4,landWindow:.145,features:[[95,110,'rail',18],[205,40,'jump',20],[315,82,'rail',17],[425,116,'box',19],[535,50,'jump',19],[645,108,'rail',17],[755,80,'jump',20]]}
 ].map(l=>({...l,features:l.features.map(([y,x,type,width],index)=>({id:index,y,x,type,width,variant:type==='rail'?(l.id==='green'?'red-rail':l.id==='blue'?(index===0?'a-frame':'rainbow-rail'):(index===0?'zigzag-rail':index===2?'a-frame':'rainbow-rail')):type==='box'?(l.id==='green'?'wide-box':'raised-box'):l.id==='black'&&index===6?'quarter-pipe':'kicker'})),coins:[{id:0,y:48,x:80},{id:1,y:Math.round(l.length*.48),x:40},{id:2,y:l.length-38,x:110}]}));
-const TRICKS=[{id:'ollie',name:'Ollie',score:30,type:'air'},{id:'nollie',name:'Nollie',score:42,type:'air'},{id:'nosepress',name:'Nose Press',score:40,type:'press'},{id:'tailpress',name:'Tail Press',score:44,type:'press'}];const JUMP=TRICKS.filter(t=>t.type==='air');
+const TRICKS=[{id:'ollie',name:'Ollie',score:30,type:'air'},{id:'nollie',name:'Nollie',score:42,type:'air'},{id:'nosepress',name:'Nose Press',score:40,type:'press'},{id:'tailpress',name:'Tail Press',score:44,type:'press'}];const JUMP=TRICKS.filter(t=>t.type==='air');const BASIC={id:'fifty-fifty',name:'50-50 Slide',score:20,type:'slide',pose:'downhill'};const MOVE_LIST=[...TRICKS,BASIC];
 // Existing approved trick pose IDs only. The park prototype does not unlock
 // tricks or spend/award any currency in Blake's main adventure.
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-function create(){return{mode:'select',line:0,index:0,slots:[],resumeMode:null,held:new Set(),best:{},run:null}};
+function create(seed=Date.now(),learned=TRICKS.map(t=>t.id)){const available=TRICKS.filter(t=>learned.includes(t.id));return{seed:seed>>>0||1,lastPickers:{},available,mode:'select',line:0,index:0,slots:[],resumeMode:null,held:new Set(),best:{},run:null}};
 function prepare(s){s.mode='prepare';s.slots=[];s.index=0;s.held.clear()}
-function start(s){if(s.slots.length!==4){prepare(s);return false}const l=LINES[s.line];s.run={x:80,y:0,vx:0,speed:20,top:20,time:0,rideTime:0,score:0,combo:0,bestCombo:0,passes:0,falls:0,missed:0,used:new Set(),completed:new Set(),missedFeatures:new Set(),upHeldAt:null,hop:null,coinPassed:new Set(),coins:new Set(),variety:new Set(),tricks:{},feature:null,stage:0,balance:0,unstable:0,move:null,message:'',messageTime:0,flash:0,result:null};s.mode='ride';s.held.clear()}
-function choices(s){const type=s.run?.feature?.type==='jump'?'air':'press';return s.slots.map(id=>TRICKS.find(t=>t.id===id)).filter(t=>t&&t.type===type)}
+function start(s){if(s.slots.length!==s.available.length){prepare(s);return false}const l=LINES[s.line];s.run={x:80,y:0,vx:0,speed:20,top:20,time:0,rideTime:0,score:0,combo:0,bestCombo:0,passes:0,falls:0,missed:0,used:new Set(),completed:new Set(),missedFeatures:new Set(),upHeldAt:null,hop:null,coinPassed:new Set(),coins:new Set(),variety:new Set(),tricks:{},feature:null,pickerOrder:null,stage:0,balance:0,unstable:0,move:null,message:'',messageTime:0,flash:0,result:null};s.mode='ride';s.held.clear()}
+function pool(s,f){const type=f?.type==='jump'?'air':'press';const list=s.slots.map(id=>TRICKS.find(t=>t.id===id)).filter(t=>t&&t.type===type);return type==='press'?[...list,BASIC]:list}
+function rng(s){let x=s.seed;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0;return s.seed/4294967296}
+function shuffled(s,f){const kind=f.type==='jump'?'air':'press',ids=pool(s,f).map(t=>t.id);if(ids.length<=1)return ids;const prior=s.lastPickers[kind]||ids,previous=prior.length===ids.length&&prior.every(id=>ids.includes(id))?prior:ids;let order;for(let attempt=0;attempt<32;attempt++){order=[...ids];for(let i=order.length-1;i>0;i--){let j=Math.floor(rng(s)*(i+1));[order[i],order[j]]=[order[j],order[i]]}if(order.every((id,i)=>id!==previous[i]))break}if(order.some((id,i)=>id===previous[i]))order=[...previous.slice(1),previous[0]];s.lastPickers[kind]=[...order];return order}
+function choices(s){return s.run?.pickerOrder?s.run.pickerOrder.map(id=>MOVE_LIST.find(t=>t.id===id)):pool(s,s.run?.feature)}
 function landingWindow(s){const i=s.line;return {duration:1.25,from:.58+i*.035,to:.98-i*.025}}
 function openMenu(s){if(s.run)s.run.upHeldAt=null;if(s.mode==='menu'){s.mode=s.resumeMode;s.resumeMode=null}else if(['ride','trick','balance','land','prepare'].includes(s.mode)){s.resumeMode=s.mode;s.mode='menu'}s.held.clear()}
 function chooseLine(s,n){s.line=clamp(n,0,LINES.length-1);s.index=s.line}
@@ -26,7 +29,7 @@ function endFeature(s,success){const r=s.run,f=r.feature;if(!f)return;
  r.messageTime=1.4;r.y=Math.max(r.y,f.y+10);r.vx=0;r.feature=null;r.stage=0;s.mode='ride';s.held.clear();
 }
 function skip(s){let r=s.run;if(!r?.feature)return;r.missedFeatures.add(r.feature.id);r.missed=r.missedFeatures.size;r.combo=0;r.y=r.feature.y+10;r.feature=null;r.message='Feature skipped';r.messageTime=1;s.mode='ride';s.held.clear()}
-function begin(s,f){const r=s.run;r.feature=f;r.stage=0;r.balance=0;r.unstable=0;r.move=null;r.vx=0;r.upHeldAt=null;r.y=f.y-4;s.held.clear();s.index=0;s.mode='trick';if(f.type!=='jump')r.x=f.x}
+function begin(s,f){const r=s.run;r.feature=f;r.stage=0;r.balance=0;r.unstable=0;r.move=null;r.vx=0;r.upHeldAt=null;r.y=f.y-4;s.held.clear();s.index=0;s.mode='trick';r.pickerOrder=shuffled(s,f);if(f.type!=='jump')r.x=f.x;else if(!r.pickerOrder.length)skip(s)}
 function beginLanding(s){s.mode='land';s.run.stage=0;s.held.clear()}
 function select(s,id){if(s.mode!=='trick')return false;const m=choices(s)[id];if(!m)return false;s.run.move=m;if(s.run.feature.type==='jump')beginLanding(s);else{s.mode='balance';s.run.stage=0;s.held.clear()}return true}
 function land(s){if(s.mode!=='land')return false;const {duration,from,to}=landingWindow(s),r=s.run,t=r.stage/duration;if(t<from){r.message='Too early · B in green';r.messageTime=1;return false}const good=t<=to;endFeature(s,good);return good}
@@ -36,7 +39,7 @@ function finish(s){if(s.mode==='results')return;let r=s.run,l=LINES[s.line],bonu
 function press(s,k){
  if(s.mode==='select'){if(k==='up'||k==='left')chooseLine(s,(s.line+2)%3);if(k==='down'||k==='right')chooseLine(s,(s.line+1)%3);if(k==='a')prepare(s);return}
  if(s.mode==='menu'){if(k==='a')openMenu(s);if(k==='b'){s.mode='select';s.run=null;s.held.clear()}return}
- if(s.mode==='prepare'){if(k==='up'||k==='left')s.index=(s.index+3)%4;if(k==='down'||k==='right')s.index=(s.index+1)%4;if(k==='a'){if(s.slots.length===4){start(s);return}const id=TRICKS[s.index].id;if(!s.slots.includes(id)){s.slots.push(id);const n=TRICKS.findIndex(t=>!s.slots.includes(t.id));if(n>=0)s.index=n;}}if(k==='b'){if(s.slots.length)s.slots.pop();else s.mode='select'}return}
+ if(s.mode==='prepare'){const total=s.available.length;if(total&&(k==='up'||k==='left'))s.index=(s.index+total-1)%total;if(total&&(k==='down'||k==='right'))s.index=(s.index+1)%total;if(k==='a'){if(s.slots.length===total){start(s);return}const id=s.available[s.index].id;if(!s.slots.includes(id)){s.slots.push(id);const n=s.available.findIndex(t=>!s.slots.includes(t.id));if(n>=0)s.index=n;}}if(k==='b'){if(s.slots.length)s.slots.pop();else s.mode='select'}return}
  if(s.mode==='results'){if(k==='a')start(s);if(k==='b'){s.mode='select';s.held.clear()}return}
  if(s.mode==='trick'){if(k==='up'||k==='left')s.index=(s.index+choices(s).length-1)%choices(s).length;if(k==='down'||k==='right')s.index=(s.index+1)%choices(s).length;if(k==='a')select(s,s.index);return}
  if(s.mode==='land'){if(k==='b')land(s);return}
@@ -59,13 +62,13 @@ function tick(s,dt){if(!s.run||!['ride','trick','balance','land'].includes(s.mod
  }else if(s.mode==='trick'){
   r.stage+=dt;if(r.stage>=l.window)endFeature(s,false);
  }else if(s.mode==='balance'){
-  r.stage+=dt;r.y=r.feature.y-4+Math.min(1,r.stage/(2+(r.feature.type==='rail'?.2:0)))*19;const dir=Number(s.held.has('right'))-Number(s.held.has('left')),drift=((r.feature.id%2?1:-1)*(r.feature.type==='rail'?.73:.45)+Math.sin(r.stage*4.7+r.feature.id*1.7)*.52)*l.balance;
+  r.stage+=dt;r.y=r.feature.y-4+Math.min(1,r.stage/(2+(r.feature.type==='rail'?.2:0)))*19;const dir=Number(s.held.has('right'))-Number(s.held.has('left')),drift=((r.feature.id%2?1:-1)*(r.feature.type==='rail'?.73:.45)+Math.sin(r.stage*4.7+r.feature.id*1.7)*.52)*l.balance*(r.move?.id===BASIC.id ? .50 : 1);
   r.balance=clamp(r.balance+(drift+dir*1.45)*dt,-1.4,1.4);
   r.unstable=Math.abs(r.balance)>.92?r.unstable+dt:Math.max(0,r.unstable-dt*2.5);
   if(r.unstable>.27){endFeature(s,false);return}
   if(r.stage>=2.0+(r.feature.type==='rail'?.2:0)){if(Math.abs(r.balance)>.85)endFeature(s,false);else beginLanding(s)}
  }else if(s.mode==='land'){r.stage+=dt;if(r.stage>landingWindow(s).duration)endFeature(s,false)}
 }
-const api={LINES,TRICKS,JUMP,create,prepare,start,choices,landingWindow,openMenu,chooseLine,tick,input,press,select,land,finish,clamp};
+const api={LINES,TRICKS,JUMP,BASIC,create,prepare,start,choices,landingWindow,openMenu,chooseLine,tick,input,press,select,land,finish,clamp};
 if(typeof module!=='undefined')module.exports=api;else root.ParkEngine=api;
 })(typeof window!=='undefined'?window:globalThis);
