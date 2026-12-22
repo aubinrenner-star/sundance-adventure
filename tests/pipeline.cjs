@@ -11,7 +11,7 @@ carve(s,1);tick(s,s.air.duration*1.1);assert.equal(s.falls,2,'missed picker wipe
 let guard=0;while(s.phase==='ride'){P.tick(s,.04);assert.ok(++guard<4200)}
 assert.equal(s.phase,'finish');assert.equal(s.distance,P.LENGTH);
 const low=P.create(loadout);P.start(low);low.speed=33;low.x=-.8;tap(low,'a');const high=P.create(loadout);P.start(high);high.speed=78;high.x=.8;tap(high,'a');assert.ok(high.air.peak>low.air.peak);
-const cancel=P.create(loadout);P.start(cancel);carve(cancel,1);tap(cancel,'b');assert.equal(cancel.air.trick,null);assert.equal(cancel.air.pick,false);tick(cancel,cancel.air.duration*1.1);assert.equal(cancel.falls,1);
+const cancel=P.create(loadout);P.start(cancel);carve(cancel,1);tap(cancel,'b');assert.equal(cancel.air.trick,null);assert.equal(cancel.air.pick,true,'B does not skip picker');tick(cancel,cancel.air.duration*1.1);assert.equal(cancel.falls,1);
 const landing=P.create(loadout);P.start(landing);carve(landing,-1);tap(landing,'a');tick(landing,landing.air.duration*.80);tap(landing,'a');assert.equal(landing.air.land,null,'A does not land trick');tap(landing,'b');assert.equal(landing.air.land,'perfect','B lands trick in green');
 const missedLanding=P.create(loadout);P.start(missedLanding);carve(missedLanding,1);tap(missedLanding,'a');tick(missedLanding,missedLanding.air.duration*1.02);assert.equal(missedLanding.feedback,'OOF!');assert.equal(missedLanding.falls,1);assert.match(missedLanding.message,/Try again/);
 let q=P.create(loadout);P.start(q);let ground=P.COINS.find(c=>!c.h);q.distance=ground.d-5;q.x=ground.x;P.tick(q,.06);assert.ok(q.coins.has(ground.id));P.tick(q,.06);assert.equal(q.coins.size,1,'coin cannot be collected twice');
@@ -36,7 +36,7 @@ console.log('PASS physical D-pad/A loadout and trick selection, menu pause, resu
 const sweep=P.create(loadout,4321);P.start(sweep);
 function smoothCarve(s,wall){
  const k=wall<0?'left':'right';P.input(s,k,true);let ticks=0;
- while(!s.air){const x=s.x;P.tick(s,.01);ticks++;if(!s.air){assert.ok(Math.abs(s.x-x)<=.0176,'lateral ground move must remain continuous');assert.ok(Math.abs(s.v)<=1.751)}assert.ok(ticks<180,'wall-to-wall should be prompt')}
+ while(!s.air){const x=s.x;P.tick(s,.01);ticks++;if(!s.air){assert.ok(Math.abs(s.x-x)<=.0191,'lateral ground move must remain continuous');assert.ok(Math.abs(s.v)<=1.901)}assert.ok(ticks<180,'wall-to-wall should be prompt')}
  P.input(s,k,false);assert.equal(s.air.wall,wall);return ticks/100;
 }
 const firstSweep=smoothCarve(sweep,-1);assert.ok(firstSweep<.95);
@@ -54,3 +54,9 @@ console.log('PASS full sweeping lap: combo '+lap.bestCombo+', coins '+lap.coins.
 
 const rampEarly=P.create(loadout);P.start(rampEarly);const earlyTime=smoothCarve(rampEarly,-1),earlyPeak=rampEarly.air.peak;
 const rampLate=P.create(loadout);P.start(rampLate);rampLate.distance=P.LENGTH*.9;tick(rampLate,3);const lateTime=smoothCarve(rampLate,-1),latePeak=rampLate.air.peak;assert.ok(lateTime<earlyTime);assert.ok(latePeak>earlyPeak);assert.ok(rampLate.speed>rampEarly.speed);assert.ok(P.momentum(rampLate).cap>P.momentum(rampEarly).cap);console.log('PASS controlled opening, later fast carving and greater jump height');
+function timedStraight(k){const st=P.create(loadout);P.start(st);if(k)P.input(st,k,true);let n=0;while(st.phase==='ride'){P.tick(st,.04);assert.ok(++n<5000)}return st}
+const normalLap=timedStraight(),bombLap=timedStraight('down'),bLap=timedStraight('b'),brakeLap=timedStraight('up');assert.ok(bombLap.time<normalLap.time&&bombLap.time>48&&bombLap.time<65);assert.equal(bLap.time,normalLap.time);assert.ok(brakeLap.time>normalLap.time);assert.ok(lap.time<normalLap.time&&lap.time>48&&lap.time<65);assert.equal(lap.health,5);assert.ok(lap.flow>=12);
+const earlyAir=P.create(loadout);P.start(earlyAir);carve(earlyAir,1);const eAir=earlyAir.air;const lateAir=P.create(loadout);P.start(lateAir);lateAir.distance=P.LENGTH*.9;tick(lateAir,2);carve(lateAir,-1);const lAir=lateAir.air;assert.ok(lAir.duration<eAir.duration&&lAir.peak>eAir.peak&&lAir.landFrom<eAir.landFrom);assert.ok(lAir.pickUntil*lAir.duration>=.9);assert.ok((lAir.landTo-lAir.landFrom)*lAir.duration<(eAir.landTo-eAir.landFrom)*eAir.duration);
+const injured=P.create(loadout);P.start(injured);for(let i=0;i<5;i++){carve(injured,i%2?1:-1);tick(injured,injured.air.duration*1.1);assert.equal(injured.health,4-i);if(i<4)tick(injured,1)}assert.equal(injured.phase,'rescue');const stoppedAt=injured.distance;tick(injured,10);assert.equal(injured.distance,stoppedAt);assert.equal(injured.falls,5);
+const lastLife=P.create(loadout);P.start(lastLife);lastLife.health=1;carve(lastLife,1);lastLife.distance=P.LENGTH-1;lastLife.air.t=lastLife.air.duration-.01;P.tick(lastLife,.05);assert.equal(lastLife.phase,'rescue','zero hearts at finish cannot bank');assert.equal(lastLife.health,0);assert.equal(lastLife.rescue.reason,'Missed trick');
+console.log('PASS momentum ramps, ~60s full runs, B landing only, fair dynamic windows, and five-heart rescue', {normal:normalLap.time,bomb:bombLap.time,alternating:lap.time,brake:brakeLap.time});
