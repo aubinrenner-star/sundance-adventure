@@ -231,7 +231,7 @@ function checkVillageGates(x1,y1,x2,y2){
 const LOST_WINDOWS=Object.freeze({'rays-run':[.32,.49],'lower-stampede':[.33,.48],'stampede-main':[.33,.48],'stampede-from-summit':[.36,.47],'beyond-edge':[.43,.52],'maverick-middle':[.52,.65],'maverick-jakes':[.54,.60],'amys-ridge-middle':[.65,.72],'bear-claw-lower':[.64,.72],'redfinger-lower':[.45,.54],'drop-out':[.45,.54],'grizzly-bowl-after-junction':[.55,.62],'montoya-final':[.59,.68],'outlaw-shared':[.68,.70],'outlaw-trail':[.68,.70],'cassidys-lower':[.62,.70],'no-excuse':[.40,.46],'quickdraw':[.54,.61],'hawkeye':[.36,.39]});
 const LOST_NAMES={'pole':'Loose Ski Pole','mitten':'Loose Mitten','found-goggles':'Goggles','found-sunglasses':'Sunglasses','found-beanie':'Beanie','found-loose-glove':'Loose Glove','found-headphones':'Headphones','found-ipod-classic':'iPod Classic','found-bra':'Bra','found-mardi-gras-beads':'Mardi Gras Beads','found-cracked-phone':'Cracked Phone','found-lip-balm':'Lip Balm','found-car-keys':'Car Keys','found-loose-single-ski':'Loose Ski','found-night-skiing-pass':'Night Skiing Pass','found-granola-snack-bar':'Granola Snack Bar','found-scarf':'Scarf'};
 const LOST_ART=Object.fromEntries(Object.keys(LOST_NAMES).map(id=>{const im=new Image();im.src='assets/items/lost-found/'+(id==='pole'?'loose-ski-pole':id==='mitten'?'loose-mitten':id.slice(6))+'.png';return [id,im]}));
-let lostPlan=null;
+let lostPlan=null,lostToastUntil=0;
 function normalizeLostPlan(p){return p&&Object.hasOwn(LOST_NAMES,p.itemId)&&Array.isArray(p.segmentIds)&&p.segmentIds.some(id=>Object.hasOwn(LOST_WINDOWS,id)&&segments.some(s=>s.id===id))&&Number.isFinite(p.roll)&&p.roll>=0&&p.roll<1?{itemId:p.itemId,segmentIds:p.segmentIds.filter(id=>Object.hasOwn(LOST_WINDOWS,id)&&segments.some(s=>s.id===id)),roll:p.roll}:null}
 function lostPosition(){if(!run||clinicMove||course.preview||!lostPlan||run.lostClaimed||run.lostMissed||!lostPlan.segmentIds.includes(segment.id))return null;
  if(run.lostPosition)return run.lostPosition.segmentId===segment.id?run.lostPosition:null;
@@ -240,7 +240,9 @@ function lostPosition(){if(!run||clinicMove||course.preview||!lostPlan||run.lost
   for(const offset of [-25,25]){const x=Math.round(center(y)+offset);if(x>20&&x<140)points.push({x,y,itemId:lostPlan.itemId,segmentId:segment.id});}
  }return run.lostPosition=points.length?points[Math.floor(lostPlan.roll*points.length)]:null;
 }
-function checkLost(x1,y1,x2,y2){const p=lostPosition();if(!p||y2<=y1)return;if(run.crash<=0&&contactAt(p,x1,y1,x2,y2,9)){run.lostClaimed=true;send('sundance-run-found',{itemId:p.itemId,segmentId:segment.id});tell('Found '+LOST_NAMES[p.itemId]+'!')}else if(y2>p.y+9)run.lostMissed=true;}
+function checkLost(x1,y1,x2,y2){const p=lostPosition();if(!p||y2<=y1)return;if(run.crash<=0&&contactAt(p,x1,y1,x2,y2,9)){run.lostClaimed=true;run.lostPending={itemId:p.itemId,segmentId:segment.id};send('sundance-run-found',{itemId:p.itemId,segmentId:segment.id})}else if(y2>p.y+9)run.lostMissed=true;}
+function updateLostToast(t){if(!lostToastUntil||t<lostToastUntil)return;lostToastUntil=0;const toast=$('lost-toast');if(toast)toast.hidden=true;}
+function acceptLostToast(m){if(!initialized||exitSent||!run?.lostPending||run.lostAccepted||String(m.runId)!==runId||m.itemId!==run.lostPending.itemId||m.segmentId!==run.lostPending.segmentId)return false;run.lostAccepted=true;run.lostPending=null;const toast=$('lost-toast');if(!toast)return true;const name=typeof m.name==='string'&&m.name.length<=60?m.name:LOST_NAMES[m.itemId];toast.innerHTML='<img src="'+esc(LOST_ART[m.itemId].src)+'" alt=""><div>'+esc(name)+'<small>Added to Bag</small></div>';toast.hidden=false;lostToastUntil=performance.now()+1850;return true;}
 function drawLost(sceneY){const item=lostPosition();if(!item)return;const p=project(item.x,item.y,sceneY);if(p.y<-14||p.y>150)return;const im=LOST_ART[item.itemId];if(im.complete&&im.naturalWidth){g.fillStyle='#b6cdd8';g.fillRect(p.x-5,p.y+1,10,2);sprite(im,p.x-9,p.y-16,18,18)}}
 function checkTerrain(x1,y1,x2,y2){
  checkVillageGates(x1,y1,x2,y2);checkLost(x1,y1,x2,y2);
@@ -408,7 +410,7 @@ function rescueFrame(dt){
  drawVillage(run.y,true);
  relayHint();
 }
-function loop(t){if(mode==='pipeline'){last=t;requestAnimationFrame(loop);return}if(paused||exitSent){last=t;requestAnimationFrame(loop);return}if(padKey&&(mode==='set'||mode==='air'||mode==='library'||mode==='fork')&&t>=padRepeatAt){press(padKey);padRepeatAt=t+135}let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
+function loop(t){updateLostToast(t);if(mode==='pipeline'){last=t;requestAnimationFrame(loop);return}if(paused||exitSent){last=t;requestAnimationFrame(loop);return}if(padKey&&(mode==='set'||mode==='air'||mode==='library'||mode==='fork')&&t>=padRepeatAt){press(padKey);padRepeatAt=t+135}let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
  if(mode==='rescue'){rescueFrame(dt);requestAnimationFrame(loop);return}
  if(run&&(['ride','air','perform'].includes(mode)||(mode==='fork'&&forkChoice?.limit!==null)))run.elapsed+=dt;
  if(mode==='ride'&&segment.id==='boot-hill'&&!run.bootHillOffered){run.bootHillOffered=true;send('sundance-boot-hill-encounter');}
@@ -435,12 +437,13 @@ function pauseRun(value,now=performance.now()){
  paused=false;last=now;
 }
 function initialize(m){
- if(initialized)return false;initialized=true;runId=String(m.runId);health=m.health==null?5:Math.max(0,Math.min(5,Math.round(Number(m.health)||0)));rescue=null;state=cleanProgress(m.progress);pipelineEnabled=m.pipelineEnabled===true;course=normalizeRoute(m.route);sport=['navajo-cat-track','navajo-blue'].includes(course.id)&&m.sport==='ski'?'ski':'snowboard';segments=course.segments;reward={...ECONOMY[bucket(course.difficulty)],coinCap:course.coinCap??ECONOMY[bucket(course.difficulty)].coinCap,target:course.goal||ECONOMY[bucket(course.difficulty)].target};
+ if(initialized)return false;lostToastUntil=0;const toast=$('lost-toast');if(toast)toast.hidden=true;initialized=true;runId=String(m.runId);health=m.health==null?5:Math.max(0,Math.min(5,Math.round(Number(m.health)||0)));rescue=null;state=cleanProgress(m.progress);pipelineEnabled=m.pipelineEnabled===true;course=normalizeRoute(m.route);sport=['navajo-cat-track','navajo-blue'].includes(course.id)&&m.sport==='ski'?'ski':'snowboard';segments=course.segments;reward={...ECONOMY[bucket(course.difficulty)],coinCap:course.coinCap??ECONOMY[bucket(course.difficulty)].coinCap,target:course.goal||ECONOMY[bucket(course.difficulty)].target};
  if(m.equipment&&typeof m.equipment==='object')eq={...m.equipment};woozy=!!m.woozy;clinicMove=['ollie','nollie','tailpress'].includes(m.clinicMove)?m.clinicMove:null;clinicNeeded=Math.min(2,Math.max(1,Number(m.clinicNeeded)||2));if(sport==='ski')clinicMove=null;if(clinicMove)clinicPose.src='assets/world/dani-'+clinicMove+'.png';gearStats=ridingStats(sport==='ski'?{...eq,snowboard_boots:false,snowboard_bindings:false,all_mountain_snowboard:false}:eq,!!m.wax);lostPlan=normalizeLostPlan(m.lostFind);setSegment(course.startSegment);show();relayHint();return true;
 }
 addEventListener('message',handlePipeEvent);
 addEventListener('message',event=>{if(event.source!==parent||event.origin!==location.origin)return;let m=event.data;if(!m||typeof m!=='object')return;
  if(m.type==='sundance-run-init'&&m.runId!=null)initialize(m);
+ else if(m.type==='sundance-run-found-accepted')acceptLostToast(m);
  else if(m.type==='sundance-run-key'&&initialized&&(!m.runId||String(m.runId)===runId)&&['up','down','left','right','a','b'].includes(m.key)){if(m.down===false)up(m.key);else down(m.key)}
  else if(m.type==='sundance-run-exit-request'&&initialized)exitRun();
  else if(m.type==='sundance-run-pause'&&initialized)pauseRun(!!m.paused);
