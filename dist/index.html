@@ -138,7 +138,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 26</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 27</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/dialogue-sheet.js"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -539,7 +539,7 @@ const SundanceSprites = (() => {
  const layers={}, students={}, npcs={}, cache=new Map(), npcCache=new Map();
  function load(url){if(typeof Image==='undefined') return null; const img=new Image();img.src=url;return img}
  const ready=im=>!!(im&&im.complete&&im.naturalWidth&&im.naturalHeight);
- for(const n of ['base',...Object.values(names)])layers[n]=load('assets/characters/layers/'+(n==='base'?'base-wider-v25':n)+'.png');
+ for(const n of ['base',...Object.values(names)])layers[n]=load('assets/characters/layers-crew-v27/'+n+'.png');
  for(const sport of ['ski','snowboard'])for(let i=1;i<=4;i++)for(const motion of ['glide','turn-left','turn-right','brake']){const n=sport+'-student-'+i+'-'+motion;students[n]=load('assets/characters/student-motion/'+n+'.png')}
  for(const n of Object.keys(npcBounds))npcs[n]=load(npcBounds[n].image);
  for(const n of ['ski-flag','snowboard-flag'])npcs[n]=load('assets/world/'+n+'.png');
@@ -585,8 +585,8 @@ const SundanceSprites = (() => {
 const shopImages={};
 for(let e of catalog)shopImages[e.id]=typeof Image==='undefined'?null:Object.assign(new Image(),{src:e.room.rackSprite?'assets/shop/'+e.room.rackSprite:'assets/items/'+e.id+'.png'});
 function readyImage(im){return im&&im.complete&&im.naturalWidth}
-const BLAKE_WORLD_DRAW=40; // Visual-only; feet and collision are unchanged.
-function drawWorldBlake(p,step){let f=({d:'s',u:'n',l:'w',r:'e'})[p.facing]||'s';SundanceSprites.blake(ctx,f+(step?step===1?'-step-a':'-step-b':'-idle'),equipped,p.x,p.y,48,36)}
+const BLAKE_WORLD_DRAW=32; // Visual-only; feet and collision are unchanged.
+function drawWorldBlake(p,step){let f=({d:'s',u:'n',l:'w',r:'e'})[p.facing]||'s';SundanceSprites.blake(ctx,f+(step?step===1?'-step-a':'-step-b':'-idle'),equipped,p.x,p.y,BLAKE_WORLD_DRAW)}
 function drawDressing(){let c=overlay.querySelector('.dress-avatar');if(!c)return;let g=c.getContext('2d');g.clearRect(0,0,64,64);SundanceSprites.blake(g,'s-idle',equipped,32,56,64)}
 
 const report={giver:'Ticket Attendant',title:'Report to Ski School',desc:'Check in at the green yurt across from Creekside.',requirement:'',reward:'1 coin',get status(){return reportDone?'Completed':'Active'}};

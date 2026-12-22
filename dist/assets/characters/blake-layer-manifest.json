@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "assetStatus": "Wider 20-frame likeness from approved Build 24 assets.",
+  "assetStatus": "Build 27: approved game-scale face; all walking/riding frames and separate gear fitted together; uniform render.",
   "frameSize": [
     64,
     64
@@ -345,7 +345,7 @@
       "motion": "brake"
     }
   },
-  "base": "layers/base-wider-v25.png",
+  "base": "layers-crew-v27/base.png",
   "timingMs": {
     "walkStep": 120,
     "idle": 0,
@@ -355,7 +355,7 @@
     "ski-swap-jacket": {
       "slot": "torso",
       "inventoryArtFilename": "Ski-Swap-Jacket-48x64.png",
-      "atlas": "layers/ski-swap-jacket.png",
+      "atlas": "layers-crew-v27/ski-swap-jacket.png",
       "drawIn": [
         "walk",
         "ski",
@@ -365,7 +365,7 @@
     "insulated-jacket": {
       "slot": "torso",
       "inventoryArtFilename": "Insulated-Jacket.png",
-      "atlas": "layers/insulated-jacket.png",
+      "atlas": "layers-crew-v27/insulated-jacket.png",
       "drawIn": [
         "walk",
         "ski",
@@ -375,7 +375,7 @@
     "thrift-store-seconds": {
       "slot": "legs",
       "inventoryArtFilename": "Thrift-Store-Seconds-48x64.png",
-      "atlas": "layers/thrift-store-seconds.png",
+      "atlas": "layers-crew-v27/thrift-store-seconds.png",
       "drawIn": [
         "walk",
         "ski",
@@ -385,7 +385,7 @@
     "staff-issued-reds": {
       "slot": "legs",
       "inventoryArtFilename": "Staff-Issued-Reds-48x64.png",
-      "atlas": "layers/staff-issued-reds.png",
+      "atlas": "layers-crew-v27/staff-issued-reds.png",
       "drawIn": [
         "walk",
         "ski",
@@ -395,7 +395,7 @@
     "snow-pants": {
       "slot": "legs",
       "inventoryArtFilename": "Snow-Pants.png",
-      "atlas": "layers/snow-pants.png",
+      "atlas": "layers-crew-v27/snow-pants.png",
       "drawIn": [
         "walk",
         "ski",
@@ -405,7 +405,7 @@
     "rental-retirees": {
       "slot": "boots",
       "inventoryArtFilename": "Rental-Retirees-Simplified-48x64.png",
-      "atlas": "layers/rental-retirees.png",
+      "atlas": "layers-crew-v27/rental-retirees.png",
       "drawIn": [
         "walk",
         "ski",
@@ -415,7 +415,7 @@
     "snowboard-boots": {
       "slot": "boots",
       "inventoryArtFilename": "Snowboard-Boots.png",
-      "atlas": "layers/snowboard-boots.png",
+      "atlas": "layers-crew-v27/snowboard-boots.png",
       "drawIn": [
         "walk",
         "ski",
@@ -425,7 +425,7 @@
     "ski-boots": {
       "slot": "boots",
       "inventoryArtFilename": "Ski-Boots.png",
-      "atlas": "layers/ski-boots.png",
+      "atlas": "layers-crew-v27/ski-boots.png",
       "drawIn": [
         "walk",
         "ski",
@@ -435,7 +435,7 @@
     "staff-loaner-ski-boots": {
       "slot": "boots",
       "inventoryArtFilename": "Staff-Loaner-Ski-Boots-64x64-REVIEW.png",
-      "atlas": "layers/staff-loaner-ski-boots.png",
+      "atlas": "layers-crew-v27/staff-loaner-ski-boots.png",
       "drawIn": [
         "walk",
         "ski",
@@ -445,7 +445,7 @@
     "lost-and-founds-gloves": {
       "slot": "hands",
       "inventoryArtFilename": "Lost-and-Founds-Gloves-48x64.png",
-      "atlas": "layers/lost-and-founds-gloves.png",
+      "atlas": "layers-crew-v27/lost-and-founds-gloves.png",
       "drawIn": [
         "walk",
         "ski",
@@ -455,7 +455,7 @@
     "riding-gloves": {
       "slot": "hands",
       "inventoryArtFilename": "Upgraded-Gloves.png",
-      "atlas": "layers/riding-gloves.png",
+      "atlas": "layers-crew-v27/riding-gloves.png",
       "drawIn": [
         "walk",
         "ski",
@@ -465,7 +465,7 @@
     "bike-helmet": {
       "slot": "helmet",
       "inventoryArtFilename": "Bike-Helmet-48x64.png",
-      "atlas": "layers/bike-helmet.png",
+      "atlas": "layers-crew-v27/bike-helmet.png",
       "drawIn": [
         "walk",
         "ski",
@@ -475,7 +475,7 @@
     "ski-helmet": {
       "slot": "helmet",
       "inventoryArtFilename": "Ski-Helmet.png",
-      "atlas": "layers/ski-helmet.png",
+      "atlas": "layers-crew-v27/ski-helmet.png",
       "drawIn": [
         "walk",
         "ski",
@@ -485,7 +485,7 @@
     "fog-machines-goggles": {
       "slot": "goggles",
       "inventoryArtFilename": "Fog-Machines-Goggles-48x64.png",
-      "atlas": "layers/fog-machines-goggles.png",
+      "atlas": "layers-crew-v27/fog-machines-goggles.png",
       "drawIn": [
         "walk",
         "ski",
@@ -495,7 +495,7 @@
     "ski-goggles": {
       "slot": "goggles",
       "inventoryArtFilename": "Ski-Goggles.png",
-      "atlas": "layers/ski-goggles.png",
+      "atlas": "layers-crew-v27/ski-goggles.png",
       "drawIn": [
         "walk",
         "ski",
@@ -505,7 +505,7 @@
     "yard-sale-special": {
       "slot": "board",
       "inventoryArtFilename": "Yard-Sale-Special-48x64.png",
-      "atlas": "layers/yard-sale-special.png",
+      "atlas": "layers-crew-v27/yard-sale-special.png",
       "drawIn": [
         "snowboard"
       ]
@@ -513,7 +513,7 @@
     "all-mountain-snowboard": {
       "slot": "board",
       "inventoryArtFilename": "All-Mountain-Snowboard.png",
-      "atlas": "layers/all-mountain-snowboard.png",
+      "atlas": "layers-crew-v27/all-mountain-snowboard.png",
       "drawIn": [
         "snowboard"
       ]
@@ -521,7 +521,7 @@
     "splitboard": {
       "slot": "board",
       "inventoryArtFilename": "Splitboard.png",
-      "atlas": "layers/splitboard.png",
+      "atlas": "layers-crew-v27/splitboard.png",
       "drawIn": [
         "snowboard"
       ]
@@ -529,7 +529,7 @@
     "staff-loaner-skis": {
       "slot": "skis",
       "inventoryArtFilename": "Staff loaner skis \u2014 Bag icon.png",
-      "atlas": "layers/staff-loaner-skis.png",
+      "atlas": "layers-crew-v27/staff-loaner-skis.png",
       "drawIn": [
         "ski"
       ]
@@ -537,7 +537,7 @@
     "shop-skis": {
       "slot": "skis",
       "inventoryArtFilename": "Skis.png",
-      "atlas": "layers/shop-skis.png",
+      "atlas": "layers-crew-v27/shop-skis.png",
       "drawIn": [
         "ski"
       ]
@@ -545,7 +545,7 @@
     "k2-step-ins": {
       "slot": "bindings",
       "inventoryArtFilename": "K2-Step-Ins-Simplified-48x64.png",
-      "atlas": "layers/k2-step-ins.png",
+      "atlas": "layers-crew-v27/k2-step-ins.png",
       "drawIn": [
         "snowboard"
       ]
@@ -553,7 +553,7 @@
     "snowboard-bindings": {
       "slot": "bindings",
       "inventoryArtFilename": "Snowboard-Bindings.png",
-      "atlas": "layers/snowboard-bindings.png",
+      "atlas": "layers-crew-v27/snowboard-bindings.png",
       "drawIn": [
         "snowboard"
       ]
@@ -561,7 +561,7 @@
     "ski-poles": {
       "slot": "poles",
       "inventoryArtFilename": "Ski-Poles.png",
-      "atlas": "layers/ski-poles.png",
+      "atlas": "layers-crew-v27/ski-poles.png",
       "drawIn": [
         "ski"
       ]
@@ -614,5 +614,27 @@
     "Draw zero or one item in each equipped slot. Parent must resolve canonical game item IDs via inventoryArtFilename, not assume the keys in this JSON already exist in the code.",
     "Facing W is an explicit mirrored view of E. Boots obscure board binding base at the boot line; skis and boards are drawn behind the player. For walking do not render a mounted board or skis. Rules that prevent riding without compatible gear remain game logic, not sprite logic.",
     "Crop no padded transparent borders when sampling a frame. Render nearest neighbor and keep frame anchor per entry. Do not use these files to change existing animated character sprites before visual approval."
-  ]
+  ],
+  "individualPoses": {
+    "s-idle": "individual-poses/Blake-s-idle.png",
+    "s-step-a": "individual-poses/Blake-s-step-a.png",
+    "s-step-b": "individual-poses/Blake-s-step-b.png",
+    "n-idle": "individual-poses/Blake-n-idle.png",
+    "n-step-a": "individual-poses/Blake-n-step-a.png",
+    "n-step-b": "individual-poses/Blake-n-step-b.png",
+    "e-idle": "individual-poses/Blake-e-idle.png",
+    "e-step-a": "individual-poses/Blake-e-step-a.png",
+    "e-step-b": "individual-poses/Blake-e-step-b.png",
+    "w-idle": "individual-poses/Blake-w-idle.png",
+    "w-step-a": "individual-poses/Blake-w-step-a.png",
+    "w-step-b": "individual-poses/Blake-w-step-b.png",
+    "ski-glide": "individual-poses/Blake-ski-glide.png",
+    "ski-turn-left": "individual-poses/Blake-ski-turn-left.png",
+    "ski-turn-right": "individual-poses/Blake-ski-turn-right.png",
+    "ski-brake": "individual-poses/Blake-ski-brake.png",
+    "snowboard-glide": "individual-poses/Blake-snowboard-glide.png",
+    "snowboard-turn-left": "individual-poses/Blake-snowboard-turn-left.png",
+    "snowboard-turn-right": "individual-poses/Blake-snowboard-turn-right.png",
+    "snowboard-brake": "individual-poses/Blake-snowboard-brake.png"
+  }
 }
