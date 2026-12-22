@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const source=fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
+const source=fs.readFileSync('dist/assets/dialogue-sheet.js','utf8')+'\n'+fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
 let now=0;const noop=()=>{};const c2d=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});
 function elem(){const classes=new Set();return {style:{},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>{if(on===undefined)on=!classes.has(k);if(on)classes.add(k);else classes.delete(k);return on}},getContext:()=>c2d,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true}}
 let nav=elem(),overlay=elem(),cache=new Map(),uiElements=new Map();
@@ -130,7 +130,7 @@ console.log('PASS cocoa quest, no duplicate payouts, contextual item use, both k
 run('close()');walkTo('exit');travel('left','ticketApproach');
 let bookCar=run("entities.find(e=>e.id==='car1')");for(let [x,y,f] of [[bookCar.x,bookCar.y-39,'d'],[bookCar.x,bookCar.y+3,'u'],[bookCar.x-16,bookCar.y-18,'r'],[bookCar.x+16,bookCar.y-18,'l']]){run("player.x="+x+";player.y="+y+";player.facing='"+f+"'");assert.equal(run('nearest()?.id'),'car1');run('select();close()')}
 run("inspectCar(entities.find(e=>e.id==='car1'));select()");assert.equal(run('foundItems.book'),true);let beforeBook=run('coins');
-travel('right','schoolApproach');walkTo('cafe');walkTo('aubin');run('select();select()');assert.equal(run('responses[0].label'),'I’ve got it right here');
+travel('right','schoolApproach');walkTo('cafe');walkTo('aubin');run('select();select()');assert.equal(run('responses[0].label'),'Already on top of it.');
 const handInPages=['Thanks! Let me buy you a beer.','Oh no, I forgot my ID.','Here. Grab a beer if you want. I’ll pay.'];
 for(const page of handInPages){run('select()');assert.equal(run('dialogue[0]'),page)}run('select()');assert.equal(run('screen'),'world');
 assert.equal(run('bookState'),2);assert.equal(run('coins'),beforeBook+5);assert.equal(run('foundItems.book'),false);assert.equal(run('food.beer'),undefined);
@@ -141,14 +141,14 @@ vm.runInContext(source,lateContext);const late=s=>vm.runInContext(s,lateContext)
 late('aubinTalk();select();select()');assert.equal(late('responses[0].label'),'I’ll grab it');
 late('select()');assert.equal(late('bookState'),1);assert.equal(late('coins'),0);
 late('aubinTalk()');assert.equal(late('dialogue[0]'),'I’m pretty sure I left it in the car.');assert.equal(late('responses[0].label'),'I’ll grab it');
-late('close();foundItems.book=true;aubinTalk()');assert.equal(late('responses[0].label'),'I’ve got it right here');
+late('close();foundItems.book=true;aubinTalk()');assert.equal(late('responses[0].label'),'Already on top of it.');
 for(const page of handInPages){late('select()');assert.equal(late('dialogue[0]'),page)}late('select()');assert.equal(late('screen'),'world');
 late('aubinTalk();cursor=1;select()');assert.equal(late('bookState'),2);assert.equal(late('coins'),5);assert.equal(late('foundItems.book'),false);assert.equal(late('food.beer'),undefined);
 
 walkTo('cafeStaff');run('select();cursor=1;select();select();select()');assert.equal(run('food.hotcocoa'),1);assert.equal(run('coins'),beforeBook+2);run('back();close()');
 walkTo('stairs');assert.equal(run('area'),'rentals');walkTo('rentalStaff');run('coins=0;select();cursor=0;select();select();cursor=0;select()');assert.equal(run('purchased.ski_helmet'),undefined);run('close()');
 run('coins=30;openBrowse("buy");cursor=0;select();select();cursor=0;select()');assert.equal(run('purchased.ski_helmet'),true);assert.equal(run('coins'),20);assert.equal(run('equipped.ski_helmet'),false);
-run('toggleGear(ownedGear().find(i=>i.id==="ski_helmet"));assertDummy=0');assert.equal(run('equipped.ski_helmet'),true);assert.equal(run('equipped.helmet'),false);assert.equal(run('sellList().some(x=>x.id==="ski_helmet")'),false);
+run('toggleGear(ownedGear().find(i=>i.id==="ski_helmet"));assertDummy=0');assert.equal(run('equipped.ski_helmet'),true);assert.equal(run('equipped.helmet'),false);assert.equal(run('sellList().some(x=>x.id==="ski_helmet")'),true);
 run('toggleGear(ownedGear().find(i=>i.id==="ski_helmet"));openBrowse("sell");cursor=browseList().findIndex(i=>i.id==="ski_helmet");select();select();cursor=0;select()');assert.equal(run('coins'),25);assert.equal(run('purchased.ski_helmet'),undefined);
 run('openBrowse("buy");cursor=browseList().findIndex(i=>i.id==="all_mountain_snowboard");select();select();cursor=1;select();cursor=responses.findIndex(x=>x.label.includes("The Bike Helmet"));select();cursor=0;select()');assert.equal(run('coins'),12);assert.equal(run('sold.helmet'),true);assert.equal(run('purchased.all_mountain_snowboard'),true);assert.equal(run('equipped.all_mountain_snowboard'),false);
 run('close()');walkTo('exit');assert.equal(run('area'),'cafe');walkTo('exit');assert.equal(run('area'),'schoolApproach');walkTo('yurt');walkTo('warmKid');run('close()'); // already cocoa-complete; no duplicate gift
@@ -209,3 +209,34 @@ run("close();select()");assert.match(run('dialogue[0]'),/Those look warm/);
 run("enter('rentals',128,100);player.facing='u';select()");
 assert.match(run('dialogue[0]'),/buying or selling/);
 console.log('PASS rack and shelf A reactions, rotation, purchased stock, and counter priority.');
+
+// All owned gear, including the equipped jacket, uniform and lodge loaners, can sell.
+run("enter('rentals',128,100);close();pantsOwned=true;skisOwned=true;purchased.ski_helmet=true;sold={};toggleGear(ownedGear().find(it=>it.id==='jacket'));equipped.jacket=true");
+const sellTypes=run("ownedGear().every(it=>sellList().includes(it))");assert.equal(sellTypes,true);
+run("openBrowse('sell');cursor=browseList().findIndex(it=>it.id==='jacket');select();select()");
+assert.match(run('dialogue[0]'),/unequipped/);
+run("cursor=1;select()");assert.equal(run("equipped.jacket&&ownedGear().some(it=>it.id==='jacket')"),true);
+const jacketStart=run('coins');
+run("select();cursor=0;select()");
+assert.equal(run("equipped.jacket||ownedGear().some(it=>it.id==='jacket')"),false);
+assert.equal(run('coins'),jacketStart+2);
+assert.equal(run("sellOffer(starterItems.find(it=>it.id==='jacket'))"),null);
+run("openBrowse('buy');cursor=browseList().findIndex(it=>it.id==='jacket'&&it.buyback);select();select();cursor=0;select()");
+assert.equal(run('coins'),jacketStart);
+assert.equal(run("ownedGear().some(it=>it.id==='jacket')"),true);
+run("const sellAllTest=ownedGear().slice(); for(const it of sellAllTest){if(!commitSell(it))throw Error(it.id)}");
+assert.equal(run('ownedGear().length'),0);
+assert.equal(run('Object.values(equipped).some(Boolean)'),false);
+assert.ok(run("buybackItems().some(it=>it.id==='pants') && buybackItems().some(it=>it.id==='skis') && buybackItems().some(it=>it.id==='loanerboots')"));
+assert.equal(run("sellList().some(it=>['book','cocoa','pass'].includes(it.id))"),false);
+console.log('PASS equipped sale confirmation, auto-unequip, all gear resale, and no-profit buyback.');
+
+// A sheet-originated wording change actually propagates to a populated box.
+const testLine='Sheet-edit test: a different splitboard line.';
+const fromSheet=source.replace('Ooh, a splitboard! I wonder how much that is.',testLine);
+assert.notEqual(fromSheet,source);
+const wordingVM=vm.createContext({document,localStorage:{getItem:()=>null,setItem:noop},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
+vm.runInContext(fromSheet,wordingVM);
+assert.equal(vm.runInContext("reactToGear('splitboard'); dialogue[0]",wordingVM),testLine);
+assert.match(run("dialogueText('confirmTicket.line.2','Day Pass',100)"),/Day Pass.*100/);
+console.log('PASS updated sheet wording reaches a real dialogue box, including live substitution.');

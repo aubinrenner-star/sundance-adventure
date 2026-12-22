@@ -1,0 +1,32 @@
+'use strict';
+// Input: native Sheets connector values for Live Dialogue!A4:E400, as
+// either the values array or the get_spreadsheet_range result object.
+// No spreadsheet credentials, draft rows or connector metadata go into dist.
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const entries=['index.html','new-game.html','sprite-repair-v14.html'];
+const loadKeys=file=>new Set([...fs.readFileSync('dist/'+file,'utf8').matchAll(/\bdialogueText\("([a-zA-Z0-9_.]+)"/g)].map(m=>m[1]));
+const required=loadKeys(entries[0]);
+assert.ok(required.size>250,'Missing game dialogue keys');
+for(const file of entries)assert.deepEqual(loadKeys(file),required,'Dialogue keys differ across '+file);
+const input=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+const rows=(Array.isArray(input)?input:input.values);
+assert.deepEqual(rows[0],['Stable key','Area / speaker','Type','In-game wording','Substitutions (leave intact)'],'Read only Live Dialogue!A4:E400');
+const pack=Object.create(null);
+for(const [key,,kind,wording,notes=''] of rows.slice(1)){
+ if(!key)continue;
+ assert.ok(required.has(key), 'Unknown or draft dialogue key: '+key);
+ assert.ok(!(key in pack),'Duplicate dialogue key: '+key);
+ assert.ok(['Dialogue','Reply','Gear reaction','Phrase'].includes(kind),'Unknown dialogue kind: '+key);
+ assert.equal(typeof wording,'string','Missing wording: '+key);
+ assert.ok(wording.trim()&&wording.length<=450,'Missing or too long: '+key);
+ const placeholders=s=>new Set([...s.matchAll(/\{([1-9][0-9]*)\}/g)].map(m=>m[1]));
+ assert.deepEqual(placeholders(wording),placeholders(notes),'Substitutions changed: '+key);
+ pack[key]=wording;
+}
+assert.deepEqual(new Set(Object.keys(pack)),required,'Some in-game dialogue rows are missing from the sheet');
+const result="/* Generated from the Master Dialogue workbook’s Live Dialogue tab. Do not hand-edit. */\n"+
+ "const sundanceDialogueRows=Object.freeze("+JSON.stringify(pack,null,2)+");\n"+
+ "function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\\{([1-9][0-9]*)\\}/g,(_,n)=>String(args[Number(n)-1]??''));}\n";
+fs.writeFileSync('dist/assets/dialogue-sheet.js',result);
+console.log('Imported '+required.size+' live dialogue rows; keys and placeholders verified.');

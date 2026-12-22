@@ -46,3 +46,9 @@ Run node tests/game-flow.cjs for the gameplay regression including all reversibl
 - Historical 256×256 square map uses approved region rectangles and traced routes. Board menu supports View, Take Brochure, Leave; the Bag map uses position anchors in the world, with an interim chair stop that allows viewing the map while riding. Run markers map current prototype progress to approximate traced mountain positions rather than a full playable mountain simulation.
 - Always open Get Ready with saved equipment/progress intact, and wrap item names in category lists.
 - Regression: node tests/game-flow.cjs. Reviewed phone-width screenshots in desktop Chrome; physical iPhone not tested.
+
+### Sync dialogue for each release
+
+The game’s wording comes from the [Live Dialogue tab](https://docs.google.com/spreadsheets/d/1ktlIrsGbGZN6siBqnz3mLbxtiUj_wPFVVXdxxN87Glc/edit#gid=41919). The Draft Dialogue tab is planning material only. Read `Live Dialogue!A4:E400` through the authenticated Google Sheets connector, save the returned `values` or its JSON object to a temporary file, then run `node scripts/sync-dialogue.cjs /path/to/export.json`. Change wording in column D; do not change keys or remove numbered placeholders. The import fails on unknown, duplicate or missing keys and invalid placeholders. Commit the generated `dist/assets/dialogue-sheet.js` and rerun the tests before publishing. Game screens look up the bundled rows by stable key; the game does not connect to private Google Drive, and wording changes go live with a new deployment. Quest conditions, coin math, and branching remain code, not spreadsheet formulas.
+
+Gear sales include equipped gear, which is removed from the outfit only when a sale or trade is confirmed. The Buy Gear list appends sold starter/staff pieces at their sale price for buyback. Quest objects and passes are not gear. This does not create coins from repeated buyback and resale.

@@ -3,7 +3,7 @@ const root=process.argv[2]||path.join(__dirname,'..');
 const variants=['index.html','sprite-repair-v14.html','new-game.html'];
 async function launch(name,fail=false){
  const html=fs.readFileSync(path.join(root,'dist',name),'utf8');
- const source=html.split('<script>')[1].split('</script>')[0];
+ const source=fs.readFileSync('dist/assets/dialogue-sheet.js','utf8')+'\n'+html.split('<script>')[1].split('</script>')[0];
  assert.match(html,/<link rel="preload" href="assets\/fonts\/monogram-extended.ttf" as="font" type="font\/ttf" crossorigin>/);
  assert.match(html,/font-display:block/);assert.doesNotMatch(html,/font-display:swap/);
  assert.match(html,/main\[data-game-font-pending\]\{visibility:hidden\}/);
