@@ -11,22 +11,22 @@ const TRICKS=[{id:'ollie',name:'Ollie',score:30,type:'air'},{id:'nollie',name:'N
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 function create(){return{mode:'select',line:0,index:0,slots:[],resumeMode:null,held:new Set(),best:{},run:null}};
 function prepare(s){s.mode='prepare';s.slots=[];s.index=0;s.held.clear()}
-function start(s){if(s.slots.length!==4){prepare(s);return false}const l=LINES[s.line];s.run={x:80,y:0,vx:0,speed:27,top:27,time:0,rideTime:0,score:0,combo:0,bestCombo:0,passes:0,falls:0,missed:0,used:new Set(),coins:new Set(),variety:new Set(),tricks:{},feature:null,stage:0,balance:0,unstable:0,move:null,message:'',messageTime:0,flash:0,result:null};s.mode='ride';s.held.clear()}
+function start(s){if(s.slots.length!==4){prepare(s);return false}const l=LINES[s.line];s.run={x:80,y:0,vx:0,speed:20,top:20,time:0,rideTime:0,score:0,combo:0,bestCombo:0,passes:0,falls:0,missed:0,used:new Set(),completed:new Set(),missedFeatures:new Set(),upHeldAt:null,hop:null,coinPassed:new Set(),coins:new Set(),variety:new Set(),tricks:{},feature:null,stage:0,balance:0,unstable:0,move:null,message:'',messageTime:0,flash:0,result:null};s.mode='ride';s.held.clear()}
 function choices(s){const type=s.run?.feature?.type==='jump'?'air':'press';return s.slots.map(id=>TRICKS.find(t=>t.id===id)).filter(t=>t&&t.type===type)}
 function landingWindow(s){const i=s.line;return {duration:1.25,from:.58+i*.035,to:.98-i*.025}}
-function openMenu(s){if(s.mode==='menu'){s.mode=s.resumeMode;s.resumeMode=null}else if(['ride','trick','balance','land','prepare'].includes(s.mode)){s.resumeMode=s.mode;s.mode='menu'}s.held.clear()}
+function openMenu(s){if(s.run)s.run.upHeldAt=null;if(s.mode==='menu'){s.mode=s.resumeMode;s.resumeMode=null}else if(['ride','trick','balance','land','prepare'].includes(s.mode)){s.resumeMode=s.mode;s.mode='menu'}s.held.clear()}
 function chooseLine(s,n){s.line=clamp(n,0,LINES.length-1);s.index=s.line}
 function endFeature(s,success){const r=s.run,f=r.feature;if(!f)return;
  if(success){
   const id=r.move?.id||f.type,base=r.move.score+(f.type==='rail'?8:f.type==='box'?2:0);
   const repeated=r.tricks[id]||0,comboBonus=Math.min(30,r.combo*6),varietyBonus=r.variety.has(id)?0:8,risk=Math.round(Math.max(0,r.speed-34)/5);
   const earned=Math.max(1,Math.round(base*(repeated===0?1:repeated===1?.85:.7))+comboBonus+varietyBonus+risk);
-  r.score+=earned;r.passes++;r.combo++;r.bestCombo=Math.max(r.bestCombo,r.combo);r.variety.add(id);r.tricks[id]=repeated+1;r.message='Clean! +'+earned;
+  r.score+=earned;r.passes++;r.completed.add(f.id);r.missedFeatures.delete(f.id);r.missed=r.missedFeatures.size;r.combo++;r.bestCombo=Math.max(r.bestCombo,r.combo);r.variety.add(id);r.tricks[id]=repeated+1;r.message='Clean! +'+earned;
  }else{r.score=Math.max(0,r.score-15);r.falls++;r.combo=0;r.speed=15;r.flash=0.7;r.message='OOF! −15 pts'}
  r.messageTime=1.4;r.y=Math.max(r.y,f.y+10);r.vx=0;r.feature=null;r.stage=0;s.mode='ride';s.held.clear();
 }
-function skip(s){let r=s.run;if(!r?.feature)return;r.missed++;r.combo=0;r.y=r.feature.y+10;r.feature=null;r.message='Feature skipped';r.messageTime=1;s.mode='ride';s.held.clear()}
-function begin(s,f){const r=s.run;r.feature=f;r.stage=0;r.balance=0;r.unstable=0;r.move=null;r.vx=0;r.y=f.y-4;s.held.clear();s.index=0;s.mode='trick';if(f.type!=='jump')r.x=f.x}
+function skip(s){let r=s.run;if(!r?.feature)return;r.missedFeatures.add(r.feature.id);r.missed=r.missedFeatures.size;r.combo=0;r.y=r.feature.y+10;r.feature=null;r.message='Feature skipped';r.messageTime=1;s.mode='ride';s.held.clear()}
+function begin(s,f){const r=s.run;r.feature=f;r.stage=0;r.balance=0;r.unstable=0;r.move=null;r.vx=0;r.upHeldAt=null;r.y=f.y-4;s.held.clear();s.index=0;s.mode='trick';if(f.type!=='jump')r.x=f.x}
 function beginLanding(s){s.mode='land';s.run.stage=0;s.held.clear()}
 function select(s,id){if(s.mode!=='trick')return false;const m=choices(s)[id];if(!m)return false;s.run.move=m;if(s.run.feature.type==='jump')beginLanding(s);else{s.mode='balance';s.run.stage=0;s.held.clear()}return true}
 function land(s){if(s.mode!=='land')return false;const {duration,from,to}=landingWindow(s),r=s.run,t=r.stage/duration;if(t<from){r.message='Too early · B in green';r.messageTime=1;return false}const good=t<=to;endFeature(s,good);return good}
@@ -42,16 +42,18 @@ function press(s,k){
  if(s.mode==='land'){if(k==='b')land(s);return}
  if(s.mode==='ride'&&k==='b')openMenu(s);
 }
-function input(s,k,down){if(down){if(s.held.has(k))return;s.held.add(k);press(s,k)}else s.held.delete(k)}
+function input(s,k,down){if(down){if(s.held.has(k))return;s.held.add(k);if(k==='up'&&s.mode==='ride'&&s.run&&!s.run.hop)s.run.upHeldAt=s.run.time;press(s,k)}else{const active=s.held.has(k);s.held.delete(k);if(k==='up'&&s.run){const r=s.run,at=r.upHeldAt;r.upHeldAt=null;if(active&&s.mode==='ride'&&!r.hop&&r.flash<=0&&at!==null&&r.time-at<=.22&&r.y>0){for(const c of LINES[s.line].coins)if(c.y<=r.y)r.coinPassed.add(c.id);r.speed=0;r.vx=0;r.hop={from:r.y,to:Math.max(0,r.y-24),elapsed:0,duration:.34};r.message='Hop uphill!';r.messageTime=.6}}}}
 function tick(s,dt){if(!s.run||!['ride','trick','balance','land'].includes(s.mode))return;dt=clamp(dt,0,.05);let r=s.run,l=LINES[s.line];r.time+=dt;r.messageTime=Math.max(0,r.messageTime-dt);r.flash=Math.max(0,r.flash-dt);
  if(s.mode==='ride'){
-  r.rideTime+=dt;const oldY=r.y,oldX=r.x,fast=s.held.has('down'),brake=s.held.has('up'),target=r.flash>0?15:brake?17:fast?58:34;
+  r.rideTime+=dt;
+  if(r.hop){const h=r.hop;h.elapsed+=dt;r.y=h.from+(h.to-h.from)*Math.min(1,h.elapsed/h.duration);r.speed=0;if(h.elapsed>=h.duration){for(const f of l.features)if(!r.completed.has(f.id)&&r.y<f.y-4&&h.from>=f.y-4)r.used.delete(f.id);r.hop=null}return}
+  const oldY=r.y,oldX=r.x,fast=s.held.has('down'),brake=s.held.has('up'),target=r.flash>0?15:brake?0:fast?54:23;
   r.speed+=clamp(target-r.speed,-90*dt,52*dt);r.top=Math.max(r.top,r.speed);
   const dir=Number(s.held.has('right'))-Number(s.held.has('left')),vx=dir*(brake?51:75);r.vx+=clamp(vx-r.vx,-280*dt,280*dt);
   r.x=clamp(r.x+r.vx*dt,20,140);r.y+=r.speed*dt;
-  for(const c of l.coins){if(!r.coins.has(c.id)&&oldY<c.y&&r.y>=c.y){const t=(c.y-oldY)/(r.y-oldY);if(Math.abs(oldX+(r.x-oldX)*t-c.x)<=9){r.coins.add(c.id);r.message='+1 practice coin';r.messageTime=1}}}
+  for(const c of l.coins){if(!r.coinPassed.has(c.id)&&oldY<c.y&&r.y>=c.y){r.coinPassed.add(c.id);const t=(c.y-oldY)/(r.y-oldY);if(Math.abs(oldX+(r.x-oldX)*t-c.x)<=9){r.coins.add(c.id);r.message='+1 practice coin';r.messageTime=1}}}
   for(const f of l.features){if(r.used.has(f.id)||oldY>=f.y-4||r.y<f.y-4)continue;r.used.add(f.id);const frac=clamp((f.y-4-oldY)/(r.y-oldY),0,1),x=oldX+(r.x-oldX)*frac;
-   if(r.flash===0&&Math.abs(x-f.x)<=f.width){begin(s,f);return}r.missed++;r.combo=0;r.message='Missed feature';r.messageTime=1;
+   if(r.flash===0&&Math.abs(x-f.x)<=f.width){begin(s,f);return}r.missedFeatures.add(f.id);r.missed=r.missedFeatures.size;r.combo=0;r.message='Missed feature';r.messageTime=1;
   }
   if(r.y>=l.length)finish(s);
  }else if(s.mode==='trick'){
