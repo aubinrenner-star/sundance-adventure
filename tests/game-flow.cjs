@@ -816,3 +816,33 @@ for(const {key,route,id,d} of terminalRows){
  run('leaveDownhill()');assert.equal(run('area'),d.area,id);assert.equal(run('player.x'),d.x,id);assert.equal(run('player.y'),d.y,id);assert.ok(run('valid(player.x,player.y)'),id);
 }
 console.log('PASS all '+terminalRows.length+' explicit terminal arrival locations and reloads, even with stale ticket booth return');
+
+// Lost property uses one authenticated per-descent plan and finite per-save items.
+// Exact authentic receipt is the only route to a new Bag entry; sale is separate.
+run("lostFindCooldown=0;foundItems['found-ipod-classic']=false;delete sold['found-ipod-classic'];enter('raySummit',184,120);healHealth(5)");
+assert.equal(run('lostFindCatalog.length'),17);
+assert.ok(run('lostFindCatalog.every(x=>x.kind==="item")'));
+assert.equal(run('planLostFind({segments:[{id:"pipeline-upper"}]},()=>0)'),null);
+assert.equal(run('planLostFind({segments:[{id:"rays-run"}]},()=>.9)'),null);
+assert.deepEqual(JSON.parse(run('JSON.stringify(planLostFind({segments:[{id:"rays-run"},{id:"lower-stampede"},{id:"pipeline-upper"}]},()=>0).segmentIds)')),['rays-run','lower-stampede']);
+assert.ok(run("launchDownhill('','stampede')"));
+run("downhillSession.frame.contentWindow={postMessage:()=>{}};downhillSession.lostFind={itemId:'found-ipod-classic',segmentIds:['lower-stampede'],roll:.2};function lmsg(type,stuff={},bad=false){handleDownhillMessage({source:bad?{}:downhillSession.frame.contentWindow,origin:'',data:{type,runId:downhillSession.id,...stuff}})};lmsg('sundance-run-ready')");
+const beforeFind=run('coins');
+run("lmsg('sundance-run-found',{itemId:'found-ipod-classic',segmentId:'lower-stampede'})");assert.equal(run("!!foundItems['found-ipod-classic']"),false,'must start first');
+run("lmsg('sundance-run-start');lmsg('sundance-run-found',{itemId:'found-ipod-classic',segmentId:'lower-stampede'},true);lmsg('sundance-run-found',{itemId:'found-bra',segmentId:'lower-stampede'});lmsg('sundance-run-found',{itemId:'found-ipod-classic',segmentId:'pipeline-upper'});lmsg('sundance-run-found',{itemId:'found-ipod-classic',segmentId:'lower-stampede',runId:'wrong'})");assert.equal(run("!!foundItems['found-ipod-classic']"),false,'invalid source, ID, or segment blocked');
+run("lmsg('sundance-run-found',{itemId:'found-ipod-classic',segmentId:'lower-stampede'});lmsg('sundance-run-found',{itemId:'found-ipod-classic',segmentId:'lower-stampede'})");
+assert.equal(run("inventory().filter(x=>x.id==='found-ipod-classic').length"),1);assert.equal(run('coins'),beforeFind);
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).foundItems['found-ipod-classic'],true);
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).lostFindCooldown,1);
+assert.match(run("itemIcon('found-ipod-classic')"),/lost-found\/ipod-classic.png/);
+run('leaveDownhill()');assert.equal(run("inventory().filter(x=>x.id==='found-ipod-classic').length"),1);
+assert.equal(run("planLostFind({segments:[{id:'rays-run'}]},()=>0)"),null);
+assert.equal(run("sellOffer(inventory().find(x=>x.id==='found-ipod-classic'))"),4);
+assert.ok(run("commitSell(inventory().find(x=>x.id==='found-ipod-classic'))"));assert.equal(run('coins'),beforeFind+4);
+assert.equal(run("!!inventory().find(x=>x.id==='found-ipod-classic')"),false);
+assert.equal(run("sellOffer(lostFindById['found-ipod-classic'])"),null);
+assert.equal(run("!!sold['found-ipod-classic']"),true);
+run("enter('raySummit',184,120);launchDownhill('','stampede');bankDownhill({routeId:downhillSession.route.id,score:0,coins:0,sunEligible:false,stats:{terminalId:'rays-run',visited:['rays-run']}});leaveDownhill()");
+assert.equal(run('lostFindCooldown'),0);
+assert.notEqual(run("planLostFind({segments:[{id:'rays-run'}]},()=>.34)?.itemId"),'found-ipod-classic');
+console.log('PASS finite lost finds: eligible plan, authenticated immediate Bag, no duplicate, cooldown after quit, resale and completion resets');

@@ -43,6 +43,8 @@ const SundanceLiftRide = (() => {
     flatheadBasePlaque: load(root + 'flathead-base-plaque.png'),
     bearclaw: load(root + 'bearclaw-cabin.png'),
     pines: ['pine-tall.png', 'pine-medium.png', 'pine-small.png'].map(n => load(winter + n)),
+    beadsTree: load(root + 'mardi-gras-beads-tree.png'),
+    braTree: load(root + 'bra-tree.png'),
     board: load(root + 'yard-sale-special-dangling.png'),
     all_mountain_snowboard: load(root + 'all-mountain-snowboard-dangling.png'),
     splitboard: load(root + 'splitboard-dangling.png'),
@@ -143,6 +145,23 @@ const SundanceLiftRide = (() => {
       rect(ctx, '#c3dbef', x - 1, y + h - 1, 12, 2);
       pic(ctx, im, x - 1, y, w, h);
     }
+  }
+  // One historical decorated tree passes naturally down the screen on
+  // each specified ride. Phase-local timing makes it a single sighting,
+  // with both endpoints outside the frame; never show it on arrivals,
+  // Ray's transfer, Jake's, or any other lift.
+  function decoratedPine(ctx, phase, elapsed, duration) {
+    const im=phase==='reds-up'?assets.beadsTree:phase==='flathead-up'?assets.braTree:null;
+    if(!ready(im))return;
+    const u=clamp(elapsed/duration);
+    const y=Math.round(53+300*(u-.5));
+    const h=47,w=40;
+    if(y+h<=0||y>=144)return;
+    const x=phase==='reds-up'?0:120;
+    // Off the groomed band: left side on Red's, right side on Flathead.
+    // Foreground tree is slightly larger so the tiny ornaments are readable.
+    rect(ctx,'#c3dbef',x+9,y+Math.round(h*.89),22,2);
+    pic(ctx,im,x,y,w,h);
   }
   function students(ctx, worldMs, spriteRenderer) {
     if (!spriteRenderer?.student) return;
@@ -298,6 +317,7 @@ const SundanceLiftRide = (() => {
     const pose = phasePose(phase, elapsed, duration);
     ctx.save(); ctx.imageSmoothingEnabled = false;
     terrain(ctx, pose.worldMs, options.pathDrawer);
+    decoratedPine(ctx,phase,elapsed,duration);
     // Skiers continue gliding downhill even while the landscape reverses.
     const descending=phase.startsWith('descend')||phase.startsWith('return')||phase==='from-reds';
     const skierMs=phase==='from-reds' ? (6*duration-pose.worldMs) : descending ? (4*duration-pose.worldMs) : pose.worldMs;
