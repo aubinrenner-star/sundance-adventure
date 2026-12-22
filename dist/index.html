@@ -86,7 +86,7 @@ footer button{height:7cqw;width:21cqw;border-radius:5cqw;font-size:3cqw;backgrou
 button.region-hit{position:absolute;background:transparent;border:1px dashed #386e6d80;border-radius:0;padding:0;height:auto;min-height:0;touch-action:none}
 button.region-hit.chosen{border:2px solid #a04e60;background:#fff7c122;box-shadow:0 0 0 1px #fff4cd}
 .trail-dot,.trail-highlight{position:absolute;width:9px;height:9px;border-radius:50%;background:#c74449;border:1px solid white;transform:translate(-50%,-50%);pointer-events:none;z-index:2}
-.trail-highlight{background:#fff5b5;border:2px solid #233749;width:14px;height:14px}
+.trail-dot{z-index:6;box-shadow:0 0 0 1px #7c353b}.trail-highlight{background:#fff5b5;border:2px solid #233749;width:14px;height:14px}
 .detail-map{inset:4px;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:6px;border:2px solid #233749;gap:3px}
 .detail-map h2{font:26px/1 MonogramExtended,monospace;margin:0;white-space:normal}
 .map-detail-art{position:relative;max-width:100%;width:auto;height:58%;min-height:0;align-self:center;overflow:hidden;flex-shrink:0;background:#edf3e8}
@@ -136,7 +136,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 .named-save{pointer-events:auto;display:flex;gap:5px}.named-save input{pointer-events:auto;touch-action:manipulation;width:100%;min-width:40px;font-size:16px;color:#243752}.save-slots{min-height:0;overflow:auto;pointer-events:auto;touch-action:pan-y;flex:1}.save-slots button{display:block;width:100%;text-align:left;margin-bottom:3px;background:#ebf0e5;color:#243752;border:1px solid #8fa9ad;font:inherit;padding:2px 5px;pointer-events:auto;touch-action:manipulation}
 .map-run-checks{position:absolute;right:3%;bottom:4%;font-size:clamp(11px,4.1cqw,15px);background:#fffdf1;border:1px solid #36554d;padding:2px 5px;pointer-events:none;display:grid;gap:1px}
 .downhill-frame{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:40;background:#edf4f7;touch-action:none}.downhill-frame[hidden]{display:none}.overlay.downhill-choice{z-index:45}
-.trail-done-mark{position:absolute;transform:translate(-50%,-50%);z-index:4;border:1px solid #397371;border-radius:2px;background:#fffdf1;color:#195b32;font:20px/1 MonogramExtended,monospace;width:15px;height:15px;text-align:center;pointer-events:none}.trail-done-inline{color:#195b32;float:right;font-weight:bold}.trail-done-mark{font-size:0}.trail-done-mark::before,.trail-done-inline::before{content:"";display:inline-block;width:5px;height:9px;border-right:2px solid #195b32;border-bottom:2px solid #195b32;transform:rotate(40deg);margin:0 3px 2px}.trail-done-inline{font-size:0}
+.trail-done-mark{position:absolute;transform:translate(-50%,-50%);z-index:4;border:1px solid #397371;border-radius:2px;background:#fffdf1;color:#195b32;font:20px/1 MonogramExtended,monospace;width:15px;height:15px;text-align:center;pointer-events:none}.trail-done-inline{color:#195b32;float:right;font-weight:bold}.trail-done-mark{font-size:0}.trail-done-mark::before,.trail-done-inline::before{content:"";display:inline-block;width:5px;height:9px;border-right:2px solid #195b32;border-bottom:2px solid #195b32;transform:rotate(40deg);margin:0 3px 2px}.trail-done-inline{font-size:0}.trail-star-mark{border-color:#a16d28;background:#fff9df}.trail-star-mark::before,.trail-star-inline::before{width:12px;height:12px;margin:0;border:0;transform:none;background:#ca8b18;clip-path:polygon(50% 0,65% 33%,100% 38%,75% 62%,80% 100%,50% 81%,20% 100%,25% 62%,0 38%,35% 33%)}.trail-star-inline{color:#a16d28}.map-run-checks .trail-done-inline{float:none;vertical-align:middle;margin-right:2px}
 /* Five native-pixel hearts come from the active named save, not the current trail. */
 .health-hud{position:absolute;z-index:14;top:7px;right:7px;display:flex;gap:3px;padding:4px 5px;background:#fffdf1;border:2px solid #243752;pointer-events:none}
 .health-hud.lower{top:auto;bottom:7px}
@@ -157,7 +157,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 47</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 48</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/dialogue-sheet.js"></script><script src="assets/lift-ride-v35.js"></script><script src="assets/trail-routes-v35.js"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -727,7 +727,7 @@ function restoreNamedSlot(i,reload=true){
   localStorage.setItem('sundance-before-load-v1',JSON.stringify(before));
   try{for(const k of gameSaveKeys){if(typeof item.data[k]==='string')localStorage.setItem(k,item.data[k]);else localStorage.removeItem(k)}}
   catch(error){for(const k of gameSaveKeys){if(typeof before[k]==='string')localStorage.setItem(k,before[k]);else localStorage.removeItem(k)}throw error}
-  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=47')}
+  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=48')}
   return true;
  }catch{screen='saves';setSaveNotice('Could not load this save.');return false}
 }
@@ -1314,9 +1314,9 @@ const rayBaseAnchor=transformMap(mapData.lifts['Ray’s Lift'].base),raySummitAn
 const boardAnchor=transformMap(mapData.markers.lowerVillageBoardPreview);
 const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 function currentMapMarker(){
- if(mapCaller==='board')return boardAnchor;
  if(area==='chair'){if(chairPhase==='reds-base')return redsBaseAnchor;if(chairPhase==='to-reds'||chairPhase==='from-reds')return lerp(raySummitAnchor,redsBaseAnchor,.5);return lerp(rayBaseAnchor,raySummitAnchor,chairPhase==='summit'||chairPhase==='summit-return'?1:chairPhase==='continue'?.77:chairPhase==='midway'?.5:.28);}
  if(area==='midway')return lerp(rayBaseAnchor,raySummitAnchor,.5);if(area==='raySummit')return raySummitAnchor;if(area==='redsBase')return redsBaseAnchor;
+ if(mapCaller==='board')return boardAnchor;
  if(area==='run'){
   let t=Math.min(1,Math.max(0,(player.y-32)/226));
   if(rideMode==='ray'){let mid=[98,165];return t<.5?lerp(raySummitAnchor,mid,t*2):lerp(mid,rayBaseAnchor,(t-.5)*2)}
@@ -1336,8 +1336,10 @@ function mapSelectRegion(i){mapRegion=i;mapMode='detail';mapRunIndex=0;mapPicked
 function mapBack(){if(mapMode==='detail'){mapMode='overview';cursor=mapRegion;return}if(mapCaller==='board')boardOptions();else if(mapCaller==='menu')openMenu();else{screen='bag';cursor=Math.max(0,bagItems().findIndex(it=>it.id===selected))}}
 function trailMarkKey(name){return String(name).toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function trailCompleted(label){return label?.kind==='trail'&&!!runMarks[trailMarkKey(label.name)]}
-function trailPassportMarkers(rect){const [x,y,w,h]=rect;return mapData.labels.filter(l=>trailCompleted(l)&&l.squareAnchor[0]>=x&&l.squareAnchor[0]<=x+w&&l.squareAnchor[1]>=y&&l.squareAnchor[1]<=y+h).map(l=>'<span class="trail-done-mark" title="'+htmlEscape(l.name)+' completed" aria-label="'+htmlEscape(l.name)+' completed" style="left:'+Math.min(96,(l.squareAnchor[0]-x)/w*100+3)+'%;top:'+Math.min(96,(l.squareAnchor[1]-y)/h*100-2)+'%">✓</span>').join('')}
-function runCheckHTML(){const entries=[['navajo-cat-track','Green Navajo Cat Track'],['outlaw-trail','Outlaw Trail'],['stampede','Stampede'],['center-aisle','Center Aisle'],['lower-stampede','Lower Stampede'],['rays-run','Ray’s Run'],['ray','Ray’s run'],['practice','Practice run']].filter(([k])=>runMarks[k]);return entries.length?'<div class="map-run-checks">'+entries.map(([,label])=>'<span aria-label="'+label+' completed">✓ '+label+'</span>').join('')+'</div>':''}
+function trailStar(key){return runSunAwards[key]===true}
+function trailBadge(key){const star=trailStar(key);return '<span class="trail-done-inline'+(star?' trail-star-inline':'')+'" aria-label="'+(star?'Sun Dollar earned':'completed')+'">'+(star?'★':'✓')+'</span>'}
+function trailPassportMarkers(rect){const [x,y,w,h]=rect;return mapData.labels.filter(l=>trailCompleted(l)&&l.squareAnchor[0]>=x&&l.squareAnchor[0]<=x+w&&l.squareAnchor[1]>=y&&l.squareAnchor[1]<=y+h).map(l=>{const star=trailStar(trailMarkKey(l.name)),status=star?' completed, Sun Dollar earned':' completed';return '<span class="trail-done-mark'+(star?' trail-star-mark':'')+'" title="'+htmlEscape(l.name)+status+'" aria-label="'+htmlEscape(l.name)+status+'" style="left:'+Math.min(96,(l.squareAnchor[0]-x)/w*100+3)+'%;top:'+Math.min(96,(l.squareAnchor[1]-y)/h*100-2)+'%">'+(star?'★':'✓')+'</span>'}).join('')}
+function runCheckHTML(){const entries=[['navajo-cat-track','Green Navajo Cat Track'],['outlaw-trail','Outlaw Trail'],['stampede','Stampede'],['center-aisle','Center Aisle'],['lower-stampede','Lower Stampede'],['rays-run','Ray’s Run'],['ray','Ray’s run'],['practice','Practice run']].filter(([k])=>runMarks[k]);return entries.length?'<div class="map-run-checks">'+entries.map(([k,label])=>'<span aria-label="'+label+(trailStar(k)?' completed, Sun Dollar earned':' completed')+'">'+(trailStar(k)?trailBadge(k):'✓')+' '+label+'</span>').join('')+'</div>':''}
 function mapHTML(){
  if(mapMode==='overview'){
   let [mx,my]=currentMapMarker();
@@ -1345,16 +1347,16 @@ function mapHTML(){
  }
  const r=mapRegions[mapRegion],labels=mapLabels();let [x,y,w,h]=r.zoomRect,[mx,my]=currentMapMarker(),selected=labels[mapPicked>=0?mapPicked:mapRunIndex];
  let chosen=selected?'<span class="trail-highlight" style="left:'+(selected.squareAnchor[0]-x)/w*100+'%;top:'+(selected.squareAnchor[1]-y)/h*100+'%"></span>':'';
- return '<div class="map-screen detail-map"><h2>'+htmlEscape(r.label)+'</h2><div class="map-detail-art" style="aspect-ratio:'+w+'/'+h+'"><canvas class="map-detail-canvas" width="'+w*2+'" height="'+h*2+'"></canvas>'+((mx>=x&&mx<=x+w&&my>=y&&my<=y+h)?'<span class="trail-dot" role="img" aria-label="You Are Here" style="left:'+(mx-x)/w*100+'%;top:'+(my-y)/h*100+'%"></span>':'')+chosen+trailPassportMarkers([x,y,w,h])+(selected?'<span class="trail-selected-name">'+htmlEscape(selected.name)+(trailCompleted(selected)?' ✓':'')+'</span>':'')+'</div><div class="map-run-list">'+labels.map((l,i)=>'<button class="map-run'+(i===mapRunIndex?' selected':'')+'" data-run="'+i+'">'+(i===mapRunIndex?'▶ ':'')+htmlEscape(l.name)+(trailCompleted(l)?' <span class="trail-done-inline" aria-label="completed">✓</span>':'')+'</button>').join('')+'</div></div>'
+ return '<div class="map-screen detail-map"><h2>'+htmlEscape(r.label)+'</h2><div class="map-detail-art" style="aspect-ratio:'+w+'/'+h+'"><canvas class="map-detail-canvas" width="'+w*2+'" height="'+h*2+'"></canvas>'+((mx>=x&&mx<=x+w&&my>=y&&my<=y+h)?'<span class="trail-dot" role="img" aria-label="You Are Here" style="left:'+(mx-x)/w*100+'%;top:'+(my-y)/h*100+'%"></span>':'')+chosen+trailPassportMarkers([x,y,w,h])+(selected?'<span class="trail-selected-name">'+htmlEscape(selected.name)+(trailCompleted(selected)?' '+trailBadge(trailMarkKey(selected.name)):'')+'</span>':'')+'</div><div class="map-run-list">'+labels.map((l,i)=>'<button class="map-run'+(i===mapRunIndex?' selected':'')+'" data-run="'+i+'">'+(i===mapRunIndex?'▶ ':'')+htmlEscape(l.name)+(trailCompleted(l)?' '+trailBadge(trailMarkKey(l.name)):'')+'</button>').join('')+'</div></div>'
 }
 function drawMapDetail(){
  let c=overlay.querySelector('.map-detail-canvas');if(!c)return;
  let g=c.getContext('2d'),[x,y,w,h]=mapRegions[mapRegion].zoomRect;
  g.imageSmoothingEnabled=false;g.fillStyle='#edf3e8';g.fillRect(0,0,c.width,c.height);
  if(mapTerrain&&mapTerrain.complete&&mapTerrain.naturalWidth)g.drawImage(mapTerrain,x,y,w,h,0,0,c.width,c.height);
- let palette={green:'#28784d',blue:'#357cae',black:'#233749',lift:'#a04e60',hike:'#8e7e66',boundary:'#828e84'};
+ let palette={green:'#28784d',blue:'#357cae',black:'#5c596f',lift:'#a04e60',hike:'#8e7e66',boundary:'#828e84'};
  g.save();g.scale(2,2);g.translate(-x,-y);g.lineJoin='round';
- for(let r of mapData.routes){if(!r.points.length)continue;g.strokeStyle=palette[r.kind];g.lineWidth=r.kind==='lift'?1.7:1;g.beginPath();r.points.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.stroke()}
+ for(let r of mapData.routes){if(!r.points.length)continue;g.strokeStyle=palette[r.kind];g.lineWidth=r.kind==='lift'?1.7:r.kind==='black'?.8:1;g.beginPath();r.points.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.stroke()}
  g.restore();
  // Place a few non-overlapping labels; full list below supplies every route name.
  let rects=[];g.font='20px MonogramExtended';g.textBaseline='middle';g.fillStyle='#233749';
@@ -1363,7 +1365,7 @@ function drawMapDetail(){
 if(mapTerrain)mapTerrain.onload=()=>{if(screen==='map'&&mapMode==='detail')drawMapDetail()};
 let previousKey='';
 function renderOverlay(){
- const key=JSON.stringify([health,downhillProgress.learned,downhillProgress.landings,downhillProgress.slots,downhillProgress.best,downhillProgress.total,clinicLandings,nadiaDeparted,firstAidCharges,camAidCharges,waxArmed,browseMode,browseIndex,purchased,sold,food,sunSpent,sunGoods,screen,cursor,selected,questSelected,dialogue,responses.map(r=>r.label),hasBrochure,lessonKnown,equipped,wornPass,baileysUsed,npcDizzyUntil,mapZoom,mapMode,mapRegion,mapRunIndex,mapPicked,mapCaller,runMarks,hasPass,lessonDone,wardrobeOpening,pantsLearned,fontTrial,area,coins,dayPassDay,reportDone,foundItems,buddyPassCount,pantsOwned,skisOwned,cocoaState,dressCategory,bagCategory,questView]);
+ const key=JSON.stringify([health,downhillProgress.learned,downhillProgress.landings,downhillProgress.slots,downhillProgress.best,downhillProgress.total,clinicLandings,nadiaDeparted,firstAidCharges,camAidCharges,waxArmed,browseMode,browseIndex,purchased,sold,food,sunSpent,sunGoods,screen,cursor,selected,questSelected,dialogue,responses.map(r=>r.label),hasBrochure,lessonKnown,equipped,wornPass,baileysUsed,npcDizzyUntil,mapZoom,mapMode,mapRegion,mapRunIndex,mapPicked,mapCaller,runMarks,runSunAwards,hasPass,lessonDone,wardrobeOpening,pantsLearned,fontTrial,area,coins,dayPassDay,reportDone,foundItems,buddyPassCount,pantsOwned,skisOwned,cocoaState,dressCategory,bagCategory,questView]);
  if(key===previousKey)return;previousKey=key;overlay.hidden=screen==='world';if(screen==='world'){overlay.innerHTML='';return}
  let html='';
  if(screen==='dress'){let items=dressItems(),n=items.length;let rows=items.map((it,i)=>'<div class="dress-row'+(cursor===i?' selected':'')+'">'+itemIcon(it.id)+'<div><strong>'+htmlEscape(it.name)+'</strong></div><span class="equip-mark">'+(equipped[it.id]?'✓':'-')+'</span></div>').join('');html=full(heading('GET READY')+tabsHTML(categories.slice(0,4),dressCategory)+'<div class="dress-layout"><div class="dress-preview"><canvas class="dress-avatar" width="64" height="64" aria-label="Live outfit preview"></canvas><span>BLAKE</span></div><div class="dress-list">'+rows+'</div></div><div class="dress-done'+(cursor===n?' selected':'')+'">▶ '+(wardrobeOpening?'Hit the Slopes':'Done changing')+'</div><div class="secondary">← → Category  ·  A Equip  ·  B Done</div>')}

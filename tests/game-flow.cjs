@@ -637,7 +637,12 @@ assert.equal(run("summitPaint.find(p=>p[0]==='map-board.png').slice(-2).join('x'
 assert.equal(run(`(()=>{const r=[...summitPaint.map(p=>p.slice(1)),...summitTrails.map(t=>t.art),[91,72,18,32]];return r.every(([x,y,w,h],i)=>x>=0&&y>=0&&x+w<=384&&y+h<=240&&r.slice(i+1).every(([a,b,c,d])=>x+w<=a||a+c<=x||y+h<=b||b+d<=y))})()`),true,'no major summit art or patroller overlaps');
 assert.equal(run('valid(player.x,player.y)'),true);
 walkTo('summitDirections');assert.match(run('dialogue[0]'),/Navajo/);run('select()');assert.match(run('dialogue.join(" " )'),/Mandan/);run('close()');
-walkTo('board');run('cursor=0;select()');assert.equal(run('screen'),'map');run('back();close()');
+walkTo('board');run('cursor=0;select()');assert.equal(run('screen'),'map');
+assert.equal(run('currentMapMarker().join(",")'),run('raySummitAnchor.join(",")'),'Summit board uses summit, not village marker');
+assert.notEqual(run('currentMapMarker().join(",")'),run('boardAnchor.join(",")'));
+run('mapSelectRegion(2)');assert.match(run('mapHTML()'),/aria-label="You Are Here"/);
+assert.match(run('mapHTML()'),/trail-star-mark[^>]*[^>]*Stampede completed, Sun Dollar earned/);
+assert.match(run('mapHTML()'),/Center Aisle completed/);run('back();back();close()');
 walkTo('summitBench');assert.match(run('dialogue[0]'),/view/);run('close()');
 walkTo('summitPatroller');assert.equal(run('dialogue[0]'),'Hey there!');assert.equal(run('responses[0].label'),'Thanks!');run('back()');assert.equal(run('patrolChatterStage'),0);
 run("applyRunHealth(2);render()");assert.equal(run("document.querySelector('.health-hud').hidden"),true,'overworld hearts are hidden when no refill');
@@ -687,7 +692,7 @@ assert.equal(run('downhillSession.sport'),'ski');assert.equal(run('emits.at(-1).
 const beforeNavajoWallet=run('coins'),beforeNavajoSun=run('sunTotal()');
 run("bankDownhill({routeId:'navajo-cat-track',score:400,coins:20,sunEligible:true,stats:{visited:['navajo-cat-track','outlaw-upper','outlaw-trail','stampede-merge','center-aisle','lower-stampede','rays-run']}})");
 assert.equal(run('coins'),beforeNavajoWallet+3);assert.equal(run('sunTotal()'),beforeNavajoSun+1);
-assert.match(run('runCheckHTML()'),/Green Navajo Cat Track completed/);
+assert.match(run('runCheckHTML()'),/Green Navajo Cat Track completed, Sun Dollar earned/);
 assert.equal(run("bankDownhill({routeId:'navajo-cat-track',score:900,coins:3,sunEligible:true})"),false);
 run('leaveDownhill()');assert.equal(run('area'),'schoolApproach');assert.equal(run('health'),5);
 const legacySummit={...JSON.parse(cache.get('sundance-v10-location')),area:'chair',x:80,y:90,chairPhase:'descend',rideMode:'ray'};
