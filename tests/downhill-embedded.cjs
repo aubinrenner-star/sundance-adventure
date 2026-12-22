@@ -227,3 +227,36 @@ for(let cameraY=0;cameraY<=segment.length;cameraY+=3){
 assert.deepEqual(JSON.parse(run('JSON.stringify(villageOverlaps)')),[]);
 assert.equal(run('gateMetrics["outlaw-saloon"].w'),46);assert.ok(run('gateMetrics["outlaw-saloon"].h')<=50);
 console.log('PASS 261 projected camera positions: compact gates do not overlap authored hazards, features, coins, graves, fork, or visible scenery trees');
+// Navajo is a single continuous linked route, from Ray's Summit via Jake's
+// Outlaw continuation to existing Stampede / Center Aisle paths and village.
+const navajoRoute=JSON.parse(run('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35.navajo)'));
+function navajoRun(id,sport='snowboard',sunAwards={}){
+ run('initialized=false;exitSent=false;run=null;mode="set";paused=false');
+ msg({type:'sundance-run-init',runId:id,route:navajoRoute,progress:{...trained,sunAwards},equipment:sport==='ski'?{skis:true,loanerboots:true}: {},sport,health:5});
+}
+for(let branch=0;branch<2;branch++){
+ const id='navajo-'+branch;navajoRun(id);run('start()');assert.equal(run('segment.id'),'navajo-cat-track');assert.equal(run('segment.trailHalfWidth'),56);assert.equal(run('trailPace(206)'),.85);assert.equal(run('trailPace(150)'),1);
+ let n=0;while(run("mode==='ride'")){
+  let seg=run('segment.id'),features=run('FEATURES.length');
+  run('for(const coin of COINS)checkTerrain(coin.x,coin.y-1,coin.x,coin.y+1)');
+  for(let i=0;i<features;i++){
+   const move=['ollie','nollie','nosepress','tailpress'][n++%4];
+   run('run.crash=0;run.speed=48;enterFeature(FEATURES['+i+'],0);index=pickerSlots().indexOf('+JSON.stringify(move)+');commit(400);finishJump()');
+  }
+  if(run('segment.fork!==null')){run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');assert.equal(run('mode'),'fork');if(seg==='navajo-cat-track'){assert.equal(run('forkChoice.limit'),null);assert.match(el('hint').textContent,/Continue to Outlaw Trail/);run('press("a")');assert.equal(run('segment.id'),'outlaw-upper')}else if(seg==='outlaw-trail'){run('press("a")');assert.equal(run('segment.id'),'stampede-merge')}else run('chooseFork('+branch+')')}
+  else if(run('segment.next!==null'))run('travelTo(segment.next)');
+  else run('run.elapsed=58;finish()');
+ }
+ const result=events.find(e=>e.type==='sundance-run-complete'&&e.runId===id).result;
+ assert.equal(n,9);assert.ok(result.score>=375);assert.equal(result.coins,3);assert.equal(result.sunEligible,true);
+ assert.deepEqual(result.stats.visited,['navajo-cat-track','outlaw-upper','outlaw-trail','stampede-merge',branch===0?'stampede-main':'center-aisle','lower-stampede','rays-run']);assert.equal(events.filter(e=>e.type==='sundance-run-complete'&&e.runId===id).length,1);
+ console.log('PASS Navajo full branch '+branch+' route 9 trick opportunities, fair score '+result.score+', shared coin cap 3');
+}
+navajoRun('navajo-no-repeat','snowboard',{'navajo-cat-track':true});run('start();run.trickScore=500;finish()');assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='navajo-no-repeat').result.sunEligible,false);
+navajoRun('navajo-ski','ski');assert.match(el('ui').innerHTML,/SKI DESCENT/);run('press("a")');assert.equal(run('mode'),'ride');assert.equal(run('sport'),'ski');
+run('run.crash=0;enterFeature(FEATURES[0],0)');assert.equal(run('mode'),'ride');
+let skiPose; c.SundanceSprites.blake=(_g,key)=>{skiPose=key};run('drawRider("downhill",80,58)');assert.equal(skiPose,'ski-glide');run('drawRider("turn-left",80,58)');assert.equal(skiPose,'ski-turn-left');
+run('run.crash=0;wipeout("rock")');assert.equal(run('health'),4);run('run.crash=0;travelTo("outlaw-upper");travelTo("outlaw-trail");travelTo("stampede-merge");travelTo("stampede-main");travelTo("lower-stampede");travelTo("rays-run");run.elapsed=55;finish()');
+assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='navajo-ski').result.sunEligible,false);
+assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='navajo-ski').result.health,4);
+console.log('PASS Navajo ski-only safe exit (no snowboard trick picker), dynamic ski poses, health/currency compatibility');

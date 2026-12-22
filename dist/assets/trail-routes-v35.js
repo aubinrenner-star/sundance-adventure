@@ -32,5 +32,18 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
   fork:{at:764,options:[{label:'Stampede',difficulty:'green',direction:'straight',target:'stampede-merge'}],defaultTarget:'stampede-merge',confirm:true}});
  const merge=seg('stampede-merge','Stampede',235,[[748,475],[707,548],[670,597]],[[155,'bump',-10,29]],[[80,105,'rock',6]],[],{fork:{at:223,options:[{label:'Stampede',difficulty:'green',direction:'left',target:'stampede-main'},{label:'Center Aisle',difficulty:'green',direction:'right',target:'center-aisle'}],defaultTarget:'stampede-main'}});
  const outlawRoute={id:'outlaw-trail',name:'Outlaw Trail',difficulty:'green',startSegment:'outlaw-trail',goal:325,coinCap:3,speedScale:1.26,segments:[outlaw,merge,...route.segments.slice(1)]};
- return Object.freeze({stampede:route,outlaw:outlawRoute});
+ // 2017–18 printed map, central mountain crop [760,1510,1700,2120]:
+ // green Navajo crosses west from Ray's Summit to Jake's upper lift;
+ // upper Outlaw winds south to the lower Outlaw connector near Midway.
+ // Geometry follows the printed trace; obstacle placement is game design.
+ const navajo=seg('navajo-cat-track','Navajo Cat Track',350,
+  [[784,232],[741,232],[679,246],[615,240],[548,240],[492,247],[447,270],[415,292]],
+  [[110,'bump',5,35]],[[78,39,'tree',6],[278,112,'rock',5]],[[200,97]],
+  {trailHalfWidth:56,flatPatches:[{from:180,to:236,factor:.85}],fork:{at:338,options:[{label:'Outlaw Trail',difficulty:'green',direction:'straight',target:'outlaw-upper'}],defaultTarget:'outlaw-upper',confirm:true}});
+ const outlawUpper=seg('outlaw-upper','Outlaw Trail',450,
+  [[415,292],[421,319],[442,343],[486,359],[554,365],[579,375],[586,388],[554,402],[480,412],[458,430],[468,449],[510,476],[542,496],[571,528]],
+  [[220,'bump',0,31]],[[88,42,'tree',7],[340,118,'tree',7]],[],
+  {next:'outlaw-trail'});
+ const navajoRoute={id:'navajo-cat-track',name:'Navajo Cat Track',difficulty:'green',startSegment:'navajo-cat-track',goal:375,coinCap:3,speedScale:1.79,segments:[navajo,outlawUpper,...outlawRoute.segments]};
+ return Object.freeze({stampede:route,outlaw:outlawRoute,navajo:navajoRoute});
 })();
