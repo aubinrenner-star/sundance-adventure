@@ -20,6 +20,11 @@ const SundanceLiftRide = (() => {
     midway: load(root + 'midway-station-sign.png'),
     stampede: load(root + 'stampede-green-trail-sign.png'),
     directionPost: load(root + 'midway-direction-post.svg'),
+    summit: load(root + 'rays-summit-sign.png'),
+    patrolShack: load(root + 'ski-patrol-shack.png'),
+    reds: load(root + 'reds-continuation-sign.png'),
+    redsBase: load(root + 'reds-lift-base-sign.png'),
+    transfer: load(root + 'reds-transfer-sign.png'),
     station: load(root + 'midway-terminal-clean.png'),
     pines: ['pine-tall.png', 'pine-medium.png', 'pine-small.png'].map(n => load(winter + n)),
     board: load(root + 'yard-sale-special-dangling.png'),
@@ -49,16 +54,27 @@ const SundanceLiftRide = (() => {
     if (phase === 'descend-midway' || phase === 'return-midway')
       return {worldMs: duration, stationY: 8, stationScale: 1, chairY: 30};
     if (phase === 'descend' || phase === 'return-upper')
-      return {worldMs: duration * (2 - t), stationY: 160 - t * 152,
-        stationScale: 1, chairY: 30};
+      return {worldMs: duration * (2 - t), stationY: 188 - t * 180,
+        stationScale: 1, summitY: 8 - t * 180, redsY:-172, chairY: 30};
     if (phase === 'descend-continue' || phase === 'return-lower')
       return {worldMs: duration * (1 - t), stationY: 8 - t * 104,
         stationScale: 1 - t * .25, chairY: 30};
     if (phase === 'midway') return {worldMs: duration, stationY: 8, stationScale: 1, chairY: 30};
+    if (phase === 'summit') return {worldMs: 2*duration, stationY: 188,
+      stationScale: 1, summitY:8, redsY:-172, chairY:30};
     if (phase === 'continue') return {
-      worldMs: duration + elapsed, stationY: 8 + t * 152,
-      stationScale: 1, chairY: 30
+      worldMs: duration + elapsed, stationY: 8 + t * 180,
+      stationScale: 1, summitY: -172 + 180*t, redsY:-172, chairY: 30
     };
+    // Ray's runs over the crest and down the back side to Red's lower
+    // transfer station. Keep the actual camera moving forward on the same
+    // seat; only the landscape and the next terminal pass through view.
+    if (phase === 'to-reds') return {worldMs:duration*(2+t), stationY:188,
+      stationScale:1, summitY:8+180*t, redsY:-172+180*t, chairY:30};
+    if (phase === 'reds-base') return {worldMs:3*duration, stationY:188,
+      stationScale:1, summitY:188, redsY:8, chairY:30};
+    if (phase === 'from-reds') return {worldMs:duration*(3-t), stationY:188,
+      stationScale:1, summitY:188-180*t, redsY:8-180*t, chairY:30};
     return {
       worldMs: elapsed, stationY: -96 + t * 104,
       stationScale: .75 + t * .25, chairY: 30
@@ -108,11 +124,25 @@ const SundanceLiftRide = (() => {
     const s = pose.stationScale, y = pose.stationY;
     const w = 52 * s, h = 58.5 * s;
     if (y + h >= -2 && y < 144) {
-      // The historical Ray's terminal is reused; the first Ray's unloading
-      // point is named Midway, with both green exits clearly marked.
+      // On the moving lift the station name alone is visible. The shared
+      // route post is reserved for the walkable ground scene.
       terminalBase(ctx,80-w/2,y,w,h);
       pic(ctx, assets.midway, 8, y + 47 * s, 54 * s, 22 * s);
-      pic(ctx, assets.directionPost, 73, y + 66 * s, 85 * s, 40 * s);
+    }
+    const sy=pose.summitY;
+    if(Number.isFinite(sy) && sy+80>=-2 && sy<144) {
+      terminalBase(ctx,54,sy,52,59);
+      pic(ctx,assets.summit,1,sy+45,62,22);
+      // Viewed from the lift, ski patrol is on the rider's right. The
+      // sign indicates the onward route without inventing a second lift.
+      pic(ctx,assets.reds,110,sy+7,48,18);
+      pic(ctx,assets.patrolShack,110,sy+33,48,32);
+    }
+    const ry=pose.redsY;
+    if(Number.isFinite(ry) && ry+80>=-2 && ry<144) {
+      terminalBase(ctx,54,ry,52,59);
+      pic(ctx,assets.redsBase,1,ry+45,62,28);
+      pic(ctx,assets.transfer,110,ry+34,48,28);
     }
   }
   function gearBoard(equipped) {
@@ -185,20 +215,20 @@ const SundanceLiftRide = (() => {
     ctx.save(); ctx.imageSmoothingEnabled = false;
     terrain(ctx, pose.worldMs, options.pathDrawer);
     // Skiers continue gliding downhill even while the landscape reverses.
-    const descending=phase.startsWith('descend')||phase.startsWith('return');
-    const skierMs=descending ? (4*duration-pose.worldMs) : pose.worldMs;
+    const descending=phase.startsWith('descend')||phase.startsWith('return')||phase==='from-reds';
+    const skierMs=phase==='from-reds' ? (6*duration-pose.worldMs) : descending ? (4*duration-pose.worldMs) : pose.worldMs;
     students(ctx,skierMs,options.spriteRenderer);
     rect(ctx, '#243752', 79, 0, 2, 144);
     rect(ctx, '#69858e', 80, 0, 1, 144);
     station(ctx, pose);
     // Keep exactly the same chair at a fixed viewpoint; the terminal passes
     // behind it as the rider ascends after choosing to stay aboard.
-    const bob = phase.includes('midway') || elapsed===0 || elapsed>=duration ? 0 : Math.round(Math.sin(pose.worldMs / 1000));
+    const bob = (phase.includes('midway') || phase==='summit' || phase==='reds-base') || elapsed===0 || elapsed>=duration ? 0 : Math.round(Math.sin(pose.worldMs / 1000));
     chair(ctx, 80, pose.chairY + bob, options.equipped, options.spriteRenderer, options.companion);
     if (typeof options.dizzyDrawer === 'function') options.dizzyDrawer(80, pose.chairY - 2);
     ctx.restore();
     return true;
   }
   function drawGround(ctx){ctx.save();ctx.imageSmoothingEnabled=false;terminalBase(ctx,54,10,52,59);pic(ctx,assets.midway,53,58,54,22);pic(ctx,assets.directionPost,37,83,85,40);ctx.restore()}
-  return {draw,drawGround, phasePose, ready: () => [assets.approved, assets.back, assets.front, assets.midway, assets.directionPost, assets.station, ...assets.pines].every(ready)};
+  return {draw,drawGround, phasePose, ready: () => [assets.approved, assets.back, assets.front, assets.midway, assets.directionPost, assets.station, assets.summit, assets.patrolShack, assets.reds, assets.redsBase, assets.transfer, ...assets.pines].every(ready)};
 })();

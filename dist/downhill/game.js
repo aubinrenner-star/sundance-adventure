@@ -158,15 +158,20 @@ function finish(){if(!run||run.paid||mode==='rescue'||health===0)return;run.paid
 function contactAt(o,x1,y1,x2,y2,r){if(o.y<Math.min(y1,y2)-r||o.y>Math.max(y1,y2)+r)return false;let p=y2===y1?0:Math.max(0,Math.min(1,(o.y-y1)/(y2-y1)));return Math.hypot(o.x-(x1+(x2-x1)*p),o.y-(y1+(y2-y1)*p))<=r}
 // Gate geometry uses the transparent opening at the base of each supplied PNG.
 // All gates are optional: crossing outside either support has no penalty.
-const gateMetrics={'outlaw-saloon':{anchor:28.5,opening:11.5},'outlaw-wheel':{anchor:29.5,opening:11.5},'outlaw-sheriff':{anchor:28.5,opening:11.5}};
+// Storefronts are 46 logical pixels wide (previously 64). Their native art's
+// transparent base openings anchor the passable gap, not the roof/body center.
+const GATE_WIDTH=46,GATE_SCALE=GATE_WIDTH/64;
+const gateMetrics=Object.fromEntries(Object.entries({'outlaw-saloon':{anchor:28.5,opening:11.5,sourceH:138},'outlaw-wheel':{anchor:29.5,opening:11.5,sourceH:129},'outlaw-sheriff':{anchor:28.5,opening:11.5,sourceH:121}}).map(([id,m])=>[id,{anchor:m.anchor*GATE_SCALE,opening:m.opening*GATE_SCALE,w:GATE_WIDTH,h:Math.round(m.sourceH*GATE_WIDTH/128)}]));
+const GATE_GAP_RADIUS=1; // forgiving but stays within the smaller visible opening
+
 function checkVillageGates(x1,y1,x2,y2){
  for(const gate of segment?.gates||[]){
   if(y2<gate.y||y1>=gate.y)continue;const k=keyFor('gate-'+gate.id);if(run.gateCrossings.has(k))continue;
   run.gateCrossings.add(k);run.seenHazards.add(k);
   const m=gateMetrics[gate.art],x=x1+(x2-x1)*(gate.y-y1)/(y2-y1),dx=x-(center(gate.y)+gate.offset);
   if(run.crash>0)continue;
-  if(Math.abs(dx)<=m.opening-2){run.passedGates.add(k);run.gateScore+=10;updateScore();tell('Through the gate! +10 pts')}
-  else if(dx>=-m.anchor-2&&dx<=64-m.anchor+2){run.hitHazards.add(k);wipeout('gate')}
+  if(Math.abs(dx)<=m.opening-GATE_GAP_RADIUS){run.passedGates.add(k);run.gateScore+=10;updateScore();tell('Through the gate! +10 pts')}
+  else if(dx>=-m.anchor-GATE_GAP_RADIUS&&dx<=m.w-m.anchor+GATE_GAP_RADIUS){run.hitHazards.add(k);wipeout('gate')}
  }
 }
 function checkTerrain(x1,y1,x2,y2){
@@ -181,12 +186,19 @@ const worldForkMarker=new Image();worldForkMarker.src='downhill/assets/trail-for
 function project(x,y,sceneY){const d=y-sceneY;return {x:Math.round(x+d*.23),y:Math.round(58+d*.91),scale:1}}
 function sprite(im,x,y,w,h){if(im.complete&&im.naturalWidth)g.drawImage(im,Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
 const villageArt=Object.fromEntries(['outlaw-saloon','outlaw-wheel','outlaw-sheriff','outlaw-grave-tall','outlaw-grave-small'].map(n=>{const im=new Image();im.src='downhill/assets/'+n+'.png';return[n,im]}));
+function gateScreenRect(gate,sceneY){
+ const p=project(center(gate.y)+gate.offset,gate.y,sceneY),m=gateMetrics[gate.art];
+ return {x:Math.round(p.x-m.anchor),y:p.y-m.h,w:m.w,h:m.h}
+}
+function rectsTouch(a,b,margin=0){return a.x<b.x+b.w+margin&&a.x+a.w+margin>b.x&&a.y<b.y+b.h+margin&&a.y+a.h+margin>b.y}
+function gateVisualClearance(rect,sceneY,margin=4){return !(segment?.gates||[]).some(gate=>rectsTouch(rect,gateScreenRect(gate,sceneY),margin))}
+function backgroundTreeRect(x,y,sceneY){const p=project(x,y,sceneY);return {x:p.x-7,y:p.y-17,w:14,h:21}}
 function drawVillage(sceneY,inFront){
  for(const gate of segment?.gates||[]){
   if((gate.y>=sceneY)!==inFront)continue;
-  const p=project(center(gate.y)+gate.offset,gate.y,sceneY),im=villageArt[gate.art],m=gateMetrics[gate.art];
-  if(p.y<-2||p.y>215||!im.complete||!im.naturalWidth)continue;
-  sprite(im,p.x-m.anchor,p.y-im.naturalHeight/2,64,im.naturalHeight/2)
+  const r=gateScreenRect(gate,sceneY),im=villageArt[gate.art];
+  if(r.y>144||r.y+r.h<0||!im.complete||!im.naturalWidth)continue;
+  sprite(im,r.x,r.y,r.w,r.h)
  }
 }
 function drawGraves(sceneY){for(const d of segment?.scenery||[]){const im=villageArt[d.art],p=project(center(d.y)+d.offset,d.y,sceneY);if(p.y<-12||p.y>160||!im.complete||!im.naturalWidth)continue;sprite(im,p.x-im.naturalWidth/4,p.y-im.naturalHeight/2,im.naturalWidth/2,im.naturalHeight/2)}}
@@ -198,7 +210,7 @@ function snow(sceneY){g.fillStyle='#edf4f7';g.fillRect(0,0,160,144);
    for(const o of fork.options){let off=o.direction==='left'?-1:o.direction==='right'?1:0;const c=start+off*Math.min(55,d*.85);strip(y,c,Math.max(19,48-Math.min(28,d*.7)))}
   }else strip(y,center(y),segment.wooded?39:48);
  }
- const treeStep=segment.wooded?15:29;for(let y=Math.floor((sceneY-72)/treeStep)*treeStep;y<sceneY+105;y+=treeStep){for(let x of segment.wooded?[center(y)-56,center(y)+53,center(y)-76,center(y)+73]:[center(y)-64,center(y)+60]){let p=project(x,y,sceneY);sprite(pine,p.x-7*p.scale,p.y-17*p.scale,14*p.scale,21*p.scale)}}
+ const treeStep=segment.wooded?15:29;for(let y=Math.floor((sceneY-72)/treeStep)*treeStep;y<sceneY+105;y+=treeStep){for(let x of segment.wooded?[center(y)-56,center(y)+53,center(y)-76,center(y)+73]:[center(y)-64,center(y)+60]){const r=backgroundTreeRect(x,y,sceneY);if(gateVisualClearance(r,sceneY))sprite(pine,r.x,r.y,r.w,r.h)}}
  if(segment.fork&&(!run.forks.has(segment.id)||mode==='fork')){let f=segment.fork,p=project(center(f.at)+38,f.at,sceneY);if(p.y>-20&&p.y<160)sprite(worldForkMarker,p.x-7,p.y-18,14,22)}
  for(const f of FEATURES){let p=project(center(f.y)+f.offset,f.y,sceneY);if(p.y>160||p.y<-18)continue;let x=p.x,sy=p.y,w=Math.round(f.width*p.scale);
  if(f.kind==='jump'){g.fillStyle='#6c8d9a';g.fillRect(x-w,sy-4,w*2,7);g.fillStyle='#fefbed';g.fillRect(x-w+1,sy-5,w*2-2,3)}

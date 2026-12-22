@@ -26,7 +26,7 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
   seg('rays-run','Ray’s Run',240,rays,[[130,'jump',-6,30]],[[65,54,'rock',6]],[])
  ]};
  // Lower connector from Midway swings west through trees and joins Stampede before Center Aisle.
- const outlaw=seg('outlaw-trail','Outlaw Trail',780,[[722,343],[672,346],[629,367],[607,408],[630,449],[685,461],[748,475]],[[220,'bump',0,26],[515,'jump',6,28]],[[55,53,'tree',7],[175,108,'tree',8],[300,68,'tree',7],[435,119,'tree',7],[565,38,'tree',7],[710,85,'tree',8]],[[285,96]],{wooded:true,
+ const outlaw=seg('outlaw-trail','Outlaw Trail',780,[[722,343],[672,346],[629,367],[607,408],[630,449],[685,461],[748,475]],[[220,'bump',0,26],[515,'jump',6,28]],[[35,53,'tree',7],[175,108,'tree',8],[295,68,'tree',7],[435,119,'tree',7],[565,38,'tree',7],[710,85,'tree',8]],[[285,96]],{wooded:true,
   gates:[{id:'saloon',art:'outlaw-saloon',y:110,offset:0},{id:'wheel',art:'outlaw-wheel',y:365,offset:-8},{id:'sheriff',art:'outlaw-sheriff',y:635,offset:8}],
   scenery:[{art:'outlaw-grave-tall',y:260,offset:-51},{art:'outlaw-grave-small',y:275,offset:-58},{art:'outlaw-grave-small',y:675,offset:51}],
   fork:{at:764,options:[{label:'Stampede',difficulty:'green',direction:'straight',target:'stampede-merge'}],defaultTarget:'stampede-merge',confirm:true}});

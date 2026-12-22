@@ -210,3 +210,20 @@ run('held.add("right");run.vx=0;last=1050;loop(1100)');assert.equal(run('run.vx'
 injuredRun(2,'two-heart-speed');assert.equal(run('injurySpeed()'),1);
 run('run.speed=60;press("down")');assert.equal(run('run.speed'),64);
 console.log('PASS last-heart 10% speed handicap, normal steering and 2+ hearts unchanged');
+// Compare actual rounded projected render rectangles across camera positions,
+// not merely the route-space coordinates. No gate covers an authored item.
+villageRun();
+run(`let villageOverlaps=[];
+for(let cameraY=0;cameraY<=segment.length;cameraY+=3){
+ const occupied=[];
+ for(const h of HAZARDS){const p=project(h.x,h.y,cameraY);occupied.push({id:'hazard:'+h.id,x:p.x-8,y:p.y-20,w:16,h:22})}
+ for(const f of FEATURES){const p=project(center(f.y)+f.offset,f.y,cameraY);occupied.push({id:'feature:'+f.id,x:p.x-f.width-2,y:p.y-14,w:2*f.width+4,h:23})}
+ for(const c of COINS){const p=project(c.x,c.y,cameraY);occupied.push({id:'coin:'+c.id,x:p.x-4,y:p.y-7,w:9,h:9})}
+ for(const d of segment.scenery){const p=project(center(d.y)+d.offset,d.y,cameraY);occupied.push({id:'grave:'+d.art,x:p.x-7,y:p.y-17,w:14,h:17})}
+ const f=segment.fork,p=project(center(f.at)+38,f.at,cameraY);occupied.push({id:'fork',x:p.x-7,y:p.y-18,w:14,h:22});
+ for(const gate of segment.gates){const box=gateScreenRect(gate,cameraY);for(const o of occupied)if(rectsTouch(box,o,4))villageOverlaps.push([cameraY,gate.id,o.id]);}
+ for(let y=Math.floor((cameraY-72)/15)*15;y<cameraY+105;y+=15)for(const x of [center(y)-56,center(y)+53,center(y)-76,center(y)+73]){const q=backgroundTreeRect(x,y,cameraY);if(gateVisualClearance(q,cameraY)){for(const gate of segment.gates)if(rectsTouch(q,gateScreenRect(gate,cameraY),4))villageOverlaps.push([cameraY,gate.id,'visible-tree']);}}
+}`);
+assert.deepEqual(JSON.parse(run('JSON.stringify(villageOverlaps)')),[]);
+assert.equal(run('gateMetrics["outlaw-saloon"].w'),46);assert.ok(run('gateMetrics["outlaw-saloon"].h')<=50);
+console.log('PASS 261 projected camera positions: compact gates do not overlap authored hazards, features, coins, graves, fork, or visible scenery trees');
