@@ -274,6 +274,11 @@ const sundanceDialogueRows=Object.freeze({
   "sunRedeem.yes": "Redeem",
   "sunRedeem.back": "Not now",
   "sunRedeem.done": "Here you go. It’s in your Bag.",
-  "sunRedeem.already": "You already have a Day Pass for today. Save your Sun Dollars."
+  "sunRedeem.already": "You already have a Day Pass for today. Save your Sun Dollars.",
+  "lifty.pass.ask": "Hey. Lemme see your pass.",
+  "lifty.pass.show": "Show pass",
+  "lifty.pass.later": "Not now",
+  "lifty.pass.missing": "No pass? Ticket booth’s back down the trail.",
+  "lifty.pass.valid": "Yep. You’re good."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}

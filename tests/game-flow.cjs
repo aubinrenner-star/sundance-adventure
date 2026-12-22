@@ -333,7 +333,15 @@ run("enter('schoolApproach',344,119);close();move(0,-1,50)");
 assert.equal(run("area"),'schoolApproach');
 assert.equal(run("nearest()?.type"),'lift');
 assert.ok(run("player.y>=68&&player.y<88"),'walking uphill meets the terminal apron');
-run("hasPass=false;dayPassDay=0;equipped.board=true;equipped.bindings=true;select()");
+run("hasPass=false;dayPassDay=0;equipped.board=true;equipped.bindings=true;select();cursor=0;select()");
 assert.match(run("dialogue.join(' ')"),/pass/i,'no free boarding shortcut');
 assert.equal(run("scenes.schoolApproach.signs.some(s=>s.text==='OWL BAR ›')"),false);
-console.log('PASS menu map, completed-run mark, independent named saves, compact sale footer and moved lift.');
+run("close();hasPass=true;player.x=344;player.y=80;player.facing='u';select()");
+assert.equal(run('responses[0].label'),'Show pass');
+run("cursor=1;select()");assert.equal(run('screen'),'world');
+run("select();cursor=0;select()");assert.match(run('dialogue[0]'),/good/i);
+run("select()");assert.ok(run("responses.some(r=>r.label==='Board lift')"));
+run("cursor=responses.findIndex(r=>r.label==='Board lift');select()");assert.equal(run('area'),'chair');
+console.log('PASS named saves, run checks, liftie pass needed, shown, and working lift boarding.');
+
+assert.equal(run("winterPaths.toString().includes('ctx.fillRect(x-edge,y,w+2*edge,h)')"),true,'path borders never add a transverse cap');

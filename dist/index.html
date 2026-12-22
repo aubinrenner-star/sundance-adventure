@@ -138,7 +138,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 27</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 28</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/dialogue-sheet.js"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -166,7 +166,8 @@ function label(s,x,y,text,width=40,board=false){s.signs.push({x,y,width:Math.max
 function snow(s){ctx.fillStyle='#edf5fc';ctx.fillRect(0,0,s.w,s.h);for(let i=0;i<s.w*s.h/220;i++){let x=(i*73+i*i*11)%s.w,y=(i*47+i*i*17)%s.h;ctx.fillStyle=['#d0e3f3','#dfedf9','#fbfdff'][i%3];ctx.fillRect(x,y,1+i%3,1);if(i%7===0)ctx.fillRect(x+1,y+1,2,1)}for(let x=0;x<s.w;x+=16){tree(x,0);tree(x,s.h-16);block(s,x,2,16,14);block(s,x,s.h-13,16,13)}for(let y=16;y<s.h-16;y+=16){tree(0,y);tree(s.w-16,y);block(s,0,y,15,16);block(s,s.w-15,y,15,16)}}
 function winterPaths(rects){
  for(const c of ['#c1dbee','#deedf8']){ctx.fillStyle=c;for(const [x,y,w,h] of rects){
-  const edge=c==='#c1dbee'?2:0;ctx.fillRect(x-edge,y-edge,w+2*edge,h+2*edge);
+  // Longitudinal edges only; a path never gets a blue line across its end.
+  const edge=c==='#c1dbee'?2:0;ctx.fillRect(x-edge,y,w+2*edge,h);
  }}
  ctx.fillStyle='#cbe1f2';
  for(const [x,y,w,h] of rects)for(let j=7;j<h-2;j+=10){let dx=2+Math.abs((x*11+y*7+j*19)%Math.max(1,w-5));ctx.fillRect(x+dx,y+j,2,1)}
@@ -236,7 +237,6 @@ const creek20={x:350,y:240,w:126,h:78,lodgeX:365,lodgeY:261,lodgeW:96,lodgeH:37,
 const fire20={x:592,y:281,r:38};
 function drawCreek20(s){
  const c=creek20;
- path(c.gateX-10,221,20,25);
  box(c.x,c.y,c.w,c.h,'k');ctx.fillStyle='#9e4e46';ctx.fillRect(c.x+2,c.y+2,c.w-4,c.h-4);
  ctx.fillStyle='#bd7662';for(let y=c.y+5;y<c.y+c.h-2;y+=4)ctx.fillRect(c.x+2,y,c.w-4,1);
  ctx.fillStyle='#ca8b70';ctx.fillRect(c.gateX-9,234,18,12);
@@ -252,7 +252,6 @@ function drawCreek20(s){
 }
 function drawFire20(s){
  const {x,y,r}=fire20;
- path(x-10,222,20,y-r-215);
  for(let dy=-r;dy<=r;dy++){let dx=Math.floor(Math.sqrt(r*r-dy*dy));ctx.fillStyle='#d4e7f6';ctx.fillRect(x-dx,y+dy,dx*2+1,1);
  if(dx>2){ctx.fillStyle='#f4f9fd';ctx.fillRect(x-dx+2,y+dy,dx*2-3,1)}}
  const groveOffsets=[[-19,-42],[-36,-34],[-46,-19],[-49,0],[-45,20],[-34,36],[-18,46],[0,49],[19,46],[36,36],[47,20],[50,0],[46,-19],[36,-34],[19,-42]];
@@ -269,7 +268,9 @@ function drawFire20(s){
 const villageScene=scene('ticketApproach',46*tile,24*tile,s=>{
  outdoors(s);
  const pathRects=lowerLayout.paths.map(cell=>{let [x,y]=cell.split(',').map(Number);return [(x-1)*tile,(y-1)*tile,tile,tile]});
- winterPaths([...pathRects,[48,368,32,16],[640,0,48,32],[720,208,16,32]]);
+ // Union the path and both approach spurs before painting their borders so
+ // nothing draws a transverse seam across an already-walkable intersection.
+ winterPaths([...pathRects,[48,368,32,16],[640,0,48,32],[720,208,16,32],[creek20.gateX-10,221,20,25],[fire20.x-10,222,20,fire20.y-fire20.r-215]]);
  let reserved=new Set(lowerLayout.paths);for(let yy=15;yy<=23;yy++)for(let xx=22;xx<=42;xx++)reserved.add(xx+','+yy);for(let y=1;y<=8;y++)for(let x=29;x<=37;x++)reserved.add(x+','+y);
  for(let p of lowerLayout.pieces)for(let x=p.x-1;x<=p.x+p.w;x++)for(let y=p.y-1;y<=p.y+p.h;y++)reserved.add(x+','+y);
  for(let y=3;y<=22;y++)for(let x=2;x<=45;x++){if(reserved.has(x+','+y)||(x>=36&&x<=40&&y<=6))continue;let n=(x*53+y*79+x*y*17)%101;if(n<16){tree((x-1)*tile,(y-1)*tile);block(s,(x-1)*tile,(y-1)*tile+4,14,11)}else if(n<49)snowDetail(x*tile-9,y*tile-5,n%3)}
@@ -299,7 +300,9 @@ const villageScene=scene('ticketApproach',46*tile,24*tile,s=>{
  // Historical lower terminal: the loading apron is on the existing north trail.
  villageArt.push(['winter/rays-lift-historical',639,17,52,61]);
  block(s,648,55,31,13);
- label(s,705,77,'RAY’S LIFT',52);add(s,664,78,'lift','Ray’s Lift');
+ label(s,705,77,'RAY’S LIFT',52);add(s,664,78,'lift','Liftie');
+ // Keep the interaction on the approach; the visible attendant stands to its side.
+ s.entities.at(-1).staffOffset=13;
 });
 for(let args of villageArt)worldArt(villageScene,...args);
 // Two reversible outdoor map segments, sharing the approved village artwork.
@@ -311,12 +314,12 @@ links.schoolApproach={left:{to:'ticketApproach',at:200,x:296,y:200},up:{to:'rayB
 links.rayBase.left={to:'schoolApproach',at:132,x:344,y:34};
 links.landmarks.left={to:'schoolApproach',at:132,x:390,y:216};
 scene('rayBase',272,224,s=>{
- outdoors(s);path(0,116,205,32);path(180,71,28,51);path(75,145,27,40);
+ outdoors(s);winterPaths([[0,116,205,32],[180,71,28,51],[75,145,27,40]]);
  box(157,42,75,38,'k');box(159,44,71,34,'h');box(155,38,79,9,'w');box(165,49,23,12,'i');box(204,49,19,12,'i');box(191,57,8,23,'k');box(192,59,6,21,'o');box(174,80,43,5,'t');block(s,157,42,75,38);label(s,194,48,"RAY’S LIFT",70);add(s,194,91,'lift','Ray’s Lift');
  sign(s,89,182,'PRACTICE','practice');flag(65,196);flag(112,196);grove(s,[[32,25],[52,45],[74,68],[104,36],[23,180],[137,174],[224,169],[244,125],[237,24]]);
 });
 scene('landmarks',320,224,s=>{
- outdoors(s);path(0,116,320,32);path(144,116,32,108);
+ outdoors(s);winterPaths([[0,116,320,32],[144,116,32,108]]);
  box(42,24,120,47,'i');box(49,28,106,37,'t');box(63,34,76,3,'w');block(s,42,24,120,47);
  cabin(s,22,79,69,37,'REHEARSAL','edge');cabin(s,101,78,60,36,'OWL BAR','owl');
  box(188,16,24,100,'i');box(188,144,24,79,'i');box(193,16,13,100,'t');box(193,144,13,79,'t');block(s,188,16,24,100);block(s,188,144,24,79);
@@ -354,7 +357,7 @@ const lessonPlan=(level,legacy=false)=>{
  return {end,gates:Array.from({length:count},(_,i)=>[80+((i+level)%2?offset:-offset),Math.round(156+i*(end-248)/(count-1)),width])};
 };
 function lessonCourse(name,plan){const {end,gates}=plan;return scene(name,160,end+54,s=>{
- snow(s);path(30,20,100,end+45);
+ snow(s);winterPaths([[30,20,100,end+45]]);
  for(let y=10;y<end+50;y+=26){tree(6,y);tree(140,y);block(s,6,y+4,14,12);block(s,140,y+4,14,12)}
  function blue(x,y){ctx.fillStyle='#293949';ctx.fillRect(x,y-12,2,14);ctx.fillStyle='#316bc1';ctx.fillRect(x+2,y-12,8,6)}
  for(let [x,y,width] of gates){blue(x-width,y);blue(x+width,y)}
@@ -366,7 +369,7 @@ function installLessonCourse(l){
  ctx.canvas.width=320;ctx.canvas.height=288;ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=false;
 }
 scene('chair',160,144,s=>{box(0,0,160,144,'s');for(let i=0;i<10;i++)tree((i*57)%140,10+(i*37)%120);box(77,0,3,144,'k');box(58,57,44,32,'k');box(61,60,38,25,'i');box(58,83,44,6,'h');add(s,80,90,'unload','Unload at top station');});
-scene('run',160,288,s=>{snow(s);for(let y=16;y<272;y+=16){let center=80+Math.round(19*Math.sin(y/48));path(center-32,y,64,16);if(y%32===0){for(let x of [center-46,center+35]){tree(x,y);block(s,x,y+4,14,12)}}}flag(49,246);flag(111,246);box(49,246,64,2,'r');label(s,80,250,'FINISH',38);add(s,80,259,'finish','Finish lap')});
+scene('run',160,288,s=>{snow(s);const trail=[];for(let y=16;y<272;y+=16){let center=80+Math.round(19*Math.sin(y/48));trail.push([center-32,y,64,16])}winterPaths(trail);for(const [x,y] of trail){if(y%32===0){for(let tx of [x-14,x+67]){tree(tx,y);block(s,tx,y+4,14,12)}}}flag(49,246);flag(111,246);box(49,246,64,2,'r');label(s,80,250,'FINISH',38);add(s,80,259,'finish','Finish lap')});
 ctx.canvas.width=320;ctx.canvas.height=288;ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=false;
 let entities=scenes.ticketApproach.entities,bg=villageScene.bg,obstacles=scenes.ticketApproach.obstacles;
 let pendingTravel=null,creekExitGuard=false;const travelShade=document.querySelector('.travel-shade');
@@ -542,7 +545,7 @@ const SundanceSprites = (() => {
  for(const n of ['base',...Object.values(names)])layers[n]=load('assets/characters/layers-crew-v27/'+n+'.png');
  for(const sport of ['ski','snowboard'])for(let i=1;i<=4;i++)for(const motion of ['glide','turn-left','turn-right','brake']){const n=sport+'-student-'+i+'-'+motion;students[n]=load('assets/characters/student-motion/'+n+'.png')}
  for(const n of Object.keys(npcBounds))npcs[n]=load(npcBounds[n].image);
- for(const n of ['ski-flag','snowboard-flag'])npcs[n]=load('assets/world/'+n+'.png');
+ for(const n of ['ski-flag','snowboard-flag','lift'])npcs[n]=load('assets/world/'+n+'.png');
  function mode(key){return key.startsWith('ski-')?'ski':key.startsWith('snowboard-')?'snowboard':'walk'}
  function visible(key,eq){
    const kind=mode(key), active=new Map();
@@ -688,6 +691,12 @@ function lessonUpdate(dt,t){let l=activeLesson;if(!l||!l.finishing||pendingTrave
 function lessonHud(){let el=document.querySelector('.lesson-hud'),l=activeLesson;el.hidden=(area!=='bunnyLesson'&&area!=='bunnyLong')||!l||screen!=='world';if(el.hidden)return;el.classList.toggle('staging',player.y<130&&!l.finishing);let lost=l.kids.filter(k=>k.behind),near=lost.some(k=>Math.hypot(k.x-player.x,k.y-player.y)<22);let msg=l.finishing?'Lesson complete!':near?'A · Come on, I’ve got you':lost.length?'Wait up! '+(lost.some(k=>k.y<player.y-54)?'↑ Uphill':'Find your student'):l.cueUntil>performance.now()?l.cue:!l.started?'D-pad to start · ↓ Brake':player.y>=l.plan.end?'Wait for every kid':'← → Turn · ↓ Brake · ↑ Uphill';el.innerHTML='With you: '+(l.n-lost.length)+'/'+l.n+(l.long?' · '+Object.keys(l.gateHits||{}).length+' coins':'')+'<small>'+msg+'</small>'}
 
 function liftOptions(){if(ridingCheck())say([dialogueText("liftOptions.line.1")],[{label:dialogueText("liftOptions.reply.1"),action:()=>startRun('ray')},{label:dialogueText("liftOptions.reply.2"),action:close}])}
+function liftiePassCheck(){
+ const show=()=>{if(!validPass()){say([dialogueText("lifty.pass.missing")]);return}
+ say([dialogueText("lifty.pass.valid")],[],false,liftGreeting);
+ };
+ say([dialogueText("lifty.pass.ask")],[{label:dialogueText("lifty.pass.show"),action:show},{label:dialogueText("lifty.pass.later"),action:close}],false,null,close);
+}
 function liftGreeting(){if(!ridingCheck())return;
  if(equipped.helmet&&!readFlag('sundance-v10-bike-comment')){saveFlag('sundance-v10-bike-comment');say([dialogueText("liftGreeting.line.1"),dialogueText("liftGreeting.line.2")],[{label:dialogueText("liftGreeting.reply.1"),action:()=>startRun('ray')},{label:dialogueText("liftGreeting.reply.2"),action:close}]);return}
  // Future ski helmets can opt into a unique reaction by their actual equipped item id.
@@ -760,7 +769,7 @@ function talk(e){
  case 'deli':deliCounter();break;
  case 'edge':say([dialogueText("talk.edge.line.1")]);break;
  case 'direction':say([dialogueText("talk.direction.line.1"),dialogueText("talk.direction.line.2"),dialogueText("talk.direction.line.3")],[],true);break;
- case 'lift':liftGreeting();break;
+ case 'lift':if(area==='schoolApproach')liftiePassCheck();else liftGreeting();break;
  case 'practice':if(ridingCheck())say([dialogueText("talk.practice.line.1")],[{label:dialogueText("talk.practice.reply.1"),action:()=>startRun('practice')},{label:dialogueText("talk.practice.reply.2"),action:close}]);break;
  case 'unload':if(ridingCheck()){enter('run',80,32);say([dialogueText("talk.unload.line.1"),dialogueText("talk.unload.line.2")])}break;
  case 'finish':let done=rideMode;if(done==='ray'||done==='practice'){runMarks[done]=true;saveProgress()}rideMode='';exitBuilding();say([(done==='lesson' ? dialogueText("talk.finish.line.1") : (done==='practice' ? dialogueText("talk.finish.line.2") : dialogueText("talk.finish.line.3")))]);break;
@@ -798,7 +807,7 @@ function lessonDrawKids(l){
  return result
 }
 // Keep interaction and ground anchors unchanged. Readable in-room sizes, not gallery sizes.
-const npcSceneLooks={kelly:[22,26],yurtMom:[24,29],warmKid:[22,27],aubin:[34,40],cam:[25,32]};
+const npcSceneLooks={kelly:[22,26],yurtMom:[24,29],warmKid:[22,27],aubin:[34,40],cam:[25,32],lift:[21,28]};
 let shownArea='';
 /* Room art carries legacy lettering. Redraw only lettering rectangles so
    the accepted art, sign trim/icons, geometry and interaction tiles stay put. */
@@ -829,7 +838,7 @@ function village(){
  if(area==='cafe')drawLessonArt('cafeStaff',141,26,22,24);
  if(area==='rentals')for(let e of catalog){if(purchased[e.id])continue;let im=shopImages[e.id];if(!readyImage(im))continue;let scale=e.room.rackSprite?e.room.rackScale:Math.min(e.room.maxDrawPx/im.naturalWidth,e.room.maxDrawPx/im.naturalHeight),w=Math.max(1,Math.round(im.naturalWidth*scale*256/1295)),h=Math.max(1,Math.round(im.naturalHeight*scale*240/1215));ctx.drawImage(im,Math.round(e.room.anchor[0]*256/1295-w/2),Math.round(e.room.anchor[1]*240/1215-h/2),w,h)}
  for(const coupon of s.entities.filter(e=>e.type==='sunDollar'&&!foundItems[e.sunId||'sundollar']))drawGroundSunDollar(coupon);
- let npcs=s.entities.filter(e=>['npc','kelly','shop','lift','warmKid','yurtMom','aubin','cam'].includes(e.type)).map(e=>({x:['kelly','warmKid','yurtMom','aubin','cafeStaff','cam'].includes(e.type)?e.x:e.x-12,y:e.type==='aubin'?e.y+11:e.y-2,npc:true,type:e.type,facing:'d',walk:0}));for(let e of s.entities.filter(e=>e.type==='student'||e.type==='lineFlag')){if(e.type==='student'&&e.index>=studentsUsed[e.sport])npcs.push({...e,child:true});else if(e.type==='lineFlag')drawLessonArt(e.sport+'-flag',e.x-8,e.y-16,18,16)}if((area==='bunnyLesson'||area==='bunnyLong')&&activeLesson)npcs.push(...lessonDrawKids(activeLesson));if(area==='run'&&rideMode==='lesson')npcs.push({x:player.x-12,y:player.y-10,npc:true,facing:player.facing,walk:player.walk});
+ let npcs=s.entities.filter(e=>['npc','kelly','shop','lift','warmKid','yurtMom','aubin','cam'].includes(e.type)).map(e=>({x:e.type==='lift'?e.x+(e.staffOffset??-12):['kelly','warmKid','yurtMom','aubin','cafeStaff','cam'].includes(e.type)?e.x:e.x-12,y:e.type==='aubin'?e.y+11:e.y-2,npc:true,type:e.type,facing:'d',walk:0}));for(let e of s.entities.filter(e=>e.type==='student'||e.type==='lineFlag')){if(e.type==='student'&&e.index>=studentsUsed[e.sport])npcs.push({...e,child:true});else if(e.type==='lineFlag')drawLessonArt(e.sport+'-flag',e.x-8,e.y-16,18,16)}if((area==='bunnyLesson'||area==='bunnyLong')&&activeLesson)npcs.push(...lessonDrawKids(activeLesson));if(area==='run'&&rideMode==='lesson')npcs.push({x:player.x-12,y:player.y-10,npc:true,facing:player.facing,walk:player.walk});
  for(let p of [...npcs,player].sort((a,b)=>a.y-b.y)){let step=p.walk?1+Math.floor(p.walk*10)%2:0;if(p===player){if((area==='bunnyLesson'||area==='bunnyLong')||area==='run')drawRidingBlake(p);else drawWorldBlake(p,step)}else if(p.child){if((area==='bunnyLesson'||area==='bunnyLong')){drawStudent(p);if(p.behind){box(p.x-1,p.y-31,2,5,'r');box(p.x-1,p.y-24,2,1,'r')}}else drawLessonArt(p.sport+'-kid'+(p.index+1),p.x-KID_LINE_W/2,p.y-KID_LINE_H,KID_LINE_W,KID_LINE_H)}else if(npcSceneLooks[p.type]){const [w,h]=npcSceneLooks[p.type];drawLessonArt(p.type==='warmKid'&&(kidGift||cocoaState===3)?'warmKidMug':p.type,p.x-w/2,p.y-h,w,h)}else person(p.x,p.y,true,p.facing,step)}
 
  ctx.restore();
