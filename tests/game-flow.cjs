@@ -690,9 +690,26 @@ assert.equal(run('downhillSession'),null);assert.equal(run('health'),5);
 run("skisOwned=true;equipped.skis=true;equipped.loanerboots=true;launchDownhill('','navajo');downhillSession.frame.contentWindow={postMessage:(m)=>emits.push(m)};frameMsg({type:'sundance-run-ready'})");
 assert.equal(run('downhillSession.sport'),'ski');assert.equal(run('emits.at(-1).sport'),'ski');
 const beforeNavajoWallet=run('coins'),beforeNavajoSun=run('sunTotal()');
+assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,'raySummit');
+run('applyRunHealth(4);saveLocation()');
+assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,'raySummit');
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).health,4);
+run('healHealth(5)');
+
 run("bankDownhill({routeId:'navajo-cat-track',score:400,coins:20,sunEligible:true,stats:{visited:['navajo-cat-track','outlaw-upper','outlaw-trail','stampede-merge','center-aisle','lower-stampede','rays-run']}})");
 assert.equal(run('coins'),beforeNavajoWallet+3);assert.equal(run('sunTotal()'),beforeNavajoSun+1);
 assert.match(run('runCheckHTML()'),/Green Navajo Cat Track completed, Sun Dollar earned/);
+assert.equal(run('area'),'raySummit');
+assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,'schoolApproach');
+run('saveLocation()');
+assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,'schoolApproach');
+const paidReload=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
+vm.runInContext(source,paidReload);
+assert.equal(vm.runInContext('area',paidReload),'schoolApproach');
+assert.equal(vm.runInContext('coins',paidReload),beforeNavajoWallet+3);
+assert.equal(vm.runInContext('sunTotal()',paidReload),beforeNavajoSun+1);
+assert.equal(vm.runInContext('valid(player.x,player.y)',paidReload),true);
+
 assert.equal(run("bankDownhill({routeId:'navajo-cat-track',score:900,coins:3,sunEligible:true})"),false);
 run('leaveDownhill()');assert.equal(run('area'),'schoolApproach');assert.equal(run('health'),5);
 const legacySummit={...JSON.parse(cache.get('sundance-v10-location')),area:'chair',x:80,y:90,chairPhase:'descend',rideMode:'ray'};

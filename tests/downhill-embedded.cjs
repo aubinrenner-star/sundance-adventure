@@ -260,3 +260,51 @@ run('run.crash=0;wipeout("rock")');assert.equal(run('health'),4);run('run.crash=
 assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='navajo-ski').result.sunEligible,false);
 assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='navajo-ski').result.health,4);
 console.log('PASS Navajo ski-only safe exit (no snowboard trick picker), dynamic ski poses, health/currency compatibility');
+// Overnight regression: side-to-side swept motion must use the nearest
+// point on the whole movement segment, including horizontal movement.
+assert.equal(run('contactAt({x:69,y:0},60,0,70,2,3)'),true);
+assert.equal(run('contactAt({x:70,y:2},60,2,80,2,1)'),true);
+assert.equal(run('contactAt({x:70,y:7},60,2,80,2,4)'),false);
+assert.equal(run('contactAt({x:62,y:3},62,3,62,3,1)'),true);
+assert.equal(run('contactAt({x:64,y:3},62,3,62,3,1)'),false);
+assert.equal(run('contactAt({x:67,y:4},60,0,70,2,3)'),true);
+assert.equal(run('contactAt({x:10,y:10},60,0,70,2,3)'),false);
+// Future/legacy learned move with no action bitmap falls back to valid atlas
+// glide rather than calling a nonexistent snowboard pose and vanishing.
+injuredRun(5,'fallback-pose');let fallbackPose;c.SundanceSprites.blake=(_g,key)=>{fallbackPose=key};
+for(const move of ['indy','front180','tripod','tamedog','back360']){run('drawRider('+JSON.stringify(move)+',80,58)');assert.equal(fallbackPose,'snowboard-glide')}
+run('drawRider("turn-left",80,58)');assert.equal(fallbackPose,'snowboard-turn-left');
+run('drawRider("wipeout",80,58)');assert.equal(fallbackPose,'snowboard-brake');
+// HUD markup is written only when presented values actually change. Five
+// unchanged hearts / coin icon nodes are not destroyed 60 times a second.
+run('let hudWrites=0;let hudProbe={set innerHTML(v){hudWrites++}}');
+assert.equal(run('updateRideHUD(hudProbe)'),true);assert.equal(run('hudWrites'),1);
+for(let i=0;i<20;i++)assert.equal(run('updateRideHUD(hudProbe)'),false);
+assert.equal(run('hudWrites'),1);run('run.coins++');assert.equal(run('updateRideHUD(hudProbe)'),true);
+run('health--');assert.equal(run('updateRideHUD(hudProbe)'),true);assert.equal(run('hudWrites'),3);
+console.log('PASS overnight: accurate swept collisions, valid fallback pose keys, HUD update deduplication');
+// Exercise the actual RAF-driven physics rather than directly changing route
+// segments: a basic ski descent follows a collision-aware path and confirms
+// junctions via the same public input bridge.
+navajoRun('raf-ski-return','ski');msg({type:'sundance-run-key',key:'a',down:true,runId:'raf-ski-return'});msg({type:'sundance-run-key',key:'a',down:false,runId:'raf-ski-return'});
+t=1000;run('last=1000');
+for(let frame=0;frame<2600&&run('mode')!=='finish'&&run('mode')!=='rescue';frame++){
+ const modeNow=run('mode');
+ if(modeNow==='fork'){msg({type:'sundance-run-key',key:'a',down:true,runId:'raf-ski-return'});msg({type:'sundance-run-key',key:'a',down:false,runId:'raf-ski-return'});}
+ // An autopilot uses the same held steering state as the D-pad; unlike the
+ // other graph tests it never mutates rider coordinates or completes a segment.
+ if(run('mode')==='ride')run(`{held.clear();
+ let desired=center(run.y+20), upcoming=HAZARDS.find(h=>h.y-run.y>=-8&&h.y-run.y<45);
+ if(upcoming)desired=upcoming.x<80?110:40;
+ const nextGate=(segment.gates||[]).find(v=>v.y-run.y>=-2&&v.y-run.y<45);
+ if(nextGate)desired=center(nextGate.y)+nextGate.offset;
+ let delta=desired-run.x,stopDistance=Math.abs(run.vx)*Math.abs(run.vx)/(2*350);
+ if(Math.abs(delta)>Math.max(2,stopDistance))held.add(delta>0?'right':'left');
+ }`);
+ t+=50;run('loop('+t+')');
+}
+assert.equal(run('mode'),'finish');
+const rafResult=events.find(e=>e.type==='sundance-run-complete'&&e.runId==='raf-ski-return').result;
+assert.ok(rafResult.health>0);assert.equal(rafResult.stats.visited.at(-1),'rays-run');
+assert.equal(rafResult.stats.attempts,0);assert.ok(rafResult.stats.elapsed>40);
+console.log('PASS complete actual RAF-driven Navajo ski descent, no forced transitions, health '+rafResult.health+', elapsed '+rafResult.stats.elapsed.toFixed(1)+'s');

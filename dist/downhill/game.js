@@ -62,6 +62,11 @@ const LAB_HAZARDS=[{id:'h1',y:235,x:66,kind:'tree',r:7},{id:'h2',y:270,x:105,kin
 function esc(x){return String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 function heartHUD(){return '<span class="run-hearts" role="img" aria-label="Health '+health+' of 5">'+Array.from({length:5},(_,i)=>'<i class="run-heart '+(i<health?'filled':'empty')+'"></i>').join('')+'</span>'}
 function rideHUD(){return '<span class="trail">'+esc(segment?.name||course.name)+'</span><span>SCORE '+run.score+'</span><span>'+Math.floor(run.speed)+' SPD</span><span>'+coinIcon+' '+run.coins+'</span>'+heartHUD()+(course.preview?'<span class="route-preview">LAYOUT PREVIEW</span>':'')}
+function updateRideHUD(hud){
+ if(!hud)return false;const markup=rideHUD();
+ if(hud.sundanceMarkup===markup)return false;
+ hud.innerHTML=markup;hud.sundanceMarkup=markup;return true;
+}
 function bankHUD(){return '<span>'+esc(course.name)+(course.preview?' · layout preview':'')+'</span>'}
 const row=(m,i,sel,extra='')=>'<button class="move '+(sel?'current':'')+' '+extra+(mode==='air'||mode==='set'?' priced':'')+'" data-row="'+i+'" type="button"><span>▶</span><span>'+m.name+'</span>'+((mode==='air'||mode==='set')?'<span class="move-points">'+trickValue(m)+'</span>':'')+'</button>';
 const info=m=>'<div class="info"><div>TYPE/'+m.type+'</div><div>PTS '+trickValue(m)+'</div><div>LV '+level(m.id)+'/3</div></div>';
@@ -157,7 +162,15 @@ function finish(){if(!run||run.paid||mode==='rescue'||health===0)return;run.paid
  run.sunEarned=run.score>=reward.target&&!state.sunAwards[course.id]?1:0;mode='finish';held.clear();show();
  send('sundance-run-complete',{health,result:{health,score:run.score,coins:Math.min(reward.coinCap,run.coins),sunEligible:!!run.sunEarned,routeId:course.id,progress:cleanProgress(state),stats:{elapsed:run.elapsed,clean:run.clean,attempts:run.attempts,peakAir:run.peakAir,topSpeed:Math.round(run.topSpeed),variety:Object.keys(run.landCounts).length,falls:run.falls,obstacles:run.seenHazards.size,hits:run.hitHazards.size,routeNames:run.routeNames,visited:[...run.visited],trickScore:run.trickScore,gateScore:run.gateScore,gatesPassed:run.passedGates.size,speedScore:run.speedScore,varietyScore:run.varietyScore,penalties:run.penalties}}});
 }
-function contactAt(o,x1,y1,x2,y2,r){if(o.y<Math.min(y1,y2)-r||o.y>Math.max(y1,y2)+r)return false;let p=y2===y1?0:Math.max(0,Math.min(1,(o.y-y1)/(y2-y1)));return Math.hypot(o.x-(x1+(x2-x1)*p),o.y-(y1+(y2-y1)*p))<=r}
+function contactAt(o,x1,y1,x2,y2,r){
+ // Test the nearest point on the full swept movement segment, not only the
+ // point with matching y. Slow diagonal carves can pass within the radius
+ // sideways even when the obstacle is slightly ahead or behind.
+ if(o.y<Math.min(y1,y2)-r||o.y>Math.max(y1,y2)+r||o.x<Math.min(x1,x2)-r||o.x>Math.max(x1,x2)+r)return false;
+ const dx=x2-x1,dy=y2-y1,d2=dx*dx+dy*dy;
+ const t=d2?Math.max(0,Math.min(1,((o.x-x1)*dx+(o.y-y1)*dy)/d2)):0;
+ const ox=o.x-(x1+dx*t),oy=o.y-(y1+dy*t);return ox*ox+oy*oy<=r*r;
+}
 // Gate geometry uses the transparent opening at the base of each supplied PNG.
 // All gates are optional: crossing outside either support has no penalty.
 // Storefronts are 46 logical pixels wide (previously 64). Their native art's
@@ -263,7 +276,13 @@ function drawRider(pose,x,y){
   const size=(im.naturalWidth||im.width)/2;
   g.imageSmoothingEnabled=false;
   g.drawImage(im,Math.round(x-size/2),Math.round(y-32),size,(im.naturalHeight||im.height)/2);
- } else SundanceSprites.blake(g,'snowboard-'+(pose==='wipeout'?'brake':ACTIONS.includes(pose)?'glide':pose),eq,x,y,32);
+ } else {
+  // The atlas only contains these four motions. A future or legacy learned
+  // trick without a dedicated action PNG must never produce an invalid key
+  // and make the rider invisible.
+  const motion=pose==='wipeout'?'brake':['turn-left','turn-right','brake','glide'].includes(pose)?pose:'glide';
+  SundanceSprites.blake(g,'snowboard-'+motion,eq,x,y,32);
+ }
 }
 // Four tiny native pixel glyphs, outlined in snow so the impact reads against
 // any obstacle. Only the rider's local crash changes; the camera never flashes.
@@ -331,7 +350,7 @@ function rescueFrame(dt){
 function loop(t){if(paused||exitSent){last=t;requestAnimationFrame(loop);return}if(padKey&&(mode==='set'||mode==='air'||mode==='library'||mode==='fork')&&t>=padRepeatAt){press(padKey);padRepeatAt=t+135}let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
  if(mode==='rescue'){rescueFrame(dt);requestAnimationFrame(loop);return}
  if(run&&['ride','air','perform','fork'].includes(mode))run.elapsed+=dt;
- if(mode==='ride'){let braking=held.has('up'),fast=held.has('down')||held.has('b'),target=(run.crash>0?8:braking?12:fast?64:32)*(woozy?.72:1)*(run.crash>0||braking?1:gearStats.speed*injurySpeed()*trailPace());run.speed+=Math.max(-dt*75,Math.min(dt*48*gearStats.accel,target-run.speed));let dir=Number(held.has('right'))-Number(held.has('left')),vxTarget=run.crash>0?0:dir*(braking?42:76)*(woozy?.64:1),rate=dir?245:350;run.vx+=Math.max(-rate*dt,Math.min(rate*dt,vxTarget-run.vx));let oldX=run.x,oldY=run.y;run.x=Math.max(18,Math.min(142,run.x+run.vx*dt));run.y+=run.speed*dt;run.topSpeed=Math.max(run.topSpeed,run.speed);checkTerrain(oldX,oldY,run.x,run.y);if(mode==='rescue'){rescueFrame(0);requestAnimationFrame(loop);return}run.crash=Math.max(0,run.crash-dt*1000);if(!maybeFork(oldY,run.y,t))checkFeature(oldY,run.y,t);if(mode==='ride'){if(run.y>=END){if(!segment.next||!travelTo(segment.next))finish();else{show();tell('Continuing on '+segment.name)}}else if(run.msgUntil&&t>run.msgUntil){run.message='';run.msgUntil=0;hint.textContent='← → Carve · ↓ Speed up · ↑ Brake'}if(mode==='ride'&&!run.message)hint.textContent=sport!=='ski'&&FEATURES.some(f=>f.y>=run.y&&f.y-run.y<52&&!run.used.has(keyFor(f.id||f.y)))?'Feature ahead! Steer toward it.':trailPace()<1?'Flat traverse · Hold ↓ to keep moving':'← → Carve · ↓ Speed up · ↑ Brake';let hud=ui.querySelector('.hud');if(hud)hud.innerHTML=rideHUD()}}
+ if(mode==='ride'){let braking=held.has('up'),fast=held.has('down')||held.has('b'),target=(run.crash>0?8:braking?12:fast?64:32)*(woozy?.72:1)*(run.crash>0||braking?1:gearStats.speed*injurySpeed()*trailPace());run.speed+=Math.max(-dt*75,Math.min(dt*48*gearStats.accel,target-run.speed));let dir=Number(held.has('right'))-Number(held.has('left')),vxTarget=run.crash>0?0:dir*(braking?42:76)*(woozy?.64:1),rate=dir?245:350;run.vx+=Math.max(-rate*dt,Math.min(rate*dt,vxTarget-run.vx));let oldX=run.x,oldY=run.y;run.x=Math.max(18,Math.min(142,run.x+run.vx*dt));run.y+=run.speed*dt;run.topSpeed=Math.max(run.topSpeed,run.speed);checkTerrain(oldX,oldY,run.x,run.y);if(mode==='rescue'){rescueFrame(0);requestAnimationFrame(loop);return}run.crash=Math.max(0,run.crash-dt*1000);if(!maybeFork(oldY,run.y,t))checkFeature(oldY,run.y,t);if(mode==='ride'){if(run.y>=END){if(!segment.next||!travelTo(segment.next))finish();else{show();tell('Continuing on '+segment.name)}}else if(run.msgUntil&&t>run.msgUntil){run.message='';run.msgUntil=0;hint.textContent='← → Carve · ↓ Speed up · ↑ Brake'}if(mode==='ride'&&!run.message)hint.textContent=sport!=='ski'&&FEATURES.some(f=>f.y>=run.y&&f.y-run.y<52&&!run.used.has(keyFor(f.id||f.y)))?'Feature ahead! Steer toward it.':trailPace()<1?'Flat traverse · Hold ↓ to keep moving':'← → Carve · ↓ Speed up · ↑ Brake';updateRideHUD(ui.querySelector('.hud'))}}
  updateChoice(t);updateFork(t);relayHint();
  if(run&&mode!=='set'&&mode!=='library'&&mode!=='exit'){snow(run.y);drawGraves(run.y);drawVillage(run.y,false);let height=mode==='perform'?Math.round((jump.move.type==='PRESS'?3:jump.peak)*Math.cos(Math.PI*.5*Math.min(1,(t-jump.at)/TRICK_ACTION_MS))):mode==='air'?jump.peak:0;g.fillStyle='#89a8b8';let p=project(run.x,run.y,run.y);g.fillRect(p.x-6,p.y+1,12,2);const pose=riderPose();if(pose==='wipeout')height=0;drawRider(pose,p.x,p.y-height);drawVillage(run.y,true);if(pose==='wipeout')drawImpact(p.x,p.y);if(clinicMove&&['ride','demo','air','perform'].includes(mode))drawClinicDani(t,p);}
  if(mode==='set'){let av=$('avatar');if(av)SundanceSprites.blake(av.getContext('2d'),'s-idle',eq,32,56,64)}
