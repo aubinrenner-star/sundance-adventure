@@ -125,3 +125,35 @@ assert.equal(run('run.landCounts.ollie'),2);assert.equal(run('state.landings.oll
 run('finish()');assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='clinic38').result.clinicLandings,2);
 assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='clinic38').result.coins,0);
 console.log('PASS zero starter moves, locked library, ride without tricks, and real clinic practice');
+// Build 39: Outlaw's one-choice merge waits for A; score, coins and trail
+// history are continuous, while the existing Center Aisle choice stays timed.
+for(let branch=0;branch<2;branch++){
+ run('initialized=false;exitSent=false;run=null;mode="set";paused=false');
+ const route=JSON.parse(run('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35.outlaw)'));
+ msg({type:'sundance-run-init',runId:'outlaw39-'+branch,route,progress:trained,equipment:{},woozy:false});
+ run('start()');assert.equal(run('segment.id'),'outlaw-trail');assert.equal(run('segment.wooded'),true);
+ assert.ok(run('HAZARDS.filter(h=>h.kind==="tree").length')>=5);
+ let n=0;
+ while(run("mode==='ride'")){
+  const current=run('segment.id'),features=run('FEATURES.length');
+  for(let i=0;i<features;i++){
+   const id=['ollie','nollie','nosepress','tailpress'][n++%4];
+   run('run.crash=0;run.speed=48;enterFeature(FEATURES['+i+'],0);index=pickerSlots().indexOf('+JSON.stringify(id)+');commit(400);finishJump()');
+  }
+  if(run('segment.fork!==null')){
+   run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');
+   assert.equal(run('mode'),'fork');const before=run('run.score');
+   if(current==='outlaw-trail'){
+    assert.equal(run('forkChoice.options.length'),1);assert.equal(run('forkChoice.limit'),null);assert.match(el('ui').innerHTML,/CONTINUE TRAIL/);
+    run('updateFork(10000)');assert.equal(run('mode'),'fork');run('press("a")');assert.equal(run('segment.id'),'stampede-merge');
+   }else{assert.equal(run('forkChoice.options.length'),2);run('chooseFork('+branch+')')}
+   assert.equal(run('run.score'),before);
+  }else if(run('segment.next!==null'))run('travelTo(segment.next)');
+  else run('run.elapsed=29;finish()');
+ }
+ assert.equal(n,7);assert.ok(run('run.score>=325'));assert.equal(run('run.sunEarned'),1);
+ assert.equal(run('run.visited.has("outlaw-trail")'),true);
+ assert.equal(run('run.visited.has("lower-stampede")'),true);
+ assert.equal(run('run.visited.has("rays-run")'),true);
+ console.log('PASS Outlaw route branch '+branch+' – confirm-only merge and attainable '+run('reward.target')+' goal; score '+run('run.score'));
+}

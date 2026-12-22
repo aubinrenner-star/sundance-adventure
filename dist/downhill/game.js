@@ -68,7 +68,7 @@ function show(){
  else if(mode==='set'){text='<section class="panel full"><div class="topline"><span class="title">TRICKS</span><span class="mini">'+state.slots.filter(Boolean).length+'/4 SET</span></div><div class="summary"><div class="caption"><div>BLAKE</div><div class="mini subtle">Goal '+reward.target+' pts</div><div class="mini">Successes: '+state.total+'</div><div class="mini">'+bankHUD()+'</div></div><canvas id="avatar" width="64" height="64"></canvas></div><div class="movebox">'+info(m)+'<div class="moves">'+pickerSlots().map((id,i)=>row(get(id),i,i===index)).join('')+'</div></div><div class="textbar mini">'+m.desc+' '+tier(m.id)+'</div></section>';hint.textContent='↑ ↓ Select · A Change · B Ride'}
  else if(mode==='library'){let a=MOVES[libraryIndex];text='<section class="panel full"><div class="topline"><span class="title">LEARNED TRICKS</span><span class="mini">SLOT '+(slot+1)+'</span></div><div class="library-list">'+MOVES.map((m,i)=>row({...m,name:m.name+(unlocked(m)?state.slots.includes(m.id)?' · SET':'':' · LOCKED')},i,i===libraryIndex,unlocked(m)?'':'locked')).join('')+'</div><div class="textbar mini">'+(unlocked(a)?a.desc+' · LV '+level(a.id)+'/3':a.id==='nosepress'?'Find Nadia at Midway.':a.starter?'Attend Dani’s clinic.':'Learn from a friend.')+'</div></section>';hint.textContent='A Equip · B Back'}
  else if(mode==='ride'){text='<div class="hud">'+rideHUD()+'</div>';hint.textContent=run.message||'← → Carve · ↓ Speed up · ↑ Brake'}
- else if(mode==='fork'){const remain=Math.max(0,(forkChoice.limit-(performance.now()-forkChoice.opened))/1000);text='<div class="hud">'+rideHUD()+'</div><section class="panel fork-panel"><div class="fork-title"><span>CHOOSE TRAIL</span><span id="forkClock">'+remain.toFixed(1)+'</span></div>'+forkChoice.options.map((o,i)=>'<button type="button" class="fork-option '+(i===index?'current':'')+'" data-fork="'+i+'"><span>▶</span><img alt="'+esc(o.difficulty)+'" src="downhill/assets/difficulty-'+esc(o.difficulty)+'.png"><span class="route-label">'+esc(o.label)+'</span><span>'+({left:'↙',right:'↘',straight:'↓'}[o.direction]||'↓')+'</span></button>').join('')+'</section>';hint.textContent='Choose trail quickly · A Select / B Continue'}
+ else if(mode==='fork'){const remain=forkChoice.limit===null?null:Math.max(0,(forkChoice.limit-(performance.now()-forkChoice.opened))/1000);text='<div class="hud">'+rideHUD()+'</div><section class="panel fork-panel"><div class="fork-title"><span>'+(remain===null?'CONTINUE TRAIL':'CHOOSE TRAIL')+'</span><span id="forkClock">'+(remain===null?'A':remain.toFixed(1))+'</span></div>'+forkChoice.options.map((o,i)=>'<button type="button" class="fork-option '+(i===index?'current':'')+'" data-fork="'+i+'"><span>▶</span><img alt="'+esc(o.difficulty)+'" src="downhill/assets/difficulty-'+esc(o.difficulty)+'.png"><span class="route-label">'+esc(o.label)+'</span><span>'+({left:'↙',right:'↘',straight:'↓'}[o.direction]||'↓')+'</span></button>').join('')+'</section>';hint.textContent=remain===null?'A Continue to Stampede':'Choose trail quickly · A Select / B Continue'}
  else if(mode==='air'){text='<div class="hud"><span>'+jump.feature.kind.toUpperCase()+'! CHOOSE TRICK</span><span>'+run.score+' PTS</span></div><div class="trick-clock"><span id="clockText">TIME '+(timingLimit(m)/1000).toFixed(1)+'</span><div class="clockbar"><span id="clockFill" style="width:100%"></span></div></div><div class="panel airmenu">'+info(m)+'<div class="moves">'+pickerSlots().map((id,i)=>row(get(id),i,i===index)).join('')+'</div></div>';hint.textContent='Choose a trick · B Skip'}
  else if(mode==='perform'){text='<div class="hud"><span>'+jump.move.name+'</span><span>'+run.score+' PTS</span></div>';hint.textContent=jump.clean?'Nice!':'Too late!'}
  else if(mode==='finish'&&clinicMove){let n=run.landCounts[clinicMove]||0;text='<section class="panel full finish-panel"><div class="topline"><span class="title">CLINIC COMPLETE</span></div><div class="scorecard"><div><span>'+get(clinicMove).name+'</span><span>'+n+' landed</span></div><div><span>'+ (n>=clinicNeeded?'Trick learned!':'Practice again')+'</span></div><div><span>A / B Return to Dani</span></div></div></section>';hint.textContent='A / B Return to Dani'}
@@ -98,7 +98,7 @@ function normalizeRoute(raw){
  if(!defs)return {id,name,difficulty,preview:true,segments:[{id:'intro',name,difficulty,length:LAB_END,centerline:null,features:LAB_FEATURES,hazards:LAB_HAZARDS,coins:LAB_COINS,fork:null}],startSegment:'intro'};
  let segs=defs.map((s,i)=>{
   let len=num(s.length,LAB_END,30,100000),list=(src,fn)=>Array.isArray(src)?src.map(fn):[];
-  return {id:String(s.id||'seg'+i),name:String(s.name||name),difficulty:grade(s.difficulty||difficulty),length:len,next:s.next==null?null:String(s.next),
+  return {id:String(s.id||'seg'+i),name:String(s.name||name),difficulty:grade(s.difficulty||difficulty),length:len,wooded:!!s.wooded,next:s.next==null?null:String(s.next),
    centerline:Array.isArray(s.centerline)?s.centerline.filter(p=>Number.isFinite(Number(p.y))&&Number.isFinite(Number(p.x))).map(p=>({y:num(p.y,0,0,len),x:num(p.x,80,20,140)})).sort((a,b)=>a.y-b.y):null,
    features:list(s.features,(p,i)=>({id:String(p.id||'f'+i),y:num(p.y,0,0,len),kind:['jump','bump','cliff'].includes(p.kind)?p.kind:'bump',offset:num(p.offset,0,-48,48),width:num(p.width,28,4,60)})),
    hazards:list(s.hazards,(p,i)=>({id:String(p.id||'h'+i),y:num(p.y,0,0,len),x:num(p.x,80,18,142),kind:['tree','rock','mogul'].includes(p.kind)?p.kind:'rock',r:num(p.r,6,3,20)})),
@@ -106,7 +106,7 @@ function normalizeRoute(raw){
  });
  for(const s of segs){
   const rawFork=s.fork;let opts=(Array.isArray(rawFork?.options)?rawFork.options:[]).filter(o=>o&&segs.some(d=>d.id===String(o.target))&&String(o.target)!==s.id).slice(0,4).map(o=>{let target=segs.find(d=>d.id===String(o.target));return {label:String(o.label||target.name),difficulty:grade(o.difficulty||target.difficulty),direction:['left','right','straight'].includes(o.direction)?o.direction:'straight',target:target.id}});
-  s.fork=opts.length>1?{at:num(rawFork.at,s.length,10,s.length),options:opts,defaultTarget:opts.some(o=>o.target===String(rawFork.defaultTarget))?String(rawFork.defaultTarget):(opts.find(o=>o.direction==='straight')||opts[0]).target}:null;
+  s.fork=opts.length>1||(opts.length===1&&rawFork.confirm)?{confirm:!!rawFork.confirm,at:num(rawFork.at,s.length,10,s.length),options:opts,defaultTarget:opts.some(o=>o.target===String(rawFork.defaultTarget))?String(rawFork.defaultTarget):(opts.find(o=>o.direction==='straight')||opts[0]).target}:null;
  }
  return {id,name,difficulty,goal:num(raw.goal,ECONOMY[bucket(difficulty)].target,1,10000),preview:!!raw.preview,segments:segs,startSegment:segs.some(s=>s.id===String(raw.startSegment))?String(raw.startSegment):segs[0].id};
 }
@@ -122,8 +122,8 @@ function maybeFork(oldY,newY,now){
  let f=segment.fork,opts=f.options.filter(o=>!run.visited.has(o.target));
  if(!(oldY<f.at&&newY>=f.at)||run.forks.has(segment.id)||!opts.length)return false;
  run.y=f.at;run.forks.add(segment.id);
- if(opts.length===1)return travelTo(opts[0].target)
- forkChoice={options:opts,opened:now,limit:1800,defaultTarget:opts.some(o=>o.target===f.defaultTarget)?f.defaultTarget:(opts.find(o=>o.direction==='straight')||opts[0]).target};
+ if(opts.length===1&&!f.confirm)return travelTo(opts[0].target)
+ forkChoice={options:opts,opened:now,limit:f.confirm&&opts.length===1?null:1800,defaultTarget:opts.some(o=>o.target===f.defaultTarget)?f.defaultTarget:(opts.find(o=>o.direction==='straight')||opts[0]).target};
  index=Math.max(0,opts.findIndex(o=>o.target===forkChoice.defaultTarget));mode='fork';padRepeatAt=Infinity;show();return true;
 }
 function chooseFork(i){
@@ -131,7 +131,7 @@ function chooseFork(i){
  if(!travelTo(opt.target))return false;
  mode='ride';index=0;forkChoice=null;held.clear();padKey=null;show();tell('Continuing on '+segment.name);return true;
 }
-function updateFork(t){if(mode!=='fork')return;const r=Math.max(0,forkChoice.limit-(t-forkChoice.opened));const c=$('forkClock');if(c)c.textContent=(r/1000).toFixed(1);if(r<=0)chooseFork(forkChoice.options.findIndex(o=>o.target===forkChoice.defaultTarget))}
+function updateFork(t){if(mode!=='fork'||forkChoice.limit===null)return;const r=Math.max(0,forkChoice.limit-(t-forkChoice.opened));const c=$('forkClock');if(c)c.textContent=(r/1000).toFixed(1);if(r<=0)chooseFork(forkChoice.options.findIndex(o=>o.target===forkChoice.defaultTarget))}
 function start(){send('sundance-run-start');run=null;setSegment(course.startSegment);run={x:80,y:0,vx:0,speed:22,score:0,elapsed:0,trickScore:0,speedScore:0,varietyScore:0,basePoints:Object.fromEntries(state.slots.map(id=>[id,points(get(id))])),landCounts:{},attempts:0,peakAir:0,topSpeed:22,penalties:0,falls:0,clean:0,coins:0,sunEarned:0,paid:false,collected:new Set(),hitHazards:new Set(),seenHazards:new Set(),visited:new Set([segment.id]),forks:new Set(),routeNames:[segment.name],message:'',msgUntil:0,used:new Set(),crash:0};jump=null;mode='ride';index=0;held.clear();padKey=null;show()}
 function updateScore(){run.varietyScore=varietyBonus();run.score=Math.max(0,run.trickScore+run.varietyScore-run.penalties)}
 function wipeout(kind){const loss=Math.round(CRASH_PENALTIES[kind]*gearStats.penalty);run.penalties+=loss;run.falls++;run.speed=Math.min(12,run.speed*.25);run.vx=0;run.crash=Math.round((kind==='mogul'?650:1100)*gearStats.recovery);updateScore();tell('Wipeout! -'+loss+' pts');}
@@ -166,9 +166,9 @@ function snow(sceneY){g.fillStyle='#edf4f7';g.fillRect(0,0,160,144);
   const fork=segment.fork;
   if(fork&&y>=fork.at&&y<fork.at+110){const d=y-fork.at;let start=center(fork.at);
    for(const o of fork.options){let off=o.direction==='left'?-1:o.direction==='right'?1:0;const c=start+off*Math.min(55,d*.85);strip(y,c,Math.max(19,48-Math.min(28,d*.7)))}
-  }else strip(y,center(y),48);
+  }else strip(y,center(y),segment.wooded?39:48);
  }
- for(let y=Math.floor((sceneY-72)/29)*29;y<sceneY+105;y+=29){for(let x of [center(y)-64,center(y)+60]){let p=project(x,y,sceneY);sprite(pine,p.x-7*p.scale,p.y-17*p.scale,14*p.scale,21*p.scale)}}
+ const treeStep=segment.wooded?15:29;for(let y=Math.floor((sceneY-72)/treeStep)*treeStep;y<sceneY+105;y+=treeStep){for(let x of segment.wooded?[center(y)-56,center(y)+53,center(y)-76,center(y)+73]:[center(y)-64,center(y)+60]){let p=project(x,y,sceneY);sprite(pine,p.x-7*p.scale,p.y-17*p.scale,14*p.scale,21*p.scale)}}
  if(segment.fork&&(!run.forks.has(segment.id)||mode==='fork')){let f=segment.fork,p=project(center(f.at)+38,f.at,sceneY);if(p.y>-20&&p.y<160)sprite(worldForkMarker,p.x-7,p.y-18,14,22)}
  for(const f of FEATURES){let p=project(center(f.y)+f.offset,f.y,sceneY);if(p.y>160||p.y<-18)continue;let x=p.x,sy=p.y,w=Math.round(f.width*p.scale);
  if(f.kind==='jump'){g.fillStyle='#6c8d9a';g.fillRect(x-w,sy-4,w*2,7);g.fillStyle='#fefbed';g.fillRect(x-w+1,sy-5,w*2-2,3)}
