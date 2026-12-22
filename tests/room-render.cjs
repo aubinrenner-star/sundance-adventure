@@ -24,7 +24,14 @@ for (const file of files) {
   assert.deepEqual(calls.at(-1).x,[low.bg,17,8,160,144,0,0,160,144]);
   assert.match(html,/cafeStaff.*?"bounds": \[0, 0, 347, 470\]/);
   assert.match(html,/drawLessonArt\('cafeStaff',141,26,22,24\)/);
+  sandbox.worldArt(low,'ski-rack-pixel.svg',147,106,40,24);
+  assert.equal(calls.at(-1).x[0].url,'assets/world/ski-rack-pixel.svg');
+  assert.deepEqual(calls.at(-1).x.slice(1),[147,106,40,24]);
+  assert.equal(calls.at(-1).smooth,false);
+  assert.match(html,/KID_LINE_W=18,KID_LINE_H=19,KID_RIDE_SIZE=36/);
+  assert.match(html,/let yy=90-i\*19/);
+  assert.match(html,/p.y-KID_LINE_H,KID_LINE_W,KID_LINE_H/);
   assert.doesNotMatch(html,/ctx.drawImage\(s.bg,120,50,86,16/);
-  assert.match(html,/yurtMom:\[24,29\],warmKid:\[20,24\],aubin:\[27,32\]/);
+  assert.match(html,/yurtMom:\[24,29\],warmKid:\[22,27\],aubin:\[27,32\]/);
 }
 console.log('PASS higher-resolution Yurt/Café/Shop paint, no recropped low-resolution counter, fixed waist crop; node draw-call checks.');
