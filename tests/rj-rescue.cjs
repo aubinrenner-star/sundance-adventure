@@ -1,0 +1,31 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),E=require('../dist/rj-rescue/engine.js'),{createCanvas,Image}=require('@napi-rs/canvas');
+const dir=path.resolve(__dirname,'../dist/rj-rescue');
+function tick(s,t){for(let i=0;i<t;i+=.025)E.tick(s,.025)}
+function pathToGoal(s){
+ const todo=[{x:s.x,y:s.y,steps:[],cost:0}],seen=new Set();
+ while(todo.length){todo.sort((a,b)=>a.cost-b.cost);let p=todo.shift(),key=p.x+','+p.y;if(seen.has(key))continue;seen.add(key);
+  for(const [d,[dx,dy]] of Object.entries(E.DIR)){let x=p.x+dx,y=p.y+dy;if(x<0||y<0||x>=E.W||y>=E.H)continue;let steps=p.steps.concat(d);if(E.target(x,y)&&s.grid[y][x]>0)return steps;todo.push({x,y,steps,cost:p.cost+1+s.grid[y][x]})}
+ }
+}
+function solve(s){let n=0;while(s.phase==='dig'){if(s.stun>0){tick(s,.7);continue}let p=pathToGoal(s);assert.ok(p&&p.length);let d=p[0];E.move(s,d);let [dx,dy]=E.DIR[d];if(s.grid[s.y+dy]?.[s.x+dx])E.dig(s);tick(s,.35);assert.ok(++n<160,'rescue must always be reachable')};tick(s,2);assert.equal(s.phase,'finish');assert.equal(E.remaining(s),0)}
+for(let seed=1;seed<=36;seed++){let s=E.create(seed);assert.equal(s.phase,'intro');assert.equal(E.start(s),true);let before=E.remaining(s);assert.ok(before>=6);tick(s,3.5);solve(s);assert.ok(s.time<62);assert.ok(s.rolls>=1);assert.ok(s.scoops>=before)}
+let s=E.create(4);E.start(s);let x=s.x;E.input(s,'right',true);tick(s,.42);E.input(s,'right',false);assert.ok(s.x>x);x=s.x;tick(s,.25);assert.equal(s.x,x);s.x=4;s.y=4;s.facing='up';let before=E.remaining(s);E.input(s,'a',true);assert.equal(E.remaining(s),before-1);tick(s,.29);E.input(s,'a',false);assert.equal(E.remaining(s),before-2);
+s.roll={x:s.x-1,y:s.y,dir:1,hit:false,warning:0,deposited:false};tick(s,.3);assert.ok(s.stun>0);assert.equal(s.phase,'dig');tick(s,1);assert.equal(s.stun,0);let targetDepth=E.remaining(s);tick(s,16);assert.equal(E.remaining(s),targetDepth,'hazard may refill path but never undo rescue progress');
+console.log('PASS 36 live generated arcade pressure seeds; all rescues reachable, movement/hold shovel, snowball collision & recovery, permanent target progress');
+function harness(embedded){
+ const canvas=createCanvas(160,144),events={},messages=[],nodes=new Map(),parent={postMessage:m=>messages.push(m)},win={addEventListener:(k,h)=>events[k]=h};win.parent=embedded?parent:win;let raf,t=0;
+ function el(id){if(!nodes.has(id))nodes.set(id,{getContext:()=>canvas.getContext('2d'),classList:{add(){},remove(){}},addEventListener(k,h){this[k]=h},setPointerCapture(){}});return nodes.get(id)}
+ let buttons=['up','down','left','right','a','b'].map(k=>Object.assign(el(k),{dataset:{key:k}}));
+ class LocalImage{constructor(){return new Image()} }
+ const C=vm.createContext({RJRescue:E,document:{getElementById:el,querySelectorAll:()=>buttons,documentElement:{classList:{add(){}}}},window:win,location:{search:embedded?'?embedded=1':'',origin:'https://test.invalid'},URLSearchParams,Image:class{constructor(){let im=new Image();return {get complete(){return im.complete},get naturalWidth(){return im.width},get naturalHeight(){return im.height},set src(p){im.src=fs.readFileSync(path.join(dir,p))},get image(){return im}}}},performance:{now:()=>t},requestAnimationFrame:f=>raf=f});
+ const ctx=canvas.getContext('2d'),original=ctx.drawImage.bind(ctx);ctx.drawImage=(im,...args)=>original(im.image||im,...args);el('screen').getContext=()=>ctx;
+ vm.runInContext(fs.readFileSync(path.join(dir,'game.js'),'utf8'),C);
+ const run=expr=>vm.runInContext(expr,C),advance=ms=>{for(let n=0;n<ms;n+=25){t+=25;raf(t)}},ev={pointerId:1,preventDefault(){}},press=k=>{el(k).pointerdown(ev);el(k).pointerup(ev)},send=(data,src=parent,origin='https://test.invalid')=>events.message({data,source:src,origin});
+ return {run,advance,el,press,send,messages,canvas}
+}
+let h=harness(false);assert.match(h.el('overlay').innerHTML,/DIG RJ OUT/);h.press('a');assert.equal(h.run('state.phase'),'dig');h.press('right');assert.equal(h.run('state.x'),5);h.advance(300);assert.equal(h.run('state.x'),5);h.el('menu').onclick();let t=h.run('state.time');h.advance(600);assert.equal(h.run('state.time'),t);h.press('down');h.press('a');assert.match(h.el('overlay').innerHTML,/HOW TO DIG/);h.press('b');h.press('b');assert.equal(h.run('menu'),false);solve(h.run('state'));h.advance(50);assert.match(h.el('overlay').innerHTML,/RJ IS FREE/);assert.ok(h.canvas.toBuffer('image/png').length>1000);h.press('a');assert.equal(h.run('state.phase'),'intro');h.press('b');assert.match(h.el('overlay').innerHTML,/practice ended/);
+console.log('PASS actual standalone controller and native canvas with approved sprites; touch controls, pause, instructions, completion, retry, exit');
+let emb=harness(true);assert.equal(emb.messages[0].type,'sundance-rj-ready');emb.send({type:'sundance-rj-init',session:'x'}, {},'https://test.invalid');assert.equal(emb.run('session'),'');emb.send({type:'sundance-rj-init',session:'x'});emb.send({type:'sundance-rj-key',session:'wrong',key:'a',down:true});assert.equal(emb.run('state.phase'),'intro');emb.send({type:'sundance-rj-key',session:'x',key:'a',down:true});assert.equal(emb.run('state.phase'),'dig');emb.send({type:'sundance-rj-pause',session:'x',paused:true});t=emb.run('state.time');emb.advance(300);assert.equal(emb.run('state.time'),t);emb.send({type:'sundance-rj-pause',session:'x',paused:false});solve(emb.run('state'));emb.advance(50);emb.send({type:'sundance-rj-key',session:'x',key:'a',down:true});emb.send({type:'sundance-rj-key',session:'x',key:'a',down:true});assert.equal(emb.messages.filter(m=>m.type==='sundance-rj-complete').length,1);assert.equal(emb.messages.at(-1).outcome,'rescued');
+let quit=harness(true);quit.send({type:'sundance-rj-init',session:'q'});quit.send({type:'sundance-rj-key',session:'q',key:'a',down:true});quit.send({type:'sundance-rj-key',session:'q',key:'menu',down:true});quit.send({type:'sundance-rj-key',session:'q',key:'up',down:true});quit.send({type:'sundance-rj-key',session:'q',key:'a',down:true});assert.equal(quit.messages.at(-1).outcome,'quit');
+console.log('PASS strict parent source/session validation, embedded pause/controls, authenticated one-time rescue/quit result');
