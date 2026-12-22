@@ -42,10 +42,10 @@ function cancelPicker(s){const r=s.run;if(s.mode!=='trick'||!r.feature)return fa
 function readyApproach(s,f){const r=s.run;r.feature=f;r.stage=0;r.balance=0;r.unstable=0;r.move=null;r.takeoffArmed=false;r.pickerOrder=null}
 function openApproach(s,f){const r=s.run;r.feature=f;r.stage=0;r.move=null;r.takeoffArmed=true;r.flatHop=0;r.upHeldAt=null;r.launchY=r.y;r.launchDistance=Math.max(1,f.y-4-r.y);const grace=[1.6,1.02,.75][s.line],maxAir=s.line===0?1.95:99;r.pickerSpeed=Math.min(Math.max(23,r.speed,r.launchDistance/maxAir),Math.max(.1,r.launchDistance/grace));r.speed=r.pickerSpeed;s.held.delete('up');s.held.delete('down');s.index=0;s.mode='trick';r.pickerOrder=shuffled(s,f)}
 function beginLanding(s){s.mode='land';s.run.stage=0;s.held.clear()}
-function select(s,id){if(s.mode!=='trick')return false;const m=choices(s)[id];if(!m)return false;s.run.move=m;s.mode='ride';s.held.delete('up');s.held.delete('down');return true}
+function select(s,id){if(s.mode!=='trick')return false;const m=choices(s)[id];if(!m)return false;s.run.move=m;s.run.pickerSpeed=Math.max(32,s.run.pickerSpeed);s.mode='ride';s.held.delete('up');s.held.delete('down');return true}
 function contactFeature(s,f,aligned){const r=s.run;r.used.add(f.id);if(!aligned||r.flash>0||!pool(s,f).length){missed(s,f);return;}if(r.feature?.id!==f.id||!r.move||!r.takeoffArmed){r.feature=f;endFeature(s,false);return;}r.entryX=r.x;r.flatHop=0;r.takeoffArmed=false;r.y=f.y-4;r.vx=0;r.upHeldAt=null;s.held.clear();r.stage=0;if(f.type==='jump')beginLanding(s);else s.mode='takeoff';}
 function approachSeconds(s){const r=s.run;return r?.feature?Math.max(0,(r.feature.y-4-r.y)/Math.max(.1,r.takeoffArmed?r.pickerSpeed:r.speed)):0}
-function approachLift(r){return r?.takeoffArmed&&r.feature?12*Math.sin(Math.PI*.5*clamp((r.y-r.launchY)/Math.max(1,r.launchDistance),0,1)):0}
+function approachLift(r){return r?.takeoffArmed&&r.feature?8*Math.sin(Math.PI*.5*clamp((r.y-r.launchY)/Math.max(1,r.launchDistance),0,1)):0}
 function land(s){if(s.mode!=='land')return false;const {duration,from,to}=landingWindow(s),r=s.run,t=r.stage/duration;if(t<from){r.message='Too early · B in green';r.messageTime=1;return false}const good=t<=to;endFeature(s,good);return good}
 function finish(s){if(s.mode==='results'||s.mode==='rescue'||s.mode==='rescued'||s.run?.health<=0)return;let r=s.run,l=LINES[s.line],bonus=Math.round(clamp((l.length/38+8-r.rideTime)*3,0,45)),total=r.score+bonus;
  r.result={total,featureScore:r.score,speedBonus:bonus,time:r.time,top:Math.round(r.top),passes:r.passes,missed:r.missed,falls:r.falls,coins:r.coins.size,variety:r.variety.size,combo:r.bestCombo,best:Math.max(s.best[l.id]||0,total)};s.best[l.id]=r.result.best;s.mode='results';s.held.clear()
@@ -60,7 +60,7 @@ function press(s,k){
  if(s.mode==='results'){if(k==='a')start(s);if(k==='b'){s.mode='select';s.held.clear()}return}
  if(s.mode==='trick'){if(k==='up')s.index=(s.index+choices(s).length-1)%choices(s).length;if(k==='down')s.index=(s.index+1)%choices(s).length;if(k==='a')select(s,s.index);return}
  if(s.mode==='land'){if(k==='b')land(s);return}
- if(s.mode==='ride'&&k==='a'&&s.run&&!s.run.hop&&!s.run.flash){const r=s.run;if(r.feature){if(!r.takeoffArmed)openApproach(s,r.feature);return}const f=LINES[s.line].features.find(f=>!r.used.has(f.id)&&f.y-4>r.y);if(f&&pool(s,f).length&&f.y-4-r.y<=[66,54,44][s.line]){openApproach(s,f);return}if(r.flatHop<=0)r.flatHop=.38;return}
+ if(s.mode==='ride'&&k==='a'&&s.run&&!s.run.hop&&!s.run.flash){const r=s.run;if(r.feature){if(!r.takeoffArmed)openApproach(s,r.feature);return}const f=LINES[s.line].features.find(f=>!r.used.has(f.id)&&f.y-4>r.y);if(f&&pool(s,f).length&&f.y-4-r.y<=[48,54,44][s.line]){openApproach(s,f);return}if(r.flatHop<=0)r.flatHop=.38;return}
  // B is reserved for landings during play; MENU opens the pause menu.
 }
 function input(s,k,down){if(down){if(s.held.has(k))return;s.held.add(k);if(k==='up'&&s.mode==='ride'&&s.run&&!s.run.hop&&!s.run.takeoffArmed)s.run.upHeldAt=s.run.time;press(s,k)}else{const active=s.held.has(k);s.held.delete(k);if(k==='up'&&s.run){const r=s.run,at=r.upHeldAt;r.upHeldAt=null;if(active&&s.mode==='ride'&&!r.hop&&!r.takeoffArmed&&r.flash<=0&&at!==null&&r.time-at<=.22&&r.y>0){for(const c of LINES[s.line].coins)if(c.y<=r.y)r.coinPassed.add(c.id);r.speed=0;r.vx=0;r.flatHop=0;r.takeoffArmed=false;r.hop={from:r.y,to:Math.max(0,r.y-24),elapsed:0,duration:.34};r.message='Hop uphill!';r.messageTime=.6}}}}
@@ -70,7 +70,7 @@ function tick(s,dt){if(!s.run||!['ride','trick','takeoff','balance','land','resc
   r.rideTime+=dt;
   if(r.hop){const h=r.hop;h.elapsed+=dt;r.y=h.from+(h.to-h.from)*Math.min(1,h.elapsed/h.duration);r.speed=0;if(h.elapsed>=h.duration){for(const f of l.features)if(!r.completed.has(f.id)&&r.y<f.y-4&&h.from>=f.y-4)r.used.delete(f.id);r.hop=null;if(r.feature&&!r.completed.has(r.feature.id)){r.feature=null;r.move=null;r.pickerOrder=null;r.takeoffArmed=false}}return}
   // Picker keeps the rider moving; vertical input navigates instead of changing speed.
-  if(s.mode==='ride'&&!r.feature&&!r.hop&&r.flash===0&&r.speed>8){const f=l.features.find(f=>!r.used.has(f.id)&&f.y-4>r.y);if(f&&pool(s,f).length&&f.y-4-r.y<=Math.min(88,Math.max(s.line===0?66:0,Math.max(23,r.speed)*(l.window+.35))))readyApproach(s,f)}
+  if(s.mode==='ride'&&!r.feature&&!r.hop&&r.flash===0&&r.speed>8){const f=l.features.find(f=>!r.used.has(f.id)&&f.y-4>r.y);if(f&&pool(s,f).length&&f.y-4-r.y<=(s.line===0?44:Math.min(88,Math.max(23,r.speed)*(l.window+.35))))readyApproach(s,f)}
   const oldY=r.y,oldX=r.x,picking=s.mode==='trick',airborne=r.takeoffArmed,fast=!airborne&&s.held.has('down'),brake=!airborne&&s.held.has('up'),target=r.flash>0?15:airborne?r.pickerSpeed:brake?0:fast?54:23;
   r.speed+=clamp(target-r.speed,-90*dt,52*dt);r.top=Math.max(r.top,r.speed);
   const dir=Number(s.held.has('right'))-Number(s.held.has('left')),vx=dir*(brake?51:75);r.vx+=clamp(vx-r.vx,-280*dt,280*dt);
