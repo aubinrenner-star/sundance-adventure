@@ -38,7 +38,7 @@ if(embedded){window.addEventListener('message',hostMessage);send('sundance-rj-re
 const TILE=14, X=10,Y=16;
 function rect(c,x,y,w,h){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 function cell(c,x,y,w,h){rect(c,X+x*TILE,Y+y*TILE,w,h)}
-function image(id,cx,bottom){let im=art[id];if(im.complete&&im.naturalWidth)g.drawImage(im,Math.round(cx-im.naturalWidth/4),Math.round(bottom-im.naturalHeight/2),im.naturalWidth/2,im.naturalHeight/2)}
+function image(id,cx,bottom){let im=art[id];if(im.complete&&im.naturalWidth){const maxHeight=id==='rj-rescued'?16:id==='rj-buried'?14:23,scale=Math.min(.5,maxHeight/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;g.drawImage(im,Math.round(cx-w/2),Math.round(bottom-h),Math.round(w),Math.round(h))}}
 function tree(x,y){rect('#385f63',x-1,y,3,9);rect('#3d6d67',x-2,y+1,5,4);rect('#437872',x-3,y+4,7,4);rect('#72988c',x-2,y+4,3,1);rect('#e8f5f7',x-1,y+1,2,1)}
 function render(){
  rect('#c3e1e8',0,0,160,144);rect('#d7edf0',1,15,158,116);
