@@ -639,9 +639,9 @@ assert.equal(run('valid(player.x,player.y)'),true);
 walkTo('summitDirections');assert.match(run('dialogue[0]'),/Navajo/);run('select()');assert.match(run('dialogue.join(" " )'),/Mandan/);run('close()');
 walkTo('board');run('cursor=0;select()');assert.equal(run('screen'),'map');run('back();close()');
 walkTo('summitBench');assert.match(run('dialogue[0]'),/view/);run('close()');
-walkTo('summitPatroller');assert.match(run('dialogue[0]'),/All better.*Stay inside the ropes/);run('close()');
+walkTo('summitPatroller');assert.equal(run('dialogue[0]'),'Hey there!');assert.equal(run('responses[0].label'),'Thanks!');run('back()');assert.equal(run('patrolChatterStage'),0);
 run("applyRunHealth(2);render()");assert.equal(run("document.querySelector('.health-hud').hidden"),true,'overworld hearts are hidden when no refill');
-walkTo('summitPatroller');assert.match(run('dialogue[0]'),/pretty beat up.*Head inside.*patched up/);run('close()');
+walkTo('summitPatroller');assert.equal(run('dialogue[0]'),'You’re beat up. Head inside.');assert.equal(run('responses[0].label'),'Will do.');run('select()');assert.equal(run('patrolChatterStage'),0);
 run("openMenu();renderOverlay()");assert.match(overlay.innerHTML,/Health: 2 of 5/);assert.equal((overlay.innerHTML.match(/health-heart filled/g)||[]).length,2);
 run("cursor=mainItems.indexOf('Trick Log');select();renderOverlay()");
 assert.match(overlay.innerHTML,/TRICK LOG.*Best run.*Ollie.*Nose Press.*Frontside 180.*Future friend encounter.*Tame Dog.*Brett/);
@@ -663,7 +663,14 @@ for(let i=0;i<=3;i++){
 now+=run('patrolFullHold');run('advancePatrolTreatment(performance.now());render()');
 assert.equal(run('health'),5);assert.equal(run('patrolTreatment'),null);assert.equal(run('player.y'),run('summitDoor.exitY'));
 assert.equal(run("JSON.parse(localStorage.getItem('sundance-v10-progress')).health"),5);
-walkTo('summitPatroller');assert.match(run('dialogue[0]'),/All better.*respect the boundaries/);run('close()');
+for(const [i,line] of ['All better?','Stay inside the ropes.','Watch the resort boundaries.','Have fun!','Have fun!'].entries()){
+ walkTo('summitPatroller');assert.equal(run('dialogue[0]'),line);
+ assert.equal(run('responses.length'),i<3?1:0);
+ run('select()');assert.equal(run('patrolChatterStage'),Math.min(i+1,3));
+}
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).patrolChatterStage,3);
+run("applyRunHealth(4)");walkTo('summitPatroller');assert.equal(run('dialogue[0]'),'You’re beat up. Head inside.');
+run('select();health=5;saveProgress()');assert.equal(run('patrolChatterStage'),3);
 assert.equal(run("scenes.raySummit.entities.some(e=>/return|onward/i.test(e.type))"),false);
 run('continueToReds()');assert.equal(run('area'),'raySummit','cannot reboard Ray’s after unloading');
 run("player.x=9.5;player.y=152;checkDoor(-1,0)");assert.match(run('dialogue.join(" ")'),/Navajo Cat Track.*Blue.*isn’t open yet/);run('close()');
