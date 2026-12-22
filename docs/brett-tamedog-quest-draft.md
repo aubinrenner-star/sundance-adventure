@@ -17,3 +17,5 @@ Failure: “Oof. A deal’s a deal. Go take a lesson, then give it another shot.
 After completed: “Next round’s on you.”
 
 The complete proposed branch table is in Master Dialogue, Draft Dialogue rows 274–283; Quest row 26. No change to the Live Dialogue, current trick unlocks, or quest code until Aubin approves this design.
+
+Aubin approved Brett’s proposed dialogue and the rear-camera Tame Dog poses on Dec 22, and requested a crisper normal/Pipeline face and playable three-phase preview. The rebuilt normal face uses the exact shipped Nollie head pixels; the revised gear PNG pack has aligned layers. Published stand-alone Tame Dog Lab compares Nollie to Tame Dog in three cameras, and the rear-view Terrain Park prototype now uses the approved three-phase poses, learned gating, jump-only eligibility and a narrower advanced landing window. The main Brett quest code remains staged pending review of the normal/Pipeline animation; no new master unlock or unapproved terrain route has been introduced. Handle Tow was paused by user, with its revised sign/lift design separately saved.

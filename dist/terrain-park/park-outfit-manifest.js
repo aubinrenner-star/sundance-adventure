@@ -557,6 +557,189 @@ window.ParkOutfitManifest={
       "baselineExact": true,
       "issues": [],
       "approval": "approved by Aubin Dec 22 except new Slide addendum"
+    },
+    "rear-tamedog-pop": {
+      "size": [
+        112,
+        120
+      ],
+      "anchor": [
+        56,
+        110
+      ],
+      "defaults": {
+        "jacket": "jacket",
+        "pants": "pants",
+        "gloves": "gloves",
+        "boots": "boots",
+        "bindings": "bindings",
+        "board": "board",
+        "helmet": null,
+        "goggles": null,
+        "body": null
+      },
+      "order": [
+        "body",
+        "jacket",
+        "pants",
+        "gloves",
+        "boots",
+        "bindings",
+        "board",
+        "helmet",
+        "goggles"
+      ],
+      "layers": {
+        "body": "assets/outfits/tamedog-pop/default-body.png",
+        "board": "assets/outfits/tamedog-pop/default-board.png",
+        "jacket": "assets/outfits/tamedog-pop/default-jacket.png",
+        "pants": "assets/outfits/tamedog-pop/default-pants.png",
+        "boots": "assets/outfits/tamedog-pop/default-boots.png",
+        "bindings": "assets/outfits/tamedog-pop/default-bindings.png",
+        "gloves": "assets/outfits/tamedog-pop/default-gloves.png",
+        "helmet": "assets/outfits/tamedog-pop/default-helmet.png",
+        "goggles": "assets/outfits/tamedog-pop/default-goggles.png"
+      },
+      "options": {
+        "insulated_jacket": "assets/outfits/tamedog-pop/option-insulated-jacket.png",
+        "blackpants": "assets/outfits/tamedog-pop/option-blackpants.png",
+        "snow_pants": "assets/outfits/tamedog-pop/option-snow-pants.png",
+        "riding_gloves": "assets/outfits/tamedog-pop/option-riding-gloves.png",
+        "snowboard_boots": "assets/outfits/tamedog-pop/option-snowboard-boots.png",
+        "all_mountain_snowboard": "assets/outfits/tamedog-pop/option-all-mountain-snowboard.png",
+        "splitboard": "assets/outfits/tamedog-pop/option-splitboard.png",
+        "snowboard_bindings": "assets/outfits/tamedog-pop/option-snowboard-bindings.png",
+        "helmet": "assets/outfits/tamedog-pop/option-bike-helmet.png",
+        "ski_helmet": "assets/outfits/tamedog-pop/option-ski-helmet.png",
+        "goggles": "assets/outfits/tamedog-pop/option-fog-machines-goggles.png",
+        "ski_goggles": "assets/outfits/tamedog-pop/option-ski-goggles.png"
+      },
+      "bare": {},
+      "baselineExact": true,
+      "issues": [],
+      "approval": "approved rear pose by Aubin Dec 22"
+    },
+    "rear-tamedog-invert": {
+      "size": [
+        112,
+        120
+      ],
+      "anchor": [
+        56,
+        110
+      ],
+      "defaults": {
+        "jacket": "jacket",
+        "pants": "pants",
+        "gloves": "gloves",
+        "boots": "boots",
+        "bindings": "bindings",
+        "board": "board",
+        "helmet": null,
+        "goggles": null,
+        "body": null
+      },
+      "order": [
+        "body",
+        "jacket",
+        "pants",
+        "gloves",
+        "boots",
+        "bindings",
+        "board",
+        "helmet",
+        "goggles"
+      ],
+      "layers": {
+        "body": "assets/outfits/tamedog-invert/default-body.png",
+        "board": "assets/outfits/tamedog-invert/default-board.png",
+        "jacket": "assets/outfits/tamedog-invert/default-jacket.png",
+        "pants": "assets/outfits/tamedog-invert/default-pants.png",
+        "boots": "assets/outfits/tamedog-invert/default-boots.png",
+        "bindings": "assets/outfits/tamedog-invert/default-bindings.png",
+        "gloves": "assets/outfits/tamedog-invert/default-gloves.png",
+        "helmet": "assets/outfits/tamedog-invert/default-helmet.png",
+        "goggles": "assets/outfits/tamedog-invert/default-goggles.png"
+      },
+      "options": {
+        "insulated_jacket": "assets/outfits/tamedog-invert/option-insulated-jacket.png",
+        "blackpants": "assets/outfits/tamedog-invert/option-blackpants.png",
+        "snow_pants": "assets/outfits/tamedog-invert/option-snow-pants.png",
+        "riding_gloves": "assets/outfits/tamedog-invert/option-riding-gloves.png",
+        "snowboard_boots": "assets/outfits/tamedog-invert/option-snowboard-boots.png",
+        "all_mountain_snowboard": "assets/outfits/tamedog-invert/option-all-mountain-snowboard.png",
+        "splitboard": "assets/outfits/tamedog-invert/option-splitboard.png",
+        "snowboard_bindings": "assets/outfits/tamedog-invert/option-snowboard-bindings.png",
+        "helmet": "assets/outfits/tamedog-invert/option-bike-helmet.png",
+        "ski_helmet": "assets/outfits/tamedog-invert/option-ski-helmet.png",
+        "goggles": "assets/outfits/tamedog-invert/option-fog-machines-goggles.png",
+        "ski_goggles": "assets/outfits/tamedog-invert/option-ski-goggles.png"
+      },
+      "bare": {},
+      "baselineExact": true,
+      "issues": [],
+      "approval": "approved rear pose by Aubin Dec 22"
+    },
+    "rear-tamedog-land": {
+      "size": [
+        112,
+        120
+      ],
+      "anchor": [
+        56,
+        110
+      ],
+      "defaults": {
+        "jacket": "jacket",
+        "pants": "pants",
+        "gloves": "gloves",
+        "boots": "boots",
+        "bindings": "bindings",
+        "board": "board",
+        "helmet": null,
+        "goggles": null,
+        "body": null
+      },
+      "order": [
+        "body",
+        "jacket",
+        "pants",
+        "gloves",
+        "boots",
+        "bindings",
+        "board",
+        "helmet",
+        "goggles"
+      ],
+      "layers": {
+        "body": "assets/outfits/tamedog-land/default-body.png",
+        "board": "assets/outfits/tamedog-land/default-board.png",
+        "jacket": "assets/outfits/tamedog-land/default-jacket.png",
+        "pants": "assets/outfits/tamedog-land/default-pants.png",
+        "boots": "assets/outfits/tamedog-land/default-boots.png",
+        "bindings": "assets/outfits/tamedog-land/default-bindings.png",
+        "gloves": "assets/outfits/tamedog-land/default-gloves.png",
+        "helmet": "assets/outfits/tamedog-land/default-helmet.png",
+        "goggles": "assets/outfits/tamedog-land/default-goggles.png"
+      },
+      "options": {
+        "insulated_jacket": "assets/outfits/tamedog-land/option-insulated-jacket.png",
+        "blackpants": "assets/outfits/tamedog-land/option-blackpants.png",
+        "snow_pants": "assets/outfits/tamedog-land/option-snow-pants.png",
+        "riding_gloves": "assets/outfits/tamedog-land/option-riding-gloves.png",
+        "snowboard_boots": "assets/outfits/tamedog-land/option-snowboard-boots.png",
+        "all_mountain_snowboard": "assets/outfits/tamedog-land/option-all-mountain-snowboard.png",
+        "splitboard": "assets/outfits/tamedog-land/option-splitboard.png",
+        "snowboard_bindings": "assets/outfits/tamedog-land/option-snowboard-bindings.png",
+        "helmet": "assets/outfits/tamedog-land/option-bike-helmet.png",
+        "ski_helmet": "assets/outfits/tamedog-land/option-ski-helmet.png",
+        "goggles": "assets/outfits/tamedog-land/option-fog-machines-goggles.png",
+        "ski_goggles": "assets/outfits/tamedog-land/option-ski-goggles.png"
+      },
+      "bare": {},
+      "baselineExact": true,
+      "issues": [],
+      "approval": "approved rear pose by Aubin Dec 22"
     }
   }
 };
