@@ -159,7 +159,9 @@ function drawBearclawBrett(x,y){
  const im=bearclawImage('brett.png');
  if(!im||!im.complete||!im.naturalWidth)return false;
  ctx.imageSmoothingEnabled=false;
- ctx.drawImage(im,8,8,285,368,Math.round(x-13),Math.round(y-34),26,34);
+ // Visible world height matches Blake’s roughly 26px body, including the board.
+ const w=21,h=27;
+ ctx.drawImage(im,8,8,285,368,Math.round(x-w/2),Math.round(y-h),w,h);
  return true;
 }
 function bearclawTravel(to,point,facing){
