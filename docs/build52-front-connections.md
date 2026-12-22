@@ -1,0 +1,8 @@
+# Build 52 — Front Mountain route connectivity
+Approved during Dec. 22 call. Scope: route connectivity, not final terrain design. Period source: 2017–18 map; junction positions/approaches represented schematically, not a safety/navigation guide.
+- Wedding Ring -> Top Gun; Top Gun -> choice to arrive Midway or continue Stampede.
+- Beyond the Edge -> lower Montoya; Montoya -> Midway or Stampede. Cotton Mouth / upper Montoya share the choice of Montoya or Flatnose. Flatnose flows into Rollers, then Stampede.
+- Both Navajo tracks reach the Jake's upper junction with a choice to unload there or follow Outlaw. Blue Navajo has earlier Cotton Mouth and Montoya forks. Jake's offers upper Outlaw, Maverick and Lone Pine as before. Upper Outlaw branches to Flatnose, Midway or lower Outlaw; lower Outlaw village gates and Stampede merge retained.
+- Maverick -> Rollers or Maverick; skier's right to Jake's base, left toward Lower Village. Rollers and village-side Maverick merge with Stampede, then Lower Stampede and Ray's Run. Roundup joins Stampede before the Center Aisle choice. DiamondBack still transfers to Red's base, Lone Pine to Flathead.
+- No new chair or rear-mountain trail designs. Save identities and existing awarded Sun Dollars retained. Station approaches have no extra hazard/feature/coin; empty marks do not create bogus passport entries. Player selects at actual junction; removed premature green-Navajo menu decision. Historical legacy Navajo graph retained for compatibility.
+- 79 real frame-loop paths and 34 automatic merge prompts pass; old downhill, full host game-flow, exact Ray's Summit -> Navajo -> Jake's Upper -> Maverick -> Rollers -> Ray's Base sequential handoff regression passes. Geometry and feature detail are deferred by user request.

@@ -740,7 +740,7 @@ for(const [from,key,arr,to] of [['redsBase','reds','reds-arrival','redsSummit'],
  assert.equal(vm.runInContext('responses[0].label',reload),'Get off here');
  run('select()');assert.equal(run('area'),to);assert.equal(run('valid(player.x,player.y)'),true);
 }
-const bankCases=[['redsBase','long-hollow','flatheadLower'],['redsSummit','bear-claw','redsBase'],['jakesUpper','lone-pine','flatheadLower'],['raySummit','navajo-green','jakesUpper'],['flatheadUpper','juniors','redsBase'],['jakesUpper','outlaw-upper','midway']];
+const bankCases=[['redsBase','long-hollow','flatheadLower'],['redsSummit','bear-claw','redsBase'],['jakesUpper','lone-pine','flatheadLower'],['raySummit','navajo-green','jakesUpper'],['flatheadUpper','juniors','redsBase'],['jakesUpper','outlaw-upper','midway'],['raySummit','wedding-ring','midway'],['raySummit','beyond-edge','midway'],['raySummit','navajo-blue','midway'],['jakesUpper','maverick','jakesLower']];
 for(const [from,key,to] of bankCases){
  const hint=run(`(() =>{const h=mountainHub('${from}');enter('${from}',h?.spawn.x||184,h?.spawn.y||120);const route=SUNDANCE_TRAIL_ROUTES_V35['${key}'];const target=route.segments.find(s=>s.destination?.area==='${to}');return {id:route.id,terminal:target.id};})()`);
  assert.equal(run(`launchDownhill('','${key}')`),true);
@@ -750,6 +750,16 @@ for(const [from,key,to] of bankCases){
  let saved=JSON.parse(cache.get('sundance-v10-location'));assert.equal(saved.area,to,'banked destination restore '+key);
  run('leaveDownhill()');assert.equal(run('area'),to);assert.equal(run('valid(player.x,player.y)'),true,'arrival '+key);
 }
+
+// Consecutive real route handoffs: Ray's summit -> Jake's -> Maverick -> Rollers -> village.
+run("enter('raySummit',184,120);launchDownhill('','navajo-green')");
+assert.ok(run("bankDownhill({routeId:'navajo-cat-track',score:0,coins:0,sunEligible:false,stats:{terminalId:'jakes-green-arrival',visited:['navajo-green-arrival','jakes-green-arrival']}})"));
+run('leaveDownhill()');assert.equal(run('area'),'jakesUpper');
+assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,'jakesUpper');
+assert.ok(run("launchDownhill('','maverick')"));
+assert.ok(run("bankDownhill({routeId:'maverick',score:0,coins:0,sunEligible:false,stats:{terminalId:'rays-run',visited:['maverick-upper','rollers-approach','rollers','stampede-low-link','lower-stampede','rays-run']}})"));
+run('leaveDownhill()');assert.equal(run('area'),'schoolApproach');assert.equal(run('valid(player.x,player.y)'),true);
+console.log('PASS exact Ray’s Summit -> Navajo -> Jake’s -> Maverick -> Rollers -> Ray’s Base station sequence');
 run("enter('raySummit',184,120);showSummitTrail(summitTrails.find(t=>t.id==='mandan-hike'));select();advanceTravel(performance.now()+250)");
 assert.equal(run('area'),'mandan');assert.equal(run('valid(player.x,player.y)'),true);
 run("mountainWalk(entities.find(e=>e.type==='mountainWalk'));advanceTravel(performance.now()+250)");

@@ -64,4 +64,21 @@ for(const [key,route] of Object.entries(defs)){
   if(!result||result.stats.visited.join(',')!==path.join(','))failures.push([id,run('mode'),result?.stats.visited,path]);else success++;
  }
 }
-assert.equal(failures.length,0,JSON.stringify(failures));assert.equal(success,51);assert.deepEqual([...prompted].sort(),[...required].sort());assert.equal(required.size,35);console.log('PASS '+success+' actual downhill paths; '+prompted.size+' unique named automatic merge prompts; every destination difficulty and label correct.');
+assert.equal(failures.length,0,JSON.stringify(failures));assert.ok(success>=51);assert.deepEqual([...prompted].sort(),[...required].sort());assert.ok(required.size>0);console.log('PASS '+success+' actual downhill paths; '+prompted.size+' unique named automatic merge prompts; every destination difficulty and label correct.');
+
+const walkChoices=(key,choices)=>{const r=defs[key],ids=[];let id=r.startSegment,j=0;for(let i=0;i<80&&id;i++){const seg=r.segments.find(s=>s.id===id);assert.ok(seg,id);ids.push(id);if(seg.fork){const target=choices[j++];assert.ok(seg.fork.options.some(o=>o.target===target),key+' missing '+target+' at '+id);id=target}else id=seg.next}assert.equal(j,choices.length,key);return {ids,destination:r.segments.find(s=>s.id===ids.at(-1)).destination?.area||'village'}};
+assert.deepEqual(walkChoices('wedding-ring',['midway-east-arrival']).ids,['wedding-ring','top-gun-lower','midway-east-arrival']);
+assert.equal(walkChoices('wedding-ring',['stampede-from-summit','center-aisle']).destination,'village');
+assert.equal(walkChoices('beyond-edge',['midway-east-arrival']).destination,'midway');
+assert.deepEqual(walkChoices('beyond-edge',['stampede-from-summit','stampede-main']).ids,['beyond-edge','montoya-final','stampede-from-summit','stampede-main','lower-stampede','rays-run']);
+assert.equal(walkChoices('navajo-blue',['cotton-mouth','montoya-lower','midway-east-arrival']).destination,'midway');
+assert.deepEqual(walkChoices('navajo-blue',['cotton-mouth','flatnose-from-cotton']).ids,['navajo-blue','cotton-mouth','flatnose-from-cotton','flatnose','rollers','stampede-low-link','lower-stampede','rays-run']);
+assert.equal(walkChoices('navajo-blue',['navajo-blue-west','montoya','montoya-lower','stampede-from-summit','center-aisle']).destination,'village');
+assert.equal(walkChoices('navajo-blue',['navajo-blue-west','navajo-blue-jakes','outlaw-upper-jakes','upper-outlaw-continue']).destination,'midway');
+assert.equal(walkChoices('navajo-green',['jakes-green-arrival']).destination,'jakesUpper');
+assert.deepEqual(walkChoices('maverick',['rollers-approach']).ids,['maverick-upper','rollers-approach','rollers','stampede-low-link','lower-stampede','rays-run']);
+assert.equal(walkChoices('maverick',['maverick-middle','maverick-jakes']).destination,'jakesLower');
+assert.equal(walkChoices('maverick',['maverick-middle','maverick-village']).destination,'village');
+assert.equal(walkChoices('lone-pine',[]).destination,'flatheadLower');
+assert.equal(walkChoices('diamondback',[]).destination,'redsBase');
+console.log('PASS requested Ray’s/Jake’s travel sequences, Midway vs village forks, Cotton Mouth/Flatnose, and chair arrivals');

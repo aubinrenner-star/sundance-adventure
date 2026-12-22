@@ -157,7 +157,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 51</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 52</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/dialogue-sheet.js"></script><script src="assets/lift-ride-v35.js"></script><script src="assets/trail-routes-v35.js"></script><script src="assets/mountain-hubs-v50.js"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -744,7 +744,7 @@ function restoreNamedSlot(i,reload=true){
   localStorage.setItem('sundance-before-load-v1',JSON.stringify(before));
   try{for(const k of gameSaveKeys){if(typeof item.data[k]==='string')localStorage.setItem(k,item.data[k]);else localStorage.removeItem(k)}}
   catch(error){for(const k of gameSaveKeys){if(typeof before[k]==='string')localStorage.setItem(k,before[k]);else localStorage.removeItem(k)}throw error}
-  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=51')}
+  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=52')}
   return true;
  }catch{screen='saves';setSaveNotice('Could not load this save.');return false}
 }
@@ -869,7 +869,7 @@ function launchDownhill(clinic='',trail='stampede'){
  if(typeof SUNDANCE_TRAIL_ROUTES_V35==='undefined'||(!clinic&&!SUNDANCE_TRAIL_ROUTES_V35[trail])){say(['This route isn’t available yet.']);return false}
  clear();let frame=document.createElement('iframe');frame.className='downhill-frame';frame.title=clinic?'Dani’s trick clinic':(SUNDANCE_TRAIL_ROUTES_V35[trail]?.name||'Downhill')+' run';frame.src='downhill/index.html';frame.setAttribute?.('aria-label','Downhill run');
  const route=clinic?{id:'clinic-'+clinic,name:'Ski School Practice Hill',difficulty:'green',segments:[{id:'clinic',name:'Ski School Practice Hill',difficulty:'green',length:385,centerline:[{y:0,x:80},{y:385,x:80}],features:[{id:'demo1',y:95,kind:'jump',offset:0,width:60},{id:'demo2',y:200,kind:'jump',offset:0,width:60},{id:'demo3',y:305,kind:'bump',offset:0,width:60}]}]}:SUNDANCE_TRAIL_ROUTES_V35[trail];
- downhillSession={frame,route,sport,clinic,returnLocation:clinic?{area,x:player.x,y:player.y}:null,abortLocation:trail==='navajo'?{area:'raySummit',x:24,y:summitTile(6)}:(!clinic&&isMountainHub()&&!['stampede','outlaw'].includes(trail)?{area,x:player.x,y:player.y}:null),finishLocation:null,wax:!clinic&&waxArmed,started:false,id:'run-'+Date.now()+'-'+(++downhillSeq),paid:false,paused:false,ready:false};
+ downhillSession={frame,route,sport,clinic,returnLocation:clinic?{area,x:player.x,y:player.y}:null,abortLocation:['navajo','navajo-green','navajo-blue'].includes(trail)?{area:'raySummit',x:24,y:summitTile(trail==='navajo-blue'?10:6)}:(!clinic&&isMountainHub()&&!['stampede','outlaw'].includes(trail)?{area,x:player.x,y:player.y}:null),finishLocation:null,wax:!clinic&&waxArmed,started:false,id:'run-'+Date.now()+'-'+(++downhillSeq),paid:false,paused:false,ready:false};
  downhillHint=clinic?'Loading the clinic…':'Loading '+route.name+'…';screen='downhill';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();return true;
 }
 function beginDownhillGear(d){if(!d||d.started)return false;d.started=true;if(d.wax){waxArmed=false;saveProgress()}return true}
@@ -894,7 +894,7 @@ function bankDownhill(result){
  const terminal=segments.find(s=>s.id===(result.stats?.terminalId||visited.at(-1)));
  const destination=terminal?.destination||d.route.destination;
  d.finishLocation=mountainDestination(destination,terminal?.mark||terminal?.id||d.route.id)||{...villageReturn};
- for(const id of visited){const segment=segments.find(s=>s.id===id);if(segment){const mark=segment.mark||trailMarkKey(segment.name);if(mark)runMarks[mark]=true}}
+ for(const id of visited){const segment=segments.find(s=>s.id===id);if(segment){const mark=segment.mark===undefined?trailMarkKey(segment.name):segment.mark;if(mark)runMarks[mark]=true}}
  if(['stampede','outlaw-trail','navajo-cat-track'].includes(d.route.id)&&!destination){runMarks.stampede=true;nadiaDeparted=true}
  if(runMarks.stampede&&visited.some(id=>/^stampede/.test(id)))nadiaDeparted=true;
  if(d.route.id==='navajo-cat-track'&&visited.includes('navajo-cat-track'))runMarks['navajo-cat-track']=true;
@@ -1240,13 +1240,6 @@ function redsChoice(){
 function showSummitTrail(t){
  if(!t)return;clear();
  if(t.id==='mandan-hike'){say(['Mandan Hike','A short hike over the ridge.'],[{label:'Start hiking',action:()=>mountainWalk({to:'mandan'})},{label:'Stay here',action:close}]);return}
- if(t.id==='navajo-green'){
-  say(['Navajo Cat Track · Green','Follow the track toward Jake’s or descend Outlaw.'],[
-   {label:'Downhill via Outlaw',action:()=>launchDownhill('','navajo')},
-   {label:'Toward Jake’s',action:()=>launchDownhill('','navajo-green')},
-   {label:'Keep exploring',action:close}
-  ]);return;
- }
  mountainTrail({route:t.id,name:t.name,degree:t.degree});
 }
 function summitDirections(){
@@ -1316,7 +1309,7 @@ function mountainLiftArrival(lift){chairPhase=lift.arrival;chairStarted=null;cle
 function mountainTrail(e){const key=e.route||e.trail;const route=typeof SUNDANCE_TRAIL_ROUTES_V35!=='undefined'&&SUNDANCE_TRAIL_ROUTES_V35[key];if(!route){say([e.name||key,'This trail isn’t open yet.']);return}
  const degree=e.degree||({green:'Green · Easier',blue:'Blue · Intermediate',black:'Black · Advanced',doubleblack:'Double black · Expert','double-black':'Double black · Expert'}[route.difficulty]||route.difficulty);
  const options=[{label:'Start downhill',action:()=>launchDownhill('',key)},{label:'Keep exploring',action:close}];
- say([route.name+' · '+degree],options);
+ say([route.name+' · '+degree,...(key==='navajo-green'?['Follow the track, then choose Jake’s or Outlaw.']:key==='navajo-blue'?['Watch for Cotton Mouth and Montoya.']:[])],options);
 }
 function mountainWalk(e){const dest=typeof e.to==='string'?{area:e.to}:e.to;if(!dest||!scenes[dest.area])return;const p=mountainDestination(dest)||{area:dest.area,x:64,y:350};beginTravel({to:p.area,x:p.x,y:p.y,after:()=>{player.facing='d';saveLocation()}})}
 function mountainDirections(){const entries=mountainHub()?.exits||[];const rows=entries.filter(e=>e.route).map(e=>({label:({left:'← ',right:'→ ',down:'↓ ',up:'↑ '}[e.side]||'')+(e.name||e.route),action:()=>say([e.name||e.route,'Follow the posted trail entrance.'])}));say(['Trail directions'],[...rows.slice(0,5),{label:'Leave',action:close}])}
