@@ -11,3 +11,5 @@ Tests: 90 ordered alpha-contact pairs, every settled layer rises and overlaps, 1
 - Version 66: strictly higher personal best awards +1 demo coin with NEW HIGH SCORE banner and original coin icon. Persistent isolated record and wallet; old best and height migrate; ties, lower score and rerenders pay nothing. No main wallet changes.
 
 - Version 69: results express the existing stack rise in fictional inches (12 native pixels/inch), not pixels; no physics or record conversion. A retries, B exits to a Bearclaw Cabin demo placeholder (actual return belongs to future integration). New-record coin has a short pop animation and does not award again.
+
+- APPROVED by Aubin: retain playable demo and approved sprite set; integrate only after interior of Bearclaw Cabin and entry/exit interactions are designed.
