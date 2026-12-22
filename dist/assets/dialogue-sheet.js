@@ -286,6 +286,10 @@ const sundanceDialogueRows=Object.freeze({
   "baileys.drink.ask": "Drink the Baileys? It’ll make walking and steering harder for a little while.",
   "baileys.drink.yes": "Drink it",
   "baileys.drink.no": "Never mind",
-  "baileys.drink.done": "Oof. A little wobbly."
+  "baileys.drink.done": "Oof. A little wobbly.",
+  "baileys.share.ask": "Share the Baileys with {1}?",
+  "baileys.share.yes": "Share",
+  "baileys.share.no": "Never mind",
+  "baileys.share.done": "{1}: Whoa. Feeling a little wobbly."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}
