@@ -115,7 +115,7 @@ function drawBearclawRoom(id){
   if(typeof gameFontsReady!=='undefined'&&gameFontsReady){
    ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
    ctx.font='14px MonogramExtended';ctx.fillStyle='#332728';
-   ctx.fillText('BEAR CLAW',169,95);ctx.fillText('CABIN',169,102);
+   ctx.fillText('BEARCLAW',169,95);ctx.fillText('CABIN',169,102);
    ctx.restore();
   }
   return;

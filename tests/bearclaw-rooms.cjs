@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const source=['dialogue-sheet.js','trail-routes-v35.js','mountain-hubs-v50.js','bearclaw-rooms-v85.js'].map(f=>fs.readFileSync('dist/assets/'+f,'utf8')).join('\n')+'\n'+fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
+const source=['dialogue-sheet.js','trail-routes-v35.js','mountain-hubs-v50.js','bearclaw-rooms-v85.js','bearclaw-market-v87.js'].map(f=>fs.readFileSync('dist/assets/'+f,'utf8')).join('\n')+'\n'+fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
 let now=0;const noop=()=>{};const c2d=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});
 function elem(){const classes=new Set();return {style:{},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>{if(on===undefined)on=!classes.has(k);if(on)classes.add(k);else classes.delete(k);return on}},getContext:()=>c2d,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true}}
 let nav=elem(),overlay=elem(),cache=new Map(),uiElements=new Map();
@@ -78,3 +78,20 @@ for(let [route,goalX,goalY,dx,name] of [['bishops-bowl',23,88,-1,'Bishop'],['amy
  assert.equal(run("responses[0].label"),'Start downhill');run('close()');
 }
 console.log('PASS revised Red’s upper map+bench, removal of lift square and all four historical directional trail gates.');
+run("enter('bearclawInterior',145,65);coins=20;nachoRecord={best:0,height:0};food={};bearclawTalk();responses[0].action()");assert.equal(run('browseMode'),'bearclaw');assert.equal(run('browseList().length'),5);
+const prices=JSON.parse(run('JSON.stringify(BEARCLAW_MENU.map(i=>[i.id,i.price]))'));assert.deepEqual(prices,[['nachos',6],['chili',5],['burrito',6],['beer',5],['hotcocoa',3]]);
+run('browseIndex=1;confirmBrowse();responses[0].action()');assert.equal(run('coins'),15);assert.equal(run('food.chili'),1);assert.match(run("inventory().find(i=>i.id==='chili').name"),/Chili ×1/);
+run('purchaseBearclaw(BEARCLAW_MENU[4])');assert.equal(run('coins'),12);assert.equal(run('food.hotcocoa'),1);assert.equal(run("inventory().filter(i=>i.id==='hotcocoa').length"),1);
+run('browseIndex=0;confirmBearclaw(BEARCLAW_MENU[0]);responses[0].action()');assert.equal(run('screen'),'nacho');assert.equal(run('coins'),12);assert.equal(run('food.nachos'),undefined);
+run("nachoSession.frame.contentWindow={postMessage:m=>nachoSession.lastMessage=m};handleNachoMessage({source:nachoSession.frame.contentWindow,origin:'',data:{type:'sundance-nacho-ready'}})");assert.equal(run('nachoSession.ready'),true);
+run("handleNachoMessage({source:{},origin:'',data:{type:'sundance-nacho-score',session:nachoSession.session,round:1,caught:12,perfect:2,score:150,height:90,misses:3,streak:6}})");assert.equal(run('coins'),12);
+run("handleNachoMessage({source:nachoSession.frame.contentWindow,origin:'',data:{type:'sundance-nacho-quit',session:nachoSession.session}})");assert.equal(run('nachoSession'),null);assert.equal(run('area'),'bearclawInterior');assert.equal(run('coins'),12);
+run("purchaseBearclaw(BEARCLAW_MENU[0]);nachoSession.frame.contentWindow={postMessage:m=>nachoSession.lastMessage=m};handleNachoMessage({source:nachoSession.frame.contentWindow,origin:'',data:{type:'sundance-nacho-ready'}})");
+run("globalThis.scoreNachos=(round,score)=>handleNachoMessage({source:nachoSession.frame.contentWindow,origin:'',data:{type:'sundance-nacho-score',session:nachoSession.session,round,caught:12,perfect:2,score,height:90,misses:3,streak:6}})");
+run('scoreNachos(1,150)');assert.equal(run('coins'),7);assert.equal(run('food.nachos'),1);assert.equal(run('nachoRecord.best'),150);assert.equal(run('nachoSession.lastMessage.earned'),1);run('scoreNachos(1,150)');assert.equal(run('coins'),7);
+run('scoreNachos(2,150)');assert.equal(run('coins'),7);assert.equal(run('food.nachos'),1);run('scoreNachos(3,155)');assert.equal(run('coins'),8);assert.equal(run('food.nachos'),1);
+run('scoreNachos(4,4000)');assert.equal(run('coins'),8);assert.equal(run('nachoRecord.best'),155);
+run("handleNachoMessage({source:nachoSession.frame.contentWindow,origin:'',data:{type:'sundance-nacho-quit',session:nachoSession.session}})");assert.equal(run('area'),'bearclawInterior');assert.equal(run('nachoSession'),null);const saved=JSON.parse(cache.get('sundance-v10-progress'));assert.equal(saved.coins,8);assert.equal(saved.nachoRecord.best,155);assert.equal(saved.food.nachos,1);
+run('coins=2'); // insufficient balance must not launch or grant food
+assert.equal(run('purchaseBearclaw(BEARCLAW_MENU[0])'),false);assert.equal(run('nachoSession'),null);assert.equal(run('coins'),2);
+console.log('PASS Bearclaw prices and food Bag; authenticated Nacho order, no charge before finish, once-only plate/charge, strict new record rewards, cancel, refund guard, return to cabin, persisted save and insufficient funds');
