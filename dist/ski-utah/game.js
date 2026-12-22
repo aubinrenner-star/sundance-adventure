@@ -1,0 +1,40 @@
+'use strict';
+const S=SkiUtah,$=id=>document.getElementById(id),canvas=$('screen'),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
+const KEY='ski-utah-demo-record-v1',CELL=21,L=34,T=27,ORIGIN_X=L+CELL,ORIGIN_Y=T+CELL;
+let state=S.create(Date.now()),last=performance.now(),shown='',menuOpen=false,menuCursor=0,record=S.cleanRecord(null),earned=0,banked=false,lastHud='';
+try{record=S.cleanRecord(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{}
+const names=['pine-small','coin'];for(let d of Object.keys(S.DIR)){names.push('blake-'+d);for(let i=1;i<=4;i++)names.push('student-'+i+'-'+d)}
+const imgs=Object.fromEntries(names.map(n=>{let im=new Image();im.src='assets/'+n+'.png';return[n,im]}));
+function ready(){return Object.values(imgs).every(i=>i.complete&&i.naturalWidth>0)}
+function reset(){state=S.create(Date.now());earned=0;banked=false;shown='';menuOpen=false;updatePanel()}
+function start(){if(!ready())return;S.start(state);last=performance.now();shown='';updatePanel()}
+function bank(){if(banked)return;banked=true;const r=S.bankRecord(record,state.catches);
+ earned=r.earned;record={best:r.best,demoCoins:r.demoCoins};try{localStorage.setItem(KEY,JSON.stringify(record))}catch{}}
+function updatePanel(){if(menuOpen)return;let o=$('overlay');if(shown===state.phase)return;shown=state.phase;o.hidden=state.phase==='play';o.classList.toggle('full-screen',state.phase==='finish');
+ if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>SKI UTAH</h1><p>Classroom Snake</p><p class="secondary">Guide Blake and his two students. Collect coins to grow the class. Avoid trees and your own line!</p><div>▶ Start</div></div>';
+ if(state.phase==='finish'){bank();const win=state.reason==='FULL CLASS!';o.innerHTML='<section class="panel full finish-panel"><div class="topline"><span class="title">'+(win?'FULL CLASS!':'OOF! GAME OVER')+'</span><span>'+(win?'✓':'')+'</span></div><div class="scorecard"><div><span>Class size</span><span>'+ (state.snake.length-1)+' students</span></div><div><span>Coins caught</span><span>'+state.catches+'</span></div><div class="score-total"><span>SCORE / BEST</span><span>'+state.catches+' / '+record.best+'</span></div><div class="run-stats"><span>TIME <b>'+(state.time/1000).toFixed(1)+'s</b></span><span>DEMO COINS <b>'+record.demoCoins+'</b></span></div><div class="score-reward"><span>'+(earned?'<img src="assets/coin.png" alt="Coin"> +1 NEW RECORD!':win?'Board complete':'Try again!')+'</span><span>A · Replay</span></div></div><div class="mini">Fictional minigame · Demo only</div></section>'}
+}
+function rect(c,x,y,w,h){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function drawSprite(name,x,y,size){let i=imgs[name];if(!i?.complete||!i.naturalWidth)return;let k=Math.min(size/i.naturalWidth,size/(i.naturalHeight||i.naturalWidth)),w=Math.max(1,Math.round(i.naturalWidth*k)),h=Math.max(1,Math.round((i.naturalHeight||i.naturalWidth)*k));g.drawImage(i,Math.round(x-w/2),Math.round(y-h/2),w,h)}
+function render(){
+ rect('#d9e8ee',0,0,320,288);
+ rect('#f8fbfc',L,T,CELL*(S.W+2),CELL*(S.H+2));rect('#bdd6df',ORIGIN_X-2,ORIGIN_Y-2,CELL*S.W+4,CELL*S.H+4);
+ for(let y=0;y<S.H;y++)for(let x=0;x<S.W;x++){const tx=ORIGIN_X+x*CELL,ty=ORIGIN_Y+y*CELL;rect((x+y)%2?'#eff6f9':'#f6fafc',tx,ty,CELL,CELL);if((x*3+y*7)%9===0)rect('#dcebf0',tx+8,ty+9,3,1)}
+ for(let y=-1;y<=S.H;y++)for(let x=-1;x<=S.W;x++)if(x===-1||x===S.W||y===-1||y===S.H){
+  let cx=ORIGIN_X+x*CELL+CELL/2,cy=ORIGIN_Y+y*CELL+CELL/2;drawSprite('pine-small',cx,cy,CELL+1)}
+ if(state.coin){drawSprite('coin',ORIGIN_X+state.coin.x*CELL+CELL/2,ORIGIN_Y+state.coin.y*CELL+CELL/2,13)}
+ // Distinct upright student silhouettes follow Blake's grid heading in exact order.
+ for(let i=state.snake.length-1;i>=0;i--){let p=state.snake[i],x=ORIGIN_X+p.x*CELL+CELL/2,y=ORIGIN_Y+p.y*CELL+CELL/2;rect('#b8d1db',x-6,y+6,12,2);drawSprite(i?'student-'+(1+((i-1)%4))+'-'+p.dir:'blake-'+p.dir,x,y,i?19:21)}
+ let hud=$('hud');hud.hidden=state.phase!=='play'||menuOpen;let txt='<span>CLASS '+(state.snake.length-1)+'</span><span>COINS '+state.catches+'</span><span>BEST '+record.best+'</span>';if(txt!==lastHud){lastHud=txt;hud.innerHTML=txt}
+ $('hint').textContent=state.phase==='play'?'D-pad · Guide the class · MENU Pause':state.phase==='finish'?'A · Replay':'A · Start';
+}
+function drawMenu(){const o=$('overlay');o.hidden=false;o.classList.remove('full-screen');o.innerHTML='<div class="panel"><h1>MENU</h1>'+['Resume','Restart','Instructions'].map((label,i)=>'<div class="pick-row '+(menuCursor===i?'current':'')+'">'+(menuCursor===i?'▶ ':'　')+label+'</div>').join('')+'<p class="secondary">A select · B back</p></div>'}
+function closeMenu(){menuOpen=false;last=performance.now();shown='';updatePanel()}
+function toggleMenu(){if(menuOpen){closeMenu();return}if(state.phase!=='play')return;menuOpen=true;menuCursor=0;drawMenu()}
+function control(k){if(menuOpen){if(k==='b')closeMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?2:1))%3;drawMenu()}else if(k==='a'){if(menuCursor===0)closeMenu();else{let again=menuCursor===1;reset();if(again)start()}}return}
+ if(k==='a'&&(state.phase==='intro'||state.phase==='finish')){if(state.phase==='finish')reset();start()}else S.turn(state,k)}
+const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',a:'a',z:'a',b:'b',x:'b',Enter:'a',Escape:'b'};
+const pointers=new Map();for(let b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,b);b.classList.add('on');control(b.dataset.key)});const release=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);b.classList.remove('on')};b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release)}
+window.addEventListener('keydown',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)control(k)}});window.addEventListener('blur',()=>{for(const b of pointers.values())b.classList.remove('on');pointers.clear();if(state.phase==='play'&&!menuOpen)toggleMenu()});
+$('m').onclick=toggleMenu;
+function frame(t){let dt=Math.min(100,Math.max(0,t-last));last=t;if(!menuOpen)S.tick(state,dt);updatePanel();render();requestAnimationFrame(frame)}updatePanel();requestAnimationFrame(frame);

@@ -1,0 +1,27 @@
+const assert=require('node:assert/strict'),S=require('../dist/ski-utah/engine.js'),fs=require('node:fs'),vm=require('node:vm');
+const fresh=()=>{let s=S.create(10);S.start(s);return s},key=p=>p.x+','+p.y;
+let s=fresh();assert.equal(s.snake.length,3);assert.equal(s.snake.filter(p=>p.student).length,2);assert.ok(!s.snake.some(p=>key(p)===key(s.coin)));
+assert.equal(S.turn(s,'left'),false,'180 reverse ignored');assert.equal(s.phase,'play');assert.equal(s.heading,'right');assert.equal(S.turn(s,'up'),true);assert.equal(S.turn(s,'left'),false,'only one turn per step');S.tick(s,S.STEP_MS-1);assert.equal(s.snake[0].y,5);S.tick(s,1);assert.equal(s.snake[0].y,4);assert.equal(s.heading,'up');assert.equal(S.turn(s,'down'),false);
+for(let i=1;i<=100;i++){let q=S.create(i);assert.ok(q.coin.x>=0&&q.coin.x<S.W&&q.coin.y>=0&&q.coin.y<S.H);assert.ok(!q.snake.some(p=>key(p)===key(q.coin)))}
+s=fresh();s.coin={x:6,y:5};assert.ok(S.step(s));assert.equal(s.snake.length,4);assert.equal(s.catches,1);assert.equal(s.snake.filter(p=>p.student).length,3);assert.ok(!s.snake.some(p=>key(p)===key(s.coin)));
+s.coin={x:7,y:5};S.step(s);assert.equal(s.snake.length,5);assert.equal(s.catches,2);
+s=fresh();s.coin={x:0,y:0};for(let i=0;i<8&&s.phase==='play';i++)S.step(s);assert.equal(s.phase,'finish');assert.equal(s.reason,'Trees');
+let square=[{x:3,y:3,dir:'up',student:0},{x:3,y:4,dir:'up',student:1},{x:2,y:4,dir:'right',student:2},{x:2,y:3,dir:'up',student:3}];s=fresh();s.snake=square;s.heading='up';s.coin={x:8,y:8};S.turn(s,'left');assert.equal(S.step(s),true,'vacated tail legal');assert.equal(s.phase,'play');assert.equal(key(s.snake[0]),'2,3');assert.equal(s.snake.length,4);
+s=fresh();s.snake=[...square,{x:2,y:2,dir:'down',student:4}];s.heading='up';s.coin={x:8,y:8};S.turn(s,'left');assert.equal(S.step(s),false,'non-tail body collision');assert.equal(s.reason,'Student collision');
+s=fresh();s.snake=square;s.heading='up';s.coin={x:2,y:3};S.turn(s,'left');assert.equal(S.step(s),false,'tail not vacated on growth');
+const route=[];for(let y=0;y<S.H;y++)for(let i=0;i<S.W;i++)route.push({x:y%2?S.W-1-i:i,y,dir:y%2?'left':'right'});let target=route.at(-1);s=fresh();s.snake=route.slice(0,-1).reverse().map((p,i)=>({...p,student:i}));s.heading='left';s.coin=target;assert.ok(S.step(s));assert.equal(s.snake.length,S.W*S.H);assert.equal(s.phase,'finish');assert.equal(s.reason,'FULL CLASS!');assert.equal(s.coin,null);
+let r=S.bankRecord(null,0);assert.equal(r.earned,0);r=S.bankRecord(r,3);assert.deepEqual(r,{best:3,demoCoins:1,earned:1});r=S.bankRecord(JSON.parse(JSON.stringify(r)),3);assert.deepEqual(r,{best:3,demoCoins:1,earned:0});r=S.bankRecord(r,2);assert.equal(r.earned,0);r=S.bankRecord(r,4);assert.deepEqual(r,{best:4,demoCoins:2,earned:1});
+console.log('PASS grid steps, two initial students, one student per catch, empty spawns, ignored reversal, tail-vacate, tree/body collision, unbeatable full-board win and strict record ties/reload.');
+let raf,draws=[],events={},nodes=new Map(),store=new Map();let g=new Proxy({}, {get:(o,k)=>o[k]||((...args)=>{if(k==='drawImage')draws.push(args[0].src)}),set:(o,k,v)=>(o[k]=v,true)});
+function el(id){if(!nodes.has(id))nodes.set(id,{getContext:()=>g,classList:{add(){},remove(){},toggle(){}},addEventListener(k,h){this[k]=h},setPointerCapture(){}});return nodes.get(id)}
+let buttons=['up','down','left','right','a','b'].map(k=>Object.assign(el(k),{dataset:{key:k}}));
+let ctx=vm.createContext({SkiUtah:S,document:{getElementById:el,querySelectorAll:()=>buttons},window:{addEventListener:(n,h)=>events[n]=h},Image:class{constructor(){this.complete=true;this.naturalWidth=18;this.naturalHeight=20}},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},performance:{now:()=>0},requestAnimationFrame:h=>raf=h});
+vm.runInContext(fs.readFileSync('dist/ski-utah/game.js','utf8'),ctx);let run=s=>vm.runInContext(s,ctx);let e={pointerId:1,preventDefault(){}};
+function press(k){el(k).pointerdown(e);el(k).pointerup(e)}
+assert.match(el('overlay').innerHTML,/SKI UTAH/);press('a');assert.equal(run('state.phase'),'play');assert.equal(run('state.snake.length'),3);
+press('left');assert.equal(run('state.queued'),null);press('up');for(let i=1;i<=18;i++)raf(i*16);assert.equal(run('state.snake[0].y'),4);assert.ok(draws.some(d=>d.includes('blake-up.png')));assert.ok(draws.some(d=>d.includes('student-1-right.png')));assert.ok(draws.some(d=>d.includes('student-2-right.png')));assert.ok(draws.some(d=>d.includes('pine-small.png')));
+el('m').onclick();assert.equal(run('menuOpen'),true);let pos=run('state.snake[0].y');for(let i=19;i<=40;i++)raf(i*16);assert.equal(run('state.snake[0].y'),pos);press('b');assert.equal(run('menuOpen'),false);
+run('state.catches=4;state.phase="finish";state.reason="Trees"');raf(700);assert.match(el('overlay').innerHTML,/OOF! GAME OVER/);assert.match(el('overlay').innerHTML,/NEW RECORD/);assert.equal(JSON.parse(store.get('ski-utah-demo-record-v1')).demoCoins,1);
+raf(716);assert.equal(JSON.parse(store.get('ski-utah-demo-record-v1')).demoCoins,1);press('a');assert.equal(run('state.phase'),'play');assert.equal(run('state.snake.length'),3);assert.equal(run('state.catches'),0);
+assert.match(fs.readFileSync('dist/ski-utah/index.html','utf8'),/<footer><small>SKI UTAH DEMO<\/small><button id="m">MENU<\/button><small>\/{7}<\/small><\/footer>/);
+console.log('PASS physical controls, approved sprites, tree boundary, discrete draw, pause/resume, original console and one record payout/replay.');
