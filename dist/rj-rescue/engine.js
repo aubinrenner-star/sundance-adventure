@@ -1,13 +1,13 @@
 'use strict';
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.RJRescue=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
 const W=10,H=8,START={x:4,y:7},DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]},target=(s,x,y)=>s.targets.some(([tx,ty])=>x===tx&&y===ty),valid=(x,y)=>x>=0&&x<W&&y>=0&&y<H;
-const LEVELS=[{name:'Easy',depth:1,range:2,cols:3,rows:2,rollSpeed:3.9,rollDelay:3.0,maxRolls:1},{name:'Standard',depth:2,range:2,cols:3,rows:3,rollSpeed:4.5,rollDelay:1.65,maxRolls:2},{name:'Hard',depth:3,range:1,cols:4,rows:3,rollSpeed:5.4,rollDelay:1.05,maxRolls:3}];
+const LEVELS=[{name:'Easy',depth:1,range:3,cols:3,rows:2,rollSpeed:3.9,rollDelay:3.0,maxRolls:1},{name:'Medium',depth:2,range:2,cols:3,rows:3,rollSpeed:4.5,rollDelay:1.65,maxRolls:2},{name:'Hard',depth:3,range:2,cols:4,rows:3,rollSpeed:5.4,rollDelay:1.05,maxRolls:3}];
 function create(seed=(Date.now()^Math.floor(Math.random()*0xffffffff))>>>0,level=1){
  level=Math.max(0,Math.min(2,Math.round(level)||0));const cfg=LEVELS[level];const s={level,grid:[],goal:null,targets:[],discovered:false,x:START.x,y:START.y,facing:'up',phase:'intro',time:0,held:new Set(),moveAt:0,digAt:0,stun:0,immune:0,nextRoll:cfg.rollDelay,activeRolls:[],edgeBag:[],notice:'',noticeUntil:0,anim:null,scoops:0,bumps:0,rolls:0,seed:(seed>>>0)||1};
  // RJ is hidden independently of the visible snow depths. Every spot is reachable.
  const spot=rand(s,24);s.goal={x:2+spot%6,y:1+Math.floor(spot/6)};
  s.targets=Array.from({length:cfg.rows},(_,y)=>Array.from({length:cfg.cols},(_,x)=>[s.goal.x+x-1,s.goal.y+y-1])).flat();
- s.grid=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>y===7?0:y===6?(x>1&&x<8?1+rand(s,2):0):(x===0||x===9?1+rand(s,2):cfg.depth+rand(s,cfg.range))));
+ s.grid=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>y===7?0:y===6?(x>1&&x<8?cfg.depth+rand(s,cfg.range):0):cfg.depth+rand(s,cfg.range)));
  return s
 }
 function rand(s,n){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.seed%n}

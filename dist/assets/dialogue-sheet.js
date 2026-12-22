@@ -311,7 +311,7 @@ const sundanceDialogueRows=Object.freeze({
   "rj.dig": "Dig RJ out",
   "rj.leave": "Keep riding",
   "rj.get.kit": "Go get the kit",
-  "rj.rescued": "RJ: Thanks, Dad! I’m okay!",
+  "rj.rescued": "RJ: I meant to do that.",
   "rj.rescued.blake": "Blake: Glad you’re in one piece.",
   "kids.found.question": "Aubin: Have you found RJ yet?",
   "kids.found.yes": "Blake: Yep.",

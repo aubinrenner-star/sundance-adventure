@@ -2,7 +2,7 @@
 const E=RJRescue,$=id=>document.getElementById(id),g=$('screen').getContext('2d');g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
 const embedded=new URLSearchParams(location.search).get('embedded')==='1'&&window.parent!==window;
 if(embedded)document.documentElement.classList.add('embedded');
-let chosenLevel=1;let session='',sent=false,state=E.create(undefined,chosenLevel),last=performance.now(),menu=false,menuIndex=0,instructions=false,hostPaused=false,shown='';
+let chosenLevel=embedded?1:0;let session='',sent=false,state=E.create(undefined,chosenLevel),last=performance.now(),menu=false,menuIndex=0,instructions=false,hostPaused=false,shown='';
 const art={};for(let id of ['blake','rj-buried','rj-rescued']){let im=new Image();im.src='assets/'+id+'.png';art[id]=im}
 function send(type,extra={}){if(embedded)window.parent.postMessage({type,session,...extra},location.origin)}
 function finish(outcome){if(embedded){if(sent||!session)return;sent=true;send('sundance-rj-complete',{outcome});return}
@@ -12,9 +12,9 @@ function reset(){state=E.create(undefined,chosenLevel);menu=false;instructions=f
 function panel(){
  let s=state.phase,signature=[s,menu,menuIndex,instructions,session,sent,chosenLevel].join('|');if(signature===shown)return;shown=signature;let o=$('overlay');o.hidden=!menu&&s==='dig'||!menu&&s==='pop';
  if(o.hidden)return;
- if(instructions){o.innerHTML='<div class="panel"><h1>HOW TO DIG</h1><p>D-pad moves and aims.</p><p>A clears snow ahead. Search the snow for RJ. Packed snow takes up to three scoops.</p><p>Watch for rolling snowballs and fresh drifts!</p><p class="secondary">B · Back</p></div>';return}
+ if(instructions){o.innerHTML='<div class="panel"><h1>HOW TO DIG</h1><p>D-pad moves and aims.</p><p>A clears snow ahead. Search the snow for RJ. Easy 1–3 scoops, Medium 2–3, Hard 3–4.</p><p>Amber lines warn you. Move into another row or column to dodge.</p><p class="secondary">B · Back</p></div>';return}
  if(menu){o.innerHTML='<div class="panel"><h1>PAUSED</h1>'+['Resume','Instructions','Start over','Leave'].map((x,i)=>'<div class="row '+(i===menuIndex?'current':'')+'">'+(i===menuIndex?'▶ ':'　')+x+'</div>').join('')+'<p class="secondary">A · Confirm</p></div>';return}
- if(s==='intro')o.innerHTML='<div class="panel"><h1>DIG RJ OUT!</h1><p>Bishop’s Bowl</p><p class="secondary">RJ is hidden! Find him, then dig him free.</p>'+(!embedded?'<p>◀ '+E.LEVELS[chosenLevel].name+' ▶</p>':'')+'<div>'+(embedded&&!session?'Getting the shovel…':'▶ A · Start')+'</div></div>';
+ if(s==='intro')o.innerHTML='<div class="panel"><h1>DIG RJ OUT!</h1><p>Bishop’s Bowl</p><p class="secondary">RJ is stuck. Find him, then dig him free.</p>'+(!embedded?'<div class="difficulty-options">'+E.LEVELS.map((level,i)=>'<span class="'+(i===chosenLevel?'current':'')+'">'+level.name+'</span>').join('')+'</div>':'')+'<div class="start-row">'+(embedded&&!session?'Getting the shovel…':'Start')+'</div></div>';
  else if(s==='finish')o.innerHTML='<div class="panel"><h1>RJ IS FREE!</h1><div>Snow scoops: '+state.scoops+'</div><div>Snowball bumps: '+state.bumps+'</div><div>✓ Rescue complete</div><p>'+ (embedded?'A · Continue riding':'A · Play again')+'</p>'+(embedded?'':'<p class="secondary">B · Leave</p>')+'</div>';
  else if(s==='exited')o.innerHTML='<div class="panel"><h1>BISHOP’S BOWL</h1><p>Rescue practice ended.</p><p>▶ A · Play again</p></div>';
 }
@@ -23,7 +23,7 @@ function control(k,down){
  if(sent||hostPaused)return;if(k==='menu'){if(down)toggle();return}if(!down){E.input(state,k,false);return}
  if(instructions){if(k==='b'||k==='a'){instructions=false;shown='';panel()}return}
  if(menu){if(k==='b'){toggle();return}if(k==='up'||k==='down'){menuIndex=(menuIndex+(k==='up'?3:1))%4;panel();return}if(k==='a'){if(menuIndex===0)toggle();else if(menuIndex===1){instructions=true;panel()}else if(menuIndex===2){reset();E.start(state);panel()}else finish('quit')}return}
- if(state.phase==='intro'){if(!embedded&&['left','right','up','down'].includes(k)){chosenLevel=(chosenLevel+(['right','down'].includes(k)?1:2))%3;state=E.create(undefined,chosenLevel);panel();return}if(k==='a'&&(!embedded||session)){E.start(state);panel()}else if(k==='b')finish('quit');return}
+ if(state.phase==='intro'){if(!embedded&&['left','right','up','down'].includes(k)){chosenLevel=Math.max(0,Math.min(2,chosenLevel+(['right','down'].includes(k)?1:-1)));state=E.create(undefined,chosenLevel);panel();return}if(k==='a'&&(!embedded||session)){E.start(state);panel()}else if(k==='b')finish('quit');return}
  if(state.phase==='finish'){if(k==='a'){if(embedded)finish('rescued');else reset()}else if(k==='b'){if(embedded)finish('rescued');else finish('quit')}return}
  if(state.phase==='exited'){if(k==='a')reset();return}
  if(state.phase==='dig'&&k==='b'){toggle();return}E.input(state,k,true)

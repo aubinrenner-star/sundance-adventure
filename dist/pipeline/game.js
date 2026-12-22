@@ -1,12 +1,13 @@
 'use strict';
 const P=Pipeline,$=id=>document.getElementById(id),canvas=$('screen'),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
 const embedded=!!window.parent&&window.parent!==window&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('embedded')==='1';
-let parentReady=!embedded,parentPaused=false,parentDone=false,entryOffset=0,available=P.TRICKS,allowedSlots=4,coinAllowance=3,lastHealth=5;
+let parentReady=!embedded,parentPaused=false,parentDone=false,entryOffset=0,available=P.TRICKS,allowedSlots=4,coinAllowance=3,lastHealth=5,companionRJ=false;
 const send=(type,data={})=>{if(embedded)window.parent.postMessage({type,...data},location.origin)};
 const initialBest=()=>0;
 let rescueElapsed=0,lastHUD='',state=P.create(),last=performance.now(),shown='',best=0,lastMeter='',lastHint='',menuOpen=false,menuCursor=0,setupCursor=0,setupPose=null,records={time:null,height:0,coins:0,combo:0};try{if(!embedded){best=Math.max(0,Number(localStorage.getItem('pipeline-demo-best-v3'))||0);Object.assign(records,JSON.parse(localStorage.getItem('pipeline-demo-records-v3')||'{}'))}}catch{}
 const art=Object.fromEntries(['downhill','ollie','nollie','nosepress','tailpress','wipeout','pipeline-left','pipeline-right','pine-small','pine-medium','snow-boulder','coin'].map(n=>{const im=new Image();im.src='assets/'+n+'.png';return[n,im]}));
 const patrolArt=Object.fromEntries(['patrol-ski-left','patrol-ski-right','patrol-sled-empty','patrol-sled-loaded'].map(n=>{const im=new Image();im.src='../downhill/assets/'+n+'.png';return[n,im]}));
+const rjSkier=new Image();rjSkier.src='../downhill/assets/rj-standing.png';
 const baseArt=new Image();baseArt.src='../assets/world/winter/rays-lift-base.png';
 function reset(){rescueElapsed=0;lastHUD='';menuOpen=false;state=P.create();setupCursor=0;setupPose=null;shown='';lastMeter='';updatePanel()}
 function prepare(){state.phase='prepare';shown='';updatePanel()}
@@ -42,6 +43,14 @@ function renderRescue(x,y){
  updateHUD('<span>SKI PATROL RESCUE</span>'+heartHUD(0));$('hint').textContent=e<2.4?'Ski patrol is on the way…':e<3.2?'Easy, Blake. Let’s get you loaded.':'Taking you down the mountain…';$('meter').hidden=true;
 }
 function renderBase(){rect('#e5f0f6',0,0,320,288);rect('#d1e4ec',0,208,320,80);for(let i=0;i<3;i++){image('pine-medium',12+i*25,10+i*5,36,52);image('pine-medium',236+i*25,16+i*6,36,52)}if(baseArt.complete&&baseArt.naturalWidth)g.drawImage(baseArt,125,8,70,105);updateHUD('<span>RAY’S LIFT BASE</span>'+heartHUD(5));$('meter').hidden=true;$('hint').textContent='Fully healed · Ski patrol';}
+function drawRJPipeline(){
+ // A cosmetic skier in the middle of the pipe, never participating in player physics.
+ if(!companionRJ||state.phase!=='ride')return false;
+ const [x,y]=surface(.14*Math.sin(state.time*1.8),96);
+ rect('#aec7d4',x-8,y+1,16,2);
+ if(rjSkier.complete&&rjSkier.naturalWidth){const h=44,w=Math.max(1,Math.round(h*rjSkier.naturalWidth/(rjSkier.naturalHeight||h)));g.drawImage(rjSkier,Math.round(x-w/2),Math.round(y-h),w,h)}
+ return true
+}
 function render(){
  if(['rescued','exited'].includes(state.phase)){renderBase();return}
  rect('#d8e8ef',0,0,320,288);
@@ -62,6 +71,7 @@ function render(){
  let [x,y]=surface(state.x,142);
  for(let c of P.COINS){if(state.coins.has(c.id))continue;let [cx,cy]=surface(c.x,142+c.d-state.distance);cy-=c.h*30;if(cy<-16||cy>304)continue;image('coin',cx-7,cy-7,14,14)}
  if(state.phase==='rescue'){renderRescue(x,y);return}
+ drawRJPipeline();
  if(state.air){let q=state.air,f=q.t/q.duration;heightShadow(x,y);y-=P.currentHeight(state)*30;image(q.trick||'downhill',x-39,y-39,78,78)}
  else if(state.crash>0)image('wipeout',x-40,y-40,80,80);
  else{heightShadow(x,y);image('downhill',x-40,y-40,80,80);}
@@ -117,7 +127,7 @@ $('m').onclick=toggleMenu;
 function frame(t){const dt=Math.min(.06,Math.max(0,(t-last)/1000));if(parentReady&&!parentPaused&&!parentDone&&!menuOpen){if(state.phase==='rescue'){rescueElapsed+=dt;if(rescueElapsed>=6.2){if(embedded){parentDone=true;send('sundance-pipeline-rescue',{previousHealth:0,health:5})}else{state.health=5;state.phase='rescued';state.held.clear();shown=''}}}else P.tick(state,dt);if(embedded&&state.health!==lastHealth){lastHealth=state.health;send('sundance-pipeline-health',{health:state.health})}}last=t;updatePanel();render();requestAnimationFrame(frame)}updatePanel();requestAnimationFrame(frame);
 if(embedded){
  window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==location.origin||!e.data||typeof e.data!=='object')return;const m=e.data;
- if(m.type==='sundance-pipeline-init'&&!parentReady){available=P.TRICKS.filter(t=>Array.isArray(m.learned)&&m.learned.includes(t.id));allowedSlots=Math.min(4,available.length);state.slotCount=allowedSlots;state.health=Math.max(1,Math.min(5,Math.round(Number(m.health)||5)));lastHealth=state.health;entryOffset=Math.max(0,Math.min(P.LENGTH-100,Math.round(Number(m.offset)||0)));state.distance=entryOffset;coinAllowance=Math.max(0,Math.min(3,Math.floor(Number(m.coinAllowance)||0)));best=Math.max(0,Math.floor(Number(m.best)||0));for(let id of ['downhill','ollie','nollie','nosepress','tailpress','wipeout'])if(typeof m.frames?.[id]==='string'&&m.frames[id].startsWith('data:image/png'))art[id].src=m.frames[id];parentReady=true;shown='';updatePanel()}
+ if(m.type==='sundance-pipeline-init'&&!parentReady){available=P.TRICKS.filter(t=>Array.isArray(m.learned)&&m.learned.includes(t.id));allowedSlots=Math.min(4,available.length);state.slotCount=allowedSlots;state.health=Math.max(1,Math.min(5,Math.round(Number(m.health)||5)));lastHealth=state.health;companionRJ=m.companionRJ===true;entryOffset=Math.max(0,Math.min(P.LENGTH-100,Math.round(Number(m.offset)||0)));state.distance=entryOffset;coinAllowance=Math.max(0,Math.min(3,Math.floor(Number(m.coinAllowance)||0)));best=Math.max(0,Math.floor(Number(m.best)||0));for(let id of ['downhill','ollie','nollie','nosepress','tailpress','wipeout'])if(typeof m.frames?.[id]==='string'&&m.frames[id].startsWith('data:image/png'))art[id].src=m.frames[id];parentReady=true;shown='';updatePanel()}
  else if(m.type==='sundance-pipeline-key'&&parentReady&&['up','down','left','right','a','b'].includes(m.key))control(m.key,m.down===true);
  else if(m.type==='sundance-pipeline-pause'){parentPaused=m.paused===true;state.held.clear();last=performance.now()}
  });
