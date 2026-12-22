@@ -116,7 +116,7 @@ let repeat=rideLesson(true);assert.ok(repeat.falls>0);assert.ok(repeat.pay>=0&&r
 assert.deepEqual(JSON.parse(cache.get('sundance-v10-progress')).lessonProgress,{solo:1,group:2});
 let finalCoins=run('coins');
 run("screen='quests';questView=0;cursor=0");assert.equal(run('groupedQuests().length'),0);run("change('r')");assert.equal(run('groupedQuests().length'),2);run("cursor=1;select()");assert.equal(run('screen'),'questDetail');run('back()');assert.equal(run('cursor'),1);run('close()');
-travel('right','landmarks');for(let dest of ['edge','owl','deli','gift']){walkTo(dest);run('close()');if(dest==='deli'){assert.equal(run('area'),'deliInterior');run('move(0,1,30)');assert.equal(run('area'),'landmarks')}}travel('left','schoolApproach');
+travel('right','landmarks');for(let dest of ['edge','owl','deli','gift']){walkTo(dest);run('close()');if(dest==='deli'||dest==='owl'){assert.equal(run('area'),dest==='deli'?'deliInterior':'owlInterior');run('move(0,1,30)');assert.equal(run('area'),'landmarks')}}travel('left','schoolApproach');
 assert.equal(run('links.schoolApproach.up'),undefined);run("enter('rayBase',24,132)");run("toggleGear(starterItems[1])");assert.equal(run('equipped.pants'),false);
 walkTo('lift');assert.doesNotMatch(run('dialogue.join(" ")'),/bike helmet/i);run('cursor=1;select()');run("toggleGear(starterItems[6])");walkTo('lift');assert.match(run('dialogue[0]'),/snowboard/);run('close();toggleGear(starterItems[6])');
 run("screen='bag';bagCategory=2;cursor=1;select();select();back();back();close()");assert.equal(run('equipped.helmet'),true);

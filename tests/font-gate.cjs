@@ -3,7 +3,7 @@ const root=process.argv[2]||path.join(__dirname,'..');
 const variants=['index.html','sprite-repair-v14.html','new-game.html'];
 async function launch(name,fail=false){
  const html=fs.readFileSync(path.join(root,'dist',name),'utf8');
- const source=fs.readFileSync('dist/assets/dialogue-sheet.js','utf8')+'\n'+html.split('<script>')[1].split('</script>')[0];
+ const source=['dialogue-sheet','lift-ride-v35','trail-routes-v35','mountain-hubs-v50','bearclaw-rooms-v85','bearclaw-market-v87'].map(x=>fs.readFileSync('dist/assets/'+x+'.js','utf8')).join('\n')+'\n'+html.split('<script>')[1].split('</script>')[0];
  assert.match(html,/<link rel="preload" href="assets\/fonts\/monogram-extended.ttf" as="font" type="font\/ttf" crossorigin>/);
  assert.match(html,/font-display:block/);assert.doesNotMatch(html,/font-display:swap/);
  assert.match(html,/main\[data-game-font-pending\]\{visibility:hidden\}/);
@@ -12,7 +12,7 @@ async function launch(name,fail=false){
  const noop=()=>{},photos=[];
  const canvas=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});
  Object.assign(canvas,{fillText:(text,x,y)=>photos.push({text,x,y,font:canvas.font})});
- const elem=()=>({style:{},classList:{add:noop,remove:noop},getContext:()=>canvas,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true});
+ const elem=()=>({style:{},classList:{add:noop,remove:noop,toggle:noop},getContext:()=>canvas,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true});
  let fontResolve,fontReject,raf=0,fontsCalls=0;
  const fontAwait=new Promise((resolve,reject)=>{fontResolve=resolve;fontReject=reject});
  const elements=new Map(),saves=new Map(), removed=[];

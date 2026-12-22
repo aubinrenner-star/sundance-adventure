@@ -8,7 +8,7 @@ const BEARCLAW_MENU=Object.freeze([
 ]);
 let nachoSession=null,nachoRecord={best:0,height:0,welcomed:false},nachoSeq=0;
 const nachoKeys={u:'up',d:'down',l:'left',r:'right',a:'a',b:'b',m:'menu'};
-function bearclawTalk(){const first=!nachoRecord.welcomed;nachoRecord.welcomed=true;if(first&&!saveProgress())nachoRecord.welcomed=false;say([first?'Hey, Blake! Great season. Nachos on me!':'Nachos again, Blake? Here you go!'],[{label:'Complimentary nachos',action:()=>purchaseBearclaw(BEARCLAW_MENU[0])},{label:'View menu',action:()=>openBrowse('bearclaw')},sunOption('bearclaw',bearclawTalk),{label:'Leave',action:close}])}
+function bearclawTalk(){const first=!nachoRecord.welcomed;nachoRecord.welcomed=true;if(first&&!saveProgress())nachoRecord.welcomed=false;say([first?'Hey, Blake! Great season. Nachos on me!':'Nachos again, Blake? Here you go!'],[...(typeof brettCounterOptions==='function'?brettCounterOptions():[]),{label:'Complimentary nachos',action:()=>purchaseBearclaw(BEARCLAW_MENU[0])},{label:'View menu',action:()=>openBrowse('bearclaw')},sunOption('bearclaw',bearclawTalk),{label:'Leave',action:close}])}
 function confirmBearclaw(it){const ret=()=>{screen='browseDetail';cursor=0};say([it.id==='nachos'?'Nachos on the house, Blake!':it.name+' for '+it.price+' coins?'],[{label:it.id==='nachos'?'Stack nachos':'Buy · '+it.price+' coins',action:()=>purchaseBearclaw(it)},{label:'Not now',action:ret}],false,null,ret)}
 function purchaseBearclaw(it){
  if(area!=='bearclawInterior'||nachoSession||!BEARCLAW_MENU.includes(it))return false;

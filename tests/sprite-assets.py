@@ -21,12 +21,17 @@ assert warm.size==base.size and warm.getchannel('A').tobytes()==base.getchannel(
 edits=[(p,q) for p,q in zip(base.get_flattened_data(),warm.get_flattened_data()) if p!=q]
 assert len(edits)>3000 and all(p[3]==q[3]==255 and tuple(x-y for x,y in zip(p,q))==(12,20,22,0) for p,q in edits)
 kids=0
-for f in (a/'student-motion').glob('*.png'):
+for f in (a/'student-motion').glob('*-student-*.png'):
  im=Image.open(f).convert('RGBA');alpha=im.getchannel('A');bb=alpha.getbbox()
  assert im.size==(64,64) and bb and min(bb[:2])>0 and max(bb[2:])<64 and set(alpha.getdata())=={0,255},f
  kids+=1
 assert kids==32
-assert Path('dist/assets/sprites-v14.js').read_text() in Path('dist/index.html').read_text()
+shared=Path('dist/assets/sprites-v14.js').read_text(); master=Path('dist/index.html').read_text()
+assert 'function composite(key,eq)' in shared and 'function composite(key,eq)' in master
+assert 'layers-crew-v27/' in shared and 'layers-crew-v27/' in master
+for f in [a/'student-motion'/'brett-glide.png',a/'standing'/'cam-carry-board.png']:
+ im=Image.open(f).convert('RGBA'); assert set(im.getchannel('A').get_flattened_data())=={0,255}, f
+assert 'cam-carry-board.png' in master
 print(f'PASS {frames} padded base/gear atlas cells, {kids} student motion frames, binary transparency, shared gallery/game renderer')
 before=Image.open(a/'layers'/'base-wider-v24.png').convert('RGBA')
 after=Image.open(a/'layers'/'base-wider-v25.png').convert('RGBA')

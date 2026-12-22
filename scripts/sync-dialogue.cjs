@@ -1,5 +1,5 @@
 'use strict';
-// Input: native Sheets connector values for Live Dialogue!A4:E400, as
+// Input: native Sheets connector values for Live Dialogue!A4:E500, as
 // either the values array or the get_spreadsheet_range result object.
 // No spreadsheet credentials, draft rows or connector metadata go into dist.
 const fs=require('node:fs');
@@ -19,7 +19,7 @@ const camDictionary=fs.readFileSync("dist/index.html","utf8").match(/const camTr
 for(const [,key] of camDictionary.matchAll(/^[ \t]*'(cam\.trip\.[^']+)':/gm))required.add(key);
 const input=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
 const rows=(Array.isArray(input)?input:input.values);
-assert.deepEqual(rows[0],['Stable key','Area / speaker','Type','In-game wording','Substitutions (leave intact)'],'Read only Live Dialogue!A4:E400');
+assert.deepEqual(rows[0],['Stable key','Area / speaker','Type','In-game wording','Substitutions (leave intact)'],'Read only Live Dialogue!A4:E500');
 const pack=Object.create(null);
 for(const [key,,kind,wording,notes=''] of rows.slice(1)){
  if(!key||['talk.unload.line.1','talk.unload.line.2'].includes(key))continue; // legacy old run entry, superseded by Midway choice; preserve archived sheet rows

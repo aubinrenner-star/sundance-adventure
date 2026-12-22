@@ -10,7 +10,7 @@ let rescueElapsed=0,lastHUD='',state=P.create(),last=performance.now(),shown='',
 const art=Object.fromEntries(['downhill','ollie','nollie','nosepress','tailpress','wipeout','tamedog-pop','tamedog-invert','tamedog-land','pipeline-left','pipeline-right','pine-small','pine-medium','snow-boulder','coin'].map(n=>{const im=new Image();im.src='assets/'+n+'.png';return[n,im]}));
 const patrolArt=Object.fromEntries(['patrol-ski-left','patrol-ski-right','patrol-sled-empty','patrol-sled-loaded'].map(n=>{const im=new Image();im.src='../downhill/assets/'+n+'.png';return[n,im]}));
 const rjSkier=new Image();rjSkier.src='../downhill/assets/rj-standing.png';
-const camRider=new Image();camRider.src='../assets/world/cam.png';
+const camRider=new Image();camRider.src='../assets/world/cam.png';let brettRiding=false;const brettRider=new Image();brettRider.src='../assets/characters/student-motion/brett-glide.png';
 const ollieSkier=new Image();ollieSkier.src='../assets/characters/Ollie-Standing-on-Skis.png';
 const ollieGlide=new Image();ollieGlide.src='../assets/characters/Ollie-Ski-Glide.png';
 const baseArt=new Image();baseArt.src='../assets/world/winter/rays-lift-base.png';
@@ -63,9 +63,9 @@ function ollieCarveX(time){return -.30+.24*Math.sin(time*1.05+.7)}
 function camCarveX(time){return .40+.22*Math.sin(time*.9+.3)}
 function drawCamPipeline(){
  // Cam's outing is cosmetic, never a second player's wall launch or prize.
- if(!companionCam||parentDone||state.phase!=='ride'||!camRider.complete||!camRider.naturalWidth)return false;
- const [x,y]=surface(camCarveX(state.time),companionRJ?56:94),h=62,w=Math.max(1,Math.round(h*camRider.naturalWidth/(camRider.naturalHeight||h)));
- rect('#aec7d4',x-9,y+1,18,2);g.drawImage(camRider,Math.round(x-w/2),Math.round(y-h),w,h);return true
+ const rider=brettRiding?brettRider:camRider;if(!companionCam||parentDone||state.phase!=='ride'||!rider.complete||!rider.naturalWidth)return false;
+ const [x,y]=surface(camCarveX(state.time),companionRJ?56:94),h=62,w=Math.max(1,Math.round(h*rider.naturalWidth/(rider.naturalHeight||h)));
+ rect('#aec7d4',x-9,y+1,18,2);g.drawImage(rider,Math.round(x-w/2),Math.round(y-h),w,h);return true
 }
 function drawOlliePipeline(){
  // A gentle cosmetic skier line, never part of wall launches or player scoring.
@@ -158,7 +158,7 @@ function frame(t){const dt=Math.min(.06,Math.max(0,(t-last)/1000));if(parentRead
 if(!embedded)pipeAudioScene();
 if(embedded){
  window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==location.origin||!e.data||typeof e.data!=='object')return;const m=e.data;
- if(m.type==='sundance-pipeline-init'&&!parentReady){P.configureBrett(state,m.brettChallengeActive===true,m.tamedogLocked===true);available=P.TRICKS.filter(t=>(Array.isArray(m.learned)&&m.learned.includes(t.id))&&!(t.id==='tamedog'&&state.tamedogLocked));allowedSlots=Math.min(4,available.length);state.slotCount=allowedSlots;state.health=Math.max(1,Math.min(5,Math.round(Number(m.health)||5)));lastHealth=state.health;companionRJ=m.companionRJ===true;companionOllie=m.companionOllie===true;companionCam=m.companionCam===true;entryOffset=Math.max(0,Math.min(P.LENGTH-100,Math.round(Number(m.offset)||0)));state.distance=entryOffset;coinAllowance=Math.max(0,Math.min(3,Math.floor(Number(m.coinAllowance)||0)));best=Math.max(0,Math.floor(Number(m.best)||0));for(let id of ['downhill','ollie','nollie','nosepress','tailpress','wipeout','tamedog-pop','tamedog-invert','tamedog-land'])if(typeof m.frames?.[id]==='string'&&m.frames[id].startsWith('data:image/png'))art[id].src=m.frames[id];parentReady=true;pipeAudioScene();shown='';updatePanel()}
+ if(m.type==='sundance-pipeline-init'&&!parentReady){P.configureBrett(state,m.brettChallengeActive===true,m.tamedogLocked===true);available=P.TRICKS.filter(t=>(Array.isArray(m.learned)&&m.learned.includes(t.id))&&!(t.id==='tamedog'&&state.tamedogLocked));allowedSlots=Math.min(4,available.length);state.slotCount=allowedSlots;state.health=Math.max(1,Math.min(5,Math.round(Number(m.health)||5)));lastHealth=state.health;companionRJ=m.companionRJ===true;companionOllie=m.companionOllie===true;brettRiding=m.companionBrett===true;companionCam=m.companionCam===true||brettRiding;entryOffset=Math.max(0,Math.min(P.LENGTH-100,Math.round(Number(m.offset)||0)));state.distance=entryOffset;coinAllowance=Math.max(0,Math.min(3,Math.floor(Number(m.coinAllowance)||0)));best=Math.max(0,Math.floor(Number(m.best)||0));for(let id of ['downhill','ollie','nollie','nosepress','tailpress','wipeout','tamedog-pop','tamedog-invert','tamedog-land'])if(typeof m.frames?.[id]==='string'&&m.frames[id].startsWith('data:image/png'))art[id].src=m.frames[id];parentReady=true;pipeAudioScene();shown='';updatePanel()}
  else if(m.type==='sundance-pipeline-key'&&parentReady&&['up','down','left','right','a','b'].includes(m.key))control(m.key,m.down===true);
  else if(m.type==='sundance-pipeline-pause'){parentPaused=m.paused===true;state.held.clear();last=performance.now()}
  });

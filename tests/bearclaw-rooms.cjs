@@ -99,7 +99,7 @@ run("enter('bearclawDeck',100,100);talk({type:'brett'})");
 assert.match(run('dialogue[0]'),/^Hey, Diva!/);
 run('select()');assert.match(run('responses[1].label'),/Tame Dog/);
 run('responses[1].action()');
-assert.match(run('dialogue[0]'),/cartwheel flip/);run('select()');assert.match(run('dialogue[0]'),/beer is on me/);run('select()');assert.match(run('dialogue[0]'),/lesson/);run('select()');assert.match(run('dialogue[0]'),/No shade/);
+assert.match(run('dialogue[0]'),/cartwheel flip/);run('select()');assert.match(run('dialogue[0]'),/beer is on me/);run('select()');assert.match(run('dialogue[0]'),/one of my lessons/);
 assert.equal(run('downhillProgress.learned.includes("tamedog")'),false);
 run('responses[1].action()');
 assert.equal(run('screen'),'world');

@@ -15,6 +15,7 @@ const SundanceLiftRide = (() => {
     approved: load(root + 'blake-seated-chairlift-open-rear.png'),
     blakeFallback: load(root + 'blake-seated-rear-fallback.png'),
     cam: load(root + 'cam-seated-rear.png'),
+    brett: load(root + 'brett-seated-rear.png'),
     back: load(root + 'chair-frame-back.png'),
     front: load(root + 'chair-frame-front.png'),
     midway: load(root + 'midway-station-sign.png'),
@@ -265,6 +266,7 @@ const SundanceLiftRide = (() => {
       if (!companionImages.has(src)) companionImages.set(src, load(src));
       return companionImages.get(src);
     }
+    if(desc.id==='brett'||desc==='brett')return assets.brett;
     return desc.id === 'cam' || desc === 'cam' ? assets.cam : null;
   }
   function chair(ctx, cx, y, equipped, spriteRenderer, companion) {
