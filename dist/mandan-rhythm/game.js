@@ -10,7 +10,7 @@
  for(const k of ['carry-yard-sale-special','carry-all-mountain-snowboard','carry-splitboard','tour-splitboard'])for(const p of ['idle','step-a','step-b']){let im=new Image();im.src='../mandan-hike/assets/'+k+'-'+p+'.png';boardLayers[k+'-'+p]=im;}
  const warningSign=new Image();warningSign.src='assets/mandan-warning-sign.png';
  const imgs={};for(const m of ['carry','tour'])for(const p of ['idle','step-a','step-b']){let i=new Image();i.src='assets/preview-'+m+'-'+p+'.png';imgs[m+'-'+p]=i}
- let state='choose',s=start(),choice=0,owned=true,equippedSplit=false,menuMessage='',last=performance.now(),scroll=0,visualProgress=0;
+ let state='choose',s=start(),choice=0,owned=new URLSearchParams(location.search).get('splitboard')!=='0',menuMessage='',last=performance.now(),scroll=0,visualProgress=0;
  const getBest=mode=>{try{return JSON.parse(localStorage.getItem('sundance-rhythm-best-'+mode)||'null')}catch{return null}};
  const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
  function text(str,x,y,size=10,c='#233749',align='center'){g.font=size+'px MonogramExtended,monospace';g.textAlign=align;g.fillStyle=c;g.fillText(str,x,y)}
@@ -55,8 +55,8 @@
  function menu(){
   overlay.hidden=false;
   if(state==='choose'){
-    let items=['Start hike',equippedSplit?'Unequip splitboard':'Equip splitboard'+(!owned?' (locked)':''),'Test Bag: '+(owned?'Splitboard owned':'No splitboard')];
-    overlay.innerHTML='<div class="panel"><h1>RHYTHM CLIMB</h1><p class="secondary">'+(equippedSplit?'Splitboard equipped':'Carrying snowboard')+'</p>'+rows(items)+'<p class="secondary">'+(menuMessage||'↑ ↓ Select · A Confirm')+'</p></div>';
+    let items=['Carry board','Equip splitboard'+(!owned?' (locked)':'')];
+    overlay.innerHTML='<div class="panel"><h1>RHYTHM CLIMB</h1><p class="secondary">'+'How do you want to climb?'+'</p>'+rows(items)+'<p class="secondary">'+(menuMessage||'↑ ↓ Select · A Confirm')+'</p></div>';
     setHint('D-pad select · A confirm');
   }else if(state==='pause'){
     overlay.innerHTML='<div class="panel"><h1>PAUSED</h1>'+rows(['Resume','Rest (+32 energy)','Restart hike',embedded?'Leave hike':'Gear menu'])+'</div>';setHint('↑ ↓ Select · A Confirm');
@@ -65,7 +65,7 @@
     overlay.innerHTML='<div class="panel"><h1>RIDGE REACHED!</h1><p>'+s.score+' pts · '+(s.t/1000).toFixed(1)+'s</p><p class="secondary">Perfect '+s.perfect+' · Streak '+s.bestStreak+' · Rests '+s.restCount+'</p><p class="secondary">'+(embedded?'Nice climb!':s.record?'New personal best!':'Best: '+previous?.score+' pts')+'</p>'+rows(embedded?['Continue to ridge','Try again','Leave hike']:['Try again','Gear menu'])+'</div>';setHint('↑ ↓ Select · A Confirm');
   }
  }
- function showChoose(){if(embedded){send('sundance-hike-quit');return}state='choose';choice=0;s=start(equippedSplit?'tour':'carry');visualProgress=0;menuMessage='';menu()}
+ function showChoose(){if(embedded){send('sundance-hike-quit');return}state='choose';choice=0;s=start('carry');visualProgress=0;menuMessage='';menu()}
  function begin(mode){state='play';s=start(mode);visualProgress=0;last=performance.now();overlay.hidden=true;hint.textContent='Match ↑ ↓ ← → A B · MENU Rest'}
  function showResult(){state='done';choice=0;const previous=embedded?null:getBest(s.mode);let best=!previous||s.score>previous.score||s.score===previous.score&&s.t<previous.time;s.record=best;if(best&&!embedded){try{localStorage.setItem('sundance-rhythm-best-'+s.mode,JSON.stringify({score:s.score,time:s.t}))}catch{}}menu()}
  function press(k){
@@ -77,8 +77,8 @@
    return
   }
   if(state==='choose'){
-   if(k==='up'||k==='down'){choice=(choice+(k==='down'?1:2))%3;menuMessage='';menu()}
-   else if(k==='a'){if(choice===0)begin(equippedSplit?'tour':'carry');else if(choice===1){if(!owned)menuMessage="You don't have a splitboard.";else{equippedSplit=!equippedSplit;s=start(equippedSplit?'tour':'carry');menuMessage=equippedSplit?'Splitboard equipped!':'Snowboard equipped.'}menu()}else {owned=!owned;if(!owned)equippedSplit=false;menuMessage=owned?'Test Bag: splitboard added.':'Test Bag: splitboard removed.';s=start(equippedSplit?'tour':'carry');menu()}}
+   if(k==='up'||k==='down'){choice=1-choice;menuMessage='';menu()}
+   else if(k==='a'){if(choice===0)begin('carry');else if(owned)begin('tour');else{menuMessage="You don't have a splitboard.";menu()}}
    return
   }
   if(state==='pause'){

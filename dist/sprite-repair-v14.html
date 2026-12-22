@@ -157,7 +157,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 58</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 59</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/dialogue-sheet.js"></script><script src="assets/lift-ride-v35.js"></script><script src="assets/trail-routes-v35.js"></script><script src="assets/mountain-hubs-v50.js"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -515,7 +515,7 @@ let screen='world', cursor=0, dialogue=[], responses=[], selected=0, questSelect
 // Explicit fresh-start link: back up and remove only this game's saved state,
  // then drop the query flag so ordinary refreshes retain the new playthrough.
 // This edition intentionally uses a separate save slot from V9.
-const explicitNewGame=true;
+const explicitNewGame=false;
 const gameSaveKeys=["sundance-v10-location","sundance-v10-bike-comment","sundance-v10-equipment","sundance-v10-lesson-cleared","sundance-v10-lesson-done","sundance-v10-lesson-known","sundance-v10-met-instructor","sundance-v10-pants-learned","sundance-v10-pass","sundance-v10-progress","sundance-v10-ready","sundance-v10-report-done","sundance-v10-trail-brochure","sundance-v10-upgrade-comment"];
 function freshStart(){
  const explicit=explicitNewGame||(typeof location!=='undefined'&&(/\/new-game\.html$/.test(location.pathname||'')||/(?:^|[?&])fresh=1(?:&|$)/.test(location.search||'')));
@@ -535,7 +535,7 @@ let visited=!newGameThisLoad&&readFlag('sundance-v10-met-instructor'),hasPass=!n
 let reportDone=!newGameThisLoad&&readFlag('sundance-v10-report-done')||lessonDone,lessonKnown=!newGameThisLoad&&readFlag('sundance-v10-lesson-known')||lessonDone;
 const CHAIR_RIDE_MS=10000,CHAIR_TREE_MS_PER_PIXEL=100,CHAIR_SKIER_MS_PER_PIXEL=50;
 let wornPass='',checkingPass=false,chairStarted=null,chairPhase='approach',chairCompanion=null;
-let hikeSession=null,hikePreviousBoard=null,chaseSession=null,downhillSession=null,downhillSeq=0,downhillHint='',downhillProgress={version:8,slots:[null,null,null,null],landings:{},learned:[],total:0,best:0},runSunAwards={},clinicLandings={},nadiaDeparted=false;
+let hikeSession=null,chaseSession=null,downhillSession=null,downhillSeq=0,downhillHint='',downhillProgress={version:8,slots:[null,null,null,null],landings:{},learned:[],total:0,best:0},runSunAwards={},clinicLandings={},nadiaDeparted=false;
 let waxArmed=false;let studentReturnAt={ski:0,snowboard:0},baileysUsed=false,baileysUntil=0,npcDizzyUntil={};
 const BAILEYS_DURATION_MS=45000,studentFirstDelay=30000,studentNextDelay=10000;
 const MAX_HEARTS=5,FIRST_AID_CHARGES=3,FIRST_AID_HEAL=2,FIRST_AID_PRICE=6,FIRST_AID_ID='first-aid-kit';
@@ -745,7 +745,7 @@ function restoreNamedSlot(i,reload=true){
   localStorage.setItem('sundance-before-load-v1',JSON.stringify(before));
   try{for(const k of gameSaveKeys){if(typeof item.data[k]==='string')localStorage.setItem(k,item.data[k]);else localStorage.removeItem(k)}}
   catch(error){for(const k of gameSaveKeys){if(typeof before[k]==='string')localStorage.setItem(k,before[k]);else localStorage.removeItem(k)}throw error}
-  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=58')}
+  if(reload&&typeof location!=='undefined'){restoringNamedSave=true;location.assign('./index.html?build=59')}
   return true;
  }catch{screen='saves';setSaveNotice('Could not load this save.');return false}
 }
@@ -1314,32 +1314,25 @@ function mountainTrail(e){const key=e.route||e.trail;const route=typeof SUNDANCE
 function mountainWalk(e){const dest=typeof e.to==='string'?{area:e.to}:e.to;if(!dest||!scenes[dest.area])return;if(dest.area==='mandan'&&['raySummit','mandanHikeBase'].includes(area)){mandanHikeMenu();return;}const p=mountainDestination(dest)||{area:dest.area,x:64,y:350};beginTravel({to:p.area,x:p.x,y:p.y,after:()=>{player.facing='d';saveLocation()}})}
 function mandanHikeMenu(){
  const split=inventory().find(it=>it.id==='splitboard'&&it.kind==='gear');
- const mode=equipped.splitboard&&split?'Touring on the splitboard.':'Carry your snowboard up the ridge.';
- say(['Mandan Hike',mode],[{label:'Start hike',action:startMandanHike},{label:equipped.splitboard&&split?'Unequip splitboard':'Equip splitboard',action:toggleMandanSplitboard},{label:'Leave',action:close}],false,null,close)
-}
-function toggleMandanSplitboard(){
- const split=ownedGear().find(it=>it.id==='splitboard'&&inventory().some(x=>x.id===it.id));
- if(!split){say(['You don’t have a splitboard.'],[],false,mandanHikeMenu,mandanHikeMenu);return}
- if(equipped.splitboard){
-  const fallback=ownedGear().find(it=>it.id===hikePreviousBoard)||ownedGear().find(it=>it.id==='all_mountain_snowboard')||ownedGear().find(it=>it.id==='board');
-  if(!fallback){say(['The splitboard is your only snowboard.'],[],false,mandanHikeMenu,mandanHikeMenu);return}
-  if(!equipped[fallback.id])toggleGear(fallback);else toggleGear(split);
- }else{hikePreviousBoard=['all_mountain_snowboard','board'].find(id=>equipped[id])||null;toggleGear(split)}
- mandanHikeMenu()
+ say(['Mandan Hike','How do you want to climb?'],[{label:'Carry board',action:()=>startMandanHike('carry')},{label:'Equip splitboard',action:()=>startMandanHike('tour')}],false,null,close)
 }
 const hikeKeys={...downhillKeys,m:'menu'};
 function sendHike(m){hikeSession?.frame?.contentWindow?.postMessage(m,typeof location!=='undefined'?location.origin:'*')}
-function startMandanHike(){
+function startMandanHike(mode='carry'){
  if(hikeSession||downhillSession||chaseSession||!['raySummit','mandanHikeBase'].includes(area))return false;
- const hasSplit=inventory().some(it=>it.id==='splitboard')&&equipped.splitboard;
- const board=hasSplit?'splitboard':equipped.all_mountain_snowboard?'all-mountain-snowboard':'yard-sale-special';
- if(!hasSplit&&!equipped.all_mountain_snowboard&&!equipped.board){
-  const it=ownedGear().find(x=>x.id==='board'||x.id==='all_mountain_snowboard');
-  if(!it){say(['You need a snowboard for this hike.'],[],false,mandanHikeMenu,mandanHikeMenu);return false}
-  toggleGear(it);return startMandanHike()
+ const split=ownedGear().find(it=>it.id==='splitboard'&&inventory().some(x=>x.id===it.id));
+ if(mode==='tour'){
+  if(!split){say(['You don’t have a splitboard.'],[],false,mandanHikeMenu,mandanHikeMenu);return false}
+  if(!equipped.splitboard)toggleGear(split);
  }
+ if(!equipped.splitboard&&!equipped.all_mountain_snowboard&&!equipped.board){
+  const it=ownedGear().find(x=>x.id==='board'||x.id==='all_mountain_snowboard')||split;
+  if(!it){say(['You need a snowboard for this hike.'],[],false,mandanHikeMenu,mandanHikeMenu);return false}
+  toggleGear(it);
+ }
+ const board=equipped.splitboard?'splitboard':equipped.all_mountain_snowboard?'all-mountain-snowboard':'yard-sale-special';
  clear();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Mandan rhythm hike';frame.src='mandan-rhythm/?embedded=1';frame.setAttribute?.('aria-label','Mandan hike');
- hikeSession={frame,ready:false,origin:{area,x:player.x,y:player.y,facing:player.facing},mode:hasSplit?'tour':'carry',board,hint:'Match arrows + A/B · MENU Rest',frames:{}};
+ hikeSession={frame,ready:false,origin:{area,x:player.x,y:player.y,facing:player.facing},mode,board,hint:'Match arrows + A/B · MENU Rest',frames:{}};
  screen='hike';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();return true
 }
 function handleHikeMessage(e){

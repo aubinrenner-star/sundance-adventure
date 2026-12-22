@@ -29,3 +29,14 @@ for(let i=0;i<30&&!els.overlay.innerHTML.includes('RIDGE REACHED');i++){
 assert(els.overlay.innerHTML.includes('RIDGE REACHED'));assert(!msg.some(m=>m.type==='sundance-hike-complete'));
 handler({source:par,origin,data:{type:'sundance-hike-key',key:'a',down:true}});assert(msg.some(m=>m.type==='sundance-hike-complete'));
 console.log('PASS authenticated embedded child, dynamic outfit and board underlay, six-key climb, explicit ridge arrival');
+for(const owned of [true,false]){
+ const el={screen:{getContext:()=>canvasCtx},overlay:{innerHTML:'',hidden:false},hint:{},hud:{}};const buttonHandlers={};
+ const win={};win.parent=win;
+ const buttons=['up','down','a','b','menu'].map(key=>({dataset:{key},addEventListener:(e,f)=>{buttonHandlers[key]=f}}));
+ const c=vm.createContext({window:win,location:{origin,search:owned?'':'?splitboard=0'},URLSearchParams,Image:Img,document:{getElementById:k=>el[k],querySelectorAll:()=>buttons,addEventListener(){}},localStorage:{getItem:()=>null,setItem(){}},performance:{now:()=>0},requestAnimationFrame(){},console});
+ vm.runInContext(code,c);assert(el.overlay.innerHTML.includes('Carry board'));assert(el.overlay.innerHTML.includes('Equip splitboard'));assert(!el.overlay.innerHTML.includes('Start hike'));
+ buttonHandlers.down({preventDefault(){}});buttonHandlers.a({preventDefault(){}});
+ if(owned)assert.equal(el.overlay.hidden,true);
+ else {assert(el.overlay.innerHTML.includes("You don't have a splitboard."));buttonHandlers.up({preventDefault(){}});buttonHandlers.a({preventDefault(){}});assert.equal(el.overlay.hidden,true)}
+}
+console.log('PASS prototype two-option menu, one-press launch, ownership lock');
