@@ -2,7 +2,8 @@
 'use strict';
 const W=320,H=288,FIRE_MS=145,SNOW_SPEED=350,XMIN=18,XMAX=302,BLAST_Y=239,LOSS_Y=232,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function wavePatches(wave){let out=[],rows=Math.min(5,3+Math.floor((wave-1)/2));for(let row=0;row<rows;row++)for(let col=0;col<7;col++){let seed=(row*5+col*3+wave),type=wave===1?'dirt':wave===2?(seed%4===0?'ice':'dirt'):wave===3?['dirt','grass','ice'][((row+col+seed)%3)]:['dirt','grass','ice','rock'][(row+col+wave)%4];let hp=type==='rock'?3:type==='ice'?2:1;out.push({id:row*7+col,x:20+col*41,y:48+row*28,w:34,h:21,type,hp,maxHp:hp,flash:0})}return out}
-function create(mode='slide'){return {phase:'intro',mode:mode==='pivot'?'pivot':'slide',angle:0,x:160,wave:1,patches:wavePatches(1),shots:[],particles:[],flashes:[],held:new Set(),cooldown:0,time:0,score:0,cleared:0,wavesCleared:0,shotCount:0,hitCount:0,wait:0,message:'',messageTime:0,recoil:0}}
+function checkpoint(raw){const n=(v)=>Math.max(0,Math.floor(Number(v)||0)),wave=n(raw?.wave);if(wave<3||wave%3!==0||!Number.isSafeInteger(wave))return {wave:1,time:0,score:0,cleared:0,wavesCleared:0,shotCount:0,hitCount:0};return {wave,time:n(raw.time),score:n(raw.score),cleared:n(raw.cleared),wavesCleared:wave-1,shotCount:n(raw.shotCount),hitCount:Math.min(n(raw.hitCount),n(raw.shotCount))}}
+function create(mode='slide',resume=null){const cp=checkpoint(resume);return {phase:'intro',mode:mode==='pivot'?'pivot':'slide',angle:0,x:160,...cp,checkpoint:cp,patches:wavePatches(cp.wave),shots:[],particles:[],flashes:[],held:new Set(),cooldown:0,wait:0,message:'',messageTime:0,recoil:0}}
 function start(s){if(s.phase==='intro')s.phase='play';return s.phase==='play'}
 function fire(s){if(s.phase!=='play'||s.cooldown>0||s.wait>0)return false;let angle=s.mode==='pivot'?s.angle:0,dx=Math.sin(angle),dy=-Math.cos(angle);s.shots.push({x:s.x+dx*12,y:BLAST_Y+12+dy*12,vx:dx*SNOW_SPEED,vy:dy*SNOW_SPEED});s.cooldown=FIRE_MS;s.shotCount++;s.recoil=.10;return true}
 function input(s,k,down){if(!down){s.held.delete(k);return}if(s.held.has(k))return;s.held.add(k);if(k==='a')fire(s)}
@@ -13,10 +14,10 @@ function tick(s,ms){if(s.phase!=='play')return;ms=clamp(ms,0,60);const dt=ms/100
  let dir=(s.held.has('right')?1:0)-(s.held.has('left')?1:0);if(s.mode==='pivot'){s.x=160;s.angle=clamp(s.angle+dir*2.25*dt,-1.43,1.43)}else s.x=clamp(s.x+dir*178*dt,XMIN,XMAX);
  for(let p of s.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt;p.life-=dt}
  s.particles=s.particles.filter(p=>p.life>0);for(let f of s.flashes)f.life-=dt;s.flashes=s.flashes.filter(f=>f.life>0);
- if(s.wait>0){s.wait=Math.max(0,s.wait-dt);if(s.wait===0){s.wave++;s.patches=wavePatches(s.wave);s.shots=[]}return}
+ if(s.wait>0){s.wait=Math.max(0,s.wait-dt);if(s.wait===0){s.wave++;s.patches=wavePatches(s.wave);s.shots=[];if(s.wave%3===0){s.checkpoint=checkpoint(s);s.message='CHECKPOINT! WAVE '+s.wave;s.messageTime=1.8}}return}
  if(s.held.has('a'))fire(s);
  // Test each angled swept snow particle against the moving patches; take nearest contact.
- const fallSpeed=Math.min(13,4.2+(s.wave-1)*1.1);
+ const fallSpeed=Math.min(7.5,4.2+(s.wave-1)*1.1);
  for(const p of s.patches){p.y+=fallSpeed*dt;p.flash=Math.max(0,p.flash-dt)}
  let remaining=[];
  for(let shot of s.shots){let dx=(shot.vx??0)*dt,dy=(shot.vy??-SNOW_SPEED)*dt;
@@ -29,5 +30,5 @@ function tick(s,ms){if(s.phase!=='play')return;ms=clamp(ms,0,60);const dt=ms/100
 function segmentHit(x,y,dx,dy,rx,ry,w,h){let low=0,high=1;for(let [v,d,min,max] of [[x,dx,rx,rx+w],[y,dy,ry,ry+h]]){if(Math.abs(d)<1e-9){if(v<min||v>max)return null;continue}let a=(min-v)/d,b=(max-v)/d;if(a>b)[a,b]=[b,a];low=Math.max(low,a);high=Math.min(high,b);if(low>high)return null}return low}
 function record(r){return {best:Math.max(0,Math.floor(Number(r?.best)||0)),demoCoins:Math.max(0,Math.floor(Number(r?.demoCoins)||0)),sunDollars:Math.max(0,Math.floor(Number(r?.sunDollars)||0))}}
 function bankRecord(r,score){let v=record(r),n=Math.max(0,Math.floor(Number(score)||0));return n>v.best?{...v,best:n,sunDollars:v.sunDollars+1,earned:1}:{...v,earned:0}}
-const api={W,H,FIRE_MS,SNOW_SPEED,BLAST_Y,LOSS_Y,wavePatches,create,start,input,tick,fire,record,bankRecord};if(typeof module!=='undefined')module.exports=api;else root.SnowCannon=api;
+const api={W,H,FIRE_MS,SNOW_SPEED,BLAST_Y,LOSS_Y,wavePatches,checkpoint,create,start,input,tick,fire,record,bankRecord};if(typeof module!=='undefined')module.exports=api;else root.SnowCannon=api;
 })(typeof window==='undefined'?globalThis:window);

@@ -24,3 +24,19 @@ console.log('PASS original console, A start/hold/release/retry, approved avatar,
 let pivot=S.create('pivot');S.start(pivot);pivot.patches=[{id:0,x:55,y:90,w:34,h:21,hp:1,maxHp:1,type:'grass',flash:0}];S.input(pivot,'left',true);tick(pivot,270);S.input(pivot,'left',false);assert.equal(pivot.x,160);assert.ok(pivot.angle<-.5);let angle=pivot.angle;tick(pivot,100);assert.equal(pivot.angle,angle);assert.ok(S.fire(pivot));tick(pivot,800);assert.equal(pivot.cleared,1);
 assert.equal(run('state.mode'),'pivot');assert.equal(run('state.x'),160);el('right').pointerdown(e);raf(1500);raf(1550);el('right').pointerup(e);assert.ok(run('state.angle')>0);assert.equal(run('state.x'),160);events.blur();assert.equal(run('menuOpen'),false);
 console.log('PASS fixed pivot, diagonal real collision, direction release, and new Sun Dollar record');
+// Real max-rate spray, actual pivot motion and swept contacts. Late boards
+// repeat four layouts at the same bounded pace. Test each, including a far-tilted start.
+function clearWave(w,initialAngle=0){
+ const st=S.create('pivot');S.start(st);st.wave=w;st.angle=initialAngle;st.patches=S.wavePatches(w);let key=null,margin=Infinity;S.input(st,'a',true);
+ for(let i=0;i<5000&&st.phase==='play'&&st.wave===w;i++){
+  const angle=p=>Math.atan2(p.x+p.w/2-160,S.BLAST_Y+12-(p.y+p.h/2));const target=st.patches.slice().sort((a,b)=>b.y-a.y||Math.abs(angle(a)-st.angle)-Math.abs(angle(b)-st.angle))[0];
+  if(target){let delta=angle(target)-st.angle,k=Math.abs(delta)>.038?(delta<0?'left':'right'):null;if(k!==key){if(key)S.input(st,key,false);if(k)S.input(st,k,true);key=k}margin=Math.min(margin,S.LOSS_Y-Math.max(...st.patches.map(p=>p.y+p.h)))}
+  S.tick(st,10);
+ }
+ assert.equal(st.wavesCleared,1,'wave '+w+' must be clearable at physical fire/aim speed');assert.ok(margin>0);return {w,margin,time:st.time/1000,shots:st.shotCount};
+}
+const late=[];for(const w of [1,2,3,4,5,6,7,8,9,10,100,101,102,103])for(const a of [0,-1.43,1.43])late.push(clearWave(w,a));console.log('PASS all finite late-wave layouts (including wave 100+) at max real fire speed; minimum pixels above loss line',Math.min(...late.map(x=>x.margin)).toFixed(1));
+let cp=S.create('pivot');S.start(cp);cp.wave=2;cp.score=500;cp.cleared=40;cp.wavesCleared=1;cp.patches=[];S.tick(cp,10);tick(cp,1100);assert.equal(cp.wave,3);assert.equal(cp.checkpoint.wave,3);assert.equal(cp.checkpoint.score,550);const checkpoint=JSON.parse(JSON.stringify(cp.checkpoint));cp.score+=123;cp.patches=[{id:0,x:10,y:S.LOSS_Y-21,w:34,h:21,hp:1,maxHp:1,flash:0}];S.tick(cp,10);assert.equal(cp.phase,'finish');const retry=S.create('pivot',checkpoint);assert.equal(retry.wave,3);assert.equal(retry.score,550);assert.equal(retry.patches.length,S.wavePatches(3).length);
+retry.wave=5;retry.wavesCleared=4;retry.score=1200;retry.patches=[];S.start(retry);S.tick(retry,10);tick(retry,1100);assert.equal(retry.checkpoint.wave,6);assert.equal(retry.checkpoint.score,1250);
+run('state.wave=2;state.score=500;state.wavesCleared=1;state.patches=[]');for(let i=0;i<60;i++)raf(1600+i*20);assert.equal(run('state.wave'),3);assert.equal(JSON.parse(store.get('snow-cannon-pivot-record-v1-checkpoint')).wave,3);run('state.score=600;state.phase="finish"');raf(2880);assert.match(el('overlay').innerHTML,/Retry wave 3/);press('a');assert.equal(run('state.wave'),3);assert.equal(run('state.score'),550);
+console.log('PASS checkpoints at waves 3 and 6, persistent saved baseline, loss and retry restore without duplicating score');
