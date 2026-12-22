@@ -41,7 +41,6 @@ const SundanceLiftRide = (() => {
     jakesMidPlaque: load(root + 'jakes-midload-plaque.png'),
     flatheadUpperPlaque: load(root + 'flathead-upper-plaque.png'),
     flatheadBasePlaque: load(root + 'flathead-base-plaque.png'),
-    bearclaw: load(root + 'bearclaw-cabin.png'),
     pines: ['pine-tall.png', 'pine-medium.png', 'pine-small.png'].map(n => load(winter + n)),
     beadsTree: load(root + 'mardi-gras-beads-tree.png'),
     braTree: load(root + 'bra-tree.png'),
@@ -168,7 +167,10 @@ const SundanceLiftRide = (() => {
     for (let i = 0; i < 3; i++) {
       const y = mod(i * 57 + Math.floor(worldMs / 60), 174) - 18;
       const x = (i % 2 ? 106 : 52) + Math.round(6 * Math.sin(y / 16));
-      spriteRenderer.student(ctx, 'ski', i + 1, 'glide', x, y, 18);
+      // Keep each scenery rider's equipment stable, while showing both
+      // sports on the lift ride. All poses use the approved student atlas.
+      const sport=i===1?'snowboard':'ski';
+      spriteRenderer.student(ctx, sport, i + 1, 'glide', x, y, 18);
     }
   }
   function terminalBase(ctx,x,y,w,h) {
@@ -213,8 +215,7 @@ const SundanceLiftRide = (() => {
       fitTerminal(ctx,k.startsWith('jakes')?assets.jakesUpper:assets.openReturn,80,upper);
       const plaque=k==='reds'?assets.redsUpperPlaque:k==='flathead'?assets.flatheadUpperPlaque:assets.jakesUpperPlaque;
       pic(ctx,plaque,1,upper+49,61,31);
-      // Bearclaw is a separate summit landmark, off the groomed run.
-      if (k==='reds') pic(ctx,assets.bearclaw,119,upper+12,40,32);
+      // Bearclaw remains in the walkable summit hub, not the chair view.
     }
   }
   function station(ctx, pose) {
@@ -334,5 +335,5 @@ const SundanceLiftRide = (() => {
     return true;
   }
   function drawGround(ctx){ctx.save();ctx.imageSmoothingEnabled=false;terminalBase(ctx,54,10,52,59);pic(ctx,assets.midway,53,58,54,22);pic(ctx,assets.directionPost,37,83,85,40);ctx.restore()}
-  return {draw,drawGround, phasePose, ready: () => [assets.approved, assets.back, assets.front, assets.midway, assets.directionPost, assets.station, assets.summit, assets.patrolShack, assets.reds, assets.redsBase, assets.transfer, assets.raysBack, assets.redsLower, assets.redsLiftSign, assets.openReturn, assets.openDrive, assets.jakesUpper, assets.jakesMid, assets.operatorHut, assets.redsUpperPlaque, assets.jakesUpperPlaque, assets.jakesBasePlaque, assets.jakesMidPlaque, assets.flatheadUpperPlaque, assets.flatheadBasePlaque, assets.bearclaw, ...assets.pines].every(ready)};
+  return {draw,drawGround, phasePose, ready: () => [assets.approved, assets.back, assets.front, assets.midway, assets.directionPost, assets.station, assets.summit, assets.patrolShack, assets.reds, assets.redsBase, assets.transfer, assets.raysBack, assets.redsLower, assets.redsLiftSign, assets.openReturn, assets.openDrive, assets.jakesUpper, assets.jakesMid, assets.operatorHut, assets.redsUpperPlaque, assets.jakesUpperPlaque, assets.jakesBasePlaque, assets.jakesMidPlaque, assets.flatheadUpperPlaque, assets.flatheadBasePlaque, ...assets.pines].every(ready)};
 })();

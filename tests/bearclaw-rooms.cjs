@@ -44,7 +44,7 @@ walkTo(93,99);run('move(0,-1,15)');finishTravel('bearclawInterior');
 assert.equal(run('JSON.stringify(villageReturn)'),vr);
 verifySaveReload('bearclawInterior');
 walkTo(145,65);assert.equal(run('nearest()?.type'),'bearclawCounter');
-run('talk(nearest())');assert.match(run('dialogue.join(" ")'),/Bearclaw/);run('close()');
+run('talk(nearest())');assert.match(run('dialogue.join(" ")'),/Blake/);run('close()');
 walkTo(90,153);run('move(0,1,20)');finishTravel('redsSummit');assert.equal(run('player.x'),93);assert.equal(run('player.y'),102);
 walkTo(49,100);run('move(0,-1,15)');finishTravel('bearclawDeck');
 verifySaveReload('bearclawDeck');
@@ -78,7 +78,7 @@ for(let [route,goalX,goalY,dx,name] of [['bishops-bowl',23,88,-1,'Bishop'],['amy
  assert.equal(run("responses[0].label"),'Start downhill');run('close()');
 }
 console.log('PASS revised Red’s upper map+bench, removal of lift square and all four historical directional trail gates.');
-run("enter('bearclawInterior',145,65);coins=20;nachoRecord={best:0,height:0};food={};bearclawTalk();responses[0].action()");assert.equal(run('browseMode'),'bearclaw');assert.equal(run('browseList().length'),5);
+run("enter('bearclawInterior',145,65);coins=20;nachoRecord={best:0,height:0};food={};bearclawTalk();responses[1].action()");assert.equal(run('browseMode'),'bearclaw');assert.equal(run('browseList().length'),5);
 const prices=JSON.parse(run('JSON.stringify(BEARCLAW_MENU.map(i=>[i.id,i.price]))'));assert.deepEqual(prices,[['nachos',6],['chili',5],['burrito',6],['beer',5],['hotcocoa',3]]);
 run('browseIndex=1;confirmBrowse();responses[0].action()');assert.equal(run('coins'),15);assert.equal(run('food.chili'),1);assert.match(run("inventory().find(i=>i.id==='chili').name"),/Chili ×1/);
 run('purchaseBearclaw(BEARCLAW_MENU[4])');assert.equal(run('coins'),12);assert.equal(run('food.hotcocoa'),1);assert.equal(run("inventory().filter(i=>i.id==='hotcocoa').length"),1);
@@ -88,10 +88,9 @@ run("handleNachoMessage({source:{},origin:'',data:{type:'sundance-nacho-score',s
 run("handleNachoMessage({source:nachoSession.frame.contentWindow,origin:'',data:{type:'sundance-nacho-quit',session:nachoSession.session}})");assert.equal(run('nachoSession'),null);assert.equal(run('area'),'bearclawInterior');assert.equal(run('coins'),12);
 run("purchaseBearclaw(BEARCLAW_MENU[0]);nachoSession.frame.contentWindow={postMessage:m=>nachoSession.lastMessage=m};handleNachoMessage({source:nachoSession.frame.contentWindow,origin:'',data:{type:'sundance-nacho-ready'}})");
 run("globalThis.scoreNachos=(round,score)=>handleNachoMessage({source:nachoSession.frame.contentWindow,origin:'',data:{type:'sundance-nacho-score',session:nachoSession.session,round,caught:12,perfect:2,score,height:90,misses:3,streak:6}})");
-run('scoreNachos(1,150)');assert.equal(run('coins'),7);assert.equal(run('food.nachos'),1);assert.equal(run('nachoRecord.best'),150);assert.equal(run('nachoSession.lastMessage.earned'),1);run('scoreNachos(1,150)');assert.equal(run('coins'),7);
-run('scoreNachos(2,150)');assert.equal(run('coins'),7);assert.equal(run('food.nachos'),1);run('scoreNachos(3,155)');assert.equal(run('coins'),8);assert.equal(run('food.nachos'),1);
-run('scoreNachos(4,4000)');assert.equal(run('coins'),8);assert.equal(run('nachoRecord.best'),155);
-run("handleNachoMessage({source:nachoSession.frame.contentWindow,origin:'',data:{type:'sundance-nacho-quit',session:nachoSession.session}})");assert.equal(run('area'),'bearclawInterior');assert.equal(run('nachoSession'),null);const saved=JSON.parse(cache.get('sundance-v10-progress'));assert.equal(saved.coins,8);assert.equal(saved.nachoRecord.best,155);assert.equal(saved.food.nachos,1);
-run('coins=2'); // insufficient balance must not launch or grant food
-assert.equal(run('purchaseBearclaw(BEARCLAW_MENU[0])'),false);assert.equal(run('nachoSession'),null);assert.equal(run('coins'),2);
-console.log('PASS Bearclaw prices and food Bag; authenticated Nacho order, no charge before finish, once-only plate/charge, strict new record rewards, cancel, refund guard, return to cabin, persisted save and insufficient funds');
+run('scoreNachos(1,150)');assert.equal(run('coins'),13);assert.equal(run('food.nachos'),1);assert.equal(run('nachoRecord.best'),150);assert.equal(run('nachoSession.lastMessage.earned'),1);run('scoreNachos(1,150)');assert.equal(run('coins'),13);
+run('scoreNachos(2,150)');assert.equal(run('coins'),13);assert.equal(run('food.nachos'),1);run('scoreNachos(3,155)');assert.equal(run('coins'),14);assert.equal(run('food.nachos'),1);
+run('scoreNachos(4,4000)');assert.equal(run('coins'),14);assert.equal(run('nachoRecord.best'),155);
+run("handleNachoMessage({source:nachoSession.frame.contentWindow,origin:'',data:{type:'sundance-nacho-quit',session:nachoSession.session}})");assert.equal(run('area'),'bearclawInterior');assert.equal(run('nachoSession'),null);const saved=JSON.parse(cache.get('sundance-v10-progress'));assert.equal(saved.coins,14);assert.equal(saved.nachoRecord.best,155);assert.equal(saved.food.nachos,1);
+run('coins=0;bearclawTalk()');assert.match(run('dialogue[0]'),/Nachos again/);assert.equal(run('responses[0].label'),'Complimentary nachos');run('responses[0].action()');assert.equal(run('screen'),'nacho');assert.equal(run('coins'),0);run('leaveNachoOrder()');assert.equal(run('food.nachos'),1);assert.equal(run('purchaseBearclaw(BEARCLAW_MENU[1])'),false);assert.equal(run('nachoSession'),null);assert.equal(run('coins'),0);
+console.log('PASS Bearclaw prices and food Bag; authenticated Nacho order, no charge before finish, once-only complimentary plate, strict new record rewards, cancel, refund guard, return to cabin, persisted save and free entry at zero coins');

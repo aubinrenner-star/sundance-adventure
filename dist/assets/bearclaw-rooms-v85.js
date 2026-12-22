@@ -27,7 +27,7 @@ function configureBearclawExterior(){
  hub.art.splice(1,0,
   {file:'bearclaw-v85/bearclaw-cabin-deck.png',x:28,y:0,w:130,h:89,block:[67,15,91,69]},
   {file:'bearclaw-v85/bearclaw-transparent.png',x:28,y:44,w:39,h:41,block:[28,44,39,41]},
-  {file:'bearclaw-v85/bearclaw-ski-rack.png',x:111,y:75,w:24,h:16,block:[111,82,24,9]});
+  {file:'ski-rack.png',x:105,y:68,w:34,h:22,block:[108,80,28,10]});
  // Move overlapping old signs just below the taller new cabin, without
  // modifying named trail edges or the lift approach.
  const cs=hub.art.find(a=>/Draft-Bearclaw-Post-Sign/.test(a.file));
@@ -103,10 +103,11 @@ function installBearclawRooms(){
    add(s,49,132,'bearclawSeat','Picnic table');
    add(s,179,132,'bearclawSeat','Picnic table');
    add(s,120,88,'bearclawView','Mountain view');
+   block(s,99,111,8,8);add(s,103,117,'brett','Brett');
    add(s,216,118,'bearclawDeckCabin','Cabin door');
    add(s,120,161,'bearclawDeckExit','Return to summit');
  });
- for(const f of ['bearclaw-interior.png','bearclaw-deck-view.png','deck-picnic-table.png'])bearclawImage(f);
+ for(const f of ['bearclaw-interior.png','bearclaw-deck-view.png','deck-picnic-table.png','brett.png','bearclaw-window-sky.png'])bearclawImage(f);
 }
 function drawBearclawRoom(id){
  // Sign face is blank art. Label is live Monogram, aligned to the real
@@ -148,8 +149,18 @@ function drawBearclawRoom(id){
  // rail cap in front of the vista; floor, door and furniture stay unchanged.
  ctx.fillStyle='#66503e';ctx.fillRect(0,78,240,2);
  ctx.fillStyle='#d7e4e8';ctx.fillRect(0,78,240,1);
+ draw('bearclaw-window-sky.png',228,108,8,9);
  draw('deck-picnic-table.png',24,96,56,36);
  draw('deck-picnic-table.png',154,96,56,36);
+}
+// Approved Brett PNG; preserve source identity, beanie/goggles/red bib and board.
+// Bottom-centre in the existing depth-sorted NPC loop, not baked into deck.
+function drawBearclawBrett(x,y){
+ const im=bearclawImage('brett.png');
+ if(!im||!im.complete||!im.naturalWidth)return false;
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(im,8,8,285,368,Math.round(x-13),Math.round(y-34),26,34);
+ return true;
 }
 function bearclawTravel(to,point,facing){
  if(pendingTravel||!scenes[to])return false;

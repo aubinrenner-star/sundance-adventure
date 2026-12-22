@@ -279,33 +279,34 @@ run("delete purchased.avalanche_pack_kit; close();camFire();select();select();se
 console.log('PASS path-facing entry, safe exit, full fire-pit loop, both interactions, and Cam’s one-time pack.');
 
 // Sun Dollars are a separate balance. Pickup persists; spending never respawns it.
-run("enter('schoolApproach',262,310);close();foundItems.sundollar=true;foundItems.yurtDollar=true;foundItems.fireDollar=false;sunSpent=0;sunGoods={}");
+run("enter('schoolApproach',262,310);close();foundItems.sundollar=true;foundItems.yurtDollar=true;foundItems.fireDollar=false;sunSpent=0;sunGoods={deli_treat:1};food={}");
 assert.equal(run('nearest()?.sunId'),'fireDollar');
 run("select();select()");assert.equal(run('sunTotal()'),3);assert.notEqual(run('nearest()?.sunId'),'fireDollar');
 const sunCoins=run('coins');
 run("selected='sundollar';screen='item';select();renderOverlay()");
-assert.equal(run('screen'),'sunCard');assert.match(overlay.innerHTML,/Quantity: 3/);assert.match(overlay.innerHTML,/15 = Day Pass/);run('back()');assert.equal(run('screen'),'item');
+assert.equal(run('screen'),'sunCard');assert.match(overlay.innerHTML,/Quantity: 3/);assert.match(overlay.innerHTML,/7 = Day Pass/);run('back()');assert.equal(run('screen'),'item');
 run("enter('landmarks',260,123);close();select();select();select()");assert.equal(run('sunTotal()'),3);
 run("cursor=1;select()");assert.equal(run('sunTotal()'),3,'cancel is free');
-run("cursor=0;select();cursor=0;select()");assert.equal(run('sunTotal()'),1);assert.equal(run('coins'),sunCoins);
+run("cursor=0;select();cursor=0;select()");assert.equal(run('sunTotal()'),2);assert.equal(run('coins'),sunCoins);assert.equal(run('food.cookie'),1);
 assert.equal(run("inventory().find(it=>it.id==='deli_treat').name"),'Deli Treat ×1');
-assert.equal(JSON.parse(cache.get('sundance-v10-progress')).sunSpent,2);
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).sunSpent,1);
 assert.equal(JSON.parse(cache.get('sundance-v10-progress')).foundItems.fireDollar,true);
-run("openSunExchange('cafe',close);select()");assert.match(run('dialogue[0]'),/need 5 Sun Dollars/);
+run("close();openSunExchange('cafe',close);select();select()");assert.equal(run('food.hotcocoa'),1);assert.equal(run('sunTotal()'),1);
+run("close();openSunExchange('gift',close);select()");assert.match(run('dialogue[0]'),/need 2 Sun Dollars/);
+run("close();openSunExchange('ticket',close);select()");assert.match(run('dialogue[0]'),/need 4 Sun Dollars/);
 assert.equal(run('sunTotal()'),1);
-run("openSunExchange('cafe',close);cursor=1;select()");assert.match(run('dialogue[0]'),/need 10 Sun Dollars/);
 // Synthetic large balances exercise future tiers without adding free pickups to the live map.
-run("const realSunTotal=sunTotal;"); // lexical helper for the sandbox comparison
 const richSun=new Map(cache);richSun.set('sundance-v10-progress',JSON.stringify({...JSON.parse(cache.get('sundance-v10-progress')),dayPassDay:0}));
 const sunVM=vm.createContext({document,localStorage:{getItem:k=>richSun.get(k),setItem:(k,v)=>richSun.set(k,v)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
-vm.runInContext(source.replace('const sunFound=()=>sunIds.reduce((n,id)=>n+Number(!!foundItems[id]),0)+Object.keys(runSunAwards).filter(k=>runSunAwards[k]===true).length;','const sunFound=()=>35;'),sunVM);
+vm.runInContext(source.replace('const sunFound=()=>sunIds.reduce((n,id)=>n+Number(!!foundItems[id]),0)+Object.keys(runSunAwards).filter(k=>runSunAwards[k]===true).length;','const sunFound=()=>29;'),sunVM);
 const sunRun=s=>vm.runInContext(s,sunVM);
-sunRun("openSunExchange('cafe',close);select();select();close();openSunExchange('cafe',close);cursor=1;select();select();close()");
-assert.equal(sunRun('sunGoods.specialty_drink'),1);assert.equal(sunRun('sunGoods.breakfast_meal'),1);
-sunRun("openSunExchange('ticket',close);select();select()");assert.equal(sunRun('dayPassDay'),sunRun('day'));
-assert.equal(sunRun('sunTotal()'),3);assert.equal(sunRun('coins'),sunCoins);
-sunRun("close();openSunExchange('ticket',close);select()");assert.match(sunRun('dialogue[0]'),/already have a Day Pass/);
-assert.equal(sunRun('sunTotal()'),3);
+const beforeBuddy=sunRun('buddyPassCount');
+sunRun("openSunExchange('bearclaw',close);select();select();close();openSunExchange('gift',close);select();select();close();openSunExchange('ticket',close);select();select();close()");
+assert.equal(sunRun('food.chili'),1);assert.equal(sunRun('sunGoods.summit_postcard'),1);assert.equal(sunRun('buddyPassCount'),beforeBuddy+1);
+sunRun("openSunExchange('ticket',close);cursor=1;select();select()");assert.equal(sunRun('dayPassDay'),sunRun('day'));
+assert.equal(sunRun('sunTotal()'),13);assert.equal(sunRun('coins'),sunCoins);
+sunRun("close();openSunExchange('ticket',close);cursor=1;select()");assert.match(sunRun('dialogue[0]'),/already have a Day Pass/);
+assert.equal(sunRun('sunTotal()'),13);
 console.log('PASS fireside discovery, Bag card, cancel, insufficient funds, all exchange tiers, and separate balances.');
 run("openMenu();cursor=mainItems.indexOf('Map');select()");
 assert.equal(run('screen'),'map');
