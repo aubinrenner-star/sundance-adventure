@@ -270,6 +270,15 @@ const sundanceDialogueRows=Object.freeze({
   "camFire.already": "You’ve already got a pack. We’ll ride another day.",
   "camFire.claimed": "I only had that one spare. You can get another at the ski shop.",
   "camFire.no": "No rush. I’ll be by the fire.",
-  "firePit.warm": "Nice and toasty."
+  "firePit.warm": "Nice and toasty.",
+  "sunRedeem.menu": "Redeem Sun Dollars",
+  "sunRedeem.balance": "Sun Dollars in your Bag: {1}. Pick a reward.",
+  "sunRedeem.reward": "{1} · {2} Sun Dollars",
+  "sunRedeem.need": "You need {1} Sun Dollars for {2}. You have {3}.",
+  "sunRedeem.confirm": "Spend {1} Sun Dollars on {2}?",
+  "sunRedeem.yes": "Redeem",
+  "sunRedeem.back": "Not now",
+  "sunRedeem.done": "Here you go. It’s in your Bag.",
+  "sunRedeem.already": "You already have a Day Pass for today. Save your Sun Dollars."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}

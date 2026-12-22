@@ -264,3 +264,33 @@ assert.equal(JSON.parse(cache.get('sundance-v10-progress')).camPackClaimed,true)
 run("close();camFire();select();select();select()");assert.match(run('dialogue[0]'),/already got a pack/);
 run("delete purchased.avalanche_pack_kit; close();camFire();select();select();select()");assert.match(run('dialogue[0]'),/one spare/);
 console.log('PASS path-facing entry, safe exit, full fire-pit loop, both interactions, and Cam’s one-time pack.');
+
+// Sun Dollars are a separate balance. Pickup persists; spending never respawns it.
+run("enter('schoolApproach',262,310);close();foundItems.sundollar=true;foundItems.yurtDollar=true;foundItems.fireDollar=false;sunSpent=0;sunGoods={}");
+assert.equal(run('nearest()?.sunId'),'fireDollar');
+run("select();select()");assert.equal(run('sunTotal()'),3);assert.notEqual(run('nearest()?.sunId'),'fireDollar');
+const sunCoins=run('coins');
+run("selected='sundollar';screen='item';select();renderOverlay()");
+assert.equal(run('screen'),'sunCard');assert.match(overlay.innerHTML,/3 in your Bag/);assert.match(overlay.innerHTML,/15 = 1 lift ticket/);run('back()');assert.equal(run('screen'),'item');
+run("enter('landmarks',260,123);close();select();select();select()");assert.equal(run('sunTotal()'),3);
+run("cursor=1;select()");assert.equal(run('sunTotal()'),3,'cancel is free');
+run("cursor=0;select();cursor=0;select()");assert.equal(run('sunTotal()'),1);assert.equal(run('coins'),sunCoins);
+assert.equal(run("inventory().find(it=>it.id==='deli_treat').name"),'Deli Treat ×1');
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).sunSpent,2);
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).foundItems.fireDollar,true);
+run("openSunExchange('cafe',close);select()");assert.match(run('dialogue[0]'),/need 5 Sun Dollars/);
+assert.equal(run('sunTotal()'),1);
+run("openSunExchange('cafe',close);cursor=1;select()");assert.match(run('dialogue[0]'),/need 10 Sun Dollars/);
+// Synthetic large balances exercise future tiers without adding free pickups to the live map.
+run("const realSunTotal=sunTotal;"); // lexical helper for the sandbox comparison
+const richSun=new Map(cache);richSun.set('sundance-v10-progress',JSON.stringify({...JSON.parse(cache.get('sundance-v10-progress')),dayPassDay:0}));
+const sunVM=vm.createContext({document,localStorage:{getItem:k=>richSun.get(k),setItem:(k,v)=>richSun.set(k,v)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
+vm.runInContext(source.replace('const sunFound=()=>sunIds.reduce((n,id)=>n+Number(!!foundItems[id]),0);','const sunFound=()=>35;'),sunVM);
+const sunRun=s=>vm.runInContext(s,sunVM);
+sunRun("openSunExchange('cafe',close);select();select();close();openSunExchange('cafe',close);cursor=1;select();select();close()");
+assert.equal(sunRun('sunGoods.specialty_drink'),1);assert.equal(sunRun('sunGoods.breakfast_meal'),1);
+sunRun("openSunExchange('ticket',close);select();select()");assert.equal(sunRun('dayPassDay'),sunRun('day'));
+assert.equal(sunRun('sunTotal()'),3);assert.equal(sunRun('coins'),sunCoins);
+sunRun("close();openSunExchange('ticket',close);select()");assert.match(sunRun('dialogue[0]'),/already have a Day Pass/);
+assert.equal(sunRun('sunTotal()'),3);
+console.log('PASS fireside discovery, Bag card, cancel, insufficient funds, all exchange tiers, and separate balances.');
