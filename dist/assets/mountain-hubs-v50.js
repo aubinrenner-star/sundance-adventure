@@ -2029,6 +2029,21 @@ const SUNDANCE_HUBS={
  h.exits.push({route:'cassidys-traverse',name:'Cassidy’s Traverse',difficulty:'blue',side:'right',x:372,y:72,edgeTile:[24,5],type:'mountainTrail'});
  for(const e of [...SUNDANCE_HUBS.redsBase.exits,...SUNDANCE_HUBS.redsBase.landmarks])if(e.route==='sunnyside'){e.route='sunnyside-reds';e.name='Sunnyside'}
 }
+// Build 54: the second approach to the Mandan ridge is a real uphill connector.
+{
+ const mandan=SUNDANCE_HUBS.mandan;
+ mandan.paths.push([16,7,23,10]);
+ mandan.art.push({file:'mountain-v50/Draft-Boot-Hill-56x28.png',x:270,y:111,w:56,h:28,block:[295,131,6,8]});
+ mandan.landmarks.push({type:'mountainTrail',route:'boot-hill',name:'Boot Hill',difficulty:'black',x:298,y:142,routeSign:true});
+ SUNDANCE_HUBS.mandanHikeBase={
+  name:'Roundup · Mandan Hike',w:192,h:144,paths:[[2,3,11,8]],spawn:{x:96,y:88},mapAnchor:[184,117],
+  art:[{file:'mountain-v50/Draft-Mandan-Hike-56x28.png',x:68,y:32,w:56,h:28,block:[93,52,7,8]}],
+  landmarks:[{type:'mountainWalk',name:'Start Mandan Hike',x:96,y:69,to:{area:'mandan',x:120,y:88},routeSign:true}],
+  exits:[],arrivalLanes:[],arrivals:{}
+ };
+ const lift= SUNDANCE_HUBS.redsBase.art.find(a=>a.file.endsWith('/Reds-Liftie.png'));
+ Object.assign(lift,{x:247,y:70,w:16,h:28});
+}
 /* All coordinates remain at native game scale. Art is drawn at the designed sizes with
    interpolation disabled; loading is deferred until the host installs the scenes. */
 const mountainHubImages = new Map();

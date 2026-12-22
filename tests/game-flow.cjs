@@ -721,7 +721,7 @@ assert.equal(vm.runInContext('rideMode',oldSummit),'');
 console.log('PASS Summit unload-only, real Red’s transfer, health-reactive patrol and door-only aid, snowboard/ski Navajo descent, no-reward abort, capped payout, legacy save migration and Trick Log.');
 
 // Build 50: all approved new station hubs connected to the same game and save slot.
-const hubIds=['redsBase','redsSummit','jakesUpper','jakesLower','flatheadUpper','flatheadLower','mandan'];
+const hubIds=['redsBase','redsSummit','jakesUpper','jakesLower','flatheadUpper','flatheadLower','mandan','mandanHikeBase'];
 for(const id of hubIds){
  run(`{const h=mountainHub('${id}');enter('${id}',h.spawn.x,h.spawn.y);}`);
  assert.equal(run('valid(player.x,player.y)'),true,'safe hub spawn '+id);
@@ -764,6 +764,7 @@ run("enter('raySummit',184,120);showSummitTrail(summitTrails.find(t=>t.id==='man
 assert.equal(run('area'),'mandan');assert.equal(run('valid(player.x,player.y)'),true);
 run("mountainWalk(entities.find(e=>e.type==='mountainWalk'));advanceTravel(performance.now()+250)");
 assert.equal(run('area'),'raySummit');
+run("enter('mandanHikeBase',96,88);talk(entities[0]);advanceTravel(performance.now()+250)");assert.equal(run('area'),'mandan');assert.ok(run("entities.some(e=>e.route==='boot-hill')"));
 run("enter('mandan',120,88);launchDownhill('','mandan');downhillSession.frame.contentWindow={postMessage:()=>{}};offerBootHillEncounter(downhillSession)");
 assert.equal(run('responses[0].label'),'Relive the chase');run('cursor=1;select()');assert.equal(run('screen'),'downhill');assert.equal(run('downhillSession.paused'),false);
 run('leaveDownhill();startBootHillChase();chaseSession.frame.contentWindow={postMessage:()=>{}}');

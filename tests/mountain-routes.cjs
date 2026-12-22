@@ -10,7 +10,7 @@ const msg=(m,origin='https://example.test',source=parent)=>listener.message({ori
 vm.runInContext(fs.readFileSync('dist/assets/trail-routes-v35.js','utf8'),c);
 const defs=JSON.parse(run('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35)'));
 let tested=0;
-const areas=new Set(['redsBase','redsSummit','jakesUpper','jakesLower','flatheadUpper','flatheadLower','midway','schoolApproach']);
+const areas=new Set(['redsBase','redsSummit','jakesUpper','jakesLower','flatheadUpper','flatheadLower','midway','schoolApproach','mandanHikeBase']);
 function paths(r){
  const segs=new Map(r.segments.map(s=>[s.id,s]));assert.equal(segs.size,r.segments.length);
  const out=[];
@@ -54,7 +54,7 @@ for(const [key,route] of Object.entries(defs)){
     run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');
     assert.equal(run('mode'),'fork');
     const opts=path[i]&&route.segments.find(s=>s.id===path[i]).fork?.options;
-    if(opts){assert.deepEqual(JSON.parse(run('JSON.stringify(forkChoice.options)')),opts);for(const o of opts){assert.ok(el('ui').innerHTML.includes(o.label.replace(/&/g,'&amp;')),'missing displayed option '+o.label);assert.ok(el('ui').innerHTML.includes('difficulty-'+o.difficulty+'.png'),'missing difficulty '+o.label)}}
+    if(opts){assert.deepEqual(JSON.parse(run('JSON.stringify(forkChoice.options)')),opts);for(const o of opts){assert.ok(el('ui').innerHTML.includes(o.label.replace(/&/g,'&amp;')),'missing displayed option '+o.label);assert.ok(o.hike?el('ui').innerHTML.includes('aria-label="Hike"'):el('ui').innerHTML.includes('difficulty-'+o.difficulty+'.png'),'missing difficulty '+o.label)}}
     run('chooseFork(forkChoice.options.findIndex(o=>o.target==='+JSON.stringify(path[i+1])+'))');
    }else run('travelTo(segment.next)');
   }
@@ -97,3 +97,23 @@ for(const key of ['diamondback','bear-claw','bishops-bowl','grizzly-ridge','mand
  assert.ok(r.health>0);assert.ok(r.stats.elapsed>0);assert.ok(r.stats.visited.length>0);
  console.log('PASS actual RAF-powered '+key+' descent, health '+r.health+', '+r.stats.elapsed.toFixed(1)+'s');
 }
+
+// Mandan Hike must be explicit and untimed; B/default continues the downhill
+// Roundup path, while selecting Hike finishes immediately at the trailhead.
+const hikeRoute=defs['bear-claw'];
+for(const chooseHike of [false,true]){
+ const id='mandan-hike-choice-'+chooseHike;setup(hikeRoute,id);
+ run('travelTo("headwall-upper");travelTo("freddies");travelTo("roundup-east-upper");travelTo("roundup-east-middle");travelTo("roundup-east-lower");travelTo("roundup-east");travelTo("roundup-east-return")');
+ run('run.trickScore=320;run.coins=2;run.elapsed=40;maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');
+ assert.equal(run('mode'),'fork');assert.equal(run('forkChoice.limit'),null);assert.match(el('ui').innerHTML,/Mandan Hike/);assert.match(el('ui').innerHTML,/aria-label="Hike"/);
+ run('updateFork(9000)');assert.equal(run('mode'),'fork');assert.equal(run('forkChoice.options[index].target'),'roundup-upper');
+ if(chooseHike){
+  run('chooseFork(forkChoice.options.findIndex(o=>o.hike))');assert.equal(run('mode'),'finish');assert.equal(run('segment.id'),'mandan-hike-arrival');
+  assert.equal(run('FEATURES.length+HAZARDS.length+COINS.length'),0);
+  assert.deepEqual(JSON.parse(run('JSON.stringify(segment.destination)')),{area:'mandanHikeBase',x:96,y:88});
+  const result=events.find(e=>e.type==='sundance-run-complete'&&e.runId===id).result;
+  assert.equal(result.stats.terminalId,'mandan-hike-arrival');assert.equal(result.coins,2);assert.equal(result.stats.elapsed,40);
+  assert.ok(!result.stats.trailMarks.includes('mandan-hike-arrival'));run('finish()');assert.equal(events.filter(e=>e.type==='sundance-run-complete'&&e.runId===id).length,1);
+ }else{run('press("b")');assert.equal(run('mode'),'ride');assert.equal(run('segment.id'),'roundup-upper');assert.ok(!events.some(e=>e.type==='sundance-run-complete'&&e.runId===id));}
+}
+console.log('PASS untimed Mandan Hike route choice; no automatic selection, no downhill hike or duplicate payout, Roundup default preserved');

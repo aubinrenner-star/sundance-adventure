@@ -1,0 +1,7 @@
+# Build 54 — Mandan connector and standalone hike prototype
+- Approved Red's Lift operator V6 replaces the old sprite at matching 28px logical height, preserving her full long hair, beanie, and uniform.
+- Roundup east return now offers an untimed Continue Roundup / Mandan Hike junction. A hike choice finishes the downhill run at a safe explicit Mandan trailhead; it does not count as another downhill segment or pay a second reward. Freddie's connects through the Roundup approach.
+- The trailhead has a temporary direct continuation to Mandan ridge and Boot Hill. The interactive hike, gear poses and touring speed are NOT active in the main game until Aubin reviews them.
+- The self-contained /mandan-hike/ prototype has identical console styling, D-pad navigation through snowy switchbacks with short dead ends, separate carried-board and splitboard stride art, and a timer. It never changes the main game's save or economy. Gear mode changes on MENU; B retries. Carry speed 43 and tour 84 nominal pixels/sec; collision and both successful path tests passed (12.5 and 6.44 seconds without pauses).
+- The new individual transparent native overlays and layering manifest are preserved under dist/mandan-hike/assets/ for future integration.
+- Whole mountain: 338 actual downhill physics route paths, 43 named merge prompts, 13 explicit safe saved endpoints tested. Main game host, font, sprites, and browser prototype controls checked.

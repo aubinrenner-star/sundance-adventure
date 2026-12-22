@@ -1,0 +1,166 @@
+{
+  "frameSize": [
+    64,
+    64
+  ],
+  "anchor": [
+    32,
+    56
+  ],
+  "layerOrder": "draw underlay before base and equipped clothing overlays; do not draw regular board/skis/pole atlases; use N frames unchanged",
+  "frames": {
+    "carry-yard-sale-special-idle.png": {
+      "poseIndex": 3,
+      "frame": "idle",
+      "mode": "hike",
+      "board": "yard-sale-special",
+      "alphaBounds": [
+        13,
+        10,
+        22,
+        56
+      ]
+    },
+    "carry-all-mountain-snowboard-idle.png": {
+      "poseIndex": 3,
+      "frame": "idle",
+      "mode": "hike",
+      "board": "all-mountain-snowboard",
+      "alphaBounds": [
+        13,
+        10,
+        22,
+        56
+      ]
+    },
+    "carry-splitboard-idle.png": {
+      "poseIndex": 3,
+      "frame": "idle",
+      "mode": "hike",
+      "board": "splitboard",
+      "alphaBounds": [
+        13,
+        10,
+        22,
+        56
+      ]
+    },
+    "tour-splitboard-idle.png": {
+      "poseIndex": 3,
+      "frame": "idle",
+      "mode": "tour",
+      "board": "splitboard",
+      "alphaBounds": [
+        9,
+        32,
+        56,
+        63
+      ]
+    },
+    "carry-yard-sale-special-step-a.png": {
+      "poseIndex": 4,
+      "frame": "step-a",
+      "mode": "hike",
+      "board": "yard-sale-special",
+      "alphaBounds": [
+        13,
+        11,
+        22,
+        57
+      ]
+    },
+    "carry-all-mountain-snowboard-step-a.png": {
+      "poseIndex": 4,
+      "frame": "step-a",
+      "mode": "hike",
+      "board": "all-mountain-snowboard",
+      "alphaBounds": [
+        13,
+        11,
+        22,
+        57
+      ]
+    },
+    "carry-splitboard-step-a.png": {
+      "poseIndex": 4,
+      "frame": "step-a",
+      "mode": "hike",
+      "board": "splitboard",
+      "alphaBounds": [
+        13,
+        11,
+        22,
+        57
+      ]
+    },
+    "tour-splitboard-step-a.png": {
+      "poseIndex": 4,
+      "frame": "step-a",
+      "mode": "tour",
+      "board": "splitboard",
+      "alphaBounds": [
+        9,
+        30,
+        57,
+        64
+      ]
+    },
+    "carry-yard-sale-special-step-b.png": {
+      "poseIndex": 5,
+      "frame": "step-b",
+      "mode": "hike",
+      "board": "yard-sale-special",
+      "alphaBounds": [
+        13,
+        7,
+        22,
+        53
+      ]
+    },
+    "carry-all-mountain-snowboard-step-b.png": {
+      "poseIndex": 5,
+      "frame": "step-b",
+      "mode": "hike",
+      "board": "all-mountain-snowboard",
+      "alphaBounds": [
+        13,
+        7,
+        22,
+        53
+      ]
+    },
+    "carry-splitboard-step-b.png": {
+      "poseIndex": 5,
+      "frame": "step-b",
+      "mode": "hike",
+      "board": "splitboard",
+      "alphaBounds": [
+        13,
+        7,
+        22,
+        53
+      ]
+    },
+    "tour-splitboard-step-b.png": {
+      "poseIndex": 5,
+      "frame": "step-b",
+      "mode": "tour",
+      "board": "splitboard",
+      "alphaBounds": [
+        9,
+        30,
+        57,
+        64
+      ]
+    }
+  },
+  "previewClothing": [
+    "base",
+    "staff-issued-reds",
+    "ski-swap-jacket",
+    "lost-and-founds-gloves",
+    "rental-retirees",
+    "bike-helmet",
+    "fog-machines-goggles"
+  ]
+}

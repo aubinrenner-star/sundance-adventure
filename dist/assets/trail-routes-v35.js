@@ -140,7 +140,11 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
  define('roundup-east-middle','Roundup','blue',[[1138,522],[1121,543],[1101,566]],180,'roundup','open',{next:'roundup-east-lower'});
  define('roundup-east-lower','Roundup','blue',[[1101,566],[1079,605],[1067,662],[1068,711]],300,'roundup','flat traverse',{next:'roundup-east'});
  define('roundup-east','Roundup','blue',[[984,646],[1024,683],[1068,711],[1075,747]],305,'roundup','flat traverse',{next:'roundup-east-return'});
- define('roundup-east-return','Roundup','blue',[[1075,747],[1090,817],[1115,874],[1152,919]],390,'roundup','flat traverse',{next:'roundup-upper'});
+ define('roundup-east-return','Roundup','blue',[[1075,747],[1090,817],[1115,874],[1152,919]],390,'roundup','flat traverse',{fork:{...pick(390,[['Continue Roundup','blue','right','roundup-upper'],['Mandan Hike','green','left','mandan-hike-arrival']],'roundup-upper'),wait:true}});
+ // The hike is a world interaction, not a downhill connector. This terminal
+ // finishes the descent at the hike's foot; the parent handles walking uphill.
+ specs['roundup-east-return'].fork.options[1].hike=true;
+ define('mandan-hike-arrival','Mandan Hike','green',[[1152,919],[1153,919]],30,'','slow',{arrivalOnly:true,destination:{area:'mandanHikeBase',x:96,y:88}});
  // Bishop's Bowl and the Far East share the long Pipeline descent. The final connector
  // is Long Hollow to Flathead, with Sunnyside as the signed front-side alternative.
  delete specs['pipeline-approach'].destination;

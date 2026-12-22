@@ -10,7 +10,7 @@ const msg=(m,origin='https://example.test',source=parent)=>listener.message({ori
 vm.runInContext(fs.readFileSync('dist/assets/trail-routes-v35.js','utf8'),c);
 const defs=JSON.parse(run('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35)'));
 let tested=0;
-const areas=new Set(['redsBase','redsSummit','jakesUpper','jakesLower','flatheadUpper','flatheadLower','midway','schoolApproach']);
+const areas=new Set(['redsBase','redsSummit','jakesUpper','jakesLower','flatheadUpper','flatheadLower','midway','schoolApproach','mandanHikeBase']);
 function paths(r){
  const segs=new Map(r.segments.map(s=>[s.id,s]));assert.equal(segs.size,r.segments.length);
  const out=[];
@@ -85,7 +85,7 @@ console.log('PASS requested Ray’s/Jake’s travel sequences, Midway vs village
 
 // Back mountain routes: verify the user's requested Headwall/Snow Stake/Expedition chain
 // and the long Pipeline branch all the way to the explicit base stations.
-const ridge=walkChoices('bear-claw',['headwall-upper','headwall-lower','headwall-bear-join','snow-stake','expedition','stampede-main']);
+const ridge=walkChoices('bear-claw',['headwall-upper','headwall-lower','headwall-bear-join','snow-stake','roundup-upper','expedition','stampede-main']);
 assert.equal(ridge.destination,'village');
 assert.ok(ridge.ids.includes('headwall-lower')&&ridge.ids.includes('snow-stake')&&ridge.ids.includes('roundup-east-return')&&ridge.ids.includes('stampede-after-roundup'));
 assert.equal(walkChoices('bishops-bowl',['bishop-bowl','flathead-arrival']).destination,'flatheadLower');
@@ -94,3 +94,10 @@ assert.equal(walkChoices('bishops-bowl',['bishop-bowl','sunnyside','maverick-vil
 assert.equal(walkChoices('amys-ridge',['amys-ridge-middle','amys-ridge-lower','flathead-upper-arrival']).destination,'flatheadUpper');
 for(const r of Object.values(defs))for(const s of r.segments)if(!s.next&&!s.fork&&!s.physicalFork)assert.ok(s.destination?.area&&Number.isFinite(s.destination.x)&&Number.isFinite(s.destination.y),r.name+': '+s.id+' missing explicit station');
 console.log('PASS Headwall -> Bear Claw -> Snow Stake -> Roundup -> Expedition -> Stampede, and Bishop’s Bowl -> Pipeline -> Long Hollow -> Flathead or Sunnyside -> Jake’s.');
+
+// Freddie's reaches the blue Roundup collector, then the explicit Mandan Hike
+// base instead of magically arriving uphill at the top of Boot Hill.
+const hike=walkChoices('bear-claw',['headwall-upper','freddies','mandan-hike-arrival']);
+assert.deepEqual(hike.ids,['bear-claw-upper','headwall-upper','freddies','roundup-east-upper','roundup-east-middle','roundup-east-lower','roundup-east','roundup-east-return','mandan-hike-arrival']);
+assert.equal(hike.destination,'mandanHikeBase');
+console.log('PASS Freddie’s -> Roundup -> stopped Mandan Hike base arrival');
