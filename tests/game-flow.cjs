@@ -630,6 +630,11 @@ walkTo('redsReturn');run('select();finishChair()');assert.equal(run('chairPhase'
 assert.equal(run('responses[0].label'),'Get off here');run('select()');
 assert.equal(run('area'),'raySummit');assert.equal(run('scenes.raySummit.w'),384);assert.equal(run('scenes.raySummit.h'),240);
 assert.equal(run('player.x'),184);assert.equal(run('player.y'),120);
+assert.equal(run("summitPaint.some(p=>/terminal|rays-summit-sign|reds/i.test(p[0]))"),false,'on-foot summit has no lift terminal or Ray’s Summit sign');
+assert.equal(run("summitTrails.every(t=>t.art[2]>=66&&t.art[3]>=28)"),true,'trail art stays at enlarged native sizes');
+assert.equal(run("summitPaint.find(p=>p[0].includes('shack')).slice(-2).join('x')"),'58x39');
+assert.equal(run("summitPaint.find(p=>p[0]==='map-board.png').slice(-2).join('x')"),'48x37');
+assert.equal(run(`(()=>{const r=[...summitPaint.map(p=>p.slice(1)),...summitTrails.map(t=>t.art),[91,72,18,32]];return r.every(([x,y,w,h],i)=>x>=0&&y>=0&&x+w<=384&&y+h<=240&&r.slice(i+1).every(([a,b,c,d])=>x+w<=a||a+c<=x||y+h<=b||b+d<=y))})()`),true,'no major summit art or patroller overlaps');
 assert.equal(run('valid(player.x,player.y)'),true);
 walkTo('summitDirections');assert.match(run('dialogue[0]'),/Navajo/);run('select()');assert.match(run('dialogue.join(" " )'),/Mandan/);run('close()');
 walkTo('board');run('cursor=0;select()');assert.equal(run('screen'),'map');run('back();close()');
@@ -640,13 +645,13 @@ walkTo('summitPatroller');assert.match(run('dialogue[0]'),/pretty beat up.*Head 
 run("openMenu();renderOverlay()");assert.match(overlay.innerHTML,/Health: 2 of 5/);assert.equal((overlay.innerHTML.match(/health-heart filled/g)||[]).length,2);
 run("cursor=mainItems.indexOf('Trick Log');select();renderOverlay()");
 assert.match(overlay.innerHTML,/TRICK LOG.*Best run.*Ollie.*Nose Press.*Frontside 180.*Future friend encounter.*Tame Dog.*Brett/);
-run("back();close();player.x=120;player.y=73;move(0,-1,4);render()");
+run("back();close();player.x=summitDoor.x;player.y=summitDoor.y+8;move(0,-1,4);render()");
 assert.equal(run('area'),'raySummit');assert.equal(run('screen'),'world','patrol door heals without an interior or dialogue');
-assert.equal(run('health'),2);assert.equal(run('player.y'),87);assert.equal(run('player.facing'),'d');
+assert.equal(run('health'),2);assert.equal(run('player.y'),run('summitDoor.exitY'));assert.equal(run('player.facing'),'d');
 assert.equal(run('patrolHeartsAt(performance.now())'),null,'initial pause inside');
 run("move(1,0,40);setHeld('fake-menu','m');render()");
 assert.equal(run('player.x'),120,'movement locked during treatment');assert.equal(run('screen'),'world','menu locked during treatment');
-assert.equal(run("JSON.parse(localStorage.getItem('sundance-v10-location')).y"),87,'reload uses a safe doorstep');
+assert.equal(run("JSON.parse(localStorage.getItem('sundance-v10-location')).y"),run('summitDoor.exitY'),'reload uses a safe doorstep');
 assert.equal(run("JSON.parse(localStorage.getItem('sundance-v10-progress')).health"),2,'interrupted treatment never saves partial healing');
 let paused=run('patrolTreatment.start+patrolPause'), step=run('patrolHeartStep');
 for(let i=0;i<=3;i++){
@@ -656,7 +661,7 @@ for(let i=0;i<=3;i++){
  assert.equal(run("document.querySelector('.health-hud').hidden"),true,'patrol healing is not an overworld HUD');
 }
 now+=run('patrolFullHold');run('advancePatrolTreatment(performance.now());render()');
-assert.equal(run('health'),5);assert.equal(run('patrolTreatment'),null);assert.equal(run('player.y'),87);
+assert.equal(run('health'),5);assert.equal(run('patrolTreatment'),null);assert.equal(run('player.y'),run('summitDoor.exitY'));
 assert.equal(run("JSON.parse(localStorage.getItem('sundance-v10-progress')).health"),5);
 walkTo('summitPatroller');assert.match(run('dialogue[0]'),/All better.*respect the boundaries/);run('close()');
 assert.equal(run("scenes.raySummit.entities.some(e=>/return|onward/i.test(e.type))"),false);

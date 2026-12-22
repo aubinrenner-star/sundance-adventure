@@ -19,7 +19,7 @@ const SundanceLiftRide = (() => {
     front: load(root + 'chair-frame-front.png'),
     midway: load(root + 'midway-station-sign.png'),
     stampede: load(root + 'stampede-green-trail-sign.png'),
-    directionPost: load(root + 'midway-direction-post.svg'),
+    directionPost: load(root + 'midway-direction-post.png'),
     summit: load(root + 'rays-summit-sign.png'),
     patrolShack: load(root + 'ski-patrol-shack.png'),
     reds: load(root + 'reds-continuation-sign.png'),
