@@ -94,7 +94,10 @@ function rideLesson(group=false){
  }
  let falls=run('activeLesson.falls');
  for(let i=0;i<1800&&!run('activeLesson.finishing');i++){if(run('activeLesson.kids.some(k=>k.behind)')){run("setHeld('test','u')");for(let j=0;j<400&&!run('activeLesson.kids.some(k=>k.behind&&Math.hypot(k.x-player.x,k.y-player.y)<21)');j++)frame();run("release('test');select()");}frame()}
- assert.equal(run('activeLesson.finishing'),true);assert.equal(uiElements.get('.confetti').hidden,false);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).lessonDone,true);let committedPay=run('coins'),pay=run('activeLesson.result.pay');for(let i=0;i<500&&run("area==='bunnyLesson'||area==='bunnyLong'||pendingTravel");i++)frame();assert.equal(run('area'),'schoolApproach');assert.equal(uiElements.get('.confetti').hidden,true);assert.equal(run('coins'),committedPay);return {falls,pay}}
+ assert.equal(run('activeLesson.finishing'),true);assert.equal(uiElements.get('.confetti').hidden,false);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).lessonDone,true);assert.ok(run("scenes[area].signs.find(z=>z.text==='FINISH').y-5 > player.y"));
+ for(const key of ['m','a','b','u','m'])run("setHeld('rapid','"+key+"');release('rapid')");
+ assert.equal(run("screen"),'world');assert.equal(run('activeLesson.finishing'),true);
+ let committedPay=run('coins'),pay=run('activeLesson.result.pay');for(let i=0;i<500&&run("area==='bunnyLesson'||area==='bunnyLong'||pendingTravel");i++)frame();assert.equal(run('area'),'schoolApproach');assert.equal(uiElements.get('.confetti').hidden,true);assert.equal(run('coins'),committedPay);return {falls,pay}}
 assert.equal(run('activeLesson.plan.gates.length'),2);assert.equal(run('activeLesson.level'),0);let beforeExit=run('coins');
 run("back();advanceTravel(performance.now()+300)");
 assert.equal(run('area'),'schoolApproach');
