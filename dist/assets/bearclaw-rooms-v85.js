@@ -31,7 +31,7 @@ function configureBearclawExterior(){
  // Move overlapping old signs just below the taller new cabin, without
  // modifying named trail edges or the lift approach.
  const cs=hub.art.find(a=>/Draft-Bearclaw-Post-Sign/.test(a.file));
- if(cs){cs.file='bearclaw-v85/bearclaw-cabin-post-blank.png';cs.x=140;cs.y=89;cs.w=58;cs.h=28;cs.block=[166,109,6,8]}
+ if(cs){cs.file='bearclaw-v85/bearclaw-cabin-post-monogram.png';cs.x=135;cs.y=85;cs.w=68;cs.h=32;cs.block=[166,109,6,8]}
  // Put the map board and rest bench where Red's former visible top lift
  // square was. Remove the old high walkable rectangle; all actual trail
  // approaches and the lift unload coordinate remain exactly as before.
@@ -110,17 +110,8 @@ function installBearclawRooms(){
  for(const f of ['bearclaw-interior.png','bearclaw-deck-view.png','deck-picnic-table.png','brett-standing.png','bearclaw-window-sky.png'])bearclawImage(f);
 }
 function drawBearclawRoom(id){
- // Sign face is blank art. Label is live Monogram, aligned to the real
- // new post right of the ski rack, not baked fallback letterforms.
- if(id==='redsSummit'){
-  if(typeof gameFontsReady!=='undefined'&&gameFontsReady){
-   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
-   ctx.font='14px MonogramExtended';ctx.fillStyle='#332728';
-   ctx.fillText('BEARCLAW',169,95);ctx.fillText('CABIN',169,102);
-   ctx.restore();
-  }
-  return;
- }
+ // Summit cabin sign is one finished native-pixel PNG, not text over a preprinted label.
+ if(id==='redsSummit')return;
  if(!bearclawRoom(id))return;
  ctx.imageSmoothingEnabled=false;
  const draw=(file,x,y,w,h)=>{const im=bearclawImage(file);if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,x,y,w,h)};

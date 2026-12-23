@@ -512,15 +512,15 @@ run("close();downhillProgress={version:8,slots:[null,null,null,null],learned:[],
 assert.equal(run("scenes.schoolApproach.entities.some(e=>e.type==='dani')"),true);
 run("daniTalk()");assert.match(run('dialogue[0]'),/^Hi Blake!$/);
 run("select()");assert.match(run('responses[0].label'),/Ollie/);run("select()");
-assert.equal(run('downhillSession.clinic'),'ollie');let beforeClinicMoney=run('coins'),beforeClinicSun=run('sunTotal()');
+assert.equal(run('downhillSession.clinic'),'ollie');assert.match(run("itemIcon('star')"),/<svg.*aria-label="Star"/);let beforeClinicMoney=run('coins'),beforeClinicSun=run('sunTotal()');
 run("bankDownhill({routeId:'clinic-ollie',clinicMove:'ollie',clinicLandings:1});leaveDownhill();close()");
 assert.equal(run("clinicLandings.ollie"),1);assert.equal(run("downhillProgress.learned.includes('ollie')"),false);
 run("launchClinic('ollie');bankDownhill({routeId:'clinic-ollie',clinicMove:'ollie',clinicLandings:1});leaveDownhill();close()");
-assert.equal(run("downhillProgress.learned.includes('ollie')"),true);assert.equal(run('coins'),beforeClinicMoney);assert.equal(run('sunTotal()'),beforeClinicSun);
+assert.equal(run("downhillProgress.learned.includes('ollie')"),true);assert.ok(run("[activeNotice,...notices].some(n=>n?.title==='Ollie unlocked!'&&n.icon==='star')"));assert.equal(run('coins'),beforeClinicMoney);assert.equal(run('sunTotal()'),beforeClinicSun);
 run("enter('midway',390,98);nadiaBarked=false;nadiaApproach()");
 assert.match(run('dialogue[0]'),/Давай/);
 run("close();nadiaTalk();cursor=1;select()");assert.equal(run("downhillProgress.learned.includes('nosepress')"),false);
-run("nadiaTalk();cursor=0;select();close()");assert.equal(run("downhillProgress.learned.includes('nosepress')"),true);
+run("nadiaTalk();cursor=0;select();close()");assert.equal(run("downhillProgress.learned.includes('nosepress')"),true);assert.ok(run("[activeNotice,...notices].some(n=>n?.title==='Nose Press unlocked!'&&n.icon==='star')"));
 run("launchDownhill();bankDownhill({routeId:'stampede',score:100,coins:0,sunEligible:false});leaveDownhill();enter('midway',390,81)");
 assert.equal(run('nadiaDeparted'),true);assert.equal(run("nearest()?.type==='nadia'"),false);
 assert.equal(JSON.parse(cache.get('sundance-v10-progress')).nadiaDeparted,true);

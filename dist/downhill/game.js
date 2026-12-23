@@ -93,7 +93,7 @@ const info=m=>'<div class="info"><div>TYPE/'+m.type+'</div><div>PTS '+trickValue
 function show(){
  if(mode==='pipeline'){ui.innerHTML='';hint.textContent='Pipeline · Prepare tricks';relayHint();return}
  let m=selectedMove();let text='';
- if(mode==='set'&&clinicMove){let move=get(clinicMove);text='<section class="panel full"><div class="topline"><span class="title">DANI’S CLINIC</span></div><div class="summary"><div class="caption"><div>'+move.name+'</div><div class="mini">Land '+clinicNeeded+' more</div><div class="mini">A or B: Practice</div><div class="mini">Choose A · Land with B in green</div></div><img class="clinic-demo" src="assets/world/dani-'+clinicMove+'.png" alt="Dani demonstrates '+move.name+'"></div><div class="textbar">'+move.desc+'</div></section>';hint.textContent='A / B Practice · MENU Leave'}
+ if(mode==='set'&&clinicMove){let move=get(clinicMove);text='<section class="panel full"><div class="topline"><span class="title">DANI’S CLINIC</span></div><div class="summary"><div class="caption"><div>'+move.name+'</div><div class="mini">Land '+clinicNeeded+' more</div><div class="mini">A or B: Practice</div><div class="mini">B: Land in green</div></div><img class="clinic-demo" src="assets/world/dani-'+clinicMove+'.png" alt="Dani demonstrates '+move.name+'"></div><div class="textbar">'+move.desc+'</div></section>';hint.textContent='A / B Practice · MENU Leave'}
  else if(mode==='set'&&sport==='ski'){text='<section class="panel full"><div class="topline"><span class="title">SKI DESCENT</span>'+heartHUD()+'</div><div class="summary"><div class="caption"><div>Navajo Cat Track</div><div class="mini">Easy return to the village</div><div class="mini">No snowboard tricks</div></div><canvas id="avatar" width="64" height="64"></canvas></div><div class="textbar">Follow the green trails downhill. A or B: Ride.</div></section>';hint.textContent='A / B Ride · MENU Leave'}
  else if(mode==='set'){text='<section class="panel full"><div class="topline"><span class="title">TRICKS</span><span class="mini">'+state.slots.filter(Boolean).length+'/4 SET</span></div><div class="summary"><div class="caption"><div>BLAKE</div><div class="mini subtle">Goal '+reward.target+' pts</div><div class="mini">Successes: '+state.total+'</div><div class="mini">'+bankHUD()+'</div></div><canvas id="avatar" width="64" height="64"></canvas></div><div class="movebox">'+info(m)+'<div class="moves">'+pickerSlots().map((id,i)=>row(get(id),i,i===index)).join('')+'</div></div><div class="textbar mini">'+slotHint(m)+'</div></section>';hint.textContent='↑ ↓ Select · A Change · B Ride'}
  else if(mode==='library'){let a=MOVES[libraryIndex];text='<section class="panel full"><div class="topline"><span class="title">LEARNED TRICKS</span><span class="mini">SLOT '+(slot+1)+'</span></div><div class="library-list">'+MOVES.map((m,i)=>row({...m,name:m.name+(unlocked(m)?state.slots.includes(m.id)?' · SET':'':' · LOCKED')},i,i===libraryIndex,unlocked(m)?'':'locked')).join('')+'</div><div class="textbar mini">'+(unlocked(a)?a.desc+' · LV '+level(a.id)+'/3':a.id==='tamedog'&&tamedogLocked?'Teach one lesson before retrying.':a.id==='nosepress'?'Find Nadia at Midway.':a.starter?'Attend Dani’s clinic.':'Learn from a friend.')+'</div></section>';hint.textContent='A Equip · B Back'}
@@ -238,7 +238,8 @@ const PENGUIN_MS=1350;
 // All regular-run tricks use the same timed B landing (or recovery for a slide).
 // Keep the pre-existing special animation durations and use the actual segment grade.
 function landingBounds(q=jump){
- if(clinicMove)return [.39,.99];
+ // A first clinic teaches a deliberate B tap, not a full-second hold.
+ if(clinicMove){const ms={ollie:450,nollie:370,tailpress:320}[clinicMove]||370,half=ms/(performDuration(q)*2);return [.79-half,.79+half];}
  const grade=segment?.difficulty||course.difficulty;
  const scale=grade==='double-black'?.56:bucket(grade)==='black'?.68:grade==='blue'?.82:1;
  const easy=Math.max(0,Math.min(1,(q.move.window-1)/.85));
@@ -249,7 +250,7 @@ function landingBounds(q=jump){
  width=width*scale+Math.max(0,level(q.move.id)-1)*.015+gearStats.landing/performDuration(q);
  return [Math.max(.30,center-width/2),Math.min(.98,center+width/2)];
 }
-function performDuration(q=jump){return !q?.selectionClean?620:clinicMove?1700:tameDogPerform(q)?TAME_DOG_MS:penguinPerform(q)?PENGUIN_MS:TRICK_ACTION_MS}
+function performDuration(q=jump){return !q?.selectionClean?620:clinicMove?1250:tameDogPerform(q)?TAME_DOG_MS:penguinPerform(q)?PENGUIN_MS:TRICK_ACTION_MS}
 function landingProgress(t=performance.now()){return Math.max(0,Math.min(1,(t-jump.at)/performDuration()))}
 function penguinProgress(t=performance.now()){return Math.max(0,Math.min(1,(t-jump.at)/PENGUIN_MS))}
 function tameDogProgress(t=performance.now()){return Math.max(0,Math.min(1,(t-jump.at)/TAME_DOG_MS))}

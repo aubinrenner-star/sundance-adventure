@@ -367,5 +367,11 @@ for(const which of ['no B','early','late']){
 }
 landingSetup();padTap('b');assert.equal(run('mode'),'ride');assert.equal(run('run.attempts'),0);assert.equal(run('health'),5);
 landingSetup();t=4000;run('updateChoice(4000)');assert.equal(run('mode'),'ride');assert.equal(run('run.attempts'),0);assert.equal(run('health'),5);
-landingSetup('ollie','green',true);padTap('a');assert.ok(run('(landingBounds()[1]-landingBounds()[0])*performDuration()')>widths.green.ollie);landingClock(1);run('finish()');assert.match(el('ui').innerHTML,/Practice again/);assert.doesNotMatch(el('ui').innerHTML,/clinic-confetti/);assert.equal(events.filter(e=>e.type==='sundance-run-complete'&&e.runId==='timed-landing').at(-1).result.clinicLandings,0);
+const clinicWidths={};for(const id of ['ollie','nollie','tailpress']){
+ landingSetup(id,'green',true);padTap('a');clinicWidths[id]=run('(landingBounds()[1]-landingBounds()[0])*performDuration()');assert.ok(clinicWidths[id]>=300&&clinicWidths[id]<=500);
+ // Holding B from the start of the animation must not count as a timed tap.
+ msg({type:'sundance-run-key',runId:'timed-landing',key:'b',down:true});landingClock(.79);assert.equal(run('jump.clean'),false);landingClock(1);assert.equal(run('run.landCounts.'+id),undefined);msg({type:'sundance-run-key',runId:'timed-landing',key:'b',down:false});
+ landingSetup(id,'green',true);padTap('a');landingClock(.79);padTap('b');assert.equal(run('jump.clean'),true);landingClock(1);assert.equal(run('run.landCounts.'+id),1);run('finish()');assert.match(el('ui').innerHTML,/Practice again/);assert.doesNotMatch(el('ui').innerHTML,/clinic-confetti/);
+}assert.ok(clinicWidths.ollie>clinicWidths.nollie&&clinicWidths.nollie>clinicWidths.tailpress);
+landingSetup('ollie','green',true);padTap('a');assert.ok(run('(landingBounds()[1]-landingBounds()[0])*performDuration()')<widths.green.ollie);landingClock(1);run('finish()');assert.match(el('ui').innerHTML,/Practice again/);assert.doesNotMatch(el('ui').innerHTML,/clinic-confetti/);assert.equal(events.filter(e=>e.type==='sundance-run-complete'&&e.runId==='timed-landing').at(-1).result.clinicLandings,0);
 console.log('PASS all ten real D-pad/A/B trick landings, graded timing, early/late/no B failure, chooser timeout/skip harmless, clinic no premature unlock/confetti',JSON.stringify(widths));
