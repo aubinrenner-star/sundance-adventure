@@ -91,7 +91,7 @@ function input(s,k,down){if(!down){s.held.delete(k);return}if(s.held.has(k))retu
    if(q.pick&&['up','down','left','right'].includes(k)){q.cursor=(q.cursor+(['up','left'].includes(k)?q.order.length-1:1))%q.order.length}
    else if(k==='a'&&q.pick){if(chooseTrick(s,q,q.order[q.cursor]))cue(s,'B in the green zone to land')}
    else if(k==='b'&&q.pick){cue(s,'Pick with A, then land with B')}
-   else if(k==='b'&&(q.trick||q.noTrick)&&!q.pick&&q.land!=='perfect'){if(p>=(q.landFrom??.66)&&p<=(q.landTo??.99)){q.land='perfect';cue(s,'Landing locked!')}else if(p>=.47){q.land='bad';cue(s,'Early landing · B again in green')}else {q.land='bad';cue(s,'Too early · Recover with B in green')}}
+   else if(k==='b'&&(q.trick||q.noTrick)&&!q.pick&&q.land!=='perfect'){if(p>=(q.landFrom??.66)&&p<=(q.landTo??.99)){q.land='perfect';cue(s,'Landing locked!')}else{q.land='bad';resolveBrett(s,q,false);s.missed++;fall(s,p<(q.landFrom??.66)?'Too early':'Too late')}}
  }else if(k==='a'){cue(s,'Carve into either wall to jump automatically')}
 }
 const api={LENGTH,TRICKS,COINS,LAND_MS,configureScoring,coreValue,landingMs,momentum,create,start,tick,input,currentHeight,configureBrett,takeBrettOutcome,tameDogSpin};if(typeof module!=='undefined')module.exports=api;else root.Pipeline=api;

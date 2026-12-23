@@ -179,7 +179,7 @@ function pipePost(type,data={}){pipeSession?.frame?.contentWindow?.postMessage({
 function beginPipe(target){
  let chain=[],cur=target;while(cur&&cur.name==='Pipeline'&&!chain.includes(cur.id)){chain.push(cur.id);cur=segments.find(s=>s.id===cur.next)}
  if(!cur||!chain.length)return false;
- const frame=document.createElement('iframe');frame.className='pipeline-frame';frame.title='Pipeline';frame.src='pipeline/?embedded=1&v=165';document.getElementById('screen').append(frame);
+ const frame=document.createElement('iframe');frame.className='pipeline-frame';frame.title='Pipeline';frame.src='pipeline/?embedded=1&v=167';document.getElementById('screen').append(frame);
  pipeSession={frame,entry:target.id,chain,resume:cur.id,ready:false,finished:false,healthAtEntry:health};mode='pipeline';held.clear();padKey=null;forkChoice=null;ui.innerHTML='';hint.textContent='Pipeline · Prepare tricks';relayHint();return true
 }
 function pipeArt(){let frames={};for(let pose of [...ACTIONS,'tamedog-pop','tamedog-invert','tamedog-land','penguinslide','tripod']){try{const im=pose==='tripod'?dressedTripod():pose==='penguinslide'?dressedTameDog('penguin'):pose.startsWith('tamedog-')?dressedTameDog(pose.slice(8)):dressedAction(pose);if(!im||!(im.naturalWidth||im.width))continue;const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;c.getContext('2d').drawImage(im,0,0);frames[pose]=c.toDataURL()}catch{}}return frames}
@@ -313,8 +313,7 @@ function tameDogProgress(t=performance.now()){return Math.max(0,Math.min(1,(t-ju
 function landTrick(t=performance.now()){
  if(mode!=='perform'||!jump.selectionClean||jump.landed)return false;
  const p=landingProgress(t),[from,to]=landingBounds();
- if(p<from){hint.textContent='Too early · wait for green';return false}
- if(p>to){hint.textContent='Too late!';return false}
+ if(p<from||p>to){jump.clean=false;finishJump();return false}
  jump.landed=true;jump.clean=true;hint.textContent=(penguinPerform()||jump.move.id==='tripod')?'Recovery set!':'Landing set!';return true
 }
 // Special-trick and animation callers share the same landing validation.

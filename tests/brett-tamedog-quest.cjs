@@ -94,3 +94,13 @@ r("enter('jakesUpper',180,120);launchDownhill('','maverick')");let gateFrame=fra
 assert.equal(r('parkSession'),null);r('select()');d=launchPark();for(const [i,grade] of ['green','blue','black'].entries())line(d,i+1,grade,true,1);
 assert.equal(r('brettQuest.phase'),'return');p.msg('handleParkMessage',d.f,{type:'sundance-park-exit',runId:d.id,reason:'leave',health:5});assert.equal(r('area'),'jakesUpper');assert.equal(gateFrame.hidden,false);pages();assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(q=>q.label))')),['Creekside','Bearclaw Cabin','Owl Bar']);r('cursor=1;select()');pages();assert.equal(r('brettQuest.phase'),'celebrate');assert.equal(r('brettQuest.venue'),'bearclaw');assert.equal(r('screen'),'downhill');assert.equal(r('downhillSession.id'),gateId);assert.equal(events.at(-1).m.tamedogEarned,true);assert.equal(events.at(-1).m.companionBrett,true);r('detachDownhill()');
 console.log('PASS three verified lines at gate, success dialogue, chosen venue and earned Tame Dog/Brett follow resume without terrainParkBase.');
+
+// Old detached park saves are migrated on load and never drop the saved challenge tally.
+for(const [phase,y,expected] of [['active',103,'jakesUpper'],['return',103,'jakesUpper'],['lessonDone',103,'jakesUpper'],['unoffered',36,'jakesUpper'],['complete',103,'jakesLower'],['lesson',103,'jakesLower']]){
+ cache.set('sundance-v10-progress',JSON.stringify({brettQuest:{version:2,phase,wins:['green','blue'],attempted:true},coins:17}));cache.set('sundance-v10-location',JSON.stringify({area:'terrainParkBase',x:96,y,facing:'d'}));p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('area'),expected);assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('brettQuest.wins.join(",")'),'green,blue');assert.equal(r('coins'),17);assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,expected);if(expected==='jakesUpper')assert.equal(r('nearest()?.route'),'maverick');
+}
+// Explicitly verify each short penalty beat, then only the concise reply labels on the fourth.
+r("brettQuest.phase='active';brettQuest.attempted=true;enter('terrainParkBase',96,103);brettTalk()");
+for(const text of ['Oop, Diva.','Ready to buy me a beer?','And take my lesson?']){assert.equal(r('dialogue[0]'),text);assert.equal(r('screen'),'dialog');r('select()')}
+assert.equal(r('dialogue[0]'),'Or are you going again?');assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(x=>x.label))')),['No, I’m going again.','I’ll buy the beer.']);r('cursor=1;select()');assert.equal(r('brettQuest.phase'),'lesson');
+console.log('PASS old park tile save migrations, preserved saved line tally/coins, safe Maverick entrance and exact four-beat Brett retry/concede.');

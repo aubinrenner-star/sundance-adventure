@@ -6,7 +6,7 @@ assert.equal(P.LENGTH,4660);assert.equal(P.COINS.length,24);assert.equal(P.COINS
 let s=P.create([],10);P.start(s);assert.equal(s.phase,'intro','loadout required');s.slots=[...loadout];P.start(s);assert.equal(s.phase,'ride');
 carve(s,-1);const firstOrder=[...s.air.order];assert.deepEqual([...firstOrder].sort(),[...loadout].sort());land(s,0);assert.equal(s.feedback,'NICE!');assert.ok(s.feedbackTime>0);carve(s,1);assert.ok(s.air.order.every((id,i)=>id!==firstOrder[i]));assert.deepEqual([...s.air.order].sort(),[...loadout].sort());land(s,1);carve(s,-1);land(s,2);assert.equal(s.landed,3);assert.equal(s.bestCombo,3);assert.equal(s.variety.size,3);assert.equal(s.coreScore,Math.round(42*1.25)+Math.round(48*1.25)+Math.round(46*1.25));assert.ok(s.score>s.coreScore&&s.styleScore<=3*(20+18+6));assert.ok(s.peak>1);
 carve(s,1);land(s,3);assert.equal(s.falls,0);assert.equal(s.variety.size,4);
-carve(s,-1);tap(s,'a');tick(s,s.air.duration*.18);tap(s,'b');tick(s,s.air.duration*1.1);assert.equal(s.falls,1);assert.equal(s.feedback,'OOF!');assert.match(s.message,/Try again/);assert.equal(s.combo,0);tick(s,1);
+carve(s,-1);tap(s,'a');tick(s,s.air.duration*.18);tap(s,'b');assert.equal(s.air,null);assert.equal(s.falls,1);assert.equal(s.feedback,'OOF!');assert.match(s.message,/Try again/);assert.equal(s.combo,0);tick(s,1);
 carve(s,1);tick(s,s.air.duration*1.1);assert.equal(s.falls,2,'missed picker wipes out');assert.equal(s.feedback,'OOF!');
 let guard=0;while(s.phase==='ride'){P.tick(s,.04);assert.ok(++guard<4200)}
 assert.equal(s.phase,'finish');assert.equal(s.distance,P.LENGTH);

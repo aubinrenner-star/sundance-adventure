@@ -14,7 +14,10 @@ const LAND_MS={ollie:528,nollie:494,nosepress:508,tailpress:508,tripod:373,pengu
 function configureScoring(s,p={}){s.mastery={...(p.landings||{})};s.gear={trick:p.equipment?.all_mountain_snowboard?1.1:1,airScore:p.equipment?.snowboard_boots?1.05:1,landing:p.equipment?.snowboard_bindings?100:0}}
 function baseValue(s,m){return m.score+(m.id==='fifty-fifty'?0:15*Math.min(2,Math.floor((Number(s.mastery?.[m.id])||0)/3)))}
 function slotCount(s){return Math.min(4,s.available.length)}
-function prepare(s){s.mode='prepare';s.slots=[];s.index=0;s.held.clear()}
+function prepare(s){s.mode='prepare';s.slots=[...new Set([...(s.slots||[]),...(s.preferredSlots||[]),...s.available.map(t=>t.id)].filter(id=>s.available.some(t=>t.id===id)))].slice(0,4);s.index=0;s.held.clear()}
+function orderedSlots(s){return [...s.slots].sort((a,b)=>baseValue(s,TRICKS.find(t=>t.id===a))-baseValue(s,TRICKS.find(t=>t.id===b))).concat(Array(Math.max(0,4-s.slots.length)).fill(null))}
+function openLibrary(s){const id=orderedSlots(s)[s.index];s.editingSlot=id?s.slots.indexOf(id):s.slots.length;s.index=Math.max(0,TRICKS.findIndex(t=>t.id===id));s.mode='library';s.held.clear()}
+function equip(s){const id=TRICKS[s.index]?.id;if(!s.available.some(t=>t.id===id))return false;const other=s.slots.indexOf(id),at=s.editingSlot;if(at<s.slots.length){if(other>=0)[s.slots[at],s.slots[other]]=[s.slots[other],s.slots[at]];else s.slots[at]=id}else if(other<0&&s.slots.length<4)s.slots.push(id);s.mode='prepare';s.index=Math.max(0,orderedSlots(s).indexOf(id));s.held.clear();return true}
 function start(s){if(s.slots.length!==slotCount(s)){prepare(s);return false}const l=LINES[s.line];s.run={x:80,y:0,vx:0,speed:s.line===2?27:20,top:s.line===2?27:20,time:0,rideTime:0,score:0,combo:0,bestCombo:0,passes:0,falls:0,missed:0,used:new Set(),completed:new Set(),missedFeatures:new Set(),upHeldAt:null,hop:null,flatHop:0,takeoffArmed:false,slideUntil:0,launchY:0,launchDistance:0,health:s.initialHealth??5,perfectTamedog:null,rescueElapsed:0,entryX:80,coinPassed:new Set(),coins:new Set(),variety:new Set(),tricks:{},basePoints:Object.fromEntries(MOVE_LIST.map(m=>[m.id,baseValue(s,m)])),feature:null,pickerOrder:null,pickerSpeed:23,stage:0,balance:0,unstable:0,move:null,message:'',messageTime:0,flash:0,result:null};s.mode='ride';s.held.clear()}
 function pool(s,f){const type=f?.type==='jump'?'air':'press';const list=s.slots.map(id=>TRICKS.find(t=>t.id===id)).filter(t=>t&&(t.type===type||type==='air'&&t.type==='ground'));return type==='press'?[...list,BASIC]:list}
 function rng(s){let x=s.seed;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0;return s.seed/4294967296}
@@ -40,7 +43,7 @@ function landingWindow(s){const i=s.line,first=s.run?.feature?.id===0||s.run?.fe
 function balanceWindow(s){const half=(s.line===0?.30:.25)*challengeScale(s);return{from:.5-half,to:.5+half}}
 function selectLineAgain(s){s.mode='select';s.run=null;s.resumeMode=null;s.exitReason=null;s.held.clear()}
 function leavePark(s,reason){s.mode='exited';s.exitReason=reason;s.run=null;s.resumeMode=null;s.held.clear()}
-function openMenu(s){if(s.run)s.run.upHeldAt=null;if(s.mode==='instructions'){s.mode='menu'}else if(s.mode==='menu'){s.mode=s.resumeMode;s.resumeMode=null}else if(['ride','trick','takeoff','balance','land','prepare'].includes(s.mode)){s.resumeMode=s.mode;s.mode='menu';s.menuIndex=0}s.held.clear()}
+function openMenu(s){if(s.run)s.run.upHeldAt=null;if(s.mode==='instructions'){s.mode='menu'}else if(s.mode==='menu'){s.mode=s.resumeMode;s.resumeMode=null}else if(['ride','trick','takeoff','balance','land','prepare','library'].includes(s.mode)){s.resumeMode=s.mode;s.mode='menu';s.menuIndex=0}s.held.clear()}
 function chooseLine(s,n){s.line=clamp(n,0,LINES.length-1);s.index=s.line}
 function endFeature(s,success){const r=s.run,f=r.feature;if(!f)return;
  if(success){
@@ -61,7 +64,7 @@ function select(s,id){if(s.mode!=='trick')return false;const m=choices(s)[id];if
 function contactFeature(s,f,aligned){const r=s.run;r.used.add(f.id);if(!aligned||r.flash>0||!pool(s,f).length){missed(s,f);return;}if(r.feature?.id!==f.id||!r.move||!r.takeoffArmed){r.feature=f;endFeature(s,false);return;}r.entryX=r.x;r.flatHop=0;r.takeoffArmed=false;r.y=f.y-4;r.vx=0;r.upHeldAt=null;s.held.clear();r.stage=0;if(f.type==='jump')beginLanding(s);else s.mode='takeoff';}
 function approachSeconds(s){const r=s.run;return r?.feature?Math.max(0,(r.feature.y-4-r.y)/Math.max(.1,r.takeoffArmed?r.pickerSpeed:r.speed)):0}
 function approachLift(r,line=0){return r?.takeoffArmed&&r.feature?(line===2?6:8)*Math.sin(Math.PI*.5*clamp((r.y-r.launchY)/Math.max(1,r.launchDistance),0,1)):0}
-function land(s){if(s.mode!=='land')return false;const {duration,from,to}=landingWindow(s),r=s.run,t=r.stage/duration;if(t<from){r.message='Too early · B in green';r.messageTime=1;return false}const good=t<=to,perfect=good&&r.move?.id==='tamedog'&&r.feature?.type==='jump'&&Math.abs(t-(from+to)/2)<=(to-from)/6;if(perfect&&r.perfectTamedog===null)r.perfectTamedog=r.feature.id;endFeature(s,good);if(perfect)r.message='Perfect Tame Dog!';return good}
+function land(s){if(s.mode!=='land')return false;const {duration,from,to}=landingWindow(s),r=s.run,t=r.stage/duration;const good=t>=from&&t<=to,perfect=good&&r.move?.id==='tamedog'&&r.feature?.type==='jump'&&Math.abs(t-(from+to)/2)<=(to-from)/6;if(perfect&&r.perfectTamedog===null)r.perfectTamedog=r.feature.id;endFeature(s,good);if(perfect)r.message='Perfect Tame Dog!';return good}
 function finish(s){if(s.mode!=='ride'||!s.run||s.run.health<=0||s.run.y<LINES[s.line].length)return;let r=s.run,l=LINES[s.line],bonus=Math.round(clamp((l.length/38+8-r.rideTime)*3,0,45)),total=r.score+bonus;
  const prior=s.best[l.id]||0,record=total>prior&&(prior>0||total>(s.legacyBest?.[l.id]||0));if(record)s.recordCoins++;r.result={difficulty:l.id,perfectTamedog:r.perfectTamedog!==null,featureId:r.perfectTamedog,tricks:{...r.tricks},health:r.health,total,featureScore:r.score,speedBonus:bonus,time:r.time,top:Math.round(r.top),passes:r.passes,missed:r.missed,falls:r.falls,coins:r.coins.size,variety:r.variety.size,combo:r.bestCombo,best:Math.max(prior,total),record};s.best[l.id]=r.result.best;s.mastery=s.mastery||{};for(const [id,count] of Object.entries(r.tricks))if(id!=='fifty-fifty')s.mastery[id]=(Number(s.mastery[id])||0)+count;s.mode='results';s.resultIndex=0;s.held.clear()
 }
@@ -69,13 +72,15 @@ function press(s,k){
  if(s.mode==='select'){if(k==='up'||k==='left')chooseLine(s,(s.line+2)%3);if(k==='down'||k==='right')chooseLine(s,(s.line+1)%3);if(k==='a')prepare(s);return}
  if(s.mode==='menu'){if(k==='up'||k==='down')s.menuIndex=(s.menuIndex+(k==='up'?3:1))%4;if(k==='b')openMenu(s);if(k==='a'){if(s.menuIndex===0)openMenu(s);else if(s.menuIndex===1){s.mode='instructions';s.instructionIndex=0;s.held.clear()}else if(s.menuIndex===2)selectLineAgain(s);else leavePark(s,'leave')}return}
  if(s.mode==='instructions'){if(k==='up'||k==='left')s.instructionIndex=(s.instructionIndex+2)%3;if(k==='down'||k==='right')s.instructionIndex=(s.instructionIndex+1)%3;if(k==='a'){if(s.instructionIndex===2){s.mode='menu';s.held.clear()}else s.instructionIndex++}if(k==='b'){s.mode='menu';s.held.clear()}return}
- if(s.mode==='prepare'){const total=s.available.length;if(total&&(k==='up'||k==='left'))s.index=(s.index+total-1)%total;if(total&&(k==='down'||k==='right'))s.index=(s.index+1)%total;if(k==='a'){if(s.slots.length===slotCount(s)){start(s);return}const id=s.available[s.index].id;if(!s.slots.includes(id)){s.slots.push(id);const n=s.available.findIndex(t=>!s.slots.includes(t.id));if(n>=0)s.index=n;}}if(k==='b'){if(s.slots.length)s.slots.pop();else s.mode='select'}return}
+ if(s.mode==='prepare'){if(['up','left','down','right'].includes(k))s.index=(s.index+(['up','left'].includes(k)?3:1))%4;if(k==='a')openLibrary(s);if(k==='b')start(s);return}
+ if(s.mode==='library'){if(['up','left','down','right'].includes(k))s.index=(s.index+(['up','left'].includes(k)?TRICKS.length-1:1))%TRICKS.length;if(k==='a')equip(s);if(k==='b'){s.index=Math.max(0,orderedSlots(s).indexOf(s.slots[s.editingSlot]||null));s.mode='prepare';s.held.clear()}return}
  if(s.mode==='rescued'){if(k==='a'||k==='b'){s.mode='select';s.run=null;s.held.clear()}return}
  if(s.mode==='rescue')return;
  if(s.mode==='results'){if(k==='up'||k==='down')s.resultIndex=1-s.resultIndex;if(k==='a'){if(s.resultIndex===0)leavePark(s,'continue');else selectLineAgain(s)}if(k==='b')selectLineAgain(s);return}
  if(s.mode==='exited'){if(k==='a'||k==='b')selectLineAgain(s);return}
  if(s.mode==='trick'){if(k==='up')s.index=(s.index+choices(s).length-1)%choices(s).length;if(k==='down')s.index=(s.index+1)%choices(s).length;if(k==='a')select(s,s.index);return}
  if(s.mode==='land'){if(k==='b')land(s);return}
+ if(k==='b'&&s.run?.move&&s.run.feature&&(['takeoff','balance'].includes(s.mode)||(s.mode==='ride'&&s.run.takeoffArmed))){s.run.used.add(s.run.feature.id);endFeature(s,false);return}
  if(s.mode==='ride'&&k==='a'&&s.run&&!s.run.hop&&!s.run.flash&&s.run.time>=s.run.slideUntil){const r=s.run;if(r.feature){if(!r.takeoffArmed)openApproach(s,r.feature);return}const f=LINES[s.line].features.find(f=>!r.used.has(f.id)&&f.y-4>r.y);if(f&&pool(s,f).length&&f.y-4-r.y<=[48,54,44][s.line]){openApproach(s,f);return}if(r.flatHop<=0)r.flatHop=.38;return}
  // B is reserved for landings during play; MENU opens the pause menu.
 }
@@ -105,6 +110,6 @@ function tick(s,dt){if(!s.run||!['ride','trick','takeoff','balance','land','resc
   if(r.stage>=balanceDuration(r.feature)){if(Math.abs(r.balance)>(s.line===0?1.0:.85)*challengeScale(s))endFeature(s,false);else beginLanding(s)}
  }else if(s.mode==='land'){r.stage+=dt;if(r.feature.type==='jump')r.y=r.feature.y-4+Math.min(1,r.stage/landingWindow(s).duration)*(s.line===2?30:19);if(r.stage>landingWindow(s).duration)endFeature(s,false)}
 }
-const api={LINES,TRICKS,JUMP,BASIC,LAND_MS,configureScoring,baseValue,create,slotCount,prepare,start,choices,landingWindow,balanceWindow,moveDifficulty,openMenu,chooseLine,tick,input,press,select,land,finish,clamp,approachSeconds,railProfile,balanceDuration,TAKEOFF_DURATION,takeoffDuration,approachLift};
+const api={LINES,TRICKS,JUMP,BASIC,LAND_MS,configureScoring,baseValue,create,slotCount,prepare,orderedSlots,openLibrary,equip,start,choices,landingWindow,balanceWindow,moveDifficulty,openMenu,chooseLine,tick,input,press,select,land,finish,clamp,approachSeconds,railProfile,balanceDuration,TAKEOFF_DURATION,takeoffDuration,approachLift};
 if(typeof module!=='undefined')module.exports=api;else root.ParkEngine=api;
 })(typeof window!=='undefined'?window:globalThis);
