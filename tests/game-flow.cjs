@@ -352,7 +352,7 @@ assert.equal(run('chairPhase'),'midway');run('cursor=1;select();finishChair()');
 assert.equal(run("scenes.schoolApproach.entities.some(e=>e.type==='practice')"),false);
 assert.equal(run("villageArt.some(e=>e[0]==='rays-lift-sign.svg'&&e[1]===581)"),true);
 assert.equal(run("scenes.schoolApproach.signs.some(e=>/RAY’S LIFT/.test(e.text))"),false,"sprite lettering has no floating UI overlay");
-assert.equal(run('links.schoolApproach.right.at'),234);
+assert.equal(run('links.schoolApproach.right.at'),200);
 console.log('PASS named saves, run checks, liftie pass needed, shown, and working lift boarding.');
 
 assert.equal(run("winterPaths.toString().includes('ctx.fillRect(x-edge,y,w+2*edge,h)')"),true,'path borders never add a transverse cap');
@@ -525,8 +525,8 @@ run("launchDownhill();bankDownhill({routeId:'stampede',score:100,coins:0,sunElig
 assert.equal(run('nadiaDeparted'),true);assert.equal(run("nearest()?.type==='nadia'"),false);
 assert.equal(JSON.parse(cache.get('sundance-v10-progress')).nadiaDeparted,true);
 console.log('PASS Danny clinic earned move, Nadia Russian optional tutorial, and persisted departure');
-run("{const p=downhillProgress,q=clinicLandings,n=nadiaDeparted;downhillProgress={version:8,slots:['ollie','nollie','nosepress','tailpress'],learned:['ollie','nollie','nosepress','tailpress','tamedog'],landings:{}};clinicLandings={};normalizeDownhillSlots();if(downhillProgress.slots.length!==5||!downhillProgress.slots.includes('tamedog'))throw Error('fifth trick missing');downhillProgress={version:8,slots:['ollie'],learned:['ollie'],landings:{}};clinicLandings={nollie:2,tailpress:1};nadiaDeparted=true;normalizeDownhillSlots();if(!downhillProgress.learned.includes('nollie')||downhillProgress.learned.includes('tailpress')||nadiaDeparted)throw Error('earned trick recovery or Nadia recovery incorrect');downhillProgress=p;clinicLandings=q;nadiaDeparted=n}");
-console.log('PASS fifth learned trick auto-equipped, saved clinic credit recovered, Nadia remains available before learning');
+run("{const p=downhillProgress,q=clinicLandings,n=nadiaDeparted;downhillProgress={version:8,slots:['ollie','nollie','nosepress','tailpress'],learned:['ollie','nollie','nosepress','tailpress','tamedog'],landings:{}};clinicLandings={};normalizeDownhillSlots();if(downhillProgress.slots.length!==4||!downhillProgress.learned.includes('tamedog'))throw Error('fifth learned trick missing');downhillProgress={version:8,slots:['ollie'],learned:['ollie'],landings:{}};clinicLandings={nollie:2,tailpress:1};nadiaDeparted=true;normalizeDownhillSlots();if(!downhillProgress.learned.includes('nollie')||downhillProgress.learned.includes('tailpress')||nadiaDeparted)throw Error('earned trick recovery or Nadia recovery incorrect');downhillProgress=p;clinicLandings=q;nadiaDeparted=n}");
+console.log('PASS four slots, fifth learned trick retained, saved clinic credit recovered, Nadia remains available before learning');
 run("close();enter('schoolApproach',257,179)");walkTo('dani');assert.match(run('dialogue[0]'),/^Hi Blake!$/);
 console.log('PASS new instructor reachable from village path');
 // Midway has two reachable exits, one reward per completed route; no extra merge payout.

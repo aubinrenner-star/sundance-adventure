@@ -15,8 +15,14 @@ assert.equal(r('commitSell(inventory().find(x=>x.id==="board"))'),false);assert.
 r("enter('ticketApproach',64,192)");assert.equal(r('buyTicket("day",close)'),false);assert.equal(r('coins'),200);assert.notEqual(r('dayPassDay'),r('day'));
 r("enter('midway',224,96);launchDownhill();beginDownhillGear(downhillSession)");assert.equal(r('bankDownhill({routeId:"stampede",score:400,coins:3,sunEligible:true,health:5})'),false);assert.equal(r('coins'),200);assert.equal(r('downhillSession.paid'),false);assert.equal(r('runSunAwards.stampede'),undefined);
 assert.equal(JSON.parse(cache.get('sundance-v10-progress')).coins,initial.coins);
+assert.equal(r('bankDownhill({routeId:"stampede",score:400,coins:-3,sunEligible:true,health:5})'),false);
+assert.equal(r('bankDownhill({routeId:"stampede",score:NaN,coins:3,sunEligible:true,health:5})'),false);
+assert.equal(r('coins'),200);
 writeFailure=false;assert.equal(r('bankDownhill({routeId:"stampede",score:400,coins:3,sunEligible:true,health:5})'),true);assert.equal(r('coins'),203);assert.equal(r('runSunAwards.stampede'),true);r('leaveDownhill()');
 r("buyTicket('day',close)");assert.equal(r('coins'),103);assert.equal(r('buyTicket("day",close)'),false);assert.equal(r('coins'),103);
+r("bookState=1;foundItems.book=true;bookOffer()");writeFailure=true;r('select()');assert.equal(r('bookState'),1);assert.equal(r('foundItems.book'),true);assert.equal(r('coins'),103);
+r("kidsCheck=1;rjState=2;ollieChecked=true;aubinKidsReport()");assert.equal(r('kidsCheck'),1);assert.equal(r('coins'),103);
+writeFailure=false;
 r("bookState=0;foundItems.book=false;notices.length=0;bookOffer();select();bookOffer();select()");assert.equal(r('notices.filter(x=>x.title==="New Quest: Fetch Aubin’s Book").length'),1);
 assert.equal(r('trailMarkKey("Marmott Gulch")'),'marmot-gulch');assert.equal(r('trailMarkKey("Boot Hill Exp.")'),'boot-hill');assert.equal(r('trailMarkKey("Tango")'),'jango');
 r("runMarks['navajo-blue']=true;runSunAwards['navajo-blue']=true");assert.equal(r('trailCompleted({kind:"trail",name:"Navajo Cat Track"})'),true);assert.equal(r('trailStar("navajo-cat-track")'),true);

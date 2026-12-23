@@ -185,7 +185,7 @@ const sundanceDialogueRows=Object.freeze({
   "talk.roster.line.2": "Brett · Tom · Kelsie · Kasey",
   "talk.roster.line.3": "Caleb · Rob · Cam · Kenzie",
   "talk.gift.line.1": "General Store: A tin for Ski School? Take this one.",
-  "talk.gift.reply.1": "Add to Bag",
+  "talk.gift.reply.1": "Take the tin",
   "talk.gift.reply.2": "Leave",
   "talk.gift.line.2": "General Store • Sundance gifts.",
   "talk.shop.line.1": "General Store • Sundance gifts.",
@@ -402,10 +402,16 @@ const sundanceDialogueRows=Object.freeze({
   "locker.microwave.found": "You found a cup of ramen noodles in the microwave!",
   "locker.microwave.empty": "The microwave is empty.",
   "locker.wetBoot": "Someone left a wet ski boot in here.",
-  "talk.gift.reply.shop": "Browse snacks",
+  "talk.gift.reply.shop": "View store items",
   "sunTutorial.reward": "Sun Dollars were rewards for working hard at Sundance.",
   "sunTutorial.collect": "Find them around the resort or earn them by completing tasks.",
   "sunTutorial.redeem": "Redeem them for food, drinks, and other rewards.",
-  "locker.photo.retry": "Could not save your photo. Try again."
+  "locker.photo.retry": "Could not save your photo. Try again.",
+  "owl.drink.action": "Drink now",
+  "owl.drink.confirm": "Drink {1} here?",
+  "owl.drink.keep": "Keep in Bag",
+  "owl.drink.woozy": "You’re a little wobbly. Steering will be harder for a bit.",
+  "owl.drink.done": "You finish your drink.",
+  "owl.drink.failed": "Could not save your drink. Try again."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}
