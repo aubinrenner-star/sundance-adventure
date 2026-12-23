@@ -1,0 +1,37 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const source=['dialogue-sheet','trail-routes-v35','mountain-hubs-v50','bearclaw-rooms-v85','bearclaw-market-v87'].map(x=>fs.readFileSync('dist/assets/'+x+'.js','utf8')).join('\n')+'\n'+fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
+const cache=new Map(),origin='https://game.local',frames=[],events=[],noop=()=>{},ctxCanvas=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});
+function elem(tag){const classes=new Set();let el={style:{},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>{if(on===undefined)on=!classes.has(k);if(on)classes.add(k);else classes.delete(k);return on}},getContext:()=>ctxCanvas,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true};if(tag==='iframe'){el.contentWindow={postMessage:(m,o)=>{assert.equal(o,origin);events.push({frame:el,m})}};el.remove=()=>el.removed=true;frames.push(el)}return el}
+function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||elements.set(k,elem()).get(k),querySelectorAll:()=>[],createElement:elem,getElementById:elem,addEventListener:noop};
+ const c=vm.createContext({document:doc,localStorage:{getItem:k=>cache.get(k)||null,setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k),get length(){return cache.size},key:i=>[...cache.keys()][i]},requestAnimationFrame:noop,navigator:{},performance:{now:()=>1000},location:{origin,search:'',pathname:'/index.html'},console});vm.runInContext(source,c);return {run:s=>vm.runInContext(s,c),msg:(fn,frame,data,o=origin)=>{c.evt={source:frame?.contentWindow,origin:o,data};vm.runInContext(fn+'(evt)',c)}}}
+const G=require('../dist/gin-rummy/engine.js');
+let p=boot(),r=p.run;
+r("gotReady=true;coins=10;enter('giftInterior',119,111);close()");
+assert.equal(r('valid(119,111)'),true);
+assert.equal(r('nearest()?.type'),'aubinIdPickup');
+r("select()");assert.equal(r("inventory().filter(i=>i.id==='aubin-id').length"),1);
+assert.equal(r("knownQuests().some(q=>q.title==='Find Aubin’s ID')"),false);
+r("close();pickAubinId();openGiftBrowse('gifts')");
+assert.equal(r("browseList().find(x=>x.id==='gift-playing-cards').price"),6);
+r("purchase(browseList().find(x=>x.id==='gift-playing-cards'),null)");
+assert.equal(r('coins'),4);assert.equal(r("inventory().some(i=>i.id==='gift-playing-cards')"),true);
+r("close();enter('cafe',104,137);startAubinId();aubinTalk()");
+assert.equal(r("responses[0].label"),'Return your ID');
+r("select()");assert.equal(r("knownQuests().find(q=>q.title==='Find Aubin’s ID').status"),'Completed');
+assert.equal(r("inventory().some(i=>i.id==='aubin-id')"),false);
+r("select();select()");assert.equal(r('area'),'owlInterior');assert.ok(r('foundItems.aubinOwlVisit'));
+r("close();aubinCheers();close();enter('cafe',104,137);aubinTalk();responses.find(x=>x.label==='Give playing cards').action()");
+assert.ok(r('foundItems.aubinCardsGift'));assert.equal(r("inventory().some(i=>i.id==='gift-playing-cards')"),false);
+r('select()');assert.equal(r('screen'),'gin-rummy');r('endGin()');assert.equal(r('screen'),'world');
+p=boot();r=p.run;assert.ok(r('foundItems.aubinCardsGift'));assert.ok(r('foundItems.aubinIdReturned'));assert.ok(r('foundItems.aubinOwlCheers'));
+r("enter('giftInterior',119,111);pickAubinId();openGiftBrowse('gifts')");
+assert.equal(r("inventory().some(i=>i.id==='aubin-id')"),false);assert.equal(r("buyAvailable(giftGoodsById['gift-playing-cards'])"),false);
+assert.equal(G.best([0,1,2,3,13,26,39,10,11,12]).points,0);
+assert.equal(G.best([0,1,2,13,26]).points,2); // overlapping run or set, choose lower deadwood
+assert.equal(G.layoff([3,4],[[0,1,2]]),0);
+assert.equal(G.discardBest([0,1,2,13,26,39,10,11,12,8,7],7).card!==7,true);
+for(let i=0;i<20;i++){const d=G.deal();assert.equal(new Set([...d.hands.flat(),...d.stock,...d.discard]).size,52);assert.equal(d.hands[0].length,10);const x=G.best(d.hands[0]);assert.equal(x.melds.flat().length+x.dead.length,10)}
+console.log('PASS ID floor/quest/return, Owl Bar visit, cards transaction and permanent gift, iframe entry/exit and persisted flags, Gin meld selection and layoff.');
+assert.equal(G.score([0,1,2,3,13,26,39,10,11,12],[4,5,6,7,8,9,14,15,16,17]).kind,'Gin');
+const under=G.score([0,1,2,3,4,12,25,38,51,13],[14,15,16,17,18,19,20,21,22,23]);
+assert.equal(under.kind,'Undercut');assert.equal(under.winner,1);
