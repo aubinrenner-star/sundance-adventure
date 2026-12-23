@@ -157,7 +157,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 124</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 125</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/audio/manifest.js"></script><script src="assets/audio/audio.js"></script><script src="assets/dialogue-sheet.js?v=123"></script><script src="assets/lift-ride-v35.js?v=123"></script><script src="assets/trail-routes-v35.js?v=123"></script><script src="assets/mountain-hubs-v50.js"></script><script src="assets/bearclaw-rooms-v85.js?v=116"></script><script src="assets/bearclaw-market-v87.js?v=121"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -263,7 +263,9 @@ function drawFireFork(s){
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
  for(const [c,w] of [['#c1dbee',26],['#deedf8',22]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(604,234);ctx.lineTo(736,234);ctx.moveTo(664,234);for(const [x,y] of fireForkPoints.slice(3))ctx.lineTo(x,y);ctx.stroke()}
  ctx.restore();
- trailLabel(s,688,219,'Handle Tow →');trailLabel(s,683,284,'East Village ↓');
+ // Pixel-art posts, no floating HUD labels. East Village arrow angles toward the diagonal branch.
+ villageArt.push(['winter/handle-tow-post',654,204,72,28]);block(s,687,225,5,7);
+ villageArt.push(['winter/east-village-post',664,246,72,28]);block(s,697,267,5,7);
 }
 
 function drawCreek20(s){
@@ -277,7 +279,7 @@ function drawCreek20(s){
  block(s,c.x,c.y,c.gateX-11-c.x,2);block(s,c.gateX+11,c.y,c.x+c.w-(c.gateX+11),2);
  for(let x=c.x+3;x<c.x+c.w-3;x+=10)box(x,c.y+c.h-4,2,4,'k');
  // The old lodge pixels are retained above the previous south-only deck.
- villageArt.push(['creekside',c.lodgeX,c.lodgeY-6,c.lodgeW,38,false,[0,0,96,38]]);
+ villageArt.push(['creekside-lodge-v125',c.lodgeX,c.lodgeY-6,c.lodgeW,38,false,[0,0,96,38]]);
  block(s,c.lodgeX+3,c.lodgeY,c.lodgeW-6,c.lodgeH);
  add(s,c.lodgeX+Math.floor(c.lodgeW/2),c.lodgeY-2,'cafe','Creekside Café');
 }
@@ -286,7 +288,7 @@ function drawFire20(s){
  for(let dy=-r;dy<=r;dy++){let dx=Math.floor(Math.sqrt(r*r-dy*dy));ctx.fillStyle='#d4e7f6';ctx.fillRect(x-dx,y+dy,dx*2+1,1);
  if(dx>2){ctx.fillStyle='#f4f9fd';ctx.fillRect(x-dx+2,y+dy,dx*2-3,1)}}
  const groveOffsets=[[-19,-42],[-36,-34],[-46,-19],[-49,0],[-45,20],[-34,36],[-18,46],[0,49],[19,46],[36,36],[47,20],[50,0],[46,-19],[36,-34],[19,-42]];
- for(const [dx,dy] of groveOffsets){const tx=x+dx-8,ty=y+dy-9;tree(tx,ty);block(s,tx+3,ty+6,10,9)}
+ for(const [dx,dy] of groveOffsets){const tx=x+dx-8,ty=y+dy-9;if(fireForkClear(tx+8,ty+8)||fireForkClear(tx+8,ty+16)||fireForkClear(tx+8,ty))continue;tree(tx,ty);block(s,tx+3,ty+6,10,9)}
  winterStamp('rock',x-41,y+2);winterStamp('rock',x+25,y+31);
  for(const [dx,dy,face] of [[-29,-8,'chair'],[-24,23,'chair'],[28,19,'chairBack']]){
   const xx=x+dx-8,yy=y+dy-11;winterStamp(face,xx,yy,1.45);block(s,xx+4,yy+11,9,6);
@@ -306,8 +308,8 @@ const villageScene=scene('ticketApproach',46*tile,24*tile,s=>{
  for(let p of lowerLayout.pieces)for(let x=p.x-1;x<=p.x+p.w;x++)for(let y=p.y-1;y<=p.y+p.h;y++)reserved.add(x+','+y);
  // Reserve the approved adjacent staff locker yurt footprint without touching the fire-pit layout.
  for(let x=21;x<=25;x++)for(let y=7;y<=12;y++)reserved.add(x+','+y);
- for(let y=3;y<=22;y++)for(let x=2;x<=45;x++){if(reserved.has(x+','+y)||(x>=36&&x<=40&&y<=6)||((x-1)*tile>=688&&(y-1)*tile<145))continue;let n=(x*53+y*79+x*y*17)%101;if(n<16){tree((x-1)*tile,(y-1)*tile);block(s,(x-1)*tile,(y-1)*tile+4,14,11)}else if(n<49)snowDetail(x*tile-9,y*tile-5,n%3)}
- for(let p of lowerLayout.pieces.filter(p=>p.kind==='tree')){let [x,y]=footprint(p);if((x>=345&&x<=652&&y>=224&&y<=337)||(x>=688&&y<145))continue;tree(x,y);block(s,x,y+4,14,11)}
+ for(let y=3;y<=22;y++)for(let x=2;x<=45;x++){if(reserved.has(x+','+y)||(x>=36&&x<=40&&y<=6)||((x-1)*tile>=688&&(y-1)*tile<145))continue;let n=(x*53+y*79+x*y*17)%101;if(n<16){if(!fireForkClear((x-1)*tile+8,(y-1)*tile+8)&&!fireForkClear((x-1)*tile+8,(y-1)*tile)&&!fireForkClear((x-1)*tile+8,(y-1)*tile+16)){tree((x-1)*tile,(y-1)*tile);block(s,(x-1)*tile,(y-1)*tile+4,14,11)}}else if(n<49)snowDetail(x*tile-9,y*tile-5,n%3)}
+ for(let p of lowerLayout.pieces.filter(p=>p.kind==='tree')){let [x,y]=footprint(p);if((x>=345&&x<=652&&y>=224&&y<=337)||(x>=688&&y<145))continue;if(fireForkClear(x+8,y+8)||fireForkClear(x+8,y)||fireForkClear(x+8,y+16))continue;tree(x,y);block(s,x,y+4,14,11)}
  // The original walkable path is painted once above. The narrow active run beside it is plain textured snow, not a second path overlay. Its outer trees stay intact; only in-slope trees are omitted.
  let a=placeArt(s,'booth','booth',48,56);block(s,a.x+5,a.y+12,a.w-10,a.h-12);add(s,a.cx,a.bottom+5,'ticket','Ticket window');
  a=placeArt(s,'tickets','tickets',48,20);block(s,a.cx-3,a.bottom-8,6,8);
@@ -747,7 +749,7 @@ function freshStart(){
  if(!explicit)return false;
  let success=false;
  try{replaceActive({},'Before new game');success=true}catch{saveStartupWarning='Could not safely archive the previous game. Your current save was kept.'}
- try{history.replaceState(null,'','./index.html?build=124')}catch{}
+ try{history.replaceState(null,'','./index.html?build=125')}catch{}
  return success
 }
 const newGameThisLoad=freshStart();
@@ -1032,7 +1034,7 @@ function flushActive(){if(saveWritesPaused)return;const loc=saveLocation(),prog=
 function navigateActive(){
  // Keep this running page paused until its replacement has loaded.
  saveWritesPaused=true;restoringNamedSave=true;
- if(typeof location!=='undefined'){try{if(typeof location.replace==='function')location.replace('./index.html?build=124');else location.assign('./index.html?build=124')}catch{titleFailure('Saved. Please reopen the game to continue.')}}
+ if(typeof location!=='undefined'){try{if(typeof location.replace==='function')location.replace('./index.html?build=125');else location.assign('./index.html?build=125')}catch{titleFailure('Saved. Please reopen the game to continue.')}}
  return true
 }
 function titleFailure(message){titleNotice=message;screen='title';cursor=0;previousKey='';renderOverlay();return false}
