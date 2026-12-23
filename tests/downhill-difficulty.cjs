@@ -44,3 +44,30 @@ for(const orig of segs.filter(s=>s.difficulty==='double-black')){
  assert.equal(run('mode'),'finish',orig.id);assert.equal(run('health'),5,orig.id+' permits a clean bypass with no required tricks');
  console.log('PASS actual double-black '+orig.name+' obstacle bypass, health 5');
 }
+// Test the exact swept hit radius (obstacle radius + rider radius) against every
+// ordinary feature from approach through the full post-animation travel envelope.
+let protectedCount=0;
+const unique=[...new Map(Object.values(defs).flatMap(r=>r.segments).map(s=>[s.id,s])).values()];
+for(const s of unique.filter(s=>!s.halfpipe&&!/^pipeline/.test(s.id))){
+ const normalized=JSON.parse(run('JSON.stringify(normalizeRoute('+JSON.stringify({id:s.id,name:s.name,difficulty:s.difficulty,segments:[s]})+').segments[0])'));
+ assert.equal(normalized.hazards.length,s.hazards.length,s.id+' must already be safe before runtime');
+ const extra={green:0,blue:1,black:2,'double-black':3}[s.difficulty]||0;
+ for(const f of normalized.features){
+  protectedCount++;
+  const from=f.y-(f.art==='snow-stump'?34:f.kind==='cliff'?34:f.kind==='jump'?30:20)-extra,
+        to=f.y+(f.art==='snow-stump'?64:f.kind==='cliff'?48:f.kind==='jump'?42:30)+extra;
+  for(const h of normalized.hazards){
+   assert.equal(run('contactAt('+JSON.stringify(h)+','+[h.x,from,h.x,to,h.r+3].join(',')+')'),false,s.id+' '+f.id+' sweeps into '+h.id);
+  }
+ }
+}
+assert.ok(protectedCount>100);
+console.log('PASS exact collision sweep protected on '+protectedCount+' authored features, all grade-adjusted approaches and recovery zones');
+// Protect against unsafe legacy/static route data; prove actual runtime collision does
+// not trigger when checking the full approach/landing path and a real further obstacle does.
+const fixture={id:'safe-fixture',name:'Safe',difficulty:'double-black',segments:[{id:'safe-fixture',name:'Safe',difficulty:'double-black',length:300,features:[{id:'jump1',kind:'jump',y:120,offset:0,width:11}],hazards:[{id:'too-close-before',kind:'tree',x:80,y:105,r:7},{id:'too-close-after',kind:'rock',x:80,y:145,r:7},{id:'farther',kind:'rock',x:80,y:230,r:7}],coins:[]}]};
+run('initialized=false;exitSent=false;run=null;mode="set";paused=false;held.clear()');
+listener.message({origin:'https://example.test',source:parent,data:{type:'sundance-run-init',runId:'safe-fixture',route:fixture,health:5,equipment:{}}});
+run('start();checkTerrain(80,85,80,175)');assert.equal(run('health'),5);assert.equal(run('HAZARDS.length'),1);
+run('checkTerrain(80,215,80,235)');assert.equal(run('health'),4);assert.equal(run('run.hitHazards.size'),1);
+console.log('PASS actual checkTerrain protected legacy launch/landing collision, further obstacle still causes wipeout');

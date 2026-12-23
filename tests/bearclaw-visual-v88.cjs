@@ -70,9 +70,9 @@ assert.equal(run("mountainHub().art.some(a=>/open_return|reds-summit-station/.te
 assert.equal(run("mountainHub().art.find(a=>a.file.endsWith('/map-board.png')).x"),176);
 walkTo(203,70);assert.equal(run("nearest()?.type"),'board','map board accessible at old lift area');
 walkTo(251,73);assert.equal(run("nearest()?.type"),'summitBench','bench beside map accessible');
-for(let [route,goalX,goalY,dx,name] of [['bishops-bowl',23,88,-1,'Bishop'],['amys-ridge',23,168,-1,'Amy'],['bear-claw',345,72,1,'Bear Claw'],['wild-flower',345,168,1,'Wild Flower']]){
+for(let [route,goalX,goalY,dx,dy,name] of [['bishops-bowl',23,88,-1,0,'Bishop'],['amys-ridge',200,215,0,1,'Amy'],['bear-claw',345,72,1,0,'Bear Claw'],['wild-flower',345,168,1,0,'Wild Flower']]){
  run("enter('redsSummit',200,120)");
- walkTo(goalX,goalY);run('move('+dx+',0,42)');
+ walkTo(goalX,goalY);run('move('+dx+','+dy+',42)');
  assert.equal(run('screen'),'choice',route+' directional gate opens chooser');
  assert.match(run('dialogue.join(" ")'),new RegExp(name,'i'));
  assert.equal(run("responses[0].label"),'Start downhill');run('close()');

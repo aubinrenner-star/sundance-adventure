@@ -12,6 +12,13 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
   let center=points.map(([x],i)=>{let f=ds[i]/ds.at(-1),baseline=points[0][0]+f*(points.at(-1)[0]-points[0][0]);return {y:Math.round(f*length),x:Math.round(80+Math.max(-24,Math.min(24,(x-baseline)*.3)))}});
   return center;
  }
+ // Clear collision envelopes (obstacle radius + rider radius) from approach through landing.
+ // Bumps need room too; a normal jump lands at +12, Snow Stake lands at +38.
+ function clearOfFeature(f,y,r=7,difficulty='green'){
+  const extra=({green:0,blue:1,black:2,'double-black':3}[difficulty]||0),pad=r+3,approach=(f.art==='snow-stump'?34:f.kind==='cliff'?34:f.kind==='jump'?30:20)+extra,
+   recovery=(f.art==='snow-stump'?64:f.kind==='cliff'?48:f.kind==='jump'?42:30)+extra;
+  return y+pad<f.y-approach||y-pad>f.y+recovery;
+ }
  function seg(id,name,length,points,features,hazards,coins,extra={}){
   return{id,name,difficulty:'green',length,centerline:trace(points,length),
    features:features.map(([y,kind,offset,width])=>({y,kind,offset,width:Math.min(width,kind==='bump'?9:kind==='cliff'?12:11)})),
@@ -128,7 +135,7 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
  Object.assign(specs['badlands-exit'],{name:'Bear Claw',mark:'bear-claw'});
  // Amy's Ridge / Cassidy's Traverse gives access to No Excuse and the two black connector slopes.
  delete specs['amys-ridge'].destination;
- Object.assign(specs['amys-ridge'],{points:[[945,84],[925,153],[910,198]],length:220,fork:pick(220,[['Amy’s Ridge','blue','left','amys-ridge-middle'],['No Excuse','black','right','no-excuse']],'amys-ridge-middle')});
+ Object.assign(specs['amys-ridge'],{points:[[945,84],[925,153],[910,198]],length:220,fork:{...pick(220,[['Amy’s Ridge','blue','left','amys-ridge-middle'],['No Excuse','black','right','no-excuse']],'amys-ridge-middle'),wait:true}});
  define('no-excuse','No Excuse','black',[[910,198],[935,241],[974,297],[1022,362]],330,'no-excuse','steep rocky',{next:'bear-claw-snow-junction'});
  define('amys-ridge-middle','Amy’s Ridge','blue',[[910,198],[890,257],[856,314]],210,'amys-ridge','wooded ridge',{fork:pick(210,[['Amy’s Ridge','blue','left','amys-ridge-lower'],['QuickDraw','black','right','quickdraw']],'amys-ridge-lower')});
  define('amys-ridge-lower','Amy’s Ridge','blue',[[856,314],[811,357],[770,399],[727,425]],250,'amys-ridge','wooded ridge',{fork:pick(250,[['Flathead Upper Station','blue','left','flathead-upper-arrival'],['Cassidy’s Traverse','blue','right','cassidys-traverse']],'flathead-upper-arrival')});
@@ -185,6 +192,7 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
    if(halfpipe){features.push({id:id+'-wall-'+i,y,kind:'bump',offset:i%2?32:-32,width:13});}
    else features.push({id:id+'-feature-'+i,y,kind:park?(i%3===0?'rail':i%3===1?'box':'jump'):(i%3===0?'bump':'jump'),offset:i%2?12:-10,width:park?23:i%3===0?9:11});
   }
+  if(id==='snow-stake'){const i=features.findIndex(f=>f.id==='snow-stake-feature-1');if(i>=0)features[i]={id:'snow-stake-stump',y:170,kind:'jump',offset:0,width:24,art:'snow-stump'}}
   const regular=!halfpipe&&!park&&!/^pipeline/.test(id);
   // Ordinary slopes get a progressively denser obstacle rhythm, without blocking the narrow optional trick lines.
   // Choose each obstacle near its target distance, but leave 23 units around features and a reliable alternate lane.
@@ -201,27 +209,42 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
    for(let i=0;i<count;i++){
     const target=32+(i+.5)*(length-64)/count;
     const candidates=[];
-    for(let y=Math.max(30,Math.round(target-33));y<=Math.min(length-30,Math.round(target+33));y++)
-     if((id!=='snow-stake'||Math.abs(170-y)>30)&&features.every(f=>Math.abs(f.y-y)>=23)&&hazards.every(h=>Math.abs(h.y-y)>=32))candidates.push(y);
+    for(let y=22;y<=length-22;y++)
+     if(features.every(f=>clearOfFeature(f,y,expert?7:6,difficulty))&&hazards.every(h=>Math.abs(h.y-y)>=28))candidates.push(y);
     candidates.sort((a,b)=>Math.abs(a-target)-Math.abs(b-target));
     if(candidates.length)addHazard(candidates[0],i);
+    // Skip a row instead of crowding the landing or requiring a forced carve.
    }
   }else for(let y=112,i=0;y<length-30;y+=spacing,i++){
    if(features.some(f=>Math.abs(f.y-y)<23))continue;
    addHazard(y,i);
   }
   for(let y=37,i=0;y<length-35;y+=250,i++)coins.push({id:id+'-coin-'+i,y,x:Math.max(20,Math.min(140,at(y)+(i%2?-8:8)))});
+  // A collectible is a fair invitation, never a collision trap.
+  if(regular)for(const h of hazards)for(const c of coins)if(Math.abs(h.y-c.y)<h.r+7&&Math.abs(h.x-c.x)<h.r+7)h.x=Math.max(22,Math.min(138,c.x+(h.x<c.x?-1:1)*(h.r+16)));
+
   named[id]={...extra,id,name:s.name,difficulty,length,mark,centerline:line,wooded,trailHalfWidth:halfpipe?48:wooded?39:expert?43:55,features,hazards,coins,
    ...(flat?{flatPatches:[{from:Math.round(length*.28),to:Math.round(length*.61),factor:.68,scoot:!/slow/.test(terrain)}]}:{}),
    ...(halfpipe?{halfpipe:true}:{}),...(physicalFork?{physicalFork}:{})};
  }
- // Blake remembers a large stump jump on Snow Stake's right edge; exact distance unverified.
- const stumpIndex=named['snow-stake'].features.findIndex(f=>f.id==='snow-stake-feature-1');
- if(stumpIndex>=0)named['snow-stake'].features[stumpIndex]={id:'snow-stake-stump',y:170,kind:'jump',offset:30,width:12,art:'snow-stump'};
  for(const s of route.segments)named[s.id]=s;
  named[merge.id]=merge;
  named['outlaw-shared']={...outlaw,id:'outlaw-shared',mark:'outlaw-trail',centerline:trace([[523,473],[544,514],[558,566],[602,578],[654,600]],outlaw.length)};
  for(const id of ['midway-east-arrival','upper-outlaw-continue','jakes-green-arrival','jakes-blue-arrival','flathead-arrival','lone-pine-arrival','flathead-upper-arrival']){named[id].features=[];named[id].hazards=[];named[id].coins=[];}
+ // All legacy/authored ordinary segments use the same clearance, without changing their trail or trick geometry.
+ const authored=new Set([...route.segments,merge,navajo,outlawUpper,outlaw,named['outlaw-shared']]);
+ for(const seg of authored){
+  if(seg.halfpipe||/^pipeline/.test(seg.id))continue;
+  const occupied=[];
+  seg.hazards=seg.hazards.flatMap(h=>{
+   const safe=y=>seg.features.every(f=>clearOfFeature(f,y,h.r,seg.difficulty))&&occupied.every(v=>Math.abs(v.y-y)>=24)&&seg.coins.every(c=>Math.abs(c.y-y)>=h.r+9||Math.abs(c.x-h.x)>=h.r+9)&&(!seg.gates||seg.gates.every(g=>Math.abs(g.y-y)>=35));
+   if(safe(h.y)){occupied.push(h);return [h]}
+   let ys=[];for(let y=22;y<=seg.length-22;y++)if(safe(y))ys.push(y);
+   ys.sort((a,b)=>Math.abs(a-h.y)-Math.abs(b-h.y));
+   if(!ys.length)return [];
+   const moved={...h,y:ys[0]};occupied.push(moved);return [moved];
+  });
+ }
  const expansion={};
  for(const [key,[start,id,name,difficulty,goal]] of Object.entries(starts)){
   const reachable=new Map(),visit=k=>{if(reachable.has(k))return;const s=named[k];if(!s)throw new Error('Missing mountain segment '+k);reachable.set(k,s);if(s.next)visit(s.next);for(const o of s.fork?.options||[])visit(o.target);if(s.physicalFork){visit(s.physicalFork.left);visit(s.physicalFork.right)}};

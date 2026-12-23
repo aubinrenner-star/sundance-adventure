@@ -378,12 +378,6 @@ const SUNDANCE_HUBS={
         7
       ],
       [
-        1,
-        10,
-        8,
-        12
-      ],
-      [
         18,
         4,
         24,
@@ -406,6 +400,12 @@ const SUNDANCE_HUBS={
         5,
         7,
         8
+      ],
+      [
+        11,
+        11,
+        15,
+        15
       ]
     ],
     "spawn": {
@@ -529,14 +529,14 @@ const SUNDANCE_HUBS={
         ]
       },
       {
-        "file": "mountain-v50/reds-summit-amys-ridge.png",
-        "x": 16,
-        "y": 144,
+        "file": "mountain-v50/reds-summit-amys-ridge-down.png",
+        "x": 122,
+        "y": 176,
         "w": 68,
         "h": 31,
         "block": [
-          47,
-          167,
+          153,
+          199,
           6,
           8
         ]
@@ -623,8 +623,8 @@ const SUNDANCE_HUBS={
         "route": "amys-ridge",
         "name": "Amy’s Ridge",
         "difficulty": "blue",
-        "x": 50,
-        "y": 178,
+        "x": 156,
+        "y": 210,
         "type": "mountainTrail",
         "routeSign": true
       },
@@ -665,12 +665,12 @@ const SUNDANCE_HUBS={
         "route": "amys-ridge",
         "name": "Amy’s Ridge",
         "difficulty": "blue",
-        "side": "left",
-        "x": 12,
-        "y": 168,
+        "side": "down",
+        "x": 200,
+        "y": 232,
         "edgeTile": [
-          1,
-          11
+          13,
+          15
         ],
         "type": "mountainTrail"
       },
