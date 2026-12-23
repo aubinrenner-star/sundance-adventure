@@ -188,3 +188,6 @@
 - Recover legacy Midway saves trapped in collision geometry.
 - Add 5 regression files/helpers, full suite pass plus separate mountain reachability test.
 - Keep Build170 production and 173 Astra preview unchanged.
+
+## Build 175 — legacy-link save protection, Flathead
+Four old demo aliases no longer launch outdated save-clearing scripts. Service-worker route guards drop stale reset flags; the intentional new-game recovery workflow remains. Corrected Flathead ride label and automatic terminal unload. Added regression coverage and independently reproduced/retested in browser with disposable fixtures.

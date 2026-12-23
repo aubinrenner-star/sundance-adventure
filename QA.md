@@ -48,3 +48,7 @@ Full bash scripts/check.sh returned zero across all 76 files on the final Build 
 
 ## Integration 174
 See Review/INTEGRATION-174.md. Baseline 76/76; integrated 80/80 plus separately passed mountain-return-reachability (81 total). Actual Chrome browser fresh setup, pass and school check-in; staged east route, Owl drink and Gin UI; 390x844 simulated iframe. Full physical iPhone and all-route manual traversal pending.
+
+## Build 175
+Browser-observed old URL save loss, repaired and retested with dummy save; actual staged Flathead boarding, correct ride label, terminal dwell and automatic unload. Test suite includes legacy-preview-safety.cjs plus expanded terminal/reload tests. See Review/BUILD-175.md.
+Full bash scripts/check.sh exited 0 across 82 test files.

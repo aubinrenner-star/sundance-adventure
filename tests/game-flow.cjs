@@ -171,12 +171,12 @@ run('openBrowse("buy");cursor=browseList().findIndex(i=>i.id==="all_mountain_sno
 run('close()');walkTo('exit');assert.equal(run('area'),'cafe');walkTo('exit');assert.equal(run('area'),'schoolApproach');walkTo('yurt');walkTo('warmKid');run('close()'); // already cocoa-complete; no duplicate gift
 assert.equal(run('food.hotcocoa'),1);
 console.log('PASS Creekside: car facing, 1984 turn-in once, food purchase, stock, insufficient balance, equip/sell, trade-in, return upstairs.');
-// The dedicated preview starts clean even if the device has a populated previous save.
+// Only the explicit current New Game entry archives and starts clean; old demo links redirect.
 const seeded=new Map(cache);seeded.set('sundance-v10-equipment','{"jacket":true,"pants":true,"bindings":true}');seeded.set('sundance-v10-ready','yes');seeded.set('sundance-v10-pass','yes');seeded.set('sundance-v10-trail-brochure','yes');let replaced=false;
-const cleanContext=vm.createContext({document,localStorage:{getItem:k=>seeded.get(k),setItem:(k,v)=>seeded.set(k,v),removeItem:k=>seeded.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},history:{replaceState:()=>replaced=true},console});
-const openingSource=fs.readFileSync('dist/creekside-v13.html','utf8').split('<script>')[1].split('</script>')[0];
+const cleanContext=vm.createContext({document,localStorage:{getItem:k=>seeded.has(k)?seeded.get(k):null,setItem:(k,v)=>seeded.set(k,v),removeItem:k=>seeded.delete(k),get length(){return seeded.size},key:i=>[...seeded.keys()][i]},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},history:{replaceState:()=>replaced=true},console});
+const openingSource=source.replace('const explicitNewGame=false;','const explicitNewGame=true;');
 vm.runInContext(openingSource,cleanContext);const fresh=s=>vm.runInContext(s,cleanContext);
-assert.equal(fresh('screen'),'dress');assert.equal(fresh('Object.values(equipped).some(Boolean)'),false);assert.equal(fresh('coins'),0);assert.equal(fresh('inventory().length'),8);assert.equal(fresh('knownQuests().length'),0);assert.equal(fresh('hasBrochure'),false);assert.ok(replaced);assert.ok(seeded.has('sundance-v10-backup'));
+assert.equal(fresh('screen'),'dress');assert.equal(fresh('Object.values(equipped).some(Boolean)'),false);assert.equal(fresh('coins'),0);assert.equal(fresh('inventory().length'),8);assert.equal(fresh('knownQuests().length'),0);assert.equal(fresh('hasBrochure'),false);assert.ok(replaced);assert.ok(JSON.parse(seeded.get('sundance-recovery-index-v1')).length);
 console.log('PASS fresh-start URL clears populated save and returns to undressed Get Ready.');
 // Build 14: all three wardrobe entry points preserve the originating position and save.
 assert.equal(fresh('wardrobeOpening'),true);fresh('select();back()');assert.equal(fresh('area'),'ticketApproach');assert.equal(fresh('equipped.jacket'),true);
@@ -747,15 +747,15 @@ run("equipped.skis=false;equipped.shop_skis=false;equipped.board=true;equipped.b
 for(const [from,key,arr,to] of [['redsBase','reds','reds-arrival','redsSummit'],['jakesLower','jakes','jakes-arrival','jakesUpper'],['flatheadLower','flathead','flathead-arrival','flatheadUpper']]){
  run(`{const h=mountainHub('${from}');enter('${from}',h.spawn.x,h.spawn.y);mountainLiftTalk('${key}');select();}`);
  assert.equal(run('area'),'chair','boarding '+key);
- run('finishChair()');assert.equal(run('chairPhase'),arr);assert.equal(run('screen'),['reds','jakes'].includes(key)?'world':'choice');
+ run('finishChair()');assert.equal(run('chairPhase'),arr);assert.equal(run('screen'),'world');
  const arrivalSave=JSON.parse(cache.get('sundance-v10-location'));assert.equal(arrivalSave.chairPhase,arr);
  const reload=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
  vm.runInContext(source,reload);
  assert.equal(vm.runInContext('chairPhase',reload),arr);
- if(['reds','jakes'].includes(key)){
+ {
   assert.equal(vm.runInContext('screen',reload),'world');assert.equal(vm.runInContext('isLiftChoice()',reload),false);
   run('select()');assert.equal(run('area'),'chair');now+=999;run('tick('+now+')');assert.equal(run('area'),'chair');now+=1;run('tick('+now+')');
- }else{assert.equal(vm.runInContext('responses[0].label',reload),'Get off here');run('select()')}
+ }
  assert.equal(run('area'),to);assert.equal(run('valid(player.x,player.y)'),true);
 }
 const bankCases=[['redsBase','long-hollow','flatheadLower'],['redsSummit','bear-claw','redsBase'],['jakesUpper','lone-pine','flatheadLower'],['raySummit','navajo-green','jakesUpper'],['flatheadUpper','juniors','redsBase'],['jakesUpper','outlaw-upper','midway'],['raySummit','wedding-ring','midway'],['raySummit','beyond-edge','midway'],['raySummit','navajo-blue','midway'],['jakesUpper','maverick','jakesLower']];

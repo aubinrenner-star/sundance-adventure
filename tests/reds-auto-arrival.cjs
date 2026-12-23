@@ -10,7 +10,7 @@ let p=boot(),r=p.run;
 const board=(base,key)=>r(`enter('${base}',hubPoint('${base}').x,hubPoint('${base}').y);mountainLiftTalk('${key}');select()`);
 const tick=(ms)=>{now+=ms;r('tick('+now+')')};
 r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');wornPass='pass';equipped.board=true;equipped.bindings=true;saveGear();saveProgress()");
-for(const [base,key,destination] of [['redsBase','reds','redsSummit'],['jakesLower','jakes','jakesUpper']])for(const companion of ['none','kelsie','brett']){
+for(const [base,key,destination] of [['redsBase','reds','redsSummit'],['jakesLower','jakes','jakesUpper'],['flatheadLower','flathead','flatheadUpper']])for(const companion of ['none','kelsie','brett']){
  r("kelsieOuting="+(companion==='kelsie'?1:0)+";brettQuest.phase='"+(companion==='brett'?'celebrate':'complete')+"';brettQuest.venue='creekside';saveProgress()");
  board(base,key);assert.equal(r('chairPhase'),key+'-up');assert.equal(r('chairCompanion?.id||"none"'),companion);
  tick(10000);assert.equal(r('chairPhase'),key+'-arrival');assert.equal(r('screen'),'world');assert.equal(r('isLiftChoice()'),false);assert.equal(r('chairCompanion?.id||"none"'),companion);
@@ -24,9 +24,10 @@ for(const [base,key,destination] of [['redsBase','reds','redsSummit'],['jakesLow
  assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,destination);tick(2000);assert.equal(r('area'),destination);
 }
 r("enter('chair',80,90);chairPhase='continue';chairStarted=performance.now();finishChair()");assert.equal(r('screen'),'choice');assert.equal(r('responses.length'),2);assert.equal(r('chairPhase'),'summit');
-r("enter('chair',80,90);chairPhase='flathead-up';chairStarted=performance.now();finishChair()");assert.equal(r('screen'),'choice');assert.equal(r('responses[0].label'),'Get off here');
+r("enter('chair',80,90);screen='world';chairPhase='flathead-up';chairStarted=performance.now();render()");assert.match(r('hint.textContent'),/Flathead Lift/);
+r("finishChair();render()");assert.equal(r('screen'),'world');assert.match(r('hint.textContent'),/Flathead Upper/);tick(1000);assert.equal(r('area'),'flatheadUpper');
 r("enter('jakesUpper',200,120)");assert.equal(r("mountainHub().art.some(a=>a.file.includes('closed_drive'))"),false);assert.equal(r('valid(180,55)'),true);assert.equal(r("entities.some(e=>e.type==='mountainLift')"),false);assert.equal(r("entities.some(e=>e.name==='Jake’s Upper Station')"),true);assert.equal(r('kelsieQuestEntities([]).length'),0);
-console.log('PASS Red and Jake automatic terminal dwell, A ignored, save/reload/dwell preserved, menu resume, safe arrival, no duplicate Kelsie/Brett; Ray and Flathead choices unchanged; upper terminal art and collision removed');
+console.log('PASS Red and Jake automatic terminal dwell, A ignored, save/reload/dwell preserved, menu resume, safe arrival, no duplicate Kelsie/Brett; Ray’s real continuation choice unchanged; Flathead terminal also unloads; upper terminal art and collision removed');
 
 for(const companion of ['none','kelsie','brett','cam']){
  r("kelsieOuting="+(companion==='kelsie'?2:0)+";brettQuest.phase='"+(companion==='brett'?'celebrate':'complete')+"';camTripState='"+(companion==='cam'?'riding':'none')+"';chairCompanion="+(companion==='none'?'null':companion==='kelsie'?'kelsieChairCompanion()':"{id:'"+companion+"'}")+";saveProgress();enter('chair',80,90);summitChoice();cursor=1;select()");
