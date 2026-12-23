@@ -2,6 +2,10 @@
 'use strict';
 const E=AvalancheGame,s=E.create(),canvas=document.getElementById('screen'),g=canvas.getContext('2d'),ui=document.getElementById('ui'),hint=document.getElementById('hint');
 g.imageSmoothingEnabled=false;
+const embedded=typeof location!=='undefined'&&typeof parent!=='undefined'&&parent!==window&&new URLSearchParams(location.search).get('embedded')==='1';
+let session=null,parentPaused=false,embeddedDone=false,resultAge=0,gameSport='snowboard',lastSentHint='';
+if(embedded)document.documentElement.classList.add('embedded');
+const post=(type,detail={})=>{if(embedded)parent.postMessage({type,session,...detail},location.origin)};
 const assets={};for(let n of ['blake','pine-small','snow-boulder','approved-log','approved-rock','approved-drift','approved-stump','ice','grass']){let im=new Image();im.src='assets/'+n+'.png';assets[n]=im}
 for(let n of ['patrol-ski-left','patrol-ski-right','patrol-sled-loaded']){let im=new Image();im.src='../downhill/assets/'+n+'.png';assets[n]=im}
 for(let n of ['log','rock','drift','snow-stump','deer','turkey']){let im=new Image();im.src='../carve-runner/assets/'+n+'.png';assets[n]=im}
@@ -33,7 +37,7 @@ function powder(front,t){
 }
 function debris(o,cam){
  const x=Math.round(o.x),y=Math.round(o.y-cam);
- const art={rock:['rock',18,12],log:['log',26,14],stump:['snow-stump',18,14],drift:['drift',26,14],deer:['deer',23,22],turkey:['turkey',17,15],ice:['ice',24,13],grass:['grass',18,12]}[o.kind];
+ const art={rock:['rock',18,12],log:['log',26,14],stump:['snow-stump',18,14],drift:['drift',26,14],deer:['deer',23,22],turkey:['turkey',17,15],ice:['ice',28,14],grass:['grass',24,12]}[o.kind];
  if(art){const [n,w,h]=art;sprite(n,x-w/2,y-h+4,w,h)}
 }
 function terrain(active){
@@ -65,7 +69,7 @@ function terrain(active){
 function avatar(x,y,w,h){
  const defaultGear=['jacket','pants','gloves','boots','board','bindings'];
  const outfit=globalThis.ArcadeOutfit;
- const draw=outfit?.matches(defaultGear)?null:outfit?.draw(g,'snowboard-glide',x+w/2,y+h-2,h*1.25)??null;
+ const draw=outfit?.matches(defaultGear)?null:outfit?.draw(g,gameSport==='ski'?'ski-glide':'snowboard-glide',x+w/2,y+h-2,h*1.25)??null;
  if(draw===null)sprite('blake',x,y,w,h);
 }
 function player(){
@@ -113,22 +117,29 @@ const but=(id,str,sel=false)=>'<button data-action="'+id+'" class="'+(sel?'selec
 function render(){
  const phase=s.phase;if(phase!==prevPhase){menuChoice=0;prevPhase=phase}
  let out='',msg='';
- if(phase==='title'){out='<div class="panel"><h1>AVALANCHE!</h1><p>Snowboard away from the avalanche.</p><p>Hop logs, rocks and ice. Carve around wildlife.</p><p class="muted">D-pad: steer · ↑ brake · ↓ faster<br>A: jump · B: pause</p>'+but('start','Start',true)+'</div>';msg='Downhill escape · Three slopes'}
+ if(phase==='title'&&embedded){msg='The slope begins to shake…'}
+ else if(phase==='title'){out='<div class="panel"><h1>AVALANCHE!</h1><p>Snowboard away from the avalanche.</p><p>Hop logs, rocks and ice. Carve around wildlife.</p><p class="muted">D-pad: steer · ↑ brake · ↓ faster<br>A: jump · B: pause</p>'+but('start','Start',true)+'</div>';msg='Downhill escape · Three slopes'}
  else if(phase==='intro')msg='The slope begins to shake…';
  else if(phase==='between')msg='Safe bench! Keep going!';
  else if(phase==='rescue')msg='Ski Patrol is coming to help.';
  else if(phase==='play')msg=s.flash>0?'Wipeout! Keep moving!':'Steer · A: jump · B: pause';
  else if(phase==='paused'){out='<div class="panel"><h1>PAUSED</h1>'+but('resume','Resume',menuChoice===0)+but('restart','Restart',menuChoice===1)+'</div>';msg='↑ ↓ Select · A confirm'}
+ else if(phase==='result'&&embedded){
+  const w=s.result.won;msg=w?'Phew! You survived!':'Ski Patrol returned you to the top. Try again…';
+  out='<div class="panel"><h1>'+(w?'ESCAPED!':'BACK AT THE TOP')+'</h1><p>'+msg+'</p></div>';
+ }
  else if(phase==='result'){
   const w=s.result.won;
   out='<div class="panel"><h1>'+(w?'ESCAPED!':'SKI PATROL')+'</h1><p>'+s.result.reason+'</p><p>Slopes: '+Math.min(3,Math.floor(s.result.progress/E.END))+'/3 · '+s.result.time.toFixed(1)+'s</p>'+(w?but('title','Back to title',menuChoice===0)+but('restart','Ride again',menuChoice===1):'<p>Back at the top. Ready?</p>'+but('restart','Try again',menuChoice===0)+but('title','Back to title',menuChoice===1))+'</div>';
   msg=w?'Blake made it!':'A: retry · D-pad: select';
  }
  if(out!==markup){markup=out;ui.innerHTML=out;for(const b of ui.querySelectorAll('[data-action]'))b.onclick=()=>select(b.dataset.action)}
- if(hint.textContent!==msg)hint.textContent=msg
+ if(hint.textContent!==msg)hint.textContent=msg;if(embedded&&session&&msg!==lastSentHint){lastSentHint=msg;post('sundance-avalanche-hint',{text:msg})}
 }
 function select(action){if(action==='title'){s.phase='title';s.y=0;s.section=1;s.x=80;s.hop=null;s.flash=0;s.held.clear()}else if(action==='start'||action==='restart')E.start(s);else if(action==='resume')E.pause(s);render()}
 function act(k,on){
+ if(embedded&&(!session||embeddedDone||parentPaused))return;
+ if(embedded&&s.phase==='result'){if(on&&k==='a'&&!s.result.won){resultAge=0;E.start(s);render()}return}
  if(on&&(s.phase==='paused'||s.phase==='result')){
   if(['up','down','left','right'].includes(k)){menuChoice=1-menuChoice;render();return}
   if(k==='a'){select(s.phase==='paused'?(menuChoice?'restart':'resume'):(s.result.won?(menuChoice?'restart':'title'):(menuChoice?'title':'restart')));return}
@@ -136,12 +147,20 @@ function act(k,on){
  }
  E.input(s,k,on);render();
 }
+if(embedded)window.addEventListener('message',e=>{
+ if(e.source!==parent||e.origin!==location.origin||!e.data||typeof e.data!=='object')return;const m=e.data;
+ if(m.type==='sundance-avalanche-init'&&!session&&typeof m.session==='string'&&m.session){session=m.session;gameSport=m.sport==='ski'?'ski':'snowboard';parentPaused=!!m.paused;globalThis.ArcadeOutfit?.set(m.equipment);resultAge=0;E.start(s);render();return}
+ if(session!==m.session||embeddedDone)return;
+ if(m.type==='sundance-avalanche-key'&&['left','right','up','down','a','b'].includes(m.key))act(m.key,m.down===true);
+ else if(m.type==='sundance-avalanche-pause'){parentPaused=m.paused===true;clear();s.held.clear();last=performance.now()}
+ else if(m.type==='sundance-avalanche-release')clear()
+});
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',z:'a',x:'b',a:'a',b:'b',Enter:'a',Escape:'menu',m:'menu'};
 window.addEventListener('keydown',e=>{let k=keys[e.key];if(k){e.preventDefault();if(!e.repeat)act(k,true)}});
 window.addEventListener('keyup',e=>{let k=keys[e.key];if(k){e.preventDefault();act(k,false)}});
 function clear(){touchIds.clear();for(let k of new Set(held.values()))act(k,false);held.clear();s.held.clear();document.querySelectorAll('.on').forEach(x=>x.classList.remove('on'))}
-window.addEventListener('blur',()=>{clear();if(['play','intro','between'].includes(s.phase))E.pause(s)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();if(['play','intro','between'].includes(s.phase))E.pause(s)}});
+window.addEventListener('blur',()=>{clear();if(!embedded&&['play','intro','between'].includes(s.phase))E.pause(s)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();if(!embedded&&['play','intro','between'].includes(s.phase))E.pause(s)}});
 function press(id,k){if(held.has(id))return;let already=[...held.values()].includes(k);held.set(id,k);if(!already)act(k,true)}
 function release(id){let k=held.get(id);held.delete(id);if(k&&![...held.values()].includes(k))act(k,false)}
 const pad=document.querySelector('nav'),dirs=['up','down','left','right'],padKeys=[...pad.querySelectorAll('[data-key]')];
@@ -164,6 +183,11 @@ document.addEventListener('touchmove',e=>{let active=false;for(const t of e.chan
 function touchEnd(e){let active=false;for(const t of e.changedTouches){const id='t'+t.identifier,control=touchIds.get(id);if(!control)continue;active=true;touchIds.delete(id);if(control.k==='pad')slide(id,null);else{control.el.classList.remove('on');release(id)}}if(active)e.preventDefault()}
 document.addEventListener('touchend',touchEnd,{passive:false});document.addEventListener('touchcancel',touchEnd,{passive:false});
 document.getElementById('menu').onclick=()=>{if(s.phase==='result')select('title');else{E.pause(s);render()}};
-function frame(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;E.tick(s,dt);draw();render();requestAnimationFrame(frame)}
-draw();render();requestAnimationFrame(frame);
+function frame(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+ if(!embedded||session&&!parentPaused&&!embeddedDone){E.tick(s,dt);
+  if(embedded&&s.phase==='result'){resultAge+=dt;if(s.result.won&&resultAge>=1.3){embeddedDone=true;post('sundance-avalanche-complete',{won:true,progress:s.result.progress,time:s.result.time,hearts:s.result.hearts})}else if(!s.result.won&&resultAge>=1.6){resultAge=0;E.start(s)}}
+  else resultAge=0;
+ }
+ draw();render();requestAnimationFrame(frame)}
+draw();render();if(embedded)post('sundance-avalanche-ready');requestAnimationFrame(frame);
 })();

@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#a9c4ca"><title>Tom Goes First • Sundance</title><style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@font-face{font-family:MonogramExtended;src:url('../assets/fonts/monogram-extended.ttf') format('truetype');font-display:swap}
+html,body{width:100%;overscroll-behavior:none;overflow:hidden}
+body{position:fixed;inset:0;margin:0;height:100dvh;display:grid;place-items:center;background:#a9c4ca;color:#233749;font:bold 14px monospace;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{width:min(100vw,62dvh,448px);container-type:inline-size;background:#f2e9cf;border-radius:6% 6% 16% 6%;box-shadow:inset 0 -8px #c6bda9,0 14px 0 #809fa8;padding-bottom:4cqw}
+header,footer,section{display:flex;align-items:center;justify-content:space-between}
+header{margin:0 6%;height:10cqw;letter-spacing:.08em;font:900 italic 5cqw Arial}
+small{font:bold 2.8cqw monospace;letter-spacing:.12em}
+figure{margin:0 4%;background:#233749;padding:5%;border-radius:4cqw 4cqw 9cqw 4cqw;box-shadow:0 3px white}
+.screen{position:relative;overflow:hidden;box-shadow:0 0 0 4px #142434;container-type:inline-size}
+.screen>canvas{display:block;width:100%;image-rendering:pixelated;aspect-ratio:160/144;background:#d8e8ec}
+aside{color:#fff3d7;text-align:center;margin:4cqw 0 0;font:clamp(16px,5cqw,24px)/1 MonogramExtended,monospace;height:2em;display:flex;align-items:center;justify-content:center}
+section{margin:4cqw 6cqw 3cqw}
+nav{display:grid;grid-template-columns:repeat(3,12cqw);filter:drop-shadow(0 1.3cqw #111e2b);touch-action:none;overscroll-behavior:none}
+@media (max-width:600px) and (pointer:coarse){
+ main{width:min(calc(100vw - 56px),58dvh,448px);margin:12px auto 20px}
+ section{margin-left:15cqw;margin-right:10cqw;margin-bottom:6cqw}
+ nav{grid-template-columns:repeat(3,11cqw)}
+ nav button,nav i{height:11cqw}
+}
+button,i{border:none;background:#25262a;color:#a2a4a5;font:bold 4cqw monospace;border-radius:1cqw;height:12cqw;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+i{border-radius:0;display:grid;place-items:center}
+article{display:flex;gap:4cqw;transform:rotate(-22deg)}
+article button{background:#79273e;color:#fff2cf;border-radius:50%;width:17cqw;height:17cqw;box-shadow:-1cqw 1.3cqw #481725,inset 0 1cqw #a94960;font:900 7cqw Arial;transform:rotate(22deg)}
+.on{filter:brightness(.72);translate:0 1cqw}
+footer{margin:0 8%;height:10cqw;padding-bottom:3cqw}
+footer button{height:7cqw;width:21cqw;border-radius:5cqw;font:400 5cqw/1 MonogramExtended,monospace;background:#607581;color:white;box-shadow:0 3px #354855}
+.blank{visibility:hidden;pointer-events:none}
+#ui{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:6.1cqw/1 MonogramExtended,monospace;color:#253747}
+.panel{pointer-events:auto;background:#fffdf1;border:4px double #233749;width:92%;padding:4cqw;display:grid;gap:2.2cqw;box-shadow:0 3px #192a39}
+.panel h1{font:inherit;font-size:8.7cqw;margin:0;border-bottom:1px solid;padding-bottom:1.4cqw;white-space:nowrap}
+.panel p{margin:0}
+.panel button{border-radius:0;background:#e2eee1;color:#233749;font:6.5cqw/1 MonogramExtended,monospace;text-align:left;padding:1.3cqw;height:auto;min-height:10cqw;border:1px solid #80958a}
+.panel button.selected{background:#b6d6ac}.panel .muted{font-size:5cqw;color:#526777}
+button:focus-visible{outline:2px solid #e8b64f;outline-offset:1px}
+
+[hidden]{display:none!important}.panel h1{white-space:normal;font-size:8cqw}
+.panel{gap:1.5cqw;padding:2.6cqw}.panel button{font-size:6.3cqw;min-height:8.5cqw}.panel button small{display:block;font:4.5cqw/1 MonogramExtended,monospace;letter-spacing:0;color:#455b67}.panel .sub{font:5.2cqw/1 MonogramExtended,monospace}
+</style></head><body><main><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="screen" width="160" height="144" aria-label="Tom tree game preview"></canvas><div id="ui"></div></div><aside id="hint" aria-live="polite">Tom always goes first.</aside></figure><section><nav aria-label="Directional pad"><i class="blank"></i><button data-key="up" aria-label="Up">▲</button><i class="blank"></i><button data-key="left" aria-label="Left">◀</button><i>●</i><button data-key="right" aria-label="Right">▶</button><i class="blank"></i><button data-key="down" aria-label="Down">▼</button><i class="blank"></i></nav><article><button data-key="b" aria-label="B">B</button><button data-key="a" aria-label="A">A</button></article></section><footer><small>TOM LAB</small><button id="menu">MENU</button><small>///////</small></footer></main><script src="../assets/slide-pad.js?v=195"></script><script src="first.js"></script><script src="tumble.js"></script><script src="snowed.js"></script><script src="review.js"></script></body></html>

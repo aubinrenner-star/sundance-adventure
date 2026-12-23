@@ -94,7 +94,7 @@ function buildCourse(seed=0){
 buildCourse(0);
 const held=new Set();
 const pad=document.querySelector("nav"),padKeys=["left","right","down"];let padGesture=null;
-const TURN_WINDOW=225,SWIPE_MS=420,HOP_DURATION=.92,DUCK_BRAKE_SECONDS=1.15;let mode='title',distance=0,speed=83,lane=0,vLane=0,lean=0,air=0,skid=false,lives=3,score=0,starCount=0,next=0,clean=0,queued=0,turnGlow=0,camYaw=0,camFrom=0,turnTime=0,inv=0,swipeBrake=0,waitingTurn=false,toast='',toastTime=0,bits=[],best=0;
+const TURN_WINDOW=225,TURN_SNAP=62,TURN_ANIMATION=.11,SWIPE_MS=420,HOP_DURATION=.92,DUCK_BRAKE_SECONDS=1.15;let mode='title',distance=0,speed=83,lane=0,vLane=0,lean=0,air=0,skid=false,lives=3,score=0,starCount=0,next=0,clean=0,queued=0,turnGlow=0,camYaw=0,camFrom=0,turnTime=0,inv=0,swipeBrake=0,waitingTurn=false,toast='',toastTime=0,bits=[],best=0;
 try{best=Number(localStorage.getItem('sundance-carve-runner-v2-best'))||0}catch{}
 function segmentAt(d){return segments[clamp(Math.floor(d/length),0,segments.length-1)]}
 function worldAt(d){let s=segmentAt(d),t=d-s.start;return {x:s.x+Math.sin(s.yaw)*t,y:s.y+Math.cos(s.yaw)*t,yaw:s.yaw}}
@@ -116,7 +116,12 @@ function swipe(dir){
   queued=0;hit(!turnAvailable()?'WALL! TURN AT THE CORNER':'WRONG TURN! SWIPE '+edgeName(turnDirs[next]));
   if(mode==='play'&&waitingTurn)speed=0;return false
  }
- queued=dir;waitingTurn=false;show(edgeName(dir)+' TURN READY',.85);return true
+ queued=dir;waitingTurn=false;lean=dir*.85;show(edgeName(dir)+' TURN READY',.4);
+ // On the open corner approach a deliberate flick snaps to the lip by the next
+ // frame. Do not skip any unpassed hazard or collectible on an earlier swipe.
+ const lip=(next+1)*length,remaining=lip-distance;
+ if(remaining<=TURN_SNAP&&!hazards.some(h=>!h.done&&h.at>distance&&h.at<lip)&&!stars.some(s=>!s.got&&s.at>distance&&s.at<lip))distance=lip-.01;
+ return true
 }
 function swipeDown(){if(mode==='play'){swipeBrake=DUCK_BRAKE_SECONDS;show('DUCK + BRAKE',.55)}}
 function swipeAction(axis,dir){if(axis==='x')return swipe(dir);if(dir<0){hop();return true}swipeDown();return true}
@@ -215,7 +220,7 @@ function updateSkier(h,old,dt,braking,oldRider=lane,oldAir=air){
  if(old<=h.at&&distance>=h.at){
   const f=clamp((h.at-old)/Math.max(.001,distance-old),0,1),atLane=prevLane+(cross.lane-prevLane)*f;
   h.done=true;
-  if(contact(.14,atLane,oldRider+(lane-oldRider)*f)&&!cross.cleared){if(heightAt(oldAir+(air-oldAir)*f)>.55){score+=40;show('SKIER HOP +40')}else hit('BRAKE OR HOP OVER SKIER!')}
+  if(contact(.14,atLane,oldRider+(lane-oldRider)*f)&&!cross.cleared){if(heightAt(oldAir+(air-oldAir)*f)>.32){score+=40;show('SKIER HOP +40')}else hit('BRAKE OR HOP OVER SKIER!')}
   else if(cross.braked&&cross.cleared){score+=40;show('SAFE YIELD +40')}
   else show('SKIER CLEAR',.7)
  }
@@ -253,7 +258,8 @@ function resolveHazard(h,atLane=lane,atHeight=height()){
  else if(h.type==='banner'){if(atLane<.18+riderRadius()){if(!jump)hit('HOP OR CARVE TOE');else{score+=40;show('SLOW SIGN CLEARED +40')}}}
  else if(duckTypes.includes(h.type)){if(h.type!=='branch'||atLane*h.side>=-.58-riderRadius()){if(!skid)hit('DUCK UNDER '+h.type.toUpperCase());else{score+=40;show('CLEAN DUCK +40')}}}
  else if(h.type==='iceSide'){if(atLane*h.lane>.37&&!jump)hit('ICY PATCH! HOP OR CARVE');else{score+=25;show('SAFE LINE +25')}}
- else if(contact(h.type==='pole'?.18:h.type==='deer'?.20:h.type==='rock'?.18:.11,side,atLane)&&(!['rock','turkey'].includes(h.type)||!jump))hit('OUCH! '+h.type.toUpperCase())
+ else if(h.type==='deer'){if(contact(.20,side,atLane)){if(atHeight>.32){score+=40;show('DEER HOP +40')}else hit('HOP OR CARVE AROUND DEER!')}}
+ else if(contact(h.type==='pole'?.18:h.type==='rock'?.18:.11,side,atLane)&&(!['rock','turkey'].includes(h.type)||!jump))hit('OUCH! '+h.type.toUpperCase())
 }
 function update(dt){
  let old=distance,oldRider=lane,oldAir=air;air=Math.max(0,air-dt);swipeBrake=Math.max(0,swipeBrake-dt);let downBraking=swipeBrake>0||held.has('down');skid=(held.has('down')||downBraking)&&air<=0;
@@ -275,12 +281,12 @@ function update(dt){
  if(next<turnDirs.length&&distance>=(next+1)*length){
   // Guaranteed by the hard-stop above: never auto-rotate on a wrong/missed turn.
   if(queued!==turnDirs[next])return;
-  camFrom=segments[next].yaw;turnTime=.38;turnGlow=.5;
+  camFrom=segments[next].yaw;turnTime=TURN_ANIMATION;turnGlow=.2;
   clean++;score+=100;show('CLEAN TURN +100');burst(turnDirs[next],13);
   queued=0;if(padGesture){padGesture.horizontal=false;padGesture.used=true}next++;lane=clamp(lane*.48,-.85,.85);vLane*=.4;if(mode!=='play')return
  }
  const goal=segmentAt(distance).yaw;
- if(turnTime>0){turnTime=Math.max(0,turnTime-dt);camYaw=camFrom+(goal-camFrom)*ease(1-turnTime/.38)}else camYaw=goal;
+ if(turnTime>0){turnTime=Math.max(0,turnTime-dt);camYaw=camFrom+(goal-camFrom)*ease(1-turnTime/TURN_ANIMATION)}else camYaw=goal;
  if(distance>=finishAt)end(true);
  for(const p of bits){p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt}bits=bits.filter(p=>p.t>0)
 }
@@ -448,7 +454,7 @@ function draw(){
  if(mode==='play'){
   let rem=(next+1)*length-distance,h=hazards.find(o=>!o.done&&o.type!=='snowboard'&&o.type!=='skier'&&o.at>distance&&o.at-distance<104),board=hazards.find(o=>o.type==='snowboard'&&!o.done&&boardCue(o)),skier=hazards.find(o=>o.type==='skier'&&!o.done&&skierCue(o));
   let isTurn=next<turnDirs.length&&rem<TURN_WINDOW;
-  let hazardCue=board?boardCue(board):skier&&(!h||h.at>skier.at)?skierCue(skier):h?h.type==='banner'?'SWIPE ↑ OR CARVE TOE':(fullJump.includes(h.type)||h.type==='log')?((h.at-distance)/Math.max(10,speed)<.68?'SWIPE ↑ / A HOP':h.type==='log'?'LOG AHEAD':h.type==='ice'?'ICE AHEAD · SWIPE ↑':'HOP AHEAD'):duckTypes.includes(h.type)?(h.type==='branch'?'SWIPE ↓ OR CARVE PAST':'SWIPE ↓ DUCK/BRAKE'):h.type==='iceSide'?'ICY PATCH · CARVE OR HOP':h.type==='pole'?'CARVE HEEL OR TOE':h.type==='deer'?'DEER · CARVE AROUND':'DODGE '+h.type.toUpperCase():'';
+  let hazardCue=board?boardCue(board):skier&&(!h||h.at>skier.at)?skierCue(skier):h?h.type==='banner'?'SWIPE ↑ OR CARVE TOE':(fullJump.includes(h.type)||h.type==='log')?((h.at-distance)/Math.max(10,speed)<.68?'SWIPE ↑ / A HOP':h.type==='log'?'LOG AHEAD':h.type==='ice'?'ICE AHEAD · SWIPE ↑':'HOP AHEAD'):duckTypes.includes(h.type)?(h.type==='branch'?'SWIPE ↓ OR CARVE PAST':'SWIPE ↓ DUCK/BRAKE'):h.type==='iceSide'?'ICY PATCH · CARVE OR HOP':h.type==='pole'?'CARVE HEEL OR TOE':h.type==='deer'?'DEER · HOP OR CARVE':'DODGE '+h.type.toUpperCase():'';
   let cue=isTurn?(queued===turnDirs[next]?'TURN READY':turnDirs[next]<0?'FLICK HEEL ←':'FLICK TOE →'):hazardCue;
   if(cue){rect(54,32,212,20,P.dark);txt(cue,160,47,P.trail,20,'center');if(isTurn){rect(54,52,212,4,P.dark);rect(55,53,210*clamp(rem/TURN_WINDOW,0,1),2,queued===turnDirs[next]?'#b6dfb5':P.gold)}}
   if(isTurn&&hazardCue){rect(54,58,212,18,P.dark);txt(hazardCue,160,72,P.trail,19,'center')}

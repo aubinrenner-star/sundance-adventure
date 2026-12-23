@@ -46,7 +46,7 @@ function calebSave(next){const before=calebShift;calebShift=next;if(saveProgress
 function calebTalk(){
  if(calebShift===0)return calebPages(CALEB_LINES.hello,[{label:CALEB_LINES.cover,action:calebOffer},{label:CALEB_LINES.later,action:close}]);
  if(calebShift===1)return calebPages([CALEB_LINES.tell],[]);
- if(calebShift===2){if(!calebSave(3))return;queueNotice('Quest Completed: Cover Caleb’s Shift','Caleb · Rentals sorted','star');return calebPages(CALEB_LINES.thanks,calebRunChoices())}
+ if(calebShift===2){const reward=SUNDANCE_ECONOMY.calebShiftReward;const before=coins;coins+=reward;if(!calebSave(3)){coins=before;return}ding('quest-complete');queueNotice('Quest Completed: Cover Caleb’s Shift','+'+reward+' coins','coin');return calebPages(CALEB_LINES.thanks,calebRunChoices())}
  if(calebRide?.phase==='completed')return calebPages(['Nice run, Blake!','Let me teach you a trick.'],[]);
  if(calebRide)return calebPages([calebRide.phase==='waiting'?'I’ll wait at '+CALEB_TRAILS[calebRide.trail].name+'.':'Let’s ride '+CALEB_TRAILS[calebRide.trail].name+'.'],[]);
  calebPages([CALEB_LINES.thanks[1]],calebRunChoices());
