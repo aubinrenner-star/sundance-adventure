@@ -157,7 +157,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 153</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 154</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/audio/manifest.js"></script><script src="assets/audio/audio.js"></script><script src="assets/dialogue-sheet.js?v=144"></script><script src="assets/lift-ride-v35.js?v=151"></script><script src="assets/trail-routes-v35.js?v=153"></script><script src="assets/mountain-hubs-v50.js?v=153"></script><script src="assets/bearclaw-rooms-v85.js?v=152"></script><script src="assets/bearclaw-market-v87.js?v=121"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -849,12 +849,13 @@ function aidStation(returnTo=null){
  say([restored?'First aid station. You’re back to five hearts.':'First aid station. You’re already at full health.']);
  return restored;
 }
-function useFirstAid(){
+function useFirstAid(onSuccess=null,onFailure=null){
  const ret=()=>{screen=firstAidCharges>0?'item':'bag';cursor=screen==='bag'?Math.max(0,bagItems().findIndex(it=>it.id===FIRST_AID_ID)):0};
- if(health===MAX_HEARTS){say(['Your hearts are already full. No first aid used.'],[],false,ret,ret);return false}
- if(!firstAidCharges){ret();return false}
- firstAidCharges--;const restored=healHealth(FIRST_AID_HEAL);if(restored<0){firstAidCharges++;say(['Could not save first aid. No use was spent.'],[],false,ret,ret);return false}
- say(['Restored '+restored+' heart'+(restored===1?'':'s')+'. '+firstAidCharges+' '+(firstAidCharges===1?'use':'uses')+' left.'],[],false,ret,ret);
+ const done=typeof onSuccess==='function'?onSuccess:ret,failed=typeof onFailure==='function'?onFailure:ret;
+ if(health===MAX_HEARTS){say(['Your hearts are already full. No first aid used.'],[],false,failed,failed);return false}
+ if(!firstAidCharges){failed();return false}
+ firstAidCharges--;const restored=healHealth(FIRST_AID_HEAL);if(restored<0){firstAidCharges++;say(['Could not save first aid. No use was spent.'],[],false,failed,failed);return false}
+ say(['Restored '+restored+' heart'+(restored===1?'':'s')+'. '+firstAidCharges+' '+(firstAidCharges===1?'use':'uses')+' left.'],[],false,done,done);
  return true;
 }
 function acceptCamAid(){
@@ -1406,14 +1407,22 @@ function collectLostFind(d,m){
  const prev=foundItems[item.id];d.found=true;foundItems[item.id]=true;lostFindCooldown=1;
  if(!saveProgress()){d.found=false;lostFindCooldown=0;if(prev===undefined)delete foundItems[item.id];else foundItems[item.id]=prev;return false}ding(item.id===ipodID?'ipod-found':'pickup');return true;
 }
-function launchDownhill(clinic='',trail='stampede',startSegment=null){
+const lowTrailRisk=grade=>health>0&&health<=2&&['black','double-black'].includes(grade);
+const trailRiskText='You’re pretty beat up. Want to find first aid or Ski Patrol first?';
+function warnTrailRisk(ride,another){
+ const options=[{label:'Ride anyway',action:ride},{label:'Choose another',action:another}];
+ if(firstAidCharges>0)options.push({label:'Use First Aid Kit',action:()=>useFirstAid(ride,()=>warnTrailRisk(ride,another))});
+ say([trailRiskText],options,false,null,another);render();return true;
+}
+function launchDownhill(clinic='',trail='stampede',startSegment=null,riskConfirmed=false){
  if(downhillSession||parkSession||chaseSession||health<=0)return false;
  if(trail==='navajo'&&area!=='raySummit')return false;
  if(!ridingCheck())return false;
  const sport=hasSkis()?'ski':'snowboard';
  if(sport==='ski'&&trail!=='navajo'&&trail!=='navajo-green'&&trail!=='navajo-blue'){say(['This run needs a snowboard and bindings.']);return false}
  if(typeof SUNDANCE_TRAIL_ROUTES_V35==='undefined'||(!clinic&&!SUNDANCE_TRAIL_ROUTES_V35[trail])){say(['This route isn’t available yet.']);return false}
- if(!clinic&&camTripState==='summit')ditchCamTrip();clear();let frame=document.createElement('iframe');frame.className='downhill-frame';frame.title=clinic?'Dani’s trick clinic':(SUNDANCE_TRAIL_ROUTES_V35[trail]?.name||'Downhill')+' run';frame.src='downhill/index.html?v=153';frame.setAttribute?.('aria-label','Downhill run');
+ if(!clinic&&!riskConfirmed){const r=SUNDANCE_TRAIL_ROUTES_V35[trail],first=r.segments?.find(s=>s.id===(startSegment||r.startSegment));if(lowTrailRisk(startSegment?(first?.difficulty||r.difficulty):r.difficulty))return warnTrailRisk(()=>launchDownhill(clinic,trail,startSegment,true),close)}
+ if(!clinic&&camTripState==='summit')ditchCamTrip();clear();let frame=document.createElement('iframe');frame.className='downhill-frame';frame.title=clinic?'Dani’s trick clinic':(SUNDANCE_TRAIL_ROUTES_V35[trail]?.name||'Downhill')+' run';frame.src='downhill/index.html?v=154';frame.setAttribute?.('aria-label','Downhill run');
  const route=clinic?{id:'clinic-'+clinic,name:'Ski School Practice Hill',difficulty:'green',segments:[{id:'clinic',name:'Ski School Practice Hill',difficulty:'green',length:385,centerline:[{y:0,x:80},{y:385,x:80}],features:[{id:'demo1',y:95,kind:'jump',offset:0,width:60},{id:'demo2',y:200,kind:'jump',offset:0,width:60},{id:'demo3',y:305,kind:'bump',offset:0,width:60}]}]}:startSegment?{...SUNDANCE_TRAIL_ROUTES_V35[trail],startSegment}:SUNDANCE_TRAIL_ROUTES_V35[trail];
  downhillSession={frame,route,sport,clinic,companionKelsie:!clinic&&kelsieIsFollowing()&&!kelsieCompetingCompanion(),companionCam:!clinic&&sport==='snowboard'&&camTripState==='descending'&&area===camDescentLocation?.area,lostFind:clinic?null:planLostFind(route),returnLocation:clinic?{area,x:player.x,y:player.y,facing:player.facing}:null,abortLocation:clinic?null:{area,x:player.x,y:player.y,facing:player.facing},finishLocation:null,wax:!clinic&&waxArmed,started:false,id:'run-'+Date.now()+'-'+(++downhillSeq),paid:false,paused:false,ready:false};
  downhillHint=clinic?'Loading the clinic…':'Loading '+route.name+'…';screen='downhill';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();return true;
@@ -1486,6 +1495,22 @@ function toggleDownhillPause(){
  say(['Leave this run? Unfinished runs do not earn rewards.'],[{label:'Resume',action:resume},{label:d.abortLocation?'Return to trail entrance':d.clinic?'Return to practice hill':'Return to village',action:leaveDownhill}],false,null,resume);
  render();
 }
+function offerForkRisk(d,m){
+ if(d!==downhillSession||d.paid||d.paused||d.clinic||!d.started||d.riskPending||health<=0||health>2)return false;
+ const raw=d.route.segments.find(s=>s.id===m.segmentId),target=d.route.segments.find(s=>s.id===m.targetId);
+ const option=raw?.fork?.options?.find(o=>o.target===m.targetId);
+ if(!raw||!target||(!option&&raw.next!==m.targetId)||!lowTrailRisk(option?.difficulty||target.difficulty)||option?.hike||target.arrivalOnly||/\b(?:station|lift)\b/i.test(target.name))return false;
+ d.riskPending={targetId:m.targetId,alternatives:m.alternatives===true&&(raw.fork?.options?.length||0)>1};
+ d.paused=true;clear();d.frame.hidden=true;overlay.classList.add('downhill-choice');
+ const resume=decision=>{
+  if(d!==downhillSession||!d.riskPending||!d.paused)return false;
+  const pending=d.riskPending;d.riskPending=null;
+  if(decision==='another'&&!pending.alternatives)return leaveDownhill();
+  clear();d.paused=false;d.frame.hidden=false;overlay.classList.remove('downhill-choice');screen='downhill';overlay.hidden=true;previousKey='';
+  sendRun({type:'sundance-trail-risk-resolve',runId:d.id,targetId:pending.targetId,decision,health});render();return true;
+ };
+ return warnTrailRisk(()=>resume('ride'),()=>resume('another'));
+}
 function handleDownhillMessage(e){
  const d=downhillSession,m=e.data;if(!d||e.source!==d.frame.contentWindow||e.origin!==(typeof location!=='undefined'?location.origin:'')||!m||typeof m!=='object')return;
  if(m.type==='sundance-run-ready'){if(d.ready)return;d.ready=true;refreshBrettLesson();sendRun({type:'sundance-run-init',runId:d.id,route:d.route,pipelineEnabled:true,kelsieTasks:d.clinic?[]:pendingKelsieTrails(),tamedogLocked:false,brettChallengeActive:false,companionKelsie:!!d.companionKelsie,companionBrett:!d.clinic&&brettIsFollowing(),rjEncounterEnabled:!d.clinic&&rjState!==2,companionOllie:!d.clinic&&ollieWormStage===4&&ollieCompanion,companionCam:!!d.companionCam,lostFind:d.lostFind,progress:{...downhillProgress,sunAwards:runSunAwards},equipment:Object.fromEntries(ownedGear().filter(it=>equipped[it.id]).map(it=>[it.id,true])),wax:d.wax,sport:d.sport,clinicMove:d.clinic,clinicNeeded:Math.max(1,2-(clinicLandings[d.clinic]||0)),woozy:woozy(),woozyUntil:baileysUntil,health});return}
@@ -1494,7 +1519,7 @@ function handleDownhillMessage(e){
  if(m.type==='sundance:health'){if(!d.paid)applyRunHealth(m.health);return}
  if(m.type==='sundance-brett-tamedog'){recordBrettTamedog(d,m);return}
  if(health<=0)return;
- if(m.type==='sundance-maverick-park'){offerMaverickPark(d,m);return}if(m.type==='sundance-kelsie-task'){offerKelsieTask(d,m);return}if(m.type==='sundance-rj-encounter'){offerRJEncounter(d,m);return}
+ if(m.type==='sundance-trail-risk'){offerForkRisk(d,m);return}if(m.type==='sundance-maverick-park'){offerMaverickPark(d,m);return}if(m.type==='sundance-kelsie-task'){offerKelsieTask(d,m);return}if(m.type==='sundance-rj-encounter'){offerRJEncounter(d,m);return}
  if(m.type==='sundance-boot-hill-encounter'){offerBootHillEncounter(d);return}
  if(m.type==='sundance-run-found'){if(collectLostFind(d,m)){const item=lostFindById[m.itemId];sendRun({type:'sundance-run-found-accepted',runId:d.id,itemId:m.itemId,segmentId:m.segmentId,name:item.name})}return}
  if(m.type==='sundance-run-start')beginDownhillGear(d);
