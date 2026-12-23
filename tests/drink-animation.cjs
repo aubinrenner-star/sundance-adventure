@@ -40,3 +40,24 @@ assert.ok(drawCalls.some(a=>a[0]?.url?.endsWith('/sleeve-up-bare.png')));
 assert.ok(drawCalls.some(a=>a[0]?.url?.endsWith('/hands-up-bare.png')));
 assert.ok(r("SundanceSprites.drinkComposite('whiskey',false,equipped)"));
 console.log('PASS 650ms profile sip with original gear and correct visible slot overlays, unconsumed reusable Bailey’s, beer save rollback, one whiskey toast, and approved red cooler');
+
+// Each drink has its own hand-held prop, same correct gear layers and timed phase.
+// The source artwork is derived from the already approved menu icons.
+for(const id of ['beer','owl_red','owl_tequila_sunrise','owl_gin_tonic','owl_tom_collins','owl_whiskey_ginger','owl_ginger_ale']){
+ r("close();enter('owlInterior',128,178);coins=100;food={};baileysUntil=0;owlDrinkWindowUntil=0");
+ if(id==='owl_whiskey_ginger'||id==='owl_ginger_ale')r("food."+id+"=1;owlDrinkOffer('"+id+"');select()");
+ else r("purchaseOwlDrink('"+id+"')");
+ assert.equal(r('drinkAnimation.kind'),id);
+ assert.equal(r('food.'+id),undefined);
+ for(const raised of [false,true]){
+  drawCalls=[];assert.ok(r("SundanceSprites.drinkComposite('"+id+"',"+raised+",equipped)"));
+  const urls=drawCalls.map(a=>a[0]?.url).filter(Boolean);
+  assert.ok(urls.some(k=>k.endsWith('/drink-'+id+'-'+(raised?'up':'down')+'.png')),id+' prop');
+ }
+}
+r("close();enter('owlInterior',150,128);foundItems.aubinOwlVisit=true;delete foundItems.aubinOwlCheers;coins=11;baileysUntil=0;owlDrinkWindowUntil=Date.now()+1000");
+failProgress=true;r('aubinCheers()');failProgress=false;
+assert.equal(r('foundItems.aubinOwlCheers'),undefined);assert.equal(r('baileysUntil'),0);assert.equal(r('coins'),11);assert.equal(r('drinkAnimation'),null);
+r('aubinCheers()');assert.equal(r('foundItems.aubinOwlCheers'),true);assert.equal(r('woozy()'),true);assert.equal(r('drinkAnimation.kind'),'beer');assert.equal(r('food.beer'),undefined);assert.equal(r('coins'),11);
+const beforeToast=r('baileysUntil');r('close();aubinCheers()');assert.equal(r('baileysUntil'),beforeToast);assert.equal(r('drinkAnimation'),null);
+console.log('PASS all five approved drinks and two legacy drinks animate with distinct props; Aubin toast consumes in place, persists only after safe save, and never duplicates');

@@ -181,3 +181,10 @@
 - 2026-12-20 4f4d477 Update Site source
 - 2026-12-20 3a94496 Update Site source
 - 2026-12-20 259c944 Update Site source
+
+## Build 174 — reconciliation
+- Merge tested Gin Rummy boundary/control repairs.
+- Consume Owl Bar drinks in place; distinct drinking animation props, cocktail/beer impairment and transactional rollback.
+- Recover legacy Midway saves trapped in collision geometry.
+- Add 5 regression files/helpers, full suite pass plus separate mountain reachability test.
+- Keep Build170 production and 173 Astra preview unchanged.

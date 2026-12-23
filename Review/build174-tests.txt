@@ -1,0 +1,483 @@
+Running tests/aubin-gin.cjs
+PASS ID floor/quest/return, Owl Bar visit, cards transaction and permanent gift, iframe entry/exit and persisted flags, Gin meld selection and layoff.
+PASS zero-coin book-first route, car and book fund deck, ID quest, Later, Owl toast, gift and replay after reload
+Running tests/audio-run-hooks.cjs
+PASS optional semantic audio hooks fire once per jump/land/crash/coin/result/rescue and scene selection, with no repeat on render/tick
+Running tests/audio-system.cjs
+PASS empty manifest, safe missing slots, trusted gesture unlock, single looping track, URL restrictions, bounded polyphony, preferences, visibility/pause/resume
+PASS iPod playlist filtering, override, pause/resume position, next/end/stop scene restore; failing media is silent and not retried
+PASS attached same-origin child validation, nested relay, no child preference/progress writes, no Audio environment
+PASS autoplay rejection caught, next gesture can safely retry
+Running tests/audit-regressions.cjs
+PASS storage-failure rollback for Deli purchase, equipped sale, day ticket and downhill reward; repeat day purchase denied; repeat Aubin notice suppressed; trail aliases, moving chair marker and interior marker distinct
+PASS visible failed sale and retry, trade surplus, even and short funds, cancel, repeat, equipped rollback, receipt and reload
+PASS café, Deli, Sun Dollar cancellation and retry, shop, short funds, shared counts, re-entry and two reloads
+PASS Creekside stairs hold, release, reload, return, walk-by and A, plus counter controls and wallet label
+PASS Tickets and school both ways, rapid inputs and reload on both halves of each fade
+Running tests/bearclaw-rooms.cjs
+PASS Bearclaw directional north entrances, correct return doors, indoor/deck traversal, counter and view interactions, safe cross-connection, save/restore, invalid spawn recovery, map marker and preserved village return.
+PASS revised Red’s upper map+bench, removal of lift square and all four historical directional trail gates.
+PASS Bearclaw prices and food Bag; authenticated Nacho order, no charge before finish, once-only complimentary plate, strict new record rewards, cancel, refund guard, return to cabin, persisted save and free entry at zero coins
+PASS Brett revised greeting, optional explanation and beer/lesson stakes; no unlock before Deal
+Running tests/bearclaw-visual-v88.cjs
+PASS Bearclaw directional north entrances, correct return doors, indoor/deck traversal, counter and view interactions, safe cross-connection, save/restore, invalid spawn recovery, map marker and preserved village return.
+PASS revised Red’s upper map+bench, removal of lift square and all four historical directional trail gates.
+PASS approved rack asset, both existing walk-in gates, Brett fixture and accessible vista/doors.
+Running tests/boot-hill-economy.cjs
+PASS full chase 0/1/2/3 coin thresholds, cap, wrong origin/session/stage/count, stale/duplicate results, caught and quit fines, failed-save rollback and reload
+Running tests/boot-hill-exits.cjs
+PASS Boot Hill standalone MENU leave & authenticated embedded pause/quit
+PASS Cam follows Blake’s actual maze path, solo chase unchanged.
+PASS 1250 generated mazes; 200 actual normal-speed solo/duo escapes; 41/47/53/59/65 rows, bounded levels and cardinal movement; standalone and embedded progression.
+PASS D-pad cursor/highlight and A confirm for all Boot Hill splash, Retry, New maze, Leave choices.
+PASS single-pointer slide across all four directions and neutral release
+PASS hidden solo/duo alcove, patrol continues moving, exit restores chase, caught retry starts at Boot Hill with zero totals
+PASS real child stage count, distinct maze/real-coin result and one authenticated final receipt
+Running tests/brett-scale.cjs
+PASS actual Brett alpha bounds 16 × 27 at ~Blake height, unchanged foot anchor
+Running tests/brett-tamedog-quest.cjs
+PASS actual Maverick menu and arena, one sentence per page, explicit unlock, three completed perfect park lines, separate records, authenticated messages/dedup, all three saved celebration destinations and one beer reward only
+PASS retry or concede, true completed group lesson (not instructor pay), return to Brett, Bearclaw location-only beer purchase, insufficient funds, no pre-bought Bag beer shortcut, one-time completion and named save
+PASS authenticated gate, visible Brett dialogue, no hub teleport, supervised practice and same-frame resume with mastery
+PASS Learned/Locked tabs, real D-pad filtering, empty group, correct count, default learned and no mixed rows.
+PASS Brett explicit accept wording, persisted active quest after reload, and old advanced-phase migration.
+PASS Brett deck linger, same-deck reload, actual leave, no duplicate acceptance and legacy active saves park-only.
+PASS supervised practice only, global learned/slot lock in ordinary downhill before three wins, legacy migration, final win rollback, verified unlock/reload.
+PASS three verified lines at gate, success dialogue, chosen venue and earned Tame Dog/Brett follow resume without terrainParkBase.
+PASS old park tile save migrations, preserved saved line tally/coins, safe Maverick entrance and exact four-beat Brett retry/concede.
+Running tests/cam-companion.cjs
+PASS temporary Cam strict authenticated opt-in, approved snowboard art, separate child lanes, no game state effects, terminal/quit/rescue clearing, nested Pipeline continuation
+PASS Pipeline authenticated Cam flag, gentle carve, no game state mutation, no terminal drawing
+Running tests/cam-hike-helmet.cjs
+PASS three native uphill composited outfits swap the bike helmet for the equipped ski helmet.
+Running tests/cam-trip.cjs
+PASS optional Cam invite, one-time old pack, splitboard purchase independently completes gear quest, actual owned equipment, pass-gated boarding, seated reload + Midway continuity, summit meetup, authenticated tour only, abort and explicit ride completion, existing record coin only, persistent named save, Cam returns to fire, aborted Midway and solo carry
+PASS authentic Boot Hill chase quit/finish and already-equipped invitation without duplicate quest unlocks or pack grant
+PASS Midway ditch removes seated companion, persists unfinished quest, exact fire-pit retry dialogue, decline and re-invite without duplicate grants or rewards
+Running tests/cocoa-retail.cjs
+PASS pre-purchased and active retail tin, cancel, rollback, save/reload, exact one unit, single Sun Dollar, no second charge, implicit paid quest tin and child non-substitution
+Running tests/deli-lab.cjs
+PASS real collision, walk-up order, leave/reopen, confirmation/cancel, preview wallet, no overdraw, exit/re-enter
+PASS real canvas/standalone D-pad hold and release, purchase picker, Bag, doorway and isolated state
+Running tests/deli-main.cjs
+PASS actual Deli walking entrance/counter and exit, approved menu prices/items, cancellation/insufficient funds, one shared Bag cookie item, real food persistence/named save, separate Sun Dollars, original Creekside price and distinct General Store.
+Running tests/downhill-difficulty.cjs
+PASS published obstacle density by grade [5.48,6.85,9.52,10.43] per 1000 downhill units
+PASS equal-length real RAF coast without tricks: [{"difficulty":"green","elapsed":18.800000000000132,"top":32,"point":42,"hard":125},{"difficulty":"blue","elapsed":16.800000000000104,"top":36,"point":47,"hard":140},{"difficulty":"black","elapsed":15.10000000000008,"top":40,"point":53,"hard":156},{"difficulty":"double-black","elapsed":13.75000000000006,"top":44,"point":59,"hard":175}]
+PASS actual double-black Wonderboy obstacle bypass, health 5
+PASS actual double-black Vertigo obstacle bypass, health 5
+PASS exact collision sweep protected on 248 authored features, all grade-adjusted approaches and recovery zones
+PASS actual checkTerrain protected legacy launch/landing collision, further obstacle still causes wipeout
+PASS real RAF boost latency, cap, release, brake, cat-track, health/gear/woozy balance: [{"grade":"green","flat":false,"injuredWoozy":false,"first":57.4,"cap":73,"to90ms":64,"releaseMs":448},{"grade":"blue","flat":false,"injuredWoozy":false,"first":64.3,"cap":81.8,"to90ms":64,"releaseMs":496},{"grade":"black","flat":false,"injuredWoozy":false,"first":71.8,"cap":91.3,"to90ms":80,"releaseMs":560},{"grade":"double-black","flat":false,"injuredWoozy":false,"first":79,"cap":100.4,"to90ms":80,"releaseMs":608},{"grade":"green","flat":true,"injuredWoozy":false,"first":30,"cap":43.5,"to90ms":64,"releaseMs":272},{"grade":"black","flat":true,"injuredWoozy":false,"first":30,"cap":43.5,"to90ms":64,"releaseMs":272},{"grade":"black","flat":false,"injuredWoozy":true,"first":53.4,"cap":65,"to90ms":32,"releaseMs":400}]
+PASS actual boosted rock collision still costs heart and speed, no obstacle tunneling.
+PASS named cat-track restriction, legacy B cap and capped speed reward; held DOWN receives 14.1% boost on open slopes.
+PASS new ordinary snow kicker blocks retain exact trigger width and approach crossing, positive rectangle dimensions, bypass stays optional
+Running tests/downhill-embedded.cjs
+PASS parent bridge, origin guard, timed fork/timeout, signed merge, preservation/deduplication, six-move anti-spam scoring, one-time Sun Dollar, native canvas
+PASS verified Stampede graph (both forks), six starter feature opportunities and reachable balanced score
+PASS four distinct selected action sprites, collision and failed trick OOF feedback
+PASS equipped-only stat effects, wax speed, and Baileys handicap
+PASS zero starter moves, locked library, ride without tricks, and real clinic practice
+PASS Outlaw route branch 0 – confirm-only merge and attainable 325 goal; score 362
+PASS Outlaw route branch 1 – confirm-only merge and attainable 325 goal; score 362
+PASS Outlaw village three distinct gates +30 capped points, solid support collision, optional bypass, scorecard, and no gates in merged Stampede
+PASS persistent health initialization, hearts, duplicate wipeout guard, segment/exit/complete health, five-heart rescue animation and no payout, clinic rescue and zero-heart resume
+PASS empty/loaded sled mirrored with direction, continuous trailing positions, correct painter order
+PASS last-heart 10% speed handicap, normal steering and 2+ hearts unchanged
+PASS 261 projected camera positions: compact gates do not overlap authored hazards, features, coins, graves, fork, or visible scenery trees
+PASS Navajo full branch 0 route 9 trick opportunities, fair score 397, shared coin cap 3
+PASS Navajo full branch 1 route 9 trick opportunities, fair score 397, shared coin cap 3
+PASS Navajo ski-only safe exit (no snowboard trick picker), dynamic ski poses, health/currency compatibility
+PASS overnight: accurate swept collisions, valid fallback pose keys, HUD update deduplication
+PASS complete actual RAF-driven Navajo ski descent, no forced transitions, health 5, elapsed 84.1s
+PASS master Up hold/tap, backward missed feature retries, no duplicate trick or missed coin payouts
+PASS randomized lost item plan, one swept receipt, branch corridor, no uphill farming or coin payout
+PASS authenticated pickup toast, correct icon/name, duplicate and wrong receipt blocked, nonmodal independent of UI
+PASS centered Snow Stake stump, large peak, clear cliff landing at y208, outside bypass and missed approach retry, no duplicate trick
+PASS centered cliff safe skip/no-trick, failed and successful landings, bypass, Kelsie prompt only after cliff and never repeats
+PASS four equipped slots, fifth known move retained in library, unearned tricks remain locked
+PASS library swap retains all five learned moves across four selected slots
+PASS Pipeline nonprepared learned move freezes level at run start
+PASS all ten real D-pad/A/B trick landings, graded timing, early/late/no B failure, chooser timeout/skip harmless, clinic no premature unlock/confetti {"green":{"ollie":527.9999999999999,"front180":352.51764705882357,"back360":251.5764705882354,"tamedog":236.99999999999986},"blue":{"ollie":454.60800000000006,"front180":289.0644705882354,"back360":206.29270588235303,"tamedog":194.34},"black":{"ollie":376.9920000000001,"front180":239.712,"back360":171.07199999999992,"tamedog":161.16000000000014},"double-black":{"ollie":310.4640000000001,"front180":197.40988235294128,"back360":140.88282352941187,"tamedog":132.7200000000001}}
+PASS Tripod grounded 75 points, ordinary snow only, learned-library swap, timed B, optional skip and missed recovery penalty
+Running tests/downhill-tamedog.cjs
+PASS automatic contact, jump-only Tame Dog, explicit A selection then B timed, continuous native rotation, gear variants, single authenticated Brett result, final-heart event order, pause timing, locked retry, and nested Pipeline relay
+PASS Penguin Slide 60 base points, four slots with all learned moves, grounded pose, timed B, failure costs one heart, no artificial air bonus.
+PASS hoodie action palette and registered trick layer retain helmet.
+PASS globally locked Tame Dog never appears in Pipeline init even with premature legacy child state.
+PASS early B instantly wipes out and reports Brett failure
+Running tests/drink-animation.cjs
+PASS 650ms profile sip with original gear and correct visible slot overlays, unconsumed reusable Bailey’s, beer save rollback, one whiskey toast, and approved red cooler
+PASS all five approved drinks and two legacy drinks animate with distinct props; Aubin toast consumes in place, persists only after safe save, and never duplicates
+Running tests/east-village.cjs
+PASS actual new fire fork, Handle Tow and East Village walking, bridges/river, all three doors/counter and returns, old save migration/new location persistence.
+PASS East Village shuttle reachable from store and bridge, east road edge safe, owned map brochure option hidden.
+Running tests/first-aid-stack.cjs
+PASS repeat 6-coin kit purchases (+3 uses each), visual shelf always stocked, clickable wall product, Gear Bag quantity/uses, full heal, no full-health spend, atomic save rollback, Cam and yurt separately, depleted pin cleared, old partial kit + new purchase, save/reload.
+Running tests/font-gate.cjs
+PASS: 3 active entry pages, no startup/text draw/controls before font resolves, one startup on success, explicit nonpainting failure, and four room sign labels in Monogram. VM only; no physical browser.
+Running tests/game-flow.cjs
+PASS solo and group lesson, fall/catch-up, automatic finish and atomic payouts { falls: 0, pay: 1 } { falls: 0, pay: 3 }
+PASS v11: approved village, map zoom/caller/marker, students, café, categories and exclusive pants; touch controls; no spawn quest; day pass low funds and purchase; staff check-in and one-time reward; completed quests; parking coins; reversible paths and walk-through doors; wardrobe return, map, rentals, lift and lesson gates.
+PASS cocoa quest, no duplicate payouts, contextual item use, both kid replies, story, restart default, normal reload.
+PASS Creekside: car facing, 1984 turn-in once, food purchase, stock, insufficient balance, equip/sell, trade-in, return upstairs.
+PASS fresh-start URL clears populated save and returns to undressed Get Ready.
+PASS v14: startup, locker, shop Get Ready return and save integrity; mode-specific layer composition and 20 pose mapping.
+PASS walking around both benches, both shop curtain approaches, and interaction at yurt lockers.
+PASS rack and shelf A reactions, rotation, purchased stock, and counter priority.
+PASS equipped sale confirmation, auto-unequip, all gear resale, and no-profit buyback.
+PASS updated sheet wording reaches a real dialogue box, including live substitution.
+PASS path-facing entry, safe exit, full fire-pit loop, both interactions, and Cam’s one-time pack.
+PASS fireside discovery, Bag card, cancel, insufficient funds, all exchange tiers, and separate balances.
+PASS named saves, run checks, liftie pass needed, shown, and working lift boarding.
+PASS beginner and progressively longer lesson layouts, seeded obstacle placement, gate clearance, and obstacle slowdown.
+PASS 10-second chair animation, automatic arrival and skip.
+PASS manual pass rendering, timer-based gradual student returns, reusable Baileys, saved handicap and expiry.
+PASS reduced steering response while riding; normal response restored.
+PASS reusable bottle, adult-only independent share, children and liftie denied, and visible/expired spiral.
+PASS Midway, actual route handoff, capped one-time reward, shared wallet and abort.
+PASS Midway map board + entrance, linked Navajo downhill return, and map passport per trail.
+PASS active slope blocked with live-sheet warning; lift path open; companion seat persistence.
+PASS 14 catalog stat labels and persistent explicit wax application
+PASS one-start wax consumption and visible shop stat
+PASS Dani clinic earned move, Nadia Russian optional tutorial, and persisted departure
+PASS four slots, fifth learned trick retained, saved clinic credit recovered, Nadia remains available before learning
+PASS saved earned landing history and accepted Brett quest recover missing learned tricks, partial clinic still locked
+PASS new instructor reachable from village path
+PASS centered Midway, left and right exits, and Outlaw one-time completion/reward
+PASS actual scooting path from the central spawn to both runs
+PASS five hearts, Ski Shop kit (3 charges), yurt/Cam first aid, independent named slots, authenticated downhill health, no-reward zero-heart rescue and reload recovery.
+PASS Summit unload-only, real Red’s transfer, health-reactive patrol and door-only aid, snowboard/ski Navajo descent, no-reward abort, capped payout, legacy save migration and Trick Log.
+PASS exact Ray’s Summit -> Navajo -> Jake’s -> Maverick -> Rollers -> Ray’s Base station sequence
+PASS expansion: all seven hubs, four lift rides and reloads, station-specific results/saves, both Mandan hike directions, and Boot Hill return without reward duplication.
+PASS all 13 explicit terminal arrival locations and reloads, even with stale ticket booth return
+PASS finite lost finds: eligible plan, authenticated immediate Bag, no duplicate, cooldown after quit, resale and completion resets
+Running tests/general-store-stock.cjs
+PASS all 17 stock IDs/sprites and real fixture approach anchors; prices, cancel, one charge, durable Bag/resale, no fake gear slots, ramen independence, cocoa quest/paid tin and purchased quantity, insufficient funds/save rollback and reload.
+PASS previous purchases migrate from Key Items, exclusive wearable Jacket slot, world/ski/snowboard visibility, save/reload and equipped sale.
+PASS counter shirt purchase receipt, closes catalog, reopens only through interaction, sold-out state, no duplicate, persisted.
+Running tests/gin-boundary.cjs
+✔ Blake draws third-last, discards without knocking. No AI timer or points (14.597974ms)
+✔ Aubin draws third-last and cannot knock. No further draw for Blake (12.988057ms)
+✔ The same dealer deals again after a draw (5.347124ms)
+✔ Final discard may still score gin and rotate dealer (22.672365ms)
+✔ One draw earlier, ordinary discard passes the turn and locks inputs (9.325932ms)
+✔ Face-up draw cannot be immediately discarded or used for a second draw (7.216428ms)
+✔ Neither player can keep trading face-up cards after a spent stock (12.575791ms)
+✔ Aubin can still go gin with her last legal stock draw (25.942373ms)
+✔ Blake can knock for 1 deadwood with the last legal draw (17.982845ms)
+✔ After cancellation, Blake still opens when Aubin is dealer. A scored hand then rotates the deal (14.259829ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149.701825
+Running tests/gin-controls.cjs
+Parent controller simulation {"seed":170,"score":"10,107","hands":6,"ai":46,"draws":43,"faceup":0,"discards":43,"restart":true}
+✔ A immediately after opening Gin must not exit or cancel the first turn (29.23061ms)
+✔ A repeated after a D-pad discard cannot leave the game or change the score (9.492411ms)
+✔ No accidental Leave highlight while the opponent is deciding (3.260655ms)
+✔ Gin from D-pad moves focus to Next hand rather than Leave (17.093084ms)
+✔ Match victory by D-pad offers New match as the first action (13.862985ms)
+✔ Keyboard Enter during opponent turn cannot exit (2.750212ms)
+✔ B, MENU, Escape and the explicit Leave button each allow an intentional exit (9.527414ms)
+✔ Wrong origin and wrong frame do not close the game (2.346648ms)
+✔ After a normal AI turn, focus starts on a legal action and stock draws once (18.932955ms)
+✔ D-pad still reaches Leave on the player turn (3.677749ms)
+✔ Moving the pad during AI does not shift the next active selection (21.127796ms)
+✔ A held Enter key cannot skip the scoring screen (15.04365ms)
+✔ When a hand is drawn from a high action index, Next hand stays selectable (5.132814ms)
+✔ Play seeded match 170 using parent D-pad messages, tolerate extra A during AI and restart (1549.228168ms)
+✔ Display unsorted run and set in sequence without reordering the dealt hand (14.736732ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1722.781649
+Running tests/gin-host-bridge.cjs
+PASS early ID before quest, denied pickup and retry, unique inventory, exact six-coin purchase and reload
+PASS failed ID return and invitation, recovered trip from cafe, deferred drink
+PASS owlInterior extra A, opponent response, deliberate exit, reload, gift retention, stale frame and MENU
+PASS cafe extra A, opponent response, deliberate exit, reload, gift retention, stale frame and MENU
+Running tests/gin-layout.cjs
+PASS simulated full Gin match [ 10, 107 ]
+Running tests/handle-tow.cjs
+PASS reachable village Handle Tow fork, Ollie check-in, free timed surface lift, playable practice steering, pause, no payout, safe save/reload and exit
+Running tests/hourly-audit.cjs
+PASS sold essentials recover via unsellable, persisted loaners; no infinite money, failed save rollback
+PASS car coin/book transactions rollback and retry exactly once
+PASS Kelly report and Bailey’s save failures do not fabricate rewards or effect
+PASS MENU exits Rob race if iframe is not loaded
+PASS splitboard equipment failure prevents tour and hike record failure never awards currency
+PASS Nadia unlock, Cam gear quest notices and trip cancellation wait for a committed save
+PASS first aid charges and healing commit together; failed saves spend neither
+PASS Brett learning, concede, and venue choice are atomic
+PASS Wormie handoff, Simon score and final bonfire do not disappear or complete on save failure
+PASS lesson failure retains students, money and records; retry pays once
+PASS RJ failed rescue save does not falsely grant follower/completion
+PASS Aubin quest starts, wax consumable, and pass equip commit before success
+PASS initial outfit, staff pass and brochure never advance if flag save fails
+PASS missing legacy clearance flag recovers from committed lesson acceptance
+Running tests/inline-trail-map.cjs
+PASS actual game menu, board, Bag caller; 77 entries, 68 max-zoom stable positions, actual D-pad hold/release all axes, A/B zoom, Menu index selection
+PASS qualified Wonderboy actual saved named score-goal star without extra Sun Dollar, Vertigo below-goal check, no duplicate payout
+PASS actual fresh context reload preserves named marks and goal stars in map, with accessible summary.
+Running tests/kelsie-carve-duel-review.cjs
+PASS tiny vs wide burst range, genuine sharp travel, one-shot reversal, fast steer, independent downhill apex spacing {"tiny":{"actual":2.9183999999999983,"range":10.747965386314275,"sharp":0.7186440677966103},"medium":{"actual":14.099199999999989,"range":37.313279999999956,"sharp":1},"wide":{"actual":25.427199999999985,"range":61.66847999999997,"sharp":1},"full":91,"slow":7.616000000000006,"fast":37.53599999999997,"win":"5-0","loss":"0-5"}
+PASS actual Game Boy swipe reversal, release stops motion, MENU pause/A resume.
+Running tests/kelsie-companion.cjs
+PASS Kelsie follows, lift reload/continue, downhill abort/retry and one outing, hike dismissal, park waits and follows to Jake’s base, conflicting companion exclusion
+Running tests/kelsie-quest.cjs
+PASS Kelsie encounter walkable, accepted/declined branches, both checklists, reload, no payout on quit or save failure, four one-time awards and separate reports
+PASS Tripod final report unlock, legacy completed save migration, failure recovery, four-slot persistence, no duplicate awards or generic outing invite
+PASS currency icons in Kelsie dialogue and reward notices, no false coin for trick unlock
+PASS ordered grooming, same-run task update, old saved ordering, replay win/quit never pays twice
+Running tests/kelsie-riding.cjs
+PASS Kelsie downhill art, Pipeline identity and render, post-Pipeline continuity, no clinic participation or duplicate Brett
+PASS both actual named route encounters and late nonfatal crash cannot bypass Snow Stake task
+Running tests/lift-decorated.cjs
+PASS Red’s Mardi Gras tree and Flathead bra tree only midway through uphill animation
+PASS Jake’s ride artwork never shows removed mid-load station, including legacy phases
+Running tests/locker-photo-sun-tutorial.cjs
+PASS one-time photo including old pants owner and save rollback; first Sun Dollar through each location and genuine run bank, award-safe reload, all tutorial cards, no repetition, Dani greeting.
+Running tests/low-health-trails.cjs
+PASS station-only risk warnings 1/2 not 3; exact three choices; real Bag, explicit first aid use, no automatic descent, reload preserves health/uses, safe go back
+PASS real D-pad forks at 1/2/3 hearts, deliberate black/double-black selection and automatic timeout continue uninterrupted; single confirmation remains untimed
+Running tests/mandan-hike.cjs
+PASS standalone hike maze, collisions and both gear modes { carry: 12.499999999999778, tour: 6.439999999999907 }
+Running tests/mandan-rhythm.cjs
+carry casual: 41.19 seconds
+tour casual: 26.085 seconds
+PASS rhythm timing, gear advantage, miss recovery, combo and finish {
+  carry: { time: 16820, steps: 22, score: 2971 },
+  tour: { time: 11780, steps: 17, score: 2251 }
+}
+PASS authenticated embedded child, composited gear, both three-leg direction orders, no-auto-award, named ride/keep choices and explicit pause exit, terminal results and confetti.
+PASS prototype two-option menu, one-press launch, ownership lock
+Running tests/master-audio.cjs
+PASS master scene dedup, child restoration, menu controls, empty/configured iPod, purchase/sale ownership, preferences independent of game saves
+Running tests/maverick-park-real.cjs
+PASS real Jake’s Upper sign → 6s descent → internal fork, optional right approach, flagged gate, ordinary park with no Brett practice, same downhill resume, no hub teleport.
+Running tests/mountain-routes.cjs
+PASS Rollers and all Maverick ordinary segments use snow features; separate park offered only partway down Maverick
+PASS 336 complete expanded route paths, attainable goals, 3-coin cap, no duplicate payout, physical Bear Claw fork, normal Boot Hill offer, Pipeline center bypass
+PASS actual RAF-powered diamondback descent, health 5, 14.9s
+PASS actual RAF-powered bear-claw descent, health 5, 59.9s
+PASS actual RAF-powered bishops-bowl descent, health 4, 62.3s
+PASS actual RAF-powered grizzly-ridge descent, health 5, 34.7s
+PASS actual RAF-powered mandan descent, health 4, 69.4s
+PASS untimed Mandan Hike route choice; no automatic selection, no downhill hike or duplicate payout, Roundup default preserved
+PASS Maverick standard fork, short rightward approach, pause, two-flag gate event only after arrival, authenticated resume and no duplicate payout; Kelsie rejoins
+PASS Sunnyside-to-Maverick merged entrance after threshold and no repeated prompt on legacy park exit
+Running tests/mountain-save-recovery.cjs
+PASS invalid Midway lift-terminal and out-of-bounds location saves recover to walkable station spawn; valid Midway arrivals unchanged; repeat reload and ordinary movement; other mountain recovery preserved.
+Running tests/nacho.cjs
+PASS 90 true-alpha ordered stacks, physical steering/release, 18 sequential catches with tower camera and pace, no magnetic misses, three-strike finish.
+PASS original physical console, A start/retry, D-pad motion, canvas render, menu pause/resume, scorecard and isolated records.
+PASS MENU Leave to Bearclaw cabin demo without extra reward
+PASS embedded parent handshake, actual parent controls, score acknowledgment and award, retry, MENU leave, no demo record mutation
+Running tests/ollie-companion.cjs
+PASS Ollie strict authenticated opt-in, glide/wedge size, no state effects, separate RJ line, through Pipeline and Long Hollow, absent clinic/finish/quit/rescue
+PASS Pipeline authenticated Ollie flag, gentle cosmetic carve, no game state mutation, no terminal drawing
+PASS both actual approved Ollie motion assets present at original dimensions
+Running tests/ollie-quest.cjs
+PASS Ollie check-in independent, affordable one-time Wormie, both quest completion conditions, authenticated child and invalid/quit/repeated score rejection, reachability, fire animation, companion invitation/dismissal, named save and reload, downhill init
+Running tests/ollie-simon.cjs
+PASS all 30 seeded patterns, escalating rounds, 180 cap, accurate wrong/timeout, 150 exact goal, duplicate held input
+PASS standalone canvas, touch, pause, instructions, perfect score, restart and quit
+PASS authenticated embedded protocol, pause, quit, complete only after full four rounds and Continue, no duplicate result
+Running tests/owl-main.cjs
+PASS Owl Bar walkable entry, counter, safe exit, purchase and immediate consumption, saved second-beer impairment, exact expiry after reload
+PASS each liquor cocktail immediately impairs, no Bag stock and full failed-save rollback
+PASS legacy stock retained, old drinks unavailable for sale, drink option only at bar, failed-save and refusal safe
+Running tests/park-outfit.cjs
+PASS default byte-preserving fast path, selected options, missing per-slot fallback, cache, read-only save and explicit coverage gaps
+PASS slow network: preloads both poses and helmet layers in parallel; ride gate waits; both completed poses retain helmet
+PASS thirteen real PNG outfit compositions, exact declared baseline, 12 options per pose, all equipped current board gear; unreleased bare-body geometry explicitly flagged
+Running tests/pipeline-integration.cjs
+PASS automatic Bishop’s Bowl → embedded Pipeline; actual learned moves/health/coin cap; authenticated nested completion, Long Hollow→Flathead, rescue, quit without bank
+PASS rescue pop arc, render-only RJ companion through Bishop’s Bowl, actual nested Pipeline, subsequent Long Hollow and Flathead terminal, patrol clearing; no reward/state impact.
+Running tests/pipeline-picker.cjs
+PASS authenticated learned-only four-slot prep, locked Tame Dog rejection, approved invert in library and equipped slot, exchange without duplicates, changed loadout returned, neutral zero-move ride
+Running tests/pipeline-rescue.cjs
+PASS five actual missed tricks, hearts, rescue approach/load/depart, Ray’s Lift return, full healing, no score bank, replay
+Running tests/pipeline-tamedog.cjs
+PASS automatic wall contact, timed B, Tame Dog continuous roll, late-selection airtime, challenge one-shot result, failure lock, authenticated messages, equipped frame rendering, old tricks unaffected
+PASS Pipeline Penguin Slide lands before ground animation, no special speed boost.
+Running tests/pipeline.cjs
+PASS loadout, automatic airborne picker, combo/variety, momentum height, strict missed picker/landing wipeouts, B to land, finish and real ground/air coin contacts.
+PASS physical D-pad/A loadout and trick selection, menu pause, results/best/replay, original console footer.
+PASS fast continuous carving: first lip 0.92s, opposite lip 1.33s
+PASS full sweeping lap: combo 16, coins 1 / 24, score 1185; straight lap 4 coins
+PASS controlled opening, later fast carving and greater jump height
+PASS momentum ramps, ~60s full runs, B landing only, fair dynamic windows, and five-heart rescue {
+  normal: 68.99999999999959,
+  bomb: 56.439999999998975,
+  alternating: 58.48999999999693,
+  brake: 113.80000000000659
+}
+PASS MENU Leave without score bank
+PASS neutral B landing with no learned moves; missed still crashes
+PASS actual Pipeline D-pad Tripod selection, grounded snowy lip, 75 base × black grade +6 variety without aerial points, timed B and missed landing
+PASS Pipeline actual renderer uses original Tripod bitmap rather than placeholder pose
+Running tests/quest-notices.cjs
+PASS readable 5.2–7.5s quest notices, unchanged pickup timer and icon, true movement during banner, ordered queue, menu pause/restart, RJ pause timing and edge wrapping.
+Running tests/reds-auto-arrival.cjs
+PASS Red and Jake automatic terminal dwell, A ignored, save/reload/dwell preserved, menu resume, safe arrival, no duplicate Kelsie/Brett; Ray and Flathead choices unchanged; upper terminal art and collision removed
+PASS Ray back arrival with both legacy/optional choice, Red’s base timed unload and double reload, companion cleanup, reachable liftie and pass assist
+Running tests/rj-gear.cjs
+PASS actual shared gear PNGs: bike and ski helmets in four digging facings, valid relative child paths, unchanged bareheaded option
+Running tests/rj-quest.cjs
+PASS RJ quest discovery vs rescue, kit/no-kit, quit-safe authenticated iframe, same run resume, reachable Ollie check-in, dialogue branch, one-time quest reward, reload and named-save flags.
+PASS RJ farewell at actual completed arrival, visible until A/B, recover pending dialogue on reload, child beside Mom in Creekside reachable, legacy migration, no duplicate reward.
+PASS actual downhill child midpoint encounter and pause/resume without duplicate; standing rescue art state while preserving uphill pipeline.
+Running tests/rj-rescue.cjs
+PASS four cardinal directions, simultaneous pressure, and bounded refill
+PASS 36 live generated arcade pressure seeds; all rescues reachable, movement/hold shovel, snowball collision & recovery, permanent target progress
+PASS actual standalone controller and native canvas with approved sprites; touch controls, pause, instructions, completion, retry, exit
+PASS equipped ski helmet/goggles transmitted to shared renderer; no incorrect default bike helmet
+PASS strict parent source/session validation, embedded pause/controls, authenticated one-time rescue/quit result
+PASS rescued RJ 25px vs Blake 27px; buried visible height 18px, transparent margin excluded
+Running tests/rob-quest.cjs
+PASS actual walkability of Ray’s Summit map-side tree and parking lot, automatic Psst on approach, optional reply & latch, Owl Bar sealed bottle choice, no charge on insufficient funds or failed save, one purchase and handoff, no premature reward, saved completion.
+PASS tailgate offer, transactional drink, shared dizziness, race challenge and persisted acceptance; no extra purchase
+PASS reachable Rob summit meetup, secure race launch, origin return on quit, loss retry, authenticated persisted win and Ray’s base dialogue
+PASS new initial Summit encounter distinct from map, Mandan and later race; old accepted Red’s-base save remains accepted and parking-lot progression.
+PASS exact invitation, separate Baileys/farewell beats, owned-only reply, explicit Deal, mystery quest text.
+Running tests/rob-race-lab.cjs
+1 31.35000000000031 35.40000000000013 3
+7 27.85000000000026 37.05000000000003 1
+13 34.50000000000018 37.10000000000003 5
+56 29.25000000000028 35.800000000000104 2
+200 34.30000000000019 37.200000000000024 5
+578 27.600000000000257 35.55000000000012 1
+PASS six winding courses, fresh course on retry, reversed cardinal controls, pause and D-pad result menu
+PASS embedded UI authenticated controller, pause/retry/leave, one-time win report
+Running tests/room-render.cjs
+PASS higher-resolution Yurt/Café/Shop paint, no recropped low-resolution counter, fixed waist crop; node draw-call checks.
+Running tests/save-sessions.cjs
+PASS End Game frozen across reloads, title Continue, confirmed separate new session, two independent named Blake/RJ saves, exact active fields/equipment/coins/hike records/location reload, legacy recovery, fresh query/alias protection and quota fail-closed.
+PASS repeated completed Dani clinics and Nadia unlock retain all four earned moves through ordinary and named-save snapshots
+Running tests/scoring-balance.cjs
+PASS shared supported trick table, Pipeline frozen mastery and prior-repeat count, Park frozen mastery, move-specific graded timing
+PASS actual full Pipeline repeat vs variety, all hearts, regular goal reachable, style bounded: 1176 1381 537 724
+PASS legacy Pipe record archived, new profile no invented currency/mastery loss
+PASS clean Park repeat vs variety, harder tiers award more: [[280,333],[363,436],[490,586]]
+Running tests/shuttle.cjs
+PASS three reciprocal free shuttle stops, actual D-pad menu, safe arrivals and reload, lift-pass/check-in guards, no charges, Kelsie/Cam/Brett preserved
+PASS actual walking from Kelsie to Jake’s single lower sign, A boards lift; road crossing retained; removed fake left portal and closed boundary
+PASS ticket shuttle and booth connected by real walking, road edge safe, old saved bus footprint recovered.
+PASS visible terminal zones, Jake’s lifty, run-return and shuttle walking, real crosswalk, explicit pass/gear gates and optional equip-to-board
+PASS legacy saved Jake’s mid-load ride migrates to sole lift and reaches upper station
+Running tests/ski-utah.cjs
+PASS grid steps, two initial students, one student per catch, empty spawns, ignored reversal, tail-vacate, tree/body collision, unbeatable full-board win and strict record ties/reload.
+PASS physical controls, approved sprites, tree boundary, discrete draw, pause/resume, original console and one record payout/replay.
+PASS responsive cadence, two-turn buffer, interpolation, grid-only coin contact and collision
+PASS graduated classroom cadence and max-speed grid
+PASS MENU Leave without extra record reward
+Running tests/slide-pad.cjs
+PASS shared swipe, neutral/outside, single pointer, genuine release vs cancel and blur; attached to seven standalone consoles
+PASS actual Park controller: swipe from hop direction cancels; real tap still hops
+Running tests/snow-cannon-trail-props.cjs
+PASS actual downhill draw paths: No Excuse two fan guns, Snow Stake one after stump, outside slope and non-colliding, only pending snowmaking; normal/groom/completed hidden, existing task triggers once.
+Running tests/snow-cannon.cjs
+PASS physical motion/release, held fire cadence, multi-hit contact whitening, missed shot, closest-hit collision, wave clear, bottom loss and strict record ties.
+PASS original console, A start/hold/release/retry, approved avatar, pause, results and single demo record.
+PASS fixed pivot, diagonal real collision, direction release, and new Sun Dollar record
+PASS all finite late-wave layouts (including wave 100+) at max real fire speed; minimum pixels above loss line 24.2
+PASS checkpoints at waves 3 and 6, persistent saved baseline, loss and retry restore without duplicating score
+PASS MENU Leave retains checkpoint without score bank
+PASS embedded consecutive waves, pause/resume, post-loss report, retry before first clearance, leave before/after clearance and single credit for each trail
+Running tests/snowcat-grooming.cjs
+PASS 85% actual D-pad grooming: { win: true, percent: 85, seconds: 15 }
+PASS collision, no duplicate grooming, pause/timer, timeout, retry
+Running tests/snowcat-territory.cjs
+PASS real enclosed flood capture, skiers erase finished cells or cut unfinished lines, restart-safe position, pause/time limit
+PASS both skiers and snowboarders enter every edge, including left
+PASS actual D-pad Easy win including traffic, 50% in 7s
+PASS actual D-pad Medium win including traffic, 60% in 10s
+PASS actual D-pad Hard win including traffic, 70% in 28s
+PASS menu, retry and timeout reward state, live all-edge traffic, explicit result reward UI and retained slide D-pad
+PASS restricted Snow Stake difficulty menu wraps only Medium/Hard including retry and pause return.
+Running tests/snowcat-trail-props.cjs
+PASS approved groomer prop after unlock only, no collision, snowmaking separate, ordered same-run task update authenticated, replay:true and one encounter/route; props persist after task
+Running tests/tamedog-lab.cjs
+PASS downhill nollie nollie 48
+PASS downhill tamedog normal-pop → normal-invert → normal-land 125
+PASS pipeline nollie nollie 48
+PASS pipeline tamedog normal-pop → normal-invert → normal-land 125
+PASS park nollie rear-nollie 48
+PASS park tamedog rear-pop → rear-invert → rear-land 125
+PASS narrower Tame Dog window, early/late/no takeoff, alignment, unique native alpha sprite frames, no external or save writes
+PASS native canvas renders continuous rotation through pop/invert/land before B in all three camera views
+Running tests/terrain-park.cjs
+PASS Easy Line physics, score 311
+PASS Progression Line physics, score 411
+PASS Expert Line physics, score 560
+PASS prep, feature-specific moves, strict B, rail challenge, actual coin, pause and leave
+PASS individually drawn park feature variants present
+PASS real terrain park UI, pose preview, feature sprites, and unrewarded MENU Leave
+PASS held Up brakes to zero, tapped Up hops backward, actual missed feature retry with no duplicate score, slow natural descent and Down acceleration
+PASS missed terrain park coins cannot be recollected after hop
+PASS free 50-50 without learned moves, lower score, deranged picker, genuine behind-camera depth and rear sprite
+PASS rear-specific foreshortened features and park mesh fence
+PASS rear-only direction swap, press-time mapping, cancellation and focus cleanup; engine/top-view direction unchanged
+PASS rolling approach picker, live steering, confirmation before actual contact, unchosen wipeout, graceful alignment miss
+PASS Slide label, exact rail raster contact path, zigzag lateral movement, arc/A-frame heights, flat box and profile-driven physics
+PASS compact one-copy rolling picker, old prep sprites, 1.45s/1.25s/1.1s approach windows
+PASS A flat ollie without score, visible hop onto rail then selected slide pose, unchanged landing/success rules
+PASS jump-first A, midair trick choice, takeoff progression, Nice landing, five one-heart crashes, terminal patrol and selector-only return
+PASS visible takeoff prompt and five-heart HUD
+PASS stray B never pauses a ride; MENU exclusively pauses
+PASS late jump gets fair short midair choice time and no second takeoff input
+PASS nearby approach buffer, late Easy Line 1.6 second minimum, easier balance and landing
+PASS Easy-only jump, pick, balance, wait and green landing coach cues; no Blue or Black assist
+PASS yellow balance versus green landing, bigger first features and earlier Easy cue
+PASS actual wider first-two Easy landing window; early/late B fall and green B lands; Black unchanged
+PASS near-feature cue, quick movement after trick choice, and no rectangular rider shadow
+PASS distinct Back to lines, Leave Park and post-results Continue riding / Try again menus
+PASS future trick difficulty independently narrows actual green landing and yellow balance zones, stacks with line rating; current tricks unchanged
+PASS strict per-line new record coin, no ties or duplicate finish
+PASS legacy best migration, visible record coin, atomic demo persistence, ties never pay
+PASS nosepress delayed until mounting, smooth 56→86 tip anchor and 86→56 dismount; no sideways snap
+PASS faster Expert Line coast, snappier takeoff and unchanged actual landing timing
+PASS Tame Dog learned gating, jump-only, continuous full roll, advanced landing, no double score
+PASS Park Penguin Slide uses intermediate landing difficulty, clean ground-slide animation only after landing.
+PASS actual D-pad Tripod on all three park snow-jump difficulties, excluded on box/rail, timed B and bounded scoring
+PASS Park actual grounded rear renderer uses original Tripod bitmap at approved anchor
+PASS four prep slots, inherited loadout, locked library rejects A, learned equip, B ride and supervised Tame Dog allowed only when in authorized learned list
+PASS B too early while a selected trick is airborne before meter immediately wipes out
+Running tests/trail-junctions.cjs
+PASS Amy’s Ridge first fork waits indefinitely for either explicit selection.
+PASS 342 actual downhill paths; 43 unique named automatic merge prompts; every destination difficulty and label correct.
+PASS requested Ray’s/Jake’s travel sequences, Midway vs village forks, Cotton Mouth/Flatnose, and chair arrivals
+PASS Headwall -> Bear Claw -> Snow Stake -> Roundup -> Expedition -> Stampede, and Bishop’s Bowl -> Pipeline -> Long Hollow -> Flathead or Sunnyside -> Jake’s.
+PASS Freddie’s -> Roundup -> stopped Mandan Hike base arrival
+Running tests/trail-lab.cjs
+PASS upper current playable steered descent 0 falls
+PASS upper revised playable steered descent 0 falls
+PASS midway current playable steered descent 3 falls
+PASS midway revised playable steered descent 2 falls
+PASS stampede current playable steered descent 0 falls
+PASS stampede revised playable steered descent 0 falls
+PASS bishop current playable steered descent 2 falls
+PASS bishop revised playable steered descent 0 falls
+PASS diamond current playable steered descent 0 falls
+PASS diamond revised playable steered descent 0 falls
+PASS Bishop’s Bowl broad basin, tapered outlet, isolated comparison; master Pipeline transition unchanged
+PASS historic profiles preserve lengths/features/gates, bounded widths, independent demo scores, no master writes
+Running tests/tripod-pose.cjs
+PASS exact approved Tripod asset at native ground anchor, visually registered gear variants, original face unchanged by palettes, real grounded B landing
+Running tests/yurt-split.cjs
+PASS two real yurt entrances/exits, full bench loop, nine reachable locker fronts, own pants, Sun Dollar and Baileys, wardrobe, microwave one-time actual food with named save/reload, Kelly outdoor check-in, cocoa, first aid, safe legacy migration, General Store repeat purchases, insufficient-funds/save rollback and independent microwave receipt.
+PASS legacy outdoor save and arrival blocked by new yurt recovered; both new lesson staging spots safe.
+PASS cocoa one-time Sun Dollar, proper notice/ledger and quest log, save failure rollback, reload, duplicate guard, grandfathered completed saves.
+PASS real Bag item equip, persistence, optional pin, context-only eligibility, B returns, explicit one-cup consumption, no refill, save rollback and auto unequip.
+PASS requested Bag categories, related gear/accessory collectibles, no item-kind/sale/equip changes, reload and previously searched microwave with purchased ramen offers Use item.
+PASS six Yurt Mom story beats have alternating reply choices; cancel/retry, saved completion, no repeat or duplicate reward.

@@ -1,0 +1,42 @@
+Parent controller simulation {"seed":170,"score":"10,107","hands":6,"ai":46,"draws":43,"faceup":0,"discards":43,"restart":true}
+Parent controller simulation {"seed":171,"score":"110,92","hands":9,"ai":42,"draws":30,"faceup":14,"discards":44,"restart":true}
+Parent controller simulation {"seed":172,"score":"106,67","hands":15,"ai":101,"draws":69,"faceup":34,"discards":103,"restart":true}
+Parent controller simulation {"seed":173,"score":"86,105","hands":11,"ai":59,"draws":43,"faceup":16,"discards":59,"restart":true}
+Parent controller simulation {"seed":174,"score":"78,125","hands":11,"ai":65,"draws":41,"faceup":21,"discards":62,"restart":true}
+Parent controller simulation {"seed":175,"score":"94,126","hands":16,"ai":102,"draws":66,"faceup":35,"discards":101,"restart":true}
+Parent controller simulation {"seed":176,"score":"113,50","hands":12,"ai":82,"draws":58,"faceup":24,"discards":82,"restart":true}
+Parent controller simulation {"seed":177,"score":"19,103","hands":9,"ai":63,"draws":43,"faceup":16,"discards":59,"restart":true}
+Parent controller simulation {"seed":178,"score":"103,61","hands":11,"ai":84,"draws":57,"faceup":26,"discards":83,"restart":true}
+Parent controller simulation {"seed":179,"score":"48,101","hands":8,"ai":42,"draws":30,"faceup":12,"discards":42,"restart":true}
+✔ A immediately after opening Gin must not exit or cancel the first turn (48.434466ms)
+✔ A repeated after a D-pad discard cannot leave the game or change the score (16.074588ms)
+✔ No accidental Leave highlight while the opponent is deciding (3.258182ms)
+✔ Gin from D-pad moves focus to Next hand rather than Leave (30.60136ms)
+✔ Match victory by D-pad offers New match as the first action (21.504947ms)
+✔ Keyboard Enter during opponent turn cannot exit (3.445623ms)
+✔ B, MENU, Escape and the explicit Leave button each allow an intentional exit (13.484355ms)
+✔ Wrong origin and wrong frame do not close the game (5.030412ms)
+✔ After a normal AI turn, focus starts on a legal action and stock draws once (24.648117ms)
+✔ D-pad still reaches Leave on the player turn (5.209259ms)
+✔ Moving the pad during AI does not shift the next active selection (34.582874ms)
+✔ A held Enter key cannot skip the scoring screen (22.555558ms)
+✔ When a hand is drawn from a high action index, Next hand stays selectable (8.328764ms)
+✔ Play seeded match 170 using parent D-pad messages, tolerate extra A during AI and restart (1992.637279ms)
+✔ Play seeded match 171 using parent D-pad messages, tolerate extra A during AI and restart (2407.201246ms)
+✔ Play seeded match 172 using parent D-pad messages, tolerate extra A during AI and restart (5607.924665ms)
+✔ Play seeded match 173 using parent D-pad messages, tolerate extra A during AI and restart (2832.079054ms)
+✔ Play seeded match 174 using parent D-pad messages, tolerate extra A during AI and restart (2932.170546ms)
+✔ Play seeded match 175 using parent D-pad messages, tolerate extra A during AI and restart (5415.136627ms)
+✔ Play seeded match 176 using parent D-pad messages, tolerate extra A during AI and restart (4502.903796ms)
+✔ Play seeded match 177 using parent D-pad messages, tolerate extra A during AI and restart (2996.931106ms)
+✔ Play seeded match 178 using parent D-pad messages, tolerate extra A during AI and restart (4292.616753ms)
+✔ Play seeded match 179 using parent D-pad messages, tolerate extra A during AI and restart (2313.935465ms)
+✔ Display unsorted run and set in sequence without reordering the dealt hand (45.659015ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35591.643953

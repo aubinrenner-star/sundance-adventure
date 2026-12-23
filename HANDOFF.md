@@ -19,3 +19,7 @@ Private game build 172 is separate from production Sites version 172, which stil
 
 ## Overnight review • Build 173
 The café now accepts Down on the existing SHOP stair arrow. Keep the original A path, and check stairs in both directions when integrating. The shop list and detail controls now use the hint strip and the wallet shows coins explicitly. No approved prices, new geography, generated dialogue, saves or production manifest changed. See QA.md for the scripted staffed lift route and Chrome scope. Continue with Aubin’s ID, Owl visit and Gin in the private preview. No release to main authorized.
+
+## Authoritative integration review — Build 174 (December 23)
+Build 174 is the reconciled development candidate, not the production release. Base Build173 preserved; Build170 production and Astra preview remain untouched. See Review/INTEGRATION-174.md for source comparison, tests, recovered archives, and next actions. All normal releases remain subject to review. Do not fetch/sync GitHub until Aubin asks; recover the latest named source checkpoint and handoff first. No additional overnight Astra schedule authorized. Use separate previews.
+Verified private review Site: https://sundance-integration-dec23.aubinrenner.chatgpt.site/ (Sites 1; 63c9ae80aa19a1fc02c63a01059e0c6eed5fdfb7). Preserve original Build170 and Astra173. Current checkpoint zip includes 174 sources plus historical Astra bundle.
