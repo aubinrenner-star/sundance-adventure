@@ -1,0 +1,42 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const source=['dialogue-sheet','trail-routes-v35','mountain-hubs-v50','bearclaw-rooms-v85','bearclaw-market-v87'].map(x=>fs.readFileSync('dist/assets/'+x+'.js','utf8')).join('\n')+'\n'+fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
+let now=1000,drawCalls=[],failProgress=false;const cache=new Map(),origin='https://game.local',frames=[],events=[],noop=()=>{},ctxCanvas=new Proxy({}, {get:(o,k)=>o[k]||(k==='drawImage'?(...args)=>drawCalls.push(args):k==='getImageData'?(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)}):noop),set:(o,k,v)=>(o[k]=v,true)});
+function elem(tag){const classes=new Set();let el={style:{},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>{if(on===undefined)on=!classes.has(k);if(on)classes.add(k);else classes.delete(k);return on}},getContext:()=>ctxCanvas,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true};if(tag==='iframe'){el.contentWindow={postMessage:(m,o)=>{assert.equal(o,origin);events.push({frame:el,m})}};el.remove=()=>el.removed=true;frames.push(el)}return el}
+class ImageMock {set src(v){this.url=v;let w=64,h=64;try{const b=fs.readFileSync('dist/'+v.split('?')[0]);if(b[0]===137){w=b.readUInt32BE(16);h=b.readUInt32BE(20)}}catch{};this.complete=true;this.naturalWidth=w;this.naturalHeight=h;this.width=w;this.height=h;if(this.onload)this.onload()}};
+function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||elements.set(k,elem()).get(k),querySelectorAll:()=>[],createElement:elem,getElementById:elem,addEventListener:noop};
+ const c=vm.createContext({document:doc,localStorage:{getItem:k=>cache.get(k)||null,setItem:(k,v)=>{if(failProgress&&k==='sundance-v10-progress')throw Error('Test storage full');cache.set(k,v)},removeItem:k=>cache.delete(k),get length(){return cache.size},key:i=>[...cache.keys()][i]},requestAnimationFrame:noop,navigator:{},Image:ImageMock,performance:{now:()=>now},location:{origin,search:'',pathname:'/index.html'},console});vm.runInContext(source,c);return {run:s=>vm.runInContext(s,c),msg:(fn,frame,data,o=origin)=>{c.evt={source:frame?.contentWindow,origin:o,data};vm.runInContext(fn+'(evt)',c)}}}
+
+const p=boot(),r=p.run;
+r("enter('owlInterior',128,178);gotReady=true;foundItems.baileys=true;player.facing='l';equipped.jacket=true;equipped.helmet=true;equipped.gloves=true;drinkBaileys();select()");
+assert.equal(r('drinkAnimation.kind'),'baileys');
+assert.equal(r('drinkAnimation.west'),true);
+assert.equal(r('drinkAnimationPhase().up'),false);
+now=1150;assert.equal(r('drinkAnimationPhase().up'),true);
+now=1500;assert.equal(r('drinkAnimationPhase().up'),false);
+now=1650;assert.equal(r('drinkAnimationPhase()'),null);
+assert.equal(r('screen'),'dialog');
+assert.equal(r('foundItems.baileys'),true);
+r("close();enter('owlInterior',128,178);food.beer=2;owlDrinkOffer('beer')");
+failProgress=true;r('select()');failProgress=false;
+assert.equal(r('food.beer'),2);assert.equal(r('drinkAnimation'),null);
+r("close();owlDrinkOffer('beer');select()");
+assert.equal(r('food.beer'),1);assert.equal(r('drinkAnimation.kind'),'beer');
+r("close();enter('ticketApproach',270,321);robQuestStage=3;robDeparted=true;robTailgateState=0;robTailgateDrink()");
+assert.equal(r('drinkAnimation.kind'),'whiskey');assert.equal(r('robTailgateState'),1);
+assert.equal(r('robTailgateDrink()'),false);assert.equal(r('robTailgateState'),1);
+assert.match(r('robCoolerArt.url'),/rob-tailgate-cooler-v2.png$/);
+r("close();Object.keys(equipped).forEach(k=>equipped[k]=false);equipped['gift-hoodie-olive']=true;equipped.riding_gloves=true;equipped.ski_helmet=true;equipped.ski_goggles=true;equipped.pants=true");
+drawCalls=[];assert.ok(r("SundanceSprites.drinkComposite('beer',true,equipped)"));
+const urls=drawCalls.map(a=>a[0]?.url).filter(Boolean);
+assert.ok(urls.some(k=>k.endsWith('/sleeve-up-gift-hoodie-olive.png')));
+assert.ok(urls.some(k=>k.endsWith('/hands-up-riding_gloves.png')));
+assert.ok(urls.some(k=>k.endsWith('/staff-issued-reds.png')));
+assert.ok(urls.some(k=>k.endsWith('/ski-helmet.png')));
+assert.ok(urls.some(k=>k.endsWith('/ski-goggles.png')));
+assert.ok(urls.some(k=>k.endsWith('/drink-beer-up.png')));
+assert.ok(!urls.some(k=>k.endsWith('/gift-hoodie-olive.png')||k.endsWith('/riding-gloves.png')));
+drawCalls=[];r("Object.keys(equipped).forEach(k=>equipped[k]=false);SundanceSprites.drinkComposite('whiskey',true,equipped)");
+assert.ok(drawCalls.some(a=>a[0]?.url?.endsWith('/sleeve-up-bare.png')));
+assert.ok(drawCalls.some(a=>a[0]?.url?.endsWith('/hands-up-bare.png')));
+assert.ok(r("SundanceSprites.drinkComposite('whiskey',false,equipped)"));
+console.log('PASS 650ms profile sip with original gear and correct visible slot overlays, unconsumed reusable Bailey’s, beer save rollback, one whiskey toast, and approved red cooler');
