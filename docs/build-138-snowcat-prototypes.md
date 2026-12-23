@@ -1,0 +1,4 @@
+# Build 138 — two standalone snowcat prototypes
+- Territory: 15 × 12 board, 60% target, 85 seconds. Snowcat driver loops back into owned ground to fill enclosed areas. Orange unfinished trail can be crossed by skiers, cancelling the loop and returning the snowcat to safe snow. Skiers also undo groomed cells. The initial base is protected. Terrain obstacles don't count against coverage. Verified actual D-pad win with both moving skiers.
+- Classic grooming: 12 × 10 meadow, 85% goal in 35 seconds. Coverage counts each tile once, corduroy direction follows the snowcat's pass and rocks/trees are excluded. Verified D-pad coverage to 85% within 20 seconds of play.
+- Same handheld controls, D-pad swipe, A start/confirm, MENU pause/retry/leave. Both remain separate from all master game saves, quest logic, currencies and art pending user approval.
