@@ -38,7 +38,7 @@ function tameDogSpin(q){const t=clamp((q.t-q.chosenAt)/Math.max(.001,q.rollEnd-q
 function fall(s,reason){if(s.phase!=='ride'||s.crash>0)return false;s.falls++;s.health=Math.max(0,s.health-1);s.crash=.85;s.air=null;s.v=0;s.x*=.60;s.speed=26;s.combo=0;s.flow=0;s.lastWall=0;s.edgeTime=0;feedback(s,'OOF!');cue(s,reason+' · Try again!');if(s.health===0){s.phase='rescue';s.crash=0;s.held.clear();s.rescue={reason,x:s.x,distance:s.distance,time:s.time};cue(s,'Ski Patrol is on the way…')}return true}
 function launch(s,force=false){let wall=Math.sign(s.x);if(!s.armed||!wall||s.air||s.crash>0||s.speed<30||Math.abs(s.x)<.70)return false;
  const m=momentum(s),p=m.p,peak=clamp(.7+(s.speed-30)*.035,.7,2.5+.8*p);
- s.air={wall,t:0,duration:2.12+Math.min(.24,(s.speed-30)/150)-.70*p,pickUntil:.57-.015*p,landFrom:.66-.10*p,landTo:.99-.11*p,peak,trick:null,land:null,cursor:0,pick:s.slots.length>0,order:s.slots.length?shufflePicker(s):[]};s.x=wall*.94;s.v=0;s.armed=false;s.edgeTime=0;cue(s,'Pick a trick · D-pad + A');return true
+ s.air={wall,t:0,duration:2.12+Math.min(.24,(s.speed-30)/150)-.70*p,pickUntil:.57-.015*p,landFrom:.66-.10*p,landTo:.99-.11*p,peak,trick:null,noTrick:s.slots.length===0,land:null,cursor:0,pick:s.slots.length>0,order:s.slots.length?shufflePicker(s):[]};s.x=wall*.94;s.v=0;s.armed=false;s.edgeTime=0;cue(s,s.slots.length?'Pick a trick · D-pad + A':'B in green to land');return true
 }
 function currentHeight(s){let q=s.air;if(!q)return 0;const progress=q.trick==='tamedog'&&Number.isFinite(q.chosenProgress)?q.chosenProgress+(1-q.chosenProgress)*clamp((q.t-q.chosenAt)/Math.max(.001,q.duration-q.chosenAt),0,1):q.t/q.duration;return Math.sin(Math.PI*clamp(progress,0,1))*q.peak}
 function collect(s,prev){if(s.crash>0)return;let h=currentHeight(s);for(let c of COINS){if(s.coins.has(c.id)||c.d<prev-7||c.d>s.distance+7)continue;if(Math.abs(c.x-s.x)>.18)continue;if(c.h===0?h>.27:!s.air||Math.abs(c.h-h)>.42)continue;s.coins.add(c.id)}}
@@ -52,7 +52,7 @@ function tick(s,dt){if(s.phase!=='ride')return;dt=clamp(dt,0,.06);let prev=s.dis
      if(q.trick&&q.land==='perfect'){if(q.trick==='penguinslide')s.slideUntil=s.time+.9;
       const alternating=s.lastWall===-q.wall;s.combo=alternating?s.combo+1:1;s.flow=alternating?Math.min(16,s.flow+4):Math.min(4,s.flow+2);s.lastWall=q.wall;s.bestCombo=Math.max(s.bestCombo,s.combo);s.landed++;s.landCounts[q.trick]=(s.landCounts[q.trick]||0)+1;
       let move=TRICKS.find(t=>t.id===q.trick),novel=!s.variety.has(q.trick),repeat=s.lastTrick===q.trick;let points=Math.round((move.points+(q.trick==='penguinslide'?0:q.peak*28)+Math.max(0,s.combo-1)*35+(novel?20:0))*(repeat?.72:1));s.score+=points;s.variety.add(q.trick);s.lastTrick=q.trick;s.speed=clamp(s.speed+(q.trick==='penguinslide'?0:alternating?12:7),30,momentum(s).cap);feedback(s,'NICE!');cue(s,'+'+points+' · Combo ×'+s.combo)
-     }else {s.missed++;fall(s,q.trick?'Missed landing':'Missed trick')}
+     }else if(q.noTrick&&q.land==='perfect'){feedback(s,'NICE!');cue(s,'Clean landing · No trick')}else {s.missed++;fall(s,q.trick||q.noTrick?'Missed landing':'Missed trick')}
 
    }
  }else{
@@ -76,7 +76,7 @@ function input(s,k,down){if(!down){s.held.delete(k);return}if(s.held.has(k))retu
    if(q.pick&&['up','down','left','right'].includes(k)){q.cursor=(q.cursor+(['up','left'].includes(k)?q.order.length-1:1))%q.order.length}
    else if(k==='a'&&q.pick){if(chooseTrick(s,q,q.order[q.cursor]))cue(s,'B in the green zone to land')}
    else if(k==='b'&&q.pick){cue(s,'Pick with A, then land with B')}
-   else if(k==='b'&&q.trick&&!q.pick&&q.land!=='perfect'){if(p>=(q.landFrom??.66)&&p<=(q.landTo??.99)){q.land='perfect';cue(s,'Landing locked!')}else if(p>=.47){q.land='bad';cue(s,'Early landing · B again in green')}else {q.land='bad';cue(s,'Too early · Recover with B in green')}}
+   else if(k==='b'&&(q.trick||q.noTrick)&&!q.pick&&q.land!=='perfect'){if(p>=(q.landFrom??.66)&&p<=(q.landTo??.99)){q.land='perfect';cue(s,'Landing locked!')}else if(p>=.47){q.land='bad';cue(s,'Early landing · B again in green')}else {q.land='bad';cue(s,'Too early · Recover with B in green')}}
  }else if(k==='a'){cue(s,'Carve into either wall to jump automatically')}
 }
 const api={LENGTH,TRICKS,COINS,momentum,create,start,tick,input,currentHeight,configureBrett,takeBrettOutcome,tameDogSpin};if(typeof module!=='undefined')module.exports=api;else root.Pipeline=api;

@@ -457,6 +457,10 @@ const sundanceDialogueRows=Object.freeze({
   "rob.race.ready": "I’ll see you at the top. Don’t let the mountain spin off without you.",
   "rob.race.summit": "Okay, Blake. Ready? Beat me to the bottom!",
   "rob.race.won": "You got me! I owe you a trick, man.",
-  "rob.race.lost": "Ha! You nearly had me. Meet me at the summit if you want another round."
+  "rob.race.lost": "Ha! You nearly had me. Meet me at the summit if you want another round.",
+  "locker.recovery.borrow": "Borrow replacement gear",
+  "locker.recovery.offer": "Ski School lent you replacement essentials.",
+  "locker.recovery.nosale": "Loaner gear can’t be sold.",
+  "locker.recovery.failed": "Could not save your loaner gear. Try again."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}
