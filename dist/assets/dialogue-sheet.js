@@ -397,6 +397,11 @@ const sundanceDialogueRows=Object.freeze({
   "brett.tamedog.celebrateHere": "We made it, queen! Let me get you a beer.",
   "brett.tamedog.start": "Start a park line",
   "brett.tamedog.keep": "Let’s keep going.",
-  "talk.owl.reply.menu": "View menu"
+  "talk.owl.reply.menu": "View menu",
+  "locker.empty": "Nothing useful in this locker.",
+  "locker.microwave.found": "You found a cup of ramen noodles in the microwave!",
+  "locker.microwave.empty": "The microwave is empty.",
+  "locker.wetBoot": "Someone left a wet ski boot in here.",
+  "talk.gift.reply.shop": "Browse snacks"
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}

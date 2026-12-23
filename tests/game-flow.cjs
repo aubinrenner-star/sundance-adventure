@@ -75,9 +75,9 @@ walkTo('rentalStaff');run('close()');walkTo('exit');assert.equal(run('area'),'ca
 walkTo('kelly');assert.equal(run('coins'),3);assert.equal(run('reportDone'),true);assert.equal(run('lessonKnown'),false);assert.ok(run('pendingKelly>0'));
 for(let i=0;i<150;i++)frame();assert.match(run('dialogue[0]'),/Welcome back/);run('cursor=1;select();select();cursor=2;select()');assert.equal(run('coins'),3);
 walkTo('kelly');run('select();close()');assert.equal(run('pantsLearned'),true);
-walkTo('yurt');walkTo('locker');assert.match(run('responses[0].label'),/Staff-Issued Reds/);run('select()');assert.equal(run('pantsOwned'),true);assert.equal(run('equipped.pants'),false);
+walkTo('lockerYurt');walkTo('locker');assert.match(run('responses[0].label'),/Staff-Issued Reds/);run('select()');assert.equal(run('pantsOwned'),true);assert.equal(run('equipped.pants'),false);
 run("change('r');cursor=1;select();back()");assert.equal(run('equipped.pants'),true);assert.equal(run('equipped.blackpants'),false);
-walkTo('roster');run('close()');walkTo('warmKid');assert.equal(run('responses.length'),2);run('select()');assert.match(run('dialogue[0]'),/marshmallows/);run('select()');walkTo('warmKid');run('cursor=1;select()');assert.match(run('dialogue[0]'),/squishy/);run('select()');walkTo('warmKid');run('back()');assert.equal(run('cocoaState'),0);walkTo('yurtMom');run('cursor=1;select();select()');assert.equal(run('cocoaState'),0);walkTo('otherLocker');run('select()');assert.equal(run('foundItems.yurtDollar'),true);assert.equal(run('coins'),3);
+walkTo('otherLocker');run('select()');assert.equal(run('foundItems.yurtDollar'),true);assert.equal(run('coins'),3);walkTo('exit');walkTo('yurt');walkTo('roster');run('close()');walkTo('warmKid');assert.equal(run('responses.length'),2);run('select()');assert.match(run('dialogue[0]'),/marshmallows/);run('select()');walkTo('warmKid');run('cursor=1;select()');assert.match(run('dialogue[0]'),/squishy/);run('select()');walkTo('warmKid');run('back()');assert.equal(run('cocoaState'),0);walkTo('yurtMom');run('cursor=1;select();select()');assert.equal(run('cocoaState'),0);
 walkTo('exit');walkTo('kelly');assert.match(run('dialogue[0]'),/pick up a student/);assert.equal(run('lessonKnown'),true);assert.equal(run('lessonCleared'),true);run('close()');
 function walkToPoint(x,y){let path=run(`(()=>{let start=[Math.round(player.x),Math.round(player.y)],q=[start],seen=new Map([[start.join(','),null]]),end=null;for(let i=0;i<q.length;i++){let [x,y]=q[i];if(Math.abs(x-${x})<=2&&Math.abs(y-${y})<=2){end=[x,y];break}for(let [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)){seen.set(k,[x,y]);q.push([a,b])}}}if(!end)return null;let out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse()})()`);assert.ok(path,'reachable '+x+','+y);for(let [x,y] of path)run('move('+x+'-player.x,'+y+'-player.y,Math.hypot('+x+'-player.x,'+y+'-player.y))')}
 walkToPoint(149,96);assert.equal(run("nearest().sport"),'ski');run('select()');assert.match(run('dialogue[0]'),/try snowboarding/);run('close()');
@@ -176,7 +176,7 @@ assert.equal(fresh('screen'),'dress');assert.equal(fresh('Object.values(equipped
 console.log('PASS fresh-start URL clears populated save and returns to undressed Get Ready.');
 // Build 14: all three wardrobe entry points preserve the originating position and save.
 assert.equal(fresh('wardrobeOpening'),true);fresh('select();back()');assert.equal(fresh('area'),'ticketApproach');assert.equal(fresh('equipped.jacket'),true);
-run('close()');walkTo('locker');let lockerLocation=run('JSON.stringify([area,player.x,player.y,player.facing,coins,bookState,lessonDone,inventory().map(i=>i.id)])');
+run('close()');walkTo('exit');walkTo('lockerYurt');walkTo('locker');let lockerLocation=run('JSON.stringify([area,player.x,player.y,player.facing,coins,bookState,lessonDone,inventory().map(i=>i.id)])');
 assert.match(run('responses[0].label'),/Change outfit/);run('select()');assert.equal(run('screen'),'dress');assert.equal(run('wardrobeOpening'),false);run('back()');assert.equal(run('JSON.stringify([area,player.x,player.y,player.facing,coins,bookState,lessonDone,inventory().map(i=>i.id)])'),lockerLocation);
 walkTo('exit');walkTo('cafe');walkTo('stairs');walkTo('changing');let shopLocation=run('JSON.stringify([area,player.x,player.y,player.facing,coins,bookState,lessonDone,inventory().map(i=>i.id)])');
 assert.equal(run('screen'),'dress');assert.equal(run('wardrobeOpening'),false);run('select();back()');assert.equal(run('JSON.stringify([area,player.x,player.y,player.facing,coins,bookState,lessonDone,inventory().map(i=>i.id)])'),shopLocation);
@@ -199,8 +199,8 @@ run("back()");assert.equal(run('area'),'rentals');
 // The visible bench and curtain remain solid; the open strips aren't.
 assert.equal(run('valid(75,212)'),false);
 assert.equal(run('valid(71,224)'),true);
-run("enter('yurt',89,119);close();move(-1,0,45);move(0,-1,34)");
-assert.equal(run('player.x'),44); assert.equal(Math.round(run('player.y')),85);
+run("enter('lockerYurt',104,135);close();move(-1,0,32);move(0,-1,87)");
+assert.equal(Math.round(run('player.x')),72); assert.equal(Math.round(run('player.y')),48);
 assert.equal(run('nearest().type'),'otherLocker');
 console.log('PASS walking around both benches, both shop curtain approaches, and interaction at yurt lockers.');
 // World display inspection uses A, rotates lines, and never spends coins.

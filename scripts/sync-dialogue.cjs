@@ -7,7 +7,7 @@ const assert=require('node:assert/strict');
 const entries=['index.html','new-game.html','sprite-repair-v14.html'];
 const loadKeys=file=>new Set([...fs.readFileSync('dist/'+file,'utf8').matchAll(/\bdialogueText\("([a-zA-Z0-9_.]+)"/g)].map(m=>m[1]));
 // Gift and restart dialogue also includes dynamically selected/single-quoted keys retained from the prior live pack.
-const dynamicKeys=['talk.gift.line.1','talk.gift.line.2','talk.gift.reply.1','talk.gift.reply.2','select.line.1','select.reply.1','select.reply.2'];
+const dynamicKeys=['talk.gift.line.1','talk.gift.line.2','talk.gift.reply.1','talk.gift.reply.2','select.line.1','select.reply.1','select.reply.2','talk.gift.reply.shop','locker.empty','locker.microwave.found','locker.microwave.empty','locker.wetBoot'];
 const required=loadKeys(entries[0]);
 assert.ok(required.size>250,'Missing game dialogue keys');
 for(const file of entries)assert.deepEqual(loadKeys(file),required,'Dialogue keys differ across '+file);
