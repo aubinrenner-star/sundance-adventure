@@ -1,0 +1,5 @@
+# Source guide
+dist/index.html contains the main CSS, scenes, collision rules, player state, DOM overlays, saves and iframe dispatch. dist/sprite-repair-v14.html mirrors it. dist/new-game.html enables explicitNewGame. dist/sw.js handles HTTPS caching.
+dist/assets holds the local dialogue pack, character layers and motion, item art, world backgrounds, audio, fonts, lift-ride, mountain-hubs and trail-routes scripts. scripts/sync-dialogue.cjs is the optional dialogue importer. Preserve the generated pack until the sheet validates.
+dist/downhill handles riding and forks. dist/terrain-park contains park physics and controls. dist/gin-rummy separates engine.js rules from game.js UI. Other module directories include rescue, racing, food and companion activities. Standalone review pages can be prototypes. Verify parent launch paths before calling them live.
+tests contains Node VM fixtures and assertions. docs contains prior decisions and draft material. QA-INVENTORY.md enumerates scene objects, routes, tests and source identifiers.

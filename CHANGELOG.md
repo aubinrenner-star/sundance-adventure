@@ -1,0 +1,180 @@
+# Change history
+- Build 170 candidate, integration ee1be8f and corrections a627c50. Aubin, cards, combined cache, save retry handling and regression maintenance. Sites version pending.
+- Build 169, Sites 171, a9dd0a88717e45b4d0318c551c7f3286be12a8b7. Locker and notification repairs, loading guard and lesson HUD.
+- Build 168, Sites 170, 9575e2cbda463b0237757f9422deb7fdcaae84e6. Owl Bar and terrain park.
+## Prior Git releases
+- 2026-12-22 cbeefaa Build 167: recover old park saves, unified prepare picker, strict B landing
+- 2026-12-22 c6cd471 Build 166: flagged Maverick approach, stackable full-heal kits and RJ farewell
+- 2026-12-22 46294f5 Build 165: balanced scoring, authentic challenge unlocks, dialogue and route fixes
+- 2026-12-22 e7e5111 Build 164: relocate Rob, clear East Village path, first-aid shelf and readable jumps
+- 2026-12-22 9ca9274 Build 163: contextual items, bag sorting, cocoa reward and revised duel
+- 2026-12-22 76b81b6 Build 162: shop receipts, clear trick tabs and Brett acceptance
+- 2026-12-22 60a1a34 Build 161: unlabeled yurt roofs and separate Carve Duel review
+- 2026-12-22 050fb4a Build 160: ordered grooming quest and permanent snowcat replay
+- 2026-12-22 5d918ae Build 159: inline map achievements, fixed park routes, station warning and auto arrivals
+- 2026-12-22 f4e9b5a Review-only Snow Spray Showdown loose-boot prototype
+- 2026-12-22 463626a Build 158: original Tripod in downhill, Pipeline and Terrain Park
+- 2026-12-22 f0d0d90 Review-only Kelsie carving cues and regular stance corrections
+- 2026-12-22 d042c12 Build 157: refined shuttle stops, sole Jake’s lift, Kelsie Tripod reward and inline map preview
+- 2026-12-22 9c11307 Add isolated Game Boy trail map and Kelsie carving review prototypes
+- 2026-12-22 21075dc Build 156: Kelsie encounter and report-back at Jake’s Upper Station
+- 2026-12-22 645d3c7 Build 155: quest-only snow cannon props, reward icons and instant boost response
+- 2026-12-22 9e2026c Build 154: optional low-health warning and first aid for deliberate advanced trail choices
+- 2026-12-22 1e352f7 Build 153: Snow Stake cliff, endless snow cannon, Amy’s south exit, clear jump corridors and Red’s auto unload
+- 2026-12-22 dffc6a8 Build 152: graded Dani clinic timing, star unlocks and crisp Bear Claw sign
+- 2026-12-22 9ddb28f Build 151: optional Maverick park, Sundance shuttle, Jake’s lifts and clear village signs
+- 2026-12-22 42246ee Build 150: lift arrival menus, concise trail cards, clean signs and map review
+- 2026-12-22 d31f95b Build 149: timed B landings and balanced progressive difficulty
+- 2026-12-22 21b74e1 Build 148: natural snow rollers instead of terrain park rails
+- 2026-12-22 07f9055 Build 147: correct Dani spelling and verify earned trick save retention
+- 2026-12-22 95b8771 Build 146: approved ski school, Kelsie visibility, birdseye groomer, earned trick recovery
+- 2026-12-22 38a6cfc Build 145: independent Kelsie quest repairs and simplified snowcat
+- 2026-12-22 526debb Build 144: Kelsie snowmaking and grooming quests, companion, vintage snowcat
+- 2026-12-22 fa17656 Build 143: approved drink animation and red cooler
+- 2026-12-22 6f1c577 Build 142: revised snowcat territory prototype and art
+- 2026-12-22 9c86264 Build 141: normal-world transactions and initial save recovery
+- 2026-12-22 d87e8c4 Build 140: atomic quest rewards and consistent standalone controls
+- 2026-12-22 57a3fdd Build 139: first comprehensive QA repairs and regressions
+- 2026-12-22 ce57d9b Build 138: two playable snowcat prototypes
+- 2026-12-22 3809ae6 Build 137: separate tailgate props from parked cars
+- 2026-12-22 dc90224 Build 136: approved Rob race quest and tailgate props
+- 2026-12-22 a895091 Build 135: chase hiding pockets and full retry
+- 2026-12-22 ae1e624 Build 134: Opposite Day randomized switchback race
+- 2026-12-22 7be6411 Build 133: simplify and tune Rob race preview
+- 2026-12-22 de82d23 Build 132: Rob tailgate, race lab, and Boot Hill control repairs
+- 2026-12-22 dd90f2b Build 131: Rob’s secret errand, paid cocoa and matched fork signs
+- 2026-12-22 726c59d Build 130: wearable General Store hoodies and clean East Village sign
+- 2026-12-22 a4ef9a2 Build 129: choose General Store cocoa quest dialogue
+- 2026-12-22 2150981 Build 128: five named chase stages, patrol dialogue, cohesive paths and centered signs
+- 2026-12-22 4da5700 Build 127: Cam quest reward, Penguin Slide, progressive Boot Hill
+- 2026-12-22 8d944c3 Build 126: rendered visual, shop, route and quest audit repairs
+- 2026-12-22 a55acdf Build 125: approved Creekside lodge and physical fork signs
+- 2026-12-22 12a608d Build 124: East Village walkable connection, General Store, single Kelly and staff scale
+- 2026-12-22 3dcb2b5 Build 123: playtest improvements, five-trick recovery, expert tuning and optional jump bypass
+- 2026-12-22 76f6206 Build 122: separate working ski school yurts and ramen discovery/purchase
+- 2026-12-22 17b7085 Add separate walkable East Village layout review
+- 2026-12-22 0efabba Build 121: Brett three-line park quest, Owl Bar, full gameplay audit repairs
+- 2026-12-22 be93d1d Build 120: Deli interior, item sprites and paginated Brett dialogue
+- 2026-12-22 9937d40 Build 119: Cam Midway retry failsafe and standalone Deli review
+- 2026-12-22 a95d8ad Build 118: Cam splitboard gear quest and one-outing companion
+- 2026-12-22 7eaf6a2 Build 117: silent audio foundation, configurable cues and iPod playlist
+- 2026-12-22 e097560 Build 116: boardless crew, Worm shop display and burn celebration
+- 2026-12-22 2733f7a Build 115: normalize Brett to in-world character scale
+- 2026-12-22 f8264be Build 114: capitalize Diva in Brett dialogue
+- 2026-12-22 03ea0e3 Build 113: Brett’s Tame Dog challenge, automatic takeoff and timed landing
+- 2026-12-22 0595acf Build 112: Brett’s revised Bearclaw dialogue
+- 2026-12-22 8c06660 Build 111: RJ rescue sprite size and continuous Tame Dog preview
+- 2026-12-22 b4fd202 Build 110: Ollie's Wormie, Burn the Worm and Simon Says
+- 2026-12-22 a7ef0ff Standalone 109: Tame Dog comparison and approved park animation
+- 2026-12-22 ecd7301 Build 108: RJ carves up Pipeline banks without tricks
+- 2026-12-22 5875fa6 Scale following RJ just below Blake across both downhill views
+- 2026-12-22 2634256 Build 107: equipped digging avatar and balanced RJ reveal
+- 2026-12-22 dccb943 Build 106: RJ's rescue quest branches and Bishop's Bowl comparison
+- 2026-12-22 ce49c00 Build 105: RJ follows Blake, ordered rescue levels
+- 2026-12-22 7c702c7 Build 104: prevent stale D-pad directions
+- 2026-12-22 bc54719 Build 103: three-tap rescue, story-only dialogue
+- 2026-12-22 8286f02 Build 102: child-sized RJ reveal
+- 2026-12-22 4944716 Build 101: four-direction snowball pressure
+- 2026-12-22 05ed9fe Build 100: hidden randomized rescue and standalone trail-shape comparison
+- 2026-12-22 1d02256 Build 99: Dig RJ Out rescue and persistent family quest
+- 2026-12-22 7d9c763 Terrain Park 98: faster expert line and snappier takeoff
+- 2026-12-22 d9ffbe4 Terrain Park 97: stable press anchors and readable result buttons
+- 2026-12-22 4a3dbca Terrain Park 96: choose another line, exit, record rewards and future trick difficulty
+- 2026-12-22 e9fb12a Terrain Park 95: closer jump prompt, quicker air and no placeholder shadow
+- 2026-12-22 fe17eb5 Build 94: approved exaggerated nosepress and right-wall windows
+- 2026-12-22 3143002 Terrain Park 93: roomy Easy jump and landing timing, yellow balance
+- 2026-12-22 c585320 Build 92: easy-line coaching, outfit preload and cabin windows
+- 2026-12-22 b7994c3 Build 91: Bearclaw complimentary nachos, Sun Dollar exchange, lift polish and jump-first park
+- 2026-12-22 3aa0388 Terrain Park 90: explicit takeoff, health and rescue
+- 2026-12-22 6863792 Terrain Park 89: free ollie and animated rail entry
+- 2026-12-22 a22a473 Terrain Park 88: compact trick list and faster selection
+- 2026-12-22 c8a753d Build 87: Bearclaw menu and integrated Nacho Stack order
+- 2026-12-22 0ef3033 Build 86: Bearclaw visual refinements, Snow Stake stump and rear-view terrain park
+- 2026-12-22 0b2ba65 Update Site source
+- 2026-12-22 1690339 Update Site source
+- 2026-12-22 38049e5 Update Site source
+- 2026-12-22 cd73c8a Update Site source
+- 2026-12-22 0ed3fc0 Update Site source
+- 2026-12-22 25e03df Update Site source
+- 2026-12-22 5f3dcb3 Update Site source
+- 2026-12-22 a7ff647 Update Site source
+- 2026-12-22 53e2c76 Update Site source
+- 2026-12-22 084dc12 Update Site source
+- 2026-12-22 d8aee67 Update Site source
+- 2026-12-22 5c84038 Update Site source
+- 2026-12-22 d7db63c Update Site source
+- 2026-12-22 6c70c5f Update Site source
+- 2026-12-22 e74a0e3 Update Site source
+- 2026-12-22 4b33371 Update Site source
+- 2026-12-22 7a7b81d Update Site source
+- 2026-12-22 eb10473 Update Site source
+- 2026-12-22 59ee30e Update Site source
+- 2026-12-22 9a32e95 Update Site source
+- 2026-12-22 21f865c Update Site source
+- 2026-12-22 9d6ae27 Update Site source
+- 2026-12-22 8425257 Update Site source
+- 2026-12-22 63d1916 Update Site source
+- 2026-12-22 34455b8 Update Site source
+- 2026-12-22 cd7bc22 Update Site source
+- 2026-12-22 f50c6a3 Update Site source
+- 2026-12-22 1c655a1 Update Site source
+- 2026-12-22 ba5be12 Update Site source
+- 2026-12-22 3366346 Update Site source
+- 2026-12-22 de62751 Update Site source
+- 2026-12-22 c045320 Update Site source
+- 2026-12-22 f6fb494 Update Site source
+- 2026-12-22 d7b2f87 Update Site source
+- 2026-12-22 9f8b174 Update Site source
+- 2026-12-22 68c579c Update Site source
+- 2026-12-22 6c36654 Update Site source
+- 2026-12-22 ecb53b3 Update Site source
+- 2026-12-22 1cc0d2e Update Site source
+- 2026-12-22 53e6158 Update Site source
+- 2026-12-22 13e064e Update Site source
+- 2026-12-22 cca2a7a Update Site source
+- 2026-12-21 4fd6fdc Update Site source
+- 2026-12-21 f814035 Update Site source
+- 2026-12-21 ee64a1c Update Site source
+- 2026-12-21 0186461 Update Site source
+- 2026-12-21 e04bdc2 Update Site source
+- 2026-12-21 c2765d0 Update Site source
+- 2026-12-21 727e378 Update Site source
+- 2026-12-21 b0e2b38 Update Site source
+- 2026-12-21 f92bd2e Update Site source
+- 2026-12-21 e305ad5 Update Site source
+- 2026-12-21 e3242a2 Update Site source
+- 2026-12-21 519026e Update Site source
+- 2026-12-21 df0cedb Update Site source
+- 2026-12-21 fae0aed Update Site source
+- 2026-12-21 a29bf08 Update Site source
+- 2026-12-21 21fb833 Update Site source
+- 2026-12-21 92704f4 Update Site source
+- 2026-12-21 7002e8f Update Site source
+- 2026-12-21 5d4d97e Update Site source
+- 2026-12-21 4d223fa Update Site source
+- 2026-12-21 5c89242 Update Site source
+- 2026-12-21 8b98b5a Update Site source
+- 2026-12-21 62dbb7b Update Site source
+- 2026-12-21 ebdd981 Update Site source
+- 2026-12-21 1e9520e Update Site source
+- 2026-12-21 0fd93fb Update Site source
+- 2026-12-21 4ead326 Update Site source
+- 2026-12-21 a2e9dd6 Update Site source
+- 2026-12-21 49b3c16 Update Site source
+- 2026-12-21 a027db1 Update Site source
+- 2026-12-21 1e6217a Update Site source
+- 2026-12-21 e6932fb Update Site source
+- 2026-12-21 95cac99 Build 14: native sprite compositor and reusable changing rooms
+- 2026-12-21 ad79ed6 Build 13: sprite layers, Creekside cafe and ski shop
+- 2026-12-21 fe33e43 Build 12: glide lessons, recover students, resume saves and fix yurt interactions
+- 2026-12-21 51ea042 Update Site source
+- 2026-12-21 ec8e44e Update Site source
+- 2026-12-21 497c9f0 Update Site source
+- 2026-12-21 be0ffc1 Update Site source
+- 2026-12-21 d2050f2 Update Site source
+- 2026-12-20 f03153f Update Site source
+- 2026-12-20 d952deb Update Site source
+- 2026-12-20 b54333f Update Site source
+- 2026-12-20 4f4d477 Update Site source
+- 2026-12-20 3a94496 Update Site source
+- 2026-12-20 259c944 Update Site source

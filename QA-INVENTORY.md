@@ -1,0 +1,815 @@
+# Build 170 source inventory
+
+Static and initial-state discovery. Presence does not establish reachability or playtest coverage.
+
+## Scenes and interaction coordinates
+
+- ticketApproach — ticket Ticket window (160,181), board Trail Map (272,181), car Parked car (159,345), car Parked car (186,345), car Parked car (213,345), car Parked car (240,345), sunDollar Sun Dollar (261,347), shuttle Free shuttle (63,154)
+- schoolApproach — lockerYurt Locker Yurt (87,74), yurt Ski School Office (87,160), cafe Creekside Café (93,259), student Ski student (180,75), student Ski student (206,75), student Ski student (232,75), student Ski student (258,75), lineFlag Ski line (121,64), student Snowboard student (180,141), student Snowboard student (206,141), student Snowboard student (232,141), student Snowboard student (258,141), lineFlag Snowboard line (121,130), kelly Kelly (114,181), dani Dani (300,165), firePit Fire pit (272,281), cam Cam (294,262), sunDollar Sun Dollar (262,295), eastVillageSign East Village (354,259), lift Liftie (344,78)
+- handleTow — handleTowLift Grab a Handle (45,224), handleTowRun Practice (117,48), ollie-kid Ollie (138,215)
+- rayBase — lift Ray’s Lift (194,91), practice PRACTICE (89,186)
+- landmarks — owl Owl Bar (152,173), deli Deli (228,120), gift General Store (327,176), shuttle Free shuttle (462,281)
+- giftInterior — giftStaff General Store counter (175,67), aubinIdPickup Lost ID (119,111), giftExit Exit (128,184), giftShelf Wall apparel (75,66), giftShelf Caps (47,67), giftShelf Beanies (47,90), giftShelf Knit gloves (47,113), giftShelf Socks (47,140), giftShelf Winter accessories (127,109), giftShelf Gifts (84,149), giftShelf Travel gifts (174,149), giftShelf Camera and sunglasses (123,66), giftShelf Drinkware (211,99), giftShelf Pocket flasks (211,125), giftShelf Cocoa and noodles (211,151), giftShelf Caps and beanies (50,162), giftShelf Socks (85,162), giftShelf Travel accessories (183,162)
+- owlInterior — owlStaff Bar counter (172,85), owlExit Exit (128,184)
+- deliInterior — deliStaff Order counter (110,87), deliExit Exit (128,181)
+- cafe — cafeStaff Order counter (152,74), aubin Aubin (104,137), stairs Ski Shop downstairs (222,151), exit Exit (128,222)
+- rentals — rentalStaff Ski Shop counter (129,86), exit Upstairs (201,160), changing Changing room (65,193), changing Changing room (42,222)
+- yurt — roster Supervisor desk (54,63), yurtMom Yurt Mom (116,111), warmKid Warming-up kid (108,58), firstAidStation First aid station (104,32), exit Exit (104,142)
+- lockerYurt — emptyLocker Staff locker (72,34), otherLocker Staff locker (72,48), emptyLocker Staff locker (72,62), emptyLocker Staff locker (118,34), emptyLocker Staff locker (118,48), locker Blake’s locker (118,62), baileysLocker Staff locker (165,34), emptyLocker Staff locker (165,48), emptyLocker Staff locker (165,62), microwave Microwave (48,96), wetBoot Wet boot (145,105), changing Changing room (153,112), exit Exit (104,142)
+- bunnyLesson — 
+- bunnyLong — 
+- chair — unload Unload at top station (80,90)
+- midway — board Trail Map (193,72), trailPost Trail directions (259,70), nadia Nadia (390,81), nadia-student Ski student (356,81)
+- raySummit — summitPatrolDoor Ski Patrol first aid (120,72), summitPatroller Ski Patrol (100,106), board Trail Map (254,79), summitDirections Trail directions (188,98), summitBench Bench (246,107), summitTrail Navajo Cat Track (40,81), summitTrail Navajo Cat Track (40,149), summitTrail Mandan Hike (349,81), summitTrail Top Gun (348,146), summitTrail DiamondBack (349,113), summitTrail Beyond the Edge (135,219), summitTrail Wedding Ring (239,219)
+- redsBase — mountainLift Red’s Lift (234,75), mountainLiftie Red’s Liftie (216,100), board Trail Map (300,158), mountainDirections Trail directions (220,154), summitBench Bench (160,151), mountainTrail Long Hollow (37,106), mountainTrail Sunnyside (225,224), mountainTrail Long Hollow (12,120), mountainTrail Sunnyside (200,232)
+- run — finish Finish lap (80,259)
+- terrainParkBase — terrainParkStart PARK (57,52), terrainParkExit MAVERICK (137,118), parkMap Terrain Park (96,68)
+- redsSummit — mountainCabin Bearclaw Cabin (93,90), board Trail Map (203,67), summitBench Bench (251,69), mountainTrail Bishop’s Bowl (50,137), mountainTrail Amy’s Ridge (156,210), mountainTrail Bear Claw (336,82), mountainTrail Wild Flower (336,178), bearclawDeck Bearclaw deck (49,89), mountainTrail Bishop’s Bowl (12,88), mountainTrail Amy’s Ridge (200,232), mountainTrail Bear Claw (372,72), mountainTrail Wild Flower (372,168)
+- jakesUpper — board Trail Map (250,120), summitBench Bench (250,143), mountainInfo Jake’s Upper Station (174,100), mountainTrail Lone Pine (50,114), mountainTrail Outlaw Trail (116,210), mountainTrail Maverick (250,210), mountainTrail Lone Pine (12,104), mountainTrail Outlaw Trail (136,232), mountainTrail Maverick (232,232)
+- jakesLower — mountainLift Board Jake’s Lift – base (218,181), jakesLiftie Jake’s lift operator (182,193), mountainInfo SMO 2.0 (279,200), board Trail Map (287,90), summitBench Bench (334,91), mountainInfo Road crossing (232,105), shuttle Free shuttle (132,124)
+- flatheadUpper — board Trail Map (250,120), summitBench Bench (250,143), mountainInfo Flathead Upper Station (174,100), mountainTrail Bishop’s Cat Track (50,82), mountainTrail Junior’s (336,162), mountainTrail Grizzly Bowl (116,210), mountainTrail Grizzly Ridge (250,210), mountainTrail Cassidy’s Traverse (336,82), mountainTrail Bishop’s Cat Track (12,72), mountainTrail Junior’s (372,152), mountainTrail Grizzly Bowl (136,232), mountainTrail Grizzly Ridge (232,232), mountainTrail Cassidy’s Traverse (372,72)
+- flatheadLower — mountainLift Flathead Lift (200,64), board Trail Map (279,120), summitBench Bench (279,144), mountainInfo Flathead operator (126,84), mountainTrail Sunnyside Cat Track (50,178), mountainTrail Sunnyside Cat Track (12,168)
+- mandan — mountainWalk Back to Ray’s Summit (44,89), mountainTrail Marmot Gulch (114,169), mountainTrail Mandan (300,79), mountainTrail Boot Hill (298,142), mountainWalk Back to Ray’s Summit (12,88), mountainTrail Marmot Gulch (184,168), mountainTrail Mandan (372,88)
+- mandanHikeBase — mountainWalk Start Mandan Hike (96,69)
+- bearclawInterior — bearclawCounter Bearclaw counter (145,64), bearclawInteriorRear Deck exit (30,29), bearclawInteriorExit Return to summit (90,162)
+- bearclawDeck — bearclawSeat Picnic table (49,132), bearclawSeat Picnic table (179,132), bearclawView Mountain view (120,88), brett Brett (103,117), bearclawDeckCabin Cabin door (216,118), bearclawDeckExit Return to summit (120,161)
+
+## Mountain routes and branches
+
+- stampede — stampede-upper → {"at":408,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · stampede-main → lower-stampede · center-aisle → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach
+- outlaw — outlaw-trail → {"at":764,"options":[{"label":"Stampede","difficulty":"green","direction":"straight","target":"stampede-merge"}],"defaultTarget":"stampede-merge","confirm":true} · stampede-merge → {"at":223,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · stampede-main → lower-stampede · center-aisle → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach
+- navajo — navajo-cat-track → {"at":338,"options":[{"label":"Outlaw Trail","difficulty":"green","direction":"straight","target":"outlaw-upper"}],"defaultTarget":"outlaw-upper","confirm":true} · outlaw-upper → outlaw-trail · outlaw-trail → {"at":764,"options":[{"label":"Stampede","difficulty":"green","direction":"straight","target":"stampede-merge"}],"defaultTarget":"stampede-merge","confirm":true} · stampede-merge → {"at":223,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · stampede-main → lower-stampede · center-aisle → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach
+- navajo-green — navajo-green-arrival → {"at":372,"options":[{"label":"Jake’s Upper Station","difficulty":"green","direction":"left","target":"jakes-green-arrival"},{"label":"Outlaw Trail","difficulty":"green","direction":"straight","target":"outlaw-upper-jakes"}],"defaultTarget":"jakes-green-arrival"} · jakes-green-arrival → jakesUpper · outlaw-upper-jakes → {"at":382,"options":[{"label":"Flatnose","difficulty":"blue","direction":"left","target":"flatnose"},{"label":"Outlaw Trail","difficulty":"green","direction":"straight","target":"outlaw-shared"},{"label":"Midway","difficulty":"green","direction":"right","target":"upper-outlaw-continue"}],"defaultTarget":"outlaw-shared"} · flatnose → rollers · rollers → stampede-low-link · stampede-low-link → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · outlaw-shared → {"at":764,"options":[{"label":"Stampede","difficulty":"green","direction":"straight","target":"stampede-merge"}],"defaultTarget":"stampede-merge","confirm":true} · stampede-merge → {"at":223,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · stampede-main → lower-stampede · center-aisle → lower-stampede · upper-outlaw-continue → midway
+- navajo-blue — navajo-blue → {"at":212,"options":[{"label":"Navajo Cat Track","difficulty":"blue","direction":"left","target":"navajo-blue-west"},{"label":"Cotton Mouth","difficulty":"black","direction":"straight","target":"cotton-mouth"}],"defaultTarget":"navajo-blue-west"} · navajo-blue-west → {"at":212,"options":[{"label":"Navajo Cat Track","difficulty":"blue","direction":"left","target":"navajo-blue-jakes"},{"label":"Montoya","difficulty":"blue","direction":"straight","target":"montoya"}],"defaultTarget":"navajo-blue-jakes"} · navajo-blue-jakes → {"at":212,"options":[{"label":"Jake’s Upper Station","difficulty":"blue","direction":"left","target":"jakes-blue-arrival"},{"label":"Outlaw Trail","difficulty":"green","direction":"straight","target":"outlaw-upper-jakes"}],"defaultTarget":"jakes-blue-arrival"} · jakes-blue-arrival → jakesUpper · outlaw-upper-jakes → {"at":382,"options":[{"label":"Flatnose","difficulty":"blue","direction":"left","target":"flatnose"},{"label":"Outlaw Trail","difficulty":"green","direction":"straight","target":"outlaw-shared"},{"label":"Midway","difficulty":"green","direction":"right","target":"upper-outlaw-continue"}],"defaultTarget":"outlaw-shared"} · flatnose → rollers · rollers → stampede-low-link · stampede-low-link → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · outlaw-shared → {"at":764,"options":[{"label":"Stampede","difficulty":"green","direction":"straight","target":"stampede-merge"}],"defaultTarget":"stampede-merge","confirm":true} · stampede-merge → {"at":223,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · stampede-main → lower-stampede · center-aisle → lower-stampede · upper-outlaw-continue → midway · montoya → {"at":252,"options":[{"label":"Montoya","difficulty":"blue","direction":"right","target":"montoya-lower"},{"label":"Flatnose","difficulty":"blue","direction":"left","target":"flatnose-from-cotton"}],"defaultTarget":"montoya-lower"} · montoya-lower → montoya-final · montoya-final → {"at":212,"options":[{"label":"Midway","difficulty":"green","direction":"left","target":"midway-east-arrival"},{"label":"Stampede","difficulty":"green","direction":"straight","target":"stampede-from-summit"}],"defaultTarget":"stampede-from-summit"} · midway-east-arrival → midway · stampede-from-summit → {"at":342,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · flatnose-from-cotton → flatnose · cotton-mouth → {"at":362,"options":[{"label":"Montoya","difficulty":"blue","direction":"right","target":"montoya-lower"},{"label":"Flatnose","difficulty":"blue","direction":"left","target":"flatnose-from-cotton"}],"defaultTarget":"montoya-lower"}
+- outlaw-upper — outlaw-upper-jakes → {"at":382,"options":[{"label":"Flatnose","difficulty":"blue","direction":"left","target":"flatnose"},{"label":"Outlaw Trail","difficulty":"green","direction":"straight","target":"outlaw-shared"},{"label":"Midway","difficulty":"green","direction":"right","target":"upper-outlaw-continue"}],"defaultTarget":"outlaw-shared"} · flatnose → rollers · rollers → stampede-low-link · stampede-low-link → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · outlaw-shared → {"at":764,"options":[{"label":"Stampede","difficulty":"green","direction":"straight","target":"stampede-merge"}],"defaultTarget":"stampede-merge","confirm":true} · stampede-merge → {"at":223,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · stampede-main → lower-stampede · center-aisle → lower-stampede · upper-outlaw-continue → midway
+- maverick — maverick-upper → {"at":348,"options":[{"label":"Maverick","difficulty":"blue","direction":"left","target":"maverick-middle"},{"label":"Rollers","difficulty":"blue","direction":"right","target":"rollers-approach"}],"defaultTarget":"maverick-middle"} · maverick-middle → {"at":292,"options":[{"label":"Lower Village","difficulty":"blue","direction":"left","target":"maverick-village"},{"label":"Jake’s Lift","difficulty":"blue","direction":"right","target":"maverick-jakes"}],"defaultTarget":"maverick-jakes","wait":true} · maverick-village → stampede-low-link · stampede-low-link → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · maverick-jakes → jakesLower · rollers-approach → rollers · rollers → stampede-low-link
+- lone-pine — lone-pine → {"at":352,"options":[{"label":"Flathead Lift","difficulty":"blue","direction":"straight","target":"lone-pine-arrival"},{"label":"Sunnyside Cat Track","difficulty":"green","direction":"left","target":"sunnyside"}],"defaultTarget":"lone-pine-arrival"} · lone-pine-arrival → flatheadLower · sunnyside → maverick-middle · maverick-middle → {"at":292,"options":[{"label":"Lower Village","difficulty":"blue","direction":"left","target":"maverick-village"},{"label":"Jake’s Lift","difficulty":"blue","direction":"right","target":"maverick-jakes"}],"defaultTarget":"maverick-jakes","wait":true} · maverick-village → stampede-low-link · stampede-low-link → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · maverick-jakes → jakesLower
+- long-hollow — long-hollow → long-hollow-junction · long-hollow-junction → {"at":97,"options":[{"label":"Flathead Lift","difficulty":"blue","direction":"straight","target":"flathead-arrival"},{"label":"Sunnyside Cat Track","difficulty":"green","direction":"left","target":"sunnyside"}],"defaultTarget":"flathead-arrival","wait":true} · flathead-arrival → flatheadLower · sunnyside → maverick-middle · maverick-middle → {"at":292,"options":[{"label":"Lower Village","difficulty":"blue","direction":"left","target":"maverick-village"},{"label":"Jake’s Lift","difficulty":"blue","direction":"right","target":"maverick-jakes"}],"defaultTarget":"maverick-jakes","wait":true} · maverick-village → stampede-low-link · stampede-low-link → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · maverick-jakes → jakesLower
+- sunnyside — sunnyside → maverick-middle · maverick-middle → {"at":292,"options":[{"label":"Lower Village","difficulty":"blue","direction":"left","target":"maverick-village"},{"label":"Jake’s Lift","difficulty":"blue","direction":"right","target":"maverick-jakes"}],"defaultTarget":"maverick-jakes","wait":true} · maverick-village → stampede-low-link · stampede-low-link → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · maverick-jakes → jakesLower
+- diamondback — diamondback → redsBase
+- bear-claw — bear-claw-upper → {"at":222,"options":[{"label":"Bear Claw","difficulty":"blue","direction":"straight","target":"bear-claw-top"},{"label":"Hill’s Headwall","difficulty":"black","direction":"right","target":"headwall-upper"}],"defaultTarget":"bear-claw-top"} · bear-claw-top → bear-claw-shared · bear-claw-shared → bear-claw-snow-junction · bear-claw-snow-junction → {"at":87,"options":[{"label":"Bear Claw","difficulty":"blue","direction":"straight","target":"bear-claw-middle"},{"label":"Snow Stake","difficulty":"black","direction":"right","target":"snow-stake"}],"defaultTarget":"bear-claw-middle"} · bear-claw-middle → bear-claw-before-split · bear-claw-before-split → bear-claw-split · bear-claw-split → {"at":78,"left":"bear-claw-inner","right":"bear-claw-outer"} · bear-claw-inner → bear-claw-inner-lower · bear-claw-inner-lower → bear-claw-rejoin · bear-claw-rejoin → {"at":82,"options":[{"label":"Bear Claw","difficulty":"blue","direction":"straight","target":"bear-claw-lower"},{"label":"Last Chance","difficulty":"blue","direction":"right","target":"last-chance"}],"defaultTarget":"bear-claw-lower"} · bear-claw-lower → redsBase · last-chance → roundup-east-return · roundup-east-return → {"at":382,"options":[{"label":"Continue Roundup","difficulty":"blue","direction":"right","target":"roundup-upper"},{"label":"Mandan Hike","difficulty":"green","direction":"left","target":"mandan-hike-arrival","hike":true}],"defaultTarget":"roundup-upper","wait":true} · roundup-upper → {"at":288,"options":[{"label":"Roundup","difficulty":"blue","direction":"straight","target":"roundup-merge"},{"label":"Expedition","difficulty":"black","direction":"right","target":"expedition"}],"defaultTarget":"roundup-merge"} · roundup-merge → stampede-after-roundup · stampede-after-roundup → {"at":302,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · stampede-main → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · center-aisle → lower-stampede · expedition → roundup-merge · mandan-hike-arrival → mandanHikeBase · bear-claw-outer → {"at":187,"options":[{"label":"Bear Claw","difficulty":"blue","direction":"straight","target":"bear-claw-outer-lower"},{"label":"Roundup","difficulty":"blue","direction":"right","target":"roundup-east"}],"defaultTarget":"bear-claw-outer-lower"} · bear-claw-outer-lower → bear-claw-rejoin · roundup-east → roundup-east-return · snow-stake → roundup-east-lower · roundup-east-lower → roundup-east · headwall-upper → {"at":422,"options":[{"label":"Hill’s Headwall","difficulty":"black","direction":"left","target":"headwall-lower"},{"label":"Freddie’s","difficulty":"black","direction":"right","target":"freddies"}],"defaultTarget":"headwall-lower"} · headwall-lower → {"at":152,"options":[{"label":"Bear Claw","difficulty":"blue","direction":"left","target":"headwall-bear-join"},{"label":"Holman’s Hollow","difficulty":"black","direction":"right","target":"holmans-hollow"}],"defaultTarget":"headwall-bear-join"} · headwall-bear-join → bear-claw-shared · holmans-hollow → roundup-east-middle · roundup-east-middle → roundup-east-lower · freddies → roundup-east-upper · roundup-east-upper → roundup-east-middle
+- wild-flower — wild-flower → bear-claw-shared · bear-claw-shared → bear-claw-snow-junction · bear-claw-snow-junction → {"at":87,"options":[{"label":"Bear Claw","difficulty":"blue","direction":"straight","target":"bear-claw-middle"},{"label":"Snow Stake","difficulty":"black","direction":"right","target":"snow-stake"}],"defaultTarget":"bear-claw-middle"} · bear-claw-middle → bear-claw-before-split · bear-claw-before-split → bear-claw-split · bear-claw-split → {"at":78,"left":"bear-claw-inner","right":"bear-claw-outer"} · bear-claw-inner → bear-claw-inner-lower · bear-claw-inner-lower → bear-claw-rejoin · bear-claw-rejoin → {"at":82,"options":[{"label":"Bear Claw","difficulty":"blue","direction":"straight","target":"bear-claw-lower"},{"label":"Last Chance","difficulty":"blue","direction":"right","target":"last-chance"}],"defaultTarget":"bear-claw-lower"} · bear-claw-lower → redsBase · last-chance → roundup-east-return · roundup-east-return → {"at":382,"options":[{"label":"Continue Roundup","difficulty":"blue","direction":"right","target":"roundup-upper"},{"label":"Mandan Hike","difficulty":"green","direction":"left","target":"mandan-hike-arrival","hike":true}],"defaultTarget":"roundup-upper","wait":true} · roundup-upper → {"at":288,"options":[{"label":"Roundup","difficulty":"blue","direction":"straight","target":"roundup-merge"},{"label":"Expedition","difficulty":"black","direction":"right","target":"expedition"}],"defaultTarget":"roundup-merge"} · roundup-merge → stampede-after-roundup · stampede-after-roundup → {"at":302,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · stampede-main → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · center-aisle → lower-stampede · expedition → roundup-merge · mandan-hike-arrival → mandanHikeBase · bear-claw-outer → {"at":187,"options":[{"label":"Bear Claw","difficulty":"blue","direction":"straight","target":"bear-claw-outer-lower"},{"label":"Roundup","difficulty":"blue","direction":"right","target":"roundup-east"}],"defaultTarget":"bear-claw-outer-lower"} · bear-claw-outer-lower → bear-claw-rejoin · roundup-east → roundup-east-return · snow-stake → roundup-east-lower · roundup-east-lower → roundup-east
+- amys-ridge — amys-ridge → {"at":212,"options":[{"label":"Amy’s Ridge","difficulty":"blue","direction":"left","target":"amys-ridge-middle"},{"label":"No Excuse","difficulty":"black","direction":"right","target":"no-excuse"}],"defaultTarget":"amys-ridge-middle","wait":true} · amys-ridge-middle → {"at":202,"options":[{"label":"Amy’s Ridge","difficulty":"blue","direction":"left","target":"amys-ridge-lower"},{"label":"QuickDraw","difficulty":"black","direction":"right","target":"quickdraw"}],"defaultTarget":"amys-ridge-lower"} · amys-ridge-lower → {"at":242,"options":[{"label":"Flathead Upper Station","difficulty":"blue","direction":"left","target":"flathead-upper-arrival"},{"label":"Cassidy’s Traverse","difficulty":"blue","direction":"right","target":"cassidys-traverse"}],"defaultTarget":"flathead-upper-arrival"} · flathead-upper-arrival → flatheadUpper · cassidys-traverse → {"at":142,"options":[{"label":"Cassidy’s Traverse","difficulty":"blue","direction":"straight","target":"cassidys-middle"},{"label":"Hawkeye","difficulty":"black","direction":"right","target":"hawkeye"}],"defaultTarget":"cassidys-middle"} · cassidys-middle → {"at":152,"options":[{"label":"Cassidy’s Traverse","difficulty":"blue","direction":"straight","target":"cassidys-lower"},{"label":"QuickDraw","difficulty":"black","direction":"right","target":"quickdraw-lower"}],"defaultTarget":"cassidys-lower"} · cassidys-lower → bear-claw-before-split · bear-claw-before-split → bear-claw-split · bear-claw-split → {"at":78,"left":"bear-claw-inner","right":"bear-claw-outer"} · bear-claw-inner → bear-claw-inner-lower · bear-claw-inner-lower → bear-claw-rejoin · bear-claw-rejoin → {"at":82,"options":[{"label":"Bear Claw","difficulty":"blue","direction":"straight","target":"bear-claw-lower"},{"label":"Last Chance","difficulty":"blue","direction":"right","target":"last-chance"}],"defaultTarget":"bear-claw-lower"} · bear-claw-lower → redsBase · last-chance → roundup-east-return · roundup-east-return → {"at":382,"options":[{"label":"Continue Roundup","difficulty":"blue","direction":"right","target":"roundup-upper"},{"label":"Mandan Hike","difficulty":"green","direction":"left","target":"mandan-hike-arrival","hike":true}],"defaultTarget":"roundup-upper","wait":true} · roundup-upper → {"at":288,"options":[{"label":"Roundup","difficulty":"blue","direction":"straight","target":"roundup-merge"},{"label":"Expedition","difficulty":"black","direction":"right","target":"expedition"}],"defaultTarget":"roundup-merge"} · roundup-merge → stampede-after-roundup · stampede-after-roundup → {"at":302,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · stampede-main → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · center-aisle → lower-stampede · expedition → roundup-merge · mandan-hike-arrival → mandanHikeBase · bear-claw-outer → {"at":187,"options":[{"label":"Bear Claw","difficulty":"blue","direction":"straight","target":"bear-claw-outer-lower"},{"label":"Roundup","difficulty":"blue","direction":"right","target":"roundup-east"}],"defaultTarget":"bear-claw-outer-lower"} · bear-claw-outer-lower → bear-claw-rejoin · roundup-east → roundup-east-return · quickdraw-lower → bear-claw-split · hawkeye → bear-claw-inner-lower · quickdraw → {"at":232,"options":[{"label":"QuickDraw","difficulty":"black","direction":"straight","target":"quickdraw-lower"},{"label":"Cassidy’s Traverse","difficulty":"blue","direction":"left","target":"cassidys-lower"}],"defaultTarget":"quickdraw-lower"} · no-excuse → bear-claw-snow-junction · bear-claw-snow-junction → {"at":87,"options":[{"label":"Bear Claw","difficulty":"blue","direction":"straight","target":"bear-claw-middle"},{"label":"Snow Stake","difficulty":"black","direction":"right","target":"snow-stake"}],"defaultTarget":"bear-claw-middle"} · bear-claw-middle → bear-claw-before-split · snow-stake → roundup-east-lower · roundup-east-lower → roundup-east
+- bishops-bowl — summit-bishop-access → {"at":123,"options":[{"label":"Bishop’s Bowl","difficulty":"black","direction":"straight","target":"bishop-bowl"},{"label":"Far East ridge","difficulty":"black","direction":"left","target":"ridge-shaunas"}],"defaultTarget":"bishop-bowl"} · bishop-bowl → pipeline-upper · pipeline-upper → pipeline-jamies-merge · pipeline-jamies-merge → pipeline-sting-merge · pipeline-sting-merge → pipeline-jango-merge · pipeline-jango-merge → pipeline-wonderboy-merge · pipeline-wonderboy-merge → pipeline-vertigo-merge · pipeline-vertigo-merge → pipeline-approach · pipeline-approach → long-hollow-junction · long-hollow-junction → {"at":97,"options":[{"label":"Flathead Lift","difficulty":"blue","direction":"straight","target":"flathead-arrival"},{"label":"Sunnyside Cat Track","difficulty":"green","direction":"left","target":"sunnyside"}],"defaultTarget":"flathead-arrival","wait":true} · flathead-arrival → flatheadLower · sunnyside → maverick-middle · maverick-middle → {"at":292,"options":[{"label":"Lower Village","difficulty":"blue","direction":"left","target":"maverick-village"},{"label":"Jake’s Lift","difficulty":"blue","direction":"right","target":"maverick-jakes"}],"defaultTarget":"maverick-jakes","wait":true} · maverick-village → stampede-low-link · stampede-low-link → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · maverick-jakes → jakesLower · ridge-shaunas → {"at":328,"options":[{"label":"Shauna’s","difficulty":"black","direction":"right","target":"shaunas"},{"label":"Far East ridge","difficulty":"black","direction":"left","target":"ridge-secret"}],"defaultTarget":"shaunas"} · shaunas → pipeline-upper · ridge-secret → {"at":158,"options":[{"label":"Shauna’s Secret","difficulty":"black","direction":"right","target":"shaunas-secret"},{"label":"Far East ridge","difficulty":"black","direction":"left","target":"ridge-fareast"}],"defaultTarget":"shaunas-secret"} · shaunas-secret → pipeline-upper · ridge-fareast → {"at":143,"options":[{"label":"Jamie’s","difficulty":"black","direction":"right","target":"jamies"},{"label":"Far East ridge","difficulty":"black","direction":"left","target":"ridge-sting"}],"defaultTarget":"jamies"} · jamies → pipeline-jamies-merge · ridge-sting → {"at":133,"options":[{"label":"The Sting","difficulty":"black","direction":"right","target":"sting"},{"label":"Far East ridge","difficulty":"black","direction":"left","target":"ridge-jango"}],"defaultTarget":"sting"} · sting → pipeline-sting-merge · ridge-jango → {"at":133,"options":[{"label":"Jango","difficulty":"black","direction":"right","target":"jango"},{"label":"Far East ridge","difficulty":"black","direction":"left","target":"ridge-wonderboy"}],"defaultTarget":"jango"} · jango → pipeline-jango-merge · ridge-wonderboy → {"at":108,"options":[{"label":"Wonderboy","difficulty":"double-black","direction":"right","target":"wonderboy"},{"label":"Vertigo","difficulty":"double-black","direction":"left","target":"vertigo"}],"defaultTarget":"wonderboy"} · wonderboy → pipeline-wonderboy-merge · vertigo → pipeline-vertigo-merge
+- bishops-cat-track — flathead-connector → flathead-ridge-access · flathead-ridge-access → {"at":268,"options":[{"label":"Redfinger","difficulty":"black","direction":"left","target":"redfinger"},{"label":"Grizzly Ridge","difficulty":"black","direction":"right","target":"grizzly-ridge-access"},{"label":"Grizzly Bowl","difficulty":"black","direction":"straight","target":"grizzly-bowl-after-junction"}],"defaultTarget":"redfinger"} · redfinger → {"at":138,"options":[{"label":"Redfinger","difficulty":"black","direction":"left","target":"redfinger-lower"},{"label":"Drop Out","difficulty":"black","direction":"right","target":"drop-out"}],"defaultTarget":"redfinger-lower"} · redfinger-lower → pipeline-approach · pipeline-approach → long-hollow-junction · long-hollow-junction → {"at":97,"options":[{"label":"Flathead Lift","difficulty":"blue","direction":"straight","target":"flathead-arrival"},{"label":"Sunnyside Cat Track","difficulty":"green","direction":"left","target":"sunnyside"}],"defaultTarget":"flathead-arrival","wait":true} · flathead-arrival → flatheadLower · sunnyside → maverick-middle · maverick-middle → {"at":292,"options":[{"label":"Lower Village","difficulty":"blue","direction":"left","target":"maverick-village"},{"label":"Jake’s Lift","difficulty":"blue","direction":"right","target":"maverick-jakes"}],"defaultTarget":"maverick-jakes","wait":true} · maverick-village → stampede-low-link · stampede-low-link → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · maverick-jakes → jakesLower · drop-out → grizzly-bowl-lower · grizzly-bowl-lower → long-hollow-west · long-hollow-west → long-hollow-junction · grizzly-ridge-access → grizzly-ridge-mid · grizzly-ridge-mid → {"at":208,"options":[{"label":"Grizzly Ridge","difficulty":"black","direction":"left","target":"grizzly-ridge-lower"},{"label":"Tombstone","difficulty":"black","direction":"straight","target":"tombstone"},{"label":"Badlands","difficulty":"black","direction":"right","target":"badlands"}],"defaultTarget":"grizzly-ridge-lower"} · grizzly-ridge-lower → long-hollow-mid · long-hollow-mid → long-hollow-west · tombstone → long-hollow-east · long-hollow-east → long-hollow-mid · badlands → badlands-exit · badlands-exit → redsBase · grizzly-bowl-after-junction → grizzly-bowl-lower
+- juniors — juniors → bear-claw-rejoin · bear-claw-rejoin → {"at":82,"options":[{"label":"Bear Claw","difficulty":"blue","direction":"straight","target":"bear-claw-lower"},{"label":"Last Chance","difficulty":"blue","direction":"right","target":"last-chance"}],"defaultTarget":"bear-claw-lower"} · bear-claw-lower → redsBase · last-chance → roundup-east-return · roundup-east-return → {"at":382,"options":[{"label":"Continue Roundup","difficulty":"blue","direction":"right","target":"roundup-upper"},{"label":"Mandan Hike","difficulty":"green","direction":"left","target":"mandan-hike-arrival","hike":true}],"defaultTarget":"roundup-upper","wait":true} · roundup-upper → {"at":288,"options":[{"label":"Roundup","difficulty":"blue","direction":"straight","target":"roundup-merge"},{"label":"Expedition","difficulty":"black","direction":"right","target":"expedition"}],"defaultTarget":"roundup-merge"} · roundup-merge → stampede-after-roundup · stampede-after-roundup → {"at":302,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · stampede-main → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · center-aisle → lower-stampede · expedition → roundup-merge · mandan-hike-arrival → mandanHikeBase
+- grizzly-bowl — grizzly-bowl → {"at":357,"options":[{"label":"Grizzly Bowl","difficulty":"black","direction":"left","target":"grizzly-bowl-after-junction"},{"label":"Grizzly Ridge","difficulty":"black","direction":"right","target":"grizzly-ridge-mid"}],"defaultTarget":"grizzly-bowl-after-junction"} · grizzly-bowl-after-junction → grizzly-bowl-lower · grizzly-bowl-lower → long-hollow-west · long-hollow-west → long-hollow-junction · long-hollow-junction → {"at":97,"options":[{"label":"Flathead Lift","difficulty":"blue","direction":"straight","target":"flathead-arrival"},{"label":"Sunnyside Cat Track","difficulty":"green","direction":"left","target":"sunnyside"}],"defaultTarget":"flathead-arrival","wait":true} · flathead-arrival → flatheadLower · sunnyside → maverick-middle · maverick-middle → {"at":292,"options":[{"label":"Lower Village","difficulty":"blue","direction":"left","target":"maverick-village"},{"label":"Jake’s Lift","difficulty":"blue","direction":"right","target":"maverick-jakes"}],"defaultTarget":"maverick-jakes","wait":true} · maverick-village → stampede-low-link · stampede-low-link → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · maverick-jakes → jakesLower · grizzly-ridge-mid → {"at":208,"options":[{"label":"Grizzly Ridge","difficulty":"black","direction":"left","target":"grizzly-ridge-lower"},{"label":"Tombstone","difficulty":"black","direction":"straight","target":"tombstone"},{"label":"Badlands","difficulty":"black","direction":"right","target":"badlands"}],"defaultTarget":"grizzly-ridge-lower"} · grizzly-ridge-lower → long-hollow-mid · long-hollow-mid → long-hollow-west · tombstone → long-hollow-east · long-hollow-east → long-hollow-mid · badlands → badlands-exit · badlands-exit → redsBase
+- grizzly-ridge — grizzly-ridge-upper → grizzly-ridge-mid · grizzly-ridge-mid → {"at":208,"options":[{"label":"Grizzly Ridge","difficulty":"black","direction":"left","target":"grizzly-ridge-lower"},{"label":"Tombstone","difficulty":"black","direction":"straight","target":"tombstone"},{"label":"Badlands","difficulty":"black","direction":"right","target":"badlands"}],"defaultTarget":"grizzly-ridge-lower"} · grizzly-ridge-lower → long-hollow-mid · long-hollow-mid → long-hollow-west · long-hollow-west → long-hollow-junction · long-hollow-junction → {"at":97,"options":[{"label":"Flathead Lift","difficulty":"blue","direction":"straight","target":"flathead-arrival"},{"label":"Sunnyside Cat Track","difficulty":"green","direction":"left","target":"sunnyside"}],"defaultTarget":"flathead-arrival","wait":true} · flathead-arrival → flatheadLower · sunnyside → maverick-middle · maverick-middle → {"at":292,"options":[{"label":"Lower Village","difficulty":"blue","direction":"left","target":"maverick-village"},{"label":"Jake’s Lift","difficulty":"blue","direction":"right","target":"maverick-jakes"}],"defaultTarget":"maverick-jakes","wait":true} · maverick-village → stampede-low-link · stampede-low-link → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · maverick-jakes → jakesLower · tombstone → long-hollow-east · long-hollow-east → long-hollow-mid · badlands → badlands-exit · badlands-exit → redsBase
+- beyond-edge — beyond-edge → montoya-final · montoya-final → {"at":212,"options":[{"label":"Midway","difficulty":"green","direction":"left","target":"midway-east-arrival"},{"label":"Stampede","difficulty":"green","direction":"straight","target":"stampede-from-summit"}],"defaultTarget":"stampede-from-summit"} · midway-east-arrival → midway · stampede-from-summit → {"at":342,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · stampede-main → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · center-aisle → lower-stampede
+- wedding-ring — wedding-ring → top-gun-lower · top-gun-lower → {"at":292,"options":[{"label":"Midway","difficulty":"green","direction":"left","target":"midway-east-arrival"},{"label":"Stampede","difficulty":"green","direction":"straight","target":"stampede-from-summit"}],"defaultTarget":"stampede-from-summit"} · midway-east-arrival → midway · stampede-from-summit → {"at":342,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · stampede-main → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · center-aisle → lower-stampede
+- top-gun — top-gun → top-gun-lower · top-gun-lower → {"at":292,"options":[{"label":"Midway","difficulty":"green","direction":"left","target":"midway-east-arrival"},{"label":"Stampede","difficulty":"green","direction":"straight","target":"stampede-from-summit"}],"defaultTarget":"stampede-from-summit"} · midway-east-arrival → midway · stampede-from-summit → {"at":342,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · stampede-main → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · center-aisle → lower-stampede
+- marmot-gulch — marmot-gulch → top-gun-lower · top-gun-lower → {"at":292,"options":[{"label":"Midway","difficulty":"green","direction":"left","target":"midway-east-arrival"},{"label":"Stampede","difficulty":"green","direction":"straight","target":"stampede-from-summit"}],"defaultTarget":"stampede-from-summit"} · midway-east-arrival → midway · stampede-from-summit → {"at":342,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · stampede-main → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · center-aisle → lower-stampede
+- mandan — mandan → {"at":308,"options":[{"label":"Boot Hill","difficulty":"black","direction":"left","target":"boot-hill"},{"label":"Roundup","difficulty":"blue","direction":"right","target":"roundup-upper"}],"defaultTarget":"boot-hill"} · boot-hill → roundup-merge · roundup-merge → stampede-after-roundup · stampede-after-roundup → {"at":302,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · stampede-main → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · center-aisle → lower-stampede · roundup-upper → {"at":288,"options":[{"label":"Roundup","difficulty":"blue","direction":"straight","target":"roundup-merge"},{"label":"Expedition","difficulty":"black","direction":"right","target":"expedition"}],"defaultTarget":"roundup-merge"} · expedition → roundup-merge
+- boot-hill — boot-hill → roundup-merge · roundup-merge → stampede-after-roundup · stampede-after-roundup → {"at":302,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · stampede-main → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · center-aisle → lower-stampede
+- cassidys-traverse — cassidys-traverse → {"at":142,"options":[{"label":"Cassidy’s Traverse","difficulty":"blue","direction":"straight","target":"cassidys-middle"},{"label":"Hawkeye","difficulty":"black","direction":"right","target":"hawkeye"}],"defaultTarget":"cassidys-middle"} · cassidys-middle → {"at":152,"options":[{"label":"Cassidy’s Traverse","difficulty":"blue","direction":"straight","target":"cassidys-lower"},{"label":"QuickDraw","difficulty":"black","direction":"right","target":"quickdraw-lower"}],"defaultTarget":"cassidys-lower"} · cassidys-lower → bear-claw-before-split · bear-claw-before-split → bear-claw-split · bear-claw-split → {"at":78,"left":"bear-claw-inner","right":"bear-claw-outer"} · bear-claw-inner → bear-claw-inner-lower · bear-claw-inner-lower → bear-claw-rejoin · bear-claw-rejoin → {"at":82,"options":[{"label":"Bear Claw","difficulty":"blue","direction":"straight","target":"bear-claw-lower"},{"label":"Last Chance","difficulty":"blue","direction":"right","target":"last-chance"}],"defaultTarget":"bear-claw-lower"} · bear-claw-lower → redsBase · last-chance → roundup-east-return · roundup-east-return → {"at":382,"options":[{"label":"Continue Roundup","difficulty":"blue","direction":"right","target":"roundup-upper"},{"label":"Mandan Hike","difficulty":"green","direction":"left","target":"mandan-hike-arrival","hike":true}],"defaultTarget":"roundup-upper","wait":true} · roundup-upper → {"at":288,"options":[{"label":"Roundup","difficulty":"blue","direction":"straight","target":"roundup-merge"},{"label":"Expedition","difficulty":"black","direction":"right","target":"expedition"}],"defaultTarget":"roundup-merge"} · roundup-merge → stampede-after-roundup · stampede-after-roundup → {"at":302,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · stampede-main → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · center-aisle → lower-stampede · expedition → roundup-merge · mandan-hike-arrival → mandanHikeBase · bear-claw-outer → {"at":187,"options":[{"label":"Bear Claw","difficulty":"blue","direction":"straight","target":"bear-claw-outer-lower"},{"label":"Roundup","difficulty":"blue","direction":"right","target":"roundup-east"}],"defaultTarget":"bear-claw-outer-lower"} · bear-claw-outer-lower → bear-claw-rejoin · roundup-east → roundup-east-return · quickdraw-lower → bear-claw-split · hawkeye → bear-claw-inner-lower
+- sunnyside-reds — sunnyside-reds → sunnyside · sunnyside → maverick-middle · maverick-middle → {"at":292,"options":[{"label":"Lower Village","difficulty":"blue","direction":"left","target":"maverick-village"},{"label":"Jake’s Lift","difficulty":"blue","direction":"right","target":"maverick-jakes"}],"defaultTarget":"maverick-jakes","wait":true} · maverick-village → stampede-low-link · stampede-low-link → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · maverick-jakes → jakesLower
+- roundup — roundup-upper → {"at":288,"options":[{"label":"Roundup","difficulty":"blue","direction":"straight","target":"roundup-merge"},{"label":"Expedition","difficulty":"black","direction":"right","target":"expedition"}],"defaultTarget":"roundup-merge"} · roundup-merge → stampede-after-roundup · stampede-after-roundup → {"at":302,"options":[{"label":"Stampede","difficulty":"green","direction":"left","target":"stampede-main"},{"label":"Center Aisle","difficulty":"green","direction":"right","target":"center-aisle"}],"defaultTarget":"stampede-main"} · stampede-main → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · center-aisle → lower-stampede · expedition → roundup-merge
+- sunnyside-cat-track — sunnyside → maverick-middle · maverick-middle → {"at":292,"options":[{"label":"Lower Village","difficulty":"blue","direction":"left","target":"maverick-village"},{"label":"Jake’s Lift","difficulty":"blue","direction":"right","target":"maverick-jakes"}],"defaultTarget":"maverick-jakes","wait":true} · maverick-village → stampede-low-link · stampede-low-link → lower-stampede · lower-stampede → rays-run · rays-run → schoolApproach · maverick-jakes → jakesLower
+
+## Menu
+
+- Bag
+- Map
+- Quest Log
+- Trick Log
+- Save Game
+- Resume
+- End Game
+- Restart Game
+- Audio
+
+## Gift and gear catalogs
+
+- ramen — Cup of Ramen Noodles 2
+- cocoa — Hot Chocolate Mix 3
+- gift-playing-cards — Playing Cards 6
+- gift-long-sleeve — Sundance Long Sleeve 6
+- gift-hoodie — Sundance Hoodie 8
+- gift-tee-teal — Teal Sundance Tee 5
+- gift-tee-pine — Pine Sundance Tee 5
+- gift-hoodie-navy — Navy Sundance Hoodie 8
+- gift-hoodie-olive — Olive Sundance Hoodie 8
+- gift-cap — Baseball Cap 4
+- gift-beanie — Beanie 4
+- gift-knit-gloves — Knit Gloves 4
+- gift-socks — Socks 3
+- gift-thermos — Thermos 5
+- gift-flask — Pocket Flask 4
+- gift-camera — Camera 8
+- gift-sunglasses — Sunglasses 5
+- ski_helmet — Ski Helmet 
+- ski_goggles — Ski Goggles 
+- riding_gloves — Riding Gloves 
+- snowboard_bindings — Snowboard Bindings 
+- pocket_wax — Pocket Wax 
+- insulated_jacket — Insulated Jacket 
+- snow_pants — Snow Pants 
+- avalanche_pack_kit — Avalanche Pack Kit 
+- ski_boots — Ski Boots 
+- snowboard_boots — Snowboard Boots 
+- shop_skis — Skis 
+- ski_poles — Ski Poles 
+- all_mountain_snowboard — All-Mountain Snowboard 
+- splitboard — Splitboard 
+- wormie — Worm 
+
+## Quest and system functions
+
+- acceptBrettChallenge
+- acceptCamAid
+- acceptCamTrip
+- acceptDownhillProgress
+- acceptKelsieGroom
+- acceptKelsieSnow
+- acceptWormQuest
+- activeData
+- adjustAudioSetting
+- adultKey
+- advanceChairArrival
+- advanceHandleTow
+- advancePatrolTreatment
+- advanceTravel
+- aidStation
+- applyRunHealth
+- archiveActive
+- atBrettPark
+- atBrettParkGate
+- aubinCheers
+- aubinEntities
+- aubinIdMissing
+- aubinInvite
+- aubinKidsReport
+- aubinOriginalTalk
+- aubinTalk
+- aubinText
+- audioFx
+- audioPrefs
+- audioSettingRows
+- availableStudents
+- back
+- bankDownhill
+- beginDownhillGear
+- beginLesson
+- beginTravel
+- blake
+- blue
+- boardKelsie
+- boardOptions
+- bookOffer
+- box
+- brettAtVenue
+- brettBeerMenu
+- brettCounterOptions
+- brettExplain
+- brettIsFollowing
+- brettLessonReady
+- brettPages
+- brettParkRelevant
+- brettRequirement
+- brettStartPractice
+- brettTalk
+- brettTamedogEarned
+- brettText
+- brettWorldEntities
+- browseList
+- buyAvailable
+- buyRobBottle
+- buyTicket
+- cabin
+- cafeCounter
+- camFire
+- camMeetTalk
+- camText
+- camTripGear
+- camWorldEntities
+- canEquipForUse
+- cancelCamTrip
+- chairDisembark
+- chairView
+- change
+- checkDoor
+- checkIn
+- checkTravel
+- chooseBrettVenue
+- clear
+- close
+- coinHTML
+- collectLostFind
+- collectSunDollar
+- commitSell
+- completeCamTrip
+- composite
+- concedeBrett
+- confirmBrowse
+- confirmLesson
+- confirmNamedLoad
+- confirmRecovery
+- confirmSun
+- confirmTicket
+- contextUseItems
+- contextualTalk
+- continueActive
+- continueRay
+- count
+- counter
+- currencyText
+- currentMapMarker
+- daniTalk
+- dataCoins
+- dayOffer
+- deliCounter
+- deliText
+- deliverRobBottle
+- detachDownhill
+- ding
+- ditchCamTrip
+- drawCreek20
+- drawDeliWorker
+- drawDizzySign
+- drawDressing
+- drawFire20
+- drawFireFork
+- drawFireForkPath
+- drawGiftStock
+- drawGiftWorker
+- drawGroundSunDollar
+- drawHandleTowScene
+- drawInlineTrailMap
+- drawKelsieActor
+- drawLessonArt
+- drawMapDetail
+- drawMidwayBlake
+- drawMidwayLanding
+- drawOwlBartender
+- drawPatrolHearts
+- drawRedsLanding
+- drawRidingBlake
+- drawRobHidingTree
+- drawRoomSignText
+- drawShuttlePullout
+- drawStudent
+- drawSummitLanding
+- drawWorldBlake
+- drink
+- drinkAnimationPhase
+- drinkBaileys
+- drinkComposite
+- drinkReady
+- drinkSlots
+- endGame
+- endGin
+- enter
+- enterBuilding
+- enterDeli
+- enterGift
+- enterMaverickPark
+- enterOwl
+- enterTerrainPark
+- equipPass
+- exitActiveLesson
+- exitBuilding
+- exitKelsieOuting
+- faces
+- finishBrettBeer
+- finishChair
+- finishChase
+- finishHandleTow
+- finishKelsieTask
+- finishOllieSimon
+- finishRJRescue
+- finishRobRace
+- finishTerrainPark
+- finishWardrobe
+- fireForkClear
+- fireForkPaintedPixel
+- fireForkTreeOverlap
+- flag
+- flushActive
+- forkDistance
+- forkSignClear
+- freshStart
+- full
+- giftCounter
+- giftMenu
+- giftText
+- giveAubinCards
+- giveCocoa
+- giveMug
+- giveWormie
+- groupMenu
+- grove
+- handleChaseMessage
+- handleDownhillMessage
+- handleHikeMessage
+- handleKelsieTaskMessage
+- handleOllieMessage
+- handleParkMessage
+- handleRJMessage
+- handleRobRaceMessage
+- handleTowEnter
+- handleTowGear
+- handleTowPause
+- handleTowSign
+- heading
+- healHealth
+- hubPoint
+- inlineMapCompleted
+- inlineMapStar
+- inspectBrowse
+- inspectCar
+- inspectMicrowave
+- inspectSunDollar
+- inspectWorldGear
+- installLessonCourse
+- instructorGreeting
+- ipodRows
+- ipodStatus
+- ipodTracks
+- isLiftChoice
+- isUseEquipped
+- itemActionRows
+- kellyOptions
+- kelsieChairCompanion
+- kelsieCompetingCompanion
+- kelsieFollowerEntities
+- kelsieGroomPropTrails
+- kelsieGroomReplayTrails
+- kelsieIsFollowing
+- kelsieLine
+- kelsiePages
+- kelsieQuestEntities
+- kelsieQuestRows
+- kelsieStage
+- kelsieTalk
+- knownData
+- label
+- launchClinic
+- launchDownhill
+- launchTerrainPark
+- leaveDeli
+- leaveDownhill
+- leaveGift
+- leaveOwl
+- lessonCourse
+- lessonDrawKids
+- lessonEligibility
+- lessonHud
+- lessonPayout
+- lessonUpdate
+- liftGreeting
+- liftOptions
+- liftiePassCheck
+- load
+- lockerMenu
+- lockerYurtText
+- mandanHikeMenu
+- mapBack
+- mapBoard
+- mapHTML
+- mapLabels
+- mapSelectRegion
+- maybeRJFarewell
+- maybeSunTutorial
+- menuHealthHTML
+- microwaveMenu
+- midwayChoice
+- missingGear
+- mode
+- mountainCabin
+- mountainDestination
+- mountainDirections
+- mountainDisembark
+- mountainLiftArrival
+- mountainLiftTalk
+- mountainTrail
+- mountainWalk
+- move
+- mutateSell
+- nadiaApproach
+- nadiaTalk
+- namedSaveHTML
+- namedSlots
+- navDir
+- navigateActive
+- nearDeliCounter
+- nearGiftCounter
+- nearKid
+- nearMicrowave
+- nearMom
+- nearOwlCounter
+- nearest
+- nearestAdult
+- newGameFromMenu
+- normalizeDownhillSlots
+- noticeDuration
+- noticeHTML
+- npc
+- npcCell
+- offerBootHillEncounter
+- offerKelsieGroom
+- offerKelsieOuting
+- offerKelsieTask
+- offerMaverickPark
+- offerQuestCocoa
+- offerRJEncounter
+- ollieCheckIn
+- ollieFireTalk
+- ollieFollowingEntity
+- ollieQuestNotice
+- ollieText
+- ollieWalking
+- ollieWorldEntities
+- openBrowse
+- openContextUse
+- openGiftBrowse
+- openIpod
+- openMap
+- openMenu
+- openNamedSaves
+- openSunExchange
+- openTitle
+- openTitleSlots
+- openWardrobe
+- openingReady
+- optionRows
+- otherLocker
+- outdoors
+- owlCounter
+- owlDrinkOffer
+- owlDrinkText
+- owlText
+- ownedUsePins
+- ownsAvalancheKit
+- ownsCamSplitboard
+- ownsIpod
+- packedSnowGrain
+- page
+- paintRoom
+- parkKeys
+- parkedCar
+- patches
+- path
+- patrolEscapeDialogue
+- patrolHeartsAt
+- patrolRescue
+- patrolReturn
+- pauseChase
+- pauseLesson
+- pendingKelsieTrails
+- person
+- pickAubinId
+- pickupFind
+- placeArt
+- planLostFind
+- purchase
+- queueNotice
+- rayActiveSlope
+- reactToGear
+- readRecoveryIndex
+- readyImage
+- reclaimEmergencyGear
+- recordBrettTamedog
+- recoverySlots
+- redsChoice
+- refreshBrettLesson
+- refreshCamGearQuest
+- regroup
+- release
+- render
+- renderHealthHud
+- renderNotice
+- renderOverlay
+- replaceActive
+- restartGame
+- restoreLocation
+- restoreNamedSlot
+- restoreSnapshot
+- restoreStoreSnapshot
+- resumeMaverickPark
+- resumeRJRun
+- retireNotice
+- returnAubinId
+- rideTick
+- ridingCheck
+- rjWorldEntities
+- robAccepted
+- robApproach
+- robBaileysReply
+- robBottleOffer
+- robDeal
+- robDeliveryChoice
+- robInvite
+- robOffer
+- robPropActors
+- robRaceChallenge
+- robTailgateDrink
+- robTailgateOffer
+- robTalk
+- robWorldEntities
+- room
+- roomPending
+- runCheckHTML
+- saveLocation
+- saveNamedSlot
+- say
+- scene
+- select
+- sellList
+- sellOffer
+- sendChase
+- sendHike
+- sendKelsieTask
+- sendOllie
+- sendPark
+- sendRJ
+- sendRobRace
+- sendRun
+- setHeld
+- setSaveNotice
+- shareBaileys
+- shareOptions
+- shopSaveError
+- shopTalk
+- shopWall
+- showCamFarewell
+- showGameFontError
+- showKelsieFarewell
+- showQueuedNotice
+- showRJFarewell
+- showSummitTrail
+- shuttleActors
+- shuttleMenu
+- sign
+- snow
+- snowDetail
+- staffPickup
+- stamp
+- startAubinId
+- startBootHillChase
+- startBrettLesson
+- startDrinkAnimation
+- startGameWithBundledFont
+- startGin
+- startHandleTow
+- startHandleTowRun
+- startKelsieOuting
+- startKelsieTask
+- startMandanHike
+- startNewSession
+- startOllieConfetti
+- startOllieSimon
+- startRJRescue
+- startRobRace
+- startRun
+- statLine
+- storeSnapshot
+- student
+- studentMenu
+- summitChoice
+- summitDirections
+- summitPatrolAid
+- summitPatrollerTalk
+- summonChair
+- sunTutorialText
+- tabsHTML
+- takeQuestCocoa
+- takeShuttle
+- talk
+- teach
+- teachCamPenguin
+- teachKelsieTripod
+- teachTrick
+- tick
+- ticket
+- ticketMenu
+- titleFailure
+- titleHTML
+- titleItems
+- titleSlotRows
+- titleSlotsHTML
+- titleWasPaused
+- toggleDownhillPause
+- toggleGear
+- toggleUseEquip
+- towGrip
+- towRect
+- towWheel
+- trailBadge
+- trailCompleted
+- trailLabel
+- trailMarkKey
+- trailPassportMarkers
+- trailStar
+- tree
+- trickLogHTML
+- trickLogRows
+- unlockSound
+- updateStudentReturns
+- updateWorldAudio
+- useContextItem
+- useFirstAid
+- valid
+- village
+- villagePart
+- visible
+- warmKid
+- warnActiveSlope
+- warnTrailRisk
+- winterPaths
+- winterStamp
+- worldArt
+- writeActive
+- yurt
+- yurtMom
+- yurtMomOffer
+- yurtShell
+
+## Item files
+
+- all_mountain_snowboard.png
+- aubin-id.png
+- avalanche_pack_kit.png
+- baileys.png
+- beer.png
+- bindings.png
+- blackpants.png
+- board.png
+- book.png
+- boots.png
+- breakfast_meal.svg
+- buddy.png
+- burrito.png
+- chili.png
+- cocoa.png
+- coin.png
+- cookie.png
+- daypass.png
+- deli_coffee.png
+- deli_pastry.png
+- deli_sandwich.png
+- deli_sucker.png
+- family-photo.png
+- first-aid-kit.png
+- gift-beanie.png
+- gift-camera.png
+- gift-cap.png
+- gift-flask.png
+- gift-hoodie-navy.png
+- gift-hoodie-olive.png
+- gift-hoodie.png
+- gift-knit-gloves.png
+- gift-long-sleeve.png
+- gift-playing-cards.png
+- gift-socks.png
+- gift-sunglasses.png
+- gift-tee-pine.png
+- gift-tee-teal.png
+- gift-thermos.png
+- gloves.png
+- goggles.png
+- helmet.png
+- hotcocoa.png
+- hotdog.png
+- insulated_jacket.png
+- jacket.png
+- loanerboots.png
+- lost-found
+- map.png
+- mitten.png
+- nachos.png
+- owl_gin_tonic.png
+- owl_ginger_ale.png
+- owl_red.png
+- owl_tequila_sunrise.png
+- owl_tom_collins.png
+- owl_whiskey_ginger.png
+- pants.png
+- pass.png
+- pocket_wax.png
+- pole.png
+- ramen.png
+- riding_gloves.png
+- rob_whiskey.png
+- shop_skis.png
+- ski_boots.png
+- ski_goggles.png
+- ski_helmet.png
+- ski_poles.png
+- skis.png
+- snow_pants.png
+- snowboard_bindings.png
+- snowboard_boots.png
+- splitboard.png
+- summit_postcard.png
+- sundollar.png
+- wormie.png
+- yurtDollar.png
+
+## Modules including prototypes
+
+- bishop-cat-review
+- boot-hill
+- deli-lab
+- downhill
+- east-village-lab
+- gin-rummy
+- kelsie-carve-duel-review
+- kelsie-carve-review
+- kelsie-carve-review-v2
+- kelsie-snow-spray-review
+- mandan-hike
+- mandan-rhythm
+- map-gameboy-review
+- map-gameboy-review-v2
+- map-review
+- nacho
+- ollie-simon
+- pipeline
+- rj-rescue
+- rob-race-lab
+- ski-utah
+- snow-cannon
+- snowcat-grooming
+- snowcat-territory
+- tamedog-lab
+- terrain-park
+- trail-lab
+
+## Test scenarios
+
+- aubin-gin.cjs
+- audio-run-hooks.cjs
+- audio-system.cjs
+- audit-regressions.cjs
+- bearclaw-rooms.cjs
+- bearclaw-visual-v88.cjs
+- boot-hill-economy.cjs
+- boot-hill-exits.cjs
+- brett-scale.cjs
+- brett-tamedog-quest.cjs
+- cam-companion.cjs
+- cam-hike-helmet.cjs
+- cam-trip.cjs
+- cocoa-retail.cjs
+- deli-lab.cjs
+- deli-main.cjs
+- downhill-difficulty.cjs
+- downhill-embedded.cjs
+- downhill-tamedog.cjs
+- drink-animation.cjs
+- east-village.cjs
+- first-aid-stack.cjs
+- font-gate.cjs
+- game-flow.cjs
+- general-store-stock.cjs
+- handle-tow.cjs
+- hourly-audit.cjs
+- inline-trail-map.cjs
+- kelsie-carve-duel-review.cjs
+- kelsie-companion.cjs
+- kelsie-quest.cjs
+- kelsie-riding.cjs
+- lift-decorated.cjs
+- locker-photo-sun-tutorial.cjs
+- low-health-trails.cjs
+- mandan-hike.cjs
+- mandan-rhythm.cjs
+- master-audio.cjs
+- maverick-park-real.cjs
+- mountain-routes.cjs
+- nacho.cjs
+- ollie-companion.cjs
+- ollie-quest.cjs
+- ollie-simon.cjs
+- owl-main.cjs
+- park-outfit.cjs
+- pipeline-integration.cjs
+- pipeline-picker.cjs
+- pipeline-rescue.cjs
+- pipeline-tamedog.cjs
+- pipeline.cjs
+- quest-notices.cjs
+- reds-auto-arrival.cjs
+- rj-gear.cjs
+- rj-quest.cjs
+- rj-rescue.cjs
+- rob-quest.cjs
+- rob-race-lab.cjs
+- room-render.cjs
+- save-sessions.cjs
+- scoring-balance.cjs
+- shuttle.cjs
+- ski-utah.cjs
+- slide-pad.cjs
+- snow-cannon-trail-props.cjs
+- snow-cannon.cjs
+- snowcat-grooming.cjs
+- snowcat-territory.cjs
+- snowcat-trail-props.cjs
+- sprite-assets.py
+- tamedog-lab.cjs
+- terrain-park.cjs
+- trail-junctions.cjs
+- trail-lab.cjs
+- tripod-pose.cjs
+- yurt-split.cjs
