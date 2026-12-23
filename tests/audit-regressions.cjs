@@ -28,3 +28,66 @@ assert.equal(r('trailMarkKey("Marmott Gulch")'),'marmot-gulch');assert.equal(r('
 r("runMarks['navajo-blue']=true;runSunAwards['navajo-blue']=true");assert.equal(r('trailCompleted({kind:"trail",name:"Navajo Cat Track"})'),true);assert.equal(r('trailStar("navajo-cat-track")'),true);
 r("enter('chair',80,90);chairPhase='approach';chairStarted=1000");const a=JSON.parse(r('JSON.stringify(currentMapMarker())'));now=6000;const b=JSON.parse(r('JSON.stringify(currentMapMarker())'));assert.notDeepEqual(a,b);r("enter('deliInterior',128,165)");const deli=JSON.parse(r('JSON.stringify(currentMapMarker())'));r("enter('owlInterior',128,165)");assert.notDeepEqual(deli,JSON.parse(r('JSON.stringify(currentMapMarker())')));
 console.log('PASS storage-failure rollback for Deli purchase, equipped sale, day ticket and downhill reward; repeat day purchase denied; repeat Aubin notice suppressed; trail aliases, moving chair marker and interior marker distinct');
+
+// Exercise the visible confirmations. Calling commitSell directly bypasses the error return.
+cache.clear();
+const shop=boot().run;
+shop("gotReady=true;saveFlag('sundance-v10-ready');coins=30;equipped.board=true;saveGear();enter('rentals',128,128);saveProgress()");
+function inspect(mode,id){
+ shop("openBrowse('"+mode+"');cursor=browseList().findIndex(x=>x.id==='"+id+"')");
+ assert.ok(shop('cursor')>=0,id);
+ shop('select();select()');
+ assert.equal(shop('screen'),'choice');
+}
+function chooseTrade(item,credit){
+ inspect('buy',item);
+ shop("cursor=1;select();cursor=sellList().findIndex(x=>x.id==='"+credit+"')");
+ assert.ok(shop('cursor')>=0);
+ shop('select()');
+}
+inspect('sell','board');
+writeFailure=true;
+shop('select()');
+assert.equal(shop('screen'),'dialog','the player must see why the sale failed');
+assert.match(shop('dialogue[0]'),/could not save/i);
+assert.ok(shop('coins===30 && equipped.board && !sold.board'));
+shop('back()');
+assert.equal(shop('screen'),'browse');
+assert.equal(shop('browseList()[cursor].id'),'board');
+writeFailure=false;
+inspect('sell','helmet');
+shop('select()');
+assert.equal(shop('coins'),31);
+chooseTrade('helmet','board');
+assert.doesNotMatch(shop('dialogue.join(" ")'),/-2/);
+assert.match(shop('dialogue.join(" ")'),/2 coins back/i);
+shop('back()');
+assert.ok(shop("screen==='browseDetail' && coins===31 && equipped.board && sold.helmet"));
+chooseTrade('helmet','goggles');
+assert.match(shop('dialogue.join(" ")'),/even trade/i);
+shop('cursor=1;select()');
+assert.equal(shop('coins'),31);
+chooseTrade('helmet','board');
+writeFailure=true;
+shop('select()');
+assert.ok(shop("screen==='dialog' && coins===31 && equipped.board && !sold.board && sold.helmet"));
+shop('select()');
+assert.equal(shop('browseList()[cursor].id'),'helmet');
+writeFailure=false;
+chooseTrade('helmet','board');
+shop('var sameTrade=responses[0].action; select();sameTrade()');
+assert.ok(shop("screen==='browse' && coins===33 && !equipped.board && sold.board && !sold.helmet"));
+assert.match(shop("notices.at(-1).detail"),/2 coins back/);
+assert.ok(boot().run("coins===33 && sold.board && !sold.helmet && !equipped.board"));
+chooseTrade('first-aid-kit','jacket');
+assert.match(shop('dialogue.join(" ")'),/4 coins/);
+shop('coins=3;select()');
+assert.ok(shop("coins===3 && !sold.jacket && firstAidCharges===0"));
+shop("coins=4");
+chooseTrade('first-aid-kit','jacket');
+shop('select()');
+assert.ok(shop('coins===0 && sold.jacket && firstAidCharges===3'));
+assert.ok(boot().run('coins===0 && sold.jacket && firstAidCharges===3'));
+console.log('PASS visible failed sale and retry, trade surplus, even and short funds, cancel, repeat, equipped rollback, receipt and reload');
+assert.match(shop('shopWall()'),/class="cursor">▶<\/span>.*?<span>Buy back: Yard Sale Special · 3 coins<\/span>/);
+assert.match(shop('shopWall()'),/<span>Skis \+ Ski Boots · 18 coins<\/span>/);

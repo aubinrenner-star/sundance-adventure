@@ -20,3 +20,14 @@ Build 170, base a9dd0a8. All 75 Node suites passed on a clean checkout of a627c5
 5. Opened and dismissed Brett’s deck greeting. Full NPC sequences still require manual testing.
 6. Tested Menu, back, navigation and Gin controls. Physical touch, contrast across weather and smaller displays remain pending.
 7. Replayed staged solo lesson to lineup and one coin in both sizes. Automated game-flow covered fresh start, group catch-up and payouts. A continuous unassisted Build 170 browser playthrough remains pending.
+
+## Build 171 • overnight branch only • December 23
+Baseline b3e62de passed all 76 Node files. Reproduced an equipped sale failure returning to browseDetail while the error text remained hidden. Also reproduced a negative two-coin price for a board traded toward a helmet. Added visible-screen, funded and underfunded trade, cancel, duplicate action, exact credit, failed write, retry position, gear and reload assertions to tests/audit-regressions.cjs. The new screen assertion failed before the fix and passed afterward.
+
+Controlled Chrome, local disposable copies with separate in-memory stores. At 390×844 the board-to-helmet confirmation showed 2 coins back and changed 31 to 33. Found a second rendering issue there. The buyback and bundle text had occupied a 15-pixel cursor column. After the row fix both names and prices fit. Inspected and bought the board back through onscreen A. Verified 33 to 30 and removal of its repurchase row. At 820×844 a forced save failure left the error visible. B returned to the equipped board with 31 coins. These are staged scenarios. No Safari hardware or continuous playthrough. No QA pages or fake storage shipped.
+
+Master Dialogue Live A4:E513 read. Import dry run on a disposable copy still rejects boardOptions.reply.2. Existing generated pack differs on brett.tamedog.challenge and brett.tamedog.deal. Preserve local working text and reconcile separately. New credit/zero-cost trade feedback uses local transaction UI. The priced purchase prompt remains sheet-driven.
+
+Added and ran a book-first path in tests/aubin-gin.cjs. A clean zero-coin fixture accepted the book quest. The car paid once, the book paid five, and the resulting six bought the deck. Rebooted after the ID prompt, declined the first trip, rebooted again, accepted the Owl invitation, toasted, gifted cards and launched Gin. Rebooted once more and reopened Gin from Creekside without another purchase. Scene positions were set directly. No human match or continuous traversal implied.
+
+Full bash scripts/check.sh returned zero across all 76 files on the final Build 171 game files. The additional book-first test was then appended and the expanded node tests/aubin-gin.cjs rerun successfully. Both normal entry pages are identical, the fresh entry differs only by explicitNewGame, and cache v171-village-trades matches the footer and redirects. The staged preview dist tree matches the GitHub checkout.

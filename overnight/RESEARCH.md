@@ -1,0 +1,14 @@
+# Terrain and economy notes • 23 December 2026
+## Route evidence
+The game’s dist/assets/trail-routes-v35.js already defines all nine requested names. Hill’s Headwall includes upper and lower segments. Freddie’s and Holman’s Hollow are distinct. Snow Stake, No Excuse, Last Chance, QuickDraw, Cassidy’s Traverse and Hawkeye also have definitions. This establishes source presence only. Check the forks, lift returns and the supplied 2017–18 map before changing topology.
+
+[2017 trail map reproduction](https://piste-maps.co.uk/Piste-Maps/USA/Sundance-Piste-Map-2017.pdf) is a secondary copy of a period map. Use it to cross-check names only. [Ski Utah navigation guide](https://www.skiutah.com/blog/authors/erika/how-to-navigate-sundance-mountain/) mentions Ray’s, back-mountain terrain around Red’s and Flathead, and variable conditions around Bishop’s Bowl. Regional guide, medium confidence for terrain character. The [resort operations report](https://www.sundanceresort.com/mountain-report) accessed December 23, 2026 identifies modern lifts. It is useful only for current operations. Retain the earlier village, not present-day terminals. Official period Drive maps still require visual comparison.
+
+## Public forum reports
+- [UTsnow, July 25, 2023](https://www.reddit.com/r/UTsnow/comments/1592k94). A rider describes losing momentum after the fork toward Montoya from Jake’s. Apparent route familiarity, personal ride not explicitly confirmed. Low confidence for period geometry. Test an under-speed arrival and check whether the player can recover at the fork. Do not introduce forced walking from this anecdote.
+- [UTsnow, February 20–22, 2025](https://www.reddit.com/r/UTsnow/comments/1iu2nv6). Firsthand accounts, including a self-identified season pass holder, describe Saturday variation and less pressure at Red’s than the base. Low confidence for typical wait times and no basis for a historical parking tariff. Useful prompt to test whether the lift approach stays readable in crowded scenes. No queue or price change.
+
+## Economy
+Aubin’s five-coin book reward plus Kelly’s one-coin staff check-in covers the six-coin deck without selling the starter board. A six-coin first aid kit competes for that same amount. A purchase before the deck can delay the social activity. Check discoverability and available repeat earnings in a continuous run before proposing any price change. Starter board sells for 3 and returns for 3. The one-coin helmet therefore leaves 2 back in a board trade. Build 171 makes the existing arithmetic visible. No approved prices, gear stats, rewards or difficulty altered.
+
+Additional VM evidence from tests/aubin-gin.cjs shows the car with the book already provides one coin, enough with the book reward to purchase cards without using the staff reward. That makes the social activity reachable on a tight budget. Retain the price pending ordinary-play feedback.
