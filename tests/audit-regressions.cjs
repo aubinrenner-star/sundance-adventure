@@ -161,3 +161,74 @@ console.log('PASS café, Deli, Sun Dollar cancellation and retry, shop, short fu
 assert.equal(visit("currencyUnits('1 coin · 11 coins · 21 Sun Dollars')"),'1 coin · 11 coins · 21 Sun Dollars');
 visit("enter('giftInterior',128,165);openGiftBrowse();cocoaState=2;food.cocoa=1");
 assert.equal(visit("counterPrice(browseList().find(it=>it.id==='cocoa'))"),'3 coins · In Bag ×2');
+
+// Hold down into the pictured SHOP arrow. Walk-bys and button entry stay independent.
+cache.clear();
+let stairs=boot().run;
+stairs("gotReady=true;saveFlag('sundance-v10-ready');coins=11;saveProgress();enter('cafe',213,132)");
+function hold(key,frames){
+ stairs("setHeld('pad','"+key+"')");
+ for(let i=0;i<frames;i++)stairs('tick('+(now+=16)+')');
+ stairs("release('pad')");
+ const stopped=stairs('player.y');
+ stairs('tick('+(now+=16)+')');
+ assert.equal(stairs('player.y'),stopped,'stop on release');
+}
+hold('d',12);
+assert.equal(stairs('area'),'rentals','Down at the SHOP arrow enters downstairs');
+assert.ok(stairs("screen==='world' && valid(player.x,player.y) && nearest()?.type==='exit'"));
+stairs=boot().run;
+assert.ok(stairs("restoreLocation() && area==='rentals' && coins===11"));
+stairs('close()');
+hold('u',14);
+assert.ok(stairs("area==='cafe' && valid(player.x,player.y) && nearest()?.type==='stairs'"));
+stairs("setHeld('menu','m');release('menu')");
+assert.equal(stairs('screen'),'menu');
+stairs("back();enter('cafe',199,150);move(1,0,20)");
+assert.equal(stairs('area'),'cafe','passing across the stair tile');
+stairs("enter('cafe',201,132);move(0,1,38)");
+assert.equal(stairs('area'),'cafe','passing beside the stair tile');
+stairs("enter('cafe',213,166);move(0,1,16)");
+assert.equal(stairs('area'),'cafe','walk away after coming upstairs');
+stairs("enter('cafe',213,150);select()");
+assert.equal(stairs('area'),'rentals','A still takes the stairs');
+stairs('select()');
+assert.equal(stairs('area'),'cafe','A brings Blake back up');
+stairs("enter('deliInterior',128,89);openBrowse('deli');render()");
+assert.match(stairs('hint.textContent'),/A Inspect/);
+stairs('select();render()');
+assert.match(stairs('hint.textContent'),/A Confirm/);
+assert.match(stairs('overlay.innerHTML'),/11 coins/);
+console.log('PASS Creekside stairs hold, release, reload, return, walk-by and A, plus counter controls and wallet label');
+
+// During the village fade, neither input nor interruption may strand the player.
+cache.clear();
+const crossing=boot().run;
+crossing("gotReady=true;saveFlag('sundance-v10-ready');coins=17;saveProgress();enter('ticketApproach',scenes.ticketApproach.w-18,links.ticketApproach.right.at)");
+function press(key){crossing("setHeld('button','"+key+"');release('button')")}
+function advanceFrames(n){for(let i=0;i<n;i++)crossing('tick('+(now+=16)+')')}
+function checkCrossing(key,to){
+ const from=crossing('area');
+ crossing("setHeld('direction','"+key+"')");
+ for(let i=0;i<14&&!crossing('pendingTravel');i++)advanceFrames(1);
+ assert.ok(crossing('pendingTravel'));
+ crossing("release('direction')");
+ for(const expected of [from,to]){
+  assert.equal(crossing('area'),expected);
+  for(const button of ['m','a','b','m'])press(button);
+  assert.equal(crossing('screen'),'world');
+  const reload=boot().run;
+  assert.ok(reload("restoreLocation() && valid(player.x,player.y)"));
+  assert.equal(reload('area'),from,'save stays on the last settled side of the crossing');
+  advanceFrames(8);
+ }
+ assert.ok(crossing("!pendingTravel && valid(player.x,player.y) && !held.size && coins===17"));
+ const arrived=boot().run;
+ assert.ok(arrived('restoreLocation() && valid(player.x,player.y) && coins===17'));
+ assert.equal(arrived('area'),to);
+ press('m');assert.equal(crossing('screen'),'menu');
+ press('b');assert.equal(crossing('screen'),'world');
+}
+checkCrossing('r','schoolApproach');
+checkCrossing('l','ticketApproach');
+console.log('PASS Tickets and school both ways, rapid inputs and reload on both halves of each fade');

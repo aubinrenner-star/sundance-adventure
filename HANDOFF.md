@@ -16,3 +16,6 @@ Private preview only. Production remains Build 170 / Sites 172. Review the shop 
 
 ## Overnight review • Build 172
 Private game build 172 is separate from production Sites version 172, which still hosts game build 170. Review the counter failure return, Bag quantities and currency formatting with tests/audit-regressions.cjs and tests/font-gate.cjs. Keep the CSS with the item rows. No pricing, save format or dialogue pack changes. Check the current production build number and cache before integrating. Next check door input, locker and lift returns in overnight/QUEUE.md.
+
+## Overnight review • Build 173
+The café now accepts Down on the existing SHOP stair arrow. Keep the original A path, and check stairs in both directions when integrating. The shop list and detail controls now use the hint strip and the wallet shows coins explicitly. No approved prices, new geography, generated dialogue, saves or production manifest changed. See QA.md for the scripted staffed lift route and Chrome scope. Continue with Aubin’s ID, Owl visit and Gin in the private preview. No release to main authorized.

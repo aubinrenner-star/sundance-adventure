@@ -1,4 +1,5 @@
 # Change history
+- Build 173, overnight preview only. Walk down the Creekside shop stairs with Down, retain A in both directions, and show a single counter control hint with a readable coin balance.
 - Build 172, overnight preview only. Restore the highlighted counter item after insufficient funds, show food quantities in the list, and use Monogram and correct singular units for prices.
 - Build 171, overnight preview only. Keep failed sale feedback visible, return to the same shop row, show even trades and coin credits, and fit buyback and bundle names and prices on phones.
 - Build 170, integration ee1be8f and corrections a627c50. Aubin, cards, combined cache, save retry handling and regression maintenance. Published privately as Sites 172 from 142bf29f2d84bcb6fdcdcb5e4dc173d718691218. Includes the card display repair and full match test.
