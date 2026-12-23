@@ -116,7 +116,7 @@ let repeat=rideLesson(true);assert.ok(repeat.falls>0);assert.ok(repeat.pay>=0&&r
 assert.deepEqual(JSON.parse(cache.get('sundance-v10-progress')).lessonProgress,{solo:1,group:2});
 let finalCoins=run('coins');
 run("screen='quests';questView=0;cursor=0");assert.equal(run('groupedQuests().length'),0);run("change('r')");assert.equal(run('groupedQuests().length'),2);run("cursor=1;select()");assert.equal(run('screen'),'questDetail');run('back()');assert.equal(run('cursor'),1);run('close()');
-travel('right','landmarks');for(let dest of ['edge','owl','deli','gift']){walkTo(dest);run('close()');if(dest==='deli'||dest==='owl'){assert.equal(run('area'),dest==='deli'?'deliInterior':'owlInterior');run('move(0,1,30)');assert.equal(run('area'),'landmarks')}}travel('left','schoolApproach');
+travel('down','landmarks');for(let dest of ['owl','deli','gift']){walkTo(dest);run('close()');assert.equal(run('area'),dest+'Interior');run('move(0,1,30)');assert.equal(run('area'),'landmarks')}travel('left','schoolApproach');
 assert.equal(run('links.schoolApproach.up'),undefined);run("enter('rayBase',24,132)");run("toggleGear(starterItems[1])");assert.equal(run('equipped.pants'),false);
 walkTo('lift');assert.doesNotMatch(run('dialogue.join(" ")'),/bike helmet/i);run('cursor=1;select()');run("toggleGear(starterItems[6])");walkTo('lift');assert.match(run('dialogue[0]'),/snowboard/);run('close();toggleGear(starterItems[6])');
 run("screen='bag';bagCategory=2;cursor=1;select();select();back();back();close()");assert.equal(run('equipped.helmet'),true);
@@ -130,7 +130,7 @@ assert.equal(JSON.parse(cache.get('sundance-v10-progress')).coins,finalCoins);
 console.log('PASS v11: approved village, map zoom/caller/marker, students, café, categories and exclusive pants; touch controls; no spawn quest; day pass low funds and purchase; staff check-in and one-time reward; completed quests; parking coins; reversible paths and walk-through doors; wardrobe return, map, rentals, lift and lesson gates.');
 // Cocoa quest: two distinct kid replies were tested above; item use is contextual and one-time.
 travel('right','schoolApproach');walkTo('yurt');walkTo('yurtMom');run('select();select()');assert.equal(run('cocoaState'),1);
-walkTo('warmKid');assert.match(run('dialogue[0]'),/toes/);run('select()');walkTo('exit');travel('right','landmarks');walkTo('gift');run('select()');assert.equal(run('cocoaState'),2);
+walkTo('warmKid');assert.match(run('dialogue[0]'),/toes/);run('select()');walkTo('exit');travel('down','landmarks');walkTo('gift');walkTo('giftStaff');run('select()');assert.equal(run('cocoaState'),2);run('leaveGift()');
 run("screen='bag';bagCategory=4;cursor=bagItems().findIndex(i=>i.id==='cocoa');select();select()");assert.equal(run('cocoaState'),2);assert.equal(run('screen'),'item');run('close()');
 travel('left','schoolApproach');walkTo('yurt');walkTo('warmKid');assert.match(run('dialogue[0]'),/found it/);run('select()');walkTo('yurtMom');assert.match(run('dialogue[0]'),/hand it here/);run('select()');
 run("screen='bag';bagCategory=4;cursor=bagItems().findIndex(i=>i.id==='cocoa');select();select();back()");assert.equal(run('cocoaState'),2);assert.equal(run('screen'),'item');run('select();select();select()');assert.equal(run('cocoaState'),3);assert.equal(run('coins'),finalCoins+1);
@@ -285,7 +285,7 @@ run("select();select()");assert.equal(run('sunTotal()'),3);assert.notEqual(run('
 const sunCoins=run('coins');
 run("selected='sundollar';screen='item';select();renderOverlay()");
 assert.equal(run('screen'),'sunCard');assert.match(overlay.innerHTML,/Quantity: 3/);assert.match(overlay.innerHTML,/7 = Day Pass/);run('back()');assert.equal(run('screen'),'item');
-run("enter('landmarks',260,123);close();select();move(0,-1,100);cursor=1;select();select()");assert.equal(run('sunTotal()'),3);
+run("enter('landmarks',228,133);close();select();move(0,-1,100);cursor=1;select();select()");assert.equal(run('sunTotal()'),3);
 run("cursor=1;select()");assert.equal(run('sunTotal()'),3,'cancel is free');
 run("cursor=0;select();cursor=0;select()");assert.equal(run('sunTotal()'),2);assert.equal(run('coins'),sunCoins);assert.equal(run('food.cookie'),1);
 assert.equal(run("inventory().find(it=>it.id==='deli_treat').name"),'Deli Treat ×1');
@@ -352,7 +352,7 @@ assert.equal(run('chairPhase'),'midway');run('cursor=1;select();finishChair()');
 assert.equal(run("scenes.schoolApproach.entities.some(e=>e.type==='practice')"),false);
 assert.equal(run("villageArt.some(e=>e[0]==='rays-lift-sign.svg'&&e[1]===581)"),true);
 assert.equal(run("scenes.schoolApproach.signs.some(e=>/RAY’S LIFT/.test(e.text))"),false,"sprite lettering has no floating UI overlay");
-assert.equal(run('links.schoolApproach.right.at'),200);
+assert.equal(run('links.schoolApproach.right.at'),234);
 console.log('PASS named saves, run checks, liftie pass needed, shown, and working lift boarding.');
 
 assert.equal(run("winterPaths.toString().includes('ctx.fillRect(x-edge,y,w+2*edge,h)')"),true,'path borders never add a transverse cap');

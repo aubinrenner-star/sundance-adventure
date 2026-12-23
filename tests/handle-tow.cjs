@@ -20,7 +20,7 @@ function approach(type){
  for(let [x,y] of path){run('move('+x+'-player.x,'+y+'-player.y,Math.hypot('+x+'-player.x,'+y+'-player.y))')}
  assert.equal(run('nearest()?.type'),type,'actual A target');
 }
-approach('handleTowGate');run('select()');assert.equal(run('area'),'handleTow');assert.equal(run('valid(player.x,player.y)'),true);
+assert.equal(run("entities.some(e=>e.type==='handleTowGate')"),false);run("enter('schoolApproach',400,234);move(1,0,16)");assert.equal(run('area'),'handleTow');assert.equal(run('valid(player.x,player.y)'),true);
 assert.equal(run('scenes.handleTow.entities.some(e=>e.type==="ollie-kid")'),true);
 approach('ollie-kid');run('select()');assert.equal(run('ollieChecked'),true);assert.equal(run('coins'),10);
 run('close()');approach('handleTowLift');run('select()');assert.match(run('dialogue.join(" ")'),/Grab a handle/);run('select()');
@@ -33,5 +33,5 @@ let before=run('player.x');run('setHeld("left","l")');for(let i=0;i<8;i++)frame(
 run('setHeld("menu","m")');let y=run('player.y');for(let i=0;i<30;i++)frame();assert.equal(run('player.y'),y);run('release("menu");select()');
 for(let i=0;i<500&&run('handleTowPhase');i++)frame();assert.equal(run('handleTowPhase'),'');assert.equal(run('player.y'),216);assert.equal(run('coins'),10);assert.equal(run('lessonCount'),0);
 run('saveLocation()');assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,'handleTow');run('enter("ticketApproach",64,350);');cache.set('sundance-v10-location',JSON.stringify({area:'handleTow',x:96,y:216,villageReturn:{area:'ticketApproach',x:64,y:350}}));assert.equal(run('restoreLocation()'),true);assert.equal(run('area'),'handleTow');
-run('move(0,1,34)');assert.equal(run('area'),'schoolApproach');assert.equal(run('player.x'),278);assert.equal(run('valid(player.x,player.y)'),true);
-console.log('PASS reachable village Handle Tow gate, Ollie check-in, free timed surface lift, playable practice steering, pause, no payout, safe save/reload and exit');
+run('move(0,1,34)');assert.equal(run('area'),'schoolApproach');assert.equal(run('player.x'),392);assert.equal(run('valid(player.x,player.y)'),true);
+console.log('PASS reachable village Handle Tow fork, Ollie check-in, free timed surface lift, playable practice steering, pause, no payout, safe save/reload and exit');
