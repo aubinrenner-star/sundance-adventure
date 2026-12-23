@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),P=require('../dist/pipeline/engine.js'),fs=require('node:fs'),vm=require('node:vm');
-const loadout=P.TRICKS.filter(t=>!['tamedog','penguinslide'].includes(t.id)).map(t=>t.id), tick=(s,d)=>{for(let t=0;t<d;t+=.01)P.tick(s,.01)},tap=(s,k)=>{P.input(s,k,true);P.input(s,k,false)};
+const loadout=P.TRICKS.filter(t=>!['tamedog','penguinslide','tripod'].includes(t.id)).map(t=>t.id), tick=(s,d)=>{for(let t=0;t<d;t+=.01)P.tick(s,.01)},tap=(s,k)=>{P.input(s,k,true);P.input(s,k,false)};
 function carve(s,wall){let key=wall<0?'left':'right';P.input(s,key,true);let i=0;while(!s.air){P.tick(s,.01);assert.ok(++i<500,'automatic lip launch')}P.input(s,key,false);assert.equal(s.air.wall,wall);assert.equal(s.air.pick,true)}
 function land(s,choice=0){let q=s.air;const i=q.order.indexOf(loadout[choice]);assert.ok(i>=0);for(let j=0;j<i;j++)tap(s,'down');tap(s,'a');assert.equal(q.trick,loadout[choice]);assert.equal(q.pick,false);tick(s,q.duration*.82);tap(s,'b');assert.equal(q.land,'perfect');tick(s,q.duration*.5);assert.equal(s.air,null);assert.equal(s.crash,0)}
 assert.equal(P.LENGTH,4660);assert.equal(P.COINS.length,24);assert.equal(P.COINS.filter(c=>c.h===0).length,16);assert.equal(P.COINS.filter(c=>c.h>0).length,8);assert.ok(P.COINS.every((c,i)=>!i||c.d-P.COINS[i-1].d>=190));assert.ok(P.COINS.every(c=>c.d<P.LENGTH));
@@ -63,3 +63,15 @@ console.log('PASS momentum ramps, ~60s full runs, B landing only, fair dynamic w
 const beforeLeave=store.get('pipeline-demo-best-v3');el('m').onclick();assert.match(el('overlay').innerHTML,/Leave/);press('up');press('a');assert.equal(r('state.phase'),'intro');assert.equal(store.get('pipeline-demo-best-v3'),beforeLeave);console.log('PASS MENU Leave without score bank');
 function neutralWall(){const s=P.create([],123);s.slotCount=0;P.start(s);P.input(s,'right',true);for(let i=0;i<100&&!s.air;i++)P.tick(s,.02);P.input(s,'right',false);assert(s.air?.noTrick);return s}
 let neutral=neutralWall();while(neutral.air&&neutral.air.t/neutral.air.duration<neutral.air.landFrom+.03)P.tick(neutral,.02);P.input(neutral,'b',true);P.input(neutral,'b',false);while(neutral.air)P.tick(neutral,.02);assert.equal(neutral.health,5);assert.equal(neutral.falls,0);assert.equal(neutral.score,0);assert.equal(neutral.landed,0);assert.equal(Object.keys(neutral.landCounts).length,0);neutral=neutralWall();while(neutral.air)P.tick(neutral,.02);assert.equal(neutral.health,4);assert.equal(neutral.falls,1);assert.equal(neutral.score,0);console.log('PASS neutral B landing with no learned moves; missed still crashes');
+// The learned Tripod is a snowy-lip plant, not an air-height bonus.
+const td=P.create(['ollie','nosepress','tailpress','tripod'],123);P.start(td);carve(td,1);
+while(td.air.order[td.air.cursor]!=='tripod')tap(td,'down');tap(td,'a');assert.equal(td.air.trick,'tripod');
+tick(td,.25);assert.equal(P.currentHeight(td),0);assert.ok((td.air.landTo-td.air.landFrom)*td.air.duration<.4);
+while(td.air.t/td.air.duration<(td.air.landFrom+td.air.landTo)/2)P.tick(td,.01);
+tap(td,'b');assert.equal(td.air.land,'perfect');while(td.air)P.tick(td,.01);
+assert.equal(td.landCounts.tripod,1);assert.equal(td.score,95);assert.equal(td.falls,0);
+const tf=P.create(['ollie','nosepress','tailpress','tripod'],123);P.start(tf);carve(tf,-1);while(tf.air.order[tf.air.cursor]!=='tripod')tap(tf,'down');tap(tf,'a');while(tf.air)P.tick(tf,.01);assert.equal(tf.falls,1);assert.equal(tf.landCounts.tripod,undefined);
+console.log('PASS actual Pipeline D-pad Tripod selection, grounded snowy lip, 75 base+20 variety without aerial points, timed B and missed landing');
+
+const tripDraw=[];ctx.drawImage=im=>tripDraw.push(im.src);
+r('state=P.create(["ollie","nosepress","tailpress","tripod"],123);P.start(state);state.speed=40;state.x=.82;P.input(state,"right",true);P.tick(state,.01);P.input(state,"right",false);while(state.air.order[state.air.cursor]!=="tripod"){P.input(state,"down",true);P.input(state,"down",false)}P.input(state,"a",true);P.input(state,"a",false);for(let i=0;i<5;i++)P.tick(state,.05);render()');assert.ok(tripDraw.includes('../downhill/assets/tripod.png'));console.log('PASS Pipeline actual renderer uses original Tripod bitmap rather than placeholder pose');
