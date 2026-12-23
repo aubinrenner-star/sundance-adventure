@@ -183,11 +183,30 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
    if(halfpipe){features.push({id:id+'-wall-'+i,y,kind:'bump',offset:i%2?32:-32,width:13});}
    else features.push({id:id+'-feature-'+i,y,kind:park?(i%3===0?'rail':i%3===1?'box':'jump'):(i%3===0?'bump':'jump'),offset:i%2?12:-10,width:park?23:i%3===0?9:11});
   }
-  for(let y=112,i=0;y<length-30;y+=expert?72:wooded?95:120,i++){
-   if(features.some(f=>Math.abs(f.y-y)<23))continue;
-   const challenge=expert&&!halfpipe&&!flat&&!park&&mark&&id!=='snow-stake'&&!/^pipeline/.test(id);
-   const x=Math.max(22,Math.min(138,at(y)+(challenge?(i%2?15:-6):(i%2?33:-32)))),kind=halfpipe?'rock':wooded?'tree':/mogul/.test(terrain)?'mogul':expert?(i%2?'rock':'mogul'):'rock';
+  const regular=!halfpipe&&!park&&!/^pipeline/.test(id);
+  // Ordinary slopes get a progressively denser obstacle rhythm, without blocking the narrow optional trick lines.
+  // Choose each obstacle near its target distance, but leave 23 units around features and a reliable alternate lane.
+  const spacing=regular?({green:wooded?112:132,blue:90,black:73,'double-black':58}[difficulty]||132):(expert?72:wooded?95:120);
+  const addHazard=(y,i)=>{
+   const challenge=regular&&expert&&!flat&&mark&&id!=='snow-stake';
+   const side=i%2?1:-1,offset=challenge?(i%2?17:-12):regular&&difficulty==='blue'?side*24:i%2?33:-32;
+   const x=Math.max(22,Math.min(138,at(y)+offset)),kind=halfpipe?'rock':wooded?'tree':/mogul/.test(terrain)?'mogul':expert?(i%2?'rock':'mogul'):'rock';
    hazards.push({id:id+'-hazard-'+i,y,x,kind,r:expert?7:6});
+  };
+  if(regular){
+   // Allow a fast clean bypass on the side opposite the obstacle; same-grade wooded trails are still a little denser.
+   const count=Math.max(0,Math.floor((length-55)/spacing));
+   for(let i=0;i<count;i++){
+    const target=32+(i+.5)*(length-64)/count;
+    const candidates=[];
+    for(let y=Math.max(30,Math.round(target-33));y<=Math.min(length-30,Math.round(target+33));y++)
+     if((id!=='snow-stake'||Math.abs(170-y)>30)&&features.every(f=>Math.abs(f.y-y)>=23)&&hazards.every(h=>Math.abs(h.y-y)>=32))candidates.push(y);
+    candidates.sort((a,b)=>Math.abs(a-target)-Math.abs(b-target));
+    if(candidates.length)addHazard(candidates[0],i);
+   }
+  }else for(let y=112,i=0;y<length-30;y+=spacing,i++){
+   if(features.some(f=>Math.abs(f.y-y)<23))continue;
+   addHazard(y,i);
   }
   for(let y=37,i=0;y<length-35;y+=250,i++)coins.push({id:id+'-coin-'+i,y,x:Math.max(20,Math.min(140,at(y)+(i%2?-8:8)))});
   named[id]={...extra,id,name:s.name,difficulty,length,mark,centerline:line,wooded,trailHalfWidth:halfpipe?48:wooded?39:expert?43:55,features,hazards,coins,

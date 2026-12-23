@@ -45,7 +45,7 @@ for(const [key,route] of Object.entries(defs)){
    assert.equal(run('segment.id'),path[i]);
    for(let j=0;j<run('FEATURES.length');j++){
     const move=['ollie','nollie','nosepress','tailpress'][count++%4];
-    run('run.speed=48;enterFeature(FEATURES['+j+'],0);index=pickerSlots().indexOf('+JSON.stringify(move)+');commit(200);finishJump()');
+    run('run.speed=48;enterFeature(FEATURES['+j+'],0);index=pickerSlots().indexOf('+JSON.stringify(move)+');commit(200);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())');
    }
    run('for(const coin of COINS)checkTerrain(coin.x,coin.y-1,coin.x,coin.y+1)');
    if(i===path.length-1){run('run.elapsed=26;finish();finish()');break;}

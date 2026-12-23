@@ -12,7 +12,7 @@ msg({type:'sundance-run-init',runId:'r1',route:{id:'verified-run',name:'Verified
 assert.equal(run('initialized'),true);assert.equal(run('runId'),'r1');assert.equal(run('course.preview'),true);assert.equal(run('state.landings.ollie'),2);assert.equal(run('eq.board'),true);
 assert.match(el('ui').innerHTML,/Verified Run/);msg({type:'sundance-run-key',key:'b',down:true,runId:'r1'});msg({type:'sundance-run-key',key:'b',down:false,runId:'r1'});assert.equal(run('mode'),'ride');
 run('run.x=center(155);run.y=140;checkFeature(140,151,1000)');assert.equal(run('mode'),'air');
-run('index=pickerSlots().indexOf("ollie");commit(1600);updateChoice(2230)');assert.equal(run('state.landings.ollie'),3);assert.equal(run('run.score'),42);
+run('index=pickerSlots().indexOf("ollie");commit(1600);landTrick(jump.at+performDuration()*.79);updateChoice(jump.at+performDuration())');assert.equal(run('state.landings.ollie'),3);assert.equal(run('run.score'),42);
 run('run.x=center(340)-12;run.y=330;checkFeature(330,336,3000);index=pickerSlots().indexOf("ollie");commit(9000);updateChoice(9630)');assert.equal(run('run.falls'),1);
 run('run.crash=0;run.speed=32;checkTerrain(66,230,66,240);checkTerrain(66,230,66,240)');assert.equal(run('run.penalties'),25);assert.equal(run('run.hitHazards.size'),1);
 run('run.crash=0;checkTerrain(87,80,87,88);checkTerrain(87,80,87,88)');assert.equal(run('run.coins'),1);
@@ -43,7 +43,7 @@ run('updateFork(6500)');assert.equal(run('mode'),'fork');run('updateFork(7301)')
 
 // Repetition and speed scoring unchanged from Lab 07.
 run('initialized=false;exitSent=false;run=null;mode="set"');msg({type:'sundance-run-init',runId:'r3',route:{id:'test',name:'Fixture'},progress:trained});run('start()');
-for(let i=0;i<6;i++)run("mode='air';jump={feature:FEATURES["+i+"],opened:0,peak:12};index=pickerSlots().indexOf('nollie');commit(100);finishJump()");
+for(let i=0;i<6;i++)run("mode='air';jump={feature:FEATURES["+i+"],opened:0,peak:12};index=pickerSlots().indexOf('nollie');commit(100);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())");
 run('run.elapsed=20;finish()');assert.equal(run('run.trickScore'),182);assert.equal(run('run.speedScore'),60);assert.equal(run('run.score'),242);assert.equal(run('run.sunEarned'),0);
 assert.ok(!fs.readFileSync('dist/downhill/game.js','utf8').includes('localStorage'));
 assert.ok(fs.readFileSync('dist/downhill/index.html','utf8').includes('width="320" height="288"'));
@@ -64,7 +64,7 @@ if(fs.existsSync('dist/assets/trail-routes-v35.js')){
    let len=run('FEATURES.length');
    for(let i=0;i<len;i++){
     const id=['ollie','nollie','nosepress','tailpress'][count%4];
-    run('run.crash=0;run.speed=48;enterFeature(FEATURES['+i+'],0);index=pickerSlots().indexOf('+JSON.stringify(id)+');commit(500);finishJump()');count++;
+    run('run.crash=0;run.speed=48;enterFeature(FEATURES['+i+'],0);index=pickerSlots().indexOf('+JSON.stringify(id)+');commit(500);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())');count++;
    }
    if(run('segment.fork!==null')){
     run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');assert.equal(run('mode'),'fork');
@@ -120,7 +120,7 @@ run('checkTerrain(87,80,87,88)');assert.equal(run('run.coins'),1);assert.equal(r
 run('initialized=false;exitSent=false;run=null;mode="set"');
 msg({type:'sundance-run-init',runId:'clinic38',route:{id:'clinic-ollie',name:'Clinic'},progress:{version:8,slots:[null,null,null,null],learned:[]},clinicMove:'ollie',clinicNeeded:2,equipment:{}});
 assert.match(el('ui').innerHTML,/DANI’S CLINIC/);run('press("a")');
-for(let i=0;i<2;i++){run('run.crash=0;enterFeature({id:"practice'+i+'",y:'+(100+100*i)+',kind:"jump"},1000)');assert.equal(run('mode'),'demo');assert.match(el('ui').innerHTML,/WATCH DANI/);assert.equal(run('commit(1100)'),false);run('updateChoice(2200)');assert.equal(run('mode'),'demo');run('updateChoice(2450)');assert.equal(run('mode'),'air');assert.equal(run('jump.opened'),2450);run('commit(2550);finishJump()');}
+for(let i=0;i<2;i++){run('run.crash=0;enterFeature({id:"practice'+i+'",y:'+(100+100*i)+',kind:"jump"},1000)');assert.equal(run('mode'),'demo');assert.match(el('ui').innerHTML,/WATCH DANI/);assert.equal(run('commit(1100)'),false);run('updateChoice(2200)');assert.equal(run('mode'),'demo');run('updateChoice(2450)');assert.equal(run('mode'),'air');assert.equal(run('jump.opened'),2450);run('commit(2550);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())');}
 assert.equal(run('run.landCounts.ollie'),2);assert.equal(run('state.landings.ollie'),0);
 run('finish()');assert.match(el('ui').innerHTML,/clinic-confetti/);assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='clinic38').result.clinicLandings,2);
 assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='clinic38').result.coins,0);
@@ -138,7 +138,7 @@ for(let branch=0;branch<2;branch++){
   const current=run('segment.id'),features=run('FEATURES.length');
   for(let i=0;i<features;i++){
    const id=['ollie','nollie','nosepress','tailpress'][n++%4];
-   run('run.crash=0;run.speed=48;enterFeature(FEATURES['+i+'],0);index=pickerSlots().indexOf('+JSON.stringify(id)+');commit(400);finishJump()');
+   run('run.crash=0;run.speed=48;enterFeature(FEATURES['+i+'],0);index=pickerSlots().indexOf('+JSON.stringify(id)+');commit(400);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())');
   }
   if(run('segment.fork!==null')){
    run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');
@@ -241,7 +241,7 @@ for(let branch=0;branch<2;branch++){
   run('for(const coin of COINS)checkTerrain(coin.x,coin.y-1,coin.x,coin.y+1)');
   for(let i=0;i<features;i++){
    const move=['ollie','nollie','nosepress','tailpress'][n++%4];
-   run('run.crash=0;run.speed=48;enterFeature(FEATURES['+i+'],0);index=pickerSlots().indexOf('+JSON.stringify(move)+');commit(400);finishJump()');
+   run('run.crash=0;run.speed=48;enterFeature(FEATURES['+i+'],0);index=pickerSlots().indexOf('+JSON.stringify(move)+');commit(400);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())');
   }
   if(run('segment.fork!==null')){run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');assert.equal(run('mode'),'fork');if(seg==='navajo-cat-track'){assert.equal(run('forkChoice.limit'),null);assert.match(el('hint').textContent,/Continue to Outlaw Trail/);run('press("a")');assert.equal(run('segment.id'),'outlaw-upper')}else if(seg==='outlaw-trail'){run('press("a")');assert.equal(run('segment.id'),'stampede-merge')}else if(run('forkChoice.options.length')===1){assert.equal(run('forkChoice.limit'),null);run('press("a")')}else run('chooseFork('+branch+')')}
   else if(run('segment.next!==null'))run('travelTo(segment.next)');
@@ -311,7 +311,7 @@ console.log('PASS complete actual RAF-driven Navajo ski descent, no forced trans
 // Actual ordinary snowboard controls: Up tap vs hold and missed feature/coin reattempt.
 run('initialized=false;exitSent=false;paused=false;run=null;mode="set"');
 msg({type:'sundance-run-init',runId:'hop81',route:{id:'hop',name:'Hop Test',difficulty:'green',segments:[{id:'hill',name:'Hill',length:300,centerline:[{x:80,y:0},{x:80,y:300}],coins:[{id:'c',x:80,y:65}],features:[{id:'j',y:100,kind:'jump',offset:0,width:12}]}]},progress:trained,health:5});run('start();run.x=20;run.y=60;checkTerrain(20,60,20,70);run.y=70;checkFeature(90,96,1000);run.y=96');assert.equal(run('run.coins'),0);assert.equal(run('run.coinPassed.has("hill:c")'),true);assert.equal(run('run.used.has("hill:j")'),true);
-run('down("up");run.elapsed+=.7;run.speed=0;up("up")');assert.equal(run('run.hop'),null);run('down("up");up("up")');assert.ok(run('run.hop'));run('for(let i=0;i<10;i++)advanceUphillHop(.05)');assert.equal(run('run.hop'),null);assert.ok(run('run.y<95'));assert.equal(run('run.used.has("hill:j")'),false);run('run.x=80;checkFeature(90,96,1000)');assert.equal(run('mode'),'air');run('commit(1100);finishJump()');assert.equal(run('run.completedFeatures.has("hill:j")'),true);const hopScore=run('run.trickScore');run('down("up");up("up");for(let i=0;i<10;i++)advanceUphillHop(.05);checkFeature(90,96,1000);checkTerrain(80,60,80,70)');assert.equal(run('run.trickScore'),hopScore);assert.equal(run('run.coins'),0);assert.equal(run('mode'),'ride');console.log('PASS master Up hold/tap, backward missed feature retries, no duplicate trick or missed coin payouts');
+run('down("up");run.elapsed+=.7;run.speed=0;up("up")');assert.equal(run('run.hop'),null);run('down("up");up("up")');assert.ok(run('run.hop'));run('for(let i=0;i<10;i++)advanceUphillHop(.05)');assert.equal(run('run.hop'),null);assert.ok(run('run.y<95'));assert.equal(run('run.used.has("hill:j")'),false);run('run.x=80;checkFeature(90,96,1000)');assert.equal(run('mode'),'air');run('commit(1100);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())');assert.equal(run('run.completedFeatures.has("hill:j")'),true);const hopScore=run('run.trickScore');run('down("up");up("up");for(let i=0;i<10;i++)advanceUphillHop(.05);checkFeature(90,96,1000);checkTerrain(80,60,80,70)');assert.equal(run('run.trickScore'),hopScore);assert.equal(run('run.coins'),0);assert.equal(run('mode'),'ride');console.log('PASS master Up hold/tap, backward missed feature retries, no duplicate trick or missed coin payouts');
 // Lost-and-found: forward contact, one receipt, no route boundary or uphill retry.
 const lfRoute={id:'lost-fixture',name:'Lost fixture',difficulty:'green',segments:[{id:'rays-run',name:'Ray’s Run',length:240,centerline:[{y:0,x:80},{y:240,x:80}],next:'lower-stampede'},{id:'lower-stampede',name:'Lower Stampede',length:270,centerline:[{y:0,x:80},{y:270,x:80}]}]};
 function lfSetup(id,plan,route=lfRoute){run('initialized=false;exitSent=false;run=null;mode="set";paused=false;health=5;held.clear()');msg({type:'sundance-run-init',runId:id,route,progress:trained,lostFind:plan});run('start()')}
@@ -326,9 +326,46 @@ lfSetup('lf-toast',lfPlan);run('ftest=lostPosition();checkLost(ftest.x,ftest.y-1
 msg(ack,'https://evil.test');msg({...ack,runId:'wrong'});msg({...ack,itemId:'found-bra'});assert.equal(el('lost-toast').hidden,true);msg(ack);assert.equal(el('lost-toast').hidden,false);assert.match(el('lost-toast').innerHTML,/beanie\.png/);assert.match(el('lost-toast').innerHTML,/Lost Beanie/);assert.match(el('lost-toast').innerHTML,/Added to Bag/);const toastUntil=run('lostToastUntil');msg(ack);assert.equal(run('lostToastUntil'),toastUntil);run('show()');assert.equal(el('lost-toast').hidden,false);run('updateLostToast('+String(toastUntil)+')');assert.equal(el('lost-toast').hidden,true);assert.equal(run('mode'),'ride');console.log('PASS authenticated pickup toast, correct icon/name, duplicate and wrong receipt blocked, nonmodal independent of UI');
 const sr=JSON.parse(run('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35["bear-claw"])'));const srSeg=sr.segments.find(s=>s.id==='snow-stake');const sf=srSeg.features.find(f=>f.art==='snow-stump');assert.equal(srSeg.features.length,3);assert.equal(sf.id,'snow-stake-stump');assert.ok(sf.offset>25&&sf.width<16);assert.ok(srSeg.hazards.every(h=>Math.abs(h.y-sf.y)>30));assert.ok(srSeg.coins.every(c=>Math.abs(c.y-sf.y)>30));assert.ok(sr.segments.filter(s=>s.id!=='snow-stake').every(s=>s.features.every(f=>f.art!=='snow-stump')));
 function stumpSetup(id){run('initialized=false;exitSent=false;paused=false;run=null;mode="set"');msg({type:'sundance-run-init',runId:id,route:sr,progress:trained,health:5});run('start();setSegment("snow-stake");run.y=160;run.speed=44')}
-stumpSetup('stump-bypass');run('run.x=center(170);checkFeature(160,167,1000)');assert.equal(run('mode'),'ride');assert.equal(run('health'),5);assert.equal(run('run.score'),0);assert.ok(run('run.used.has("snow-stake:snow-stake-stump")'));run('run.y=175;beginUphillHop();for(let i=0;i<10;i++)advanceUphillHop(.05)');assert.equal(run('run.used.has("snow-stake:snow-stake-stump")'),false);run('run.x=center(170)+30;checkFeature(160,167,1000)');assert.equal(run('mode'),'air');assert.equal(run('jump.feature.art'),'snow-stump');assert.ok(run('jump.peak>peakHeight({kind:"jump"},run.speed)'));assert.match(el('ui').innerHTML,/STUMP JUMP/);run('index=pickerSlots().indexOf("ollie");commit(1100);finishJump()');assert.equal(run('run.completedFeatures.has("snow-stake:snow-stake-stump")'),true);const stumpPts=run('run.trickScore');run('beginUphillHop();for(let i=0;i<10;i++)advanceUphillHop(.05);run.x=center(170)+30;checkFeature(160,167,2000)');assert.equal(run('mode'),'ride');assert.equal(run('run.trickScore'),stumpPts);assert.equal(run('health'),5);assert.equal(run('run.coins'),0);assert.ok(fs.existsSync('dist/downhill/assets/snow-stump.png'));console.log('PASS Snow Stake optional right stump, large peak, no nearby hazard, bypass and missed approach retry, no duplicated successful trick');
+stumpSetup('stump-bypass');run('run.x=center(170);checkFeature(160,167,1000)');assert.equal(run('mode'),'ride');assert.equal(run('health'),5);assert.equal(run('run.score'),0);assert.ok(run('run.used.has("snow-stake:snow-stake-stump")'));run('run.y=175;beginUphillHop();for(let i=0;i<10;i++)advanceUphillHop(.05)');assert.equal(run('run.used.has("snow-stake:snow-stake-stump")'),false);run('run.x=center(170)+30;checkFeature(160,167,1000)');assert.equal(run('mode'),'air');assert.equal(run('jump.feature.art'),'snow-stump');assert.ok(run('jump.peak>peakHeight({kind:"jump"},run.speed)'));assert.match(el('ui').innerHTML,/STUMP JUMP/);run('index=pickerSlots().indexOf("ollie");commit(1100);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())');assert.equal(run('run.completedFeatures.has("snow-stake:snow-stake-stump")'),true);const stumpPts=run('run.trickScore');run('beginUphillHop();for(let i=0;i<10;i++)advanceUphillHop(.05);run.x=center(170)+30;checkFeature(160,167,2000)');assert.equal(run('mode'),'ride');assert.equal(run('run.trickScore'),stumpPts);assert.equal(run('health'),5);assert.equal(run('run.coins'),0);assert.ok(fs.existsSync('dist/downhill/assets/snow-stump.png'));console.log('PASS Snow Stake optional right stump, large peak, no nearby hazard, bypass and missed approach retry, no duplicated successful trick');
 
 const pFive=JSON.parse(run('JSON.stringify(cleanProgress({version:8,learned:["ollie","nollie","nosepress","tailpress","tamedog"],slots:["ollie","nollie","nosepress","tailpress"]}))'));assert.equal(pFive.slots.length,4);assert.ok(pFive.learned.includes('tamedog'));assert.equal(pFive.learned.length,5);const pTwo=JSON.parse(run('JSON.stringify(cleanProgress({version:8,learned:["ollie","nollie"],slots:["ollie","nollie",null,null],landings:{tamedog:8}}))'));assert.equal(pTwo.slots.filter(Boolean).length,2);assert.equal(pTwo.learned.includes('tamedog'),false);assert.equal(run('cleanProgress({version:8}).slots.length'),4);console.log('PASS four equipped slots, fifth known move retained in library, unearned tricks remain locked');
 
 run('state=cleanProgress({version:8,learned:["ollie","nollie","nosepress","tailpress","tamedog"],slots:["ollie","nollie","nosepress","tailpress"]});tamedogLocked=false;mode="set";index=0;openLibrary();libraryIndex=MOVES.findIndex(m=>m.id==="tamedog")');assert.equal(run('equip()'),true);assert.equal(run('state.slots.length'),4);assert.equal(run('state.learned.length'),5);assert.ok(run('state.slots.includes("tamedog")'));console.log('PASS library swap retains all five learned moves across four selected slots');
 run('initialized=false;exitSent=false;run=null;mode="set";paused=false;held.clear()');msg({type:'sundance-run-init',runId:'score-freeze-all',route:{id:'score-freeze',name:'Score Test',difficulty:'green'},progress:{version:8,learned:[...trained.learned,'tamedog'],slots:trained.slots,landings:{tamedog:2}},health:5,equipment:{}});run('start()');let freezeValues=[];for(let i=0;i<3;i++){freezeValues.push(run('trickValue(get("tamedog"))'));run('run.landCounts.tamedog=(run.landCounts.tamedog||0)+1;state.landings.tamedog++')}assert.deepEqual(freezeValues,[125,100,63]);console.log('PASS Pipeline nonprepared learned move freezes level at run start');
+
+// Build 149: all regular-run tricks require timed B on a real authenticated pad input.
+// Neither selection, no selection, nor an early/late B can create a clean landing.
+function landingSetup(id='ollie',difficulty='green',clinic=false){
+ run('initialized=false;exitSent=false;run=null;mode="set";paused=false;held.clear();last=0');
+ msg({type:'sundance-run-init',runId:'timed-landing',route:{id:'timed-landing',name:'Landing Test',difficulty,segments:[{id:'landing-test',name:'Landing Test',difficulty,length:300,features:[{id:'landing1',y:100,kind:'jump',offset:0,width:12}]}]},progress:{version:8,learned:clinic?[]:[id],slots:clinic?[]:[id]},...(clinic?{clinicMove:id,clinicNeeded:2}:{}),health:5});
+ run('start();run.x=center(100);run.y=90');t=1000;
+ assert.equal(run('checkFeature(90,96,1000)'),true);
+ if(clinic){assert.equal(run('mode'),'demo');t=2450;run('updateChoice(2450)')}
+ assert.equal(run('mode'),'air');
+}
+const padTap=(key)=>{msg({type:'sundance-run-key',runId:'timed-landing',key,down:true});msg({type:'sundance-run-key',runId:'timed-landing',key,down:false})};
+const landingClock=(fraction)=>{t=run('jump.at+performDuration()*'+fraction);run('updateChoice('+t+')')};
+for(const id of ['ollie','nollie','nosepress','tailpress','indy','front180','tripod','penguinslide','tamedog','back360']){
+ landingSetup(id);padTap('a');assert.equal(run('jump.clean'),false);assert.equal(run('run.trickScore'),0);assert.match(el('ui').innerHTML,/B in green/);
+ const middle=run('(landingBounds()[0]+landingBounds()[1])/2');
+ landingClock(middle);assert.equal(el('tameDogLabel').textContent,'B · LAND NOW');padTap('b');
+ assert.equal(run('jump.clean'),true);assert.equal(run('run.trickScore'),0);landingClock(1);
+ assert.equal(run('state.landings.'+id),1);assert.equal(run('health'),5);assert.ok(run('run.trickScore')>0);
+}
+const widths={};
+for(const grade of ['green','blue','black','double-black']){
+ widths[grade]={};
+ for(const id of ['ollie','front180','back360','tamedog']){
+  landingSetup(id,grade);padTap('a'); widths[grade][id]=run('(landingBounds()[1]-landingBounds()[0])*performDuration()');
+ }
+ assert.ok(widths[grade].ollie>widths[grade].front180);assert.ok(widths[grade].front180>widths[grade].back360);
+}
+for(const id of ['ollie','front180','back360','tamedog'])assert.ok(widths.green[id]>widths.blue[id]&&widths.blue[id]>widths.black[id]&&widths.black[id]>widths['double-black'][id]);
+for(const which of ['no B','early','late']){
+ landingSetup();padTap('a');if(which!=='no B'){landingClock(which==='early'?.1:.995);padTap('b');assert.equal(run('jump.clean'),false)}
+ landingClock(1);assert.equal(run('health'),4);assert.equal(run('state.landings.ollie'),0);assert.equal(run('run.trickScore'),0);
+}
+landingSetup();padTap('b');assert.equal(run('mode'),'ride');assert.equal(run('run.attempts'),0);assert.equal(run('health'),5);
+landingSetup();t=4000;run('updateChoice(4000)');assert.equal(run('mode'),'ride');assert.equal(run('run.attempts'),0);assert.equal(run('health'),5);
+landingSetup('ollie','green',true);padTap('a');assert.ok(run('(landingBounds()[1]-landingBounds()[0])*performDuration()')>widths.green.ollie);landingClock(1);run('finish()');assert.match(el('ui').innerHTML,/Practice again/);assert.doesNotMatch(el('ui').innerHTML,/clinic-confetti/);assert.equal(events.filter(e=>e.type==='sundance-run-complete'&&e.runId==='timed-landing').at(-1).result.clinicLandings,0);
+console.log('PASS all ten real D-pad/A/B trick landings, graded timing, early/late/no B failure, chooser timeout/skip harmless, clinic no premature unlock/confetti',JSON.stringify(widths));

@@ -10,7 +10,7 @@ function boot(file,extra={}){
 const n=(arr,id)=>arr.filter(x=>x===id).length;
 const d=boot('dist/downhill/game.js');d.r('initialize({runId:"audio",route:{id:"audio",name:"Audio test",segments:[{id:"rays-run",name:"Ray",length:240,centerline:[{x:80,y:0},{x:80,y:240}],features:[{id:"j",y:150,kind:"jump",offset:0,width:12}],coins:[{id:"c",x:80,y:50}]}]},progress:{version:8,learned:["ollie"],slots:["ollie"]},health:5});start()');
 d.r('run.x=80;checkTerrain(80,40,80,60);checkTerrain(80,40,80,60)');assert.equal(n(d.effects,'coin'),1);
-d.r('checkFeature(140,146,1000);commit(1000);updateChoice(1620);updateChoice(1680)');assert.equal(n(d.effects,'jump'),1);assert.equal(n(d.effects,'land'),1);assert.equal(n(d.effects,'trick-select'),1);
+d.r('checkFeature(140,146,1000);commit(1000);landTrick(jump.at+performDuration()*.79);updateChoice(jump.at+performDuration())');assert.equal(n(d.effects,'jump'),1);assert.equal(n(d.effects,'land'),1);assert.equal(n(d.effects,'trick-select'),1);
 d.r('wipeout("rock");wipeout("rock")');assert.equal(n(d.effects,'crash'),1);d.r('finish();finish()');assert.equal(n(d.effects,'run-complete'),1);assert.ok(d.scenes.every(s=>s==='downhill'));
 const p=boot('dist/pipeline/game.js',{Pipeline});assert.deepEqual(p.scenes,['pipeline']);
 p.r('state.phase="ride";state.x=.85;state.speed=50;state.armed=true;let audioBefore=pipeAudioSnapshot();state.held.add("right");P.tick(state,.05);pipeAudioChanges(audioBefore);audioBefore=pipeAudioSnapshot();pipeAudioChanges(audioBefore)');assert.equal(n(p.effects,'jump'),1);

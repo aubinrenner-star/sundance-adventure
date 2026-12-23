@@ -19,6 +19,7 @@ for(const key of Object.keys(P.profiles)){
   // Ride through using ordinary movement. No tricks forced: steer to center with same input handlers.
   let lastDir=null,loops=0;while(!['finish','rescue','exit'].includes(run('mode'))&&loops++<3500){
     let mode=run('mode');if(mode==='air'){if(lastDir){msg({type:'sundance-run-key',key:lastDir,down:false,runId:key+v});lastDir=null}run('index=pickerSlots().indexOf("ollie");commit(performance.now())')}
+    if(mode==='perform'&&v==='current'&&run('jump.selectionClean&&!jump.landed&&landingProgress()>=landingBounds()[0]&&landingProgress()<=landingBounds()[1]')){msg({type:'sundance-run-key',key:'b',down:true,runId:key+v});msg({type:'sundance-run-key',key:'b',down:false,runId:key+v})}
     if(mode==='ride'){let dx=run('center(Math.min(END,run.y+13))-run.x'),target=dx>4?'right':dx< -4?'left':null;if(lastDir!==target){if(lastDir)msg({type:'sundance-run-key',key:lastDir,down:false,runId:key+v});if(target)msg({type:'sundance-run-key',key:target,down:true,runId:key+v});lastDir=target}}
     w.advance();
   }
