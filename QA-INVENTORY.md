@@ -16,8 +16,8 @@ Static and initial-state discovery. Presence does not establish reachability or 
 - rentals — rentalStaff Ski Shop counter (129,86), exit Upstairs (201,160), changing Changing room (65,193), changing Changing room (42,222)
 - yurt — roster Supervisor desk (54,63), yurtMom Yurt Mom (116,111), warmKid Warming-up kid (108,58), firstAidStation First aid station (104,32), exit Exit (104,142)
 - lockerYurt — emptyLocker Staff locker (72,34), otherLocker Staff locker (72,48), emptyLocker Staff locker (72,62), emptyLocker Staff locker (118,34), emptyLocker Staff locker (118,48), locker Blake’s locker (118,62), baileysLocker Staff locker (165,34), emptyLocker Staff locker (165,48), emptyLocker Staff locker (165,62), microwave Microwave (48,96), wetBoot Wet boot (145,105), changing Changing room (153,112), exit Exit (104,142)
-- bunnyLesson — 
-- bunnyLong — 
+- bunnyLesson —
+- bunnyLong —
 - chair — unload Unload at top station (80,90)
 - midway — board Trail Map (193,72), trailPost Trail directions (259,70), nadia Nadia (390,81), nadia-student Ski student (356,81)
 - raySummit — summitPatrolDoor Ski Patrol first aid (120,72), summitPatroller Ski Patrol (100,106), board Trail Map (254,79), summitDirections Trail directions (188,98), summitBench Bench (246,107), summitTrail Navajo Cat Track (40,81), summitTrail Navajo Cat Track (40,149), summitTrail Mandan Hike (349,81), summitTrail Top Gun (348,146), summitTrail DiamondBack (349,113), summitTrail Beyond the Edge (135,219), summitTrail Wedding Ring (239,219)
@@ -97,21 +97,21 @@ Static and initial-state discovery. Presence does not establish reachability or 
 - gift-flask — Pocket Flask 4
 - gift-camera — Camera 8
 - gift-sunglasses — Sunglasses 5
-- ski_helmet — Ski Helmet 
-- ski_goggles — Ski Goggles 
-- riding_gloves — Riding Gloves 
-- snowboard_bindings — Snowboard Bindings 
-- pocket_wax — Pocket Wax 
-- insulated_jacket — Insulated Jacket 
-- snow_pants — Snow Pants 
-- avalanche_pack_kit — Avalanche Pack Kit 
-- ski_boots — Ski Boots 
-- snowboard_boots — Snowboard Boots 
-- shop_skis — Skis 
-- ski_poles — Ski Poles 
-- all_mountain_snowboard — All-Mountain Snowboard 
-- splitboard — Splitboard 
-- wormie — Worm 
+- ski_helmet — Ski Helmet
+- ski_goggles — Ski Goggles
+- riding_gloves — Riding Gloves
+- snowboard_bindings — Snowboard Bindings
+- pocket_wax — Pocket Wax
+- insulated_jacket — Insulated Jacket
+- snow_pants — Snow Pants
+- avalanche_pack_kit — Avalanche Pack Kit
+- ski_boots — Ski Boots
+- snowboard_boots — Snowboard Boots
+- shop_skis — Skis
+- ski_poles — Ski Poles
+- all_mountain_snowboard — All-Mountain Snowboard
+- splitboard — Splitboard
+- wormie — Worm
 
 ## Quest and system functions
 
@@ -762,6 +762,7 @@ Static and initial-state discovery. Presence does not establish reachability or 
 - font-gate.cjs
 - game-flow.cjs
 - general-store-stock.cjs
+- gin-layout.cjs
 - handle-tow.cjs
 - hourly-audit.cjs
 - inline-trail-map.cjs

@@ -1,5 +1,5 @@
 # Change history
-- Build 170 candidate, integration ee1be8f and corrections a627c50. Aubin, cards, combined cache, save retry handling and regression maintenance. Sites version pending.
+- Build 170, integration ee1be8f and corrections a627c50. Aubin, cards, combined cache, save retry handling and regression maintenance. Published privately as Sites 172 from 142bf29f2d84bcb6fdcdcb5e4dc173d718691218. Includes the card display repair and full match test.
 - Build 169, Sites 171, a9dd0a88717e45b4d0318c551c7f3286be12a8b7. Locker and notification repairs, loading guard and lesson HUD.
 - Build 168, Sites 170, 9575e2cbda463b0237757f9422deb7fdcaae84e6. Owl Bar and terrain park.
 ## Prior Git releases
