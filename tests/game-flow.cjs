@@ -655,7 +655,11 @@ run("applyRunHealth(2);render()");assert.equal(run("document.querySelector('.hea
 walkTo('summitPatroller');assert.equal(run('dialogue[0]'),'You’re beat up. Head inside.');assert.equal(run('responses[0].label'),'Will do.');run('select()');assert.equal(run('patrolChatterStage'),0);
 run("openMenu();renderOverlay()");assert.match(overlay.innerHTML,/Health: 2 of 5/);assert.equal((overlay.innerHTML.match(/health-heart filled/g)||[]).length,2);
 run("cursor=mainItems.indexOf('Trick Log');select();renderOverlay()");
-assert.match(overlay.innerHTML,/TRICK LOG.*Best run.*Ollie.*Nose Press.*Frontside 180.*Future friend encounter.*Tame Dog.*Brett/);
+assert.match(overlay.innerHTML,/TRICK LOG.*Learned 2.*Locked 8.*Best.*Ollie.*Nose Press/);
+assert.doesNotMatch(overlay.innerHTML,/Frontside 180|Tame Dog/);
+run("change('r');renderOverlay()");
+assert.match(overlay.innerHTML,/TRICK LOG.*Frontside 180.*Future friend encounter.*Tame Dog.*Brett/);
+assert.doesNotMatch(overlay.innerHTML,/<strong>Ollie<\/strong>/);
 run("back();close();player.x=summitDoor.x;player.y=summitDoor.y+8;move(0,-1,4);render()");
 assert.equal(run('area'),'raySummit');assert.equal(run('screen'),'world','patrol door heals without an interior or dialogue');
 assert.equal(run('health'),2);assert.equal(run('player.y'),run('summitDoor.exitY'));assert.equal(run('player.facing'),'d');

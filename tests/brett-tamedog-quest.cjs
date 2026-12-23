@@ -54,3 +54,17 @@ for(const accept of [false,true]){
  assert.equal(r('downhillSession.id'),id);assert.equal(r('downhillSession.paused'),false);r('detachDownhill()');
 }
 console.log('PASS optional park prompt/skip/entry, Brett results, end-of-park world and same-frame resume with separate mastery');
+// Trick Log is grouped by actual unlock state; left/right moves between visible tabs.
+r("downhillProgress.learned=['ollie','tamedog'];downhillProgress.slots=['ollie','tamedog',null,null];openMenu();cursor=mainItems.indexOf('Trick Log');select()");
+assert.equal(r('trickView'),0);assert.equal(r('count()'),2);assert.match(r('trickLogHTML()'),/Learned 2/);assert.match(r('trickLogHTML()'),/Locked 8/);assert.doesNotMatch(r('trickLogHTML()'),/Nose Press/);
+r("change('d')");assert.equal(r('cursor'),1);r("change('r')");assert.equal(r('trickView'),1);assert.equal(r('cursor'),0);assert.equal(r('count()'),8);assert.doesNotMatch(r('trickLogHTML()'),/Tame Dog/);assert.match(r('trickLogHTML()'),/Nose Press/);
+r("change('l')");assert.equal(r('count()'),2);r("back();cursor=mainItems.indexOf('Trick Log');select()");assert.equal(r('trickView'),0);
+r("downhillProgress.learned=[]");assert.equal(r('count()'),0);assert.match(r('trickLogHTML()'),/No learned tricks yet/);
+console.log('PASS Learned/Locked tabs, real D-pad filtering, empty group, correct count, default learned and no mixed rows.');
+// Explicit advanced legacy Brett phase must not disappear from the active quest list.
+for(const phase of ['celebrate','lessonDone','oweBeer']){
+ cache.set('sundance-v10-progress',JSON.stringify({brettQuest:{phase,venue:'bearclaw'}}));
+ p=boot();r=p.run;assert.equal(r('brettQuest.phase'),phase);assert.equal(r('knownQuests().find(x=>x.giver==="Brett").status'),'Active');r('questView=0');assert.ok(r('groupedQuests().some(x=>x.giver==="Brett")'));
+}
+cache.clear();p=boot();r=p.run;enterOffer();pages();assert.match(r('responses[0].label'),/Tell me the challenge/);r('select()');pages();assert.equal(r('brettQuest.phase'),'unoffered');assert.match(r('responses[0].label'),/Accept challenge/);r('select()');r('questView=0');assert.ok(r('groupedQuests().some(x=>x.giver==="Brett")'));p=boot();r=p.run;assert.ok(r('groupedQuests().some(x=>x.giver==="Brett")'));
+console.log('PASS Brett explicit accept wording, persisted active quest after reload, and old advanced-phase migration.');
