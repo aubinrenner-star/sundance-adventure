@@ -89,6 +89,8 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
  // Jake's skier-right lane reaches its chair; its other lane / Rollers feed the lower Stampede corridor.
  Object.assign(specs['maverick-middle'],{fork:pick(300,[['Lower Village','blue','left','maverick-village'],['Jake’s Lift','blue','right','maverick-jakes']],'maverick-jakes')});
  specs['maverick-village'].next='stampede-low-link';specs.rollers.next='stampede-low-link';
+ // Rollers is a separate named blue run, not the Maverick terrain park. Use natural snow rollers only.
+ specs.rollers.terrain='rolling slope';specs['rollers-approach'].terrain='rolling slope';
  define('stampede-low-link','Stampede','green',[[355,882],[349,916],[345,936]],125,'stampede','slow',{next:'lower-stampede'});
  // Roundup from the Mandan side joins Stampede ABOVE its Center Aisle fork.
  specs['roundup-merge'].next='stampede-after-roundup';

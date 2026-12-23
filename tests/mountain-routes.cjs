@@ -9,6 +9,8 @@ assert.equal(events[0].type,'sundance-run-ready');
 const msg=(m,origin='https://example.test',source=parent)=>listener.message({origin,source,data:m});
 vm.runInContext(fs.readFileSync('dist/assets/trail-routes-v35.js','utf8'),c);
 const defs=JSON.parse(run('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35)'));
+for(const id of ['rollers','rollers-approach']){const seg=Object.values(defs).flatMap(r=>r.segments).find(s=>s.id===id);assert.ok(seg&&seg.features.length);assert.ok(seg.features.every(f=>['bump','jump'].includes(f.kind)),id+' must be snow rollers, not rail/box park');}
+console.log('PASS Rollers and approach use ordinary optional snow features; route unchanged');
 let tested=0;
 const areas=new Set(['redsBase','redsSummit','jakesUpper','jakesLower','flatheadUpper','flatheadLower','midway','schoolApproach','mandanHikeBase']);
 function paths(r){
