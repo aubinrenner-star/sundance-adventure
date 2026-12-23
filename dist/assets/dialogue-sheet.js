@@ -367,7 +367,7 @@ const sundanceDialogueRows=Object.freeze({
   "cam.trip.gearMissing": "Cam: You still need a splitboard and avalanche kit.",
   "cam.trip.summit": "Cam: Ready for the Mandan hike?",
   "cam.trip.hike": "Let’s splitboard.",
-  "cam.trip.complete": "Thanks, man. I’m going to go do a couple more runs.",
+  "cam.trip.complete": "Thanks, man! That was fun.",
   "cam.trip.descend": "Cam: Let’s ride down together!",
   "cam.trip.carry": "Cam: I’m sticking to splitboarding. I’ll catch you later.",
   "cam.trip.ditched": "You ditched me! Want to go again?",
@@ -412,6 +412,10 @@ const sundanceDialogueRows=Object.freeze({
   "owl.drink.keep": "Keep in Bag",
   "owl.drink.woozy": "You’re a little wobbly. Steering will be harder for a bit.",
   "owl.drink.done": "You finish your drink.",
-  "owl.drink.failed": "Could not save your drink. Try again."
+  "owl.drink.failed": "Could not save your drink. Try again.",
+  "cam.trip.close": "Phew, that was close!",
+  "cam.trip.laterRuns": "I’m going to go do a couple more runs.",
+  "cam.trip.penguin": "Check this out. Penguin Slide! Slide on your belly, board up, then get back on your feet.",
+  "cam.trip.caught": "Well, that didn’t go as planned. Meet me back at the fire pit if you want to try again."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}

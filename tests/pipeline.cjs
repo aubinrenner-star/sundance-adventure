@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),P=require('../dist/pipeline/engine.js'),fs=require('node:fs'),vm=require('node:vm');
-const loadout=P.TRICKS.filter(t=>t.id!=='tamedog').map(t=>t.id), tick=(s,d)=>{for(let t=0;t<d;t+=.01)P.tick(s,.01)},tap=(s,k)=>{P.input(s,k,true);P.input(s,k,false)};
+const loadout=P.TRICKS.filter(t=>!['tamedog','penguinslide'].includes(t.id)).map(t=>t.id), tick=(s,d)=>{for(let t=0;t<d;t+=.01)P.tick(s,.01)},tap=(s,k)=>{P.input(s,k,true);P.input(s,k,false)};
 function carve(s,wall){let key=wall<0?'left':'right';P.input(s,key,true);let i=0;while(!s.air){P.tick(s,.01);assert.ok(++i<500,'automatic lip launch')}P.input(s,key,false);assert.equal(s.air.wall,wall);assert.equal(s.air.pick,true)}
 function land(s,choice=0){let q=s.air;const i=q.order.indexOf(loadout[choice]);assert.ok(i>=0);for(let j=0;j<i;j++)tap(s,'down');tap(s,'a');assert.equal(q.trick,loadout[choice]);assert.equal(q.pick,false);tick(s,q.duration*.82);tap(s,'b');assert.equal(q.land,'perfect');tick(s,q.duration*.5);assert.equal(s.air,null);assert.equal(s.crash,0)}
 assert.equal(P.LENGTH,4660);assert.equal(P.COINS.length,24);assert.equal(P.COINS.filter(c=>c.h===0).length,16);assert.equal(P.COINS.filter(c=>c.h>0).length,8);assert.ok(P.COINS.every((c,i)=>!i||c.d-P.COINS[i-1].d>=190));assert.ok(P.COINS.every(c=>c.d<P.LENGTH));

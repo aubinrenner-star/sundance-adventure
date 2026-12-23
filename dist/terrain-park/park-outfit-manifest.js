@@ -740,6 +740,67 @@ window.ParkOutfitManifest={
       "baselineExact": true,
       "issues": [],
       "approval": "approved rear pose by Aubin Dec 22"
+    },
+    "rear-penguinslide": {
+      "size": [
+        112,
+        120
+      ],
+      "anchor": [
+        56,
+        110
+      ],
+      "defaults": {
+        "jacket": "jacket",
+        "pants": "pants",
+        "gloves": "gloves",
+        "boots": "boots",
+        "bindings": "bindings",
+        "board": "board",
+        "helmet": null,
+        "goggles": null,
+        "body": null
+      },
+      "order": [
+        "body",
+        "jacket",
+        "pants",
+        "gloves",
+        "boots",
+        "bindings",
+        "board",
+        "helmet",
+        "goggles"
+      ],
+      "layers": {
+        "body": "assets/outfits/penguin/default-body.png",
+        "jacket": "assets/outfits/penguin/default-jacket.png",
+        "pants": "assets/outfits/penguin/default-pants.png",
+        "gloves": "assets/outfits/penguin/default-gloves.png",
+        "boots": "assets/outfits/penguin/default-boots.png",
+        "bindings": "assets/outfits/penguin/default-bindings.png",
+        "board": "assets/outfits/penguin/default-board.png",
+        "helmet": "assets/outfits/penguin/default-helmet.png",
+        "goggles": "assets/outfits/penguin/default-goggles.png"
+      },
+      "options": {
+        "insulated_jacket": "assets/outfits/penguin/option-insulated-jacket.png",
+        "blackpants": "assets/outfits/penguin/option-blackpants.png",
+        "snow_pants": "assets/outfits/penguin/option-snow-pants.png",
+        "riding_gloves": "assets/outfits/penguin/option-riding-gloves.png",
+        "snowboard_boots": "assets/outfits/penguin/option-snowboard-boots.png",
+        "all_mountain_snowboard": "assets/outfits/penguin/option-all-mountain-snowboard.png",
+        "splitboard": "assets/outfits/penguin/option-splitboard.png",
+        "snowboard_bindings": "assets/outfits/penguin/option-snowboard-bindings.png",
+        "helmet": "assets/outfits/penguin/option-bike-helmet.png",
+        "ski_helmet": "assets/outfits/penguin/option-ski-helmet.png",
+        "goggles": "assets/outfits/penguin/option-fog-machines-goggles.png",
+        "ski_goggles": "assets/outfits/penguin/option-ski-goggles.png"
+      },
+      "bare": {},
+      "baselineExact": true,
+      "issues": [],
+      "approval": "approved Penguin Slide pose, single contact sprite"
     }
   }
 };

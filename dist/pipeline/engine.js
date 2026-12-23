@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 const LENGTH=4660,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-const TRICKS=[{id:'ollie',name:'Ollie',points:45},{id:'nollie',name:'Nollie',points:60},{id:'nosepress',name:'Nose Press',points:75},{id:'tailpress',name:'Tail Press',points:90},{id:'tamedog',name:'Tame Dog',points:125}];
+const TRICKS=[{id:'ollie',name:'Ollie',points:45},{id:'nollie',name:'Nollie',points:60},{id:'nosepress',name:'Nose Press',points:75},{id:'tailpress',name:'Tail Press',points:90},{id:'penguinslide',name:'Penguin Slide',points:75},{id:'tamedog',name:'Tame Dog',points:125}];
 // One deliberately spaced collectible every 194 distance units; two ground
 // coins for each airborne coin, with only four directly on the center line.
 const COINS=Array.from({length:24},(_,i)=>{
@@ -10,7 +10,7 @@ const COINS=Array.from({length:24},(_,i)=>{
  const n=i-Math.floor(i/3);return{id:i,d,x:[0,-.44,.48,-.26,.26,-.52,0,.43][n%8],h:0}
 });
 function momentum(s){const p=clamp(s.distance/LENGTH,0,1);return {p,lateral:1.15+.75*p,response:4+2.2*p,returnV:.78+.45*p,recovery:.72+.44*p,target:48+46*p,cap:60+54*p,accel:.85+.25*p}}
-function create(slots=[],seed=(Date.now()>>>0)){return {seed:seed||1,lastPicker:null,feedback:"",feedbackTime:0,phase:'intro',health:5,rescue:null,flow:0,slotCount:4,landCounts:{},slots:[...slots],distance:0,speed:38,x:0,v:0,edgeTime:0,air:null,crash:0,falls:0,score:0,landed:0,missed:0,sloppy:0,bestCombo:0,combo:0,lastWall:0,lastTrick:null,variety:new Set(),coins:new Set(),peak:0,held:new Set(),message:'',messageTime:0,time:0,armed:true,brettChallengeActive:false,tamedogLocked:false,brettOutcome:null}}
+function create(slots=[],seed=(Date.now()>>>0)){return {seed:seed||1,lastPicker:null,feedback:"",feedbackTime:0,phase:'intro',health:5,rescue:null,flow:0,slotCount:4,landCounts:{},slideUntil:0,slots:[...slots],distance:0,speed:38,x:0,v:0,edgeTime:0,air:null,crash:0,falls:0,score:0,landed:0,missed:0,sloppy:0,bestCombo:0,combo:0,lastWall:0,lastTrick:null,variety:new Set(),coins:new Set(),peak:0,held:new Set(),message:'',messageTime:0,time:0,armed:true,brettChallengeActive:false,tamedogLocked:false,brettOutcome:null}}
 function feedback(s,text){s.feedback=text;s.feedbackTime=.8}
 function rng(s){let x=s.seed;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0;return s.seed/4294967296}
 function shufflePicker(s){let previous=s.lastPicker||s.slots,order;
@@ -29,7 +29,7 @@ function takeBrettOutcome(s){const result=s.brettOutcome;s.brettOutcome=null;ret
 // A Tame Dog chosen late still gets a complete readable roll before the green zone.
 // Other moves retain exactly their original timing.
 function chooseTrick(s,q,id){if(id==='tamedog'&&s.tamedogLocked)return false;
- q.trick=id;q.pick=false;q.chosenAt=q.t;
+ if(id==='penguinslide'&&!s.slots.includes(id))return false;q.trick=id;q.pick=false;q.chosenAt=q.t;
  if(id==='tamedog'){const start=q.duration*q.landFrom,end=q.duration*q.landTo,shift=Math.max(0,q.t+1.05-start);q.chosenProgress=q.t/q.duration;q.duration+=shift;q.rollEnd=start+shift;q.landFrom=q.rollEnd/q.duration;q.landTo=(end+shift)/q.duration}
  return true
 }
@@ -49,9 +49,9 @@ function tick(s,dt){if(s.phase!=='ride')return;dt=clamp(dt,0,.06);let prev=s.dis
    collect(s,prev);
    if(q.t>=q.duration){s.x=q.wall*.70;s.v=-q.wall*momentum(s).returnV;s.air=null;
      resolveBrett(s,q,!!q.trick&&q.land==='perfect');
-     if(q.trick&&q.land==='perfect'){
+     if(q.trick&&q.land==='perfect'){if(q.trick==='penguinslide')s.slideUntil=s.time+.9;
       const alternating=s.lastWall===-q.wall;s.combo=alternating?s.combo+1:1;s.flow=alternating?Math.min(16,s.flow+4):Math.min(4,s.flow+2);s.lastWall=q.wall;s.bestCombo=Math.max(s.bestCombo,s.combo);s.landed++;s.landCounts[q.trick]=(s.landCounts[q.trick]||0)+1;
-      let move=TRICKS.find(t=>t.id===q.trick),novel=!s.variety.has(q.trick),repeat=s.lastTrick===q.trick;let points=Math.round((move.points+q.peak*28+Math.max(0,s.combo-1)*35+(novel?20:0))*(repeat?.72:1));s.score+=points;s.variety.add(q.trick);s.lastTrick=q.trick;s.speed=clamp(s.speed+(alternating?12:7),30,momentum(s).cap);feedback(s,'NICE!');cue(s,'+'+points+' · Combo ×'+s.combo)
+      let move=TRICKS.find(t=>t.id===q.trick),novel=!s.variety.has(q.trick),repeat=s.lastTrick===q.trick;let points=Math.round((move.points+(q.trick==='penguinslide'?0:q.peak*28)+Math.max(0,s.combo-1)*35+(novel?20:0))*(repeat?.72:1));s.score+=points;s.variety.add(q.trick);s.lastTrick=q.trick;s.speed=clamp(s.speed+(q.trick==='penguinslide'?0:alternating?12:7),30,momentum(s).cap);feedback(s,'NICE!');cue(s,'+'+points+' · Combo ×'+s.combo)
      }else {s.missed++;fall(s,q.trick?'Missed landing':'Missed trick')}
 
    }
@@ -65,7 +65,7 @@ function tick(s,dt){if(s.phase!=='ride')return;dt=clamp(dt,0,.06);let prev=s.dis
    s.x=clamp(s.x+s.v*dt,-1,1);s.distance+=s.speed*dt;
    if(Math.abs(s.x)<.55)s.armed=true;
    collect(s,prev);
-   if(s.armed&&Math.abs(s.x)>.78&&dir===Math.sign(s.x))launch(s);
+   if(s.time>=s.slideUntil&&s.armed&&Math.abs(s.x)>.78&&dir===Math.sign(s.x))launch(s);
    if(s.armed&&Math.abs(s.x)>.93&&dir===Math.sign(s.x)){s.edgeTime+=dt;if(s.edgeTime>.9)fall(s,'Clipped the lip')}else s.edgeTime=0;
  }
  if(s.phase==='ride'&&s.distance>=LENGTH&&!s.air){s.distance=LENGTH;s.phase='finish';s.held.clear()}

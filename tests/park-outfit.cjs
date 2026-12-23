@@ -5,14 +5,14 @@ assert.equal(C.draw('rear-downhill',base),base);const prior={...Object.fromEntri
 ;(async()=>{
  const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),{createCanvas,loadImage}=require('@napi-rs/canvas');
  const root='dist/terrain-park',scope={window:{}};vm.runInNewContext(fs.readFileSync(root+'/park-outfit-manifest.js','utf8'),scope);const manifest=scope.window.ParkOutfitManifest;
- assert.equal(Object.keys(manifest.poses).length,12);
+ assert.equal(Object.keys(manifest.poses).length,13);
  let files=new Set();for(const p of Object.values(manifest.poses)){assert.ok(p.baselineExact);for(const paths of [p.layers,p.options])for(const f of Object.values(paths))files.add(f)}
  const imgs=new Map(await Promise.all([...files].map(async f=>{let im=await loadImage(path.join(root,f));Object.defineProperty(im,'naturalWidth',{value:im.width});Object.defineProperty(im,'naturalHeight',{value:im.height});Object.defineProperty(im,'complete',{value:true});return [f,im]})));
  const warnings=[]; const compositor=O.createCompositor(manifest,{loadImage:f=>imgs.get(f),canvasFactory:()=>createCanvas(112,120),onGap:k=>warnings.push(k)});
  const upgrades={insulated_jacket:true,blackpants:true,riding_gloves:true,snowboard_boots:true,snowboard_bindings:true,splitboard:true,ski_helmet:true,ski_goggles:true};
  compositor.setEquipment(upgrades);
  for(const [pose,p] of Object.entries(manifest.poses)){const original=await loadImage(root+'/assets/'+pose+'.png');const rendered=compositor.draw(pose,original);assert.notEqual(rendered,original);assert.equal(rendered.width,112);assert.equal(rendered.height,120);const data=rendered.getContext('2d').getImageData(0,0,112,120).data;assert.ok(data.some((v,i)=>i%4===3&&v>0));assert.ok(compositor.preview(pose,original).startsWith('data:image/png'));if(pose==='rear-slide') fs.writeFileSync('/tmp/park-slide-equipped.png',rendered.toBuffer('image/png'))}
- assert.deepEqual(warnings,[]);assert.ok(compositor.coverage().every(k=>k.includes(': no ')),'every current supported equipped snowboarding item has pose coverage');console.log('PASS twelve real PNG outfit compositions, exact declared baseline, 12 options per pose, all equipped current board gear; unreleased bare-body geometry explicitly flagged');
+ assert.deepEqual(warnings,[]);assert.ok(compositor.coverage().every(k=>k.includes(': no ')),'every current supported equipped snowboarding item has pose coverage');console.log('PASS thirteen real PNG outfit compositions, exact declared baseline, 12 options per pose, all equipped current board gear; unreleased bare-body geometry explicitly flagged');
 })().catch(e=>{console.error(e);process.exitCode=1})
 // Slow-network regression: no partially composed image may lose the equipped helmet.
 {const manifest={poses:{'rear-downhill':{...p,defaults:{helmet:null},layers:{body:'neutral-body'},options:{helmet:'helmet-neutral'}},'rear-tailpress':{...p,defaults:{helmet:null},layers:{body:'press-body'},options:{helmet:'helmet-press'}}}};

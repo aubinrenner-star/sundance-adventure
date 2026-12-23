@@ -804,7 +804,7 @@ const quitMoney=run('coins');run('pauseChase();cursor=1;select()');assert.equal(
 run('startBootHillChase();chaseSession.frame.contentWindow={postMessage:()=>{}}');
 const chaseMoney=run('coins'),chaseHealth=run('health');
 run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{type:'sundance-chase-complete',outcome:'caught'}})");
-assert.equal(run('area'),'schoolApproach');assert.equal(run('coins'),chaseMoney);assert.equal(run('health'),chaseHealth);assert.equal(run('chaseSession'),null);
+assert.equal(run('area'),'schoolApproach');assert.equal(run('coins'),Math.max(0,chaseMoney-5));assert.equal(run('health'),chaseHealth);assert.equal(run('chaseSession'),null);
 console.log('PASS expansion: all seven hubs, four lift rides and reloads, station-specific results/saves, both Mandan hike directions, and Boot Hill return without reward duplication.');
 
 // Check every terminal's bank, exact arrival coordinates, collision, and persisted location with
