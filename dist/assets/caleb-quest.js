@@ -1,0 +1,83 @@
+'use strict';
+// Caleb's rental shift. State (calebShift) lives in the main save:
+// 0 not accepted · 1 accepted · 2 rentals sorted · 3 Caleb thanked Blake.
+// Move Caleb here (hub pixel coordinates).
+const CALEB_SPOT={area:'jakesUpper',x:150,y:168};
+// Aubin's approved lines, one click each.
+const CALEB_LINES={
+ hello:['Hey, Blake!','Want to take a run?','I still have to sort the rentals.'],
+ cover:'I can cover for you.',later:'Maybe later.',really:'Really?',tell:'Tell them you’re there for my shift.',deal:'Deal.',
+ shiftReply:'I’m here for Caleb’s shift.',start:'Start sorting',notYet:'Not yet.',
+ // PLACEHOLDER wording, awaiting Aubin's approval.
+ shop:['Caleb’s shift? Great.','These rentals need sorting.','Turn the gear and fit it together.','A full row gets put away. Sort eight rows.'],
+ thanks:['Thanks, Blake!','Want to ride Jamie’s or Junior’s together?']
+};
+let calebSession=null,calebSequence=0;
+const calebKeys={u:'up',d:'down',l:'left',r:'right',a:'a',b:'b',m:'menu'};
+const calebArt=typeof Image==='undefined'?null:new Image();if(calebArt)calebArt.src='assets/characters/standing/caleb-standing.png';
+
+const CALEB_TRAILS={jamies:{name:'Jamie’s',area:'redsSummit',directions:'Head toward Bishop’s Bowl. Take the Far East ridge until Jamie’s.'},juniors:{name:'Junior’s',area:'flatheadUpper',directions:'Meet me at Junior’s at Flathead Upper Station.'}};
+let calebFollower=null;
+function sanitizeCalebRide(v){if(!v||!Object.hasOwn(CALEB_TRAILS,v.trail)||!['following','waiting','completed'].includes(v.phase))return null;const f=v.finish;return {trail:v.trail,phase:v.phase,finish:f&&typeof f.area==='string'&&Number.isFinite(f.x)&&Number.isFinite(f.y)?{area:f.area,x:f.x,y:f.y}:null};}
+function calebRideSave(next){const old=calebRide;calebRide=next;if(saveProgress())return true;calebRide=old;return false}
+function calebWait(){if(calebRide?.phase!=='following')return true;if(!calebRideSave({...calebRide,phase:'waiting'}))return false;calebFollower=null;return true}
+function calebEntered(name){if(calebRide?.phase==='following'&&['cafe','rentals','yurt','lockerYurt','bearclawInterior','bearclawDeck','deliInterior','owlInterior','giftInterior','handleTow','bunnyLesson','bunnyLong','mandan','mandanHikeBase'].includes(name))calebWait();}
+function calebTargetReachable(route,start,trail){const seen=new Set(),nodes=route?.segments||[],walk=id=>{if(!id||seen.has(id))return false;seen.add(id);const s=nodes.find(x=>x.id===id);if(!s)return false;if(s.id===trail)return true;return [s.next,...(s.fork?.options||[]).map(o=>o.target),s.physicalFork?.left,s.physicalFork?.right].some(walk)};return walk(start||route?.startSegment)}
+function calebRunTarget(route,clinic,sport){return !clinic&&sport==='snowboard'&&calebRide&&['following','waiting'].includes(calebRide.phase)&&calebTargetReachable(route,route.startSegment,calebRide.trail)?calebRide.trail:null}
+function calebRunStart(d){if(!d.clinic&&!d.companionCaleb&&calebRide?.phase==='following')calebWait()}
+function calebRunFinished(d,visited,terminal){if(!d.companionCaleb||!d.calebJoined||!d.started||!terminal||!calebRide||calebRide.trail!==d.companionCaleb||!['following','waiting'].includes(calebRide.phase)||!visited.includes(calebRide.trail))return false;
+ calebRide={...calebRide,phase:'completed',finish:{...d.finishLocation}};return true}
+function calebActor(x,y){return {type:'caleb',name:'Caleb',x,y}}
+function calebWorldEntities(list){
+ if(!calebRide)return area===CALEB_SPOT.area?[...list,calebActor(CALEB_SPOT.x,CALEB_SPOT.y)]:list;
+ if(calebRide.phase==='completed'){const f=calebRide.finish;if(f?.area!==area)return list;const spot=[{x:f.x+18,y:f.y},{x:f.x-18,y:f.y},{x:f.x,y:f.y+18},{x:f.x,y:f.y-18}].find(q=>valid(q.x,q.y))||f;return [...list,calebActor(spot.x,spot.y)]}
+ if(calebRide.phase==='waiting')return calebRide.trail==='juniors'&&area==='flatheadUpper'?[...list,calebActor(320,168)]:list;
+ if(area==='chair'||!scenes[area])return list;
+ if(!calebFollower||calebFollower.area!==area||Math.hypot(calebFollower.x-player.x,calebFollower.y-player.y)>38){const off=player.facing==='u'?[0,17]:player.facing==='d'?[0,-17]:player.facing==='l'?[17,0]:[-17,0];const q=[{x:player.x+off[0],y:player.y+off[1]},{x:player.x-17,y:player.y},{x:player.x+17,y:player.y}].find(p=>valid(p.x,p.y))||{x:player.x,y:player.y};calebFollower={...calebActor(q.x,q.y),area}}
+ else if(Math.hypot(calebFollower.x-player.x,calebFollower.y-player.y)>17){const x=calebFollower.x+(player.x-calebFollower.x)*.17,y=calebFollower.y+(player.y-calebFollower.y)*.17;if(valid(x,y)){calebFollower.x=x;calebFollower.y=y}}
+ return [...list,calebFollower];
+}
+function drawCaleb(p){if(!readyImage(calebArt))return;const h=30,w=Math.round(h*calebArt.naturalWidth/calebArt.naturalHeight);ctx.imageSmoothingEnabled=false;ctx.drawImage(calebArt,Math.round(p.x-w/2),Math.round(p.y-h),w,h)}
+
+// One page per click; choices only on the last page. B leaves at any point.
+function calebPages(lines,choices,done=close){const page=i=>{const last=i===lines.length-1;say([lines[i]],last?choices:[],false,last?(choices.length?null:done):()=>page(i+1),close)};page(0)}
+function calebSave(next){const before=calebShift;calebShift=next;if(saveProgress())return true;calebShift=before;say(['Could not save. Try again.'],[],false,close,close);return false}
+
+function calebTalk(){
+ if(calebShift===0)return calebPages(CALEB_LINES.hello,[{label:CALEB_LINES.cover,action:calebOffer},{label:CALEB_LINES.later,action:close}]);
+ if(calebShift===1)return calebPages([CALEB_LINES.tell],[]);
+ if(calebShift===2){if(!calebSave(3))return;queueNotice('Quest Completed: Cover Caleb’s Shift','Caleb · Rentals sorted','star');return calebPages(CALEB_LINES.thanks,calebRunChoices())}
+ if(calebRide?.phase==='completed')return calebPages(['Nice run, Blake!','Let me teach you a trick.'],[]);
+ if(calebRide)return calebPages([calebRide.phase==='waiting'?'I’ll wait at '+CALEB_TRAILS[calebRide.trail].name+'.':'Let’s ride '+CALEB_TRAILS[calebRide.trail].name+'.'],[]);
+ calebPages([CALEB_LINES.thanks[1]],calebRunChoices());
+}
+function calebRunChoices(){return [{label:'Jamie’s',action:()=>chooseCalebRun('jamies')},{label:'Junior’s',action:()=>chooseCalebRun('juniors')},{label:'Maybe later.',action:close}]}
+function chooseCalebRun(trail){if(calebShift!==3||calebRide||!Object.hasOwn(CALEB_TRAILS,trail))return false;if(!calebRideSave({trail,phase:'following',finish:null})){say(['Could not save. Try again.']);return false}calebFollower=null;ding('quest-new');queueNotice('New Quest: Ride with Caleb',CALEB_TRAILS[trail].name,'star');calebPages(['Let’s go!',CALEB_TRAILS[trail].directions],[]);return true}
+function calebOffer(){say([CALEB_LINES.really],[],false,()=>say([CALEB_LINES.tell],[{label:CALEB_LINES.deal,action:calebAccept}],false,null,close),close)}
+function calebAccept(){if(calebShift!==0||!calebSave(1))return;ding('quest-new');queueNotice('New Quest: Cover Caleb’s Shift','From Caleb','star');close()}
+
+function calebShopOptions(){return calebShift===1?[{label:CALEB_LINES.shiftReply,action:calebShopExplain}]:[]}
+function calebShopExplain(){calebPages(CALEB_LINES.shop,[{label:CALEB_LINES.start,action:startRentalSort},{label:CALEB_LINES.notYet,action:close}])}
+
+function calebQuestRows(){const rows=calebShift?[{giver:'Caleb',title:'Cover Caleb’s Shift',desc:'Sort the rentals at the Creekside Ski Shop, then find Caleb at Jake’s Upper Station.',requirement:calebShift===1?'Tell the Ski Shop you’re there for Caleb’s shift':calebShift===2?'Go back to Caleb':'Rentals sorted',reward:'—',status:calebShift===3?'Completed':'Active'}]:[];if(calebRide){const t=CALEB_TRAILS[calebRide.trail];rows.push({giver:'Caleb',title:'Ride with Caleb',desc:t.directions,requirement:calebRide.phase==='completed'?'Ride completed':calebRide.phase==='waiting'?'Caleb is waiting at '+t.name:'Ride '+t.name+' together',reward:'Trick lesson',status:calebRide.phase==='completed'?'Completed':'Active'})}return rows}
+
+function sendRentalSort(m){calebSession?.frame?.contentWindow?.postMessage({...m,session:calebSession.session},typeof location!=='undefined'?location.origin:'*')}
+function startRentalSort(){
+ if(area!=='rentals'||calebShift!==1||calebSession)return false;clear();close();
+ const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Rental Sort';frame.src='rental-sort/?embedded=1&v=192';frame.setAttribute?.('aria-label','Rental Sort');
+ calebSession={frame,session:'rental-'+Date.now()+'-'+(++calebSequence),ready:false};screen='rental-sort';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();render();return true}
+function finishRentalSort(outcome,lines){
+ const s=calebSession;if(!s||!['complete','quit'].includes(outcome))return false;
+ // A legitimate completion is session-bound and reports a possible final row count.
+ if(outcome==='complete'){
+  if(calebShift!==1||!Number.isInteger(lines)||lines<8||lines>11)return false;
+  calebShift=2;if(!saveProgress()){calebShift=1;sendRentalSort({type:'sundance-rental-save-ack',saved:false});return false}
+ }
+ clear();calebSession=null;s.frame.remove?.();close();
+ if(outcome==='complete')queueNotice('Rentals sorted','Go back to Caleb','star');
+ render();return true
+}
+function handleRentalSortMessage(e){const s=calebSession,m=e.data;if(!s||e.source!==s.frame.contentWindow||e.origin!==(typeof location!=='undefined'?location.origin:'')||!m||typeof m!=='object')return;
+ if(m.type==='sundance-rental-ready'&&!s.ready){s.ready=true;sendRentalSort({type:'sundance-rental-init'});return}
+ if(!s.ready||m.session!==s.session||m.type!=='sundance-rental-complete')return;finishRentalSort(m.outcome,m.lines)}
+if(typeof window!=='undefined')window.addEventListener('message',handleRentalSortMessage);

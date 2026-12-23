@@ -272,7 +272,7 @@ assert.equal(run('contactAt({x:10,y:10},60,0,70,2,3)'),false);
 // Future/legacy learned move with no action bitmap falls back to valid atlas
 // glide rather than calling a nonexistent snowboard pose and vanishing.
 injuredRun(5,'fallback-pose');let fallbackPose;c.SundanceSprites.blake=(_g,key)=>{fallbackPose=key};
-for(const move of ['indy','front180','tripod','tamedog','back360']){run('drawRider('+JSON.stringify(move)+',80,58)');assert.equal(fallbackPose,'snowboard-glide')}
+for(const move of ['indy','front180','tripod','tamedog','back360','spin2160']){run('drawRider('+JSON.stringify(move)+',80,58)');assert.equal(fallbackPose,'snowboard-glide')}
 run('drawRider("turn-left",80,58)');assert.equal(fallbackPose,'snowboard-turn-left');
 run('drawRider("wipeout",80,58)');assert.equal(fallbackPose,'snowboard-brake');
 // HUD markup is written only when presented values actually change. Five
@@ -358,7 +358,7 @@ function landingSetup(id='ollie',difficulty='green',clinic=false){
 }
 const padTap=(key)=>{msg({type:'sundance-run-key',runId:'timed-landing',key,down:true});msg({type:'sundance-run-key',runId:'timed-landing',key,down:false})};
 const landingClock=(fraction)=>{t=run('jump.at+performDuration()*'+fraction);run('updateChoice('+t+')')};
-for(const id of ['ollie','nollie','nosepress','tailpress','indy','front180','tripod','penguinslide','tamedog','back360']){
+for(const id of ['ollie','nollie','nosepress','tailpress','indy','front180','tripod','penguinslide','tamedog','back360','spin2160']){
  landingSetup(id);padTap('a');assert.equal(run('jump.clean'),false);assert.equal(run('run.trickScore'),0);assert.match(el('ui').innerHTML,/B in green/);
  const middle=run('(landingBounds()[0]+landingBounds()[1])/2');
  landingClock(middle);assert.equal(el('tameDogLabel').textContent,'B · LAND NOW');padTap('b');
@@ -387,7 +387,7 @@ const clinicWidths={};for(const id of ['ollie','nollie','tailpress']){
  landingSetup(id,'green',true);padTap('a');landingClock(.79);padTap('b');assert.equal(run('jump.clean'),true);landingClock(1);assert.equal(run('run.landCounts.'+id),1);run('finish()');assert.match(el('ui').innerHTML,/Practice again/);assert.doesNotMatch(el('ui').innerHTML,/clinic-confetti/);
 }assert.ok(clinicWidths.ollie>clinicWidths.nollie&&clinicWidths.nollie>clinicWidths.tailpress);
 landingSetup('ollie','green',true);padTap('a');assert.ok(run('(landingBounds()[1]-landingBounds()[0])*performDuration()')<widths.green.ollie);landingClock(1);run('finish()');assert.match(el('ui').innerHTML,/Practice again/);assert.doesNotMatch(el('ui').innerHTML,/clinic-confetti/);assert.equal(events.filter(e=>e.type==='sundance-run-complete'&&e.runId==='timed-landing').at(-1).result.clinicLandings,0);
-console.log('PASS all ten real D-pad/A/B trick landings, graded timing, early/late/no B failure, chooser timeout/skip harmless, clinic no premature unlock/confetti',JSON.stringify(widths));
+console.log('PASS all eleven real D-pad/A/B trick landings, graded timing, early/late/no B failure, chooser timeout/skip harmless, clinic no premature unlock/confetti',JSON.stringify(widths));
 
 // Kelsie's Tripod is a grounded advanced trick, not a cliff trick or a free aerial score.
 assert.equal(run('get("tripod").points'),75);assert.match(run('get("tripod").desc'),/Kelsie/);assert.equal(run('get("tripod").type'),'PRESS');

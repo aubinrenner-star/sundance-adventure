@@ -57,8 +57,8 @@ for(const accept of [false,true]){
 console.log('PASS authenticated gate, visible Brett dialogue, no hub teleport, supervised practice and same-frame resume with mastery');
 // Trick Log is grouped by actual unlock state; left/right moves between visible tabs.
 r("downhillProgress.learned=['ollie','tamedog'];downhillProgress.slots=['ollie','tamedog',null,null];openMenu();cursor=mainItems.indexOf('Trick Log');select()");
-assert.equal(r('trickView'),0);assert.equal(r('count()'),2);assert.match(r('trickLogHTML()'),/Learned 2/);assert.match(r('trickLogHTML()'),/Locked 8/);assert.doesNotMatch(r('trickLogHTML()'),/Nose Press/);
-r("change('d')");assert.equal(r('cursor'),1);r("change('r')");assert.equal(r('trickView'),1);assert.equal(r('cursor'),0);assert.equal(r('count()'),8);assert.doesNotMatch(r('trickLogHTML()'),/Tame Dog/);assert.match(r('trickLogHTML()'),/Nose Press/);
+assert.equal(r('trickView'),0);assert.equal(r('count()'),2);assert.match(r('trickLogHTML()'),/Learned 2/);assert.match(r('trickLogHTML()'),/Locked 9/);assert.doesNotMatch(r('trickLogHTML()'),/Nose Press/);
+r("change('d')");assert.equal(r('cursor'),1);r("change('r')");assert.equal(r('trickView'),1);assert.equal(r('cursor'),0);assert.equal(r('count()'),9);assert.doesNotMatch(r('trickLogHTML()'),/Tame Dog/);assert.match(r('trickLogHTML()'),/Nose Press/);
 r("change('l')");assert.equal(r('count()'),2);r("back();cursor=mainItems.indexOf('Trick Log');select()");assert.equal(r('trickView'),0);
 r("downhillProgress.learned=[]");assert.equal(r('count()'),0);assert.match(r('trickLogHTML()'),/No learned tricks yet/);
 console.log('PASS Learned/Locked tabs, real D-pad filtering, empty group, correct count, default learned and no mixed rows.');

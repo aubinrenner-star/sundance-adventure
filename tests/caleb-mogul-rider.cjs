@@ -1,0 +1,14 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),M=require('../dist/mogul-review/moguls.js');
+const routeVM=vm.createContext({});vm.runInContext(fs.readFileSync('dist/assets/trail-routes-v35.js','utf8')+'\nglobalThis.routes=SUNDANCE_TRAIL_ROUTES_V35',routeVM);const all=routeVM.routes;
+const g=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)}),els=new Map(),el=id=>{if(!els.has(id))els.set(id,{style:{},getContext:()=>g,querySelectorAll:()=>[],querySelector:()=>null,classList:{add(){},remove(){},toggle(){}}});return els.get(id)};
+let events=[],listener={};const parent={postMessage:m=>events.push(m)};const c=vm.createContext({document:{getElementById:el,querySelectorAll:()=>[]},SundanceSprites:{blake(){}},Image:class{constructor(){this.complete=true;this.naturalWidth=80;this.naturalHeight=80}},parent,window:{},location:{origin:'https://game.test'},addEventListener:(k,h)=>listener[k]=h,requestAnimationFrame(){},performance:{now:()=>1000},console});
+vm.runInContext(fs.readFileSync('dist/downhill/game.js','utf8'),c);const run=s=>vm.runInContext(s,c);
+function setup(route,chosen,following){events=[];run('initialized=false;exitSent=false;run=null;held.clear();padKey=null;health=5;mode="set"');listener.message({origin:'https://game.test',source:parent,data:{type:'sundance-run-init',runId:'caleb',route,companionCaleb:chosen,calebFollowing:following,health:5,progress:{version:8,learned:[],slots:[]}}});run('start()')}
+for(const [route,id] of [['bishops-bowl','jamies'],['juniors','juniors']]){
+ const before=JSON.stringify(all[route]),r=M.integrate(all[route]),s=r.segments.find(s=>s.id===id),old=all[route].segments.find(s=>s.id===id);
+ assert.equal(JSON.stringify(all[route]),before);assert.equal(s.length,old.length);assert.equal(s.next,old.next);assert.deepEqual(s.fork,old.fork);assert.equal(s.mark,old.mark);assert.equal(s.coins.length,old.coins.length);assert.ok(s.hazards.length>10);
+ setup(r,id,false);if(id==='jamies'){assert.equal(run('calebJoined'),false);run('travelTo("ridge-shaunas");travelTo("ridge-secret");travelTo("ridge-fareast");travelTo("jamies")')}
+ assert.equal(run('calebJoined'),true);assert.equal(events.filter(e=>e.type==='sundance-caleb-joined').length,1);run('drawCam(run.y)');
+ const h=s.hazards[0];run('run.speed=30;checkTerrain('+h.x+','+(h.y-h.r-5)+','+h.x+','+(h.y+1)+')');assert.equal(run('health'),5);assert.equal(Math.abs(run('run.vx')),58);
+}
+const r=M.integrate(all['bishops-bowl']);setup(r,'jamies',true);run('travelTo("bishop-bowl")');assert.equal(run('calebJoined'),false);assert.equal(run('calebRunFollowing'),false);assert.ok(events.some(e=>e.type==='sundance-caleb-waiting'&&e.segmentId==='bishop-bowl'));console.log('PASS real downhill joins at exact selected entrance, wrong branch sends waiting, actual approved bumps render/deflect, topology and coin count unchanged.');
