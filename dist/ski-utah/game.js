@@ -24,7 +24,7 @@ function render(){
   let cx=ORIGIN_X+x*CELL+CELL/2,cy=ORIGIN_Y+y*CELL+CELL/2;drawSprite('pine-small',cx,cy,CELL+1)}
  if(state.coin){drawSprite('coin',ORIGIN_X+state.coin.x*CELL+CELL/2,ORIGIN_Y+state.coin.y*CELL+CELL/2,13)}
  // Distinct upright student silhouettes follow Blake's grid heading in exact order.
- for(let i=state.snake.length-1;i>=0;i--){let p=S.visualPosition(state,i),x=ORIGIN_X+p.x*CELL+CELL/2,y=ORIGIN_Y+p.y*CELL+CELL/2;rect('#b8d1db',x-6,y+6,12,2);drawSprite(i?'student-'+(1+((i-1)%4))+'-'+p.dir:'blake-'+p.dir,x,y,i?21:23)}
+ for(let i=state.snake.length-1;i>=0;i--){let p=S.visualPosition(state,i),x=ORIGIN_X+p.x*CELL+CELL/2,y=ORIGIN_Y+p.y*CELL+CELL/2;rect('#b8d1db',x-6,y+6,12,2);if(i)drawSprite('student-'+(1+((i-1)%4))+'-'+p.dir,x,y,21);else{const eq=globalThis.ArcadeOutfit?.get();let drawn=null;if(eq){const mode=eq.skis||eq.shop_skis?'ski':'snowboard';g.save();g.translate(x,y);g.rotate(({up:Math.PI,left:Math.PI/2,right:-Math.PI/2,down:0})[p.dir]||0);drawn=globalThis.ArcadeOutfit.draw(g,mode+'-glide',0,10,24);g.restore()}if(drawn===null)drawSprite('blake-'+p.dir,x,y,23)}}
  let hud=$('hud');hud.hidden=state.phase!=='play'||menuOpen;let txt='<span>CLASS '+(state.snake.length-1)+'</span><span>COINS '+state.catches+'</span><span>BEST '+record.best+'</span>';if(txt!==lastHud){lastHud=txt;hud.innerHTML=txt}
  $('hint').textContent=state.phase==='play'?'D-pad · Guide the class · MENU Pause':state.phase==='finish'?'A · Replay · B Leave':'A · Start';
 }

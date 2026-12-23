@@ -65,7 +65,7 @@ function render(){
  if(state.companion){const c=interpolated(state.companion),cx=left+c.x*tile+14,cy=c.y*tile-camera+14;rect('#91b1bd',cx-7,cy+9,14,2);image(art.cam,cx-15,cy-19,30,38)}
  const px=left+p.x*tile+14,py=p.y*tile-camera+14;rect('#91b1bd',px-7,py+9,14,2);
  // Native approved action art, same silhouette at all headings; horizontal turns mirror.
- if(art.blake.complete&&art.blake.naturalWidth){g.save();g.translate(Math.round(px),Math.round(py));if(state.player.dir==='left')g.scale(-1,1);image(art.blake,-22,-23,44,44);g.restore()}
+ if((globalThis.ArcadeOutfit?.draw(g,state.player.dir==='left'?'snowboard-turn-left':state.player.dir==='right'?'snowboard-turn-right':'snowboard-glide',px,py+13,44)??null)===null&&art.blake.complete&&art.blake.naturalWidth){g.save();g.translate(Math.round(px),Math.round(py));if(state.player.dir==='left')g.scale(-1,1);image(art.blake,-22,-23,44,44);g.restore()}
  const distance=Math.max(0,Math.round((1-state.player.y/(state.maze.height-1))*100));$('hud').innerHTML='<span>LEVEL '+level+'/'+M.MAX_LEVEL+' · '+M.STAGES[level-1].toUpperCase()+'</span><span>COINS '+(priorCoins+state.collected)+' · '+distance+'% LEFT</span>';
  if(state.phase==='ride'){setHint(state.hidden?'Hidden · Wait for Patrol to pass':state.time<state.headStart?'Patrol is coming! Keep going.':'Steer · A boost '+Math.round(state.boost)+'% · B brake')}
 }
@@ -90,6 +90,7 @@ function control(k,down){
 if(embedded)window.addEventListener('message',event=>{
  if(event.source!==window.parent||event.origin!==window.location.origin||!event.data||typeof event.data!=='object'||sentOutcome)return;
  const m=event.data;
+ if(m.type==='sundance-chase-init'&&m.session===chaseToken){globalThis.ArcadeOutfit?.set(m.equipment);return}
  if(m.type==='sundance-chase-key'&&['up','down','left','right','a','b'].includes(m.key)&&typeof m.down==='boolean')control(m.key,m.down);
  else if(m.type==='sundance-chase-pause'&&typeof m.paused==='boolean'){paused=m.paused;state.held.clear();last=performance.now()}
  else if(m.type==='sundance-chase-quit')leavePanel();

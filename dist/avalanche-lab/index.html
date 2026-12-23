@@ -4,8 +4,8 @@
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 @font-face{font-family:MonogramExtended;src:url('assets/monogram-extended.ttf') format('truetype');font-display:swap}
-body{margin:0;height:100dvh;display:grid;place-items:center;background:#a9c4ca;color:#233749;font:bold 14px monospace;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{width:min(100vw,62dvh,448px);container-type:inline-size;background:#f2e9cf;border-radius:6% 6% 16% 6%;box-shadow:inset 0 -8px #c6bda9,0 14px 0 #809fa8;padding-bottom:4cqw}
+html,body{overscroll-behavior:none}body{margin:0;height:100dvh;display:grid;place-items:center;background:#a9c4ca;color:#233749;font:bold 14px monospace;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{width:min(calc(100vw - 18px),62dvh,448px);container-type:inline-size;background:#f2e9cf;border-radius:6% 6% 16% 6%;box-shadow:inset 0 -8px #c6bda9,0 14px 0 #809fa8;padding-bottom:4cqw}
 header,footer,section{display:flex;align-items:center;justify-content:space-between}
 header{margin:0 6%;height:10cqw;letter-spacing:.08em;font:900 italic 5cqw Arial}
 small{font:bold 2.8cqw monospace;letter-spacing:.12em}
@@ -13,8 +13,8 @@ figure{margin:0 4%;background:#233749;padding:5%;border-radius:4cqw 4cqw 9cqw 4c
 .screen{position:relative;overflow:hidden;box-shadow:0 0 0 4px #142434;container-type:inline-size}
 .screen>canvas{display:block;width:100%;image-rendering:pixelated;aspect-ratio:160/144;background:#d8e8ec}
 aside{color:#fff3d7;text-align:center;margin:4cqw 0 0;font:clamp(16px,5cqw,24px)/1 MonogramExtended,monospace;height:2em;display:flex;align-items:center;justify-content:center}
-section{margin:4cqw 6cqw 3cqw}
-nav{display:grid;grid-template-columns:repeat(3,12cqw);filter:drop-shadow(0 1.3cqw #111e2b)}
+section{margin:4cqw max(9cqw,32px) 3cqw}
+nav{touch-action:none;display:grid;grid-template-columns:repeat(3,12cqw);filter:drop-shadow(0 1.3cqw #111e2b)}
 button,i{border:none;background:#25262a;color:#a2a4a5;font:bold 4cqw monospace;border-radius:1cqw;height:12cqw;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 i{border-radius:0;display:grid;place-items:center}
 article{display:flex;gap:4cqw;transform:rotate(-22deg)}
@@ -29,10 +29,11 @@ footer button{height:7cqw;width:21cqw;border-radius:5cqw;font:400 5cqw/1 Monogra
 .panel p{margin:0}
 .panel button{border-radius:0;background:#e2eee1;color:#233749;font:6.5cqw/1 MonogramExtended,monospace;text-align:left;padding:1.3cqw;height:auto;min-height:10cqw;border:1px solid #80958a}
 .panel button.selected{background:#b6d6ac}.panel .muted{font-size:5cqw;color:#526777}
+@media(pointer:coarse){body{position:fixed;inset:0;width:100%;overflow:hidden}section{margin-inline:max(9cqw,32px)}}
 button:focus-visible{outline:2px solid #e8b64f;outline-offset:1px}
 </style></head>
 <body><main><header>▲ SUNDANCE <small>● SNOW CLUB</small></header>
 <figure><div class="screen"><canvas id="screen" width="320" height="288" aria-label="Avalanche Escape scrolling snowboarding adventure"></canvas><div id="ui"></div></div><aside id="hint" aria-live="polite">Avalanche Escape</aside></figure>
 <section><nav aria-label="D-pad"><i class="blank"></i><button data-key="up" aria-label="Up">▲</button><i class="blank"></i><button data-key="left" aria-label="Left">◀</button><i>●</i><button data-key="right" aria-label="Right">▶</button><i class="blank"></i><button data-key="down" aria-label="Down">▼</button><i class="blank"></i></nav><article><button data-key="b" aria-label="B: Pause">B</button><button data-key="a" aria-label="A: Jump">A</button></article></section>
 <footer><small>ESCAPE LAB</small><button id="menu" aria-label="Menu">MENU</button><small>///////</small></footer></main>
-<script src="engine.js?v=4"></script><script src="game.js?v=4"></script></body></html>
+<script src="engine.js?v=195"></script><script>const SUNDANCE_SPRITE_ROOT="../";</script><script src="../assets/sprites-v14.js?v=197"></script><script src="../assets/arcade-outfit.js?v=197"></script><script src="game.js?v=195"></script></body></html>

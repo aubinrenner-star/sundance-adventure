@@ -254,3 +254,5 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
  expansion['sunnyside-cat-track']=expansion.sunnyside;
  return Object.freeze({stampede:route,outlaw:outlawRoute,navajo:navajoRoute,...expansion});
 })();
+// ECONOMY: most coins one finished run can bank, by difficulty. See docs/ECONOMY-HANDOFF.md.
+for(const r of Object.values(SUNDANCE_TRAIL_ROUTES_V35))r.coinCap=({green:3,blue:4,black:5,'double-black':5})[r.difficulty]??3;

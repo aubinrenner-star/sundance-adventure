@@ -9,7 +9,15 @@ function installSlidePad(press,release,doc=root.document,win=root){
  function direction(e){const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.abs(x)>r.width/2||Math.abs(y)>r.height/2||Math.abs(x)<r.width/7&&Math.abs(y)<r.height/7)return null;return Math.abs(x/r.width)>Math.abs(y/r.height)?x<0?'left':'right':y<0?'up':'down'}
  function switchKey(next,cancel=true){if(next===key)return;if(key){button.classList.remove('on');release(owner,button,key,cancel)}key=next;button=next?buttons.find(b=>b.dataset.key===next):null;if(button){button.classList.add('on');press(owner,button,key)}}
  function done(e,cancel){if(owner===null||e.pointerId!==owner)return;switchKey(null,cancel);owner=null}
- pad.addEventListener('pointerdown',e=>{e.preventDefault();if(owner!==null)return;owner=e.pointerId;pad.setPointerCapture(owner);switchKey(direction(e))});
+ const nativeTouch=typeof doc.addEventListener==='function'&&('ontouchstart' in win||typeof win.TouchEvent==='function');
+ pad.addEventListener('pointerdown',e=>{if(nativeTouch&&e.pointerType==='touch')return;e.preventDefault();if(owner!==null)return;owner=e.pointerId;pad.setPointerCapture(owner);switchKey(direction(e))});
+ if(nativeTouch){
+  const touchId=t=>'touch:'+t.identifier,from=(e)=>Array.from(e.changedTouches||[]).find(t=>touchId(t)===owner);
+  pad.addEventListener('touchstart',e=>{e.preventDefault();if(owner!==null)return;const t=e.changedTouches?.[0];if(!t)return;owner=touchId(t);switchKey(direction(t))},{passive:false});
+  doc.addEventListener('touchmove',e=>{const t=from(e);if(!t)return;e.preventDefault();switchKey(direction(t))},{passive:false});
+  doc.addEventListener('touchend',e=>{const t=from(e);if(!t)return;e.preventDefault();done({pointerId:touchId(t)},false)},{passive:false});
+  doc.addEventListener('touchcancel',e=>{const t=from(e);if(!t)return;e.preventDefault();done({pointerId:touchId(t)},true)},{passive:false});
+ }
  pad.addEventListener('pointermove',e=>{if(e.pointerId===owner)switchKey(direction(e))});
  pad.addEventListener('pointerup',e=>done(e,false));for(const event of ['pointercancel','lostpointercapture'])pad.addEventListener(event,e=>done(e,true));
  for(const event of ['blur','pagehide'])win.addEventListener(event,()=>{if(owner!==null)done({pointerId:owner},true)});

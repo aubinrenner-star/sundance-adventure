@@ -52,7 +52,7 @@ function cannon(x){
  rect('#365766',x-12,y+7,24,20);rect('#5e8696',x-10,y+5,20,18);rect('#9ab2bd',x-7,y+8,14,10);
  g.save();g.translate(x, S.BLAST_Y+12);g.rotate(state.mode==='pivot'?state.angle:0);rect('#2a4e60',-7,-18+Math.round(state.recoil*20),14,18);rect('#6b93a7',-5,-18+Math.round(state.recoil*20),10,15);rect('#edf8fc',-4,-20,8,4);g.restore();
  rect('#2a3942',x-13,y+24,9,5);rect('#2a3942',x+4,y+24,9,5);rect('#83a0a8',x-11,y+25,5,2);rect('#83a0a8',x+6,y+25,5,2);
- if(blake.complete&&blake.naturalWidth){let h=39,w=Math.round(blake.naturalWidth*h/(blake.naturalHeight||blake.naturalWidth)),side=x>280?-1:1;g.drawImage(blake,Math.round(x+side*15-w/2),239,w,h)}
+ if((globalThis.ArcadeOutfit?.draw(g,x>280?'w-idle':'e-idle',x+(x>280?-15:15),278,46)??null)===null&&blake.complete&&blake.naturalWidth){let h=39,w=Math.round(blake.naturalWidth*h/(blake.naturalHeight||blake.naturalWidth)),side=x>280?-1:1;g.drawImage(blake,Math.round(x+side*15-w/2),239,w,h)}
 }
 function render(){
  rect('#e5f0f6',0,0,320,288);rect('#f3f9fc',6,36,308,246);
@@ -93,4 +93,4 @@ function observeArcadeAudio(){
 }
 function frame(t){let dt=Math.min(60,Math.max(0,t-last));last=t;if(!menuOpen)S.tick(state,dt);if(QUEST)questCleared=Math.max(questCleared,state.wavesCleared);observeArcadeAudio();if(savedWave!==state.checkpoint.wave)saveCheckpoint();updatePanel();render();requestAnimationFrame(frame)}updatePanel();requestAnimationFrame(frame);
 
-if(QUEST){window.addEventListener('message',e=>{let m=e.data;if(e.source!==parent||e.origin!==location.origin||m?.session!==SESSION)return;if(m.type==='sundance-kelsie-key')control(m.key,m.down!==false)});parent.postMessage({type:'sundance-kelsie-ready',session:SESSION},location.origin)}
+if(QUEST){window.addEventListener('message',e=>{let m=e.data;if(e.source!==parent||e.origin!==location.origin||m?.session!==SESSION)return;if(m.type==='sundance-kelsie-init'){globalThis.ArcadeOutfit?.set(m.equipment);return}if(m.type==='sundance-kelsie-key')control(m.key,m.down!==false)});parent.postMessage({type:'sundance-kelsie-ready',session:SESSION},location.origin)}

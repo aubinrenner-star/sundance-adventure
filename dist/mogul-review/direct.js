@@ -2,7 +2,7 @@
 // Top-level review: no iframe or parent-message handshake.
 {
  const chosen=new URLSearchParams(location.search).get('trail')==='juniors'?'juniors':'jamies';
- const goBack=()=>location.replace('mogul-review/?v=191');
+ const goBack=()=>location.replace('mogul-review/?v=195');
  const panel=document.getElementById('exitPanel');
  const oldSend=send;send=(type,payload)=>{if(type==='sundance-run-exit'||type==='sundance:patrol-rescue')goBack();else oldSend(type,payload)};
  const controls=new Map();

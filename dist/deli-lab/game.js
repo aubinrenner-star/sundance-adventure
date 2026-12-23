@@ -2,7 +2,7 @@
 globalThis.SundanceAudio?.scene('deli');
 const E=DeliLab,$=id=>document.getElementById(id),g=$('screen').getContext('2d');g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
 const art={};for(const [id,path] of Object.entries({room:'assets/deli-interior.png',staff:'../assets/world/cafeStaff.png',blake:'../assets/characters/Blake-Standing.png'})){let i=new Image();i.src=path;art[id]=i}
-const gear={jacket:true,pants:true,gloves:true,boots:true};
+const gear=globalThis.ArcadeOutfit?.get()||{jacket:true,pants:true,gloves:true,boots:true};
 let state=E.create(),dirty=true,held=new Map(),pointers=new Map(),last=performance.now(),walkedAt=last;
 const iconFile={cookie:'../assets/items/cookie.png',sucker:'../assets/items/deli_sucker.png',sandwich:'../assets/items/deli_sandwich.png',coffee:'../assets/items/deli_coffee.png',pastry:'../assets/items/deli_pastry.png'};
 const coin='<img class="coin" src="../assets/items/coin.png" alt="">';
