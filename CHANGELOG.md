@@ -1,4 +1,5 @@
 # Change history
+- Build 172, overnight preview only. Restore the highlighted counter item after insufficient funds, show food quantities in the list, and use Monogram and correct singular units for prices.
 - Build 171, overnight preview only. Keep failed sale feedback visible, return to the same shop row, show even trades and coin credits, and fit buyback and bundle names and prices on phones.
 - Build 170, integration ee1be8f and corrections a627c50. Aubin, cards, combined cache, save retry handling and regression maintenance. Published privately as Sites 172 from 142bf29f2d84bcb6fdcdcb5e4dc173d718691218. Includes the card display repair and full match test.
 - Build 169, Sites 171, a9dd0a88717e45b4d0318c551c7f3286be12a8b7. Locker and notification repairs, loading guard and lesson HUD.

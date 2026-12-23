@@ -13,3 +13,6 @@ Private repository: https://github.com/aubinrenner-star/sundance-adventure (bran
 
 ## Overnight review • Build 171
 Private preview only. Production remains Build 170 / Sites 172. Review the shop changes, expanded tests/audit-regressions.cjs and QA.md. Continue overnight/QUEUE.md and LOG.md. Never copy the overnight preview project ID to the production manifest. For Milo, compare main to the overnight branch, port focused changes to all three HTML entries and cache, rerun tests and check any intervening build numbers. Preserve the local dialogue pack pending reconciliation. No approved release or merge yet.
+
+## Overnight review • Build 172
+Private game build 172 is separate from production Sites version 172, which still hosts game build 170. Review the counter failure return, Bag quantities and currency formatting with tests/audit-regressions.cjs and tests/font-gate.cjs. Keep the CSS with the item rows. No pricing, save format or dialogue pack changes. Check the current production build number and cache before integrating. Next check door input, locker and lift returns in overnight/QUEUE.md.

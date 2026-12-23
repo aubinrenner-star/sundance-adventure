@@ -9,6 +9,7 @@ async function launch(name,fail=false){
  assert.match(html,/main\[data-game-font-pending\]\{visibility:hidden\}/);
  assert.match(html,/aside\{font:[^}]+MonogramExtended/);
  assert.match(html,/footer button\{font:[^}]+MonogramExtended/);
+ assert.match(html,/\.shop-list small\{font:[^}]+MonogramExtended/);
  const noop=()=>{},photos=[];
  const canvas=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});
  Object.assign(canvas,{fillText:(text,x,y)=>photos.push({text,x,y,font:canvas.font})});
