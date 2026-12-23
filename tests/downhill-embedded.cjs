@@ -388,3 +388,13 @@ const clinicWidths={};for(const id of ['ollie','nollie','tailpress']){
 }assert.ok(clinicWidths.ollie>clinicWidths.nollie&&clinicWidths.nollie>clinicWidths.tailpress);
 landingSetup('ollie','green',true);padTap('a');assert.ok(run('(landingBounds()[1]-landingBounds()[0])*performDuration()')<widths.green.ollie);landingClock(1);run('finish()');assert.match(el('ui').innerHTML,/Practice again/);assert.doesNotMatch(el('ui').innerHTML,/clinic-confetti/);assert.equal(events.filter(e=>e.type==='sundance-run-complete'&&e.runId==='timed-landing').at(-1).result.clinicLandings,0);
 console.log('PASS all ten real D-pad/A/B trick landings, graded timing, early/late/no B failure, chooser timeout/skip harmless, clinic no premature unlock/confetti',JSON.stringify(widths));
+
+// Kelsie's Tripod is a grounded advanced trick, not a cliff trick or a free aerial score.
+assert.equal(run('get("tripod").points'),75);assert.match(run('get("tripod").desc'),/Kelsie/);assert.equal(run('get("tripod").type'),'PRESS');
+for(const kind of ['jump','bump','cliff','rail','box'])assert.equal(run('canUseMove("tripod",{kind:'+JSON.stringify(kind)+'})'),['jump','bump'].includes(kind));
+assert.equal(run('canUseMove("tripod",{kind:"jump",art:"snow-stump"})'),false);
+landingSetup('tripod');padTap('a');assert.equal(run('jump.clean'),false);landingClock(.79);padTap('b');landingClock(1);assert.equal(run('run.peakAir'),0);assert.equal(run('run.trickScore'),75);assert.equal(run('state.landings.tripod'),1);
+landingSetup('tripod');padTap('b');assert.equal(run('run.attempts'),0);assert.equal(run('health'),5);assert.equal(run('run.trickScore'),0);
+landingSetup('tripod');padTap('a');landingClock(1);assert.equal(run('health'),4);assert.equal(run('state.landings.tripod'),0);
+run('state=cleanProgress({version:8,learned:["ollie","nollie","nosepress","tailpress","tripod"],slots:["ollie","nollie","nosepress","tailpress"]});mode="set";index=0;openLibrary();libraryIndex=MOVES.findIndex(m=>m.id==="tripod")');assert.equal(run('equip()'),true);assert.equal(run('state.slots.length'),4);assert.equal(run('state.learned.length'),5);assert.ok(run('state.slots.includes("tripod")'));
+console.log('PASS Tripod grounded 75 points, ordinary snow only, learned-library swap, timed B, optional skip and missed recovery penalty');

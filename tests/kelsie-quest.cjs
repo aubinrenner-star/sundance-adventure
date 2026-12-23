@@ -7,21 +7,24 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
 
 
 let p=boot(),r=p.run;
-r("gotReady=true;enter('jakesUpper',125,108);hasPass=true;reportDone=true;lessonDone=true;coins=0;saveProgress()");
-assert.equal(r("valid(125,108)"),true);assert.equal(r("kelsieQuestEntities([])[0].type"),'kelsie');
-r("enter('jakesLower',264,193)");assert.equal(r('kelsieQuestEntities([]).length'),0);r("enter('jakesUpper',200,120);move(-1,0,75);move(0,-1,12)");assert.equal(r('nearest().type'),'kelsie');r("select()");assert.equal(r("screen"),"dialog");assert.match(r("dialogue[0]"),/Hey Kels/);r("select()");assert.equal(r("screen"),"choice");r("select();while(screen==='dialog')select();select()");assert.equal(r('kelsieQuest.stage'),0);
+r("gotReady=true;enter('jakesLower',264,193);hasPass=true;reportDone=true;lessonDone=true;coins=0;saveProgress()");
+assert.equal(r("valid(264,193)"),true);assert.equal(r("kelsieQuestEntities([])[0].type"),'kelsie');
+r("enter('jakesUpper',125,108)");assert.equal(r('kelsieQuestEntities([]).length'),0);r("enter('jakesLower',230,193);move(1,0,34)");assert.equal(r('nearest().type'),'kelsie');r("select()");assert.equal(r("screen"),"dialog");assert.match(r("dialogue[0]"),/Hey Kels/);r("select()");assert.equal(r("screen"),"choice");r("select();while(screen==='dialog')select();select()");assert.equal(r('kelsieQuest.stage'),0);
 r("kelsieTalk();select();cursor=1;select();while(screen==='dialog')select();cursor=1;select()");assert.equal(r('kelsieQuest.stage'),1);
-assert.equal(r("kelsieQuestRows()[0].status"),'Active');assert.match(r('kelsieQuestRows()[0].desc'),/Jake’s Upper Station/);
+assert.equal(r("kelsieQuestRows()[0].status"),'Active');assert.match(r('kelsieQuestRows()[0].desc'),/Jake’s Lower Station/);
 function stage(id,won=true,fail=false){r("downhillSession={frame:document.createElement('iframe'),route:{segments:[{id:'no-excuse'},{id:'snow-stake'}]},paused:false,paid:false};screen='downhill';offerKelsieTask(downhillSession,{segmentId:'"+id+"'});responses[0].action()");let frame=frames.at(-1);let token=r('kelsieSession.id');p.msg('handleKelsieTaskMessage',frame,{type:'sundance-kelsie-result',session:token,result:'won'});assert.equal(r('kelsieSession.ready'),false);p.msg('handleKelsieTaskMessage',frame,{type:'sundance-kelsie-ready',session:token},'https://elsewhere.test');assert.equal(r('kelsieSession.ready'),false);p.msg('handleKelsieTaskMessage',frame,{type:'sundance-kelsie-ready',session:token});p.msg('handleKelsieTaskMessage',frame,{type:'sundance-kelsie-result',session:'invalid',result:'won'});assert.equal(r('kelsieSession.ready'),true);failProgress=fail;p.msg('handleKelsieTaskMessage',frame,{type:'sundance-kelsie-result',session:token,result:won?'won':'quit'});failProgress=false;r('downhillSession=null;close()')}
 stage('no-excuse',false);assert.equal(r('kelsieQuest.snow.length'),0);
 stage('no-excuse',true,true);assert.equal(r('kelsieQuest.snow.length'),0);
 stage('no-excuse');assert.equal(r('kelsieQuest.snow.length'),1);assert.equal(r('sunTotal()'),1);assert.deepEqual(JSON.parse(r('JSON.stringify(kelsieQuestRows()[0].steps.map(s=>s.done))')),[true,false,false]);
 stage('snow-stake');assert.equal(r('kelsieQuest.snow.length'),2);assert.equal(r('sunTotal()'),2);
-p=boot();r=p.run;assert.equal(r('kelsieQuest.snow.length'),2);r("enter('jakesUpper',125,108);kelsieTalk()");assert.equal(r('kelsieQuest.stage'),2);r("while(screen==='dialog')select();select()");assert.match(r('dialogue[0]'),/wait until the snowcat/);r('select()');assert.equal(r('kelsieQuest.stage'),3);
+p=boot();r=p.run;assert.equal(r('kelsieQuest.snow.length'),2);r("enter('jakesLower',264,193);kelsieTalk()");assert.equal(r('kelsieQuest.stage'),2);r("while(screen==='dialog')select();select()");assert.match(r('dialogue[0]'),/wait until the snowcat/);r('select()');assert.equal(r('kelsieQuest.stage'),3);
 stage('no-excuse');stage('snow-stake');assert.equal(r('sunTotal()'),4);
-r("enter('jakesUpper',125,108);kelsieTalk()");assert.equal(r('kelsieQuest.stage'),4);assert.equal(r('kelsieQuestRows().filter(q=>q.status==="Completed").length'),2);
+r("enter('jakesLower',264,193);kelsieTalk()");assert.equal(r('kelsieQuest.stage'),4);assert.equal(r('kelsieQuestRows().filter(q=>q.status==="Completed").length'),2);
 console.log('PASS Kelsie encounter walkable, accepted/declined branches, both checklists, reload, no payout on quit or save failure, four one-time awards and separate reports');
 
-r('kelsieOuting=4;kelsieTalk()');assert.equal(r('screen'),'dialog');r('select()');assert.equal(r('screen'),'world');assert.equal(r('kelsieOuting'),4);console.log('PASS click-through dialogue, both response paths, guarded protocol, no repeated outing invite');
+assert.equal(r("KELSIE_TRIPOD_READY"),true);assert.equal(r("downhillProgress.learned.includes('tripod')"),true);assert.equal(r('sunTotal()'),4);assert.equal(r('kelsieOuting'),0);
+p=boot();r=p.run;assert.equal(r("KELSIE_TRIPOD_READY"),true);assert.equal(r("downhillProgress.learned.includes('tripod')"),true);assert.equal(r('kelsieQuest.stage'),4);
+r("kelsieOuting=4;downhillProgress.learned=downhillProgress.learned.filter(x=>x!=='tripod');downhillProgress.slots=downhillProgress.slots.map(x=>x==='tripod'?null:x);saveProgress()");
+failProgress=true;r('teachKelsieTripod()');assert.equal(r("downhillProgress.learned.includes('tripod')"),false);failProgress=false;r('teachKelsieTripod()');assert.equal(r("downhillProgress.learned.includes('tripod')"),true);r('kelsieTalk()');assert.equal(r('screen'),'dialog');r('select()');assert.equal(r('screen'),'world');assert.equal(r('kelsieOuting'),4);assert.equal(r('sunTotal()'),4);console.log('PASS Tripod final report unlock, legacy completed save migration, failure recovery, four-slot persistence, no duplicate awards or generic outing invite');
 
 assert.match(r("currencyText('+1 Sun Dollar')"),/assets\/items\/sundollar\.png/);assert.doesNotMatch(r("currencyText('+1 Sun Dollar')"),/\+1 Sun Dollar/);assert.match(r("currencyText('+2 coins')"),/assets\/items\/coin\.png/);assert.doesNotMatch(r("currencyText('Trick unlocked!')"),/coin\.png|sundollar\.png/);assert.match(r("noticeHTML({title:'Trick unlocked!',detail:'',icon:'star'})"),/aria-label=\"Star\"/);console.log('PASS currency icons in Kelsie dialogue and reward notices, no false coin for trick unlock');

@@ -989,7 +989,7 @@ const SUNDANCE_HUBS={
     }
   },
   "jakesLower": {
-    "name": "Jake’s Lower Station / Mid-load",
+    "name": "Jake’s Lower Station",
     "w": 384,
     "h": 240,
     "paths": [
@@ -1084,19 +1084,6 @@ const SUNDANCE_HUBS={
         ]
       },
       {
-        "file": "mountain-v50/midload.png",
-        "x": 127,
-        "y": 0,
-        "w": 60,
-        "h": 47,
-        "block": [
-          129,
-          8,
-          56,
-          35
-        ]
-      },
-      {
         "file": "mountain-v50/smo.png",
         "x": 283,
         "y": 165,
@@ -1136,19 +1123,6 @@ const SUNDANCE_HUBS={
         ]
       },
       {
-        "file": "mountain-v50/jakes-lower-mid-load.png",
-        "x": 191,
-        "y": 15,
-        "w": 68,
-        "h": 31,
-        "block": [
-          222,
-          38,
-          6,
-          8
-        ]
-      },
-      {
         "file": "mountain-v50/jakes-lower-base.png",
         "x": 184,
         "y": 140,
@@ -1165,27 +1139,20 @@ const SUNDANCE_HUBS={
     "landmarks": [
       {
         "type": "mountainLift",
-        "name": "Jake’s Lift – base",
+        "name": "Board Jake’s Lift – base",
         "x": 218,
         "y": 181,
-        "lift": "jakes"
+        "lift": "jakes",
+        "reach": 30,
+        "anchors": [[218,154],[187,178],[174,208],[143,214],[145,137]]
       },
       {
-        "type": "mountainLift",
-        "name": "Jake’s Lift – mid-load",
-        "x": 225,
-        "y": 55,
-        "lift": "jakes-mid"
-      },
-      {
-        "type": "mountainInfo",
-        "name": "Lift operator",
-        "x": 80,
-        "y": 204,
-        "lines": [
-          "Jake’s lower load.",
-          "Walk across the marked crossing to the mid-load."
-        ]
+        "type": "jakesLiftie",
+        "name": "Jake’s lift operator",
+        "x": 182,
+        "y": 193,
+        "lift": "jakes",
+        "reach": 25
       },
       {
         "type": "mountainInfo",
@@ -2032,11 +1999,12 @@ function installMountainHubs(){
     if((x+3*y+id.length)%5>2)continue;
     const overlapsPath=rects.some(([a,b,w,k])=>x+17>a&&x-4<a+w&&y+23>b&&y-6<b+k);
     const overlapsArt=h.art.some(a=>x+18>a.x&&x-5<a.x+a.w&&y+24>a.y&&y-5<a.y+a.h);
-    if(!overlapsPath&&!overlapsArt)grovePoints.push([x,y]);
+    const shuttlePullout=id==='jakesLower'&&x-5<145&&x+18>0&&y-6<96&&y+24>48;
+    if(!overlapsPath&&!overlapsArt&&!shuttlePullout)grovePoints.push([x,y]);
    }
    grove(s,id==='redsBase'?grovePoints.filter(([x,y])=>x!==340||y!==78):grovePoints);if(id==='redsBase')block(s,340,81,14,12);
    if(h.road){
-    // Historical Jake's mid-load crossing: walk through the marked gap only.
+    // Jake’s road crossing: walk through the marked gap only.
     ctx.fillStyle='#aaa79e';ctx.fillRect(0,96,h.w,16);
     ctx.fillStyle='#e9dfc5';for(let x=2;x<h.w;x+=14)ctx.fillRect(x,103,7,1);
     ctx.fillStyle='#ece7da';ctx.fillRect(192,96,32,16);

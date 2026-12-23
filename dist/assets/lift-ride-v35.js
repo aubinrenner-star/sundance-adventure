@@ -83,12 +83,12 @@ const SundanceLiftRide = (() => {
     // on the last approach frame and first continuation frame.
     const t = clamp(elapsed / duration);
     // Named new lifts preserve the same open-frame rear seat. Start with the
-    // lower terminal moving past the rider, pass the genuine Jake's mid-load,
+    // lower terminal moving past the rider,
     // then approach the matching summit terminal. Arrival matches last frame.
     const liftKind = {
       'reds-up':'reds', 'reds-arrival':'reds',
       'jakes-up':'jakes', 'jakes-arrival':'jakes',
-      'jakes-mid-up':'jakes-mid', 'jakes-mid-arrival':'jakes-mid',
+      'jakes-mid-up':'jakes', 'jakes-mid-arrival':'jakes', // legacy saves
       'flathead-up':'flathead', 'flathead-arrival':'flathead',
     }[phase];
     if (liftKind) {
@@ -97,15 +97,6 @@ const SundanceLiftRide = (() => {
       const pose = {worldMs: (liftKind === 'reds' ? 4 : liftKind.startsWith('jakes') ? 6 : 8)*duration + u*duration,
         stationY:Infinity, stationScale:1, chairY:30, liftKind,
         liftBaseY:8+u*280, liftUpperY:-272+u*280};
-      if (phase==='jakes-up') pose.liftMidY=-132+u*280;
-      if (phase==='jakes-mid-arrival') {
-        // A dedicated stopped mid-load shot is available if the host needs it.
-        pose.liftKind='jakes';
-        pose.liftBaseY=280;
-        pose.liftUpperY=-132;
-        pose.liftMidY=8;
-        pose.worldMs=6.5*duration;
-      }
       return pose;
     }
     // Reverse the travel past the historical midstation on the return ride.

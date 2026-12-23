@@ -736,7 +736,7 @@ for(const id of hubIds){
  for(const e of run('mountainHub().exits'))if(e.route)assert.equal(run(`!!SUNDANCE_TRAIL_ROUTES_V35[${JSON.stringify(e.route)}]`),true,e.route);
 }
 run("equipped.skis=false;equipped.shop_skis=false;equipped.board=true;equipped.bindings=true;health=5");
-for(const [from,key,arr,to] of [['redsBase','reds','reds-arrival','redsSummit'],['jakesLower','jakes','jakes-arrival','jakesUpper'],['jakesLower','jakes-mid','jakes-arrival','jakesUpper'],['flatheadLower','flathead','flathead-arrival','flatheadUpper']]){
+for(const [from,key,arr,to] of [['redsBase','reds','reds-arrival','redsSummit'],['jakesLower','jakes','jakes-arrival','jakesUpper'],['flatheadLower','flathead','flathead-arrival','flatheadUpper']]){
  run(`{const h=mountainHub('${from}');enter('${from}',h.spawn.x,h.spawn.y);mountainLiftTalk('${key}');select();}`);
  assert.equal(run('area'),'chair','boarding '+key);
  run('finishChair()');assert.equal(run('chairPhase'),arr);assert.equal(run('screen'),key==='reds'?'world':'choice');

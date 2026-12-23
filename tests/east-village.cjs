@@ -29,3 +29,13 @@ walk(16,305);r('move(-1,0,16)');assert.equal(r('area'),'schoolApproach');assert.
 cache.set('sundance-v10-location',JSON.stringify({area:'landmarks',x:100,y:100,facing:'d'}));assert.equal(r('restoreLocation()'),true);assert.equal(r('area'),'landmarks');assert.equal(r('player.x'),115);assert.equal(r('valid(player.x,player.y)'),true);
 r("enter('landmarks',228,133);saveLocation()");p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('player.x'),228);assert.equal(r('player.y'),133);
 console.log('PASS actual new fire fork, Handle Tow and East Village walking, bridges/river, all three doors/counter and returns, old save migration/new location persistence.');
+// New east-side pullout: from the wooden store deck, walk to the shuttle,
+// then back to the bridge, and prove the east road edge is not a hidden portal.
+r("enter('landmarks',327,193);close()");
+walk(466,292);assert.equal(r('nearest()?.type'),'shuttle');assert.equal(r('valid(player.x,player.y)'),true);
+r("move(1,0,35)");assert.equal(r('area'),'landmarks');assert.equal(r('valid(player.x,player.y)'),true);
+walk(250,310);assert.equal(r('valid(player.x,player.y)'),true);
+walk(327,193);assert.equal(r('valid(player.x,player.y)'),true);
+r("hasBrochure=false;boardOptions()");assert.ok(r("responses.some(x=>x.label===dialogueText('boardOptions.reply.3'))"));
+r("hasBrochure=true;boardOptions()");assert.equal(r("responses.some(x=>x.label===dialogueText('boardOptions.reply.2'))"),false);assert.equal(r("responses.some(x=>x.label===dialogueText('boardOptions.reply.3'))"),false);
+console.log('PASS East Village shuttle reachable from store and bridge, east road edge safe, owned map brochure option hidden.');

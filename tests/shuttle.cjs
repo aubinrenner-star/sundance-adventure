@@ -6,8 +6,8 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
  const c=vm.createContext({document:doc,localStorage:{getItem:k=>cache.get(k)||null,setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k),get length(){return cache.size},key:i=>[...cache.keys()][i]},requestAnimationFrame:noop,navigator:{},performance:{now:()=>1000},location:{origin,search:'',pathname:'/index.html'},console});vm.runInContext(source,c);return {run:s=>vm.runInContext(s,c),msg:(fn,frame,data,o=origin)=>{c.evt={source:frame?.contentWindow,origin:o,data};vm.runInContext(fn+'(evt)',c)}}}
 
 let p=boot(),r=p.run;
-r("gotReady=true;saveFlag('sundance-v10-ready');coins=17;enter('ticketApproach',132,213);saveProgress()");
-assert.equal(r('nearest().type'),'shuttle');r('select()');assert.equal(r('screen'),'choice');assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(q=>q.label))')),['East Village','Jake’s base','Leave']);
+r("gotReady=true;saveFlag('sundance-v10-ready');coins=17;enter('ticketApproach',67,165);saveProgress()");
+assert.equal(r('nearest().type'),'shuttle');r('select()');assert.equal(r('screen'),'choice');assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(q=>q.label))')),['East Village','Jake’s','Leave']);
 r('cursor=1;select()');assert.equal(r('area'),'ticketApproach');assert.equal(r('pendingTravel'),null);assert.match(r('dialogue[0]'),/valid lift pass/);r('select();cursor=0;select()');
 assert.equal(r('pendingTravel.to'),'landmarks');r('advanceTravel(1300)');assert.equal(r('area'),'landmarks');assert.equal(r('coins'),17);assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('nearest().type'),'shuttle');
 p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('area'),'landmarks');assert.equal(r('nearest().type'),'shuttle');
@@ -15,22 +15,59 @@ r("hasPass=true;saveFlag('sundance-v10-pass');saveProgress();select();cursor=1;s
 r("reportDone=true;saveProgress();select();cursor=1;select();advanceTravel(1300)");assert.equal(r('area'),'jakesLower');assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('nearest().type'),'shuttle');assert.equal(r('coins'),17);assert.equal(r('reportDone'),true);assert.equal(r('lessonDone'),false);
 // All six reciprocal choices, no charges, no new records or quest progress.
 for(const a of ['ticketApproach','landmarks','jakesLower'])for(const b of ['ticketApproach','landmarks','jakesLower'])if(a!==b){
- r("enter("+JSON.stringify(a)+",shuttleStops["+JSON.stringify(a)+"].x+28,shuttleStops["+JSON.stringify(a)+"] .y+12)");
+ r("{const q=shuttleArrival(shuttleStops["+JSON.stringify(a)+"]);enter("+JSON.stringify(a)+",q.x,q.y)}");
  assert.equal(r('nearest().type'),'shuttle');assert.equal(r('valid(player.x,player.y)'),true);
  r("select();cursor=responses.findIndex(x=>x.label===shuttleStops["+JSON.stringify(b)+"].name);select();advanceTravel(1300)");
  assert.equal(r('area'),b);assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('coins'),17);
 }
-r("enter('jakesLower',318,162);kelsieOuting=1;kelsieFollower=null;saveProgress();shuttleMenu();cursor=0;select();advanceTravel(1300)");assert.equal(r('area'),'ticketApproach');assert.equal(r('kelsieOuting'),1);assert.equal(r("kelsieFollowerEntities(entities).filter(e=>e.type==='kelsie-follower').length"),1);
+r("enter('jakesLower',132,86);kelsieOuting=1;kelsieFollower=null;saveProgress();shuttleMenu();cursor=0;select();advanceTravel(1300)");assert.equal(r('area'),'ticketApproach');assert.equal(r('kelsieOuting'),1);assert.equal(r("kelsieFollowerEntities(entities).filter(e=>e.type==='kelsie-follower').length"),1);
 r("kelsieOuting=2;shuttleMenu();cursor=1;select();advanceTravel(1300)");assert.equal(r('area'),'jakesLower');assert.equal(r('kelsieOuting'),2);
 r("kelsieOuting=4;camTripState='lift';shuttleMenu();cursor=1;select();advanceTravel(1300)");assert.equal(r('camTripState'),'lift');
 r("camTripState='none';brettQuest.phase='celebrate';brettQuest.venue='creekside';shuttleMenu();cursor=1;select();advanceTravel(1300)");assert.equal(r('brettQuest.phase'),'celebrate');assert.equal(r("brettWorldEntities(entities).filter(e=>e.type==='brett').length"),1);
 console.log('PASS three reciprocal free shuttle stops, actual D-pad menu, safe arrivals and reload, lift-pass/check-in guards, no charges, Kelsie/Cam/Brett preserved');
 
-// From the old Kelsie position, now empty, walk to the lower loading sign and board
+// From the Kelsie position, walk to the lower loading sign and board
 // using the real A selection, rather than invoking mountainLiftTalk directly.
 r("brettQuest.phase='complete';camTripState='none';kelsieOuting=0;hasPass=true;reportDone=true;wornPass='pass';equipped.board=true;equipped.bindings=true;enter('jakesLower',264,193)");
-assert.equal(r('kelsieQuestEntities([]).length'),0);r("move(-1,0,46/.63);move(0,-1,10/.63)");assert.equal(r('nearest().type'),'mountainLift');assert.equal(r('nearest().lift'),'jakes');r('select();select()');assert.equal(r('area'),'chair');assert.equal(r('chairPhase'),'jakes-up');
-// Walk across the marked gap in the road to the mid-load sign.
-r("enter('jakesLower',264,193);move(-1,0,56/.63);move(0,-1,138/.63)");assert.equal(r('area'),'jakesLower');assert.ok(r('player.y<70'));assert.equal(r('nearest().type'),'mountainLift');assert.equal(r('nearest().lift'),'jakes-mid');r('select();select()');assert.equal(r('area'),'chair');assert.equal(r('chairPhase'),'jakes-mid-up');
+assert.equal(r('nearest().type'),'kelsie');r("move(-1,0,46/.63);move(0,-1,10/.63)");assert.equal(r('nearest().type'),'mountainLift');assert.equal(r('nearest().lift'),'jakes');r('select();select()');assert.equal(r('area'),'chair');assert.equal(r('chairPhase'),'jakes-up');
+// Road crossing stays walkable, but the old upper loading station is gone.
+r("enter('jakesLower',264,193);move(-1,0,56/.63);move(0,-1,138/.63)");assert.equal(r('area'),'jakesLower');assert.ok(r('player.y<70'));assert.notEqual(r('nearest()?.type'),'mountainLift');r('select()');assert.equal(r('area'),'jakesLower');assert.equal(r("entities.filter(e=>e.type==='mountainLift').length"),1);
 r("enter('jakesLower',32,184);move(-1,0,80/.63)");assert.equal(r('area'),'jakesLower');assert.equal(r("entities.some(e=>e.type==='mountainWalk'&&e.to?.area==='ticketApproach')"),false);assert.equal(r('valid(12,184)'),false);
-console.log('PASS actual walking from old Kelsie position to Jake’s lower and mid-load signs, A boards each real lift; removed fake left portal and closed boundary');
+console.log('PASS actual walking from Kelsie to Jake’s single lower sign, A boards lift; road crossing retained; removed fake left portal and closed boundary');
+
+// New ticket pullout: the real pedestrian approach connects the bus and ticket
+// window, and the road exits the picture without a fake walking portal.
+r("enter('ticketApproach',67,165);close()");
+assert.equal(r('nearest().type'),'shuttle');
+r("move(0,1,20);move(1,0,93);player.facing='u'");
+assert.equal(r('valid(player.x,player.y)'),true);
+assert.equal(r('nearest().type'),'ticket');
+r("move(-1,0,93);move(0,-1,20)");
+assert.equal(r('nearest().type'),'shuttle');
+r("move(-1,0,100)");
+assert.equal(r('area'),'ticketApproach');
+assert.equal(r('valid(player.x,player.y)'),true);
+assert.ok(r('player.x<20'));
+r("enter('ticketApproach',39,149)");
+assert.equal(r('valid(player.x,player.y)'),true,'legacy saved position inside new bus is moved to clear foot space');
+console.log('PASS ticket shuttle and booth connected by real walking, road edge safe, old saved bus footprint recovered.');
+
+
+// Use real movement from both actual arrival points and A at terminal art,
+// not only the old 21px point below the sign. Crosswalk remains the sole link.
+function walkToXY(tx,ty){
+ const path=JSON.parse(r(`JSON.stringify((()=>{const start=[Math.round(player.x),Math.round(player.y)];const q=[start],seen=new Map([[start.join(','),null]]);let end=null;for(let i=0;i<q.length;i++){const [x,y]=q[i];if(Math.hypot(x-${tx},y-${ty})<=2){end=[x,y];break}for(const [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){const a=x+dx,b=y+dy,k=a+','+b;if(valid(a,b)&&!seen.has(k)){q.push([a,b]);seen.set(k,[x,y])}}}if(!end)return null;const out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse()})())`));
+ assert.ok(path,'walkable path to '+tx+','+ty);for(const [x,y] of path)r(`move(${x}-player.x,${y}-player.y,Math.hypot(${x}-player.x,${y}-player.y)/.63)`);
+ assert.equal(r('area'),'jakesLower');assert.ok(Math.hypot(r('player.x')-tx,r('player.y')-ty)<=3);
+}
+r("enter('jakesLower',shuttleArrival(shuttleStops.jakesLower).x,shuttleArrival(shuttleStops.jakesLower).y);wornPass='pass';kelsieOuting=0");walkToXY(148,215);
+assert.equal(r('nearest().lift'),'jakes');r('select();select()');assert.equal(r('chairPhase'),'jakes-up');
+r("enter('jakesLower',shuttleArrival(shuttleStops.jakesLower).x,shuttleArrival(shuttleStops.jakesLower).y);wornPass='pass'");walkToXY(182,193);assert.equal(r('nearest().type'),'jakesLiftie');r('select();select()');assert.equal(r('chairPhase'),'jakes-up');
+r("enter('jakesLower',352,24);wornPass='pass'");walkToXY(161,50);assert.notEqual(r('nearest()?.type'),'mountainLift');r('select()');assert.equal(r('area'),'jakesLower');walkToXY(148,215);assert.equal(r('nearest().lift'),'jakes');r('select();select()');assert.equal(r('chairPhase'),'jakes-up');
+r("enter('jakesLower',352,24);wornPass=''");walkToXY(148,215);assert.equal(r('nearest().lift'),'jakes');r('select();select()');assert.match(r('dialogue[0]'),/pass is valid/);r('select()');assert.equal(r('chairPhase'),'jakes-up');assert.equal(r('wornPass'),'pass');
+r("enter('jakesLower',218,181);hasPass=false;dayPassDay=0;wornPass='';select();select()");assert.equal(r('area'),'jakesLower');assert.match(r('dialogue.join(" ")'),/pass/i);
+r("close();hasPass=true;wornPass='pass';equipped.board=false;equipped.bindings=false;select();select()");assert.equal(r('area'),'jakesLower');assert.match(r('dialogue.join(" ")'),/snowboard|bindings/i);
+console.log('PASS visible terminal zones, Jake’s lifty, run-return and shuttle walking, real crosswalk, explicit pass/gear gates and optional equip-to-board');
+
+r("equipped.board=true;equipped.bindings=true;hasPass=true;wornPass='pass';saveGear();saveProgress();enter('chair',80,90);chairPhase='jakes-mid-up';chairStarted=performance.now();saveLocation()");
+p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('chairPhase'),'jakes-up');r('finishChair();select()');assert.equal(r('area'),'jakesUpper');console.log('PASS legacy saved Jake’s mid-load ride migrates to sole lift and reaches upper station');

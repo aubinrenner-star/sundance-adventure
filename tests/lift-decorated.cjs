@@ -8,3 +8,8 @@ for(const phase of ['approach','midway','summit','to-reds','reds-base','reds-arr
 console.log('PASS Red’s Mardi Gras tree and Flathead bra tree only midway through uphill animation');
 
 for(const phase of ['summit','continue','to-reds','from-reds']){calls=[];vm.runInContext('SundanceLiftRide.draw(ctx,'+JSON.stringify({phase,elapsed:phase==='summit'?10000:5000,duration:10000})+')',ctx);assert.ok(!calls.some(x=>x[0].endsWith('reds-continuation-sign.png')),'no extra Red’s sign at Ray’s Summit')}
+
+for(const phase of ['jakes-up','jakes-mid-up','jakes-mid-arrival'])for(const elapsed of [0,2500,5000,7500,10000]){
+ calls=[];vm.runInContext('SundanceLiftRide.draw(ctx,'+JSON.stringify({phase,elapsed,duration:10000})+')',ctx);assert.ok(!calls.some(x=>/jakes-midload/.test(x[0])),'single-lift ride never draws removed mid-load station')
+}
+console.log('PASS Jake’s ride artwork never shows removed mid-load station, including legacy phases');
