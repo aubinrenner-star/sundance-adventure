@@ -157,7 +157,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 140</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 141</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/audio/manifest.js"></script><script src="assets/audio/audio.js"></script><script src="assets/dialogue-sheet.js?v=137"></script><script src="assets/lift-ride-v35.js?v=123"></script><script src="assets/trail-routes-v35.js?v=123"></script><script src="assets/mountain-hubs-v50.js"></script><script src="assets/bearclaw-rooms-v85.js?v=116"></script><script src="assets/bearclaw-market-v87.js?v=121"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -781,7 +781,7 @@ function freshStart(){
 const newGameThisLoad=freshStart();
 function titleWasPaused(){try{return localStorage.getItem(titlePauseKey)==='yes'}catch{return false}}
 const readFlag=k=>{try{return localStorage.getItem(k)==='yes'}catch{return false}}
-const saveFlag=k=>{if(saveWritesPaused)return;try{localStorage.setItem(k,'yes')}catch{}};
+const saveFlag=k=>{if(saveWritesPaused)return false;try{localStorage.setItem(k,'yes');return true}catch{return false}};
 let visited=!newGameThisLoad&&readFlag('sundance-v10-met-instructor'),hasPass=!newGameThisLoad&&readFlag('sundance-v10-pass'),hasBrochure=!newGameThisLoad&&readFlag('sundance-v10-trail-brochure'),lessonDone=!newGameThisLoad&&readFlag('sundance-v10-lesson-done'),pantsLearned=!newGameThisLoad&&readFlag('sundance-v10-pants-learned');
 let reportDone=!newGameThisLoad&&readFlag('sundance-v10-report-done')||lessonDone,lessonKnown=!newGameThisLoad&&readFlag('sundance-v10-lesson-known')||lessonDone;
 const CHAIR_RIDE_MS=10000,CHAIR_TREE_MS_PER_PIXEL=100,CHAIR_SKIER_MS_PER_PIXEL=50;
@@ -874,7 +874,7 @@ function updateStudentReturns(now=Date.now()){
  }
  if(changed)saveProgress();
 }
-function equipPass(id){if(!isPassItem(id)||!inventory().some(it=>it.id===id))return;wornPass=wornPass===id?'':id;saveProgress()}
+function equipPass(id){if(!isPassItem(id)||!inventory().some(it=>it.id===id))return false;const previous=wornPass;wornPass=wornPass===id?'':id;if(!saveProgress()){wornPass=previous;say(['Could not save your pass. Try again.'],[],false,()=>{screen='item'},()=>{screen='item'});return false}return true}
 const notices=[];let activeNotice=null,noticeUntil=0;const toast=document.querySelector('.pickup-toast');
 let audioCtx;const audioApi=()=>typeof window!=='undefined'?window.SundanceAudio:globalThis.SundanceAudio;
 const lastFx=new Map();function audioFx(id){try{const now=performance.now(),prior=lastFx.get(id);if(prior&&now-prior.time<70)return prior.handled;const handled=audioApi()?.effect?.(id)===true;lastFx.set(id,{time:now,handled});return handled}catch{return false}}
@@ -1083,7 +1083,7 @@ for(let id in equipped)if(!ownedGear().some(it=>it.id===id))equipped[id]=false;i
 const saveGear=()=>{if(saveWritesPaused)return false;try{localStorage.setItem('sundance-v10-equipment',JSON.stringify(equipped));return true}catch{return false}};
 function toggleGear(it){if(!ownedGear().includes(it))return;const before={...equipped};let next=!equipped[it.id];if(next)for(let candidate of allGear)if(candidate.slot===it.slot)equipped[candidate.id]=false;equipped[it.id]=next;if(!saveGear())Object.assign(equipped,before)}
 function openWardrobe(opening=false){wardrobeOpening=opening&&!gotReady;screen='dress';cursor=0;dressCategory=0;clear();saveLocation()}
-function finishWardrobe(){if(wardrobeOpening){gotReady=true;saveFlag('sundance-v10-ready');wardrobeOpening=false;enter('ticketApproach',64,350)}else{close();clear();saveLocation()}}
+function finishWardrobe(){if(wardrobeOpening){if(!saveFlag('sundance-v10-ready')){say(['Could not save your outfit. Try again.'],[],false,()=>openWardrobe(true),()=>openWardrobe(true));return false}gotReady=true;wardrobeOpening=false;enter('ticketApproach',64,350)}else{close();clear();saveLocation()}}
 const mainItems=['Bag','Map','Quest Log','Trick Log','Save Game','Resume','End Game','Restart Game','Audio'];
 const trickLog=[
  ['ollie','Ollie',42,'Land two at Danny’s clinic at Ski School.'],
@@ -1271,7 +1271,7 @@ function ticket(){
  say([(equipped.bindings ? dialogueText("ticket.line.3") : dialogueText("ticket.line.4"))],opts)
 }
 function dayOffer(){say([dialogueText("dayOffer.line.1")],[{label:dialogueText("dayOffer.reply.1"),action:()=>buyTicket('day',ticket)},{label:dialogueText("dayOffer.reply.2"),action:ticket}],false,null,ticket)}
-function staffPickup(){if(hasPass){ticketMenu();return}hasPass=true;saveFlag('sundance-v10-pass');pendingStaffQuest=true;say([dialogueText("staffPickup.line.1")])}
+function staffPickup(){if(hasPass){ticketMenu();return}if(!saveFlag('sundance-v10-pass')){say(['Could not save your Season Pass. Try again.']);return false}hasPass=true;pendingStaffQuest=true;say([dialogueText("staffPickup.line.1")])}
 function buyTicket(kind,returnTo){
  if(!['buddy','day'].includes(kind))return false;
  if(kind==='day'&&dayPassDay===day){say([dialogueText("confirmTicket.line.1")],[],false,returnTo,returnTo);return false}
@@ -1430,9 +1430,9 @@ function handleDownhillMessage(e){
  else if(m.type==='sundance-run-hint'&&typeof m.text==='string')downhillHint=m.text.slice(0,160);
 }
 if(typeof window!=='undefined')window.addEventListener('message',handleDownhillMessage);
-let lessonCleared=!newGameThisLoad&&readFlag('sundance-v10-lesson-cleared');
+let lessonCleared=lessonKnown||(!newGameThisLoad&&readFlag('sundance-v10-lesson-cleared'));
 function teach(){if(!hasPass||!reportDone){say([dialogueText("teach.line.1")]);return}
- if(!pantsLearned){pantsLearned=true;saveFlag('sundance-v10-pants-learned');if(!equipped.pants){say([dialogueText("teach.line.2")]);return}}
+ if(!pantsLearned){if(!saveFlag('sundance-v10-pants-learned')){say(['Could not save your check-in. Try again.']);return}pantsLearned=true;if(!equipped.pants){say([dialogueText("teach.line.2")]);return}}
  if(!equipped.pants){say([dialogueText("teach.line.3")]);return}
  if(!lessonKnown){lessonKnown=true;lessonCleared=true;if(!saveProgress()){lessonKnown=false;lessonCleared=false;say(['Could not save your lesson quest. Try again.']);return}saveFlag('sundance-v10-lesson-known');saveFlag('sundance-v10-lesson-cleared');ding('quest-new');queueNotice('New Quest: Teach One Lesson','From Kelly','coin');say([dialogueText("teach.line.4")]);return}
  say([dialogueText("teach.line.5")])
@@ -1579,9 +1579,9 @@ function finishOllieSimon(outcome,score=0){const o=ollieSession;if(!o||!['comple
 function handleOllieMessage(e){const o=ollieSession,m=e.data;if(!o||e.source!==o.frame.contentWindow||e.origin!==(typeof location!=='undefined'?location.origin:'')||!m||typeof m!=='object')return;if(m.type==='sundance-ollie-ready'&&!o.ready){o.ready=true;sendOllie({type:'sundance-ollie-init'});return}if(!o.ready||m.session!==o.session||m.type!=='sundance-ollie-complete')return;if(m.outcome==='quit')finishOllieSimon('quit');else if(m.outcome==='complete'&&Number.isInteger(m.score)&&m.score>=0&&m.score<=180)finishOllieSimon('complete',m.score)}
 if(typeof window!=='undefined')window.addEventListener('message',handleOllieMessage);
 
-function aubinTalk(){if(bookState===2){if(kidsCheck){aubinKidsReport();return}say([dialogueText("aubinTalk.line.2")],[{label:dialogueText("aubinTalk.reply.1"),action:()=>{kidsCheck=1;saveProgress();queueNotice("New Quest: Check In with the Kids","Reward: 2 coins","coin");close()}},{label:dialogueText("aubinTalk.reply.2"),action:close}]);return}
+function aubinTalk(){if(bookState===2){if(kidsCheck){aubinKidsReport();return}say([dialogueText("aubinTalk.line.2")],[{label:dialogueText("aubinTalk.reply.1"),action:()=>{kidsCheck=1;if(!saveProgress()){kidsCheck=0;say(['Could not save your quest. Try again.']);return}queueNotice("New Quest: Check In with the Kids","Reward: 2 coins","coin");close()}},{label:dialogueText("aubinTalk.reply.2"),action:close}]);return}
  if(bookState===1){bookOffer();return}say([dialogueText("aubinTalk.line.3")],[],false,()=>say([dialogueText("aubinTalk.line.4")],[{label:dialogueText("aubinTalk.reply.3"),action:bookOffer}]))}
-function bookOffer(){let has=foundItems.book;let line=(bookState===1 ? dialogueText("bookOffer.line.1") : dialogueText("bookOffer.line.2"));say([line],[{label:(has ? dialogueText("bookOffer.reply.1") : dialogueText("bookOffer.reply.2")),action:()=>{if(foundItems.book&&bookState!==2){const previous=bookState;foundItems.book=false;bookState=2;coins+=5;if(!saveProgress()){foundItems.book=true;bookState=previous;coins-=5;say(['Could not save your reward. Try again.']);return}ding('quest-complete');queueNotice('Quest Completed: Fetch Aubin’s Book','+5 coins','coin');say([dialogueText("bookOffer.line.3")],[],false,()=>say([dialogueText("bookOffer.line.4")],[],false,()=>say([dialogueText("bookOffer.line.5")])))}else{if(bookState===0){bookState=1;saveProgress();queueNotice('New Quest: Fetch Aubin’s Book','Reward: 5 coins','book')}close()}}},{label:dialogueText("bookOffer.reply.3"),action:()=>say([dialogueText("bookOffer.line.6")])}])}
+function bookOffer(){let has=foundItems.book;let line=(bookState===1 ? dialogueText("bookOffer.line.1") : dialogueText("bookOffer.line.2"));say([line],[{label:(has ? dialogueText("bookOffer.reply.1") : dialogueText("bookOffer.reply.2")),action:()=>{if(foundItems.book&&bookState!==2){const previous=bookState;foundItems.book=false;bookState=2;coins+=5;if(!saveProgress()){foundItems.book=true;bookState=previous;coins-=5;say(['Could not save your reward. Try again.']);return}ding('quest-complete');queueNotice('Quest Completed: Fetch Aubin’s Book','+5 coins','coin');say([dialogueText("bookOffer.line.3")],[],false,()=>say([dialogueText("bookOffer.line.4")],[],false,()=>say([dialogueText("bookOffer.line.5")])))}else{if(bookState===0){bookState=1;if(!saveProgress()){bookState=0;say(['Could not save your quest. Try again.']);return}queueNotice('New Quest: Fetch Aubin’s Book','Reward: 5 coins','book')}close()}}},{label:dialogueText("bookOffer.reply.3"),action:()=>say([dialogueText("bookOffer.line.6")])}])}
 let browseMode='food',browseIndex=0;
 const starterOffers={helmet:1,goggles:1,gloves:1,jacket:2,blackpants:2,boots:2,bindings:2,board:3,pants:2,skis:3,loanerboots:2,pole:2,mitten:1};
 function sellOffer(it){if(!it||emergencyLoaned[it.id]||sold[it.id]||!inventory().some(x=>x.id===it.id))return null;if(lostFindById[it.id])return lostFindById[it.id].sell;if(giftGoodsById[it.id]&&purchased[it.id])return Math.floor(giftGoodsById[it.id].price/2);if(starterOffers[it.id]!=null)return starterOffers[it.id];let e=catalog.find(e=>e.id===it.id);return e&&e.sellable&&purchased[it.id]?Math.floor((basis[it.id]??e.buyCoins)/2):null}
@@ -2250,7 +2250,7 @@ function currentMapMarker(){
  let e=villageScene.entities.find(e=>e.type==='board');
  return [boardAnchor[0]+(c.x+(scenes[c.area]?.offsetX||0)-e.x)/736*20,boardAnchor[1]+(c.y-e.y)/384*10];
 }
-function boardOptions(){say([dialogueText("boardOptions.line.1")],[{label:dialogueText("boardOptions.reply.1"),action:()=>openMap('board')},{label:(hasBrochure ? dialogueText("boardOptions.reply.2") : dialogueText("boardOptions.reply.3")),action:()=>{if(!hasBrochure){hasBrochure=true;saveFlag('sundance-v10-trail-brochure');queueNotice('Trail Map Brochure added to Bag','','map');say([dialogueText("boardOptions.line.2")],[],false,boardOptions)}else boardOptions()}},{label:dialogueText("boardOptions.reply.4"),action:close}])}
+function boardOptions(){say([dialogueText("boardOptions.line.1")],[{label:dialogueText("boardOptions.reply.1"),action:()=>openMap('board')},{label:(hasBrochure ? dialogueText("boardOptions.reply.2") : dialogueText("boardOptions.reply.3")),action:()=>{if(!hasBrochure){if(!saveFlag('sundance-v10-trail-brochure')){say(['Could not save your brochure. Try again.'],[],false,boardOptions,boardOptions);return}hasBrochure=true;queueNotice('Trail Map Brochure added to Bag','','map');say([dialogueText("boardOptions.line.2")],[],false,boardOptions)}else boardOptions()}},{label:dialogueText("boardOptions.reply.4"),action:close}])}
 function openMap(caller){mapCaller=caller;mapMode='overview';mapRegion=0;mapRunIndex=0;mapPicked=-1;screen='map';cursor=0;clear()}
 function mapLabels(){let [x,y,w,h]=mapRegions[mapRegion].zoomRect;return mapData.labels.filter(l=>['trail','lift','hub'].includes(l.kind)&&l.squareAnchor[0]>=x&&l.squareAnchor[0]<=x+w&&l.squareAnchor[1]>=y&&l.squareAnchor[1]<=y+h).sort((a,b)=>a.name.localeCompare(b.name))}
 function mapSelectRegion(i){mapRegion=i;mapMode='detail';mapRunIndex=0;mapPicked=-1;cursor=0}
@@ -2414,7 +2414,7 @@ function select(){
  else if(screen==='dialog'){let next=dialogueNext;dialogueNext=null;if(next)next();else close()}
  else if(screen==='sunCard')screen='item';
  else if(screen==='bag'&&bagItems().length){let it=bagItems()[cursor];selected=it.id;if(it.kind==='map')openMap('bag');else{screen='item';if(it.id==='baileys')cursor=0}}
- else if(screen==='item'){let it=inventory().find(it=>it.id===selected);if(it.kind==='gear'){toggleGear(it)}else if(isPassItem(it.id)){equipPass(it.id);if(checkingPass&&passEquipped()){checkingPass=false;liftiePassCheck()}}else if(it.id===ipodID)openIpod();else if(it.id==='wormie'&&area==='handleTow'&&nearest()?.type==='ollie-kid')giveWormie();else if(it.id==='cocoa'&&nearMom())giveCocoa();else if(it.id==='hotcocoa'&&nearKid()&&!kidGift&&cocoaState!==3)giveMug();else if(it.id===FIRST_AID_ID)useFirstAid();else if(it.id==='pocket_wax'){if(waxArmed){say(['Wax is already applied for your next run.']);return}if(purchased.pocket_wax){waxArmed=true;delete purchased.pocket_wax;delete basis.pocket_wax;saveProgress();say(['Wax applied! Extra glide on your next run.']);}}else if(it.id==='baileys'){if(cursor===1&&nearestAdult())shareBaileys();else drinkBaileys();}else if(it.id==='sundollar')screen='sunCard';else if(area==='owlInterior'&&OWL_MENU.some(d=>d.id===it.id))owlDrinkOffer(it.id,()=>{screen='bag';cursor=0})}
+ else if(screen==='item'){let it=inventory().find(it=>it.id===selected);if(it.kind==='gear'){toggleGear(it)}else if(isPassItem(it.id)){if(equipPass(it.id)&&checkingPass&&passEquipped()){checkingPass=false;liftiePassCheck()}}else if(it.id===ipodID)openIpod();else if(it.id==='wormie'&&area==='handleTow'&&nearest()?.type==='ollie-kid')giveWormie();else if(it.id==='cocoa'&&nearMom())giveCocoa();else if(it.id==='hotcocoa'&&nearKid()&&!kidGift&&cocoaState!==3)giveMug();else if(it.id===FIRST_AID_ID)useFirstAid();else if(it.id==='pocket_wax'){if(waxArmed){say(['Wax is already applied for your next run.']);return}if(purchased.pocket_wax){const old={armed:waxArmed,item:purchased.pocket_wax,basis:basis.pocket_wax};waxArmed=true;delete purchased.pocket_wax;delete basis.pocket_wax;if(!saveProgress()){waxArmed=old.armed;purchased.pocket_wax=old.item;if(old.basis!==undefined)basis.pocket_wax=old.basis;say(['Could not save your wax application. Your wax is safe.']);return}say(['Wax applied! Extra glide on your next run.']);}}else if(it.id==='baileys'){if(cursor===1&&nearestAdult())shareBaileys();else drinkBaileys();}else if(it.id==='sundollar')screen='sunCard';else if(area==='owlInterior'&&OWL_MENU.some(d=>d.id===it.id))owlDrinkOffer(it.id,()=>{screen='bag';cursor=0})}
  else if(screen==='map'){if(mapMode==='overview')mapSelectRegion(mapRegion);else mapPicked=mapRunIndex}
  else if(screen==='quests'&&groupedQuests().length){questSelected=cursor;screen='questDetail'}
 }
