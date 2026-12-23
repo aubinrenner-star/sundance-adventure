@@ -26,11 +26,11 @@ r("kelsieOuting=4;camTripState='lift';shuttleMenu();cursor=1;select();advanceTra
 r("camTripState='none';brettQuest.phase='celebrate';brettQuest.venue='creekside';shuttleMenu();cursor=1;select();advanceTravel(1300)");assert.equal(r('brettQuest.phase'),'celebrate');assert.equal(r("brettWorldEntities(entities).filter(e=>e.type==='brett').length"),1);
 console.log('PASS three reciprocal free shuttle stops, actual D-pad menu, safe arrivals and reload, lift-pass/check-in guards, no charges, Kelsie/Cam/Brett preserved');
 
-// From the actual Kelsie interaction, walk to the lower loading sign and board
+// From the old Kelsie position, now empty, walk to the lower loading sign and board
 // using the real A selection, rather than invoking mountainLiftTalk directly.
 r("brettQuest.phase='complete';camTripState='none';kelsieOuting=0;hasPass=true;reportDone=true;wornPass='pass';equipped.board=true;equipped.bindings=true;enter('jakesLower',264,193)");
-assert.equal(r('nearest().type'),'kelsie');r("move(-1,0,46/.63);move(0,-1,10/.63)");assert.equal(r('nearest().type'),'mountainLift');assert.equal(r('nearest().lift'),'jakes');r('select();select()');assert.equal(r('area'),'chair');assert.equal(r('chairPhase'),'jakes-up');
+assert.equal(r('kelsieQuestEntities([]).length'),0);r("move(-1,0,46/.63);move(0,-1,10/.63)");assert.equal(r('nearest().type'),'mountainLift');assert.equal(r('nearest().lift'),'jakes');r('select();select()');assert.equal(r('area'),'chair');assert.equal(r('chairPhase'),'jakes-up');
 // Walk across the marked gap in the road to the mid-load sign.
 r("enter('jakesLower',264,193);move(-1,0,56/.63);move(0,-1,138/.63)");assert.equal(r('area'),'jakesLower');assert.ok(r('player.y<70'));assert.equal(r('nearest().type'),'mountainLift');assert.equal(r('nearest().lift'),'jakes-mid');r('select();select()');assert.equal(r('area'),'chair');assert.equal(r('chairPhase'),'jakes-mid-up');
 r("enter('jakesLower',32,184);move(-1,0,80/.63)");assert.equal(r('area'),'jakesLower');assert.equal(r("entities.some(e=>e.type==='mountainWalk'&&e.to?.area==='ticketApproach')"),false);assert.equal(r('valid(12,184)'),false);
-console.log('PASS actual walking from Kelsie to Jake’s lower and mid-load signs, A boards each real lift; removed fake left portal and closed boundary');
+console.log('PASS actual walking from old Kelsie position to Jake’s lower and mid-load signs, A boards each real lift; removed fake left portal and closed boundary');
