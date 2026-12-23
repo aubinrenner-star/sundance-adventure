@@ -2078,7 +2078,7 @@ function installMountainHubs(){
     const overlapsArt=h.art.some(a=>x+18>a.x&&x-5<a.x+a.w&&y+24>a.y&&y-5<a.y+a.h);
     if(!overlapsPath&&!overlapsArt)grovePoints.push([x,y]);
    }
-   grove(s,grovePoints);
+   grove(s,id==='redsBase'?grovePoints.filter(([x,y])=>x!==340||y!==78):grovePoints);if(id==='redsBase')block(s,340,81,14,12);
    if(h.road){
     // Historical Jake's mid-load crossing: walk through the marked gap only.
     ctx.fillStyle='#aaa79e';ctx.fillRect(0,96,h.w,16);
