@@ -9,15 +9,22 @@ function text(t,x,y,col='#233749',sz=11){g.fillStyle=col;g.font=sz+'px MonogramE
 function sprite(n,x,y,size,a=0){g.save();g.translate(Math.round(x),Math.round(y));g.rotate(a);const im=images[n];if(im?.complete&&im.naturalWidth)g.drawImage(im,-size/2,-size/2,size,size);else rect('#b34c46',-3,-5,6,10);g.restore()}
 function arrow(dir,x,y,col='#b87817'){rect(col,x-5,y-1,10,2);for(let i=0;i<4;i++)rect(col,x+dir*(5-i),y-i,1,i*2+1)}
 function score(label,who,x,col){text(label+' '+who.score+'/5',x,9,'#fff7de',12);for(let i=0;i<5;i++){rect(i<who.score?col:'#607684',x+i*9,12,7,4);if(i<who.score)rect('#fff8dc',x+i*9+1,13,5,1)}}
-function drawBurst(b){const y=82+b.y-s.scroll,w=Math.min(b.travel,b.range),intensity=Math.min(1,b.range/55),n=Math.max(3,Math.floor(w/4));
- // Discrete one-shot spray cone, with a bright advancing front and fading tail.
- for(let i=0;i<n;i++){let t=(i+1)/n,px=b.x+b.dir*t*w,spread=1+t*9*intensity;
-  let py=y+Math.sin(i*5.7+b.age*13)*spread;
-  let fade=Math.max(0,1-(b.age-(b.range/150))*.9);if(fade<.15)continue;
-  rect(i%2?'#c0d9e5':'#9dbdce',px,py,Math.max(2,Math.round(3*intensity)),2);
-  if((i%3)===0)rect('#ffffff',px+1,py-1,Math.max(2,Math.round(4*intensity)),2);
+function drawBurst(b){const boardY=92+b.y-s.scroll,travel=Math.min(b.travel,b.range),intensity=Math.min(1,b.range/52),fade=Math.max(0,1-Math.max(0,b.age-b.range/b.speed)*2.6);
+ if(travel<.5||fade<=0)return;
+ const origin=b.x+b.dir*5;const n=Math.max(3,Math.ceil(travel/3));
+ // Board-linked, stepped white powder fan. Its clean broad silhouette grows
+ // outward only from the apex; blue shadow separates white snow from the slope.
+ const puffs=[];
+ for(let i=0;i<n;i++){
+  let p=(i+1)/n,spread=(1+p*10*intensity)*fade,px=origin+b.dir*p*Math.max(1,travel-5),base=boardY-p*3;
+  const py=base+Math.sin(i*4.7+b.age*9)*spread*.66;
+  let size=Math.max(2,Math.round((2+p*5*intensity)*fade));puffs.push({x:px,y:py,size});
+  if(intensity>.25&&i%2===0)puffs.push({x:px+b.dir*1,y:base+spread*.65,size:Math.max(2,size-1)});
  }
- if(w>1){let fx=b.x+b.dir*w;rect('#f8feff',fx-2,y-3,4,6);rect('#bbd8e5',fx-3,y-1,6,3)}
+ // Solid connected base and widening puffs, then individual airy pixels.
+ for(let i=0;i<puffs.length;i++){const p=puffs[i],z=p.size;rect('#94b5c8',p.x-z/2,p.y-z/2+2,z+2,z);}
+ for(let i=0;i<puffs.length;i++){const p=puffs[i],z=p.size;rect('#d1e6ee',p.x-z/2,p.y-z/2,z+1,z);rect('#ffffff',p.x-z/2+1,p.y-z/2-1,z,Math.max(2,z-1));if(i%2===0)rect('#fff',p.x+b.dir*2,p.y-z-2,2,2)}
+ const fx=origin+b.dir*Math.max(1,travel-5),fy=boardY-3;rect('#a4c3d3',fx-2,fy-2,4,5);rect('#fff',fx-1,fy-4,4,5);
 }
 function draw(){rect('#edf4f7',0,0,160,144);let scroll=s?.scroll||0;
  rect('#d8e7ee',9,20,142,124);rect('#ecf5f7',11,20,138,124);
@@ -28,14 +35,14 @@ function draw(){rect('#edf4f7',0,0,160,144);let scroll=s?.scroll||0;
  for(const q of s.apexes){const py=82+q.y-s.scroll;if(py<20||py>144)continue;const len=Math.min(7,q.reach*.16);g.strokeStyle='#9ebdc9';g.lineWidth=1;g.beginPath();g.moveTo(q.x,py);g.lineTo(q.x+q.dir*len,py-2);g.stroke()}
  // Actual rider positions, never an automatic player oscillation.
  for(let b of s.bursts)drawBurst(b);
- for(const [who,name,size] of [[s.blake,'blake',38],[s.kelsie,'kelsie',27]]){rect('#c4dbe6',who.x-8,99,16,2);sprite(name,who.x,82,size,who.edge*.35);if(who.hitFlash>0){for(let i=0;i<5;i++)rect('#fff',who.x-9+i*4,72+((i*7)%13),3,2)}}
+ for(const [who,name,size] of [[s.blake,'blake',38],[s.kelsie,'kelsie',31]]){rect('#c4dbe6',who.x-8,99,16,2);sprite(name,who.x,82,size,who.edge*.35);if(who.hitFlash>0){for(let i=0;i<5;i++)rect('#fff',who.x-9+i*4,72+((i*7)%13),3,2)}}
  text('B',s.blake.x-3,106,'#425d73',10);text('K',s.kelsie.x-3,106,'#425d73',10);
  rect('#24394c',0,0,160,20);score('BLAKE',s.blake,5,'#a3d3b2');score('KELSIE',s.kelsie,89,'#efc37a');
  if(s.npc.phase==='warning'||s.npc.phase==='charge'){rect('#f8e5b0',33,23,94,13);text(s.npc.phase==='warning'?'KELSIE WINDING UP!':'KELSIE CARVING!',38,32,'#7c5417');arrow(-1,s.kelsie.x,58);if(s.npc.phase==='warning')rect('#b87817',34,34,Math.max(0,92*(1-(s.npc.at-s.t)/.45)),2)}
- if(s.noticeUntil>s.t){rect('#fff7dc',42,115,76,13);text(s.notice,45,124,'#304f5c',11)}
+ if(s.noticeUntil>s.t){rect('#fff7dc',38,114,84,15);text(s.notice,42,124,s.notice.startsWith('CLEAN')?'#2e6b4a':s.notice.startsWith('KELSIE')?'#975317':'#304f5c',12)}else if(s.t<2.4&&!s.events.some(e=>e.type==='spray'&&e.owner==='blake')){rect('#edf7ee',28,114,104,14);text('GO RIGHT, SNAP LEFT!',32,124,'#3d6672',11)}
 }
 const btn=(n,i)=>'<button class="'+(choice===i?'selected':'')+'" data-choice="'+i+'">'+(choice===i?'▶ ':'　')+n+'</button>';
-function render(){let m='',h='';if(phase==='intro'){m='<div class="race-panel"><h1>CARVE DUEL</h1><p>First to five clean hits wins!</p><p>Carve toward Kelsie, then snap the D-pad back to spray her.</p><p>Wide turns throw more snow. Down speeds up; B slows down.</p>'+btn('Start',0)+'</div>';h='D-pad · A Start'}else if(phase==='pause'){m='<div class="race-panel"><h1>PAUSED</h1>'+['Resume','Retry','Leave'].map(btn).join('')+'</div>';h='D-pad select · A confirm'}else if(phase==='result'){m='<div class="race-panel"><h1>'+(s.winner==='blake'?'YOU WIN!':'KELSIE WINS!')+'</h1><p>Blake '+s.blake.score+' · Kelsie '+s.kelsie.score+'</p>'+btn('Retry',0)+btn('Leave',1)+'</div>';h='D-pad select · A confirm'}else h='← → Carve · ↓ Fast · B Brake';if(m!==markup){ui.innerHTML=m;markup=m;ui.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{choice=Number(b.dataset.choice);press('a');release('a')})}hint.textContent=h}
+function render(){let m='',h='';if(phase==='intro'){m='<div class="race-panel"><h1>CARVE DUEL</h1><p>First to five hits wins!</p><p>Hold RIGHT, then switch LEFT to spray Kelsie.</p><p>Wide turns spray farther. DOWN: fast. B: brake.</p>'+btn('Start',0)+'</div>';h='D-pad · A Start'}else if(phase==='pause'){m='<div class="race-panel"><h1>PAUSED</h1>'+['Resume','Retry','Leave'].map(btn).join('')+'</div>';h='D-pad select · A confirm'}else if(phase==='result'){m='<div class="race-panel"><h1>'+(s.winner==='blake'?'YOU WIN!':'KELSIE WINS!')+'</h1><p>Blake '+s.blake.score+' · Kelsie '+s.kelsie.score+'</p>'+btn('Retry',0)+btn('Leave',1)+'</div>';h='D-pad select · A confirm'}else h='← → Carve · ↓ Fast · B Brake';if(m!==markup){ui.innerHTML=m;markup=m;ui.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{choice=Number(b.dataset.choice);press('a');release('a')})}hint.textContent=h}
 function press(k){if(held.has(k))return;held.add(k);if(phase==='play'){if(k==='menu'){phase='pause';choice=0;held.clear()}render();return}if(k==='up'||k==='down'){let n=phase==='intro'?1:phase==='pause'?3:2;choice=(choice+(k==='up'?-1:1)+n)%n}if(k==='a'){if(phase==='intro')reset();else if(phase==='pause'){if(choice===0){phase='play';held.clear()}else if(choice===1)reset();else{phase='intro';s=undefined;choice=0}}else if(phase==='result'){if(choice===0)reset();else{phase='intro';s=undefined;choice=0}}}if(k==='b'){if(phase==='pause'){phase='play';held.clear()}else if(phase==='result'){phase='intro';s=undefined;choice=0}}render()}
 function release(k){held.delete(k)}
 const pad=document.querySelector('nav'),buttons=[...pad.querySelectorAll('[data-key]')];

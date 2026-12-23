@@ -138,7 +138,7 @@ const sundanceDialogueRows=Object.freeze({
   "giveMug.reply.2": "Cancel",
   "giveCocoa.line.1": "Give the Hot Chocolate Mix to Yurt Mom?",
   "giveCocoa.reply.1": "Give it",
-  "giveCocoa.line.2": "You saved the first day, honey. Here, this is for your trouble.",
+  "giveCocoa.line.2": "You saved the first day, honey. Here’s a Sun Dollar for your trouble.",
   "giveCocoa.reply.2": "Cancel",
   "aubinTalk.line.1": "Any luck finding Ollie or RJ?",
   "aubinTalk.line.2": "Hey, could you check in with Ollie and catch up with RJ? Come tell me how they’re doing.",

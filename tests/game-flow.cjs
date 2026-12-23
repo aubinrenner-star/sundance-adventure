@@ -129,15 +129,16 @@ travel('left','schoolApproach');travel('left','ticketApproach');assert.equal(run
 assert.equal(JSON.parse(cache.get('sundance-v10-progress')).coins,finalCoins);
 console.log('PASS v11: approved village, map zoom/caller/marker, students, café, categories and exclusive pants; touch controls; no spawn quest; day pass low funds and purchase; staff check-in and one-time reward; completed quests; parking coins; reversible paths and walk-through doors; wardrobe return, map, rentals, lift and lesson gates.');
 // Cocoa quest: two distinct kid replies were tested above; item use is contextual and one-time.
+const cocoaSunBefore=run('sunTotal()');
 travel('right','schoolApproach');walkTo('yurt');walkTo('yurtMom');run('select();select()');assert.equal(run('cocoaState'),1);
 walkTo('warmKid');assert.match(run('dialogue[0]'),/toes/);run('select()');walkTo('exit');travel('down','landmarks');walkTo('gift');walkTo('giftStaff');run('select()');assert.equal(run('cocoaState'),1);assert.match(run('dialogue[0]'),/3 coins/);run('select();select()');assert.equal(run('cocoaState'),2);run('leaveGift()');
 run("screen='bag';bagCategory=4;cursor=bagItems().findIndex(i=>i.id==='cocoa');select();select()");assert.equal(run('cocoaState'),2);assert.equal(run('screen'),'item');run('close()');
-travel('left','schoolApproach');walkTo('yurt');walkTo('warmKid');assert.match(run('dialogue[0]'),/found it/);run('select()');walkTo('yurtMom');assert.match(run('dialogue[0]'),/hand it here/);run('select()');
-run("screen='bag';bagCategory=4;cursor=bagItems().findIndex(i=>i.id==='cocoa');select();select();back()");assert.equal(run('cocoaState'),2);assert.equal(run('screen'),'item');run('select();select();select()');assert.equal(run('cocoaState'),3);assert.equal(run('coins'),finalCoins-2);
-walkTo('warmKid');assert.match(run('dialogue[0]'),/marshmallows/);run('select()');walkTo('yurtMom');for(let j=0;j<5;j++)run('select()');assert.equal(run('responses.length'),2);run('cursor=1;select()');walkTo('yurtMom');assert.match(run('dialogue[0]'),/Stay warm/);run('select()');assert.equal(run('coins'),finalCoins-2);
+travel('left','schoolApproach');walkTo('yurt');walkTo('warmKid');assert.match(run('dialogue[0]'),/found it/);run('select()');walkTo('yurtMom');assert.equal(run('responses[0].label'),'Talk');assert.equal(run('responses[1].label'),'Use item');run('select()');assert.match(run('dialogue[0]'),/hand it here/);run('select()');
+run("screen='bag';bagCategory=4;cursor=bagItems().findIndex(i=>i.id==='cocoa');select();select();back()");assert.equal(run('cocoaState'),2);assert.equal(run('screen'),'item');run('select();select();select()');assert.equal(run('cocoaState'),3);assert.equal(run('sunTotal()'),cocoaSunBefore+1);assert.equal(run('foundItems.cocoaQuestDollar'),true);assert.equal(run('coins'),finalCoins-3);
+walkTo('warmKid');assert.match(run('dialogue[0]'),/marshmallows/);run('select()');walkTo('yurtMom');for(let j=0;j<5;j++)run('select()');assert.equal(run('responses.length'),2);run('cursor=1;select()');walkTo('yurtMom');assert.match(run('dialogue[0]'),/Stay warm/);run('select()');assert.equal(run('coins'),finalCoins-3);
 run('openMenu();cursor=mainItems.indexOf("Restart Game");select()');assert.equal(run('cursor'),0);assert.match(run('responses[0].label'),/keep playing/);run('select();back();saveLocation()');
 let resumedContext=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});vm.runInContext(source,resumedContext);const resume=s=>vm.runInContext(s,resumedContext);
-assert.equal(resume('screen'),'world');assert.equal(resume('area'),'yurt');assert.equal(resume('player.x'),run('player.x'));assert.equal(resume('coins'),finalCoins-2);assert.equal(resume('pantsOwned'),true);assert.equal(resume('cocoaState'),3);assert.equal(resume('lessonDone'),true);
+assert.equal(resume('screen'),'world');assert.equal(resume('area'),'yurt');assert.equal(resume('player.x'),run('player.x'));assert.equal(resume('coins'),finalCoins-3);assert.equal(resume('pantsOwned'),true);assert.equal(resume('cocoaState'),3);assert.equal(resume('sunTotal()'),cocoaSunBefore+1);assert.equal(resume('lessonDone'),true);
 console.log('PASS cocoa quest, no duplicate payouts, contextual item use, both kid replies, story, restart default, normal reload.');
 // Creekside new slice: early book, precise transactions, stock and retained progress.
 run('close()');walkTo('exit');travel('left','ticketApproach');
@@ -279,7 +280,7 @@ run("delete purchased.avalanche_pack_kit; close();camFire();select();select();se
 console.log('PASS path-facing entry, safe exit, full fire-pit loop, both interactions, and Cam’s one-time pack.');
 
 // Sun Dollars are a separate balance. Pickup persists; spending never respawns it.
-run("enter('schoolApproach',262,310);close();foundItems.sundollar=true;foundItems.yurtDollar=true;foundItems.fireDollar=false;sunSpent=0;sunGoods={deli_treat:1};food={}");
+run("enter('schoolApproach',262,310);close();foundItems.sundollar=true;foundItems.yurtDollar=true;foundItems.fireDollar=false;delete foundItems.cocoaQuestDollar;sunSpent=0;sunGoods={deli_treat:1};food={}");
 assert.equal(run('nearest()?.sunId'),'fireDollar');
 run("select();select()");assert.equal(run('sunTotal()'),3);assert.notEqual(run('nearest()?.sunId'),'fireDollar');
 const sunCoins=run('coins');

@@ -36,3 +36,39 @@ assert.equal(r('restoreLocation()'),true);assert.equal(r('area'),'schoolApproach
 r("enter('schoolApproach',44,74,true)");assert.equal(r('valid(player.x,player.y)'),true);
 assert.equal(r('valid(121,78)&&valid(121,144)'),true,'new lesson returns and line flags accessible');
 console.log('PASS legacy outdoor save and arrival blocked by new yurt recovered; both new lesson staging spots safe.');
+
+// The paid cocoa quest awards one Sun Dollar, never a coin. Failed save
+// restores the tin/reward, duplicate confirmation and legacy completion do not pay.
+r("close();enter('yurt',116,111);coins=11;cocoaState=2;delete foundItems.cocoaQuestDollar;saveProgress()");
+const cocoaSunStart=r('sunTotal()');r('giveCocoa()');failProgress=true;r('select()');failProgress=false;
+assert.equal(r('cocoaState'),2);assert.equal(r('sunTotal()'),cocoaSunStart);assert.equal(r('coins'),11);
+r('close();giveCocoa();var cocoaFinish=responses[0].action;select();cocoaFinish()');
+assert.equal(r('cocoaState'),3);assert.equal(r('coins'),11);assert.equal(r('sunTotal()'),cocoaSunStart+1);
+assert.equal(r('foundItems.cocoaQuestDollar'),true);assert.match(r('dialogue.join(" ")'),/Sun Dollar/);
+assert.ok(r("[activeNotice,...notices].some(n=>n?.title==='Quest Completed: Cocoa Emergency'&&n.detail==='+1 Sun Dollar'&&n.icon==='sundollar')"));
+assert.equal(r("knownQuests().find(q=>q.title==='Cocoa Emergency').reward"),'1 Sun Dollar');
+p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('cocoaState'),3);assert.equal(r('sunTotal()'),cocoaSunStart+1);r('giveCocoa()');assert.equal(r('sunTotal()'),cocoaSunStart+1);
+// Old completed saves had the coin already awarded. They do not gain a second reward.
+r("delete foundItems.cocoaQuestDollar;saveProgress()");
+p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('cocoaState'),3);
+assert.equal(r('sunTotal()'),cocoaSunStart);r('giveCocoa()');assert.equal(r('coins'),11);assert.equal(r('sunTotal()'),cocoaSunStart);
+assert.match(r("knownQuests().find(q=>q.title==='Cocoa Emergency').reward"),/previous reward/);
+console.log('PASS cocoa one-time Sun Dollar, proper notice/ledger and quest log, save failure rollback, reload, duplicate guard, grandfathered completed saves.');
+// Key Items pinning and real microwave interaction with explicit consumption.
+r("close();enter('lockerYurt',48,96);food.ramen=1;foundItems.ramen=true;food.hotcocoa=1;openMenu();cursor=mainItems.indexOf('Bag');select();bagCategory=4;cursor=bagItems().findIndex(x=>x.id==='ramen');select()");
+assert.equal(r('screen'),'item');assert.equal(r("itemActionRows(inventory().find(x=>x.id==='ramen'))[0]"),'Equip for use');r('select()');assert.equal(r("isUseEquipped('ramen')"),true);assert.equal(r("equipped.ramen"),undefined);r("back();back();close();saveProgress()");
+p=boot();r=p.run;assert.equal(r("isUseEquipped('ramen')"),true);r("close();enter('lockerYurt',48,96);select()");assert.equal(r('responses[0].label'),'Use item');r('select()');assert.equal(r('responses.length'),2);assert.match(r('responses[0].label'),/Cup of Ramen/);assert.equal(r("useContextItem('microwave','hotcocoa')"),false);assert.equal(r('food.hotcocoa'),1);
+r('select();back()');assert.equal(r('food.ramen'),1);assert.equal(r('screen'),'choice');r('back();back()');assert.equal(r('screen'),'world');
+r('select();select();select()');failProgress=true;r('select()');failProgress=false;assert.equal(r('food.ramen'),1);assert.equal(r("isUseEquipped('ramen')"),true);
+r('select();select();select()');assert.equal(r('food.ramen'),undefined);assert.equal(r("isUseEquipped('ramen')"),false);assert.ok(!JSON.parse(cache.get('sundance-v10-progress')).equippedUseItems.includes('ramen'));assert.equal(r('foundItems.ramen'),true);
+r("close();food.ramen=1;saveProgress();select();select();select();select()");assert.equal(r('food.ramen'),undefined);assert.equal(r('foundItems.ramen'),true);assert.equal(r('food.hotcocoa'),1);
+console.log('PASS real Bag item equip, persistence, optional pin, context-only eligibility, B returns, explicit one-cup consumption, no refill, save rollback and auto unequip.');
+// Sorting does not mutate item kind or unlock wearable controls.
+r("close();foundItems.pole=true;foundItems.mitten=true;foundItems['found-loose-glove']=true;foundItems['found-goggles']=true;foundItems['found-loose-single-ski']=true;foundItems['found-mardi-gras-beads']=true;purchased.avalanche_pack_kit=true;food.ramen=1;food.nachos=1;foundItems.ramen=true;saveProgress()");
+for(const [category,ids] of [['Gear',['pole','found-loose-single-ski','avalanche_pack_kit']],['Accessories',['mitten','found-loose-glove','found-goggles']],['Key Items',['found-mardi-gras-beads','sundollar','ramen']]])for(const id of ids){assert.equal(r("categoryOf(inventory().find(x=>x.id==='"+id+"'))"),category);assert.equal(r("inventory().find(x=>x.id==='"+id+"').kind"),'item')}
+assert.equal(r("categoryOf({id:'nachos',kind:'item'})"),'Key Items');
+assert.equal(r("sellOffer(inventory().find(x=>x.id==='pole'))"),2);assert.equal(r("sellOffer(inventory().find(x=>x.id==='mitten'))"),1);assert.equal(r("itemActionRows(inventory().find(x=>x.id==='pole')).length"),0);assert.equal(r('ownsAvalancheKit()'),true);
+r("bagCategory=3;screen='bag'");assert.ok(r("bagItems().some(x=>x.id==='pole')"));assert.ok(r("bagItems().some(x=>x.id==='avalanche_pack_kit')"));r("bagCategory=2");assert.ok(r("bagItems().some(x=>x.id==='found-loose-glove')"));r("bagCategory=4");assert.ok(r("bagItems().some(x=>x.id==='ramen')"));
+p=boot();r=p.run;assert.equal(r("categoryOf(inventory().find(x=>x.id==='pole'))"),'Gear');assert.equal(r("categoryOf(inventory().find(x=>x.id==='mitten'))"),'Accessories');
+r("close();enter('lockerYurt',48,96);select()");assert.match(r('dialogue[0]'),/empty/);assert.equal(r('responses[0].label'),'Use item');r('select()');assert.match(r('responses[0].label'),/Cup of Ramen/);
+console.log('PASS requested Bag categories, related gear/accessory collectibles, no item-kind/sale/equip changes, reload and previously searched microwave with purchased ramen offers Use item.');
