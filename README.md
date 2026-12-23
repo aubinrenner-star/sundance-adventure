@@ -13,3 +13,6 @@ Run node tests/game-flow.cjs and node tests/aubin-gin.cjs, then bash scripts/che
 
 ## Publish
 Follow AGENTS.md. Serve dist at the origin root with directory indexes, HTTPS and same-origin iframe support. The public-facing address must stay https://snowday-at-sundance.aubinrenner.chatgpt.site/ with private access. The existing Sites configuration lives in .openai/hosting.json. Publishing credentials are external. Never upload the repository, bundle, or tests to the web root.
+
+## Restoring the ZIP
+The root is ready to run. To recover history use git clone -b main Sundance.bundle Sundance-restored from the extracted folder. In the restored copy remove the local bundle remote before adding the authorized private GitHub remote. Keep the archive/aubin branch and build tags. Never publish the bundle as a static asset.

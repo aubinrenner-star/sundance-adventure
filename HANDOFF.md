@@ -5,3 +5,5 @@ Implemented in source: optional ID quest with early pickup and return, Owl Bar i
 Partial: Gin match progress is session-only. Master Dialogue sync has legacy key drift (boardOptions.reply.2). Preserve local fallback lines until the live sheet and generator agree. See docs/aubin-id-gin-integration.md for historical patch notes. Review docs/early-design.md as history, not current scope.
 Pending verification: actual phone Safari, full friend and trail traversal, full live match, cold offline use. Do not infer missing levels from old lists. Confirm future features with Aubin.
 Shared handoff https://docs.google.com/document/d/1cxoh3X_S5h0ibTD2TQqTAIFH-0lcTdklD1xJg9tWOFw/edit
+
+December 23 QA checkpoint. See QA.md for evidence. Resume at village shop loops, then book-first ID and Gin. Before continuing compare the live Sites commit and the latest approved private main. Preserve both histories. GitHub connection alone does not prove an upload.
