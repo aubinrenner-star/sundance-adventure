@@ -6,3 +6,5 @@ const deco=(phase,elapsed)=>{calls=[];vm.runInContext('SundanceLiftRide.draw(ctx
 for(const [phase,name,x] of [['reds-up','mardi-gras-beads-tree',0],['flathead-up','bra-tree',120]]){assert.equal(deco(phase,0).length,0);const middle=deco(phase,5000);assert.equal(middle.length,1);assert.ok(middle[0][0].endsWith(name+'.png'));assert.equal(middle[0][1],x);assert.equal(middle[0][2],53);assert.equal(deco(phase,10000).length,0)}
 for(const phase of ['approach','midway','summit','to-reds','reds-base','reds-arrival','flathead-arrival','jakes-up','from-reds','descend'])assert.equal(deco(phase,5000).length,0);
 console.log('PASS Red’s Mardi Gras tree and Flathead bra tree only midway through uphill animation');
+
+for(const phase of ['summit','continue','to-reds','from-reds']){calls=[];vm.runInContext('SundanceLiftRide.draw(ctx,'+JSON.stringify({phase,elapsed:phase==='summit'?10000:5000,duration:10000})+')',ctx);assert.ok(!calls.some(x=>x[0].endsWith('reds-continuation-sign.png')),'no extra Red’s sign at Ray’s Summit')}

@@ -623,7 +623,9 @@ run("close();health=5;healthFill=null;enter('schoolApproach',344,90);hasPass=tru
 assert.equal(run('chairPhase'),'summit');assert.equal(run('area'),'chair');
 assert.equal(run('JSON.stringify(responses.map(r=>r.label))'),'["Get off here","Stay on Ray’s"]');
 run("back();setHeld('summit-menu','m');release('summit-menu')");
-assert.equal(run('screen'),'choice','the arrival choice is held, not dismissible');
+assert.equal(run('screen'),'menu','Menu opens at the arrival choice');
+run('cursor=0;select()');assert.equal(run('screen'),'bag');run('back();cursor=mainItems.indexOf("Resume");select()');assert.equal(run('screen'),'choice');assert.equal(run('chairPhase'),'summit');assert.equal(run('JSON.stringify(responses.map(r=>r.label))'),'["Get off here","Stay on Ray’s"]');
+run("setHeld('summit-menu2','m');release('summit-menu2');cursor=0;select();setHeld('bag-exit','m');release('bag-exit')");assert.equal(run('screen'),'choice');assert.equal(run('chairPhase'),'summit');
 const summitSaved=JSON.parse(cache.get('sundance-v10-location'));assert.equal(summitSaved.chairPhase,'summit');
 run('cursor=1;select()');assert.equal(run('chairPhase'),'to-reds');assert.equal(run('area'),'chair');
 let redsAt=run('chairStarted');run('tick('+redsAt+'+CHAIR_RIDE_MS)');assert.equal(run('chairPhase'),'reds-base');
@@ -687,7 +689,7 @@ run("player.x=9.5;player.y=152;checkDoor(-1,0)");assert.match(run('dialogue.join
 run("player.x=373;player.y=152;checkDoor(1,0)");assert.match(run('dialogue.join(" ")'),/Top Gun.*Black/);run('close()');
 run("player.x=136;player.y=230;checkDoor(0,1)");assert.match(run('dialogue.join(" ")'),/Beyond the Edge.*Black/);run('close()');
 run("enter('raySummit',184,120)");walkTo('summitTrail');run('close()');
-run("player.x=9.5;player.y=88;checkDoor(-1,0)");assert.match(run('dialogue.join(" ")'),/Navajo Cat Track.*Green.*Follow the track/);
+run("player.x=9.5;player.y=88;checkDoor(-1,0)");assert.match(run('dialogue.join(" ")'),/^Navajo Cat Track Green · Beginner$/);
 run('select()');assert.equal(run('downhillSession.route.id'),'navajo-cat-track');assert.equal(run('downhillSession.sport'),'snowboard');
 run("toggleDownhillPause()");assert.equal(run('responses[1].label'),'Return to trail entrance');run('cursor=1;select()');
 assert.equal(run('area'),'raySummit');assert.equal(run('player.x'),9.5);assert.equal(run('player.y'),88);assert.equal(run('valid(player.x,player.y)'),true);
@@ -764,6 +766,7 @@ assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,'jakesUpper');
 assert.ok(run("launchDownhill('','maverick')"));
 assert.ok(run("bankDownhill({routeId:'maverick',score:0,coins:0,sunEligible:false,stats:{terminalId:'rays-run',visited:['maverick-upper','rollers-approach','rollers','stampede-low-link','lower-stampede','rays-run']}})"));
 run('leaveDownhill()');assert.equal(run('area'),'schoolApproach');assert.equal(run('valid(player.x,player.y)'),true);
+run("for(const [key,route] of Object.entries(SUNDANCE_TRAIL_ROUTES_V35)){mountainTrail({route:key});if(dialogue.length!==2||dialogue[0]!==route.name||! /^(Green · Beginner|Blue · Intermediate|Black · Advanced|Double black · Expert)$/.test(dialogue[1])||responses[0].label!=='Start downhill')throw Error('Bad intro '+key+': '+dialogue);close()}");
 console.log('PASS exact Ray’s Summit -> Navajo -> Jake’s -> Maverick -> Rollers -> Ray’s Base station sequence');
 run("enter('raySummit',184,120);showSummitTrail(summitTrails.find(t=>t.id==='mandan-hike'))");
 assert.equal(run('responses[0].label'),'Carry board');assert.equal(run('responses.length'),2);assert.equal(run('responses[1].label'),'Equip splitboard');

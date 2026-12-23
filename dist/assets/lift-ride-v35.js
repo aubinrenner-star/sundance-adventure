@@ -239,7 +239,6 @@ const SundanceLiftRide = (() => {
       // sign indicates the onward route without inventing a second lift.
       // The trail's right edge ends at x=118 (including blue edging).
       // Keep every opaque shack pixel beyond that edge, with 2px screen margin.
-      pic(ctx,assets.reds,120,sy+7,38,14);
       pic(ctx,assets.patrolShack,120,sy+33,38,25);
     }
     const ry=pose.redsY;
