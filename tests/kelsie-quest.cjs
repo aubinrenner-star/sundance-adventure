@@ -9,15 +9,17 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
 let p=boot(),r=p.run;
 r("gotReady=true;enter('jakesLower',216,185);hasPass=true;reportDone=true;lessonDone=true;coins=0;saveProgress()");
 assert.equal(r("valid(216,185)"),true);assert.equal(r("kelsieQuestEntities([])[0].type"),'kelsie');
-r("kelsieTalk();responses[0].action();responses[0].action()");assert.equal(r('kelsieQuest.stage'),0);
-r("kelsieTalk();responses[1].action();responses[1].action()");assert.equal(r('kelsieQuest.stage'),1);
+r("kelsieTalk()");assert.equal(r("screen"),"dialog");assert.match(r("dialogue[0]"),/Hey Kels/);r("select()");assert.equal(r("screen"),"choice");r("select();while(screen==='dialog')select();select()");assert.equal(r('kelsieQuest.stage'),0);
+r("kelsieTalk();select();cursor=1;select();while(screen==='dialog')select();cursor=1;select()");assert.equal(r('kelsieQuest.stage'),1);
 assert.equal(r("kelsieQuestRows()[0].status"),'Active');
-function stage(id,won=true,fail=false){r("downhillSession={frame:document.createElement('iframe'),route:{segments:[{id:'no-excuse'},{id:'snow-stake'}]},paused:false,paid:false};screen='downhill';offerKelsieTask(downhillSession,{segmentId:'"+id+"'});responses[0].action()");let frame=frames.at(-1);let token=r('kelsieSession.id');p.msg('handleKelsieTaskMessage',frame,{type:'sundance-kelsie-ready',session:token});failProgress=fail;p.msg('handleKelsieTaskMessage',frame,{type:'sundance-kelsie-result',session:token,result:won?'won':'quit'});failProgress=false;r('downhillSession=null;close()')}
+function stage(id,won=true,fail=false){r("downhillSession={frame:document.createElement('iframe'),route:{segments:[{id:'no-excuse'},{id:'snow-stake'}]},paused:false,paid:false};screen='downhill';offerKelsieTask(downhillSession,{segmentId:'"+id+"'});responses[0].action()");let frame=frames.at(-1);let token=r('kelsieSession.id');p.msg('handleKelsieTaskMessage',frame,{type:'sundance-kelsie-result',session:token,result:'won'});assert.equal(r('kelsieSession.ready'),false);p.msg('handleKelsieTaskMessage',frame,{type:'sundance-kelsie-ready',session:token},'https://elsewhere.test');assert.equal(r('kelsieSession.ready'),false);p.msg('handleKelsieTaskMessage',frame,{type:'sundance-kelsie-ready',session:token});p.msg('handleKelsieTaskMessage',frame,{type:'sundance-kelsie-result',session:'invalid',result:'won'});assert.equal(r('kelsieSession.ready'),true);failProgress=fail;p.msg('handleKelsieTaskMessage',frame,{type:'sundance-kelsie-result',session:token,result:won?'won':'quit'});failProgress=false;r('downhillSession=null;close()')}
 stage('no-excuse',false);assert.equal(r('kelsieQuest.snow.length'),0);
 stage('no-excuse',true,true);assert.equal(r('kelsieQuest.snow.length'),0);
-stage('no-excuse');assert.equal(r('kelsieQuest.snow.length'),1);assert.equal(r('sunTotal()'),1);
+stage('no-excuse');assert.equal(r('kelsieQuest.snow.length'),1);assert.equal(r('sunTotal()'),1);assert.deepEqual(JSON.parse(r('JSON.stringify(kelsieQuestRows()[0].steps.map(s=>s.done))')),[true,false,false]);
 stage('snow-stake');assert.equal(r('kelsieQuest.snow.length'),2);assert.equal(r('sunTotal()'),2);
-p=boot();r=p.run;assert.equal(r('kelsieQuest.snow.length'),2);r("enter('jakesLower',216,185);kelsieTalk()");assert.equal(r('kelsieQuest.stage'),2);r('offerKelsieGroom();responses[1].action()');assert.equal(r('kelsieQuest.stage'),3);
+p=boot();r=p.run;assert.equal(r('kelsieQuest.snow.length'),2);r("enter('jakesLower',216,185);kelsieTalk()");assert.equal(r('kelsieQuest.stage'),2);r("while(screen==='dialog')select();select()");assert.match(r('dialogue[0]'),/wait until the snowcat/);r('select()');assert.equal(r('kelsieQuest.stage'),3);
 stage('no-excuse');stage('snow-stake');assert.equal(r('sunTotal()'),4);
 r("enter('jakesLower',216,185);kelsieTalk()");assert.equal(r('kelsieQuest.stage'),4);assert.equal(r('kelsieQuestRows().filter(q=>q.status==="Completed").length'),2);
 console.log('PASS Kelsie encounter walkable, accepted/declined branches, both checklists, reload, no payout on quit or save failure, four one-time awards and separate reports');
+
+r('kelsieOuting=4;kelsieTalk()');assert.equal(r('screen'),'dialog');r('select()');assert.equal(r('screen'),'world');assert.equal(r('kelsieOuting'),4);console.log('PASS click-through dialogue, both response paths, guarded protocol, no repeated outing invite');

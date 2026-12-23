@@ -21,3 +21,8 @@ const ctx=vm.createContext({Pipeline:P,window:w,location:{origin,search:'?embedd
 vm.runInContext(fs.readFileSync('dist/pipeline/game.js','utf8'),ctx);const q=s=>vm.runInContext(s,ctx),ps=(data,source=cp,o=origin)=>pc.message({data,source,origin:o});
 ps({type:'sundance-pipeline-init',companionKelsie:true,health:5,learned:[]});q('state.phase="ride";state.time=3');assert.equal(q('drawCamPipeline()'),true);assert.ok(draws.at(-1)[0].endsWith('kelsie-glide.png'));q('state.phase="finish"');assert.equal(q('drawCamPipeline()'),false);
 console.log('PASS Kelsie downhill art, Pipeline identity and render, post-Pipeline continuity, no clinic participation or duplicate Brett');
+
+const taskRoute=JSON.parse(r('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35["amys-ridge"])'));
+r('initialized=false;exitSent=false;paused=false;run=null;pipeSession=null;mode="set"');send(parent,{type:'sundance-run-init',runId:'k-task',route:taskRoute,health:5,pipelineEnabled:true,kelsieTasks:['no-excuse','snow-stake'],progress:{}});r('start();travelTo("no-excuse");run.y=END-34');
+assert.equal(r('maybeKelsieTask(1000)'),true);assert.equal(events.at(-1).segmentId,'no-excuse');assert.equal(r('paused'),true);r('pauseRun(false,1100);travelTo("bear-claw-snow-junction");travelTo("snow-stake");run.y=END-5;run.crash=900');
+assert.equal(r('maybeKelsieTask(1200)'),true);assert.equal(events.at(-1).segmentId,'snow-stake');assert.equal(r('paused'),true);assert.equal(r('maybeKelsieTask(1300)'),false);console.log('PASS both actual named route encounters and late nonfatal crash cannot bypass Snow Stake task');
