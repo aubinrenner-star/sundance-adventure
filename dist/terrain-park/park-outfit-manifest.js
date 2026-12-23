@@ -55,7 +55,10 @@ window.ParkOutfitManifest={
         "helmet": "assets/outfits/downhill/option-bike-helmet.png",
         "ski_helmet": "assets/outfits/downhill/option-ski-helmet.png",
         "goggles": "assets/outfits/downhill/option-fog-machines-goggles.png",
-        "ski_goggles": "assets/outfits/downhill/option-ski-goggles.png"
+        "ski_goggles": "assets/outfits/downhill/option-ski-goggles.png",
+        "gift-hoodie": "assets/outfits/downhill/option-gift-hoodie.png",
+        "gift-hoodie-navy": "assets/outfits/downhill/option-gift-hoodie-navy.png",
+        "gift-hoodie-olive": "assets/outfits/downhill/option-gift-hoodie-olive.png"
       },
       "bare": {},
       "baselineExact": true,
@@ -117,7 +120,10 @@ window.ParkOutfitManifest={
         "helmet": "assets/outfits/left/option-bike-helmet.png",
         "ski_helmet": "assets/outfits/left/option-ski-helmet.png",
         "goggles": "assets/outfits/left/option-fog-machines-goggles.png",
-        "ski_goggles": "assets/outfits/left/option-ski-goggles.png"
+        "ski_goggles": "assets/outfits/left/option-ski-goggles.png",
+        "gift-hoodie": "assets/outfits/left/option-gift-hoodie.png",
+        "gift-hoodie-navy": "assets/outfits/left/option-gift-hoodie-navy.png",
+        "gift-hoodie-olive": "assets/outfits/left/option-gift-hoodie-olive.png"
       },
       "bare": {},
       "baselineExact": true,
@@ -179,7 +185,10 @@ window.ParkOutfitManifest={
         "helmet": "assets/outfits/right/option-bike-helmet.png",
         "ski_helmet": "assets/outfits/right/option-ski-helmet.png",
         "goggles": "assets/outfits/right/option-fog-machines-goggles.png",
-        "ski_goggles": "assets/outfits/right/option-ski-goggles.png"
+        "ski_goggles": "assets/outfits/right/option-ski-goggles.png",
+        "gift-hoodie": "assets/outfits/right/option-gift-hoodie.png",
+        "gift-hoodie-navy": "assets/outfits/right/option-gift-hoodie-navy.png",
+        "gift-hoodie-olive": "assets/outfits/right/option-gift-hoodie-olive.png"
       },
       "bare": {},
       "baselineExact": true,
@@ -241,7 +250,10 @@ window.ParkOutfitManifest={
         "helmet": "assets/outfits/ollie/option-bike-helmet.png",
         "ski_helmet": "assets/outfits/ollie/option-ski-helmet.png",
         "goggles": "assets/outfits/ollie/option-fog-machines-goggles.png",
-        "ski_goggles": "assets/outfits/ollie/option-ski-goggles.png"
+        "ski_goggles": "assets/outfits/ollie/option-ski-goggles.png",
+        "gift-hoodie": "assets/outfits/ollie/option-gift-hoodie.png",
+        "gift-hoodie-navy": "assets/outfits/ollie/option-gift-hoodie-navy.png",
+        "gift-hoodie-olive": "assets/outfits/ollie/option-gift-hoodie-olive.png"
       },
       "bare": {},
       "baselineExact": true,
@@ -303,7 +315,10 @@ window.ParkOutfitManifest={
         "helmet": "assets/outfits/nollie/option-bike-helmet.png",
         "ski_helmet": "assets/outfits/nollie/option-ski-helmet.png",
         "goggles": "assets/outfits/nollie/option-fog-machines-goggles.png",
-        "ski_goggles": "assets/outfits/nollie/option-ski-goggles.png"
+        "ski_goggles": "assets/outfits/nollie/option-ski-goggles.png",
+        "gift-hoodie": "assets/outfits/nollie/option-gift-hoodie.png",
+        "gift-hoodie-navy": "assets/outfits/nollie/option-gift-hoodie-navy.png",
+        "gift-hoodie-olive": "assets/outfits/nollie/option-gift-hoodie-olive.png"
       },
       "bare": {},
       "baselineExact": true,
@@ -365,7 +380,10 @@ window.ParkOutfitManifest={
         "helmet": "assets/outfits/nosepress/option-bike-helmet.png",
         "ski_helmet": "assets/outfits/nosepress/option-ski-helmet.png",
         "goggles": "assets/outfits/nosepress/option-fog-machines-goggles.png",
-        "ski_goggles": "assets/outfits/nosepress/option-ski-goggles.png"
+        "ski_goggles": "assets/outfits/nosepress/option-ski-goggles.png",
+        "gift-hoodie": "assets/outfits/nosepress/option-gift-hoodie.png",
+        "gift-hoodie-navy": "assets/outfits/nosepress/option-gift-hoodie-navy.png",
+        "gift-hoodie-olive": "assets/outfits/nosepress/option-gift-hoodie-olive.png"
       },
       "bare": {},
       "baselineExact": true,
@@ -427,7 +445,10 @@ window.ParkOutfitManifest={
         "helmet": "assets/outfits/tailpress/option-bike-helmet.png",
         "ski_helmet": "assets/outfits/tailpress/option-ski-helmet.png",
         "goggles": "assets/outfits/tailpress/option-fog-machines-goggles.png",
-        "ski_goggles": "assets/outfits/tailpress/option-ski-goggles.png"
+        "ski_goggles": "assets/outfits/tailpress/option-ski-goggles.png",
+        "gift-hoodie": "assets/outfits/tailpress/option-gift-hoodie.png",
+        "gift-hoodie-navy": "assets/outfits/tailpress/option-gift-hoodie-navy.png",
+        "gift-hoodie-olive": "assets/outfits/tailpress/option-gift-hoodie-olive.png"
       },
       "bare": {},
       "baselineExact": true,
@@ -489,7 +510,10 @@ window.ParkOutfitManifest={
         "helmet": "assets/outfits/wipeout/option-bike-helmet.png",
         "ski_helmet": "assets/outfits/wipeout/option-ski-helmet.png",
         "goggles": "assets/outfits/wipeout/option-fog-machines-goggles.png",
-        "ski_goggles": "assets/outfits/wipeout/option-ski-goggles.png"
+        "ski_goggles": "assets/outfits/wipeout/option-ski-goggles.png",
+        "gift-hoodie": "assets/outfits/wipeout/option-gift-hoodie.png",
+        "gift-hoodie-navy": "assets/outfits/wipeout/option-gift-hoodie-navy.png",
+        "gift-hoodie-olive": "assets/outfits/wipeout/option-gift-hoodie-olive.png"
       },
       "bare": {},
       "baselineExact": true,
@@ -551,7 +575,10 @@ window.ParkOutfitManifest={
         "helmet": "assets/outfits/slide/option-bike-helmet.png",
         "ski_helmet": "assets/outfits/slide/option-ski-helmet.png",
         "goggles": "assets/outfits/slide/option-fog-machines-goggles.png",
-        "ski_goggles": "assets/outfits/slide/option-ski-goggles.png"
+        "ski_goggles": "assets/outfits/slide/option-ski-goggles.png",
+        "gift-hoodie": "assets/outfits/slide/option-gift-hoodie.png",
+        "gift-hoodie-navy": "assets/outfits/slide/option-gift-hoodie-navy.png",
+        "gift-hoodie-olive": "assets/outfits/slide/option-gift-hoodie-olive.png"
       },
       "bare": {},
       "baselineExact": true,
@@ -612,7 +639,10 @@ window.ParkOutfitManifest={
         "helmet": "assets/outfits/tamedog-pop/option-bike-helmet.png",
         "ski_helmet": "assets/outfits/tamedog-pop/option-ski-helmet.png",
         "goggles": "assets/outfits/tamedog-pop/option-fog-machines-goggles.png",
-        "ski_goggles": "assets/outfits/tamedog-pop/option-ski-goggles.png"
+        "ski_goggles": "assets/outfits/tamedog-pop/option-ski-goggles.png",
+        "gift-hoodie": "assets/outfits/tamedog-pop/option-gift-hoodie.png",
+        "gift-hoodie-navy": "assets/outfits/tamedog-pop/option-gift-hoodie-navy.png",
+        "gift-hoodie-olive": "assets/outfits/tamedog-pop/option-gift-hoodie-olive.png"
       },
       "bare": {},
       "baselineExact": true,
@@ -673,7 +703,10 @@ window.ParkOutfitManifest={
         "helmet": "assets/outfits/tamedog-invert/option-bike-helmet.png",
         "ski_helmet": "assets/outfits/tamedog-invert/option-ski-helmet.png",
         "goggles": "assets/outfits/tamedog-invert/option-fog-machines-goggles.png",
-        "ski_goggles": "assets/outfits/tamedog-invert/option-ski-goggles.png"
+        "ski_goggles": "assets/outfits/tamedog-invert/option-ski-goggles.png",
+        "gift-hoodie": "assets/outfits/tamedog-invert/option-gift-hoodie.png",
+        "gift-hoodie-navy": "assets/outfits/tamedog-invert/option-gift-hoodie-navy.png",
+        "gift-hoodie-olive": "assets/outfits/tamedog-invert/option-gift-hoodie-olive.png"
       },
       "bare": {},
       "baselineExact": true,
@@ -734,7 +767,10 @@ window.ParkOutfitManifest={
         "helmet": "assets/outfits/tamedog-land/option-bike-helmet.png",
         "ski_helmet": "assets/outfits/tamedog-land/option-ski-helmet.png",
         "goggles": "assets/outfits/tamedog-land/option-fog-machines-goggles.png",
-        "ski_goggles": "assets/outfits/tamedog-land/option-ski-goggles.png"
+        "ski_goggles": "assets/outfits/tamedog-land/option-ski-goggles.png",
+        "gift-hoodie": "assets/outfits/tamedog-land/option-gift-hoodie.png",
+        "gift-hoodie-navy": "assets/outfits/tamedog-land/option-gift-hoodie-navy.png",
+        "gift-hoodie-olive": "assets/outfits/tamedog-land/option-gift-hoodie-olive.png"
       },
       "bare": {},
       "baselineExact": true,
@@ -795,7 +831,10 @@ window.ParkOutfitManifest={
         "helmet": "assets/outfits/penguin/option-bike-helmet.png",
         "ski_helmet": "assets/outfits/penguin/option-ski-helmet.png",
         "goggles": "assets/outfits/penguin/option-fog-machines-goggles.png",
-        "ski_goggles": "assets/outfits/penguin/option-ski-goggles.png"
+        "ski_goggles": "assets/outfits/penguin/option-ski-goggles.png",
+        "gift-hoodie": "assets/outfits/penguin/option-gift-hoodie.png",
+        "gift-hoodie-navy": "assets/outfits/penguin/option-gift-hoodie-navy.png",
+        "gift-hoodie-olive": "assets/outfits/penguin/option-gift-hoodie-olive.png"
       },
       "bare": {},
       "baselineExact": true,

@@ -21,3 +21,16 @@ walk(84,149);r('select();cursor=browseList().findIndex(it=>it.id==="gift-camera"
 r('coins=0;openGiftBrowse("gifts");cursor=browseList().findIndex(it=>it.id==="gift-camera");select();select();select()');assert.equal(r("purchased['gift-camera']"),undefined);assert.equal(r('coins'),0);r('close();coins=40;saveProgress()');
 p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('area'),'giftInterior');assert.equal(r("purchased['gift-tee-teal']"),true);assert.equal(r('food.ramen'),1);assert.equal(r('food.cocoa'),1);assert.equal(r('cocoaState'),2);assert.equal(r('coins'),40);
 console.log('PASS all 16 stock IDs/sprites and real fixture approach anchors; prices, cancel, one charge, durable Bag/resale, no fake gear slots, ramen independence, cocoa quest/free tin and purchased quantity, insufficient funds/save rollback and reload.');
+// A prior purchased hoodie (previously a key item) migrates to a single wearable Jacket.
+r("purchased['gift-hoodie']=true;basis['gift-hoodie']=8;purchased['gift-hoodie-navy']=true;basis['gift-hoodie-navy']=8;equipped.jacket=true;saveProgress();saveGear()");
+p=boot();r=p.run;
+assert.equal(r("inventory().filter(x=>x.id==='gift-hoodie').length"),1);
+assert.equal(r("categoryOf(inventory().find(x=>x.id==='gift-hoodie'))"),'Jackets');
+assert.equal(r("ownedGear().filter(x=>x.id==='gift-hoodie').length"),1);
+assert.equal(r("inventory().filter(x=>categoryOf(x)==='Key Items'&&x.id==='gift-hoodie').length"),0);
+r("toggleGear(inventory().find(x=>x.id==='gift-hoodie'))");assert.equal(r("equipped['gift-hoodie']"),true);assert.equal(r('equipped.jacket'),false);
+assert.equal(r("SundanceSprites.visible('s-idle',equipped).includes('gift-hoodie')"),true);
+assert.equal(r("SundanceSprites.visible('snowboard-glide',equipped).includes('gift-hoodie')"),true);
+assert.equal(r("SundanceSprites.visible('ski-glide',equipped).includes('gift-hoodie')"),true);
+r("toggleGear(inventory().find(x=>x.id==='gift-hoodie-navy'))");assert.equal(r("equipped['gift-hoodie']"),false);assert.equal(r("equipped['gift-hoodie-navy']"),true);
+p=boot();r=p.run;assert.equal(r("equipped['gift-hoodie-navy']"),true);const hoodMoney=r('coins');r("commitSell(inventory().find(x=>x.id==='gift-hoodie-navy'))");assert.equal(r('coins'),hoodMoney+4);assert.equal(r("equipped['gift-hoodie-navy']"),false);assert.equal(r("inventory().some(x=>x.id==='gift-hoodie-navy')"),false);console.log('PASS previous purchases migrate from Key Items, exclusive wearable Jacket slot, world/ski/snowboard visibility, save/reload and equipped sale.');

@@ -342,6 +342,12 @@ const actionFrames=Object.fromEntries(ACTIONS.map(name=>{const im=new Image();im
 // atlases. Shared outline and the head/skin pixels are intentionally untouched.
 const palette=(from,to)=>Object.fromEntries(from.map((rgb,i)=>[rgb.join(','),to[i]]));
 const actionPalettes={
+"gift-hoodie-olive":palette([[136, 75, 170], [223, 108, 187], [94, 191, 193], [156, 106, 194], [97, 58, 132], [205, 114, 202], [241, 161, 217]],[[63, 74, 52], [123, 138, 101], [78, 94, 64], [78, 94, 64], [41, 49, 34], [74, 88, 56], [147, 159, 118]]),
+
+"gift-hoodie-navy":palette([[136, 75, 170], [223, 108, 187], [94, 191, 193], [156, 106, 194], [97, 58, 132], [205, 114, 202], [241, 161, 217]],[[41, 46, 63], [67, 80, 114], [64, 73, 96], [64, 73, 96], [27, 31, 45], [39, 47, 72], [92, 108, 145]]),
+
+"gift-hoodie":palette([[136, 75, 170], [223, 108, 187], [94, 191, 193], [156, 106, 194], [97, 58, 132], [205, 114, 202], [241, 161, 217]],[[58, 57, 63], [129, 53, 67], [84, 81, 88], [84, 81, 88], [37, 35, 42], [88, 32, 45], [163, 78, 92]]),
+
  blackpants:palette([[183,61,80],[199,80,98],[125,41,56]],[[70,71,78],[101,102,108],[51,52,64]]),
  snow_pants:palette([[183,61,80],[199,80,98],[125,41,56]],[[61,75,97],[115,127,147],[39,52,73]]),
  insulated_jacket:palette([[136,75,170],[223,108,187],[94,191,193],[156,106,194],[97,58,132],[205,114,202],[241,161,217]],[[49,92,104],[228,212,164],[215,183,134],[69,112,124],[36,60,72],[215,183,134],[244,231,192]]),
@@ -356,7 +362,7 @@ const actionHeadgear={
 const actionGearFrames=Object.fromEntries(ACTIONS.map(pose=>[pose,Object.fromEntries(Object.entries(actionHeadgear).map(([id,name])=>{const im=new Image();im.src='downhill/assets/'+pose+'-'+name+'.png';return [id,im]}))]));
 const actionCache=new Map();
 function actionEquipment(e){
- return [e.snow_pants?'snow_pants':e.blackpants?'blackpants':null,e.insulated_jacket?'insulated_jacket':null,e.splitboard?'splitboard':e.all_mountain_snowboard?'all_mountain_snowboard':null,e.riding_gloves?'riding_gloves':null,e.snowboard_boots?'snowboard_boots':null,e.ski_helmet?'ski_helmet':e.helmet?'helmet':null,e.ski_goggles?'ski_goggles':e.goggles?'goggles':null].filter(Boolean);
+ return [e.snow_pants?'snow_pants':e.blackpants?'blackpants':null,(['gift-hoodie-olive','gift-hoodie-navy','gift-hoodie'].find(k=>e[k])||(e.insulated_jacket?'insulated_jacket':null)),e.splitboard?'splitboard':e.all_mountain_snowboard?'all_mountain_snowboard':null,e.riding_gloves?'riding_gloves':null,e.snowboard_boots?'snowboard_boots':null,e.ski_helmet?'ski_helmet':e.helmet?'helmet':null,e.ski_goggles?'ski_goggles':e.goggles?'goggles':null].filter(Boolean);
 }
 function dressedAction(pose){
  const im=actionFrames[pose],ids=actionEquipment(eq);
@@ -373,11 +379,11 @@ function dressedAction(pose){
 // Approved revised 80 × 80 frames, registered gear layers. The full rider
 // and board rotate together, not separate sprites.
 const TAME_DOG_SLOTS=['body','jacket','pants','gloves','boots','bindings','board','helmet','goggles'];
-const TAME_DOG_OPTIONS=['insulated-jacket','blackpants','snow-pants','riding-gloves','snowboard-boots','snowboard-bindings','all-mountain-snowboard','splitboard','bike-helmet','ski-helmet','fog-machines-goggles','ski-goggles'];
+const TAME_DOG_OPTIONS=['gift-hoodie','gift-hoodie-navy','gift-hoodie-olive','insulated-jacket','blackpants','snow-pants','riding-gloves','snowboard-boots','snowboard-bindings','all-mountain-snowboard','splitboard','bike-helmet','ski-helmet','fog-machines-goggles','ski-goggles'];
 const loadTameDog=(phase,name)=>{const im=new Image();im.src='downhill/assets/tamedog/'+phase+'/'+name+'.png';return im};
 const tameDogArt=Object.fromEntries(['pop','invert','land','penguin'].map(phase=>[phase,{base:loadTameDog(phase,'base'),defaults:Object.fromEntries(TAME_DOG_SLOTS.map(slot=>[slot,loadTameDog(phase,'default-'+slot)])),options:Object.fromEntries(TAME_DOG_OPTIONS.map(id=>[id,loadTameDog(phase,'option-'+id)]))}]));
 const tameDogCache=new Map(),tameDogReady=im=>!!(im?.complete&&im.naturalWidth===80&&im.naturalHeight===80);
-function tameDogOutfit(e){return {jacket:e.insulated_jacket?'insulated-jacket':null,pants:e.snow_pants?'snow-pants':e.blackpants?'blackpants':null,gloves:e.riding_gloves?'riding-gloves':null,boots:e.snowboard_boots?'snowboard-boots':null,bindings:e.snowboard_bindings?'snowboard-bindings':null,board:e.splitboard?'splitboard':e.all_mountain_snowboard?'all-mountain-snowboard':null,helmet:e.ski_helmet?'ski-helmet':e.helmet?'bike-helmet':null,goggles:e.ski_goggles?'ski-goggles':e.goggles?'fog-machines-goggles':null}}
+function tameDogOutfit(e){return {jacket:(['gift-hoodie-olive','gift-hoodie-navy','gift-hoodie'].find(k=>e[k])||(e.insulated_jacket?'insulated-jacket':null)),pants:e.snow_pants?'snow-pants':e.blackpants?'blackpants':null,gloves:e.riding_gloves?'riding-gloves':null,boots:e.snowboard_boots?'snowboard-boots':null,bindings:e.snowboard_bindings?'snowboard-bindings':null,board:e.splitboard?'splitboard':e.all_mountain_snowboard?'all-mountain-snowboard':null,helmet:e.ski_helmet?'ski-helmet':e.helmet?'bike-helmet':null,goggles:e.ski_goggles?'ski-goggles':e.goggles?'fog-machines-goggles':null}}
 function dressedTameDog(phase){
  const a=tameDogArt[phase];if(!a)return null;const wanted=tameDogOutfit(eq);if(!Object.values(wanted).some(Boolean))return a.base;
  const key=phase+'|'+JSON.stringify(wanted);if(tameDogCache.has(key))return tameDogCache.get(key);

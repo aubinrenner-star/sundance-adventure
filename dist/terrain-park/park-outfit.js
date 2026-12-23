@@ -1,7 +1,7 @@
 (function(root){'use strict';
 const KEY='sundance-v10-equipment';
 const SLOTS=['body','board','poles','jacket','pants','boots','bindings','gloves','helmet','goggles'];
-const CATALOG={jacket:['jacket','insulated_jacket'],pants:['pants','blackpants','snow_pants'],gloves:['gloves','riding_gloves'],boots:['boots','snowboard_boots','loanerboots','ski_boots'],board:['board','all_mountain_snowboard','splitboard','skis','shop_skis'],bindings:['bindings','snowboard_bindings'],helmet:['helmet','ski_helmet'],goggles:['goggles','ski_goggles'],poles:['ski_poles']};
+const CATALOG={jacket:['jacket','insulated_jacket','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive'],pants:['pants','blackpants','snow_pants'],gloves:['gloves','riding_gloves'],boots:['boots','snowboard_boots','loanerboots','ski_boots'],board:['board','all_mountain_snowboard','splitboard','skis','shop_skis'],bindings:['bindings','snowboard_bindings'],helmet:['helmet','ski_helmet'],goggles:['goggles','ski_goggles'],poles:['ski_poles']};
 const SKI_ONLY=new Set(['loanerboots','ski_boots','skis','shop_skis','ski_poles']);
 const DEFAULTS={jacket:'jacket',pants:'pants',gloves:'gloves',boots:'boots',board:'board',bindings:'bindings',helmet:null,goggles:null,poles:null};
 function sanitize(raw){if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;const out={};for(const ids of Object.values(CATALOG))for(const id of ids)out[id]=raw[id]===true;return out}
