@@ -8,6 +8,15 @@ let p=boot(),r=p.run;r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=tru
 function walk(x,y){const path=r(`(()=>{let start=[Math.round(player.x),Math.round(player.y)],q=[start],seen=new Map([[start.join(','),null]]),end=null;for(let i=0;i<q.length;i++){let [x,y]=q[i];if(Math.hypot(x-${x},y-${y})<=1){end=[x,y];break}for(let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)){seen.set(k,[x,y]);q.push([a,b])}}}if(!end)return null;let out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse()})()`);assert.ok(path,'reachable '+x+','+y+' in '+r('area'));const area=r('area');for(const [a,b] of path){r('move('+a+'-player.x,'+b+'-player.y,Math.hypot('+a+'-player.x,'+b+'-player.y))');assert.equal(r('area'),area);assert.equal(r('screen'),'world')}}
 assert.equal(r("entities.some(e=>e.type==='handleTowGate')"),false);
 assert.equal(r("entities.some(e=>e.type==='cam')&&entities.some(e=>e.type==='firePit')"),true);
+// Native border pines whose opaque pixels touch the painted East Village
+// branch are omitted before rendering: no clipped canopy/stump or hidden
+// collision remains. Ordinary perimeter trees on either side are kept.
+const skipped=JSON.parse(r('JSON.stringify((()=>{let trees=[];for(let x=0;x<736;x+=16)if(fireForkTreeOverlap(x,368))trees.push([x,368]);for(let y=16;y<368;y+=16)if(fireForkTreeOverlap(720,y))trees.push([720,y]);return trees})())'));
+assert.ok(skipped.some(([x,y])=>y===368&&x===704));assert.ok(skipped.some(([x,y])=>x===720&&y>=288));
+for(const [x,y] of skipped){assert.equal(r('villageScene.obstacles.some(o=>o.x==='+(y===368?x:721)+'&&o.y==='+(y===368?371:y)+'&&o.w==='+ (y===368?16:15)+')'),false)}
+assert.equal(r('villageScene.obstacles.some(o=>o.x===672&&o.y===371&&o.w===16)'),true,'unaffected bottom pine boundary retained');
+assert.equal(r('villageScene.obstacles.some(o=>o.x===721&&o.y===64&&o.w===15)'),true,'unaffected right pine boundary retained');
+
 // Keep the original Ray's loading approach open, including the former signpost column.
 walk(364,200);for(let i=0;i<95;i++)r('move(0,-1,1)');
 assert.equal(r('area'),'schoolApproach');assert.ok(r('player.y<=107'),'straight Ray’s approach no longer catches on the Handle Tow signpost');

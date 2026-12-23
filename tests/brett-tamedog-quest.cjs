@@ -18,7 +18,7 @@ let d=launchPark();let m={type:'sundance-park-complete',runId:d.id,lineRunId:1,r
 p.msg('handleParkMessage',{contentWindow:{}},m);p.msg('handleParkMessage',d.f,m,'https://wrong.example');assert.equal(r('brettQuest.wins.length'),0);
 line(d,1,'green',false,null);assert.equal(r('brettQuest.wins.length'),0);assert.equal(r('coins'),11);
 line(d,2,'green',true,0);assert.equal(r('brettQuest.wins.length'),0,'box cannot qualify');
-line(d,3,'green',true,1);line(d,3,'blue',true,1);assert.equal(r('brettQuest.wins.join(",")'),'green','replayed result rejected');
+line(d,3,'green',true,1);assert.ok(r("[activeNotice,...notices].some(n=>n?.title==='Perfect Tame Dog!'&&n.icon==='star'&&n.detail.includes('Easy ✓'))"));line(d,3,'blue',true,1);assert.equal(r('brettQuest.wins.join(",")'),'green','replayed result rejected');
 line(d,4,'blue',true,1);assert.equal(r('brettQuest.phase'),'active');assert.equal(r('downhillProgress.learned.includes("tamedog")'),false);line(d,5,'black',true,6);assert.equal(r('brettQuest.phase'),'return');assert.equal(r('downhillProgress.learned.includes("tamedog")'),true);assert.equal(r('coins'),13);assert.equal(r('downhillProgress.landings.tamedog'),4);assert.equal(r('downhillProgress.total'),4);
 p.msg('handleParkMessage',d.f,{type:'sundance-park-exit',runId:d.id,reason:'continue',health:5});assert.equal(r('area'),'terrainParkBase');assert.equal(r('screen'),'world');assert.equal(r('player.y'),103);
 r('brettTalk()');pages();assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(x=>x.label))')),['Creekside','Bearclaw Cabin','Owl Bar']);

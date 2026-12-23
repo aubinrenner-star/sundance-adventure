@@ -141,16 +141,16 @@ for(const visited of [false,true]){
  assert.equal(run('paused'),false);assert.equal(run('mode'),'fork');assert.equal(run('run.y'),upper.parkEntry);assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,0);
  assert.deepEqual(JSON.parse(run('JSON.stringify(forkChoice.options.map(o=>o.label))')),['Maverick','Terrain Park']);
  assert.match(el('ui').innerHTML,/difficulty-blue.png/);assert.match(el('ui').innerHTML,/park-kicker.png/);
- t=2000;run('loop(2000)');assert.equal(run('mode'),'fork','choice never times out');
+ t=2000;run('loop(2000)');assert.equal(run('mode'),'fork','standard 1.8s fork still available halfway through');assert.equal(run('forkChoice.limit'),1800);
  if(!visited){
-  run('press("b")');assert.equal(run('mode'),'ride');assert.equal(run('paused'),false);assert.ok(run('run.y')>upper.parkEntry);assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,0);
+  t=2850;run('loop(2850)');assert.equal(run('mode'),'ride');assert.equal(run('paused'),false);assert.ok(run('run.y')>upper.parkEntry);assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,0);
  }else{
   run('press("down");press("a")');assert.equal(run('mode'),'park-approach');assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,0);
   const priorX=run('run.x');for(let n=0;n<15;n++){t+=50;run('loop('+t+')')}assert.ok(run('run.x')>priorX);assert.equal(run('paused'),false);assert.equal(run('mode'),'park-approach');
   // Menu pause during the short approach freezes motion, then resumes it.
   const y=run('run.y');run('pauseRun(true,3000);loop(3500)');assert.equal(run('run.y'),y);run('pauseRun(false,3500)');t=3500;
-  for(let n=0;n<40&&!run('paused');n++){t+=50;run('loop('+t+')')}
-  assert.equal(run('mode'),'park-gate');assert.equal(run('paused'),true);assert.equal(run('run.y'),upper.parkEntry+52);assert.equal(run('run.x'),121);
+  for(let n=0;n<60&&!run('paused');n++){t+=50;run('loop('+t+')')}
+  assert.equal(run('mode'),'park-gate');assert.equal(run('paused'),true);assert.equal(run('run.y'),upper.parkEntry+126);assert.equal(run('run.x'),run('run.parkApproach.gateCenter-6'));
   const gate=events.find(e=>e.runId===id&&e.type==='sundance-maverick-park');assert.equal(gate.gate,true);
   msg({type:'sundance-maverick-park-resume',runId:'wrong',health:4});assert.equal(run('paused'),true);
   msg({type:'sundance-maverick-park-resume',runId:id,health:4,landings:{ollie:1},visited:true,companionKelsie:true});

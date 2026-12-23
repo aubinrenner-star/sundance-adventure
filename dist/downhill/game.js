@@ -210,8 +210,8 @@ function handlePipeEvent(e){
 function maybeParkEntry(oldY,newY,now){
  if(mode!=='ride'||clinicMove||sport!=='snowboard'||parkBypass||!Number.isFinite(segment.parkEntry)||newY<segment.parkEntry||run.parkOffered)return false;
  run.y=segment.parkEntry;run.parkOffered=true;run.parkSegment=segment.id;
- run.parkJunction={y:run.y,x:run.x,speed:run.speed,gate:run.y+52,duration:1.75};
- forkChoice={parkJunction:true,options:[{label:'Maverick',difficulty:'blue',direction:'straight',target:'park-continue'},{label:'Terrain Park',difficulty:'blue',direction:'right',target:'park-enter',park:true}],opened:now,limit:null,defaultTarget:'park-continue'};
+ run.parkJunction={y:run.y,x:run.x,speed:run.speed,gate:run.y+126,duration:2.8,gateCenter:Math.max(78,Math.min(96,center(run.y)+18))};
+ forkChoice={parkJunction:true,options:[{label:'Maverick',difficulty:'blue',direction:'straight',target:'park-continue'},{label:'Terrain Park',difficulty:'blue',direction:'right',target:'park-enter',park:true}],opened:now,limit:1800,defaultTarget:'park-continue'};
  mode='fork';index=0;held.clear();padKey=null;padRepeatAt=Infinity;run.vx=0;show();return true;
 }
 function chooseParkFork(opt){
@@ -227,8 +227,8 @@ function advanceParkApproach(dt,t){
  p.elapsed=Math.min(p.duration,p.elapsed+dt);const f=p.elapsed/p.duration,curve=f*f*(3-2*f),old=run.x;
  const steer=Number(held.has('right'))-Number(held.has('left'));
  p.sideOffset=Math.max(-5,Math.min(5,p.sideOffset+steer*dt*26));
- run.y=p.y+(p.gate-p.y)*f;run.x=Math.max(18,Math.min(142,p.x+(121-p.x)*curve+p.sideOffset*Math.sin(Math.PI*f)));run.vx=(run.x-old)/Math.max(dt,.01);run.speed=(p.gate-p.y)/p.duration;
- if(f>=1){run.x=121;run.y=p.gate;run.speed=0;run.vx=0;run.parkGateWaiting=true;mode='park-gate';held.clear();show();
+ run.y=p.y+(p.gate-p.y)*f;run.x=Math.max(18,Math.min(142,p.x+(p.gateCenter-6-p.x)*curve+p.sideOffset*Math.sin(Math.PI*f)));run.vx=(run.x-old)/Math.max(dt,.01);run.speed=(p.gate-p.y)/p.duration;
+ if(f>=1){run.x=p.gateCenter-6;run.y=p.gate;run.speed=0;run.vx=0;run.parkGateWaiting=true;mode='park-gate';held.clear();show();
   snow(run.y);const q=project(run.x,run.y,run.y);drawRider('brake',q.x,q.y);pauseRun(true,t);send('sundance-maverick-park',{segmentId:segment.id,gate:true});
  }
 }
@@ -450,35 +450,48 @@ function drawVillage(sceneY,inFront){
  }
 }
 function drawGraves(sceneY){for(const d of segment?.scenery||[]){const im=villageArt[d.art],p=project(center(d.y)+d.offset,d.y,sceneY);if(p.y<-12||p.y>160||!im.complete||!im.naturalWidth)continue;sprite(im,p.x-im.naturalWidth/4,p.y-im.naturalHeight/2,im.naturalWidth/2,im.naturalHeight/2)}}
-// Ordinary snow kickers are single solid rectangular mounds, not rail-like
-// twin flags. Keep the exact authored lateral trigger width; give the snow
-// face a little more downhill depth so it reads at phone size.
-function snowKickerRect(f,sceneY){const p=project(center(f.y)+f.offset,f.y,sceneY),w=Math.round(f.width*p.scale),depth=f.kind==='jump'?13:10;return {x:p.x-w,y:p.y-(depth-5),w:w*2,h:depth}}
+// Solid, bright snow rectangle with a flag at each OUTER edge. The
+// rectangle width is the authored hit width; flag poles are art, not hazards.
+function snowKickerRect(f,sceneY){const p=project(center(f.y)+f.offset,f.y,sceneY),w=Math.round(f.width*p.scale),depth=f.kind==='jump'?10:8;return {x:p.x-w,y:p.y-(depth-4),w:w*2,h:depth}}
 function drawSnowKicker(f,sceneY){
- const r=snowKickerRect(f,sceneY),lip=f.kind==='jump'?5:3;
- // One block of packed snow; bright top, shaded downhill face, subtle bottom edge.
- g.fillStyle='#9db8c9';g.fillRect(r.x,r.y,r.w,r.h);
- g.fillStyle='#f9fcf5';g.fillRect(r.x+1,r.y+1,Math.max(1,r.w-2),r.h-lip-1);
- g.fillStyle='#c9dce5';g.fillRect(r.x+1,r.y+r.h-lip,Math.max(1,r.w-2),Math.max(1,lip-1));
- g.fillStyle='#819fae';g.fillRect(r.x,r.y+r.h-1,r.w,1);
+ const r=snowKickerRect(f,sceneY);
+ g.fillStyle='#fdfcf4';g.fillRect(r.x,r.y,r.w,r.h);
+ // Narrow upright poles and outward pointing flags, away from the snow face.
+ for(const side of [-1,1]){
+  const x=side<0?r.x-2:r.x+r.w,y=r.y-8;
+  g.fillStyle='#475e75';g.fillRect(x,y,2,10);
+  g.fillStyle='#e7a94f';g.fillRect(x+(side<0?-5:2),y,5,4);
+ }
 }
 const parkWaitBrett=new Image();parkWaitBrett.src='assets/characters/standing/brett.png';
+function parkBranchCenter(y,p){
+ const f=Math.max(0,Math.min(1,(y-p.y)/(p.gate-p.y))),curve=f*f*(3-2*f);
+ return y<p.y?center(y):center(p.y)+(p.gateCenter-center(p.y))*curve;
+}
 function parkGateVisual(sceneY,p){
- const strip=(cy,w,y)=>{let a=project(cy-w,y,sceneY),b=project(cy+w,y,sceneY);g.fillStyle='#b9d4e4';g.fillRect(a.x,a.y,b.x-a.x,8);g.fillStyle='#d9e8ef';g.fillRect(a.x+3,a.y,b.x-a.x-6,8);if(Math.round(y)%3===0){g.fillStyle='#edf4f7';g.fillRect(a.x+7,a.y+2,4,1)}};
+ // A continuous standard-width groomer: once Blake chooses the right
+ // entrance, camera follows the bend without drawing a second route.
+ const width=segment.trailHalfWidth||(segment.wooded?39:48);
+ const strip=(cy,y)=>{let a=project(cy-width,y,sceneY),b=project(cy+width,y,sceneY);g.fillStyle='#b9d4e4';g.fillRect(a.x,a.y,b.x-a.x,8);g.fillStyle='#d9e8ef';g.fillRect(a.x+3,a.y,b.x-a.x-6,8);if(Math.round(y)%3===0){g.fillStyle='#edf4f7';g.fillRect(a.x+13,a.y+3,3,1);g.fillRect(b.x-17,b.y+1,6,1)}};
  g.fillStyle='#edf4f7';g.fillRect(0,0,160,144);
- for(let y=Math.floor((sceneY-68)/7)*7;y<sceneY+105;y+=7){
-  let t=Math.max(0,Math.min(1,(y-p.y)/45)),curve=t*t*(3-2*t),c=center(p.y),main=c-31*curve,branch=c+(121-c)*curve;
-  if(y<=p.y)strip(c,55,y);else{strip(main,Math.round(55-25*curve),y);strip(branch,Math.round(30-11*curve),y)}
+ for(let y=Math.floor((sceneY-68)/7)*7;y<sceneY+105;y+=7)strip(parkBranchCenter(y,p),y);
+ for(let y=Math.floor((sceneY-72)/29)*29;y<sceneY+105;y+=29){
+  const c=parkBranchCenter(y,p);
+  for(let x of [c-width-15,c+width+12]){
+   let q=project(x,y,sceneY);if(q.x<7||q.x>153)continue;sprite(pine,q.x-7,q.y-17,14,21)
+  }
  }
- for(let y=Math.floor((sceneY-65)/24)*24;y<sceneY+100;y+=24)for(let x of [center(p.y)-77,center(p.y)+78]){let q=project(x,y,sceneY);sprite(pine,q.x-7,q.y-17,14,21)}
- const gate=project(121,p.gate,sceneY);if(gate.y>-15&&gate.y<165){
-  g.fillStyle='#7894a1';g.fillRect(gate.x-15,gate.y,30,2);g.fillStyle='#fefbed';g.fillRect(gate.x-14,gate.y-1,28,1);
-  for(const side of [-1,1]){const q=project(121+side*15,p.gate,sceneY);g.fillStyle='#455b69';g.fillRect(q.x,q.y-15,2,17);g.fillStyle='#d78a39';g.fillRect(q.x+(side<0?1:-7),q.y-15,7,7);g.fillStyle='#f8cc76';g.fillRect(q.x+(side<0?1:-7),q.y-15,7,1)}
-  if(brettAtPark){const q=project(145,p.gate-3,sceneY),art=parkWaitBrett.complete&&parkWaitBrett.naturalWidth?parkWaitBrett:brettRider;sprite(art,q.x-9,q.y-25,18,27)}
+ const gate=project(p.gateCenter,p.gate,sceneY);
+ if(gate.y>-15&&gate.y<165){
+  const left=gate.x-width+3,right=gate.x+width-3;
+  g.fillStyle='#7894a1';g.fillRect(left,gate.y,right-left,2);
+  g.fillStyle='#fefbed';g.fillRect(left+1,gate.y-1,right-left-2,1);
+  for(const side of [-1,1]){const x=side<0?left:right;g.fillStyle='#455b69';g.fillRect(x,gate.y-15,2,17);g.fillStyle='#d78a39';g.fillRect(x+(side<0?2:-7),gate.y-15,7,7);g.fillStyle='#f8cc76';g.fillRect(x+(side<0?2:-7),gate.y-15,7,1)}
+  if(brettAtPark){const q=project(p.gateCenter+20,p.gate-3,sceneY),art=parkWaitBrett.complete&&parkWaitBrett.naturalWidth?parkWaitBrett:brettRider;sprite(art,q.x-9,q.y-25,18,27)}
  }
 }
 function snow(sceneY){
- if(run?.parkJunction&&(forkChoice?.parkJunction||run.parkApproach)){parkGateVisual(sceneY,run.parkApproach||run.parkJunction);return}
+ if(run?.parkApproach){parkGateVisual(sceneY,run.parkApproach||run.parkJunction);return}
  g.fillStyle='#edf4f7';g.fillRect(0,0,160,144);
  const strip=(y,c,w)=>{let p=project(c-w,y,sceneY),q=project(c+w,y,sceneY);g.fillStyle='#b9d4e4';g.fillRect(p.x,p.y,q.x-p.x,8);g.fillStyle='#d9e8ef';g.fillRect(p.x+3,p.y,q.x-p.x-6,8);if(y%3===0){g.fillStyle='#ecf4f6';g.fillRect(p.x+13,p.y+3,3,1);g.fillRect(q.x-17,p.y+1,6,1)}};
  for(let y=Math.floor((sceneY-68)/7)*7;y<sceneY+105;y+=7){
@@ -496,7 +509,7 @@ function snow(sceneY){
  }
  const treeStep=segment.halfpipe?90:segment.wooded?15:29;for(let y=Math.floor((sceneY-72)/treeStep)*treeStep;y<sceneY+105;y+=treeStep){for(let x of segment.wooded?[center(y)-56,center(y)+53,center(y)-76,center(y)+73]:[center(y)-64,center(y)+60]){const r=backgroundTreeRect(x,y,sceneY);if(gateVisualClearance(r,sceneY)&&stumpVisualClearance(r,sceneY)&&cannonVisualClearance(r,sceneY)&&snowcatVisualClearance(r,sceneY))sprite(pine,r.x,r.y,r.w,r.h)}}
  drawKelsieCannons(sceneY);drawKelsieGroomingProps(sceneY);
- if(Number.isFinite(segment.parkEntry)&&!run.parkOffered&&!parkBypass){const p=project(center(segment.parkEntry)-29,segment.parkEntry,sceneY);if(p.y>-30&&p.y<165){g.fillStyle='#5b5140';g.fillRect(p.x-1,p.y-18,3,18);g.fillStyle='#665447';g.fillRect(p.x-14,p.y-20,29,11);g.fillStyle='#f8f2dd';g.fillRect(p.x-12,p.y-18,25,7);g.fillStyle='#283c4a';g.font='7px Snow, monospace';g.fillText('PARK',p.x-10,p.y-12)}}
+ if(Number.isFinite(segment.parkEntry)&&(!run.parkOffered||forkChoice?.parkJunction)&&!parkBypass){const p=project(center(segment.parkEntry)+38,segment.parkEntry,sceneY);if(p.y>-20&&p.y<160)sprite(worldForkMarker,p.x-7,p.y-18,14,22)}
  if((segment.fork||segment.physicalFork)&&(!run.forks.has(segment.id)||mode==='fork')){let f=segment.fork||segment.physicalFork,p=project(center(f.at)+38,f.at,sceneY);if(p.y>-20&&p.y<160)sprite(worldForkMarker,p.x-7,p.y-18,14,22)}
  for(const f of FEATURES){let p=project(center(f.y)+f.offset,f.y,sceneY);if(p.y>160||p.y<-18)continue;let x=p.x,sy=p.y,w=Math.round(f.width*p.scale);
  if(f.art==='snow-stump'&&stumpArt.complete&&stumpArt.naturalWidth){const r=stumpRect(f,sceneY);sprite(stumpArt,r.x,r.y,r.w,r.h);g.fillStyle='#475e75';g.fillRect(x+13,sy-12,2,10);g.fillStyle='#e7a94f';g.fillRect(x+13,sy-12,5,3);continue}
