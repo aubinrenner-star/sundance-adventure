@@ -41,3 +41,25 @@ page=boot('new-game.html');r=page.run;assert.equal(r('coins'),0);assert.equal(r(
 r("gotReady=true;saveFlag('sundance-v10-ready');coins=23;enter('ticketApproach',64,350);saveProgress();saveGear()");const live=cache.get('sundance-v10-progress');
 page=boot('index.html','?fresh=1',k=>k.startsWith('sundance-recovery-v1-'));r=page.run;assert.equal(r('coins'),23);assert.equal(cache.get('sundance-v10-progress'),live);assert.match(r('saveStartupWarning'),/Could not safely archive/);assert.equal(r('namedSlots().length'),2);
 console.log('PASS End Game frozen across reloads, title Continue, confirmed separate new session, two independent named Blake/RJ saves, exact active fields/equipment/coins/hike records/location reload, legacy recovery, fresh query/alias protection and quota fail-closed.');
+// Four actually earned beginner moves must persist through repeated clinic visits,
+// ordinary reloads, named save restoration and a new build URL. No clinic bypass.
+cache.clear();page=boot();r=page.run;
+r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');wornPass='pass';equipped.board=true;equipped.bindings=true;equipped.skis=false;equipped.shop_skis=false;saveGear();saveProgress();enter('schoolApproach',257,179)");
+for(const move of ['ollie','nollie','tailpress']){
+ assert.equal(r("launchClinic('"+move+"')"),true);
+ assert.equal(r("bankDownhill({routeId:'clinic-"+move+"',clinicMove:'"+move+"',clinicLandings:2})"),true);
+ assert.equal(r("leaveDownhill()"),true);r('close()');
+ page=boot('index.html','?build=147');r=page.run;
+ assert.equal(r("downhillProgress.learned.includes('"+move+"')"),true);
+ assert.equal(r("clinicLandings['"+move+"']"),2);
+}
+r("enter('midway',390,98);nadiaTalk();cursor=0;select();close()");
+if(!r("downhillProgress.learned.includes('nosepress')"))r("nadiaTalk();cursor=0;select();close()");
+assert.equal(r("downhillProgress.learned.includes('nosepress')"),true);
+r("openNamedSaves();saveNamedSlot('Four earned tricks')");
+page=boot('index.html','?build=147');r=page.run;
+assert.equal(r("downhillProgress.slots.filter(Boolean).length"),4);
+assert.ok(r("['ollie','nollie','tailpress','nosepress'].every(x=>downhillProgress.learned.includes(x))"));
+const earned=JSON.parse(cache.get('sundance-named-saves-v1'))[0].data;
+assert.equal(JSON.parse(earned['sundance-v10-progress']).downhillProgress.learned.length,4);
+console.log('PASS repeated completed Dani clinics and Nadia unlock retain all four earned moves through ordinary and named-save snapshots');
