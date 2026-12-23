@@ -800,7 +800,7 @@ assert.equal(run('coins'),hikeMoney+2);assert.equal(run('health'),hikeHealth);as
 run("enter('mandan',120,88);launchDownhill('','mandan');downhillSession.frame.contentWindow={postMessage:()=>{}};offerBootHillEncounter(downhillSession)");
 assert.equal(run('responses[0].label'),'Relive the chase');run('cursor=1;select()');assert.equal(run('screen'),'downhill');assert.equal(run('downhillSession.paused'),false);
 run("leaveDownhill();enter('mandan',120,88);player.facing='l';startBootHillChase();chaseSession.frame.contentWindow={postMessage:()=>{}}");
-const quitMoney=run('coins');run('pauseChase();cursor=1;select()');assert.equal(run('area'),'mandan');assert.equal(run('player.x'),120);assert.equal(run('player.y'),88);assert.equal(run('player.facing'),'l');assert.equal(run('coins'),quitMoney);run('close()');
+const quitMoney=run('coins');run('pauseChase();cursor=1;select()');assert.equal(run('area'),'schoolApproach');assert.equal(run('player.x'),344);assert.equal(run('player.y'),105);assert.equal(run('coins'),Math.max(0,quitMoney-5));assert.equal(run('chasePatrolAtBase'),true);run('close()');
 run('startBootHillChase();chaseSession.frame.contentWindow={postMessage:()=>{}}');
 const chaseMoney=run('coins'),chaseHealth=run('health');
 run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{type:'sundance-chase-complete',outcome:'caught'}})");

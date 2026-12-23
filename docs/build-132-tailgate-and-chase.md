@@ -1,0 +1,5 @@
+# Build 132 — Rob tailgate and Boot Hill controls
+- Rob's liquor delivery remains a one-time completed quest, followed by optional cheers at the parking lot beside the grill. Rob's cup sprite and dizziness are displayed. Race dialogue is saved; the separate race lab is for review and cannot grant an unspecified trick or touch master saves.
+- Rob race: two independent downhill lanes, delayed steering and wobble, obstacles, boost/brake; careful simulated ride 31.2s, Rob 35.55s, straight boost 38.25s with seven falls.
+- Boot Hill: touch sliding between cardinal directions matches the master console. Results compacted and clipped lab-only footer removed. Leaving a main-game chase counts as caught, returns to Ray’s base with patrol and the existing fine (up to five coins); Cam's failed outing remains retryable.
+- Five chase stages, 1,250 generated mazes, 200 regular-speed checked paths. A separate 200 paths with 120ms turning delay all escaped; ordinary-speed stage ranges 9.4–22.6s. Kept original head-start and patrol timing.

@@ -445,10 +445,15 @@ const sundanceDialogueRows=Object.freeze({
   "rob.parking.secret": "That would completely defeat the purpose of a surprise, Blake.",
   "rob.parking.remind": "Tom’s got the Baileys. We still need that bottle from the Owl Bar.",
   "rob.delivered": "Beautiful. Tom’s got the Baileys and you’ve got the good stuff. This is going to be a story.",
-  "rob.after": "Just wait. This is going to be good.",
   "rob.save.error": "Couldn’t save this. Nothing was charged or taken. Try again.",
   "rob.hey": "Hey Rob, what are you doing?",
   "rob.baileys": "I already have this Baileys.",
-  "rob.baileys.reply": "We need more than just Baileys. Meet me in the parking lot with more liquor."
+  "rob.baileys.reply": "We need more than just Baileys. Meet me in the parking lot with more liquor.",
+  "rob.tailgate.invite": "Let’s drink. The grill’s hot, and I found sausages.",
+  "rob.tailgate.cheers": "Cheers!",
+  "rob.tailgate.toast": "Okay, Blake. I’m definitely faster than you.",
+  "rob.race.challenge": "Race me to the bottom. If you beat me, I’ll teach you one of my tricks.",
+  "rob.race.deal": "You’re on.",
+  "rob.race.ready": "I’ll see you at the top. Don’t let the mountain spin off without you."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}
