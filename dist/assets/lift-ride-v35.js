@@ -165,13 +165,14 @@ const SundanceLiftRide = (() => {
   }
   function students(ctx, worldMs, spriteRenderer) {
     if (!spriteRenderer?.student) return;
-    for (let i = 0; i < 3; i++) {
-      const y = mod(i * 57 + Math.floor(worldMs / 60), 174) - 18;
+    // Four stable scenery riders, two of each sport. Space them around
+    // the same 174px scroll cycle so one snowboarder remains visible at
+    // all times, even while the other leaves the frame. No motion changes.
+    for (let i = 0; i < 4; i++) {
+      const y = mod(i * 43 + Math.floor(worldMs / 60), 174) - 18;
       const x = (i % 2 ? 106 : 52) + Math.round(6 * Math.sin(y / 16));
-      // Keep each scenery rider's equipment stable, while showing both
-      // sports on the lift ride. All poses use the approved student atlas.
-      const sport=i===1?'snowboard':'ski';
-      spriteRenderer.student(ctx, sport, i + 1, 'glide', x, y, 18);
+      const sport=(i===1||i===2)?'snowboard':'ski';
+      spriteRenderer.student(ctx, sport, i + 1, 'glide', x, y, 22);
     }
   }
   function terminalBase(ctx,x,y,w,h) {
@@ -232,7 +233,7 @@ const SundanceLiftRide = (() => {
     const sy=pose.summitY;
     if(Number.isFinite(sy) && sy+80>=-2 && sy<144) {
       terminalBase(ctx,54,sy,52,59);
-      pic(ctx,assets.summit,1,sy+45,62,22);
+      pic(ctx,assets.summit,1,sy+45,62,28);
       // Viewed from the lift, ski patrol is on the rider's right. The
       // sign indicates the onward route without inventing a second lift.
       // The trail's right edge ends at x=118 (including blue edging).

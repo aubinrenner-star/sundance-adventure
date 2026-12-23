@@ -291,7 +291,7 @@ const sundanceDialogueRows=Object.freeze({
   "baileys.share.done": "{1}: Whoa. Feeling a little wobbly.",
   "baileys.share.refuse": "{1}: No thanks, I’m good.",
   "liftie.slope.warn": "Hey, watch out! That’s an active run.",
-  "dani.clinic.greeting": "Oh, hey Blake! Are you here for the clinic?",
+  "dani.clinic.greeting": "Hi Blake!",
   "dani.clinic.yes": "Yeah, teach me a trick!",
   "dani.clinic.later": "Maybe later.",
   "dani.clinic.choose": "Sweet! What do you want to practice?",
@@ -402,6 +402,10 @@ const sundanceDialogueRows=Object.freeze({
   "locker.microwave.found": "You found a cup of ramen noodles in the microwave!",
   "locker.microwave.empty": "The microwave is empty.",
   "locker.wetBoot": "Someone left a wet ski boot in here.",
-  "talk.gift.reply.shop": "Browse snacks"
+  "talk.gift.reply.shop": "Browse snacks",
+  "sunTutorial.reward": "Sun Dollars were rewards for working hard at Sundance.",
+  "sunTutorial.collect": "Find them around the resort or earn them by completing tasks.",
+  "sunTutorial.redeem": "Redeem them for food, drinks, and other rewards.",
+  "locker.photo.retry": "Could not save your photo. Try again."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}

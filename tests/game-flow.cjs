@@ -62,7 +62,7 @@ let baseMarker=mapFromBag();run('select();back();back()');assert.equal(run('scre
 for(let id of ['car1','car1','car3']){run("talk(entities.find(e=>e.id==='"+id+"'));close()")}assert.equal(run('coins'),2);
 run("talk(entities.find(e=>e.id==='car2'));cursor=1;select()");assert.equal(run('foundItems.pole'),undefined);
 run("talk(entities.find(e=>e.id==='car2'));select()");assert.equal(run('foundItems.pole'),true);
-run("talk(entities.find(e=>e.id==='car4'));select();talk(entities.find(e=>e.type==='sunDollar'));select()");assert.equal(run('foundItems.mitten&&foundItems.sundollar'),true);assert.equal(run('coins'),2);assert.equal(run('Object.keys(carChecked).length'),4);
+run("talk(entities.find(e=>e.id==='car4'));select();talk(entities.find(e=>e.type==='sunDollar'));select()");assert.equal(run('foundItems.mitten&&foundItems.sundollar'),true);assert.match(run('dialogue[0]'),/working hard at Sundance/);run('select();select();select()');assert.equal(run('sunTutorialSeen'),true);assert.equal(run('coins'),2);assert.equal(run('Object.keys(carChecked).length'),4);
 run('ticket();cursor=1;select();back()');assert.equal(run('responses[1].label'),'Buddy Pass 50');assert.equal(run('responses[1].coin'),true);run('cursor=1;select();select()');assert.match(run('dialogue[0]'),/enough coins/);run('select();cursor=3;select()');assert.equal(run('coins'),2);
 run('coins=52;ticket();cursor=1;select();select();select()');assert.equal(run('coins'),2);assert.equal(run('buddyPassCount'),1);assert.ok(run("inventory().some(x=>x.id==='buddy')"));
 
@@ -510,7 +510,7 @@ console.log('PASS one-start wax consumption and visible shop stat');
  // Nadia’s optional one-time conversation and post-Stampede disappearance.
 run("close();downhillProgress={version:8,slots:[null,null,null,null],learned:[],landings:{},total:0,best:0};clinicLandings={};nadiaDeparted=false;enter('schoolApproach',257,135)");
 assert.equal(run("scenes.schoolApproach.entities.some(e=>e.type==='dani')"),true);
-run("daniTalk()");assert.match(run('dialogue[0]'),/here for the clinic/);
+run("daniTalk()");assert.match(run('dialogue[0]'),/^Hi Blake!$/);
 run("select()");assert.match(run('responses[0].label'),/Ollie/);run("select()");
 assert.equal(run('downhillSession.clinic'),'ollie');let beforeClinicMoney=run('coins'),beforeClinicSun=run('sunTotal()');
 run("bankDownhill({routeId:'clinic-ollie',clinicMove:'ollie',clinicLandings:1});leaveDownhill();close()");
@@ -524,8 +524,10 @@ run("nadiaTalk();cursor=0;select();close()");assert.equal(run("downhillProgress.
 run("launchDownhill();bankDownhill({routeId:'stampede',score:100,coins:0,sunEligible:false});leaveDownhill();enter('midway',390,81)");
 assert.equal(run('nadiaDeparted'),true);assert.equal(run("nearest()?.type==='nadia'"),false);
 assert.equal(JSON.parse(cache.get('sundance-v10-progress')).nadiaDeparted,true);
-console.log('PASS Dani clinic earned move, Nadia Russian optional tutorial, and persisted departure');
-run("close();enter('schoolApproach',257,179)");walkTo('dani');assert.match(run('dialogue[0]'),/clinic/);
+console.log('PASS Danny clinic earned move, Nadia Russian optional tutorial, and persisted departure');
+run("{const p=downhillProgress,q=clinicLandings,n=nadiaDeparted;downhillProgress={version:8,slots:['ollie','nollie','nosepress','tailpress'],learned:['ollie','nollie','nosepress','tailpress','tamedog'],landings:{}};clinicLandings={};normalizeDownhillSlots();if(downhillProgress.slots.length!==5||!downhillProgress.slots.includes('tamedog'))throw Error('fifth trick missing');downhillProgress={version:8,slots:['ollie'],learned:['ollie'],landings:{}};clinicLandings={nollie:2,tailpress:1};nadiaDeparted=true;normalizeDownhillSlots();if(!downhillProgress.learned.includes('nollie')||downhillProgress.learned.includes('tailpress')||nadiaDeparted)throw Error('earned trick recovery or Nadia recovery incorrect');downhillProgress=p;clinicLandings=q;nadiaDeparted=n}");
+console.log('PASS fifth learned trick auto-equipped, saved clinic credit recovered, Nadia remains available before learning');
+run("close();enter('schoolApproach',257,179)");walkTo('dani');assert.match(run('dialogue[0]'),/^Hi Blake!$/);
 console.log('PASS new instructor reachable from village path');
 // Midway has two reachable exits, one reward per completed route; no extra merge payout.
 run("close();enter('schoolApproach',344,90);hasPass=true;wornPass='pass';equipped.board=true;equipped.bindings=true;startRun('ray');finishChair();cursor=0;select()");
