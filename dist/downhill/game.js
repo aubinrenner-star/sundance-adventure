@@ -427,6 +427,18 @@ function drawVillage(sceneY,inFront){
  }
 }
 function drawGraves(sceneY){for(const d of segment?.scenery||[]){const im=villageArt[d.art],p=project(center(d.y)+d.offset,d.y,sceneY);if(p.y<-12||p.y>160||!im.complete||!im.naturalWidth)continue;sprite(im,p.x-im.naturalWidth/4,p.y-im.naturalHeight/2,im.naturalWidth/2,im.naturalHeight/2)}}
+// Ordinary snow kickers are single solid rectangular mounds, not rail-like
+// twin flags. Keep the exact authored lateral trigger width; give the snow
+// face a little more downhill depth so it reads at phone size.
+function snowKickerRect(f,sceneY){const p=project(center(f.y)+f.offset,f.y,sceneY),w=Math.round(f.width*p.scale),depth=f.kind==='jump'?13:10;return {x:p.x-w,y:p.y-(depth-5),w:w*2,h:depth}}
+function drawSnowKicker(f,sceneY){
+ const r=snowKickerRect(f,sceneY),lip=f.kind==='jump'?5:3;
+ // One block of packed snow; bright top, shaded downhill face, subtle bottom edge.
+ g.fillStyle='#9db8c9';g.fillRect(r.x,r.y,r.w,r.h);
+ g.fillStyle='#f9fcf5';g.fillRect(r.x+1,r.y+1,Math.max(1,r.w-2),r.h-lip-1);
+ g.fillStyle='#c9dce5';g.fillRect(r.x+1,r.y+r.h-lip,Math.max(1,r.w-2),Math.max(1,lip-1));
+ g.fillStyle='#819fae';g.fillRect(r.x,r.y+r.h-1,r.w,1);
+}
 function snow(sceneY){g.fillStyle='#edf4f7';g.fillRect(0,0,160,144);
  const strip=(y,c,w)=>{let p=project(c-w,y,sceneY),q=project(c+w,y,sceneY);g.fillStyle='#b9d4e4';g.fillRect(p.x,p.y,q.x-p.x,8);g.fillStyle='#d9e8ef';g.fillRect(p.x+3,p.y,q.x-p.x-6,8);if(y%3===0){g.fillStyle='#ecf4f6';g.fillRect(p.x+13,p.y+3,3,1);g.fillRect(q.x-17,p.y+1,6,1)}};
  for(let y=Math.floor((sceneY-68)/7)*7;y<sceneY+105;y+=7){
@@ -449,6 +461,7 @@ function snow(sceneY){g.fillStyle='#edf4f7';g.fillRect(0,0,160,144);
  for(const f of FEATURES){let p=project(center(f.y)+f.offset,f.y,sceneY);if(p.y>160||p.y<-18)continue;let x=p.x,sy=p.y,w=Math.round(f.width*p.scale);
  if(f.art==='snow-stump'&&stumpArt.complete&&stumpArt.naturalWidth){const r=stumpRect(f,sceneY);sprite(stumpArt,r.x,r.y,r.w,r.h);g.fillStyle='#475e75';g.fillRect(x+13,sy-12,2,10);g.fillStyle='#e7a94f';g.fillRect(x+13,sy-12,5,3);continue}
  if(f.kind==='rail'||f.kind==='box'){const im=expansionArt['park-'+f.kind];sprite(im,x-14,sy-15,28,19);continue}
+ if(!segment.halfpipe&&!/^pipeline/.test(segment.id)&&(f.kind==='jump'||f.kind==='bump')&&f.art!=='snow-stump'){drawSnowKicker(f,sceneY);continue}
  if(f.kind==='jump'){g.fillStyle='#6c8d9a';g.fillRect(x-w,sy-4,w*2,7);g.fillStyle='#fefbed';g.fillRect(x-w+1,sy-5,w*2-2,3)}
  else if(f.kind==='bump'){g.fillStyle='#9bbacb';g.fillRect(x-w,sy,w*2,4);g.fillRect(x-w+8,sy-3,w*2-16,3);g.fillStyle='#fefbed';g.fillRect(x-w+12,sy-5,w*2-24,3)}
  else{g.fillStyle='#657c8b';g.fillRect(x-w,sy-1,w*2,9);g.fillStyle='#edf3f6';g.fillRect(x-w,sy-5,w*2,4);for(let k=-w+4;k<w-3;k+=9)g.fillRect(x+k,sy+1,3,4)}

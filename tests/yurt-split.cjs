@@ -72,3 +72,15 @@ r("bagCategory=3;screen='bag'");assert.ok(r("bagItems().some(x=>x.id==='pole')")
 p=boot();r=p.run;assert.equal(r("categoryOf(inventory().find(x=>x.id==='pole'))"),'Gear');assert.equal(r("categoryOf(inventory().find(x=>x.id==='mitten'))"),'Accessories');
 r("close();enter('lockerYurt',48,96);select()");assert.match(r('dialogue[0]'),/empty/);assert.equal(r('responses[0].label'),'Use item');r('select()');assert.match(r('responses[0].label'),/Cup of Ramen/);
 console.log('PASS requested Bag categories, related gear/accessory collectibles, no item-kind/sale/equip changes, reload and previously searched microwave with purchased ramen offers Use item.');
+
+// Every snowblower story beat has the two replies, and either one advances
+// exactly one beat. Cancelling early is not completion; failed persistence is retryable.
+r("close();enter('yurt',116,111);cocoaStory=false;saveProgress();yurtMom()");
+const storyCoins=r('coins'),storySun=r('sunTotal()');
+for(let n=1;n<=3;n++){assert.equal(r('screen'),'choice');assert.equal(r('dialogue[0]'),r('dialogueText("yurtMomOffer.story.line.'+n+'")'));assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(x=>x.label))')),['Uh-huh.','Sure.']);r('cursor='+(n%2)+';select()')}
+r('back()');assert.equal(r('screen'),'world');assert.equal(r('cocoaStory'),false);
+r('yurtMom()');for(let n=1;n<=6;n++){assert.equal(r('dialogue[0]'),r('dialogueText("yurtMomOffer.story.line.'+n+'")'));assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(x=>x.label))')),['Uh-huh.','Sure.']);assert.equal(r('cocoaStory'),false);if(n<6)r('cursor='+(n%2)+';select()')}
+failProgress=true;r('select()');failProgress=false;assert.equal(r('cocoaStory'),false);assert.match(r('dialogue[0]'),/Could not save/);r('select()');assert.equal(r('dialogue[0]'),r('dialogueText("yurtMomOffer.story.line.6")'));r('cursor=1;select()');assert.equal(r('cocoaStory'),true);assert.equal(r('screen'),'world');
+assert.equal(r('coins'),storyCoins);assert.equal(r('sunTotal()'),storySun);assert.equal(r('cocoaState'),3);
+p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('cocoaStory'),true);r('yurtMom()');assert.match(r('dialogue[0]'),/Stay warm/);assert.equal(r('coins'),storyCoins);assert.equal(r('sunTotal()'),storySun);
+console.log('PASS six Yurt Mom story beats have alternating reply choices; cancel/retry, saved completion, no repeat or duplicate reward.');

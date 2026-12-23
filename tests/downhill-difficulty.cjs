@@ -126,3 +126,13 @@ for(let j=0;j<100;j++){t+=16;run('loop('+t+')')}
 assert.equal(run('run.speed'),73);
 assert.ok(run('speedBonus(1)')<=60);
 console.log('PASS named cat-track restriction, legacy B cap and capped speed reward; held DOWN receives 14.1% boost on open slopes.');
+// A single solid snow ramp preserves the exact original trigger width and does not
+// use the previous negative-width bump rectangle or rail-like flags.
+let kickerDraws=[];ctx2.fillRect=(x,y,w,h)=>kickerDraws.push({x,y,w,h});
+const q=Object.values(defs).flatMap(v=>v.segments).find(q=>q.id==='no-excuse');
+run('initialized=false;exitSent=false;run=null;mode="set";paused=false;held.clear()');
+listener.message({origin:'https://example.test',source:parent,data:{type:'sundance-run-init',runId:'kicker-review',route:{id:q.id,name:q.name,difficulty:q.difficulty,segments:[{...q,next:null,fork:null}]},health:5,progress:{version:8,learned:['ollie'],slots:['ollie',null,null,null]}}});
+run('start()');for(const i of [0,1]){const f=JSON.parse(run('JSON.stringify(FEATURES['+i+'])')),r=JSON.parse(run('JSON.stringify(snowKickerRect(FEATURES['+i+'],'+f.y+'))'));assert.equal(r.w,f.width*2);assert.ok(r.h>=10);assert.ok(r.y<=58-5&&r.y+r.h>=58);kickerDraws=[];run('drawSnowKicker(FEATURES['+i+'],'+f.y+')');assert.equal(kickerDraws.length,4);assert.ok(kickerDraws.every(d=>d.w>0&&d.h>0));assert.ok(kickerDraws.every(d=>d.x>=r.x&&d.x+d.w<=r.x+r.w&&d.y>=r.y&&d.y+d.h<=r.y+r.h))}
+run('run.x=center(FEATURES[1].y)+FEATURES[1].offset+FEATURES[1].width+2;checkFeature(FEATURES[1].y-6,FEATURES[1].y-4,1000)');assert.equal(run('mode'),'ride','outside original feature width remains a bypass');
+run('run.used.clear();run.x=center(FEATURES[1].y)+FEATURES[1].offset;checkFeature(FEATURES[1].y-6,FEATURES[1].y-4,1000)');assert.equal(run('mode'),'air','old exact trigger stays intact');
+console.log('PASS new ordinary snow kicker blocks retain exact trigger width and approach crossing, positive rectangle dimensions, bypass stays optional');

@@ -14,6 +14,19 @@ assert.equal(r('area'),'schoolApproach');assert.ok(r('player.y<=107'),'straight 
 walk(344,105);assert.equal(r('valid(player.x,player.y)'),true);
 walk(344,89);assert.equal(r('nearest()?.type'),'lift');
 walk(340,196);
+// A straight traverse of the actual diagonal packed-snow centreline, not
+// merely a BFS detour around the sign. Its full 11px central corridor stays open.
+r("enter('schoolApproach',344,200);close()");
+for(const [x,y] of [[357,224],[372,256],[388,302],[391,336],[391,369]]){
+ assert.equal(r('valid('+x+','+y+')'),true);
+ for(const dx of [-5,5])assert.equal(r('valid('+(x+dx)+','+y+')'),true,'open diagonal corridor');
+ r('move('+x+'-player.x,'+y+'-player.y,Math.hypot('+x+'-player.x,'+y+'-player.y))');
+ assert.ok(Math.hypot(r('player.x')-x,r('player.y')-y)<1,'uninterrupted walk to '+x+','+y);
+}
+r("move(0,1,16)");assert.equal(r('area'),'landmarks');
+walk(16,305);r('move(-1,0,16)');assert.equal(r('area'),'schoolApproach');
+walk(372,259);assert.equal(r('nearest()?.type'),'eastVillageSign');r('select()');assert.match(r('dialogue[0]'),/East Village/);r('close()');
+walk(340,196);
 
 walk(400,200);r('move(1,0,16)');assert.equal(r('area'),'handleTow');assert.equal(r('valid(player.x,player.y)'),true);
 walk(20,239);r('move(-1,0,16)');assert.equal(r('area'),'schoolApproach');assert.equal(r('player.x'),392);
