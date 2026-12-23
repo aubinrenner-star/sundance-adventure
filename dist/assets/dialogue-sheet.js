@@ -184,10 +184,10 @@ const sundanceDialogueRows=Object.freeze({
   "talk.roster.line.1": "Teaching Today",
   "talk.roster.line.2": "Brett · Tom · Kelsie · Kasey",
   "talk.roster.line.3": "Caleb · Rob · Cam · Kenzie",
-  "talk.gift.line.1": "General Store: A tin for Ski School? Take this one.",
-  "talk.gift.reply.1": "Take the tin",
+  "talk.gift.line.1": "The yurt ran out again? Of course! Here’s a tin of hot chocolate mix. Tell Ski School it’s on us.",
+  "talk.gift.reply.1": "Thank you!",
   "talk.gift.reply.2": "Leave",
-  "talk.gift.line.2": "General Store • Sundance gifts.",
+  "talk.gift.line.2": "Shopkeeper: Hi! Welcome to the General Store. What can I help you with?",
   "talk.shop.line.1": "General Store • Sundance gifts.",
   "talk.shop.line.2": "The Ski Shop is downstairs in Creekside.",
   "talk.cafeStaff.line.1": "Welcome to Creekside!",
@@ -421,6 +421,10 @@ const sundanceDialogueRows=Object.freeze({
   "patrol.escape.okay": "Okay.",
   "patrol.escape.argue": "I didn’t duck any ropes.",
   "patrol.escape.okayReply": "Good. Be careful out there.",
-  "patrol.escape.argueReply": "Whatever you say. Stay inside the ropes."
+  "patrol.escape.argueReply": "Whatever you say. Stay inside the ropes.",
+  "talk.gift.cocoa.ask": "Do you have cocoa for the yurt?",
+  "talk.gift.cocoa.later": "Never mind.",
+  "talk.gift.cocoa.received": "You’re welcome. Take it back to the yurt and stay warm out there!",
+  "talk.gift.cocoa.error": "Couldn’t save the tin. Ask me again to try."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}
