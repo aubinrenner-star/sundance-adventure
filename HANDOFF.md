@@ -7,3 +7,6 @@ Pending verification: actual phone Safari, full friend and trail traversal, full
 Shared handoff https://docs.google.com/document/d/1cxoh3X_S5h0ibTD2TQqTAIFH-0lcTdklD1xJg9tWOFw/edit
 
 December 23 QA checkpoint. See QA.md for evidence. Resume at village shop loops, then book-first ID and Gin. Before continuing compare the live Sites commit and the latest approved private main. Preserve both histories. GitHub connection alone does not prove an upload.
+
+## GitHub source of truth — December 23, 2026
+Private repository: https://github.com/aubinrenner-star/sundance-adventure (branch `main`). The original verified upload `43090edb89afd3a8bf0a28fd4d64864a551eefe4` contains 184 commits and 1,625 tracked files, tags build-168, build-169, build-170, candidate-170, and branches archive/aubin, integration, qa/card-layout. A fresh GitHub clone matched its SHA and dist tree and passed tests/game-flow.cjs, tests/aubin-gin.cjs and tests/gin-layout.cjs. Sites 172 still serves the Build 170 dist tree from `142bf29f2d84bcb6fdcdcb5e4dc173d718691218`. This handoff update changes documentation only. Fetch GitHub main before starting work. Alternate agents should use topic branches and their own private preview sites; changes to the original Site require approved release review. Repository access is private and must be granted explicitly to any separate GitHub account.

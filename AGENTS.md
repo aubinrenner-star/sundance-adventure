@@ -1,5 +1,5 @@
 # Development and release
-Use the authorized private GitHub main branch as the source of truth once uploaded. Until then use the verified main commit in the release bundle. Never assume a running Site or a chat workspace has the latest code.
+Use the authorized private GitHub main branch at https://github.com/aubinrenner-star/sundance-adventure as the source of truth. Clone or fetch from that repository before work. Never assume a running Site or a chat workspace has the latest code.
 
 1. Read HANDOFF.md, QA.md, CHANGELOG.md, ARCHITECTURE.md and the Ready section and latest dated reports in the shared handoff. Treat Proposed and Later as notes. Check Master Dialogue for branch changes. Preserve approved original art, wording and controls. Ask before creative changes.
 2. Check git status, fetch origin with tags, inspect git log and compare the published Sites revision with the last recorded release. Back up divergent work before reconciling. Never force push. Fast-forward main only. Branch from the approved commit for each task.
