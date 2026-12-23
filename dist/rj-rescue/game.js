@@ -83,7 +83,8 @@ function render(){
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',a:'a',z:'a',b:'b',x:'b',Enter:'a',Escape:'menu',m:'menu'},pointers=new Map();
 function releasePointer(id,expected){const p=pointers.get(id);if(!p||(expected&&p.b!==expected))return;pointers.delete(id);p.b.classList.remove('on');if(![...pointers.values()].some(q=>q.k===p.k))control(p.k,false)}
 function releaseAll(){state.held.clear();for(const {b} of pointers.values())b.classList.remove('on');pointers.clear()}
-for(let b of document.querySelectorAll('[data-key]')){let k=b.dataset.key;
+const slideInstalled=globalThis.SundanceSlidePad?.install((id,b,k)=>{for(const [other,p] of [...pointers])if(E.DIR[p.k]&&p.k!==k)releasePointer(other);pointers.set(id,{b,k});control(k,true)},(id,b)=>releasePointer(id,b));
+for(let b of document.querySelectorAll('[data-key]')){if(slideInstalled&&['up','down','left','right'].includes(b.dataset.key))continue;let k=b.dataset.key;
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(pointers.has(e.pointerId))releasePointer(e.pointerId);if(E.DIR[k])for(const [id,p] of [...pointers])if(E.DIR[p.k]&&p.k!==k)releasePointer(id);b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{b,k});b.classList.add('on');control(k,true)});
  const release=e=>releasePointer(e.pointerId,b);for(let event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,release)
 }

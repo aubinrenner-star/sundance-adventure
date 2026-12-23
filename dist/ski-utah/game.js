@@ -35,7 +35,8 @@ function control(k){if(menuOpen){if(k==='b')closeMenu();else if(k==='up'||k==='d
  if(k==='b'&&state.phase==='finish'){reset();return}
  if(k==='a'&&(state.phase==='intro'||state.phase==='finish')){if(state.phase==='finish')reset();start()}else S.turn(state,k)}
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',a:'a',z:'a',b:'b',x:'b',Enter:'a',Escape:'b'};
-const pointers=new Map();for(let b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,b);b.classList.add('on');control(b.dataset.key)});const release=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);b.classList.remove('on')};b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release)}
+const pointers=new Map();const slideInstalled=globalThis.SundanceSlidePad?.install((id,b,k)=>{pointers.set(id,b);control(k)},id=>pointers.delete(id));
+for(let b of document.querySelectorAll('[data-key]')){if(slideInstalled&&['up','down','left','right'].includes(b.dataset.key))continue;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,b);b.classList.add('on');control(b.dataset.key)});const release=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);b.classList.remove('on')};b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release)}
 window.addEventListener('keydown',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)control(k)}});function releaseTouches(){for(const b of pointers.values())b.classList.remove('on');pointers.clear()}
 // Mobile browser focus can change while a D-pad press is in progress.
 // Only the physical MENU button opens the menu; genuinely hidden pages suspend silently.

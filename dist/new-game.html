@@ -157,7 +157,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 139</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 140</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/audio/manifest.js"></script><script src="assets/audio/audio.js"></script><script src="assets/dialogue-sheet.js?v=137"></script><script src="assets/lift-ride-v35.js?v=123"></script><script src="assets/trail-routes-v35.js?v=123"></script><script src="assets/mountain-hubs-v50.js"></script><script src="assets/bearclaw-rooms-v85.js?v=116"></script><script src="assets/bearclaw-market-v87.js?v=121"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -804,16 +804,16 @@ function applyRunHealth(value){
  health=value;healthFill=null;saveProgress();return true;
 }
 function healHealth(amount){
- const start=health;health=Math.min(MAX_HEARTS,health+amount);
+ const start=health,oldFill=healthFill;health=Math.min(MAX_HEARTS,health+amount);
  if(health===start)return 0;
  const now=performance.now();
  healthFill={from:start,to:health,until:now+700};
- saveProgress();ding('health-heal');return health-start;
+ if(!saveProgress()){health=start;healthFill=oldFill;return -1}ding('health-heal');return health-start;
 }
 function aidStation(returnTo=null){
  // An exterior aid service can call this with its safe doorstep instead of creating an interior.
  if(returnTo&&scenes[returnTo.area]){clear();enter(returnTo.area,returnTo.x,returnTo.y);saveLocation()}
- const restored=healHealth(MAX_HEARTS);
+ const restored=healHealth(MAX_HEARTS);if(restored<0){say(['Could not save first aid. Try again.']);return -1}
  say([restored?'First aid station. You’re back to five hearts.':'First aid station. You’re already at full health.']);
  return restored;
 }
@@ -821,14 +821,14 @@ function useFirstAid(){
  const ret=()=>{screen=firstAidCharges>0?'item':'bag';cursor=screen==='bag'?Math.max(0,bagItems().findIndex(it=>it.id===FIRST_AID_ID)):0};
  if(health===MAX_HEARTS){say(['Your hearts are already full. No first aid used.'],[],false,ret,ret);return false}
  if(!firstAidCharges){ret();return false}
- firstAidCharges--;const restored=healHealth(FIRST_AID_HEAL);
+ firstAidCharges--;const restored=healHealth(FIRST_AID_HEAL);if(restored<0){firstAidCharges++;say(['Could not save first aid. No use was spent.'],[],false,ret,ret);return false}
  say(['Restored '+restored+' heart'+(restored===1?'':'s')+'. '+firstAidCharges+' '+(firstAidCharges===1?'use':'uses')+' left.'],[],false,ret,ret);
  return true;
 }
 function acceptCamAid(){
  if(health===MAX_HEARTS){say(['You’re all set. Save these for when you need them.']);return false}
  if(!camAidCharges){say(['I’m out of supplies. Try the first aid station in the yurt.']);return false}
- camAidCharges--;const restored=healHealth(FIRST_AID_HEAL);
+ camAidCharges--;const restored=healHealth(FIRST_AID_HEAL);if(restored<0){camAidCharges++;say(['Could not save first aid. No use was spent.']);return false}
  say(['That should help. Restored '+restored+' heart'+(restored===1?'':'s')+'. '+camAidCharges+' '+(camAidCharges===1?'use':'uses')+' left in my kit.']);
  return true;
 }
@@ -1340,7 +1340,7 @@ function launchDownhill(clinic='',trail='stampede',startSegment=null){
  const sport=hasSkis()?'ski':'snowboard';
  if(sport==='ski'&&trail!=='navajo'&&trail!=='navajo-green'&&trail!=='navajo-blue'){say(['This run needs a snowboard and bindings.']);return false}
  if(typeof SUNDANCE_TRAIL_ROUTES_V35==='undefined'||(!clinic&&!SUNDANCE_TRAIL_ROUTES_V35[trail])){say(['This route isn’t available yet.']);return false}
- if(!clinic&&camTripState==='summit')ditchCamTrip();clear();let frame=document.createElement('iframe');frame.className='downhill-frame';frame.title=clinic?'Danny’s trick clinic':(SUNDANCE_TRAIL_ROUTES_V35[trail]?.name||'Downhill')+' run';frame.src='downhill/index.html?v=139';frame.setAttribute?.('aria-label','Downhill run');
+ if(!clinic&&camTripState==='summit')ditchCamTrip();clear();let frame=document.createElement('iframe');frame.className='downhill-frame';frame.title=clinic?'Danny’s trick clinic':(SUNDANCE_TRAIL_ROUTES_V35[trail]?.name||'Downhill')+' run';frame.src='downhill/index.html?v=140';frame.setAttribute?.('aria-label','Downhill run');
  const route=clinic?{id:'clinic-'+clinic,name:'Ski School Practice Hill',difficulty:'green',segments:[{id:'clinic',name:'Ski School Practice Hill',difficulty:'green',length:385,centerline:[{y:0,x:80},{y:385,x:80}],features:[{id:'demo1',y:95,kind:'jump',offset:0,width:60},{id:'demo2',y:200,kind:'jump',offset:0,width:60},{id:'demo3',y:305,kind:'bump',offset:0,width:60}]}]}:startSegment?{...SUNDANCE_TRAIL_ROUTES_V35[trail],startSegment}:SUNDANCE_TRAIL_ROUTES_V35[trail];
  downhillSession={frame,route,sport,clinic,companionCam:!clinic&&sport==='snowboard'&&camTripState==='descending'&&area===camDescentLocation?.area,lostFind:clinic?null:planLostFind(route),returnLocation:clinic?{area,x:player.x,y:player.y,facing:player.facing}:null,abortLocation:clinic?null:{area,x:player.x,y:player.y,facing:player.facing},finishLocation:null,wax:!clinic&&waxArmed,started:false,id:'run-'+Date.now()+'-'+(++downhillSeq),paid:false,paused:false,ready:false};
  downhillHint=clinic?'Loading the clinic…':'Loading '+route.name+'…';screen='downhill';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();return true;
@@ -1389,8 +1389,8 @@ function patrolReturn(){
  activeLesson=null;pendingTravel=null;chairStarted=null;chairCompanion=null;checkingPass=false;
  travelShade.style.opacity=0;document.querySelector('.confetti').hidden=true;
  villageReturn={...patrolBase};enter(patrolBase.area,patrolBase.x,patrolBase.y);
- healHealth(MAX_HEARTS);saveLocation();render();
- say(['Ski Patrol brought you back to the village. Five hearts restored.']);
+ const savedHeal=healHealth(MAX_HEARTS);if(savedHeal<0){health=MAX_HEARTS;healthFill=null;queueNotice('Health restored for now','Save failed; retry saving when possible','coin')}saveLocation();render();
+ say([savedHeal<0?'Ski Patrol brought you back. Five hearts restored for this session; saving failed.':'Ski Patrol brought you back to the village. Five hearts restored.']);
  render();
 }
 function patrolRescue(m){
@@ -1434,7 +1434,7 @@ let lessonCleared=!newGameThisLoad&&readFlag('sundance-v10-lesson-cleared');
 function teach(){if(!hasPass||!reportDone){say([dialogueText("teach.line.1")]);return}
  if(!pantsLearned){pantsLearned=true;saveFlag('sundance-v10-pants-learned');if(!equipped.pants){say([dialogueText("teach.line.2")]);return}}
  if(!equipped.pants){say([dialogueText("teach.line.3")]);return}
- if(!lessonKnown){lessonKnown=true;lessonCleared=true;saveProgress();saveFlag('sundance-v10-lesson-known');saveFlag('sundance-v10-lesson-cleared');ding('quest-new');queueNotice('New Quest: Teach One Lesson','From Kelly','coin');say([dialogueText("teach.line.4")]);return}
+ if(!lessonKnown){lessonKnown=true;lessonCleared=true;if(!saveProgress()){lessonKnown=false;lessonCleared=false;say(['Could not save your lesson quest. Try again.']);return}saveFlag('sundance-v10-lesson-known');saveFlag('sundance-v10-lesson-cleared');ding('quest-new');queueNotice('New Quest: Teach One Lesson','From Kelly','coin');say([dialogueText("teach.line.4")]);return}
  say([dialogueText("teach.line.5")])
 }
 function instructorGreeting(){if(!hasPass){say([dialogueText("instructorGreeting.line.1")]);return}if(!reportDone){checkIn();return}if(lessonDone){say([dialogueText("instructorGreeting.line.2")],[{label:dialogueText("instructorGreeting.reply.1"),action:()=>say([(availableStudents('ski')+availableStudents('snowboard') ? dialogueText("instructorGreeting.line.3") : dialogueText("instructorGreeting.line.4"))])},{label:dialogueText("instructorGreeting.reply.2"),action:()=>say([dialogueText("instructorGreeting.line.5")])}]);return}
@@ -1476,7 +1476,14 @@ function rideTick(dt,t,dx,dy){let l=activeLesson;if(!l||pendingTravel||l.finishi
  }
  let all=l.kids.every(k=>!k.behind&&k.y>=end&&Math.hypot(k.x-player.x,k.y-player.y)<=32);
  l.stop=player.y>=end+20&&all&&Math.abs(l.vy)<1?l.stop+dt:0;
- if(l.stop>=.55){if(l.brettTraining){l.finishing=true;l.result={first:false,tip:0,pay:0};brettQuest.phase='lessonDone';saveProgress();saveLocation();lessonFinishAt=t+850;clear();ding('lesson-success');return}l.finishing=true;audioFx('lesson-success');audioFx('confetti');let first=!lessonDone,tip=0,pay=earnedLessonPay(l);l.result={first,tip,pay};studentsUsed[l.sport]=(studentsUsed[l.sport]||0)+l.n;studentReturnAt[l.sport]=Date.now()+studentFirstDelay;coins+=pay;lessonCount++;refreshBrettLesson();lessonProgress[lessonType(l.n)]++;lessonDone=true;saveProgress();saveFlag('sundance-v10-lesson-done');saveLocation();lessonFinishAt=t+850;clear();let c=document.querySelector('.confetti');c.hidden=false;c.innerHTML=Array.from({length:36},(_,i)=>'<i style="left:'+((i*37)%100)+'%;top:'+(-((i*13)%38))+'%;background:'+['#efb74e','#aa3f5a','#5b9fc4','#60aa77'][i%4]+';animation-delay:'+((i%5)*.04)+'s"></i>').join('')}
+ if(l.stop>=.55){
+ const before={coins,lessonCount,lessonDone,studentsUsed:{...studentsUsed},studentReturnAt:{...studentReturnAt},lessonProgress:{...lessonProgress},brettPhase:brettQuest.phase};
+ const retrySave=()=>{({coins,lessonCount,lessonDone,studentsUsed,studentReturnAt,lessonProgress}=before);brettQuest.phase=before.brettPhase;l.stop=0;l.finishing=false;l.result=null;clear();say(['Could not save the lesson.'],[{label:'Retry save',action:close},{label:'Leave lesson',action:exitActiveLesson}],false,null,close)};
+ if(l.brettTraining){brettQuest.phase='lessonDone';if(!saveProgress()){retrySave();return}l.finishing=true;l.result={first:false,tip:0,pay:0};saveLocation();lessonFinishAt=t+850;clear();ding('lesson-success');return}
+ let first=!lessonDone,tip=0,pay=earnedLessonPay(l);studentsUsed[l.sport]=(studentsUsed[l.sport]||0)+l.n;studentReturnAt[l.sport]=Date.now()+studentFirstDelay;coins+=pay;lessonCount++;refreshBrettLesson();lessonProgress[lessonType(l.n)]++;lessonDone=true;if(!saveProgress()){retrySave();return}
+ l.finishing=true;l.result={first,tip,pay};audioFx('lesson-success');audioFx('confetti');saveFlag('sundance-v10-lesson-done');saveLocation();lessonFinishAt=t+850;clear();let c=document.querySelector('.confetti');c.hidden=false;c.innerHTML=Array.from({length:36},(_,i)=>'<i style="left:'+((i*37)%100)+'%;top:'+(-((i*13)%38))+'%;background:'+['#efb74e','#aa3f5a','#5b9fc4','#60aa77'][i%4]+';animation-delay:'+((i%5)*.04)+'s"></i>').join('')
+ }
+
 }
 function regroup(){let l=activeLesson;if(!l)return;let k=l.kids.filter(k=>k.behind).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];if(k&&Math.hypot(k.x-player.x,k.y-player.y)<22){k.behind=false;k.grace=performance.now()+5000;l.cue='Come on, I’ve got you.';l.cueUntil=performance.now()+2300;ding();saveLocation()}}
 function exitActiveLesson(){
@@ -1508,8 +1515,8 @@ function liftGreeting(){if(!ridingCheck())return;
 function warmKid(){if(kidGift){say([dialogueText("warmKid.line.1")]);return}if(cocoaState===3){say([dialogueText("warmKid.line.2")]);return}if(cocoaState===1){say([dialogueText("warmKid.line.3")]);return}if(cocoaState===2){say([dialogueText("warmKid.line.4")]);return}
  say([dialogueText("warmKid.line.5")],[{label:dialogueText("warmKid.reply.1"),action:()=>say([dialogueText("warmKid.line.6")])},{label:dialogueText("warmKid.reply.2"),action:()=>say([dialogueText("warmKid.line.7")])}])}
 function yurtMom(){if(food.hotcocoa&&cocoaState!==3){say([dialogueText("yurtMom.line.1")],[],false,()=>{if(cocoaState===0)yurtMomOffer();else close()});return}yurtMomOffer()}function yurtMomOffer(){if(cocoaState===1){say([dialogueText("yurtMomOffer.line.1")]);return}if(cocoaState===2){say([dialogueText("yurtMomOffer.line.2")]);return}if(cocoaState===3){if(cocoaStory){say([dialogueText("yurtMomOffer.line.3")]);return}let pages=[dialogueText("yurtMomOffer.story.line.1"),dialogueText("yurtMomOffer.story.line.2"),dialogueText("yurtMomOffer.story.line.3"),dialogueText("yurtMomOffer.story.line.4"),dialogueText("yurtMomOffer.story.line.5"),dialogueText("yurtMomOffer.story.line.6")];let done=()=>{cocoaStory=true;saveProgress();close()};let page=i=>i===pages.length-1?say([pages[i]],[{label:dialogueText("yurtMomOffer.reply.1"),action:done},{label:dialogueText("yurtMomOffer.reply.2"),action:done}]):say([pages[i]],[],false,()=>page(i+1));page(0);return}
- say([dialogueText("yurtMomOffer.line.4")],[{label:dialogueText("yurtMomOffer.reply.3"),action:()=>{cocoaState=1;saveProgress();queueNotice('New Quest: Cocoa Emergency','Reward: 1 coin','coin');say([dialogueText("yurtMomOffer.line.5")])}},{label:dialogueText("yurtMomOffer.reply.4"),action:()=>say([dialogueText("yurtMomOffer.line.6")])}])}
-function nearKid(){return area==='yurt'&&Math.hypot(player.x-108,player.y-58)<=21}function giveMug(){if(!nearKid()||!food.hotcocoa||kidGift||cocoaState===3)return;say([dialogueText("giveMug.line.1")],[{label:dialogueText("giveMug.reply.1"),action:()=>{if(!nearKid()||!food.hotcocoa||kidGift||cocoaState===3)return;food.hotcocoa--;kidGift=true;saveProgress();say([dialogueText("giveMug.line.2")],[],false,()=>say([dialogueText("giveMug.line.3")]))}},{label:dialogueText("giveMug.reply.2"),action:()=>{screen='item'}}],false,null,()=>{screen='item'})}
+ say([dialogueText("yurtMomOffer.line.4")],[{label:dialogueText("yurtMomOffer.reply.3"),action:()=>{cocoaState=1;if(!saveProgress()){cocoaState=0;say(['Could not save the quest. Try again.']);return}queueNotice('New Quest: Cocoa Emergency','Reward: 1 coin','coin');say([dialogueText("yurtMomOffer.line.5")])}},{label:dialogueText("yurtMomOffer.reply.4"),action:()=>say([dialogueText("yurtMomOffer.line.6")])}])}
+function nearKid(){return area==='yurt'&&Math.hypot(player.x-108,player.y-58)<=21}function giveMug(){if(!nearKid()||!food.hotcocoa||kidGift||cocoaState===3)return;say([dialogueText("giveMug.line.1")],[{label:dialogueText("giveMug.reply.1"),action:()=>{if(!nearKid()||!food.hotcocoa||kidGift||cocoaState===3)return;const old=food.hotcocoa;food.hotcocoa--;kidGift=true;if(!saveProgress()){food.hotcocoa=old;kidGift=false;say(['Could not save the gift. Your cocoa is safe.']);return}say([dialogueText("giveMug.line.2")],[],false,()=>say([dialogueText("giveMug.line.3")]))}},{label:dialogueText("giveMug.reply.2"),action:()=>{screen='item'}}],false,null,()=>{screen='item'})}
 function nearMom(){return area==='yurt'&&Math.hypot(player.x-116,player.y-111)<=21}
 function giveCocoa(){if(cocoaState!==2||!nearMom())return;say([dialogueText("giveCocoa.line.1")],[{label:dialogueText("giveCocoa.reply.1"),action:()=>{if(cocoaState!==2||!nearMom())return;cocoaState=3;coins++;if(!saveProgress()){cocoaState=2;coins--;say(['Could not save your reward. Try again.']);return}ding('quest-complete');queueNotice('Quest Completed: Cocoa Emergency','+1 coin','coin');say([dialogueText("giveCocoa.line.2")])}},{label:dialogueText("giveCocoa.reply.2"),action:()=>{screen='item';cursor=0}}],false,null,()=>{screen='item';cursor=0})}
 function aubinKidsReport(){
@@ -1548,18 +1555,18 @@ const ollieLines={
 };
 function ollieText(key){return Object.hasOwn(sundanceDialogueRows,key)?dialogueText(key):ollieLines[key]}
 function ollieQuestNotice(title,detail=''){queueNotice(title,detail,'wormie')}
-function acceptWormQuest(){if(ollieWormStage===0){ollieWormStage=1;saveProgress();ollieQuestNotice('New Quest: Find a Wormie','From Ollie')}if(purchased.wormie){giveWormie();return}say([ollieText('ollie.worm.need')],[],false,close)}
-function giveWormie(){if(ollieWormStage>=2||!purchased.wormie||area!=='handleTow')return false;if(ollieWormStage===0){ollieWormStage=1;ollieQuestNotice('New Quest: Find a Wormie','From Ollie')}
- delete purchased.wormie;delete basis.wormie;ollieWormStage=2;saveProgress();ding('quest-complete');ollieQuestNotice('Quest Completed: Find a Wormie','Ollie has her Wormie');ollieQuestNotice('New Quest: Burn the Worm','From Ollie');say([ollieText('ollie.worm.thanks'),ollieText('ollie.burn.start')],[{label:ollieText('ollie.ride.together'),action:()=>startHandleTow(true)},{label:ollieText('ollie.later'),action:close}]);return true}
-function ollieCheckIn(){if(kidsCheck&&!ollieChecked){ollieChecked=true;saveProgress();queueNotice('Ollie checked in','She’s doing fine','coin')}
+function acceptWormQuest(){if(ollieWormStage===0){ollieWormStage=1;if(!saveProgress()){ollieWormStage=0;say(['Could not save the quest. Try again.']);return}ollieQuestNotice('New Quest: Find a Wormie','From Ollie')}if(purchased.wormie){giveWormie();return}say([ollieText('ollie.worm.need')],[],false,close)}
+function giveWormie(){if(ollieWormStage>=2||!purchased.wormie||area!=='handleTow')return false;const before={stage:ollieWormStage,item:purchased.wormie,basis:basis.wormie};
+ delete purchased.wormie;delete basis.wormie;ollieWormStage=2;if(!saveProgress()){ollieWormStage=before.stage;purchased.wormie=before.item;if(before.basis===undefined)delete basis.wormie;else basis.wormie=before.basis;say(['Could not save the Wormie handoff. Try again.']);return false}if(before.stage===0)ollieQuestNotice('New Quest: Find a Wormie','From Ollie');ding('quest-complete');ollieQuestNotice('Quest Completed: Find a Wormie','Ollie has her Wormie');ollieQuestNotice('New Quest: Burn the Worm','From Ollie');say([ollieText('ollie.worm.thanks'),ollieText('ollie.burn.start')],[{label:ollieText('ollie.ride.together'),action:()=>startHandleTow(true)},{label:ollieText('ollie.later'),action:close}]);return true}
+function ollieCheckIn(){if(kidsCheck&&!ollieChecked){ollieChecked=true;if(!saveProgress()){ollieChecked=false;say(['Could not save Ollie’s check-in. Try again.']);return}queueNotice('Ollie checked in','She’s doing fine','coin')}
  const greeting=kidsCheck?[dialogueText("kids.ollie.greeting"),dialogueText("kids.ollie.okay")]:[dialogueText("kids.ollie.greeting")];
  if(ollieWormStage<2){say([...greeting,ollieText('ollie.worm.ask')],[{label:ollieText(purchased.wormie?'ollie.worm.give':'ollie.worm.help'),action:purchased.wormie?giveWormie:acceptWormQuest},{label:ollieText('ollie.later'),action:close}]);return}
  if(ollieWormStage===2){say([...greeting,ollieText('ollie.simon.ready')],[{label:ollieText('ollie.ride.together'),action:()=>startHandleTow(true)},{label:ollieText('ollie.later'),action:close}]);return}
  if(ollieWormStage===3){say([ollieText('ollie.simon.brave')]);return}
- say(greeting,[{label:ollieText(ollieCompanion?'ollie.leave':'ollie.join'),action:()=>{ollieCompanion=!ollieCompanion;ollieFollower=null;saveProgress();say([ollieText(ollieCompanion?'ollie.joined':'ollie.wait')])}},{label:ollieText('ollie.later'),action:close}])
+ say(greeting,[{label:ollieText(ollieCompanion?'ollie.leave':'ollie.join'),action:()=>{const prior={ollieCompanion,ollieFollower};ollieCompanion=!ollieCompanion;ollieFollower=null;if(!saveProgress()){({ollieCompanion,ollieFollower}=prior);say(['Could not save your companion choice. Try again.']);return}say([ollieText(ollieCompanion?'ollie.joined':'ollie.wait')])}},{label:ollieText('ollie.later'),action:close}])
 }
 function startOllieConfetti(){audioFx('confetti');ollieConfettiUntil=performance.now()+1200;const c=document.querySelector('.confetti');c.hidden=false;c.innerHTML=Array.from({length:36},(_,i)=>'<i style="left:'+((i*37)%100)+'%;top:'+(-((i*13)%38))+'%;background:'+['#efb74e','#aa3f5a','#5b9fc4','#60aa77'][i%4]+';animation-delay:'+((i%5)*.04)+'s"></i>').join('')}
-function ollieFireTalk(){if(ollieWormStage<2&&purchased.wormie){say([ollieText('ollie.fire.early.ask')],[{label:ollieText('ollie.fire.early.confirm'),action:()=>{if(ollieWormStage>=2||!purchased.wormie)return;delete purchased.wormie;delete basis.wormie;saveProgress();audioFx('fire');ollieFireUntil=performance.now()+950;say([ollieText('ollie.fire.early.done')])}},{label:ollieText('ollie.fire.early.keep'),action:close}],false,null,close);return}if(ollieWormStage!==3){say([dialogueText("firePit.warm")]);return}say([ollieText('ollie.fire.ask')],[{label:ollieText('ollie.fire.confirm'),action:()=>{if(ollieWormStage!==3)return;ollieWormStage=4;ollieCompanion=false;audioFx('fire');ollieFireUntil=performance.now()+1600;ollieFirePending=true;saveProgress();startOllieConfetti();ding('quest-complete');ollieQuestNotice('Quest Completed: Burn the Worm','Ollie is ready to ski');close()}},{label:ollieText('ollie.later'),action:close}])}
+function ollieFireTalk(){if(ollieWormStage<2&&purchased.wormie){say([ollieText('ollie.fire.early.ask')],[{label:ollieText('ollie.fire.early.confirm'),action:()=>{if(ollieWormStage>=2||!purchased.wormie)return;const old={item:purchased.wormie,basis:basis.wormie};delete purchased.wormie;delete basis.wormie;if(!saveProgress()){purchased.wormie=old.item;if(old.basis!==undefined)basis.wormie=old.basis;say(['Could not save the burn. Your Wormie is safe.']);return}audioFx('fire');ollieFireUntil=performance.now()+950;say([ollieText('ollie.fire.early.done')])}},{label:ollieText('ollie.fire.early.keep'),action:close}],false,null,close);return}if(ollieWormStage!==3){say([dialogueText("firePit.warm")]);return}say([ollieText('ollie.fire.ask')],[{label:ollieText('ollie.fire.confirm'),action:()=>{if(ollieWormStage!==3)return;const prior={ollieWormStage,ollieCompanion};ollieWormStage=4;ollieCompanion=false;if(!saveProgress()){({ollieWormStage,ollieCompanion}=prior);say(['Could not save the celebration. Try again.']);return}audioFx('fire');ollieFireUntil=performance.now()+1600;ollieFirePending=true;startOllieConfetti();ding('quest-complete');ollieQuestNotice('Quest Completed: Burn the Worm','Ollie is ready to ski');close()}},{label:ollieText('ollie.later'),action:close}])}
 function ollieWalking(){return (ollieWormStage===3||(ollieWormStage===4&&(ollieCompanion||ollieFirePending)))&&(outside.includes(area)||isMountainHub())}
 function ollieFollowingEntity(){if(!ollieWalking())return null;const old=ollieFollower;if(!old||old.area!==area||Math.hypot(old.x-player.x,old.y-player.y)>42){const off=player.facing==='u'?[0,12]:player.facing==='d'?[0,-12]:player.facing==='l'?[12,0]:[-12,0];ollieFollower={area,x:player.x+off[0],y:player.y+off[1],type:'ollie-kid',name:'Ollie'}}
  else if(Math.hypot(old.x-player.x,old.y-player.y)>13){old.x+=(player.x-old.x)*.18;old.y+=(player.y-old.y)*.18}
@@ -1567,8 +1574,8 @@ function ollieFollowingEntity(){if(!ollieWalking())return null;const old=ollieFo
 function ollieWorldEntities(list){return ollieWalking()?list.filter(e=>e.type!=='ollie-kid').concat(ollieFollowingEntity()):handleTowWithOllie&&area==='handleTow'?list.filter(e=>e.type!=='ollie-kid').concat({type:'ollie-kid',name:'Ollie',x:player.x+8,y:player.y+14}):list}
 const ollieKeys={...downhillKeys,m:'menu'};
 function sendOllie(m){ollieSession?.frame?.contentWindow?.postMessage({...m,session:ollieSession.session},typeof location!=='undefined'?location.origin:'*')}
-function startOllieSimon(){if(area!=='handleTow'||ollieWormStage!==2||ollieSession)return false;clear();handleTowWithOllie=false;handleTowPhase='';const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Pizza / French Fries';frame.src='ollie-simon/?embedded=1&v=117';frame.setAttribute?.('aria-label','Pizza / French Fries');ollieSession={frame,session:'ollie-'+Date.now()+'-'+(++ollieSequence),ready:false};screen='ollie-simon';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();render();return true}
-function finishOllieSimon(outcome,score=0){const o=ollieSession;if(!o||!['complete','quit'].includes(outcome))return false;clear();ollieSession=null;o.frame.remove?.();finishHandleTow();if(outcome==='complete'&&ollieWormStage===2){ollieRounds=Math.min(2,ollieRounds+1);ollieBest=Math.max(ollieBest,score);if(ollieRounds>=2||ollieBest>=150)ollieWormStage=3;saveProgress();say([ollieText(ollieWormStage===3?'ollie.simon.brave':'ollie.simon.more')]);}render();return true}
+function startOllieSimon(){if(area!=='handleTow'||ollieWormStage!==2||ollieSession)return false;clear();handleTowWithOllie=false;handleTowPhase='';const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Pizza / French Fries';frame.src='ollie-simon/?embedded=1&v=140';frame.setAttribute?.('aria-label','Pizza / French Fries');ollieSession={frame,session:'ollie-'+Date.now()+'-'+(++ollieSequence),ready:false};screen='ollie-simon';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();render();return true}
+function finishOllieSimon(outcome,score=0){const o=ollieSession;if(!o||!['complete','quit'].includes(outcome))return false;clear();ollieSession=null;o.frame.remove?.();finishHandleTow();if(outcome==='complete'&&ollieWormStage===2){const before={ollieRounds,ollieBest,ollieWormStage};ollieRounds=Math.min(2,ollieRounds+1);ollieBest=Math.max(ollieBest,score);if(ollieRounds>=2||ollieBest>=150)ollieWormStage=3;if(!saveProgress()){({ollieRounds,ollieBest,ollieWormStage}=before);say(['Could not save the result. Try again.']);render();return false}say([ollieText(ollieWormStage===3?'ollie.simon.brave':'ollie.simon.more')]);}render();return true}
 function handleOllieMessage(e){const o=ollieSession,m=e.data;if(!o||e.source!==o.frame.contentWindow||e.origin!==(typeof location!=='undefined'?location.origin:'')||!m||typeof m!=='object')return;if(m.type==='sundance-ollie-ready'&&!o.ready){o.ready=true;sendOllie({type:'sundance-ollie-init'});return}if(!o.ready||m.session!==o.session||m.type!=='sundance-ollie-complete')return;if(m.outcome==='quit')finishOllieSimon('quit');else if(m.outcome==='complete'&&Number.isInteger(m.score)&&m.score>=0&&m.score<=180)finishOllieSimon('complete',m.score)}
 if(typeof window!=='undefined')window.addEventListener('message',handleOllieMessage);
 
@@ -1720,13 +1727,13 @@ function brettWorldEntities(list){
 }
 function acceptBrettChallenge(){
  if(area!=='bearclawDeck'||brettQuest.phase!=='unoffered')return false;
- brettQuest.phase='active';brettQuest.wins=[];
+ const before={quest:JSON.parse(JSON.stringify(brettQuest)),progress:JSON.parse(JSON.stringify(downhillProgress))};brettQuest.phase='active';brettQuest.wins=[];
  if(!downhillProgress.learned.includes('tamedog')){downhillProgress.learned.push('tamedog');const slot=downhillProgress.slots.indexOf(null);if(slot>=0)downhillProgress.slots[slot]='tamedog'}
- saveProgress();ding('quest-new');queueNotice('New Quest: Tame Dog Challenge','Brett · Land on all three lines','beer');queueNotice('Tame Dog unlocked!','Terrain Park · Easy, Medium, Hard','coin');brettPages(['brett.tamedog.meet']);return true
+ if(!saveProgress()){brettQuest=before.quest;downhillProgress=before.progress;say(['Could not save Brett’s challenge. Talk to him to try again.']);return false}ding('quest-new');queueNotice('New Quest: Tame Dog Challenge','Brett · Land on all three lines','beer');queueNotice('Tame Dog unlocked!','Terrain Park · Easy, Medium, Hard','coin');brettPages(['brett.tamedog.meet']);return true
 }
 function brettExplain(){brettPages(['brett.tamedog.explain','brett.tamedog.condition'],[{label:brettText('brett.tamedog.deal'),action:acceptBrettChallenge},{label:brettText('brett.tamedog.later'),action:close}])}
-function concedeBrett(){if(area!=='terrainParkBase'||brettQuest.phase!=='active')return false;brettQuest.phase='lesson';brettQuest.outcome='concede';saveProgress();queueNotice('Quest Updated: Tame Dog Challenge','Group lesson at Ray’s Lift','beer');brettPages(['brett.tamedog.conceded']);return true}
-function chooseBrettVenue(venue){if(area!=='terrainParkBase'||brettQuest.phase!=='return'||!Object.hasOwn(brettVenueArea,venue))return false;brettQuest.phase='celebrate';brettQuest.venue=venue;brettQuest.outcome='win';brettFollower=null;saveProgress();queueNotice('Quest Updated: Tame Dog Challenge','Get a beer with Brett · '+brettText('brett.tamedog.'+venue),'beer');brettPages(['brett.tamedog.follow']);return true}
+function concedeBrett(){if(area!=='terrainParkBase'||brettQuest.phase!=='active')return false;const before={...brettQuest};brettQuest.phase='lesson';brettQuest.outcome='concede';if(!saveProgress()){brettQuest=before;say(['Could not save your choice. Try again.']);return false}queueNotice('Quest Updated: Tame Dog Challenge','Group lesson at Ray’s Lift','beer');brettPages(['brett.tamedog.conceded']);return true}
+function chooseBrettVenue(venue){if(area!=='terrainParkBase'||brettQuest.phase!=='return'||!Object.hasOwn(brettVenueArea,venue))return false;const before={...brettQuest};brettQuest.phase='celebrate';brettQuest.venue=venue;brettQuest.outcome='win';if(!saveProgress()){brettQuest=before;say(['Could not save your choice. Try again.']);return false}brettFollower=null;queueNotice('Quest Updated: Tame Dog Challenge','Get a beer with Brett · '+brettText('brett.tamedog.'+venue),'beer');brettPages(['brett.tamedog.follow']);return true}
 function finishBrettBeer(){
  const win=brettAtVenue(),lose=brettQuest.phase==='oweBeer'&&area==='bearclawInterior';
  if(!win&&!lose)return false;if(lose&&coins<5){brettPages(['brett.tamedog.poor']);return false}
@@ -1747,7 +1754,7 @@ function brettTalk(){
  if(p==='return'&&area==='terrainParkBase'){brettPages(['brett.tamedog.success'],Object.keys(brettVenueArea).map(k=>({label:brettText('brett.tamedog.'+k),action:()=>chooseBrettVenue(k)})));return}
  if(p==='active'&&area==='terrainParkBase'&&!brettQuest.attempted){brettPages(['brett.tamedog.ready'],[{label:brettText('brett.tamedog.start'),action:launchTerrainPark},{label:brettText('brett.tamedog.later'),action:close}]);return}
  if(p==='active'&&area==='terrainParkBase'){brettPages(['brett.tamedog.failure'],[{label:brettText('brett.tamedog.retry'),action:launchTerrainPark},{label:brettText('brett.tamedog.concede'),action:concedeBrett}]);return}
- if(p==='lessonDone'&&area==='terrainParkBase'){brettQuest.phase='oweBeer';brettQuest.venue='bearclaw';saveProgress();queueNotice('Quest Updated: Tame Dog Challenge','Buy Brett a beer at Bearclaw Cabin','beer');brettPages(['brett.tamedog.lessonReady']);return}
+ if(p==='lessonDone'&&area==='terrainParkBase'){const before={...brettQuest};brettQuest.phase='oweBeer';brettQuest.venue='bearclaw';if(!saveProgress()){brettQuest=before;say(['Could not save your choice. Try again.']);return}queueNotice('Quest Updated: Tame Dog Challenge','Buy Brett a beer at Bearclaw Cabin','beer');brettPages(['brett.tamedog.lessonReady']);return}
  if(p==='lesson'&&area==='schoolApproach'){brettPages(['brett.tamedog.lessonIntro'],[{label:brettText('brett.tamedog.lessonJoin'),action:startBrettLesson},{label:brettText('brett.tamedog.later'),action:close}]);return}
  if(p!=='unoffered'){brettPages(['brett.tamedog.stillGoing']);return}
  brettPages(['brett.tamedog.greeting'],[{label:brettText('brett.tamedog.challenge'),action:brettExplain},{label:brettText('brett.tamedog.question'),action:brettExplain},{label:brettText('brett.tamedog.later'),action:close}])
@@ -1761,7 +1768,7 @@ function parkKeys(k){return k==='m'?'menu':downhillKeys[k]}
 function sendPark(msg){const p=parkSession;if(p?.frame?.contentWindow)p.frame.contentWindow.postMessage({...msg,runId:p.id},typeof location!=='undefined'?location.origin:'*')}
 function launchTerrainPark(){
  if(area!=='terrainParkBase'||parkSession||downhillSession||health<=0||!ridingCheck()||hasSkis())return false;
- clear();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Terrain Park';frame.src='terrain-park/index.html?embed=1&v=139';
+ clear();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Terrain Park';frame.src='terrain-park/index.html?embed=1&v=140';
  parkSession={frame,id:'park-'+Date.now()+'-'+(++parkSequence),ready:false,seen:new Set(),lastLine:0,origin:{area,x:player.x,y:player.y,facing:player.facing}};screen='terrain-park';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();return true
 }
 function finishTerrainPark(reason){const p=parkSession;if(!p)return false;parkSession=null;p.frame.remove?.();clear();if(brettQuest.phase==='active'&&p.ready){brettQuest.attempted=true;saveProgress()}if(reason==='rescue'){patrolReturn();return true}const loc=reason==='leave'?p.origin:{area:'terrainParkBase',x:96,y:103,facing:'d'};enter(loc.area,loc.x,loc.y);player.facing=loc.facing;saveLocation();if(brettQuest.phase==='active'||brettQuest.phase==='return')queueNotice('Brett is waiting','Talk to him at the end of the park','beer');render();return true}
@@ -2125,7 +2132,7 @@ function offerRJEncounter(d,m){
  d.rjOffered=true;rjState=Math.max(1,rjState);saveProgress();clear();d.paused=true;sendRun({type:'sundance-run-pause',paused:true});overlay.classList.add('downhill-choice');previousKey='';
  const resume=()=>resumeRJRun(d);
  const accept=()=>{
-  if(!rjQuestAccepted){rjQuestAccepted=true;saveProgress();queueNotice('New Quest: Dig RJ out','From RJ','avalanche_pack_kit')}
+  if(!rjQuestAccepted){rjQuestAccepted=true;if(!saveProgress()){rjQuestAccepted=false;say(['Could not save RJ’s quest. Try again.'],[],false,resume,resume);return}queueNotice('New Quest: Dig RJ out','From RJ','avalanche_pack_kit')}
   const checkKit=()=>{if(ownsAvalancheKit()){startRJRescue(d);return}say([dialogueText("rj.kit.correction")],[{label:dialogueText("rj.get.kit"),action:resume}],false,null,resume)};
   say([dialogueText("rj.kit.missing")],[{label:dialogueText("rj.kit.ready"),action:checkKit},{label:dialogueText("rj.get.kit"),action:resume}],false,null,resume);
  };
@@ -2134,14 +2141,14 @@ function offerRJEncounter(d,m){
 }
 function startRJRescue(d=downhillSession){
  if(!d||d!==downhillSession||!d.rjOffered||!rjQuestAccepted||!ownsAvalancheKit()||rjState!==1||rjSession)return false;
- clear();d.frame.hidden=true;overlay.classList.remove('downhill-choice');const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Dig RJ Out';frame.src='rj-rescue/?embedded=1&v=117';frame.setAttribute?.('aria-label','Dig RJ Out');
+ clear();d.frame.hidden=true;overlay.classList.remove('downhill-choice');const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Dig RJ Out';frame.src='rj-rescue/?embedded=1&v=140';frame.setAttribute?.('aria-label','Dig RJ Out');
  rjSession={frame,run:d,session:'rj-'+Date.now()+'-'+(++rjSequence),ready:false};screen='rj-rescue';overlay.hidden=true;document.querySelector('.screen').append(frame);render();return true
 }
 function finishRJRescue(outcome){
  const r=rjSession;if(!r||!['rescued','quit'].includes(outcome))return false;
  clear();rjSession=null;r.frame.remove?.();r.run.frame.hidden=false;previousKey='';overlay.classList.add('downhill-choice');
  const resume=()=>resumeRJRun(r.run);
- if(outcome==='rescued'&&rjState===1&&rjQuestAccepted){rjState=2;saveProgress();ding('quest-complete');queueNotice('Quest Completed: Dig RJ out','RJ is safe','avalanche_pack_kit');sendRun({type:'sundance-rj-rescued'});say([dialogueText("rj.rescued"),dialogueText("rj.rescued.blake")],[],false,resume,resume);render();return true}
+ if(outcome==='rescued'&&rjState===1&&rjQuestAccepted){rjState=2;if(!saveProgress()){rjState=1;say(['Could not save the rescue. Try again on another run.'],[],false,resume,resume);render();return false}ding('quest-complete');queueNotice('Quest Completed: Dig RJ out','RJ is safe','avalanche_pack_kit');sendRun({type:'sundance-rj-rescued'});say([dialogueText("rj.rescued"),dialogueText("rj.rescued.blake")],[],false,resume,resume);render();return true}
  return resume()
 }
 function handleRJMessage(e){const r=rjSession,m=e.data;if(!r||e.source!==r.frame.contentWindow||e.origin!==(typeof location!=='undefined'?location.origin:'')||!m||typeof m!=='object')return;
