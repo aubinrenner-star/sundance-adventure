@@ -5,7 +5,7 @@ function elem(tag){const classes=new Set();let el={style:{},classList:{add:k=>cl
 function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||elements.set(k,elem()).get(k),querySelectorAll:()=>[],createElement:elem,getElementById:elem,addEventListener:noop};
  const c=vm.createContext({document:doc,localStorage:{getItem:k=>cache.get(k)||null,setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k),get length(){return cache.size},key:i=>[...cache.keys()][i]},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},location:{origin,search:'',pathname:'/index.html'},console});vm.runInContext(source,c);return {run:s=>vm.runInContext(s,c),msg:(fn,frame,data,o=origin)=>{c.evt={source:frame?.contentWindow,origin:o,data};vm.runInContext(fn+'(evt)',c)}}}
 
-const p=boot(),r=p.run;
+function scenario(takePark){const p=boot(),r=p.run;
 r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');equipped.board=true;equipped.bindings=true;saveGear();downhillProgress.learned=['ollie'];downhillProgress.slots=['ollie',null,null,null];enter('jakesUpper',250,210)");
 assert.equal(r('nearest()?.route'),'maverick');r('select()');assert.equal(r('dialogue[0]'),'Maverick');assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(q=>q.label))')),['Start downhill','Keep exploring']);r('cursor=0;select()');assert.ok(r('downhillSession'));
 const f=frames.at(-1),id=r('downhillSession.id'),childListeners={},childEvents=[];
@@ -18,11 +18,13 @@ vm.runInContext(fs.readFileSync('dist/downhill/game.js','utf8'),child);const c=s
 assert.equal(c('course.id'),'maverick');const key=(k,down)=>r('sendRun({type:"sundance-run-key",key:'+JSON.stringify(k)+',down:'+down+'})');
 const tap=k=>{key(k,true);key(k,false)};tap('b');assert.equal(c('mode'),'ride');
 let steering=null,framesDriven=0;
-while(!r('downhillSession.parkOffered')&&framesDriven++<1200){
+while(c('mode')!=='fork'&&framesDriven++<1200){
  if(c('mode')==='air'){if(steering){key(steering,false);steering=null}tap('b')}
  if(c('mode')==='ride'){const dx=c('center(Math.min(END,run.y+10))-run.x'),next=dx>4?'right':dx< -4?'left':null;if(next!==steering){if(steering)key(steering,false);if(next)key(next,true);steering=next}}
  now+=50;c('loop('+now+')')
 }
-assert.ok(framesDriven<1200);assert.equal(r('screen'),'choice');assert.equal(r('dialogue[0]'),'Terrain Park?');assert.equal(f.hidden,true);assert.equal(c('segment.id'),'maverick-upper');assert.equal(c('paused'),true);assert.equal(c('run.y'),215);assert.ok(framesDriven*0.05>=5.9);
-r('cursor=1;select()');assert.equal(c('paused'),false);assert.equal(r('screen'),'downhill');assert.equal(f.hidden,false);
-assert.equal(childEvents.filter(e=>e.type==='sundance-maverick-park').length,1);console.log('PASS actual Jake’s Upper Maverick sign A → real embedded D-pad and RAF descent → visible Terrain Park choice → skip resumes same original run');
+assert.ok(framesDriven<1200);assert.equal(r('screen'),'downhill');assert.equal(c('segment.id'),'maverick-upper');assert.equal(c('run.y'),215);assert.ok(framesDriven*0.05>=5.9);assert.equal(c('forkChoice.parkJunction'),true);assert.deepEqual(JSON.parse(c('JSON.stringify(forkChoice.options.map(o=>o.label))')),['Maverick','Terrain Park']);assert.equal(childEvents.filter(e=>e.type==='sundance-maverick-park').length,0);
+if(!takePark){tap('a');assert.equal(c('mode'),'ride');assert.equal(c('paused'),false);assert.equal(r('screen'),'downhill');assert.equal(childEvents.filter(e=>e.type==='sundance-maverick-park').length,0);return}
+tap('down');tap('a');assert.equal(c('mode'),'park-approach');assert.equal(r('screen'),'downhill');let approachFrames=0;while(c('mode')==='park-approach'&&approachFrames++<100){now+=50;c('loop('+now+')')};assert.ok(approachFrames>=35);assert.equal(c('mode'),'park-gate');assert.equal(c('run.y'),267);assert.equal(c('paused'),true);assert.equal(r('screen'),'terrain-park');assert.equal(r('area'),'jakesUpper');assert.equal(r('parkSession.practice'),false);assert.equal(f.hidden,true);assert.ok(childEvents.some(e=>e.type==='sundance-maverick-park'&&e.gate===true));
+const pf=frames.at(-1),pid=r('parkSession.id');p.msg('handleParkMessage',pf,{type:'sundance-park-ready'});assert.equal(events.at(-1).m.type,'sundance-park-init');assert.ok(!events.at(-1).m.learned.includes('tamedog'));p.msg('handleParkMessage',pf,{type:'sundance-park-exit',runId:pid,reason:'continue',health:5});assert.equal(r('screen'),'downhill');assert.equal(f.hidden,false);assert.equal(c('mode'),'ride');assert.equal(c('paused'),false);assert.equal(r('downhillSession.id'),id);assert.equal(r('area'),'jakesUpper');assert.equal(childEvents.filter(e=>e.type==='sundance-maverick-park').length,1);
+}scenario(false);scenario(true);console.log('PASS real Jake’s Upper sign → 6s descent → internal fork, optional right approach, flagged gate, ordinary park with no Brett practice, same downhill resume, no hub teleport.');

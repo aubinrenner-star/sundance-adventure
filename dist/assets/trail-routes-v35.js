@@ -210,7 +210,7 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
     const target=32+(i+.5)*(length-64)/count;
     const candidates=[];
     for(let y=22;y<=length-22;y++)
-     if(features.every(f=>clearOfFeature(f,y,expert?7:6,difficulty))&&hazards.every(h=>Math.abs(h.y-y)>=28))candidates.push(y);
+     if((!Number.isFinite(s.parkEntry)||Math.abs(y-s.parkEntry)>=27)&&features.every(f=>clearOfFeature(f,y,expert?7:6,difficulty))&&hazards.every(h=>Math.abs(h.y-y)>=28))candidates.push(y);
     candidates.sort((a,b)=>Math.abs(a-target)-Math.abs(b-target));
     if(candidates.length)addHazard(candidates[0],i);
     // Skip a row instead of crowding the landing or requiring a forced carve.

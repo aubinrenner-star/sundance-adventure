@@ -132,25 +132,43 @@ for(const chooseHike of [false,true]){
 }
 console.log('PASS untimed Mandan Hike route choice; no automatic selection, no downhill hike or duplicate payout, Roundup default preserved');
 
-// Authentic mid-run threshold stops once; skipping and visiting both resume the same trail and score.
+// Authentic mid-run fork uses the downhill picker; skip requires no host event.
+// Entering rides a visibly separate approach before a single gate event, then
+// returns to the original run without duplicate coins/points or mastery.
 for(const visited of [false,true]){
  run('initialized=false;exitSent=false;paused=false;run=null;mode="set"');t=1000;
- const id='maverick-park-'+visited;msg({type:'sundance-run-init',route:mv,runId:id,progress:trained,companionKelsie:true,health:5});run('start();run.trickScore=42;run.score=42;run.coins=1;run.elapsed=7;run.y=segment.parkEntry-.2;run.speed=32;run.x=center(run.y);last=950;loop(1000)');
- assert.equal(run('paused'),true);assert.equal(run('run.y'),upper.parkEntry);assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,1);
- t=2000;run('loop(2000)');assert.equal(run('run.y'),upper.parkEntry);
- msg({type:'sundance-maverick-park-resume',runId:'wrong',health:4});assert.equal(run('paused'),true);
- msg({type:'sundance-maverick-park-resume',runId:id,health:visited?4:5,landings:visited?{ollie:1}:{},visited,companionKelsie:true});
- assert.equal(run('paused'),false);assert.equal(run('run.y'),upper.parkEntry);assert.equal(run('run.score'),42);assert.equal(run('run.coins'),1);assert.equal(run('state.landings.ollie'),visited?1:0);assert.equal(run('health'),visited?4:5);assert.ok(run('camCompanion'));
- msg({type:'sundance-maverick-park-resume',runId:id,health:5,landings:{ollie:4}});assert.equal(run('state.landings.ollie'),visited?1:0);
- assert.equal(run('maybeParkEntry(segment.parkEntry-1,segment.parkEntry+1,3000)'),false);assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,1);
+ const id='maverick-park-'+visited;msg({type:'sundance-run-init',route:mv,runId:id,progress:trained,companionKelsie:true,brettAtPark:true,health:5});run('start();run.trickScore=42;run.score=42;run.coins=1;run.elapsed=7;run.y=segment.parkEntry-.2;run.speed=32;run.x=center(run.y);last=950;loop(1000)');
+ assert.equal(run('paused'),false);assert.equal(run('mode'),'fork');assert.equal(run('run.y'),upper.parkEntry);assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,0);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(forkChoice.options.map(o=>o.label))')),['Maverick','Terrain Park']);
+ assert.match(el('ui').innerHTML,/difficulty-blue.png/);assert.match(el('ui').innerHTML,/park-kicker.png/);
+ t=2000;run('loop(2000)');assert.equal(run('mode'),'fork','choice never times out');
+ if(!visited){
+  run('press("b")');assert.equal(run('mode'),'ride');assert.equal(run('paused'),false);assert.ok(run('run.y')>upper.parkEntry);assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,0);
+ }else{
+  run('press("down");press("a")');assert.equal(run('mode'),'park-approach');assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,0);
+  const priorX=run('run.x');for(let n=0;n<15;n++){t+=50;run('loop('+t+')')}assert.ok(run('run.x')>priorX);assert.equal(run('paused'),false);assert.equal(run('mode'),'park-approach');
+  // Menu pause during the short approach freezes motion, then resumes it.
+  const y=run('run.y');run('pauseRun(true,3000);loop(3500)');assert.equal(run('run.y'),y);run('pauseRun(false,3500)');t=3500;
+  for(let n=0;n<40&&!run('paused');n++){t+=50;run('loop('+t+')')}
+  assert.equal(run('mode'),'park-gate');assert.equal(run('paused'),true);assert.equal(run('run.y'),upper.parkEntry+52);assert.equal(run('run.x'),121);
+  const gate=events.find(e=>e.runId===id&&e.type==='sundance-maverick-park');assert.equal(gate.gate,true);
+  msg({type:'sundance-maverick-park-resume',runId:'wrong',health:4});assert.equal(run('paused'),true);
+  msg({type:'sundance-maverick-park-resume',runId:id,health:4,landings:{ollie:1},visited:true,companionKelsie:true});
+  assert.equal(run('mode'),'ride');assert.equal(run('paused'),false);assert.ok(run('run.y')>upper.parkEntry&&run('run.y')<upper.parkEntry+1);
+  assert.equal(run('state.landings.ollie'),1);assert.equal(run('health'),4);assert.ok(run('camCompanion'));
+  msg({type:'sundance-maverick-park-resume',runId:id,health:5,landings:{ollie:4}});assert.equal(run('state.landings.ollie'),1);
+ }
+ assert.equal(run('run.score'),42);assert.equal(run('run.coins'),1);
+ assert.equal(run('maybeParkEntry(segment.parkEntry-1,segment.parkEntry+1,4000)'),false);
+ assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,visited?1:0);
 }
-console.log('PASS optional Maverick mid-slope stop, authenticated resume, no duplicate payouts/offer, Kelsie rejoins');
+console.log('PASS Maverick standard fork, short rightward approach, pause, two-flag gate event only after arrival, authenticated resume and no duplicate payout; Kelsie rejoins');
 for(const bypass of [false,true]){
  run('initialized=false;exitSent=false;paused=false;run=null;mode="set"');t=1000;
  const route=bypass?{...defs.maverick,startSegment:'maverick-middle'}:{...defs.sunnyside,startSegment:'maverick-middle'},id='park-middle-'+bypass;
  msg({type:'sundance-run-init',route,runId:id,progress:trained,health:5,parkBypass:bypass});run('start();run.y=segment.parkEntry+3;run.x=center(run.y);last=950;loop(1000)');
- assert.equal(run('paused'),!bypass);
- assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,bypass?0:1);
- if(!bypass){msg({type:'sundance-maverick-park-resume',runId:id,health:5,landings:{},visited:false});assert.equal(run('paused'),false);assert.equal(run('segment.id'),'maverick-middle');assert.equal(run('maybeParkEntry(110,130,1100)'),false)}
+ assert.equal(run('mode'),bypass?'ride':'fork');assert.equal(run('paused'),false);
+ assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,0);
+ if(!bypass){run('press("b")');assert.equal(run('mode'),'ride');assert.equal(run('segment.id'),'maverick-middle');assert.equal(run('maybeParkEntry(110,130,1100)'),false)}
 }
-console.log('PASS Sunnyside-to-Maverick merged entrance after threshold and no repeated prompt on direct exit from park');
+console.log('PASS Sunnyside-to-Maverick merged entrance after threshold and no repeated prompt on legacy park exit');

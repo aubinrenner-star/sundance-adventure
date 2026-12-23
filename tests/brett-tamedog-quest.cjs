@@ -12,7 +12,7 @@ enterOffer();assert.equal(r('dialogue[0]'),'Hey, Diva!');pages();assert.equal(r(
 r('brettTalk()');pages();r('cursor=1;select()');assert.match(r('dialogue[0]'),/cartwheel flip off the nose/);r('select()');assert.match(r('dialogue[0]'),/beer is on me, babe/);r('select()');assert.equal(r('dialogue[0]'),'But if you eat it, Diva…');assert.equal(r('screen'),'dialog');r('select()');assert.equal(r('dialogue[0]'),'You owe me a beer.');assert.equal(r('screen'),'dialog');r('select()');assert.equal(r('dialogue[0]'),'You’re taking one of my lessons.');assert.equal(r('screen'),'choice');r('cursor=0;select()');assert.equal(r('brettQuest.phase'),'active');assert.equal(r('downhillProgress.learned.includes("tamedog")'),false);assert.equal(r('knownQuests().find(q=>q.giver==="Brett").status'),'Active');assert.equal(r('dialogue[0]'),'I’ll meet you at the Terrain Park.');assert.equal(r('brettQuest.deckDeparturePending'),true);assert.equal(r("brettWorldEntities(entities).some(e=>e.type==='brett')"),true);pages();assert.equal(r("brettWorldEntities(entities).some(e=>e.type==='brett')"),true);
 r("enter('jakesUpper',180,120);enterTerrainPark()");
 assert.equal(r('area'),'terrainParkBase');assert.ok(r('scenes.terrainParkBase.entities.some(e=>e.type==="terrainParkStart")'));assert.ok(r('brettWorldEntities(entities).some(e=>e.type==="brett")'));
-function launchPark(){r("launchTerrainPark()");let f=frames.at(-1);p.msg('handleParkMessage',f,{type:'sundance-park-ready'});const init=events.at(-1).m;assert.equal(init.type,'sundance-park-init');assert.ok(init.learned.includes('tamedog'));return {f,id:init.runId}}
+function launchPark(){if(!r("parkSession"))r("brettStartPractice()");let f=frames.at(-1);p.msg('handleParkMessage',f,{type:'sundance-park-ready'});const init=events.at(-1).m;assert.equal(init.type,'sundance-park-init');assert.ok(init.learned.includes('tamedog'));return {f,id:init.runId}}
 function line(d,i,difficulty,perfect,featureId,opts={}){p.msg('handleParkMessage',d.f,{type:'sundance-park-complete',runId:d.id,lineRunId:i,result:{difficulty,perfectTamedog:perfect,featureId,total:100,health:5,coins:0,tricks:{tamedog:perfect?1:0},...opts}})}
 let d=launchPark();let m={type:'sundance-park-complete',runId:d.id,lineRunId:1,result:{difficulty:'green',perfectTamedog:true,featureId:1,total:100,health:5,coins:0}};
 p.msg('handleParkMessage',{contentWindow:{}},m);p.msg('handleParkMessage',d.f,m,'https://wrong.example');assert.equal(r('brettQuest.wins.length'),0);
@@ -37,23 +37,24 @@ r("enter('terrainParkBase',96,103);brettTalk()");assert.equal(r('brettQuest.phas
 r('close();openNamedSaves();saveNamedSlot("Brett-concede")');p=boot();r=p.run;assert.equal(r('brettQuest.phase'),'complete');assert.equal(r('brettQuest.outcome'),'concede');assert.equal(r('coins'),5);
 console.log('PASS retry or concede, true completed group lesson (not instructor pay), return to Brett, Bearclaw location-only beer purchase, insufficient funds, no pre-bought Bag beer shortcut, one-time completion and named save');
 
-// Actual parent bridge: skip, optional park entry, Brett line results and a same-frame downhill return.
+// Actual authenticated parent gate: no map teleport, explicit supervised practice and same-frame resume.
 cache.clear();p=boot();r=p.run;enterOffer();pages();r('select()');pages();r('select()');pages();
 for(const accept of [false,true]){
  r("enter('jakesUpper',180,120);launchDownhill('','maverick')");const downhillFrame=frames.at(-1);const id=r('downhillSession.id');
- p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-run-ready'});p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-run-start',runId:id});
- p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-maverick-park',runId:id,segmentId:'rollers'});assert.equal(r('downhillSession.parkOffered'),undefined);
- p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-maverick-park',runId:id,segmentId:'maverick-upper'});assert.equal(r('downhillSession.paused'),true);assert.equal(downhillFrame.hidden,true);assert.match(r('dialogue[0]'),/Terrain Park/);
+ p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-run-ready'});assert.equal(events.at(-1).m.brettAtPark,true);p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-run-start',runId:id});
+ p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-maverick-park',runId:id,segmentId:'rollers',gate:true});assert.equal(r('downhillSession.parkOffered'),undefined);
+ p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-maverick-park',runId:id,segmentId:'maverick-upper'});assert.equal(r('downhillSession.parkOffered'),undefined);
+ p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-maverick-park',runId:id,segmentId:'maverick-upper',gate:true});assert.equal(r('downhillSession.paused'),true);assert.equal(downhillFrame.hidden,false);assert.equal(r('dialogue[0]'),'Land a perfect Tame Dog on easy, medium, and hard.');assert.equal(r('area'),'jakesUpper');assert.equal(r('parkSession'),null);
  if(!accept){r('cursor=1;select()');assert.equal(r('screen'),'downhill');assert.equal(downhillFrame.hidden,false);assert.equal(events.at(-1).m.type,'sundance-maverick-park-resume');}
  else{
-  r('cursor=0;select()');assert.equal(r('area'),'terrainParkBase');assert.equal(r('downhillSession.parkSuspended'),true);assert.ok(r('brettWorldEntities(entities).some(e=>e.type==="brett")'));
+  r('cursor=0;select()');assert.equal(r('screen'),'terrain-park');assert.equal(r('area'),'jakesUpper');assert.equal(r('parkSession.practice'),true);assert.equal(r('downhillSession.parkSuspended'),true);
   d=launchPark();line(d,1,'green',true,1);assert.equal(r('brettQuest.wins.join(",")'),'green');
-  p.msg('handleParkMessage',d.f,{type:'sundance-park-exit',runId:d.id,reason:'continue',health:5});assert.equal(r('area'),'terrainParkBase');assert.equal(r('player.y'),103);assert.equal(r('downhillSession.parkSuspended'),true);assert.equal(r('resumeMaverickPark()'),true);
+  p.msg('handleParkMessage',d.f,{type:'sundance-park-exit',runId:d.id,reason:'continue',health:5});assert.equal(r('area'),'jakesUpper');assert.equal(r('downhillSession.parkSuspended'),true);assert.equal(downhillFrame.hidden,false);pages();assert.ok(r("responses.some(q=>q.label==='Continue Maverick')"));r("responses.find(q=>q.label==='Continue Maverick').action()");
   assert.equal(events.at(-1).m.landings.tamedog,1);assert.equal(events.at(-1).m.tamedogEarned,false);assert.equal(events.at(-1).m.type,'sundance-maverick-park-resume');assert.equal(downhillFrame.hidden,false);assert.equal(r('screen'),'downhill');
  }
  assert.equal(r('downhillSession.id'),id);assert.equal(r('downhillSession.paused'),false);r('detachDownhill()');
 }
-console.log('PASS optional park prompt/skip/entry, Brett results, end-of-park world and same-frame resume with separate mastery');
+console.log('PASS authenticated gate, visible Brett dialogue, no hub teleport, supervised practice and same-frame resume with mastery');
 // Trick Log is grouped by actual unlock state; left/right moves between visible tabs.
 r("downhillProgress.learned=['ollie','tamedog'];downhillProgress.slots=['ollie','tamedog',null,null];openMenu();cursor=mainItems.indexOf('Trick Log');select()");
 assert.equal(r('trickView'),0);assert.equal(r('count()'),2);assert.match(r('trickLogHTML()'),/Learned 2/);assert.match(r('trickLogHTML()'),/Locked 8/);assert.doesNotMatch(r('trickLogHTML()'),/Nose Press/);
@@ -86,3 +87,10 @@ cache.clear();p=boot();r=p.run;enterOffer();pages();r('select()');pages();r('sel
 r("enter('jakesUpper',180,120);launchDownhill('','maverick')");let f=frames.at(-1);p.msg('handleDownhillMessage',f,{type:'sundance-run-ready'});let init=events.at(-1).m;assert.equal(init.tamedogLocked,true);assert.ok(!init.progress.learned.includes('tamedog'));assert.ok(!init.progress.slots.includes('tamedog'));r('detachDownhill()');
 r("enter('terrainParkBase',96,36)");d=launchPark();line(d,1,'green',true,1);line(d,2,'blue',true,1);assert.equal(r("downhillProgress.learned.includes('tamedog')"),false);failProgress=true;line(d,3,'black',true,1);failProgress=false;assert.equal(r("downhillProgress.learned.includes('tamedog')"),false);assert.equal(r('brettQuest.wins.length'),2);line(d,3,'black',true,1);assert.equal(r("downhillProgress.learned.includes('tamedog')"),true);assert.equal(r('downhillProgress.slots.length'),4);assert.equal(r('brettQuest.phase'),'return');p=boot();r=p.run;assert.equal(r("downhillProgress.learned.includes('tamedog')"),true);
 console.log('PASS supervised practice only, global learned/slot lock in ordinary downhill before three wins, legacy migration, final win rollback, verified unlock/reload.');
+
+// Complete all three at the in-run gate and choose a beer destination without leaving the original session.
+cache.clear();p=boot();r=p.run;enterOffer();pages();r('select()');pages();r('select()');pages();
+r("enter('jakesUpper',180,120);launchDownhill('','maverick')");let gateFrame=frames.at(-1),gateId=r('downhillSession.id');p.msg('handleDownhillMessage',gateFrame,{type:'sundance-run-ready'});p.msg('handleDownhillMessage',gateFrame,{type:'sundance-run-start',runId:gateId});p.msg('handleDownhillMessage',gateFrame,{type:'sundance-maverick-park',runId:gateId,segmentId:'maverick-upper',gate:true});
+assert.equal(r('parkSession'),null);r('select()');d=launchPark();for(const [i,grade] of ['green','blue','black'].entries())line(d,i+1,grade,true,1);
+assert.equal(r('brettQuest.phase'),'return');p.msg('handleParkMessage',d.f,{type:'sundance-park-exit',runId:d.id,reason:'leave',health:5});assert.equal(r('area'),'jakesUpper');assert.equal(gateFrame.hidden,false);pages();assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(q=>q.label))')),['Creekside','Bearclaw Cabin','Owl Bar']);r('cursor=1;select()');pages();assert.equal(r('brettQuest.phase'),'celebrate');assert.equal(r('brettQuest.venue'),'bearclaw');assert.equal(r('screen'),'downhill');assert.equal(r('downhillSession.id'),gateId);assert.equal(events.at(-1).m.tamedogEarned,true);assert.equal(events.at(-1).m.companionBrett,true);r('detachDownhill()');
+console.log('PASS three verified lines at gate, success dialogue, chosen venue and earned Tame Dog/Brett follow resume without terrainParkBase.');

@@ -313,6 +313,8 @@ const sundanceDialogueRows=Object.freeze({
   "rj.get.kit": "I’ll go get one.",
   "rj.rescued": "RJ: I meant to do that.",
   "rj.rescued.blake": "Blake: Glad you’re in one piece.",
+  "rj.farewell": "RJ: Oh, I’m going to go find Mom.",
+  "rj.with.mom": "RJ: Hi, Dad!",
   "kids.found.question": "Aubin: Have you found RJ yet?",
   "kids.found.yes": "Blake: Yep.",
   "kids.found.okay": "Aubin: Is he okay? In one piece?",

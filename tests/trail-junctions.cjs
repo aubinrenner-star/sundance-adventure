@@ -58,8 +58,9 @@ for(const [key,route] of Object.entries(defs)){
   t=1000;run('last=1000');let last=run('segment.id');
   for(let frame=0;frame<10000&&!['finish','rescue'].includes(run('mode'));frame++){
    let seg=run('segment.id'),idx=path.indexOf(seg),next=path[idx+1];
-   // The real parent waits at the optional park prompt. Exercise the ordinary downhill route by explicitly declining.
-   if(run('paused')&&events.some(e=>e.type==='sundance-maverick-park'&&e.runId===id)){msg({type:'sundance-maverick-park-resume',runId:id,health:run('health'),landings:{},visited:false,companionKelsie:false});assert.equal(run('paused'),false);}
+   // The park choice is an internal fork. Decline on the original slope;
+   // unlike a true named junction this does not change segment or visit history.
+   if(run('mode==="fork"&&forkChoice.parkJunction')){msg({type:'sundance-run-key',key:'b',down:true,runId:id});msg({type:'sundance-run-key',key:'b',down:false,runId:id});assert.equal(run('mode'),'ride');}
    if(run('mode')==='fork'){
     if(seg==='amys-ridge'){assert.equal(run('forkChoice.limit'),null,'Amy’s Ridge / No Excuse waits for explicit A confirmation');assert.deepEqual(JSON.parse(run('JSON.stringify(forkChoice.options.map(o=>o.label))')),['Amy’s Ridge','No Excuse']);}
     let i=run('forkChoice.options.findIndex(o=>o.target==='+JSON.stringify(next)+')');
