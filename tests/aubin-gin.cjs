@@ -35,3 +35,15 @@ console.log('PASS ID floor/quest/return, Owl Bar visit, cards transaction and pe
 assert.equal(G.score([0,1,2,3,13,26,39,10,11,12],[4,5,6,7,8,9,14,15,16,17]).kind,'Gin');
 const under=G.score([0,1,2,3,4,12,25,38,51,13],[14,15,16,17,18,19,20,21,22,23]);
 assert.equal(under.kind,'Undercut');assert.equal(under.winner,1);
+
+// Storage denial must not show the success dialogue or lose a retry.
+r("close();enter('cafe',104,137);foundItems={};bookState=2;var realSave=localStorage.setItem;localStorage.setItem=()=>{throw Error()};aubinIdMissing()");
+assert.match(r('dialogue[0]'),/Could not save/);
+assert.ok(!r('foundItems.aubinIdQuest'));
+r('localStorage.setItem=realSave;aubinIdMissing()');
+assert.ok(r('foundItems.aubinIdQuest'));
+r("close();enter('owlInterior',150,128);localStorage.setItem=()=>{throw Error()};aubinCheers()");
+assert.match(r('dialogue[0]'),/Could not save/);
+assert.ok(!r('foundItems.aubinOwlCheers'));
+r('localStorage.setItem=realSave;aubinCheers()');
+assert.ok(r('foundItems.aubinOwlCheers'));

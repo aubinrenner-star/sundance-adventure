@@ -248,7 +248,7 @@ function worldArt(s,file,x,y,w,h,physical=false,source=null){
   s.roomPixels=c;
  };
  let settled=()=>{};
- if(s.name==='yurt'||s.name==='lockerYurt'||s===villageScene){
+ if(s.name==='yurt'||s.name==='lockerYurt'||s.name==='ticketApproach'){
   s.roomLoading=(s.roomLoading||0)+1;
   let pending=true;
   settled=()=>{if(pending){s.roomLoading--;pending=false}};
@@ -1777,11 +1777,11 @@ const aubinLines={
 };
 function aubinText(key){return Object.hasOwn(sundanceDialogueRows,key)?dialogueText(key):aubinLines[key]}
 function startAubinId(){if(foundItems.aubinIdQuest||foundItems.aubinIdReturned)return true;foundItems.aubinIdQuest=true;if(!saveProgress()){delete foundItems.aubinIdQuest;return false}queueNotice('New Quest: Find Aubin’s ID','Find her license','aubin-id');return true}
-function aubinIdMissing(){if(foundItems.aubinIdReturned)return say([dialogueText("bookOffer.line.5")]);startAubinId();say([dialogueText("bookOffer.line.4")],[],false,()=>say([dialogueText("bookOffer.line.5")]))}
+function aubinIdMissing(){if(foundItems.aubinIdReturned)return say([dialogueText("bookOffer.line.5")]);if(!startAubinId())return say(["Could not save your quest. Try again."]);say([dialogueText("bookOffer.line.4")],[],false,()=>say([dialogueText("bookOffer.line.5")]))}
 function pickAubinId(){if(area!=='giftInterior'||foundItems['aubin-id']||foundItems.aubinIdReturned)return;foundItems['aubin-id']=true;if(!saveProgress()){delete foundItems['aubin-id'];say(['Could not save the pickup. Try again.']);return}queueNotice('Found Aubin’s ID','Added to your Bag','aubin-id');say(['It’s Aubin’s ID!'])}
 function returnAubinId(){if(!foundItems['aubin-id']||foundItems.aubinIdReturned)return;const before={...foundItems};delete foundItems['aubin-id'];foundItems.aubinIdQuest=true;foundItems.aubinIdReturned=true;if(!saveProgress()){foundItems=before;say(['Could not save your quest. Try again.']);return}queueNotice('Quest Completed: Find Aubin’s ID','','aubin-id');ding('quest-complete');say([aubinText('aubin.id.found')],[],false,aubinInvite,aubinInvite)}
 function aubinInvite(){say([aubinText('aubin.id.invite')],[{label:'Let’s go!',action:()=>{const old=foundItems.aubinOwlVisit;foundItems.aubinOwlVisit=true;if(!saveProgress()){foundItems.aubinOwlVisit=old;say(['Could not save the trip. Try again.']);return}close();enter('owlInterior',150,128);saveLocation();say([aubinText('aubin.id.bar')],[{label:'Have a drink',action:aubinCheers},{label:'Later',action:close}])}},{label:'Later',action:close}])}
-function aubinCheers(){if(foundItems.aubinOwlCheers){say(['Cheers!']);return}foundItems.aubinOwlCheers=true;if(!saveProgress()){delete foundItems.aubinOwlCheers;return}say(['Cheers!'],[],false,close);startDrinkAnimation('beer')}
+function aubinCheers(){if(foundItems.aubinOwlCheers){say(['Cheers!']);return}foundItems.aubinOwlCheers=true;if(!saveProgress()){delete foundItems.aubinOwlCheers;return say(['Could not save your visit. Try again.'])}say(['Cheers!'],[],false,close);startDrinkAnimation('beer')}
 function giveAubinCards(){if(!purchased['gift-playing-cards']||foundItems.aubinCardsGift)return;const before=storeSnapshot();delete purchased['gift-playing-cards'];delete basis['gift-playing-cards'];foundItems.aubinCardsGift=true;if(!saveProgress()){restoreStoreSnapshot(before);say(['Could not save the gift. Your cards are safe.']);return}say([aubinText('aubin.cards.gift')],[{label:'Play Gin Rummy',action:startGin},{label:'Later',action:close}])}
 function startGin(){if(!foundItems.aubinCardsGift||ginSession||!['cafe','owlInterior'].includes(area))return false;clear();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.src='gin-rummy/';frame.title='Gin Rummy with Aubin';ginSession={frame};screen='gin-rummy';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();render();return true}
 function endGin(){if(!ginSession)return;const frame=ginSession.frame;ginSession=null;clear();frame.remove?.();close();render()}
