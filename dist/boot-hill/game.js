@@ -28,7 +28,7 @@ function panelChoices(){
  if(state.phase==='escaped')return embedded?[{id:'continue',label:'Talk to Ski Patrol',action:finalEscape}]:[{id:'again',label:'Play again',action:finalEscape},{id:'leave',label:'Leave',action:leavePanel}];
  if(state.phase==='caught'){
   if(embedded)return [{id:'continue',label:'Return to village',action:()=>complete('caught')}];
-  return [{id:'again',label:'Retry maze',action:()=>{reset(false);begin()}},{id:'another',label:'New maze',action:()=>{reset(true);begin()}},{id:'leave',label:'Leave',action:leavePanel}];
+  return [{id:'again',label:'Retry from Boot Hill',action:()=>{reset(true,true);begin()}},{id:'another',label:'New chase',action:()=>{reset(true,true);begin()}},{id:'leave',label:'Leave',action:leavePanel}];
  }
  return [];
 }
@@ -36,7 +36,7 @@ function choosePanel(){panelChoices()[panelCursor]?.action()}
 function renderOverlay(){
  if(localMenu)return;if(panelPhase!==state.phase){panelPhase=state.phase;panelCursor=0}if(shown===state.phase)return;shown=state.phase;const o=$('overlay');o.hidden=state.phase==='ride';if(state.phase==='ride'){setHint('Steer · A boost · B brake');return}
  const rows=panelChoices(),buttons=rows.map((v,i)=>'<button id="'+v.id+'" class="'+(i===panelCursor?'current':'')+'" aria-current="'+(i===panelCursor?'true':'false')+'">'+(i===panelCursor?'▶ ':'　')+v.label+'</button>').join('');
- if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>BOOT HILL CHASE</h1><p>Level '+level+' / '+M.MAX_LEVEL+' · '+M.STAGES[level-1]+'</p><p>'+(withCam?'Uh oh! Ski Patrol saw Blake and Cam!':'Uh oh. Ski Patrol saw you!')+'</p><p class="secondary">'+(withCam?'Escape together! Cam follows your path.':'Escape through the snowy maze. Follow the paths downhill and grab coins.')+'</p>'+buttons+'<p class="secondary">D-pad: steer · A boost · B brake</p></div>';
+ if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>BOOT HILL CHASE</h1><p>Level '+level+' / '+M.MAX_LEVEL+' · '+M.STAGES[level-1]+'</p><p>'+(withCam?'Uh oh! Ski Patrol saw Blake and Cam!':'Uh oh. Ski Patrol saw you!')+'</p><p class="secondary">'+(withCam?'Escape together! Cam follows your path.':'Escape through the snowy maze. Follow the paths downhill. Hide in snowy pockets.')+'</p>'+buttons+'<p class="secondary">D-pad: steer · A boost · B brake</p></div>';
  if(state.phase==='caught'||state.phase==='escaped'){const caught=state.phase==='caught',intermediate=!caught&&level<M.MAX_LEVEL;const title=caught?'BUSTED!':intermediate?'LEVEL PASSED!':'YOU ESCAPED!';const message=caught?(withCam?'Patrol caught you both!':'Patrol caught Blake!'):intermediate?'Patrol is still coming! Keep going toward the village.':(withCam?'Cam: We made it to the bottom!':'Blake: Made it to the bottom!');o.innerHTML='<div class="panel results"><h1>'+title+'</h1><p>'+M.STAGES[level-1]+' · Level '+level+'/'+M.MAX_LEVEL+'</p><p>'+message+'</p><p>Maze coins: '+(priorCoins+state.collected)+' &nbsp; Time: '+fmt(priorTime+state.time)+'</p>'+buttons+'<p class="secondary">'+(caught?'Fine: up to 5 coins in the main game.':'')+'</p></div>'}
  for(let i=0;i<rows.length;i++)$(rows[i].id).onclick=()=>{panelCursor=i;choosePanel()};
  setHint(rows.length>1?'↑ ↓ Select · A Confirm · B Back':'A Confirm · B Back');
@@ -56,6 +56,7 @@ function render(){
  for(let y=min;y<=max;y++)for(let x=0;x<M.W;x++){const tx=left+x*tile,ty=y*tile-camera,open=state.maze.cells[y][x],r=state.maze.wallArt[y][x];
   if(open){rect('#f4f8f8',tx,ty,tile,tile);if(x===0||!state.maze.cells[y][x-1])rect('#b4d1db',tx,ty,3,tile);if(x===M.W-1||!state.maze.cells[y][x+1])rect('#c3dce3',tx+tile-3,ty,3,tile);if(y===0||!state.maze.cells[y-1][x])rect('#c3dce3',tx,ty,tile,2);if(r>.4)rect('#dfecef',tx+7,ty+10,5,2)}
   else{rect('#c7dfe5',tx,ty,tile,tile);rect('#a9ccd5',tx+4,ty+tile-5,tile-8,3);if(r<.19)image(art.rock,tx+4,ty+8,20,16);else if(r>.67)image(art.pine2,tx+1,ty-3,26,30);else image(art.pine,tx+4,ty+1,21,24)}
+  if(state.maze.pockets.has(M.key(x,y))){rect('#c6e0e9',tx+3,ty+3,tile-6,tile-6);rect('#aecbd6',tx+5,ty+5,tile-10,2);image(art.pine,tx+1,ty+2,13,17);rect('#f4f8f8',tx+14,ty+14,8,8)}
   if(state.coins.has(M.key(x,y)))image(art.coin,tx+8,ty+8,12,12)
  }
  let ey=state.maze.exit.y*tile-camera;if(ey<view&&ey>0){rect('#526e52',left+5*tile,ey,tile,5);rect('#f6edcc',left+5*tile+2,ey+2,24,3);for(let i=0;i<4;i++)rect('#526e52',left+5*tile+2+i*6,ey+2,3,3)}
@@ -65,14 +66,14 @@ function render(){
  // Native approved action art, same silhouette at all headings; horizontal turns mirror.
  if(art.blake.complete&&art.blake.naturalWidth){g.save();g.translate(Math.round(px),Math.round(py));if(state.player.dir==='left')g.scale(-1,1);image(art.blake,-22,-23,44,44);g.restore()}
  const distance=Math.max(0,Math.round((1-state.player.y/(state.maze.height-1))*100));$('hud').innerHTML='<span>LEVEL '+level+'/'+M.MAX_LEVEL+' · '+M.STAGES[level-1].toUpperCase()+'</span><span>COINS '+(priorCoins+state.collected)+' · '+distance+'% LEFT</span>';
- if(state.phase==='ride'){setHint(state.time<state.headStart?'Patrol is coming! Keep going.':'Steer · A boost '+Math.round(state.boost)+'% · B brake')}
+ if(state.phase==='ride'){setHint(state.hidden?'Hidden · Wait for Patrol to pass':state.time<state.headStart?'Patrol is coming! Keep going.':'Steer · A boost '+Math.round(state.boost)+'% · B brake')}
 }
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'a',z:'a',b:'b',x:'b',d:'right',Enter:'a',Escape:'b',m:'menu'};
-function drawLocalMenu(){const o=$('overlay');o.hidden=false;o.innerHTML='<div class="panel"><h1>MENU</h1>'+['Resume','Retry','New maze','Leave'].map((label,i)=>'<div>'+(menuCursor===i?'▶ ':'　')+label+'</div>').join('')+'<p>A select · B back</p></div>'}
+function drawLocalMenu(){const o=$('overlay');o.hidden=false;o.innerHTML='<div class="panel"><h1>MENU</h1>'+['Resume','Retry chase','New chase','Leave'].map((label,i)=>'<div>'+(menuCursor===i?'▶ ':'　')+label+'</div>').join('')+'<p>A select · B back</p></div>'}
 function closeLocalMenu(){localMenu=false;paused=false;last=performance.now();shown='';renderOverlay()}
 function toggleLocalMenu(){if(embedded)return;if(localMenu){closeLocalMenu();return}if(state.phase==='intro')return;localMenu=true;paused=true;state.held.clear();menuCursor=0;drawLocalMenu()}
 function control(k,down){
- if(!embedded&&localMenu){if(!down)return;if(k==='b'||k==='menu')closeLocalMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawLocalMenu()}else if(k==='a'){if(menuCursor===0)closeLocalMenu();else{localMenu=false;paused=false;reset(menuCursor===2,menuCursor===3);if(menuCursor!==3)begin()}}return}
+ if(!embedded&&localMenu){if(!down)return;if(k==='b'||k==='menu')closeLocalMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawLocalMenu()}else if(k==='a'){if(menuCursor===0)closeLocalMenu();else{localMenu=false;paused=false;reset(true,true);if(menuCursor!==3)begin()}}return}
  if(!embedded&&k==='menu'&&down){toggleLocalMenu();return}
  if(paused||sentOutcome)return;
  if(state.phase!=='ride'){
