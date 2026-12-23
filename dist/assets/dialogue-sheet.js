@@ -416,6 +416,11 @@ const sundanceDialogueRows=Object.freeze({
   "cam.trip.close": "Phew, that was close!",
   "cam.trip.laterRuns": "I’m going to go do a couple more runs.",
   "cam.trip.penguin": "Check this out. Penguin Slide! Slide on your belly, board up, then get back on your feet.",
-  "cam.trip.caught": "Well, that didn’t go as planned. Meet me back at the fire pit if you want to try again."
+  "cam.trip.caught": "Well, that didn’t go as planned. Meet me back at the fire pit if you want to try again.",
+  "patrol.escape.greeting": "Ski Patrol: You win, but don’t duck ropes.",
+  "patrol.escape.okay": "Okay.",
+  "patrol.escape.argue": "I didn’t duck any ropes.",
+  "patrol.escape.okayReply": "Good. Be careful out there.",
+  "patrol.escape.argueReply": "Whatever you say. Stay inside the ropes."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}

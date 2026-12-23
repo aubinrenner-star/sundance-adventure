@@ -8,21 +8,27 @@ function post(type,data={}){if(embedded)window.parent.postMessage({type,...data}
 function complete(outcome){
  if(!embedded||sentOutcome)return;
  sentOutcome=true;paused=true;state.held.clear();
- post('sundance-chase-complete',{outcome});
+ post('sundance-chase-complete',{outcome,stage:level});
 }
 function setHint(text){$('hint').textContent=text;if(text!==lastHint){lastHint=text;post('sundance-chase-hint',{text})}}
 const tile=28,left=6,view=288,load=n=>{const i=new Image();i.src='assets/'+n+'.png';return i},art={blake:load('blake'),cam:load('cam'),pine:load('pine-small'),pine2:load('pine-medium'),rock:load('snow-boulder'),coin:load('coin'),patrolLeft:load('patrol-ski-left'),patrolRight:load('patrol-ski-right'),patrolBack:load('patrol-ski-back')};
-let level=embedded?M.clampLevel((window.location.search||'').match(/(?:^|[?&])level=(\d+)(?:&|$)/)?.[1]):1;
+let level=1,priorCoins=0,priorTime=0;
 let seed=(Date.now()>>>0),state=M.create(seed,withCam,level),last=performance.now(),shown='',camera=0;
 const clamp=(a,min,max)=>Math.max(min,Math.min(max,a));
-function reset(newSeed){const escaped=state.phase==='escaped';if(!embedded&&escaped)level=M.clampLevel(level+1);if(newSeed||escaped)seed=(Math.imul(seed,1664525)+1013904223)>>>0;state=M.create(seed,withCam,level);camera=0;shown='';renderOverlay()}
+function reset(newSeed,whole=false){if(whole){level=1;priorCoins=0;priorTime=0}if(newSeed)seed=(Math.imul(seed,1664525)+1013904223)>>>0;state=M.create(seed,withCam,level);camera=0;shown='';panelPhase='';renderOverlay()}
+function advanceStage(){if(state.phase!=='escaped'||level>=M.MAX_LEVEL)return false;priorCoins+=state.collected;priorTime+=state.time;post('sundance-chase-stage',{cleared:level,name:M.STAGES[level-1]});level++;reset(true);begin();return true}
+function finalEscape(){if(state.phase!=='escaped'||level!==M.MAX_LEVEL)return false;if(embedded)complete('escaped');else{reset(true,true);begin()}return true}
+function leavePanel(){if(embedded)complete(state.phase==='caught'?'caught':state.phase==='escaped'&&level===M.MAX_LEVEL?'escaped':'quit');else reset(false,true)}
+
 function begin(){M.start(state);shown='';renderOverlay()}
 function fmt(t){return Math.floor(t/1000)+'s'}
 function panelChoices(){
- if(state.phase==='intro')return [{id:'start',label:'Start chase',action:begin},...(embedded?[{id:'quit',label:'Leave',action:()=>complete('quit')}]:[])];
- if(state.phase==='escaped'||state.phase==='caught'){
-  if(embedded)return [{id:'continue',label:'Return to village',action:()=>complete(state.phase)}];
-  return [{id:'again',label:state.phase==='caught'?'Retry maze':state.level<M.MAX_LEVEL?'Next chase':'Play again',action:()=>{reset(false);begin()}},{id:'another',label:'New maze',action:()=>{reset(true);begin()}},{id:'leave',label:'Leave',action:()=>reset(false)}];
+ if(state.phase==='intro')return [{id:'start',label:'Start chase',action:begin},...(embedded?[{id:'quit',label:'Leave',action:leavePanel}]:[])];
+ if(state.phase==='escaped'&&level<M.MAX_LEVEL)return [{id:'continue',label:'Next: '+M.STAGES[level],action:advanceStage},{id:'leave',label:'Leave chase',action:leavePanel}];
+ if(state.phase==='escaped')return embedded?[{id:'continue',label:'Talk to Ski Patrol',action:finalEscape}]:[{id:'again',label:'Play again',action:finalEscape},{id:'leave',label:'Leave',action:leavePanel}];
+ if(state.phase==='caught'){
+  if(embedded)return [{id:'continue',label:'Return to village',action:()=>complete('caught')}];
+  return [{id:'again',label:'Retry maze',action:()=>{reset(false);begin()}},{id:'another',label:'New maze',action:()=>{reset(true);begin()}},{id:'leave',label:'Leave',action:leavePanel}];
  }
  return [];
 }
@@ -30,8 +36,8 @@ function choosePanel(){panelChoices()[panelCursor]?.action()}
 function renderOverlay(){
  if(localMenu)return;if(panelPhase!==state.phase){panelPhase=state.phase;panelCursor=0}if(shown===state.phase)return;shown=state.phase;const o=$('overlay');o.hidden=state.phase==='ride';if(state.phase==='ride'){setHint('Steer · A boost · B brake');return}
  const rows=panelChoices(),buttons=rows.map((v,i)=>'<button id="'+v.id+'" class="'+(i===panelCursor?'current':'')+'" aria-current="'+(i===panelCursor?'true':'false')+'">'+(i===panelCursor?'▶ ':'　')+v.label+'</button>').join('');
- if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>BOOT HILL CHASE</h1><p>Level '+state.level+' / '+M.MAX_LEVEL+'</p><p>'+(withCam?'Uh oh! Ski Patrol saw Blake and Cam!':'Uh oh. Ski Patrol saw you!')+'</p><p class="secondary">'+(withCam?'Escape together! Cam follows your path.':'Escape through the snowy maze. Follow the paths downhill and grab coins.')+'</p>'+buttons+'<p class="secondary">D-pad: steer · A boost · B brake</p></div>';
- if(state.phase==='caught'||state.phase==='escaped'){const caught=state.phase==='caught';o.innerHTML='<div class="panel"><h1>'+(caught?'BUSTED!':'YOU ESCAPED!')+'</h1><p>'+(caught?(withCam?'Patrol: Nice try, you two. Back to the village!':'Patrol: Nice try, Blake. Back to the village you go.'):(withCam?'Cam: Phew, that was close!':'Blake: Not bad. See you at the bottom!'))+'</p><p>Maze coins: '+state.collected+' &nbsp; Time: '+fmt(state.time)+'</p>'+buttons+'<p class="secondary">'+(embedded?'Maze coins don’t transfer.':'Lab coins only.')+(caught&&embedded?' Fine: up to 5 coins.':'')+'</p></div>'}
+ if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>BOOT HILL CHASE</h1><p>Level '+level+' / '+M.MAX_LEVEL+' · '+M.STAGES[level-1]+'</p><p>'+(withCam?'Uh oh! Ski Patrol saw Blake and Cam!':'Uh oh. Ski Patrol saw you!')+'</p><p class="secondary">'+(withCam?'Escape together! Cam follows your path.':'Escape through the snowy maze. Follow the paths downhill and grab coins.')+'</p>'+buttons+'<p class="secondary">D-pad: steer · A boost · B brake</p></div>';
+ if(state.phase==='caught'||state.phase==='escaped'){const caught=state.phase==='caught',intermediate=!caught&&level<M.MAX_LEVEL;const title=caught?'BUSTED!':intermediate?'LEVEL PASSED!':'YOU ESCAPED!';const message=caught?(withCam?'Patrol caught you both!':'Patrol caught Blake!'):intermediate?'Patrol is still coming! Keep going toward the village.':(withCam?'Cam: We made it to the bottom!':'Blake: Made it to the bottom!');o.innerHTML='<div class="panel"><h1>'+title+'</h1><p>'+M.STAGES[level-1]+' · Level '+level+'/'+M.MAX_LEVEL+'</p><p>'+message+'</p><p>Maze coins: '+(priorCoins+state.collected)+' &nbsp; Time: '+fmt(priorTime+state.time)+'</p>'+buttons+'<p class="secondary">'+(embedded?'Maze coins don’t transfer.':'Lab coins only.')+(caught&&embedded?' Fine: up to 5 coins.':'')+'</p></div>'}
  for(let i=0;i<rows.length;i++)$(rows[i].id).onclick=()=>{panelCursor=i;choosePanel()};
  setHint(rows.length>1?'↑ ↓ Select · A Confirm · B Back':'A Confirm · B Back');
 }
@@ -58,7 +64,7 @@ function render(){
  const px=left+p.x*tile+14,py=p.y*tile-camera+14;rect('#91b1bd',px-7,py+9,14,2);
  // Native approved action art, same silhouette at all headings; horizontal turns mirror.
  if(art.blake.complete&&art.blake.naturalWidth){g.save();g.translate(Math.round(px),Math.round(py));if(state.player.dir==='left')g.scale(-1,1);image(art.blake,-22,-23,44,44);g.restore()}
- const distance=Math.max(0,Math.round((1-state.player.y/(state.maze.height-1))*100));$('hud').textContent='COINS '+state.collected+'  •  '+fmt(state.time)+'  •  '+distance+'% LEFT';
+ const distance=Math.max(0,Math.round((1-state.player.y/(state.maze.height-1))*100));$('hud').innerHTML='<span>LEVEL '+level+'/'+M.MAX_LEVEL+' · '+M.STAGES[level-1].toUpperCase()+'</span><span>COINS '+(priorCoins+state.collected)+' · '+distance+'% LEFT</span>';
  if(state.phase==='ride'){setHint(state.time<state.headStart?'Patrol is coming! Keep going.':'Steer · A boost '+Math.round(state.boost)+'% · B brake')}
 }
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'a',z:'a',b:'b',x:'b',d:'right',Enter:'a',Escape:'b',m:'menu'};
@@ -66,7 +72,7 @@ function drawLocalMenu(){const o=$('overlay');o.hidden=false;o.innerHTML='<div c
 function closeLocalMenu(){localMenu=false;paused=false;last=performance.now();shown='';renderOverlay()}
 function toggleLocalMenu(){if(embedded)return;if(localMenu){closeLocalMenu();return}if(state.phase==='intro')return;localMenu=true;paused=true;state.held.clear();menuCursor=0;drawLocalMenu()}
 function control(k,down){
- if(!embedded&&localMenu){if(!down)return;if(k==='b'||k==='menu')closeLocalMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawLocalMenu()}else if(k==='a'){if(menuCursor===0)closeLocalMenu();else{localMenu=false;paused=false;reset(menuCursor===2);if(menuCursor!==3)begin()}}return}
+ if(!embedded&&localMenu){if(!down)return;if(k==='b'||k==='menu')closeLocalMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawLocalMenu()}else if(k==='a'){if(menuCursor===0)closeLocalMenu();else{localMenu=false;paused=false;reset(menuCursor===2,menuCursor===3);if(menuCursor!==3)begin()}}return}
  if(!embedded&&k==='menu'&&down){toggleLocalMenu();return}
  if(paused||sentOutcome)return;
  if(state.phase!=='ride'){
@@ -74,7 +80,7 @@ function control(k,down){
   const rows=panelChoices();
   if(['up','down','left','right'].includes(k)&&rows.length>1){panelCursor=(panelCursor+(k==='up'||k==='left'?rows.length-1:1))%rows.length;shown='';renderOverlay()}
   else if(k==='a')choosePanel();
-  else if(k==='b'){if(embedded)complete(state.phase==='intro'?'quit':state.phase);else if(state.phase!=='intro')reset(false)}
+  else if(k==='b'){if(embedded||state.phase!=='intro')leavePanel()}
   return;
  }
  M.input(state,k,down);
@@ -84,7 +90,7 @@ if(embedded)window.addEventListener('message',event=>{
  const m=event.data;
  if(m.type==='sundance-chase-key'&&['up','down','left','right','a','b'].includes(m.key)&&typeof m.down==='boolean')control(m.key,m.down);
  else if(m.type==='sundance-chase-pause'&&typeof m.paused==='boolean'){paused=m.paused;state.held.clear();last=performance.now()}
- else if(m.type==='sundance-chase-quit')complete(state.phase==='escaped'||state.phase==='caught'?state.phase:'quit');
+ else if(m.type==='sundance-chase-quit')leavePanel();
 });
 const pointers=new Map();
 for(const b of document.querySelectorAll('[data-key]')){const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{b,k});b.classList.add('on');control(k,true)});const release=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);b.classList.remove('on');control(k,false)};b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release)}

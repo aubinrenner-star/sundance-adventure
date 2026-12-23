@@ -355,7 +355,7 @@ assert.equal(run("scenes.schoolApproach.signs.some(e=>/RAY’S LIFT/.test(e.text
 assert.equal(run('links.schoolApproach.right.at'),200);
 console.log('PASS named saves, run checks, liftie pass needed, shown, and working lift boarding.');
 
-assert.equal(run("winterPaths.toString().includes('ctx.fillRect(x-edge,y,w+2*edge,h)')"),true,'path borders never add a transverse cap');
+assert.equal(run('PACKED_SNOW'),'#deedf8');assert.equal(run("winterPaths.toString().includes('ctx.fillRect(x-2,y,w+4,h)')"),true,'packed snow preserves path extent without a transverse cap');assert.equal(run("winterPaths.toString().includes('#c1dbee')"),false,'no mismatched blue path edging');
 
 assert.equal(run("lessonPlan(0).hazards.length"),0);
 assert.equal(run("lessonPlan(0).gates.length"),2);
@@ -805,6 +805,7 @@ run('startBootHillChase();chaseSession.frame.contentWindow={postMessage:()=>{}}'
 const chaseMoney=run('coins'),chaseHealth=run('health');
 run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{type:'sundance-chase-complete',outcome:'caught'}})");
 assert.equal(run('area'),'schoolApproach');assert.equal(run('coins'),Math.max(0,chaseMoney-5));assert.equal(run('health'),chaseHealth);assert.equal(run('chaseSession'),null);
+run("close();startBootHillChase();chaseSession.frame.contentWindow={postMessage:()=>{}}");let noFine=run('coins');run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{type:'sundance-chase-complete',outcome:'escaped',stage:1}})");assert.ok(run('chaseSession'));for(const [i,name] of ['Boot Hill','Roundup','Stampede','Lower Stampede'].entries())run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{type:'sundance-chase-stage',cleared:"+ (i+1)+",name:"+JSON.stringify(name)+"}})");run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{type:'sundance-chase-complete',outcome:'escaped',stage:5}})");assert.match(run('dialogue[0]'),/You win, but don’t duck ropes/);assert.equal(run('responses[0].label'),'Okay.');run('select();select()');assert.equal(run('screen'),'world');assert.equal(run('coins'),noFine);
 console.log('PASS expansion: all seven hubs, four lift rides and reloads, station-specific results/saves, both Mandan hike directions, and Boot Hill return without reward duplication.');
 
 // Check every terminal's bank, exact arrival coordinates, collision, and persisted location with

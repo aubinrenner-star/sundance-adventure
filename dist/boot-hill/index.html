@@ -29,7 +29,7 @@ footer button{height:7cqw;width:21cqw;border-radius:5cqw;font:400 5cqw/1 Monogra
 .panel button.current{background:#c9ddb4;border:2px solid #31575c;font-weight:bold}
 .panel button{height:auto;min-height:9cqw;background:#dde9d5;border:1px solid #426c70;color:#243752;border-radius:0;font:inherit;text-align:left;padding:1.3cqw 2.5cqw}
 .panel .secondary{font-size:.82em}
-.hud{position:absolute;inset:0 0 auto;background:#fffdf1e8;color:#233749;display:flex;justify-content:space-between;align-items:center;gap:1cqw;padding:1cqw 2cqw;font:400 clamp(14px,6cqw,23px)/1 MonogramExtended,monospace;pointer-events:none;white-space:nowrap;border-bottom:1px solid #45646d}
+.hud{position:absolute;inset:0 0 auto;flex-direction:column;align-items:flex-start!important;background:#fffdf1e8;color:#233749;display:flex;justify-content:space-between;align-items:center;gap:1cqw;padding:1cqw 2cqw;font:400 clamp(14px,6cqw,23px)/1 MonogramExtended,monospace;pointer-events:none;white-space:nowrap;border-bottom:1px solid #45646d}
 /* In the master game the iframe replaces only the 160 × 144 display.
    The console and its physical controls remain in the parent. */
 html.embedded,html.embedded body{width:100%;height:100%;padding:0;margin:0;overflow:hidden;background:#edf4f7;display:block}
@@ -43,4 +43,4 @@ html.embedded .panel button{min-height:8cqw}
 html.embedded .hud{font-size:clamp(12px,4.8cqw,20px)}
 </style></head><body><script>if(window.parent!==window)document.documentElement.classList.add("embedded")</script><main><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="screen" width="320" height="288" aria-label="Boot Hill snowy maze chase"></canvas><div class="hud" id="hud"></div><div class="overlay" id="overlay"></div></div><aside id="hint">Boot Hill Chase Lab • prototype</aside></figure>
 <section><nav aria-label="Direction pad"><i class="blank"></i><button data-key="up" aria-label="Up">▲</button><i class="blank"></i><button data-key="left" aria-label="Left">◀</button><i>●</i><button data-key="right" aria-label="Right">▶</button><i class="blank"></i><button data-key="down" aria-label="Down">▼</button><i class="blank"></i></nav><article><button data-key="b" aria-label="B brake">B</button><button data-key="a" aria-label="A boost">A</button></article></section><footer><small>CHASE DEMO</small><button id="m">MENU</button><small>///////</small></footer></main>
-<script src="maze.js?v=127"></script><script src="../assets/audio/manifest.js"></script><script src="../assets/audio/audio.js"></script><script src="game.js?v=127"></script></body></html>
+<script src="maze.js?v=128"></script><script src="../assets/audio/manifest.js"></script><script src="../assets/audio/audio.js"></script><script src="game.js?v=128"></script></body></html>
