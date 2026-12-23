@@ -41,3 +41,18 @@ retry.wave=5;retry.wavesCleared=4;retry.score=1200;retry.patches=[];S.start(retr
 run('state.wave=2;state.score=500;state.wavesCleared=1;state.patches=[]');for(let i=0;i<60;i++)raf(1600+i*20);assert.equal(run('state.wave'),3);assert.equal(JSON.parse(store.get('snow-cannon-pivot-record-v1-checkpoint')).wave,3);run('state.score=600;state.phase="finish"');raf(2880);assert.match(el('overlay').innerHTML,/Retry wave 3/);press('a');assert.equal(run('state.wave'),3);assert.equal(run('state.score'),550);
 console.log('PASS checkpoints at waves 3 and 6, persistent saved baseline, loss and retry restore without duplicating score');
 const beforeLeave=store.get('snow-cannon-pivot-record-v1');el('m').onclick();assert.match(el('overlay').innerHTML,/Leave/);press('up');press('a');assert.equal(run('state.phase'),'intro');assert.equal(run('state.wave'),3);assert.equal(store.get('snow-cannon-pivot-record-v1'),beforeLeave);console.log('PASS MENU Leave retains checkpoint without score bank');
+// Quest mode uses a fresh course regardless of the standalone checkpoint;
+// real held inputs must clear exactly one wave, then send a single committed result.
+const quests=[],questParent={postMessage:(m,o)=>quests.push(m)},questOrigin='https://game.local';
+const qwin={addEventListener:(n,h)=>events[n]=h};
+c=vm.createContext({SnowCannon:S,document:{getElementById:el,querySelectorAll:()=>buttons},window:qwin,parent:questParent,location:{search:'?quest=no-excuse&session=q1',origin:questOrigin},URLSearchParams,Image:class{constructor(){this.complete=true;this.naturalWidth=20;this.naturalHeight=39}},localStorage:{getItem:k=>store.get(k),setItem:()=>{throw Error('Quest must not write demo storage')}},performance:{now:()=>0},requestAnimationFrame:h=>raf=h});
+vm.runInContext(fs.readFileSync('dist/snow-cannon/game.js','utf8'),c);run=s=>vm.runInContext(s,c);
+assert.equal(run('state.wave'),1);assert.equal(quests[0].type,'sundance-kelsie-ready');
+const qkey=(key,down)=>events.message({source:questParent,origin:questOrigin,data:{type:'sundance-kelsie-key',session:'q1',key,down}});
+qkey('a',true);qkey('a',false);qkey('a',true);let prev=null;
+for(let i=1;i<=5000&&!quests.some(m=>m.result==='won');i++){
+ const delta=run('(()=>{const target=state.patches.slice().sort((a,b)=>b.y-a.y||Math.abs(Math.atan2(a.x+a.w/2-160,S.BLAST_Y+12-(a.y+a.h/2))-state.angle)-Math.abs(Math.atan2(b.x+b.w/2-160,S.BLAST_Y+12-(b.y+b.h/2))-state.angle))[0];return target?Math.atan2(target.x+target.w/2-160,S.BLAST_Y+12-(target.y+target.h/2))-state.angle:0})()');
+ const k=Math.abs(delta)>.038?(delta<0?'left':'right'):null;if(k!==prev){if(prev)qkey(prev,false);if(k)qkey(k,true);prev=k}raf(i*10)
+}
+assert.equal(run('state.wavesCleared'),1);assert.equal(run('state.phase'),'finish');assert.equal(quests.filter(m=>m.result==='won').length,1);raf(60000);assert.equal(quests.filter(m=>m.result==='won').length,1);
+console.log('PASS finite quest mode real one-wave controller success, exactly one message, no standalone checkpoint or record overwrite');

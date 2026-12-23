@@ -17,6 +17,8 @@ for(const [,key] of ollieDictionary.matchAll(/^[ \t]*'(ollie\.[^']+)':/gm))requi
 for(const [,key] of fs.readFileSync("dist/index.html","utf8").matchAll(/'(brett\.tamedog\.[^']+)'/g))required.add(key);
 const camDictionary=fs.readFileSync("dist/index.html","utf8").match(/const camTripLines=\{([\s\S]*?)\n\};/)[1];
 for(const [,key] of camDictionary.matchAll(/^[ \t]*'(cam\.trip\.[^']+)':/gm))required.add(key);
+const kelsieDict=fs.readFileSync('dist/index.html','utf8').match(/const KELSIE_LINES=\{([^\n]+)\};/)[1];
+for(const [,key] of kelsieDict.matchAll(/(?:^|,)([a-zA-Z]+):'/g))required.add('kelsie.'+key);
 const input=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
 const rows=(Array.isArray(input)?input:input.values);
 assert.deepEqual(rows[0],['Stable key','Area / speaker','Type','In-game wording','Substitutions (leave intact)'],'Read only Live Dialogue!A4:E500');

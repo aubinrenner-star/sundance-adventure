@@ -1,15 +1,17 @@
 'use strict';
 const S=SnowCannon,$=id=>document.getElementById(id),canvas=$('screen'),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
+const QUEST=typeof location!=='undefined'&&typeof parent!=='undefined'&&parent!==window?new URLSearchParams(location.search).get('quest'):null,SESSION=QUEST?new URLSearchParams(location.search).get('session'):null;
+let questSent=false;function questResult(result){if(QUEST&&!questSent){questSent=true;parent.postMessage({type:'sundance-kelsie-result',session:SESSION,result},location.origin)}}
 const MODE=typeof location!=='undefined'&&new URLSearchParams(location.search).get('aim')==='slide'?'slide':'pivot';
 const KEY=MODE==='pivot'?'snow-cannon-pivot-record-v1':'snow-cannon-demo-record-v1';
 const CHECKPOINT_KEY=KEY+'-checkpoint';let resume=null;try{resume=S.checkpoint(JSON.parse(localStorage.getItem(CHECKPOINT_KEY)||'null'))}catch{}
-let state=S.create(MODE,resume),last=performance.now(),shown='',menuOpen=false,menuCursor=0,introCursor=0,best=S.record(null),banked=false,earned=0,lastHud='',lastHint='',savedWave=state.checkpoint.wave;
+let state=S.create(MODE,QUEST?null:resume),last=performance.now(),shown='',menuOpen=false,menuCursor=0,introCursor=0,best=S.record(null),banked=false,earned=0,lastHud='',lastHint='',savedWave=state.checkpoint.wave;
 try{best=S.record(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{}
 const blake=new Image();blake.src='assets/blake.png';
-function saveCheckpoint(){try{localStorage.setItem(CHECKPOINT_KEY,JSON.stringify(state.checkpoint))}catch{}savedWave=state.checkpoint.wave}
-function reset(fresh=false){state=S.create(MODE,fresh?null:state.checkpoint);banked=false;earned=0;shown='';menuOpen=false;introCursor=0;saveCheckpoint();updatePanel()}
+function saveCheckpoint(){if(QUEST){savedWave=state.checkpoint.wave;return}try{localStorage.setItem(CHECKPOINT_KEY,JSON.stringify(state.checkpoint))}catch{}savedWave=state.checkpoint.wave}
+function reset(fresh=false){state=S.create(MODE,QUEST||fresh?null:state.checkpoint);banked=false;earned=0;shown='';menuOpen=false;introCursor=0;saveCheckpoint();updatePanel()}
 function start(){if(!blake.complete||!blake.naturalWidth)return;S.start(state);last=performance.now();shown='';updatePanel()}
-function bank(){if(banked)return;banked=true;let r=S.bankRecord(best,state.score);earned=r.earned;best={best:r.best,demoCoins:r.demoCoins,sunDollars:r.sunDollars};try{localStorage.setItem(KEY,JSON.stringify(best))}catch{}}
+function bank(){if(QUEST)return;if(banked)return;banked=true;let r=S.bankRecord(best,state.score);earned=r.earned;best={best:r.best,demoCoins:r.demoCoins,sunDollars:r.sunDollars};try{localStorage.setItem(KEY,JSON.stringify(best))}catch{}}
 function updatePanel(){if(menuOpen)return;let o=$('overlay');if(shown===state.phase)return;shown=state.phase;o.hidden=state.phase==='play';o.classList.toggle('full-screen',state.phase==='finish');
  if(state.phase==='intro'){const choices=state.checkpoint.wave>1?['Continue wave '+state.checkpoint.wave,'Start over']:['Start'];o.innerHTML='<div class="panel"><h1>SNOW CANNON</h1><p>Improve the snow before the patches reach the base.</p><p class="secondary">'+(MODE==='pivot'?'← → Tilt':'← → Move')+' · Hold A to spray.<br>Dirt and grass: 1 hit. Ice: 2. Rock: 3.</p>'+choices.map((label,i)=>'<div class="pick-row '+(introCursor===i?'current':'')+'">'+(introCursor===i?'▶ ':'　')+label+'</div>').join('')+'</div>'}
  if(state.phase==='finish'){bank();o.innerHTML='<section class="panel full finish-panel"><div class="topline"><span class="title">SNOW REPORT</span></div><div class="scorecard"><div><span>Patches covered</span><span>'+state.cleared+'</span></div><div><span>Waves cleared</span><span>'+state.wavesCleared+'</span></div><div class="score-total"><span>SCORE / BEST</span><span>'+state.score+' / '+best.best+'</span></div><div class="run-stats"><span>WAVE <b>'+state.wave+'</b></span><span>ACCURACY <b>'+Math.round(state.hitCount/Math.max(1,state.shotCount)*100)+'%</b></span><span>TIME <b>'+(state.time/1000).toFixed(1)+'s</b></span><span>SUN DOLLARS <b>'+best.sunDollars+'</b></span></div>'+(earned?'<div class="nacho-record"><strong>NEW HIGH SCORE!</strong><span><img src="../assets/items/sundollar.png" alt="Sun Dollar"> +1 Sun Dollar</span></div>':'')+'<div class="score-reward"><span>'+(earned?'Snow record!':'Try again!')+'</span><span>A · Retry wave '+state.checkpoint.wave+'</span></div></div><div class="mini">Snow only · Demo records</div></section>'}
@@ -67,7 +69,7 @@ function render(){
 function drawMenu(){let o=$('overlay');o.hidden=false;o.classList.remove('full-screen');o.innerHTML='<div class="panel"><h1>MENU</h1>'+['Resume','Retry wave '+state.checkpoint.wave,'Instructions','Leave'].map((l,i)=>'<div class="pick-row '+(i===menuCursor?'current':'')+'">'+(i===menuCursor?'▶ ':'　')+l+'</div>').join('')+'<p class="secondary">A select · B back</p></div>'}
 function closeMenu(){menuOpen=false;state.held.clear();last=performance.now();shown='';updatePanel()}
 function toggleMenu(){if(menuOpen){closeMenu();return}if(state.phase!=='play')return;menuOpen=true;menuCursor=0;state.held.clear();drawMenu()}
-function control(k,down){if(menuOpen){if(!down)return;if(k==='b')closeMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawMenu()}else if(k==='a'){if(menuCursor===0)closeMenu();else{let again=menuCursor===1;reset();if(again)start()}}return}
+function control(k,down){if(QUEST&&down&&state.phase==='finish'&&k==='b'){questResult('quit');return}if(QUEST&&down&&menuOpen&&menuCursor===3&&k==='a'){questResult('quit');return}if(menuOpen){if(!down)return;if(k==='b')closeMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawMenu()}else if(k==='a'){if(menuCursor===0)closeMenu();else{let again=menuCursor===1;reset();if(again)start()}}return}
  if(state.phase==='intro'&&down){if(state.checkpoint.wave>1&&['up','down'].includes(k)){introCursor=1-introCursor;shown='';updatePanel();return}if(k==='a'){if(introCursor===1)reset(true);start();return}}
  if(down&&k==='b'&&state.phase==='finish'){reset();return}
  if(down&&k==='a'&&state.phase==='finish'){reset();start();return}
@@ -88,4 +90,6 @@ function observeArcadeAudio(){
  for(const [key,event] of Object.entries(counters)){const n=Number(current[key])||0;if(n>audioCounters[key])globalThis.SundanceAudio?.effect(event);audioCounters[key]=n}
  if(phase!==audioPhase&&transitions[phase])globalThis.SundanceAudio?.effect(transitions[phase]);audioPhase=phase;
 }
-function frame(t){let dt=Math.min(60,Math.max(0,t-last));last=t;if(!menuOpen)S.tick(state,dt);observeArcadeAudio();if(savedWave!==state.checkpoint.wave)saveCheckpoint();updatePanel();render();requestAnimationFrame(frame)}updatePanel();requestAnimationFrame(frame);
+function frame(t){let dt=Math.min(60,Math.max(0,t-last));last=t;if(!menuOpen)S.tick(state,dt);if(QUEST&&state.wavesCleared>=1){state.phase='finish';questResult('won');return}observeArcadeAudio();if(savedWave!==state.checkpoint.wave)saveCheckpoint();updatePanel();render();requestAnimationFrame(frame)}updatePanel();requestAnimationFrame(frame);
+
+if(QUEST){window.addEventListener('message',e=>{let m=e.data;if(e.source!==parent||e.origin!==location.origin||m?.session!==SESSION)return;if(m.type==='sundance-kelsie-key')control(m.key,m.down!==false)});parent.postMessage({type:'sundance-kelsie-ready',session:SESSION},location.origin)}
