@@ -61,7 +61,7 @@ assert.ok(normal('bookState===2 && !foundItems.book && foundItems.aubinIdQuest &
 normal("select();close();aubinTalk()");
 assert.notEqual(normal("dialogue[0]"),normal('dialogueText("bookOffer.line.4")'));
 normal=boot().run;
-normal("enter('giftInterior',119,111);close();select();close();openGiftBrowse('gifts');cursor=browseList().findIndex(i=>i.id==='gift-playing-cards');select();select();select()");
+normal("enter('giftInterior',119,111);close();select();close();openGiftBrowse('gifts');cursor=browseList().findIndex(i=>i.id==='gift-playing-cards');select();select();select();select();select()");
 assert.ok(normal("foundItems['aubin-id'] && purchased['gift-playing-cards'] && coins===0"));
 normal("close();enter('cafe',104,137);aubinTalk();select();select();cursor=1;select()");
 assert.ok(normal("area==='cafe' && foundItems.aubinIdReturned && !foundItems.aubinOwlVisit"));

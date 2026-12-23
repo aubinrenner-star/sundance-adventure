@@ -147,7 +147,7 @@ globalThis.SundanceAudio?.scene('mandan');
  const keys={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'a',z:'a',x:'b',Escape:'b',m:'menu'};
  document.addEventListener('keydown',e=>{if(keys[e.key]){e.preventDefault();if(!e.repeat)press(keys[e.key])}});
  for(const b of document.querySelectorAll('[data-key]'))b.addEventListener('pointerdown',e=>{e.preventDefault();press(b.dataset.key)});
- function tick(t){let dt=Math.min(50,Math.max(0,t-last));last=t;if(state==='play')update(s,dt);else if(state==='celebrate'){celebration=Math.min(2600,celebration+dt)}render();requestAnimationFrame(tick)}
+ function tick(t){globalThis.SundanceAudio?.state?.(state);let dt=Math.min(50,Math.max(0,t-last));last=t;if(state==='play')update(s,dt);else if(state==='celebrate'){celebration=Math.min(2600,celebration+dt)}render();requestAnimationFrame(tick)}
  if(embedded){
   state='loading';overlay.hidden=false;overlay.innerHTML='<div class="panel"><h1>MANDAN HIKE</h1><p>Getting your gear ready…</p></div>';setHint('Mandan Hike · Loading gear');
   window.addEventListener('message',e=>{const m=e.data;if(e.source!==window.parent||e.origin!==location.origin||!m)return;

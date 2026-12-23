@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#a9c4ca"><title>Carve Runner • Sundance</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@font-face{font-family:MonogramExtended;src:url('monogram-extended.ttf') format('truetype');font-display:swap}
+body{margin:0;height:100dvh;display:grid;place-items:center;background:#a9c4ca;color:#233749;font:bold 14px monospace;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{width:min(100vw,62dvh,448px);container-type:inline-size;background:#f2e9cf;border-radius:6% 6% 16% 6%;box-shadow:inset 0 -8px #c6bda9,0 14px 0 #809fa8;padding-bottom:4cqw}
+header,footer,section{display:flex;align-items:center;justify-content:space-between}
+header{margin:0 6%;height:10cqw;letter-spacing:.08em;font:900 italic 5cqw Arial}
+small{font:bold 2.8cqw monospace;letter-spacing:.12em}
+figure{margin:0 4%;background:#233749;padding:5%;border-radius:4cqw 4cqw 9cqw 4cqw;box-shadow:0 3px white}
+.screen{position:relative;overflow:hidden;box-shadow:0 0 0 4px #142434;container-type:inline-size}
+.screen>canvas{display:block;width:100%;image-rendering:pixelated;aspect-ratio:160/144;background:#d8e8ec}
+aside{color:#fff3d7;text-align:center;margin:4cqw 0 0;font:clamp(16px,5cqw,24px)/1 MonogramExtended,monospace;height:2em;display:flex;align-items:center;justify-content:center}
+section{margin:4cqw 6cqw 3cqw}
+nav{display:grid;grid-template-columns:repeat(3,12cqw);filter:drop-shadow(0 1.3cqw #111e2b)}
+button,i{border:none;background:#25262a;color:#a2a4a5;font:bold 4cqw monospace;border-radius:1cqw;height:12cqw;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+i{border-radius:0;display:grid;place-items:center}
+article{display:flex;gap:4cqw;transform:rotate(-22deg)}
+article button{background:#79273e;color:#fff2cf;border-radius:50%;width:17cqw;height:17cqw;box-shadow:-1cqw 1.3cqw #481725,inset 0 1cqw #a94960;font:900 7cqw Arial;transform:rotate(22deg)}
+.on{filter:brightness(.72);translate:0 1cqw}
+footer{margin:0 8%;height:10cqw;padding-bottom:3cqw}
+footer button{height:7cqw;width:21cqw;border-radius:5cqw;font:400 5cqw/1 MonogramExtended,monospace;background:#607581;color:white;box-shadow:0 3px #354855}
+.blank{visibility:hidden;pointer-events:none}
+#ui{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:6.1cqw/1 MonogramExtended,monospace;color:#253747}
+.panel{pointer-events:auto;background:#fffdf1;border:4px double #233749;width:92%;padding:4cqw;display:grid;gap:2.2cqw;box-shadow:0 3px #192a39}
+.panel h1{font:inherit;font-size:8.7cqw;margin:0;border-bottom:1px solid;padding-bottom:1.4cqw;white-space:nowrap}
+.panel p{margin:0}
+.panel button{border-radius:0;background:#e2eee1;color:#233749;font:6.5cqw/1 MonogramExtended,monospace;text-align:left;padding:1.3cqw;height:auto;min-height:10cqw;border:1px solid #80958a}
+.panel button.selected{background:#b6d6ac}.panel .muted{font-size:5cqw;color:#526777}
+button:focus-visible{outline:2px solid #e8b64f;outline-offset:1px}
+</style></head>
+<body><main><header>▲ SUNDANCE <small>● SNOW CLUB</small></header>
+<figure><div class="screen"><canvas id="screen" width="320" height="288" aria-label="Carve Runner snowboarding challenge"></canvas><div id="ui"></div></div><aside id="hint" aria-live="polite">D-pad carve/duck · A hop · Swipe turn</aside></figure>
+<section><nav aria-label="D-pad"><i class="blank"></i><button data-k="up" aria-label="Up">▲</button><i class="blank"></i><button data-k="left" aria-label="Left: Carve">◀</button><i>●</i><button data-k="right" aria-label="Right: Carve">▶</button><i class="blank"></i><button data-k="down" aria-label="Down: Duck">▼</button><i class="blank"></i></nav><article><button data-k="b" aria-label="B: Pause">B</button><button data-k="a" aria-label="A: Hop">A</button></article></section>
+<footer><small>CARVE LAB</small><button id="menu" aria-label="Menu">MENU</button><small>///////</small></footer></main>
+<script>
+'use strict';
+const c=document.querySelector('canvas'),g=c.getContext('2d');g.imageSmoothingEnabled=false;
+const P={sky:'#c9e1ed',snow:'#eef5fc',trail:'#f9fbfe',bank:'#c5daeb',edge:'#95b4cc',deep:'#28485a',dark:'#233749',gold:'#e8b64f',rose:'#a94960',steep:'#879eae',gap:'#526c80'};
+const art={};for(const n of ['snow-ground-1','snow-ground-2','snow-ground-3','snow-ground-4','pine-small','pine-medium','pine-tall','snow-boulder','snow-stump','rock','drift','log','snowboard','branch','banner','net','pole','skier','deer','turkey']){const im=new Image();im.src='assets/'+n+'.png';art[n]=im}
+const hint=document.getElementById?.('hint'),menu=document.getElementById?.('menu');
+menu?.addEventListener('click',()=>action('b'));
+const rider={left:new Image(),right:new Image(),down:new Image(),skid:new Image()};rider.left.src='rear-left.png';rider.right.src='rear-right.png';rider.down.src='rear-downhill.png';rider.skid.src='rear-wipeout.png';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=t=>t*t*(3-2*t);
+const length=540,finishAt=length*6,turnDirs=[-1,1,-1,1,-1];
+const segments=[];let wx=0,wy=0,yaw=0;
+for(let i=0;i<6;i++){segments.push({x:wx,y:wy,yaw,start:i*length,end:(i+1)*length,dir:turnDirs[i]||0});wx+=Math.sin(yaw)*length;wy+=Math.cos(yaw)*length;yaw+=(turnDirs[i]||0)*Math.PI/2}
+const hazards=[
+ {at:130,type:'rock',lane:.39},{at:285,type:'log',lane:0},{at:420,type:'branch',lane:0,side:-1},
+ {at:675,type:'pole',lane:-.43},{at:820,type:'gap',lane:0},{at:960,type:'banner',lane:0},
+ {at:1220,type:'snowboard',lane:0,side:-1},{at:1355,type:'deer',lane:0},{at:1495,type:'ledge',lane:1},
+ {at:1760,type:'drift',lane:0},{at:1905,type:'net',lane:0},{at:2044,type:'skier',lane:0},
+ {at:2300,type:'pole',lane:.38},{at:2455,type:'gap',lane:0},{at:2590,type:'branch',lane:0,side:1},
+ {at:2840,type:'turkey',lane:0},{at:2990,type:'ledge',lane:-1},{at:3110,type:'log',lane:0}
+];
+const stars=Array.from({length:48},(_,i)=>({at:70+i*66,lane:[-.65,0,.65,.33,-.33][i%5],got:false})).filter(s=>s.at<finishAt-45&&!hazards.some(h=>Math.abs(h.at-s.at)<32)&&s.at%length<length-62);
+const held=new Set();let mode='title',distance=0,speed=83,lane=0,vLane=0,lean=0,air=0,skid=false,lives=3,score=0,starCount=0,next=0,clean=0,queued=0,turnGlow=0,camYaw=0,camFrom=0,turnTime=0,inv=0,toast='',toastTime=0,bits=[],best=0;
+try{best=Number(localStorage.getItem('sundance-carve-runner-v2-best'))||0}catch{}
+function segmentAt(d){return segments[clamp(Math.floor(d/length),0,segments.length-1)]}
+function worldAt(d){let s=segmentAt(d),t=d-s.start;return {x:s.x+Math.sin(s.yaw)*t,y:s.y+Math.cos(s.yaw)*t,yaw:s.yaw}}
+function start(){mode='play';distance=0;speed=83;lane=0;vLane=0;lean=0;air=0;skid=false;lives=3;score=0;starCount=0;next=0;clean=0;queued=0;turnGlow=0;camYaw=camFrom=0;turnTime=0;inv=0;toast='COLLECT STARS';toastTime=.8;bits=[];held.clear();stars.forEach(s=>s.got=false);hazards.forEach(s=>{s.done=false;delete s.board;delete s.warned})}
+function show(text,t=.75){toast=text;toastTime=t}
+function burst(dir,n){for(let i=0;i<n;i++)bits.push({x:160+lane*90,y:248,vx:-dir*(10+Math.random()*45),vy:8+Math.random()*38,t:.2+Math.random()*.35})}
+function hop(){if(mode==='play'&&air<=0){air=.86;skid=false;show('HOP!',.38);burst(1,5)}}
+function swipe(dir){if(mode!=='play')return;const at=(next+1)*length;if(next<turnDirs.length&&at-distance<=155&&at-distance>=-1){queued=dir;show(dir===turnDirs[next]?'TURN READY':'WRONG WAY! SWIPE '+(turnDirs[next]<0?'LEFT':'RIGHT'),.6)}else show('WAIT FOR THE CLIFF',.43)}
+function action(k){if(k==='heel')swipe(-1);else if(k==='toe')swipe(1);else if(k==='a'){if(mode==='title'||mode==='over'||mode==='done')start();else if(mode==='pause')mode='play';else hop()}else if(k==='b'){if(mode==='play'){mode='pause';held.clear()}else if(mode==='pause')mode='play';else if(mode==='over'||mode==='done')start()}}
+const keys={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',q:'heel',Q:'heel',e:'toe',E:'toe',a:'a',A:'a',' ':'a',Enter:'a',b:'b',B:'b',Escape:'b'};
+window.addEventListener('keydown',ev=>{const k=keys[ev.key];if(!k)return;ev.preventDefault();if(['left','right','down'].includes(k)){if(ev.shiftKey&&k!=='down'){if(!ev.repeat)swipe(k==='left'?-1:1)}else held.add(k)}else if(!ev.repeat)action(k)});
+window.addEventListener('keyup',ev=>held.delete(keys[ev.key]));window.addEventListener('blur',()=>{held.clear();if(mode==='play')mode='pause'});
+for(const b of document.querySelectorAll('[data-k]')){const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList?.add('on');if(['left','right','down'].includes(k))held.add(k);else action(k)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{held.delete(k);b.classList?.remove('on')})}
+let gesture=null;c.addEventListener('pointerdown',e=>{e.preventDefault();gesture={id:e.pointerId,x:e.clientX,y:e.clientY,used:false};c.setPointerCapture(e.pointerId);if(mode==='title'||mode==='over'||mode==='done'){start();gesture.used=true}});
+c.addEventListener('pointermove',e=>{if(!gesture||gesture.id!==e.pointerId||gesture.used)return;let dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;if(Math.abs(dx)>=25&&Math.abs(dx)>Math.abs(dy)*.9){gesture.used=true;swipe(dx<0?-1:1)}});
+c.addEventListener('pointerup',e=>{if(gesture?.id===e.pointerId){if(!gesture.used){let dx=e.clientX-gesture.x;if(Math.abs(dx)>=25)swipe(dx<0?-1:1)}gesture=null}});c.addEventListener('pointercancel',()=>{gesture=null});
+function height(){return air>0?Math.sin(Math.PI*air/.86):0}
+function movingLane(h){return h.type==='snowboard'&&h.board?h.board.lane:['deer','skier','turkey'].includes(h.type)?Math.sin((distance-h.at)*.018+1.3)*.58:h.lane}
+function hazardDistance(h){return h.type==='snowboard'&&h.board?h.board.d:h.at}
+// The runaway board starts upslope and streaks diagonally downhill PAST Blake.
+// Its warning begins before launch; its world speed is independent from Blake's.
+function boardCue(h){
+ if(h.done||h.board?.crossed)return '';
+ if(!h.board)return h.at-distance<135?'LOOSE BOARD '+(h.side<0?'FROM LEFT':'FROM RIGHT'):'';
+ const b=h.board,eta=(distance-b.d)/Math.max(1,b.speed-speed);
+ return eta<=.48?'A HOP NOW!':'BOARD COMING FAST';
+}
+function updateBoard(h,old,dt){
+ if(h.done)return;
+ if(!h.board){if(distance<h.at-45)return;
+  h.board={d:old-83,lane:1.48*h.side,age:0,speed:245};
+ }
+ const b=h.board,oldRel=b.d-old,oldLane=b.lane;
+ b.age+=dt;b.d+=b.speed*dt;b.lane=h.side*(1.48-2.96*clamp(b.age/1.18,0,1));
+ const rel=b.d-distance;
+ // Swept collision at the precise frame crossing, not a nominal trail tile.
+ if(oldRel<=0&&rel>=0&&!b.crossed){
+  b.crossed=true;const t=clamp(-oldRel/Math.max(.001,rel-oldRel),0,1),crossLane=oldLane+(b.lane-oldLane)*t;
+  if(Math.abs(lane-crossLane)<.32){
+   if(height()>.30){score+=70;show('BOARD CLEARED +70');burst(h.side,12)}
+   else hit('JUMP THE LOOSE BOARD!');
+  }else show('BOARD MISSED YOU',.7)
+ }
+ // It remains visible racing down the slope, then clears the side of the trail.
+ if(b.age>1.18||rel>240){h.done=true}
+}
+
+function end(won){mode=won?'done':'over';held.clear();best=Math.max(best,score);try{localStorage.setItem('sundance-carve-runner-v2-best',String(best))}catch{}}
+function hit(msg){if(inv>0)return;show(msg,1.15);lives--;speed=49;lane=0;vLane=0;air=0;skid=false;inv=.9;burst(-1,15);if(lives<=0)end(false)}
+const fullJump=['log','gap','drift'],duckTypes=['branch','net','banner'];
+function resolveHazard(h){
+ if(h.type==='snowboard')return;h.done=true;let side=movingLane(h),jump=height()>.30;
+ if(fullJump.includes(h.type)){if(!jump)hit('HOP OVER '+h.type.toUpperCase());else{score+=40;show('NICE HOP +40')}}
+ else if(duckTypes.includes(h.type)){if(!skid)hit('DUCK UNDER '+h.type.toUpperCase());else{score+=40;show('CLEAN DUCK +40')}}
+ else if(h.type==='ledge'){if(lane*h.lane>.37)hit('KEEP OFF THE LEDGE');else{score+=25;show('SAFE LINE +25')}}
+ else if(Math.abs(lane-side)<.24&&(!['rock','turkey'].includes(h.type)||!jump))hit('OUCH! '+h.type.toUpperCase())
+}
+function update(dt){
+ let old=distance;air=Math.max(0,air-dt);skid=held.has('down')&&air<=0;
+ inv=Math.max(0,inv-dt);turnGlow=Math.max(0,turnGlow-dt);toastTime=Math.max(0,toastTime-dt);
+ let steer=Number(held.has('right'))-Number(held.has('left')),wish=steer*(skid?.63:1.40);
+ vLane+=(wish-vLane)*Math.min(1,dt*(steer?7:4.5));lane=clamp(lane+vLane*dt,-.91,.91);lean+=(clamp(vLane*.75,-1,1)-lean)*Math.min(1,dt*8);
+ let targetSpeed=(84+35*distance/finishAt)*(skid?.70:1);
+ speed+=(targetSpeed-speed)*Math.min(1,dt*1.7);distance+=speed*dt;
+ for(const s of stars)if(!s.got&&Math.abs(s.at-distance)<12&&Math.abs(s.lane-lane)<.22){s.got=true;starCount++;score+=20;show('+1 STAR',.3);burst(steer||1,4)}
+ for(const h of hazards){if(h.type==='snowboard')updateBoard(h,old,dt);else if(!h.done&&old<=h.at&&distance>=h.at)resolveHazard(h);if(mode!=='play')return}
+ if(next<turnDirs.length&&distance>=(next+1)*length){
+  const correct=queued===turnDirs[next];camFrom=segments[next].yaw;turnTime=.38;turnGlow=.5;
+  if(correct){clean++;score+=100;show('CLEAN TURN +100');burst(turnDirs[next],13)}
+  else hit('MISSED TURN!');
+  queued=0;next++;lane=clamp(lane*.48,-.85,.85);vLane*=.4;if(mode!=='play')return
+ }
+ const goal=segmentAt(distance).yaw;
+ if(turnTime>0){turnTime=Math.max(0,turnTime-dt);camYaw=camFrom+(goal-camFrom)*ease(1-turnTime/.38)}else camYaw=goal;
+ if(distance>=finishAt)end(true);
+ for(const p of bits){p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt}bits=bits.filter(p=>p.t>0)
+}
+// Real world-space right-angle legs and corner platforms. Transform all geometry around
+// the rider and ease the camera yaw through each 90-degree heading change.
+function transform(w){let p=worldAt(distance),dx=w.x-p.x,dy=w.y-p.y;return {x:dx*Math.cos(camYaw)-dy*Math.sin(camYaw),z:dx*Math.sin(camYaw)+dy*Math.cos(camYaw)}}
+function projected(p){let q=1/(1+p.z/118);return {x:160+p.x*1.62*q,y:43+q*216,q}}
+function clipNear(points){let out=[];for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length],ok=a.z>=-24,ok2=b.z>=-24;if(ok)out.push(a);if(ok!==ok2){let t=(-24-a.z)/(b.z-a.z);out.push({x:a.x+(b.x-a.x)*t,z:-24})}}return out}
+function poly(pts,col){if(pts.length<3)return;g.fillStyle=col;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(Math.round(x),Math.round(y)):g.moveTo(Math.round(x),Math.round(y)));g.closePath();g.fill()}
+let tilePattern=null;
+function worldPoly(pts,col,drop=0){const q=clipNear(pts.map(transform)).map(projected);if(q.length<3)return;poly(q.map(p=>[p.x,p.y+drop*p.q]),col);
+ if((col===P.trail||col==='#edf5fc')&&art['snow-ground-1'].complete&&art['snow-ground-1'].naturalWidth&&g.createPattern){tilePattern ||= g.createPattern(art['snow-ground-1'],'repeat');if(tilePattern){g.fillStyle=tilePattern;g.globalAlpha=.42;g.fill();g.globalAlpha=1}}
+}
+function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
+function txt(s,x,y,col=P.dark,size=13,align='left'){g.fillStyle=col;g.font=size+'px MonogramExtended, monospace';g.textAlign=align;g.fillText(s,x,y)}
+function offset(p,x){return {x:p.x+Math.cos(p.yaw)*x,y:p.y-Math.sin(p.yaw)*x}}
+function quad(a,b,low,high){return [offset(a,low),offset(a,high),offset(b,high),offset(b,low)]}
+function worldOn(s,t){return {x:s.x+Math.sin(s.yaw)*t,y:s.y+Math.cos(s.yaw)*t,yaw:s.yaw}}
+function pointOn(d,lane=0){return offset(worldAt(d),lane*62)}
+function projectPoint(w){let t=transform(w);return t.z>=-21?projected(t):null}
+function sprite(name,x,y,w,h){const im=art[name];if(!im?.complete||!im.naturalWidth)return false;g.imageSmoothingEnabled=false;g.drawImage(im,Math.round(x-w/2),Math.round(y-h),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));return true}
+function pine(x,y,q,variant){let name=['pine-small','pine-medium','pine-tall'][variant%3],im=art[name],h=(34+variant%3*8)*q,w=h*(im?.naturalWidth&&im?.naturalHeight?im.naturalWidth/im.naturalHeight:.85);sprite(name,x,y,w,h)}
+function star(x,y,r){const a=[];for(let j=0;j<10;j++){let ang=j*Math.PI/5-Math.PI/2,d=j%2?r*.43:r;a.push([x+Math.cos(ang)*d,y+Math.sin(ang)*d])}poly(a,P.deep);poly(a.map(([u,v])=>[x+(u-x)*.78,y+(v-y)*.78]),P.gold)}
+// Approved single transparent aspen: 76×56; trunk foot is near (10,55),
+// branch tip near x=74. One grounded trunk at either side, never a two-trunk arch.
+function drawAspen(side,x,y,s){
+ const im=art.branch;
+ if(im?.complete&&im.naturalWidth&&im.naturalHeight){
+   const crop=Math.round(im.naturalWidth*16/76),w=17*s,h=60*s;
+   g.save();g.translate(Math.round(x),Math.round(y));if(side>0)g.scale(-1,1);
+   g.drawImage(im,0,0,crop,im.naturalHeight,Math.round(-w*.62),Math.round(-h),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));g.restore();
+ }
+}
+function drawAspenBranch(h){
+ const w=worldAt(h.at),l=projectPoint(offset(w,-66)),r=projectPoint(offset(w,66));if(!l||!r)return;
+ const im=art.branch;if(!im?.complete||!im.naturalWidth)return;
+ const a=h.side<0?l:r,b=h.side<0?r:l,wide=Math.abs(b.x-a.x),s=a.q;
+ // Root the native trunk on the outside bank. The tip reaches the opposite
+ // contact line; mirror it for right-side branches. 68px near height puts
+ // the snowy arch in the standing upper body zone, above the sitting pose.
+ const drawW=wide*76/64,drawH=68*s;
+ g.save();g.translate(Math.round(a.x),Math.round(a.y));if(h.side>0)g.scale(-1,1);
+ g.imageSmoothingEnabled=false;
+ g.drawImage(im,Math.round(-drawW*10/76),Math.round(-drawH),Math.max(1,Math.round(drawW)),Math.max(1,Math.round(drawH)));
+ g.restore();
+}
+function drawHaz(h){
+ if(h.type==='snowboard'){
+  if(!h.board)return;let p=projectPoint(pointOn(h.board.d,h.board.lane));if(!p)return;
+  const {x,y,q}=p;g.save();g.translate(Math.round(x),Math.round(y-3*q));g.rotate(-h.side*.48);
+  if(!sprite('snowboard',0,0,32*q,11*q))sprite('snow-boulder',0,0,13*q,10*q);
+  g.restore();
+  // Powder streak behind the speeding board.
+  for(let i=1;i<=4;i++)rect(x+h.side*i*4*q,y+i*2*q,Math.max(1,5*q),Math.max(1,q),'#ffffff');
+  return
+ }
+ if(h.type==='branch'){drawAspenBranch(h);return}
+ let q=projectPoint(pointOn(h.at,movingLane(h)));if(!q)return;let {x,y}=q,s=q.q,k=h.type;
+ if(fullJump.includes(k)||duckTypes.includes(k)||k==='ledge'){
+   const w=worldAt(h.at),a=worldAt(h.at-7),b=worldAt(h.at+7);
+   if(k==='gap'){
+     worldPoly(quad(worldAt(h.at-10),worldAt(h.at+10),-61,61),P.gap);
+     worldPoly(quad(worldAt(h.at-13),worldAt(h.at-8),-61,61),'#bfd3e1');
+     worldPoly(quad(worldAt(h.at+8),worldAt(h.at+13),-61,61),'#dceaf4');
+   }else if(k==='ledge'){
+     let lo=h.lane>0?25:-61,hi=h.lane>0?61:-25;worldPoly(quad(worldAt(h.at-16),worldAt(h.at+16),lo,hi),P.gap);
+     worldPoly(quad(worldAt(h.at-19),worldAt(h.at-15),lo,hi),'#bfd3e1');
+   }else{
+     let l=projectPoint(offset(w,-59)),r=projectPoint(offset(w,59));if(!l||!r)return;
+     let wide=Math.abs(r.x-l.x),center=(r.x+l.x)/2,base=(r.y+l.y)/2;
+     let tall=duckTypes.includes(k)?38*s:k==='drift'?19*s:12*s;
+     if(!sprite(k,center,base,Math.max(5,wide),Math.max(3,tall)))sprite('snow-boulder',center,base,10*s,9*s);
+   }return
+ }
+ let sizes={rock:[23,18],snowboard:[29,10],pole:[13,52],skier:[16,33],deer:[36,25],turkey:[25,21]},z=sizes[k]||[18,18],name=k;
+ if(!sprite(name,x,y,z[0]*s,z[1]*s))sprite('snow-boulder',x,y,14*s,13*s);
+}
+function draw(){
+ const W=320,H=288;
+ rect(0,0,W,H,P.snow);
+ // Sundance source tiles repeat across the powder field; actual pixel textures and
+ // perspective trees provide continuity with the main mountain game.
+ for(let y=40;y<H;y+=32)for(let x=0;x<W;x+=32){const n=1+((x/32+Math.floor(y/32))%4),im=art['snow-ground-'+n];if(im?.complete&&im.naturalWidth)g.drawImage(im,x,y,32,32)}
+ rect(0,0,W,73,P.sky);
+ poly([[0,48],[17,41],[32,27],[44,29],[59,42],[68,37],[82,23],[93,17],[101,22],[115,38],[125,35],[145,11],[157,18],[169,33],[182,24],[191,30],[207,46],[223,34],[235,20],[248,29],[265,42],[279,25],[294,35],[320,48],[320,74],[0,74]],'#b7cdda');
+ poly([[0,51],[32,27],[44,29],[59,42],[42,36],[33,33],[24,43],[16,45]],'#edf5fc');
+ poly([[98,23],[115,38],[125,35],[145,11],[157,18],[169,33],[154,26],[146,20],[136,32],[119,48]],'#edf5fc');
+ poly([[223,34],[235,20],[248,29],[265,42],[246,35],[236,27],[224,39]],'#edf5fc');
+ for(let i=0;i<10;i++){let x=i*38-11,im=art['pine-small'];if(im?.complete&&im.naturalWidth)sprite(i%2?'pine-small':'pine-medium',x,74,19,22)}
+ // Trail stays a snow corridor with soft blue banks and a real steep edge.
+ let strips=[];
+ for(const s of segments){if(s.end<distance-115||s.start>distance+760)continue;for(let t=0;t<length;t+=18){let a=worldOn(s,t),b=worldOn(s,Math.min(length,t+18)),z=(transform(a).z+transform(b).z)/2;if(z< -85||z>770)continue;strips.push({a,b,z,alt:Math.floor((s.start+t)/36)%2})}
+ if(s.dir&&s.end>distance-110&&s.end<distance+760){const w=worldOn(s,length),z=transform(w).z;strips.push({a:worldOn(s,length-61),b:worldOn(s,length+61),z,corner:true})}}
+ strips.sort((a,b)=>b.z-a.z);
+ for(const {a,b,alt,corner} of strips){
+   worldPoly(quad(a,b,-65,65),P.steep,13);
+   worldPoly(quad(a,b,-65,65),'#a9bfce',5);
+   worldPoly(quad(a,b,-62,62),corner?P.trail:alt?P.trail:'#edf5fc');
+   worldPoly(quad(a,b,-62,-52),P.bank);worldPoly(quad(a,b,52,62),P.bank);
+   worldPoly(quad(a,b,-60,-56),'#d8e6f0');worldPoly(quad(a,b,56,60),'#d8e6f0');
+   if(!corner){worldPoly(quad(a,b,-62,-61),P.edge);worldPoly(quad(a,b,61,62),P.edge)}
+ }
+ // Small irregular packed-snow marks flow with the ground; no lane markings.
+ for(let d=Math.floor((distance+620)/26)*26;d>distance;d-=26){if(d<0||d>finishAt||d%length<60||d%length>length-60)continue;for(const side of [-1,1]){const off=side*(25+(Math.floor(d/26)%3)*9),q=projectPoint(offset(worldAt(d),off));if(q){rect(q.x,q.y,Math.max(1,4*q.q),Math.max(1,q.q),'#d3e3f0');rect(q.x+4*q.q,q.y+q.q,Math.max(1,2*q.q),1,'#e3edf5')}}}
+ if(next<turnDirs.length){let at=(next+1)*length,rem=at-distance;if(rem<540&&rem>0){let w=worldAt(at-38),q=projectPoint(w);if(q){let {x,y}=q,s=q.q;rect(x-2*s,y-36*s,4*s,38*s,'#6b6357');rect(x-28*s,y-43*s,56*s,19*s,P.dark);rect(x-26*s,y-41*s,52*s,15*s,P.gold);txt(turnDirs[next]<0?'← LEFT':'RIGHT →',x,y-30*s,P.dark,Math.max(8,17*s),'center')}}}
+ let props=[];
+ for(const h of hazards)if(!h.done&&(h.type!=='snowboard'||h.board)&&hazardDistance(h)>distance-22&&hazardDistance(h)<distance+620){let p=transform(pointOn(hazardDistance(h),movingLane(h)));props.push({h,z:p.z})}
+ for(const s of stars)if(!s.got&&s.at>distance-15&&s.at<distance+620){let p=transform(pointOn(s.at,s.lane));props.push({s,z:p.z})}
+ for(let d=Math.floor((distance+640)/58)*58;d>distance-40;d-=58){if(d<0||d>finishAt||d%length<78||d%length>length-76)continue;for(const side of [-1,1]){const i=Math.floor(d/58)+(side>0?1:0),w=offset(worldAt(d),side*(82+i%3*13));props.push({w,z:transform(w).z,variant:i%3,aspen:hazards.some(h=>h.type==='branch'&&Math.abs(d-h.at)<95&&Math.abs(d-h.at)>34),side});if(i%3===0){let w2=offset(worldAt(d+14),side*111);props.push({w:w2,z:transform(w2).z,variant:1})}if(i%4===0){let w3=offset(worldAt(d+12),side*73);props.push({w:w3,z:transform(w3).z,stump:true})}}}
+ props.sort((a,b)=>b.z-a.z);for(const o of props){if(o.h)drawHaz(o.h);else if(o.s){let q=projectPoint(pointOn(o.s.at,o.s.lane));if(q)star(q.x,q.y-6*q.q,Math.max(3,7*q.q))}else{let q=projectPoint(o.w);if(q){if(o.stump)sprite('snow-stump',q.x,q.y,14*q.q,14*q.q);else if(o.aspen)drawAspen(o.side,q.x,q.y,q.q);else pine(q.x,q.y,q.q,o.variant)}}}
+ for(const p of bits)rect(p.x,p.y,2,2,'#ffffff');
+ const x=160+lane*90,kind=skid?'skid':lean<-.16?'left':lean>.16?'right':'down',im=rider[kind],y=198-height()*29;
+ rect(x-8,256,16,3,'#abc4d7');if(inv<=0||Math.floor(inv*18)%2===0){if(im.complete&&im.naturalWidth)g.drawImage(im,Math.round(x-30),Math.round(y),60,64)}
+ rect(0,0,320,27,P.dark);txt('CARVE RUNNER',7,12,P.trail,18);txt('SCORE '+score,7,24,P.trail,16);txt('★ '+starCount+'  ♥ '+lives,313,12,P.gold,18,'right');txt('TURN '+clean+'/'+turnDirs.length,313,24,P.trail,16,'right');
+ if(mode==='play'){
+  let rem=(next+1)*length-distance,h=hazards.find(o=>!o.done&&o.type!=='snowboard'&&o.at>distance&&o.at-distance<104),board=hazards.find(o=>o.type==='snowboard'&&!o.done&&boardCue(o));
+  let cue=next<turnDirs.length&&rem<155?(queued===turnDirs[next]?'TURN READY':turnDirs[next]<0?'SWIPE ← HEEL':'SWIPE TOE →'):board?boardCue(board):h?fullJump.includes(h.type)?(h.at-distance<52?'A HOP NOW':'HOP AHEAD'):duckTypes.includes(h.type)?(h.type==='branch'?'HOLD ▼ DUCK ASPEN':'HOLD ▼ DUCK'):h.type==='ledge'?'NARROW TRAIL':'DODGE '+h.type.toUpperCase():'';
+  if(cue){rect(76,32,168,20,P.dark);txt(cue,160,47,P.trail,20,'center')}
+  if(toastTime>0){rect(65,57,190,18,P.dark);txt(toast,160,71,P.gold,19,'center')}
+ }
+ rect(8,277,96,5,P.edge);rect(8,277,96*clamp(distance/finishAt,0,1),5,P.gold);txt(skid?'DUCK':air>0?'AIR':lean<-.2?'HEEL':lean>.2?'TOE':'CARVE',312,282,P.deep,18,'right');
+ if(mode!=='play'){
+  rect(22,81,276,127,P.dark);rect(25,84,270,121,'#fffdf1');rect(28,87,264,115,'#eaf2ea');
+  txt(mode==='title'?'LOOSE BOOT':mode==='done'?'RUN COMPLETE':mode==='over'?'RUN ENDED':'PAUSED',160,109,P.dark,27,'center');
+  txt(mode==='title'?'CARVE RUNNER':mode==='done'||mode==='over'?'STARS '+starCount+' • SCORE '+score:'A / B TO RESUME',160,129,P.dark,22,'center');
+  txt(mode==='title'?'D-pad carve/duck. A hop.':mode==='done'||mode==='over'?'BEST '+best:'',160,151,P.dark,20,'center');
+  txt(mode==='title'?'Swipe at the cliff to turn.':mode==='done'||mode==='over'?'A / B TRY AGAIN':'',160,172,P.dark,20,'center');
+  txt(mode==='title'?'A TO START  •  Q/E turns on PC':'',160,192,P.deep,18,'center')
+ }
+ const caption=mode==='title'?'Loose Boot · Carve Runner':mode==='play'?'D-pad carve/duck · A hop · Swipe turn':mode==='pause'?'A / B: Resume':'A / B: Retry';
+ if(hint&&hint.textContent!==caption)hint.textContent=caption;
+}
+let last=performance.now();function loop(now){const dt=clamp((now-last)/1000,0,.05);last=now;if(mode==='play')update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script></body></html>

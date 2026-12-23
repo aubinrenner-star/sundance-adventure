@@ -110,6 +110,6 @@ function observeArcadeAudio(){
  const current=state,phase=state.phase,counters={"collected": "coin"},transitions={"escaped": "game-success", "caught": "game-fail"};
  if(audioPrevious!==current){audioPrevious=current;audioPhase=phase;audioCounters=Object.fromEntries(Object.keys(counters).map(k=>[k,Number(current[k])||0]));audioCue='';return}
  for(const [key,event] of Object.entries(counters)){const n=Number(current[key])||0;if(n>audioCounters[key])globalThis.SundanceAudio?.effect(event);audioCounters[key]=n}
- if(phase!==audioPhase&&transitions[phase])globalThis.SundanceAudio?.effect(transitions[phase]);audioPhase=phase;
+ if(phase!==audioPhase&&transitions[phase])globalThis.SundanceAudio?.effect(transitions[phase]);audioPhase=phase;globalThis.SundanceAudio?.state?.(phase);
 }
 function frame(t){if(!paused)M.tick(state,Math.min(80,t-last));last=t;observeArcadeAudio();renderOverlay();render();requestAnimationFrame(frame)}post('sundance-chase-ready');renderOverlay();requestAnimationFrame(frame);

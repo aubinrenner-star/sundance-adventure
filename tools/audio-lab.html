@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Audio lab</title>
+<style>body{font:14px/1.4 system-ui,sans-serif;margin:16px;max-width:900px;background:#fff;color:#111}fieldset{margin:0 0 12px}button,select,input{font:inherit;margin:2px}pre{background:#f2f2f2;padding:8px;overflow:auto;white-space:pre-wrap}</style></head><body>
+<h1>Sundance audio lab (developer only)</h1>
+<p>Serve the repository root (<code>python3 -m http.server</code>) and open <code>/tools/audio-lab.html</code>. Not part of the game. Test tones exist only in this tab and change no files. Volume changes here are saved on this device, as in the game.</p>
+<fieldset><legend>Setup</legend><button id="tones">Fill empty slots with test tones</button><button id="check">Check catalogue files</button><button id="stop">Stop all</button><button id="reset">Reset page</button></fieldset>
+<fieldset><legend>Game situation</legend>
+ <label>Scene <select id="scene"></select></label>
+ <label>Activity <select id="activity"><option>explore<option>lift<option>run<option>lesson<option>minigame<option>title</select></label>
+ <label>Riding with <input id="with" placeholder="rj, cam" size="10"></label><label>Talking to <input id="talking" size="8"></label>
+ <label>Area <input id="area" size="12"></label><label>Quest <input id="quest" placeholder="brett:active" size="12"></label><label>Phase <input id="phase" size="12"></label>
+ <button id="apply">Apply</button><div id="presets"></div></fieldset>
+<fieldset><legend>Sound effects and voice</legend><div id="effects"></div></fieldset>
+<fieldset><legend>iPod</legend><div id="songs"></div><button data-do="pauseIpod">Pause</button><button data-do="playIpod">Play / resume</button><button data-do="previousIpod">Previous</button><button data-do="nextIpod">Next</button><button data-do="stopIpod">Stop</button><button id="shuffle">Shuffle</button><button id="repeat">Repeat</button></fieldset>
+<fieldset><legend>Volume</legend><div id="volumes"></div></fieldset>
+<pre id="out"></pre><pre id="now"></pre>
+<script src="../dist/assets/audio/manifest.js"></script><script src="../dist/assets/audio/audio.js"></script>
+<script>
+'use strict';
+const A=SundanceAudio,M=SundanceAudioManifest,$=id=>document.getElementById(id);
+function tone(freq,seconds){const rate=8000,n=Math.round(rate*seconds),b=new DataView(new ArrayBuffer(44+n*2)),t=(o,s)=>[...s].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));
+ t(0,'RIFF');b.setUint32(4,36+n*2,true);t(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,rate,true);b.setUint32(28,rate*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);t(36,'data');b.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++){const edge=Math.min(1,i/200,(n-i)/200);b.setInt16(44+i*2,Math.sin(2*Math.PI*freq*i/rate)*5000*edge*(i%(rate/2)<rate/3?1:.3),true)}
+ return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+let n=0;const make=(title,seconds)=>{const id='tone-'+(++n);M.assets[id]={file:tone(220+(n*37)%660,seconds),title,artist:'Test tone'};return id};
+$('tones').onclick=()=>{
+ for(const k in M.scenes)M.scenes[k]??=make(k,3);
+ for(const k in M.effects)M.effects[k]??=make(k,.25);
+ for(const r of [...M.music,...M.ambience])if(!r.assets.length)r.assets=[make(r.id,r.loop===false?1:3)];
+ if(!M.playlist.length)for(const [i,list] of ['Chill','Snowboarding','Friends'].entries())M.playlist.push({id:'test-'+(i+1),asset:make('Test song '+(i+1),12),playlists:[list]});
+ A.unlock();A.refresh();songs()};
+function songs(){$('songs').replaceChildren(...A.playlist().map(t=>button(t.title,()=>A.playIpod(t.id))))}
+function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b}
+for(const k in M.scenes)$('scene').add(new Option(k,k));
+function apply(){A.scene($('scene').value);A.setContext({activity:$('activity').value,area:$('area').value,with:$('with').value.split(/[ ,]+/).filter(Boolean),talking:$('talking').value,quest:$('quest').value?[$('quest').value]:[]});A.state($('phase').value||'none')}
+$('apply').onclick=apply;
+const preset=(label,v)=>$('presets').append(button(label,()=>{for(const k of ['scene','activity','with','talking','area','quest','phase'])$(k).value=v[k]??(k==='scene'?'village':k==='activity'?'explore':'');apply()}));
+preset('Village',{});preset('Chairlift',{scene:'lift',activity:'lift'});preset('Run',{scene:'downhill',activity:'run',phase:'ride'});preset('Run with RJ',{scene:'downhill',activity:'run',with:'rj',phase:'ride'});preset('Final stretch',{scene:'downhill',activity:'run',phase:'final-stretch'});preset('Rob race',{scene:'rob-race',activity:'minigame',phase:'race'});preset('Patrol rescue',{scene:'downhill',activity:'run',phase:'rescue'});preset('Talk to Cam',{talking:'cam'});
+$('effects').replaceChildren(...Object.keys(M.effects).map(k=>button(k,()=>A.effect(k))));
+document.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>A[b.dataset.do]());
+$('shuffle').onclick=()=>A.setShuffle(!A.ipodState().shuffle);$('repeat').onclick=()=>A.setRepeat({off:'all',all:'one',one:'off'}[A.ipodState().repeat]);
+for(const k of ['masterVolume','musicVolume','ipodVolume','sfxVolume','ambienceVolume','voiceVolume']){const l=document.createElement('label'),i=document.createElement('input');i.type='range';i.min=0;i.max=1;i.step=.05;i.value=A.preferences()[k];i.oninput=()=>A.setPreferences({[k]:Number(i.value)});l.append(k+' ',i);$('volumes').append(l,document.createElement('br'))}
+$('volumes').append(button('Mute / unmute',()=>A.setPreferences({muted:!A.preferences().muted})));
+$('stop').onclick=()=>A.stopAll();$('reset').onclick=()=>location.reload();
+$('check').onclick=async()=>{const refs=[...Object.values(M.scenes),...Object.values(M.effects),...M.music.flatMap(r=>r.assets),...M.ambience.flatMap(r=>r.assets),...M.playlist.map(t=>t.asset||t.src)].flat().filter(Boolean),bad=[];
+ for(const ref of new Set([...refs,...Object.keys(M.assets)])){const f=M.assets[ref]?.file||ref;if(f.startsWith('blob:'))continue;try{const r=await fetch(new URL(f,new URL('../dist/assets/audio/',location.href)),{method:'HEAD'});if(!r.ok)bad.push(ref+' → '+f)}catch{bad.push(ref+' → '+f)}}
+ $('out').textContent=bad.length?'Missing files:\n'+bad.join('\n'):'All referenced files were found ('+new Set(refs).size+' references).'};
+setInterval(()=>{const s=A.status();$('now').textContent=JSON.stringify({music:s.activeTrack,ambience:s.ambience,effectsPlaying:s.activeEffects,fading:s.fading,context:s.context,ipod:s.ipod,missing:s.missing,recent:s.events.slice(-10).map(e=>e.what+': '+e.detail)},null,1)},400);
+songs();
+</script></body></html>

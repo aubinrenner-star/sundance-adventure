@@ -78,6 +78,6 @@ function observeArcadeAudio(){
  const current=state,phase=state.phase,counters={"caught": "score", "misses": "game-fail"},transitions={"finish": "run-complete"};
  if(audioPrevious!==current){audioPrevious=current;audioPhase=phase;audioCounters=Object.fromEntries(Object.keys(counters).map(k=>[k,Number(current[k])||0]));audioCue='';return}
  for(const [key,event] of Object.entries(counters)){const n=Number(current[key])||0;if(n>audioCounters[key])globalThis.SundanceAudio?.effect(event);audioCounters[key]=n}
- if(phase!==audioPhase&&transitions[phase])globalThis.SundanceAudio?.effect(transitions[phase]);audioPhase=phase;
+ if(phase!==audioPhase&&transitions[phase])globalThis.SundanceAudio?.effect(transitions[phase]);audioPhase=phase;globalThis.SundanceAudio?.state?.(phase);
 }
 function frame(t){let dt=Math.min(.06,Math.max(0,(t-last)/1000));if(!menuOpen)N.tick(state,dt);last=t;observeArcadeAudio();updatePanel();render();requestAnimationFrame(frame)}updatePanel();requestAnimationFrame(frame);

@@ -9,7 +9,7 @@ const layout=['leave','opponent','stock','discard','hand','actions'];
 const offsets=layout.map(id=>html.indexOf('id="'+id+'"'));
 assert.ok(offsets.every((p,i)=>p>=0&&(!i||p>offsets[i-1])),'Update fixture to match changed Gin layout');
 function start(initial=170){
- const nodes=new Map(),timers=new Map(),messages=[],listeners={},origin='https://game.local';
+ const nodes=new Map(),timers=new Map(),messages=[],results=[],listeners={},origin='https://game.local';
  let serial=0,seed=initial;
  const math=Object.create(Math);math.random=()=>((seed=seed*16807%2147483647)/2147483647);
  function node(id=''){
@@ -24,7 +24,7 @@ function start(initial=170){
   querySelectorAll(selector){if(selector==='button:not(:disabled)')return buttons().filter(b=>!b.disabled);
    if(selector==='.focus')return buttons().filter(b=>b.classList.contains('focus'));
    throw Error('Unexpected selector '+selector)}};
- const parent={postMessage(m,o){assert.equal(o,origin);messages.push(m.type)}};
+ const parent={postMessage(m,o){assert.equal(o,origin);m.type==='sundance-gin-result'?results.push(JSON.parse(JSON.stringify(m))):messages.push(m.type)}};
  const ctx=vm.createContext({Math:math,document,window:{addEventListener:(k,f)=>listeners[k]=f},location:{origin},parent,
   clearTimeout:id=>timers.delete(id),setTimeout(fn,ms){assert.equal(ms,450);timers.set(++serial,fn);return serial}});
  const run=s=>vm.runInContext(s,ctx);
@@ -40,7 +40,7 @@ function start(initial=170){
   const data={hands:[hand,rest.splice(0,10)],discard:[rest.pop()],stock:[...rest,stockTop]};
   run("state="+JSON.stringify(data)+";score=[9,26];focus=0;phase='draw';forbid=-1;selected=null;render()");
  }
- return {run,key,input,get,advance,stage,seek,current,messages,timers};
+ return {run,key,input,get,advance,stage,seek,current,messages,results,timers,ack:saved=>listeners.message({source:parent,origin,data:{type:'sundance-gin-result-ack',saved}})};
 }
 
 module.exports=start;

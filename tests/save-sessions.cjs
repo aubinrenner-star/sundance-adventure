@@ -63,3 +63,13 @@ assert.ok(r("['ollie','nollie','tailpress','nosepress'].every(x=>downhillProgres
 const earned=JSON.parse(cache.get('sundance-named-saves-v1'))[0].data;
 assert.equal(JSON.parse(earned['sundance-v10-progress']).downhillProgress.learned.length,4);
 console.log('PASS repeated completed Dani clinics and Nadia unlock retain all four earned moves through ordinary and named-save snapshots');
+
+// Claude phase 1: damaged saves never overwrite their only copy.
+cache.clear();const damaged='{"coins":137,';
+cache.set('sundance-v10-progress',damaged);page=boot();r=page.run;
+assert.ok(r('recoverySlots().some(x=>x.data["sundance-v10-progress"]===' + JSON.stringify(damaged) + ')'));
+cache.clear();cache.set('sundance-v10-progress',damaged);page=boot('index.html','',k=>k.startsWith('sundance-recovery-v1-'));r=page.run;
+assert.equal(r('saveWritesPaused'),true);assert.equal(r('screen'),'title');r('saveProgress()');assert.equal(cache.get('sundance-v10-progress'),damaged);
+cache.clear();cache.set('sundance-named-saves-v1','{bad');page=boot();r=page.run;
+assert.equal(r("openNamedSaves();saveNamedSlot('New')"),false);assert.equal(cache.get('sundance-named-saves-v1'),'{bad');
+console.log('PASS damaged progress recovery, storage failure pauses writes, damaged named list preserved');

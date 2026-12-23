@@ -30,7 +30,7 @@ deny('select()');assert.ok(!run("foundItems['aubin-id']"));
 run('close();select();close();select();close()');
 assert.equal(run("inventory().filter(it=>it.id==='aubin-id').length"),1);
 assert.ok(!run('foundItems.aubinIdQuest'));
-run("openGiftBrowse('gifts');cursor=browseList().findIndex(it=>it.id==='gift-playing-cards');select();select();select();close();saveLocation()");
+run("openGiftBrowse('gifts');cursor=browseList().findIndex(it=>it.id==='gift-playing-cards');select();select();select();select();select();close();saveLocation()");
 resume();assert.ok(run("coins===0 && purchased['gift-playing-cards'] && foundItems['aubin-id']"));
 console.log('PASS early ID before quest, denied pickup and retry, unique inventory, exact six-coin purchase and reload');
 run("enter('cafe',104,151);select()");

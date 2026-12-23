@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"><title>Powder Pinball</title><style>
+*{box-sizing:border-box}body{margin:0;background:#d3d1bf;color:#293633;font-family:monospace;display:flex;justify-content:center;min-height:100dvh;overscroll-behavior:none}main{background:#c7c4b0;border:3px solid #575b50;box-shadow:inset 0 0 0 2px #dddbcb,0 5px 0 #a09f90;padding:12px;width:min(400px,100vw);align-self:center;border-radius:12px 12px 30px 12px;max-height:100dvh}.label{font-weight:bold;letter-spacing:2px;font-size:11px;margin:0 0 7px;display:flex;justify-content:space-between}canvas{background:#e6ecd2;border:5px solid #475652;display:block;width:auto;max-width:100%;height:min(50dvh,390px);margin:auto;image-rendering:pixelated;aspect-ratio:240/272}.controls{display:flex;justify-content:space-between;align-items:center;margin:12px 4px 0;touch-action:none;user-select:none}.dpad{display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,34px)}button{font:700 18px monospace;color:#e6e4d2;background:#42494a;border:0;border-radius:5px;box-shadow:0 3px #252f30;touch-action:none;cursor:pointer;user-select:none}button:active,button.held{transform:translateY(2px);box-shadow:0 1px #252f30;background:#536562}.dpad button{padding:0}.dpad span{background:#42494a}.ab{display:flex;gap:13px;transform:rotate(-12deg)}.ab button{width:52px;height:52px;border-radius:50%;background:#944959;box-shadow:0 4px #68333e}.ab button.held,.ab button:active{background:#b05b6b;transform:translateY(2px);box-shadow:0 2px #68333e}.help{font-size:11px;text-align:center;margin:10px 0 0;line-height:1.4}.caption{font-size:10px;letter-spacing:1px;color:#505e55}@media(max-height:600px){canvas{height:42dvh}.controls{margin-top:5px}.dpad{grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,25px)}.ab button{width:42px;height:42px}.help{margin-top:5px}}
+</style></head><body><main><div class="label"><span>▲ SUNDANCE</span><span class="caption">SNOW CLUB</span></div><canvas width="240" height="272" id="game" aria-label="Powder Pinball playfield"></canvas><div class="controls"><div class="dpad"><i></i><button data-k="up" aria-label="Up">▲</button><i></i><button data-k="left" aria-label="Left">◀</button><span></span><button data-k="right" aria-label="Right">▶</button><i></i><button data-k="down" aria-label="Down">▼</button><i></i></div><div class="ab"><button data-k="b" aria-label="B pause or retry">B</button><button data-k="a" aria-label="A push or start">A</button></div></div><p class="help">D-pad carve · A pop uphill · B pause<br>Ricochet off snow banks. Don't fall off the bottom!</p></main>
+<script>
+'use strict';
+const c=document.querySelector('canvas'),g=c.getContext('2d');g.imageSmoothingEnabled=false;
+const colors={ice:'#e8eed4',shade:'#c2d1b0',dark:'#355646',edge:'#7d987c',light:'#f6f7df',pink:'#9f5961',yellow:'#c9ad59'};
+const bumpers=[{x:62,y:68,r:16,p:100},{x:164,y:66,r:18,p:100},{x:121,y:117,r:19,p:150},{x:43,y:161,r:14,p:100},{x:193,y:157,r:14,p:100},{x:88,y:205,r:16,p:100},{x:154,y:206,r:16,p:100}];
+let mode='title',score=0,lives=3,best=0,combo=0,comboTime=0,flash='',flashT=0,pop=0,pl={x:120,y:42,vx:28,vy:25},trail=[],particles=[],clock=0;
+try{best=Number(localStorage.getItem('sundance-powder-pinball-best'))||0}catch{}
+const held=new Set(),keys={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'a',A:'a',z:'a',Z:'a',b:'b',B:'b',x:'b',X:'b',Enter:'a',Escape:'b'};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function place(){pl={x:120,y:37,vx:lives%2?28:-28,vy:28};pop=0;combo=0;comboTime=0;trail=[];bumpers.forEach(b=>{b.hit=0;b.cool=0})}
+function start(){score=0;lives=3;particles=[];place();mode='play';flash='CARVE!';flashT=.7}
+function press(k){if(k==='a'){if(mode==='title'||mode==='over'){start();return}if(mode==='pause'){mode='play';return}if(mode==='play'&&pop<=0){pl.vy=Math.min(pl.vy-85,-70);pl.vx+=held.has('left')?-40:held.has('right')?40:0;pop=1.25;spray(pl.x,pl.y,8);flash='POP!';flashT=.45}}else if(k==='b'){if(mode==='play')mode='pause';else if(mode==='pause')mode='play';else if(mode==='over')start()}}
+function add(k){if(!held.has(k)){held.add(k);press(k)}}function rem(k){held.delete(k)}
+window.addEventListener('keydown',e=>{const k=keys[e.key];if(k){e.preventDefault();if(!e.repeat)add(k)}});window.addEventListener('keyup',e=>{if(keys[e.key])rem(keys[e.key])});window.addEventListener('blur',()=>{held.clear();if(mode==='play')mode='pause'});
+for(const btn of document.querySelectorAll('button[data-k]')){const k=btn.dataset.k;btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);btn.classList.add('held');add(k)});for(const event of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(event,e=>{btn.classList.remove('held');rem(k)})}
+function spray(x,y,count){for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,s=25+Math.random()*85;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.22+Math.random()*.35})}}
+function award(points){combo=comboTime>0?combo+1:1;comboTime=2.2;const val=points*Math.min(combo,3);score+=val;flash='+'+val+(combo>1?'  x'+Math.min(3,combo):'');flashT=.65}
+function physics(dt){
+ clock+=dt;pop=Math.max(0,pop-dt);flashT=Math.max(0,flashT-dt);comboTime=Math.max(0,comboTime-dt);
+ let dir=Number(held.has('right'))-Number(held.has('left'));pl.vx+=dir*190*dt;
+ pl.vx*=Math.pow(dir?.96:.90,dt*60);pl.vy+=(held.has('down')?120:held.has('up')?10:58)*dt;
+ if(held.has('up')&&pl.vy>20)pl.vy*=Math.pow(.91,dt*60);
+ pl.vx=clamp(pl.vx,-135,135);pl.vy=clamp(pl.vy,-155,150);
+ pl.x+=pl.vx*dt;pl.y+=pl.vy*dt;
+ if(pl.x<18){pl.x=18;pl.vx=Math.max(45,-pl.vx*.9);spray(pl.x,pl.y,3)}
+ if(pl.x>222){pl.x=222;pl.vx=Math.min(-45,-pl.vx*.9);spray(pl.x,pl.y,3)}
+ if(pl.y<29){pl.y=29;pl.vy=Math.max(35,-pl.vy*.65)}
+ for(const b of bumpers){b.hit=Math.max(0,(b.hit||0)-dt);b.cool=Math.max(0,(b.cool||0)-dt);let x=pl.x-b.x,y=pl.y-b.y,d=Math.hypot(x,y),r=b.r+5;if(d<r){if(d<.01){x=1;y=0;d=1}let nx=x/d,ny=y/d;pl.x=b.x+nx*r;pl.y=b.y+ny*r;let dot=pl.vx*nx+pl.vy*ny;if(dot<0){pl.vx-=dot*1.8*nx;pl.vy-=dot*1.8*ny}pl.vx+=nx*45;pl.vy+=ny*60-22;if(b.cool<=0){b.cool=.25;b.hit=.22;award(b.p);spray(b.x,b.y,10)}}}
+ if(pl.y>267){lives--;if(lives<=0){mode='over';best=Math.max(score,best);try{localStorage.setItem('sundance-powder-pinball-best',String(best))}catch{}return}place();flash='TRY AGAIN';flashT=.7}
+ if(!trail.length||Math.hypot(trail[trail.length-1].x-pl.x,trail[trail.length-1].y-pl.y)>5)trail.push({x:pl.x,y:pl.y,t:.7});trail=trail.filter(q=>(q.t-=dt)>0);
+ for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt}particles=particles.filter(p=>p.t>0)
+}
+function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),w,h)}
+function circle(x,y,r,color){g.fillStyle=color;for(let yy=-r;yy<=r;yy++){let span=Math.floor(Math.sqrt(r*r-yy*yy));g.fillRect(Math.round(x-span),Math.round(y+yy),span*2+1,1)}}
+function txt(s,x,y,color=colors.dark,size=10,align='left'){g.fillStyle=color;g.font='bold '+size+'px monospace';g.textAlign=align;g.fillText(s,x,y)}
+function pine(x,y){rect(x-1,y+8,3,3,colors.dark);for(let i=0;i<3;i++)for(let j=0;j<5;j++)rect(x-j,y+i*3+j,j*2+1,1,i===0?'#597963':'#426b56')}
+function render(){
+ rect(0,0,240,272,colors.ice);rect(0,0,240,24,colors.dark);txt('POWDER PINBALL',8,11,colors.light,10);txt('S '+score,8,21,colors.light,9);txt('LIVES '+lives,232,21,colors.light,9,'right');
+ rect(0,24,13,248,colors.edge);rect(227,24,13,248,colors.edge);
+ for(let y=28;y<265;y+=24){pine(6,y+1);pine(233,y+3);rect(12,y,2,12,colors.shade);rect(226,y,2,12,colors.shade)}
+ for(let i=0;i<38;i++){let x=18+(i*67)%204,y=28+(i*43)%233;rect(x,y,2,1,colors.shade)}
+ rect(16,249,208,12,colors.shade);for(let x=18;x<225;x+=10)rect(x,251,4,2,colors.edge);txt('DRAIN',120,260,colors.dark,8,'center');
+ for(const b of bumpers){circle(b.x,b.y+3,b.r+2,colors.edge);circle(b.x,b.y,b.r+2,colors.dark);circle(b.x,b.y,b.r,b.hit>0?colors.yellow:colors.shade);circle(b.x,b.y-1,b.r-4,colors.light);rect(b.x-b.r+4,b.y+4,b.r*2-8,2,colors.edge);txt(String(b.p),b.x,b.y+3,colors.dark,10,'center')}
+ for(const q of trail){rect(q.x-2,q.y-1,4,2,colors.edge)}for(const p of particles){rect(p.x,p.y,2,2,colors.light)}
+ // Low-resolution rider: red staff pants, purple jacket, turquoise scarf, regular-stance board.
+ g.save();g.translate(Math.round(pl.x),Math.round(pl.y));g.rotate(clamp(pl.vx/150,-.75,.75));rect(-2,-8,4,18,colors.dark);rect(-1,-7,2,16,'#ad9e6b');rect(-3,1,3,5,'#9b4453');rect(1,0,3,5,'#9b4453');rect(-4,-5,8,7,'#765c85');rect(-4,-3,8,2,'#64a19e');rect(-3,-9,6,5,'#38524e');rect(-2,-8,4,2,'#a5b5a1');g.restore();
+ const w=clamp(1-pop/1.25,0,1);rect(205,28,17,4,colors.edge);rect(205,28,Math.round(17*w),4,colors.yellow);
+ if(flashT>0&&mode==='play'){rect(74,31,92,13,colors.dark);txt(flash,120,40,colors.light,10,'center')}
+ if(mode!=='play'){rect(21,83,198,104,colors.dark);rect(24,86,192,98,colors.light);txt(mode==='title'?'POWDER PINBALL':mode==='over'?'ROUND OVER':'PAUSED',120,107,colors.dark,15,'center');txt(mode==='title'?'Loose-boot challenge':mode==='over'?'SCORE '+score:'Take a breath.',120,123,colors.dark,10,'center');txt(mode==='title'?'Bank off the snow bumpers.':mode==='over'?'BEST '+best:'B or A to resume',120,137,colors.dark,9,'center');txt(mode==='title'?'A to start':mode==='over'?'A / B play again':'',120,162,colors.dark,12,'center');if(mode==='title')txt('BEST '+best,120,176,colors.edge,8,'center')}
+}
+let last=performance.now();function loop(now){let dt=Math.min(.04,(now-last)/1000);last=now;if(mode==='play')physics(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script></body></html>

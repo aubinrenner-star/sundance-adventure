@@ -769,7 +769,20 @@ function maybeKelsieTask(t){
  kelsieOfferedTasks.add(segment.id);kelsieTasks=kelsieTasks.filter(id=>id!==segment.id);run.speed=0;run.vx=0;pauseRun(true,t);send('sundance-kelsie-task',{segmentId:segment.id,...(replay?{replay:true}:{})});return true
 }
 function maybeRJEncounter(t){const r=rjPosition();if(!rjEncounterEnabled||!r||!run||run.rjOffered||mode!=='ride'||run.crash>0||run.hop||run.y<r.y)return false;run.rjOffered=true;run.speed=0;run.vx=0;run.x=r.x+30;run.y=r.y+3;run.upHeldAt=null;snow(run.y);drawLost(run.y);drawGraves(run.y);drawVillage(run.y,false);drawCam(run.y);drawOllie(run.y);drawRJ(run.y);const p=project(run.x,run.y,run.y);drawRider('brake',p.x,p.y);drawVillage(run.y,true);pauseRun(true,t);send('sundance-rj-encounter',{segmentId:segment.id});return true}
-function loop(t){if(woozyUntil&&Date.now()>=woozyUntil)woozy=false;updateLostToast(t);if(mode==='pipeline'){last=t;requestAnimationFrame(loop);return}if(paused||exitSent){if(paused&&rjCompanion?.popping){renderRJPop(t);if(t-rjCompanion.popAt>=620)rjCompanion.popping=false}last=t;requestAnimationFrame(loop);return}if(padKey&&(mode==='set'||mode==='air'||mode==='library'||mode==='fork')&&t>=padRepeatAt){press(padKey);padRepeatAt=t+135}let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
+// Reports run events to the audio system once, on change. It never affects play.
+let runAudio={run:null,brake:false,dir:0,crash:0};
+function observeRunAudio(){
+ const a=window.SundanceAudio;if(!a||!run||exitSent)return;if(paused||mode==='pipeline'){runAudio.needsSync=true;return}if(runAudio.needsSync){runAudio.needsSync=false;a.scene?.('downhill',true)}
+ const riding=['ride','air','perform','fork'].includes(mode),live=mode==='ride'&&!run.crash,brake=live&&held.has('up'),dir=live?(held.has('right')?1:0)-(held.has('left')?1:0):0;
+ if(riding&&runAudio.run!==run){runAudio.run=run;a.effect?.('run-start')}
+ if(brake&&!runAudio.brake)a.effect?.('brake');
+ if(dir&&dir!==runAudio.dir)a.effect?.(sport==='ski'?'ski-swoosh':'snowboard-carve');
+ if(runAudio.crash>0&&!(run.crash>0))a.effect?.('recover');
+ runAudio.brake=brake;runAudio.dir=dir;runAudio.crash=run.crash;
+ a.state?.(mode==='rescue'?'rescue':!riding?'setup':segment&&!segment.next&&segment.length-run.y<260?'final-stretch':'ride');
+ a.companions?.(rjCompanion?['rj']:[]);
+}
+function loop(t){observeRunAudio();if(woozyUntil&&Date.now()>=woozyUntil)woozy=false;updateLostToast(t);if(mode==='pipeline'){last=t;requestAnimationFrame(loop);return}if(paused||exitSent){if(paused&&rjCompanion?.popping){renderRJPop(t);if(t-rjCompanion.popAt>=620)rjCompanion.popping=false}last=t;requestAnimationFrame(loop);return}if(padKey&&(mode==='set'||mode==='air'||mode==='library'||mode==='fork')&&t>=padRepeatAt){press(padKey);padRepeatAt=t+135}let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
  if(mode==='rescue'){rescueFrame(dt);requestAnimationFrame(loop);return}
  if(run&&(['ride','air','perform','drop','park-approach'].includes(mode)||(mode==='fork'&&forkChoice?.limit!==null)))run.elapsed+=dt;
  if(mode==='ride'&&segment.id==='boot-hill'&&!run.bootHillOffered){run.bootHillOffered=true;send('sundance-boot-hill-encounter');}

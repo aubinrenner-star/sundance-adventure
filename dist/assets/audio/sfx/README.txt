@@ -1,1 +1,1 @@
-Place authorized sound effects here, then update ../manifest.js. No audio files have been added.
+Place authorized sound effects here, then list them in ../manifest.js. See ../README.md.
