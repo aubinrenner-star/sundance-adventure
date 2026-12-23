@@ -7,7 +7,7 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
 
 const p=boot(),r=p.run;
 r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');equipped.board=true;equipped.bindings=true;saveGear();downhillProgress.learned=['ollie'];downhillProgress.slots=['ollie',null,null,null];enter('jakesUpper',250,210)");
-assert.equal(r('nearest()?.route'),'maverick');r('select()');assert.equal(r('dialogue[0]'),'Maverick');r('cursor=0;select()');assert.ok(r('downhillSession'));
+assert.equal(r('nearest()?.route'),'maverick');r('select()');assert.equal(r('dialogue[0]'),'Maverick');assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(q=>q.label))')),['Start downhill','Keep exploring']);r('cursor=0;select()');assert.ok(r('downhillSession'));
 const f=frames.at(-1),id=r('downhillSession.id'),childListeners={},childEvents=[];
 const childParent={postMessage:m=>{childEvents.push(m);p.msg('handleDownhillMessage',f,m)}};
 const dispatch=m=>{for(const h of childListeners.message||[])h({source:childParent,origin,data:m})};
@@ -23,6 +23,6 @@ while(!r('downhillSession.parkOffered')&&framesDriven++<1200){
  if(c('mode')==='ride'){const dx=c('center(Math.min(END,run.y+10))-run.x'),next=dx>4?'right':dx< -4?'left':null;if(next!==steering){if(steering)key(steering,false);if(next)key(next,true);steering=next}}
  now+=50;c('loop('+now+')')
 }
-assert.ok(framesDriven<1200);assert.equal(r('screen'),'choice');assert.equal(r('dialogue[0]'),'Terrain Park?');assert.equal(f.hidden,true);assert.equal(c('segment.id'),'maverick-upper');assert.equal(c('paused'),true);
+assert.ok(framesDriven<1200);assert.equal(r('screen'),'choice');assert.equal(r('dialogue[0]'),'Terrain Park?');assert.equal(f.hidden,true);assert.equal(c('segment.id'),'maverick-upper');assert.equal(c('paused'),true);assert.equal(c('run.y'),215);assert.ok(framesDriven*0.05>=5.9);
 r('cursor=1;select()');assert.equal(c('paused'),false);assert.equal(r('screen'),'downhill');assert.equal(f.hidden,false);
 assert.equal(childEvents.filter(e=>e.type==='sundance-maverick-park').length,1);console.log('PASS actual Jake’s Upper Maverick sign A → real embedded D-pad and RAF descent → visible Terrain Park choice → skip resumes same original run');

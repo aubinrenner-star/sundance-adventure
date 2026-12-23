@@ -13,12 +13,18 @@ assert.equal(r('pendingTravel.to'),'landmarks');r('advanceTravel(1300)');assert.
 p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('area'),'landmarks');assert.equal(r('nearest().type'),'shuttle');
 r("hasPass=true;saveFlag('sundance-v10-pass');saveProgress();select();cursor=1;select()");assert.match(r('dialogue[0]'),/Check in/);assert.equal(r('pendingTravel'),null);
 r("reportDone=true;saveProgress();select();cursor=1;select();advanceTravel(1300)");assert.equal(r('area'),'jakesLower');assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('nearest().type'),'shuttle');assert.equal(r('coins'),17);assert.equal(r('reportDone'),true);assert.equal(r('lessonDone'),false);
+// Jake's arrival is on the resort/lift (south) side of the road, and to
+// the right of the bus's nose, rather than the far side of the crossing.
+assert.equal(r('player.x'),142);assert.equal(r('player.y'),125);
+assert.ok(r('player.x>shuttleStops.jakesLower.x+36&&player.y>112'));
+assert.equal(r('valid(player.x,player.y)'),true);
+r('saveLocation()');p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('player.x'),142);assert.equal(r('player.y'),125);assert.equal(r('nearest().type'),'shuttle');
 // All six reciprocal choices, no charges, no new records or quest progress.
 for(const a of ['ticketApproach','landmarks','jakesLower'])for(const b of ['ticketApproach','landmarks','jakesLower'])if(a!==b){
  r("{const q=shuttleArrival(shuttleStops["+JSON.stringify(a)+"]);enter("+JSON.stringify(a)+",q.x,q.y)}");
  assert.equal(r('nearest().type'),'shuttle');assert.equal(r('valid(player.x,player.y)'),true);
  r("select();cursor=responses.findIndex(x=>x.label===shuttleStops["+JSON.stringify(b)+"].name);select();advanceTravel(1300)");
- assert.equal(r('area'),b);assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('coins'),17);
+ assert.equal(r('area'),b);assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('coins'),17);if(b==='jakesLower'){assert.equal(r('player.x'),142);assert.equal(r('player.y'),125);assert.equal(r('nearest().type'),'shuttle')}
 }
 r("enter('jakesLower',132,86);kelsieOuting=1;kelsieFollower=null;saveProgress();shuttleMenu();cursor=0;select();advanceTravel(1300)");assert.equal(r('area'),'ticketApproach');assert.equal(r('kelsieOuting'),1);assert.equal(r("kelsieFollowerEntities(entities).filter(e=>e.type==='kelsie-follower').length"),1);
 r("kelsieOuting=2;shuttleMenu();cursor=1;select();advanceTravel(1300)");assert.equal(r('area'),'jakesLower');assert.equal(r('kelsieOuting'),2);
@@ -60,7 +66,7 @@ function walkToXY(tx,ty){
  assert.ok(path,'walkable path to '+tx+','+ty);for(const [x,y] of path)r(`move(${x}-player.x,${y}-player.y,Math.hypot(${x}-player.x,${y}-player.y)/.63)`);
  assert.equal(r('area'),'jakesLower');assert.ok(Math.hypot(r('player.x')-tx,r('player.y')-ty)<=3);
 }
-r("enter('jakesLower',shuttleArrival(shuttleStops.jakesLower).x,shuttleArrival(shuttleStops.jakesLower).y);wornPass='pass';kelsieOuting=0");walkToXY(148,215);
+r("enter('jakesLower',shuttleArrival(shuttleStops.jakesLower).x,shuttleArrival(shuttleStops.jakesLower).y);wornPass='pass';kelsieOuting=0");r('move(0,1,14/.63)');assert.ok(r('player.y>=138'));walkToXY(148,215);
 assert.equal(r('nearest().lift'),'jakes');r('select();select()');assert.equal(r('chairPhase'),'jakes-up');
 r("enter('jakesLower',shuttleArrival(shuttleStops.jakesLower).x,shuttleArrival(shuttleStops.jakesLower).y);wornPass='pass'");walkToXY(182,193);assert.equal(r('nearest().type'),'jakesLiftie');r('select();select()');assert.equal(r('chairPhase'),'jakes-up');
 r("enter('jakesLower',352,24);wornPass='pass'");walkToXY(161,50);assert.notEqual(r('nearest()?.type'),'mountainLift');r('select()');assert.equal(r('area'),'jakesLower');walkToXY(148,215);assert.equal(r('nearest().lift'),'jakes');r('select();select()');assert.equal(r('chairPhase'),'jakes-up');

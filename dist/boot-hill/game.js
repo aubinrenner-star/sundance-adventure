@@ -3,12 +3,13 @@ const M=BootMaze,$=id=>document.getElementById(id),canvas=$('screen'),g=canvas.g
 // The parent game owns saves, health, currency and its own console controls.
 const withCam=/(?:^|[?&])cam=1(?:&|$)/.test(window.location.search||'');
 const embedded=typeof window!=='undefined'&&!!window.parent&&window.parent!==window;
+const chaseToken=(window.location.search||'').match(/(?:^|[?&])session=([a-zA-Z0-9-]+)/)?.[1]||'';
 let sentOutcome=false,paused=false,lastHint='',localMenu=false,menuCursor=0,panelCursor=0,panelPhase='';
-function post(type,data={}){if(embedded)window.parent.postMessage({type,...data},window.location.origin)}
+function post(type,data={}){if(embedded)window.parent.postMessage({type,session:chaseToken,...data},window.location.origin)}
 function complete(outcome){
  if(!embedded||sentOutcome)return;
  sentOutcome=true;paused=true;state.held.clear();
- post('sundance-chase-complete',{outcome,stage:level});
+ post('sundance-chase-complete',{outcome,stage:level,mazeCoins:state.collected,totalMazeCoins:priorCoins+state.collected});
 }
 function setHint(text){$('hint').textContent=text;if(text!==lastHint){lastHint=text;post('sundance-chase-hint',{text})}}
 const tile=28,left=6,view=288,load=n=>{const i=new Image();i.src='assets/'+n+'.png';return i},art={blake:load('blake'),cam:load('cam'),pine:load('pine-small'),pine2:load('pine-medium'),rock:load('snow-boulder'),coin:load('coin'),patrolLeft:load('patrol-ski-left'),patrolRight:load('patrol-ski-right'),patrolBack:load('patrol-ski-back')};
@@ -16,7 +17,7 @@ let level=1,priorCoins=0,priorTime=0;
 let seed=(Date.now()>>>0),state=M.create(seed,withCam,level),last=performance.now(),shown='',camera=0;
 const clamp=(a,min,max)=>Math.max(min,Math.min(max,a));
 function reset(newSeed,whole=false){if(whole){level=1;priorCoins=0;priorTime=0}if(newSeed)seed=(Math.imul(seed,1664525)+1013904223)>>>0;state=M.create(seed,withCam,level);camera=0;shown='';panelPhase='';renderOverlay()}
-function advanceStage(){if(state.phase!=='escaped'||level>=M.MAX_LEVEL)return false;priorCoins+=state.collected;priorTime+=state.time;post('sundance-chase-stage',{cleared:level,name:M.STAGES[level-1]});level++;reset(true);begin();return true}
+function advanceStage(){if(state.phase!=='escaped'||level>=M.MAX_LEVEL)return false;priorCoins+=state.collected;priorTime+=state.time;post('sundance-chase-stage',{cleared:level,name:M.STAGES[level-1],mazeCoins:state.collected,totalMazeCoins:priorCoins});level++;reset(true);begin();return true}
 function finalEscape(){if(state.phase!=='escaped'||level!==M.MAX_LEVEL)return false;if(embedded)complete('escaped');else{reset(true,true);begin()}return true}
 function leavePanel(){if(embedded)complete(state.phase==='escaped'&&level===M.MAX_LEVEL?'escaped':'caught');else reset(false,true)}
 
@@ -37,7 +38,7 @@ function renderOverlay(){
  if(localMenu)return;if(panelPhase!==state.phase){panelPhase=state.phase;panelCursor=0}if(shown===state.phase)return;shown=state.phase;const o=$('overlay');o.hidden=state.phase==='ride';if(state.phase==='ride'){setHint('Steer · A boost · B brake');return}
  const rows=panelChoices(),buttons=rows.map((v,i)=>'<button id="'+v.id+'" class="'+(i===panelCursor?'current':'')+'" aria-current="'+(i===panelCursor?'true':'false')+'">'+(i===panelCursor?'▶ ':'　')+v.label+'</button>').join('');
  if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>BOOT HILL CHASE</h1><p>Level '+level+' / '+M.MAX_LEVEL+' · '+M.STAGES[level-1]+'</p><p>'+(withCam?'Uh oh! Ski Patrol saw Blake and Cam!':'Uh oh. Ski Patrol saw you!')+'</p><p class="secondary">'+(withCam?'Escape together! Cam follows your path.':'Escape through the snowy maze. Follow the paths downhill. Hide in snowy pockets.')+'</p>'+buttons+'<p class="secondary">D-pad: steer · A boost · B brake</p></div>';
- if(state.phase==='caught'||state.phase==='escaped'){const caught=state.phase==='caught',intermediate=!caught&&level<M.MAX_LEVEL;const title=caught?'BUSTED!':intermediate?'LEVEL PASSED!':'YOU ESCAPED!';const message=caught?(withCam?'Patrol caught you both!':'Patrol caught Blake!'):intermediate?'Patrol is still coming! Keep going toward the village.':(withCam?'Cam: We made it to the bottom!':'Blake: Made it to the bottom!');o.innerHTML='<div class="panel results"><h1>'+title+'</h1><p>'+M.STAGES[level-1]+' · Level '+level+'/'+M.MAX_LEVEL+'</p><p>'+message+'</p><p>Maze coins: '+(priorCoins+state.collected)+' &nbsp; Time: '+fmt(priorTime+state.time)+'</p>'+buttons+'<p class="secondary">'+(caught?'Fine: up to 5 coins in the main game.':'')+'</p></div>'}
+ if(state.phase==='caught'||state.phase==='escaped'){const caught=state.phase==='caught',intermediate=!caught&&level<M.MAX_LEVEL;const title=caught?'BUSTED!':intermediate?'LEVEL PASSED!':'YOU ESCAPED!';const message=caught?(withCam?'Patrol caught you both!':'Patrol caught Blake!'):intermediate?'Patrol is still coming! Keep going toward the village.':(withCam?'Cam: We made it to the bottom!':'Blake: Made it to the bottom!');o.innerHTML='<div class="panel results"><h1>'+title+'</h1><p>'+M.STAGES[level-1]+' · Level '+level+'/'+M.MAX_LEVEL+'</p><p>'+message+'</p><p>Maze coins: '+(priorCoins+state.collected)+' &nbsp; Time: '+fmt(priorTime+state.time)+'</p>'+buttons+'<p class="secondary">'+(caught?'Fine: up to 5 coins in the main game.':!intermediate&&embedded?'Escape reward: <img src="assets/coin.png" style="width:1em;height:1em;vertical-align:middle;image-rendering:pixelated" alt="coin"> +'+Math.min(3,Math.floor((priorCoins+state.collected)/10))+' to Bag':'')+'</p></div>'}
  for(let i=0;i<rows.length;i++)$(rows[i].id).onclick=()=>{panelCursor=i;choosePanel()};
  setHint(rows.length>1?'↑ ↓ Select · A Confirm · B Back':'A Confirm · B Back');
 }

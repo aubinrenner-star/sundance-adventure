@@ -1,0 +1,24 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),Pipeline=require('../dist/pipeline/engine.js');
+const origin='https://game.test',source=fs.readFileSync('dist/pipeline/game.js','utf8');
+function boot(){
+ const events=[],listeners={},nodes=new Map(),parent={postMessage:m=>events.push(m)},g=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
+ const el=id=>nodes.get(id)||nodes.set(id,{getContext:()=>g,querySelectorAll:()=>[],querySelector:()=>null,classList:{add(){},remove(){},toggle(){}}}).get(id);
+ const window={parent,addEventListener:(k,h)=>(listeners[k]??=[]).push(h)},c=vm.createContext({Pipeline,document:{getElementById:el,querySelectorAll:()=>[]},window,Image:class{constructor(){this.complete=true;this.naturalWidth=80}},location:{origin,search:'?embedded=1'},URLSearchParams,localStorage:{getItem:()=>null,setItem(){}},performance:{now:()=>1000},requestAnimationFrame(){},console});
+ const run=s=>vm.runInContext(s,c);vm.runInContext(source,c);
+ const send=(data,source=parent,o=origin)=>{for(const h of listeners.message)h({source,origin:o,data})};
+ const tap=key=>{send({type:'sundance-pipeline-key',key,down:true});send({type:'sundance-pipeline-key',key,down:false})};
+ return {events,el,parent,run,send,tap};
+}
+const learned=['ollie','nollie','nosepress','tailpress','tripod','tamedog'],slots=['ollie','nosepress','tailpress','tripod'];
+let w=boot();assert.equal(w.run('parentReady'),false);
+w.send({type:'sundance-pipeline-init',learned,slots},w.parent,'https://wrong.test');assert.equal(w.run('parentReady'),false);
+w.send({type:'sundance-pipeline-init',learned,slots,tamedogLocked:true});w.tap('a');assert.equal(w.run('state.phase'),'prepare');assert.deepEqual(JSON.parse(w.run('JSON.stringify(preparedSlots)')),slots);assert.equal((w.el('overlay').innerHTML.match(/data-slot=/g)||[]).length,4);
+w.tap('a');assert.equal(w.run('state.phase'),'library');for(let i=0;i<Pipeline.TRICKS.length&&w.run('P.TRICKS[libraryCursor].id')!=='tamedog';i++)w.tap('down');
+assert.match(w.el('overlay').innerHTML,/Tame Dog · LOCKED/);w.tap('a');assert.equal(w.run('state.phase'),'library');assert.equal(w.run('preparedSlots.includes("tamedog")'),false);w.tap('b');assert.equal(w.run('state.phase'),'prepare');
+w=boot();w.send({type:'sundance-pipeline-init',learned,slots,landings:{tamedog:3}});w.tap('a');w.tap('a');for(let i=0;i<Pipeline.TRICKS.length&&w.run('P.TRICKS[libraryCursor].id')!=='tamedog';i++)w.tap('down');
+assert.match(w.el('overlay').innerHTML,/tamedog-invert\.png/);assert.doesNotMatch(w.el('overlay').innerHTML,/tamedog-pop\.png/);w.tap('a');assert.equal(w.run('state.phase'),'prepare');assert.equal(w.run('preparedSlots.filter(x=>x==="tamedog").length'),1);assert.equal(w.run('preparedSlots.filter(Boolean).length'),4);assert.match(w.el('overlay').innerHTML,/tamedog-invert\.png/);assert.match(w.el('overlay').innerHTML,/LV 2\/3/);
+w.tap('a');while(w.run('P.TRICKS[libraryCursor].id')!=='nosepress')w.tap('down');w.tap('a');assert.equal(w.run('new Set(preparedSlots).size'),4,'already set move exchanges slots');
+w.tap('b');assert.equal(w.run('state.phase'),'ride');assert.equal(w.run('state.slots.length'),4);w.run('state.phase="finish"');w.tap('a');assert.equal(w.events.at(-1).type,'sundance-pipeline-complete');assert.equal(w.events.at(-1).slots.length,4);
+w=boot();w.send({type:'sundance-pipeline-init',learned:[],slots:[]});w.tap('a');assert.equal(w.run('preparedSlots.filter(Boolean).length'),0);assert.equal((w.el('overlay').innerHTML.match(/data-slot=/g)||[]).length,4);w.tap('b');assert.equal(w.run('state.phase'),'ride');assert.equal(w.run('state.slots.length'),0);
+console.log('PASS authenticated learned-only four-slot prep, locked Tame Dog rejection, approved invert in library and equipped slot, exchange without duplicates, changed loadout returned, neutral zero-move ride');

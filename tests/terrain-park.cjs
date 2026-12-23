@@ -94,7 +94,7 @@ for(let line=0;line<3;line++){
  const f=P.LINES[line].features.find(f=>f.type==='jump');td.run.x=f.x;td.run.y=f.y-35;td.run.speed=34;P.tick(td,.05);tap(td,'a');assert.equal(td.mode,'trick');
  while(P.choices(td)[td.index].id!=='tripod')tap(td,'down');tap(td,'a');contact(td);assert.equal(td.mode,'land');assert.equal(td.run.move.type,'ground');
  const w=P.landingWindow(td);while(td.run.stage/w.duration<(w.from+w.to)/2)P.tick(td,.01);tap(td,'b');
- assert.equal(td.run.tricks.tripod,1);assert.ok(td.run.score>=83&&td.run.score<100);assert.equal(td.run.health,5);
+ assert.equal(td.run.tricks.tripod,1);assert.ok(td.run.score>=Math.round(75*[1,1.12,1.25][line])+8&&td.run.score<=Math.round(75*[1,1.12,1.25][line])+16);assert.equal(td.run.health,5);
 }
 console.log('PASS actual D-pad Tripod on all three park snow-jump difficulties, excluded on box/rail, timed B and bounded scoring');
 
