@@ -87,8 +87,10 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
  Object.assign(specs['outlaw-upper-jakes'],{points:[[395,274],[411,310],[458,340],[530,344],[563,357],[536,378],[495,386],[461,404],[441,426],[482,450],[523,473]],fork:pick(390,[['Flatnose','blue','left','flatnose'],['Outlaw Trail','green','straight','outlaw-shared'],['Midway','green','right','upper-outlaw-continue']],'outlaw-shared')});
  Object.assign(specs['upper-outlaw-continue'],{name:'Midway',mark:'',points:[[523,473],[569,467],[601,470],[634,474]],length:100,terrain:'slow'});
  // Jake's skier-right lane reaches its chair; its other lane / Rollers feed the lower Stampede corridor.
- Object.assign(specs['maverick-middle'],{fork:pick(300,[['Lower Village','blue','left','maverick-village'],['Jake’s Lift','blue','right','maverick-jakes']],'maverick-jakes')});
+ Object.assign(specs['maverick-middle'],{fork:{...pick(300,[['Lower Village','blue','left','maverick-village'],['Jake’s Lift','blue','right','maverick-jakes']],'maverick-jakes'),wait:true}});
  specs['maverick-village'].next='stampede-low-link';specs.rollers.next='stampede-low-link';
+ // Only the Maverick start offers the separate Terrain Park, partway down the ordinary slope.
+ specs['maverick-upper'].terrain='open groomer';specs['maverick-upper'].parkEntry=215;specs['maverick-middle'].terrain='open groomer';
  // Rollers is a separate named blue run, not the Maverick terrain park. Use natural snow rollers only.
  specs.rollers.terrain='rolling slope';specs['rollers-approach'].terrain='rolling slope';
  define('stampede-low-link','Stampede','green',[[355,882],[349,916],[345,936]],125,'stampede','slow',{next:'lower-stampede'});
@@ -152,7 +154,7 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
  delete specs['pipeline-approach'].destination;
  Object.assign(specs['pipeline-approach'],{name:'Pipeline',points:[[168,1004],[179,1024],[164,1044]],next:'long-hollow-junction'});
  for(const id of ['long-hollow','long-hollow-west']){delete specs[id].destination;specs[id].next='long-hollow-junction'}
- define('long-hollow-junction','Long Hollow','blue',[[194,1030],[164,1035]],105,'long-hollow','slow',{fork:pick(105,flatheadReturnOptions,'flathead-arrival')});
+ define('long-hollow-junction','Long Hollow','blue',[[194,1030],[164,1035]],105,'long-hollow','slow',{fork:{...pick(105,flatheadReturnOptions,'flathead-arrival'),wait:true}});
  define('flathead-arrival','Flathead Lift','blue',[[164,1035],[153,1035]],80,'','slow',{destination:{area:'flatheadLower',x:352,y:72}});
  // Lone Pine runs TO the back mountain in the period map; the signed return is Sunnyside.
  // Keep the descent to Flathead and the alternate front return, never a fake uphill chair teleport.

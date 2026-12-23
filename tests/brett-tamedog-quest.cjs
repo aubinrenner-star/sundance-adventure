@@ -36,3 +36,21 @@ for(let i=0;i<100;i++){now+=20;r('tick('+now+')')}assert.equal(r('area'),'bunnyL
 r("enter('terrainParkBase',96,103);brettTalk()");assert.equal(r('brettQuest.phase'),'oweBeer');pages();assert.equal(r('finishBrettBeer()'),false);r("enter('bearclawInterior',128,128);coins=4");assert.equal(r('finishBrettBeer()'),false);assert.equal(r('coins'),4);r('coins=10');assert.equal(r('finishBrettBeer()'),true);assert.equal(r('coins'),5);assert.equal(r('food.beer'),undefined);assert.equal(r('finishBrettBeer()'),false);assert.equal(r('brettQuest.phase'),'complete');
 r('close();openNamedSaves();saveNamedSlot("Brett-concede")');p=boot();r=p.run;assert.equal(r('brettQuest.phase'),'complete');assert.equal(r('brettQuest.outcome'),'concede');assert.equal(r('coins'),5);
 console.log('PASS retry or concede, true completed group lesson (not instructor pay), return to Brett, Bearclaw location-only beer purchase, insufficient funds, no pre-bought Bag beer shortcut, one-time completion and named save');
+
+// Actual parent bridge: skip, optional park entry, Brett line results and a same-frame downhill return.
+cache.clear();p=boot();r=p.run;enterOffer();pages();r('select()');pages();r('select()');pages();
+for(const accept of [false,true]){
+ r("enter('jakesUpper',180,120);launchDownhill('','maverick')");const downhillFrame=frames.at(-1);const id=r('downhillSession.id');
+ p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-run-ready'});p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-run-start',runId:id});
+ p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-maverick-park',runId:id,segmentId:'maverick-middle'});assert.equal(r('downhillSession.parkOffered'),undefined);
+ p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-maverick-park',runId:id,segmentId:'maverick-upper'});assert.equal(r('downhillSession.paused'),true);assert.equal(downhillFrame.hidden,true);assert.match(r('dialogue[0]'),/Terrain Park/);
+ if(!accept){r('cursor=1;select()');assert.equal(r('screen'),'downhill');assert.equal(downhillFrame.hidden,false);assert.equal(events.at(-1).m.type,'sundance-maverick-park-resume');}
+ else{
+  r('cursor=0;select()');assert.equal(r('area'),'terrainParkBase');assert.equal(r('downhillSession.parkSuspended'),true);assert.ok(r('brettWorldEntities(entities).some(e=>e.type==="brett")'));
+  d=launchPark();line(d,1,'green',true,1);assert.equal(r('brettQuest.wins.join(",")'),'green');
+  p.msg('handleParkMessage',d.f,{type:'sundance-park-exit',runId:d.id,reason:'continue',health:5});assert.equal(r('area'),'terrainParkBase');assert.equal(r('player.y'),103);assert.equal(r('downhillSession.parkSuspended'),true);assert.equal(r('resumeMaverickPark()'),true);
+  assert.equal(events.at(-1).m.landings.tamedog,1);assert.equal(events.at(-1).m.type,'sundance-maverick-park-resume');assert.equal(downhillFrame.hidden,false);assert.equal(r('screen'),'downhill');
+ }
+ assert.equal(r('downhillSession.id'),id);assert.equal(r('downhillSession.paused'),false);r('detachDownhill()');
+}
+console.log('PASS optional park prompt/skip/entry, Brett results, end-of-park world and same-frame resume with separate mastery');

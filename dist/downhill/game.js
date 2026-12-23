@@ -137,7 +137,7 @@ function normalizeRoute(raw){
    hazards:list(s.hazards,(p,i)=>({id:String(p.id||'h'+i),y:num(p.y,0,0,len),x:num(p.x,80,18,142),kind:['tree','rock','mogul'].includes(p.kind)?p.kind:'rock',r:num(p.r,6,3,20)})),
    coins:list(s.coins,(p,i)=>({id:String(p.id||'c'+i),y:num(p.y,0,0,len),x:num(p.x,80,18,142)})),
    gates:list(s.gates,(p,i)=>({id:String(p.id||'gate'+i),art:['outlaw-saloon','outlaw-wheel','outlaw-sheriff'].includes(p.art)?p.art:null,y:num(p.y,0,0,len),offset:num(p.offset,0,-36,36)})).filter(p=>p.art),
-   halfpipe:!!s.halfpipe,mark:typeof s.mark==='string'?s.mark:null,physicalFork:s.physicalFork||null,destination:s.destination||null,arrivalOnly:!!s.arrivalOnly,scenery:list(s.scenery,p=>({art:['outlaw-grave-tall','outlaw-grave-small'].includes(p.art)?p.art:null,y:num(p.y,0,0,len),offset:num(p.offset,0,-70,70)})).filter(p=>p.art),fork:s.fork||null};
+   parkEntry:String(s.id)==='maverick-upper'&&Number.isFinite(s.parkEntry)?num(s.parkEntry,215,30,len-30):null,halfpipe:!!s.halfpipe,mark:typeof s.mark==='string'?s.mark:null,physicalFork:s.physicalFork||null,destination:s.destination||null,arrivalOnly:!!s.arrivalOnly,scenery:list(s.scenery,p=>({art:['outlaw-grave-tall','outlaw-grave-small'].includes(p.art)?p.art:null,y:num(p.y,0,0,len),offset:num(p.offset,0,-70,70)})).filter(p=>p.art),fork:s.fork||null};
  });
  for(const s of segs){
   if(s.physicalFork&&!(segs.some(d=>d.id===s.physicalFork.left)&&segs.some(d=>d.id===s.physicalFork.right)))s.physicalFork=null;
@@ -185,6 +185,24 @@ function handlePipeEvent(e){
  const falls=Math.max(0,Math.min(4,Math.floor(Number(m.falls)||0)));run.falls+=falls;run.attempts+=falls;run.penalties+=falls*10;
  for(const id of p.chain){run.visited.add(id)}run.routeNames.push('Pipeline');updateScore();
  p.frame.remove();pipeSession=null;mode='ride';downhillAudioScene();setSegment(p.resume);run.x=center(0);run.y=0;run.vx=0;run.speed=26;held.clear();padKey=null;show();tell('Continuing on '+segment.name);
+}
+// Only a real Maverick start can offer this optional stop. The ordinary slope
+// never takes a park branch or forces rails onto Blake.
+function maybeParkEntry(oldY,newY,now){
+ if(mode!=='ride'||course.id!=='maverick'||clinicMove||sport!=='snowboard'||segment.id!=='maverick-upper'||!Number.isFinite(segment.parkEntry)||oldY>=segment.parkEntry||newY<segment.parkEntry||run.parkOffered)return false;
+ run.y=segment.parkEntry;run.parkOffered=true;pauseRun(true,now);
+ send('sundance-maverick-park',{segmentId:segment.id});return true;
+}
+function resumeParkEntry(m){
+ if(!run?.parkOffered||run.parkResumed||!paused||course.id!=='maverick'||segment.id!=='maverick-upper')return false;
+ run.parkResumed=true;health=Math.max(0,Math.min(5,Number(m.health)||0));
+ // Park line rewards are banked by the parent; fold mastery into this running
+ // progress snapshot without paying the park's coins or points twice.
+ for(const mv of MOVES){const n=Math.max(0,Math.min(200,Math.floor(Number(m.landings?.[mv.id])||0)));if(n&&state.learned.includes(mv.id)){state.landings[mv.id]+=n;state.total+=n}}
+ brettRiding=!!m.companionBrett;kelsieRiding=!!m.companionKelsie&&!brettRiding;
+ if(brettRiding||kelsieRiding){camCompanionEnabled=true;camCompanion={segment:segment.id,x:Math.min(137,run.x+17),y:run.y-15,side:1};}
+ else if(!m.companionCam){camCompanionEnabled=false;camCompanion=null}
+ if(m.visited){run.vx=0;run.speed=22;downhillAudioScene()}pauseRun(false);show();tell('Continuing down Maverick');return true;
 }
 function maybeFork(oldY,newY,now){
  if(mode!=='ride')return false;
@@ -566,7 +584,7 @@ function loop(t){if(woozyUntil&&Date.now()>=woozyUntil)woozy=false;updateLostToa
  if(maybeKelsieTask(t)||maybeRJEncounter(t)){requestAnimationFrame(loop);return}
  if(mode==='ride'&&run.hop){advanceUphillHop(dt);updateRideHUD(ui.querySelector('.hud'))}
  else if(mode==='ride'){let braking=held.has('up'),fast=held.has('down')||held.has('b'),target=(run.crash>0?8:braking?0:fast?64:32)*(woozy?.72:1)*(run.crash>0||braking?1:gearStats.speed*injurySpeed()*trailPace()*difficultyPace()*powderDrag());if(flatPatch()?.scoot&&!braking&&!fast&&run.speed<22)target=8;
- run.speed+=Math.max(-dt*75,Math.min(dt*48*gearStats.accel,target-run.speed));let dir=Number(held.has('right'))-Number(held.has('left')),vxTarget=run.crash>0?0:dir*(braking?42:76)*(woozy?.64:1),rate=dir?245:350;run.vx+=Math.max(-rate*dt,Math.min(rate*dt,vxTarget-run.vx));let oldX=run.x,oldY=run.y;run.x=Math.max(18,Math.min(142,run.x+run.vx*dt));run.y+=run.speed*dt;run.topSpeed=Math.max(run.topSpeed,run.speed);checkTerrain(oldX,oldY,run.x,run.y);if(mode==='rescue'){rescueFrame(0);requestAnimationFrame(loop);return}run.crash=Math.max(0,run.crash-dt*1000);if(!maybeFork(oldY,run.y,t))checkFeature(oldY,run.y,t,oldX);if(mode==='pipeline'){requestAnimationFrame(loop);return}if(mode==='ride'){if(run.y>=END){if(!segment.next||!travelTo(segment.next))finish();else{show();tell('Continuing on '+segment.name)}}else if(run.msgUntil&&t>run.msgUntil){run.message='';run.msgUntil=0;hint.textContent='← → Carve · Hold ↑ Brake · Tap ↑ Hop'}if(mode==='ride'&&!run.message)hint.textContent=segment.physicalFork&&segment.physicalFork.at>=run.y&&segment.physicalFork.at-run.y<70?segment.name+' splits ahead · Steer left or right':sport!=='ski'&&FEATURES.some(f=>f.y>=run.y&&f.y-run.y<52&&!run.used.has(keyFor(f.id||f.y)))?'Feature ahead! Steer toward it.':trailPace()<1?(flatPatch()?.scoot&&run.speed<22?'Scoot · Hold ↓ to push through':'Flat traverse · Hold ↓ to keep moving'):'← → Carve · Hold ↑ Brake · Tap ↑ Hop';updateRideHUD(ui.querySelector('.hud'))}}
+ run.speed+=Math.max(-dt*75,Math.min(dt*48*gearStats.accel,target-run.speed));let dir=Number(held.has('right'))-Number(held.has('left')),vxTarget=run.crash>0?0:dir*(braking?42:76)*(woozy?.64:1),rate=dir?245:350;run.vx+=Math.max(-rate*dt,Math.min(rate*dt,vxTarget-run.vx));let oldX=run.x,oldY=run.y;run.x=Math.max(18,Math.min(142,run.x+run.vx*dt));run.y+=run.speed*dt;run.topSpeed=Math.max(run.topSpeed,run.speed);checkTerrain(oldX,oldY,run.x,run.y);if(mode==='rescue'){rescueFrame(0);requestAnimationFrame(loop);return}run.crash=Math.max(0,run.crash-dt*1000);if(maybeParkEntry(oldY,run.y,t)){requestAnimationFrame(loop);return}if(!maybeFork(oldY,run.y,t))checkFeature(oldY,run.y,t,oldX);if(mode==='pipeline'){requestAnimationFrame(loop);return}if(mode==='ride'){if(run.y>=END){if(!segment.next||!travelTo(segment.next))finish();else{show();tell('Continuing on '+segment.name)}}else if(run.msgUntil&&t>run.msgUntil){run.message='';run.msgUntil=0;hint.textContent='← → Carve · Hold ↑ Brake · Tap ↑ Hop'}if(mode==='ride'&&!run.message)hint.textContent=segment.physicalFork&&segment.physicalFork.at>=run.y&&segment.physicalFork.at-run.y<70?segment.name+' splits ahead · Steer left or right':sport!=='ski'&&FEATURES.some(f=>f.y>=run.y&&f.y-run.y<52&&!run.used.has(keyFor(f.id||f.y)))?'Feature ahead! Steer toward it.':trailPace()<1?(flatPatch()?.scoot&&run.speed<22?'Scoot · Hold ↓ to push through':'Flat traverse · Hold ↓ to keep moving'):'← → Carve · Hold ↑ Brake · Tap ↑ Hop';updateRideHUD(ui.querySelector('.hud'))}}
  if(mode==='pipeline'){requestAnimationFrame(loop);return}updateChoice(t);updateFork(t);updateRJCompanion(dt);updateOllieCompanion(dt);updateCamCompanion(dt);relayHint();
  if(run&&mode!=='set'&&mode!=='library'&&mode!=='exit'){snow(run.y);drawLost(run.y);drawGraves(run.y);drawVillage(run.y,false);drawCam(run.y);drawOllie(run.y);drawRJ(run.y,t);let height=run.hop?Math.round(Math.sin(Math.min(1,run.hop.elapsed/run.hop.duration)*Math.PI)*7):mode==='perform'?Math.round((jump.move.type==='PRESS'?3:jump.peak)*Math.cos(Math.PI*.5*Math.min(1,(t-jump.at)/performDuration()))):mode==='air'?jump.peak:0;g.fillStyle='#89a8b8';let p=project(run.x,run.y,run.y);g.fillRect(p.x-6,p.y+1,12,2);const pose=riderPose();if(pose==='wipeout')height=0;if(pose==='penguinslide'&&penguinPerform()){drawPenguin(p.x,p.y,t)}else if(pose==='tamedog'&&tameDogPerform()){height=Math.round(Math.sin(Math.PI*tameDogProgress(t))*Math.max(25,jump.peak));drawTameDog(p.x,p.y-height,t)}else drawRider(pose,p.x,p.y-height);drawVillage(run.y,true);if(pose==='wipeout')drawImpact(p.x,p.y);if(clinicMove&&['ride','demo','air','perform'].includes(mode))drawClinicDani(t,p);}
  if(mode==='set'){let av=$('avatar');if(av)SundanceSprites.blake(av.getContext('2d'),'s-idle',eq,32,56,64)}
@@ -594,6 +612,7 @@ addEventListener('message',handlePipeEvent);
 addEventListener('message',event=>{if(event.source!==parent||event.origin!==location.origin)return;let m=event.data;if(!m||typeof m!=='object')return;
  if(m.type==='sundance-run-init'&&m.runId!=null)initialize(m);
  else if(m.type==='sundance-rj-rescued'&&initialized&&run?.rjOffered&&!rjRescuedThisRun&&segment?.id==='bishop-bowl'){const from=rjPosition();rjEncounterEnabled=false;rjRescuedThisRun=true;rjCompanion={...from,segment:segment.id,popAt:performance.now(),popping:true};renderRJPop(rjCompanion.popAt);}
+ else if(m.type==='sundance-maverick-park-resume'&&m.runId===runId)resumeParkEntry(m);
  else if(m.type==='sundance-run-found-accepted')acceptLostToast(m);
  else if(m.type==='sundance-run-key'&&initialized&&(!m.runId||String(m.runId)===runId)&&['up','down','left','right','a','b'].includes(m.key)){if(m.down===false)up(m.key);else down(m.key)}
  else if(m.type==='sundance-run-exit-request'&&initialized)exitRun();

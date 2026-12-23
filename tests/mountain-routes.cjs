@@ -10,7 +10,19 @@ const msg=(m,origin='https://example.test',source=parent)=>listener.message({ori
 vm.runInContext(fs.readFileSync('dist/assets/trail-routes-v35.js','utf8'),c);
 const defs=JSON.parse(run('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35)'));
 for(const id of ['rollers','rollers-approach']){const seg=Object.values(defs).flatMap(r=>r.segments).find(s=>s.id===id);assert.ok(seg&&seg.features.length);assert.ok(seg.features.every(f=>['bump','jump'].includes(f.kind)),id+' must be snow rollers, not rail/box park');}
-console.log('PASS Rollers and approach use ordinary optional snow features; route unchanged');
+for(const key of ['sunnyside','sunnyside-reds','long-hollow']){
+ const route=defs[key],m=route.segments.find(s=>s.id==='maverick-middle');
+ assert.ok(m.fork.wait,'Maverick destination must wait for confirmation');
+ assert.equal(m.fork.defaultTarget,'maverick-jakes');
+ assert.equal(route.segments.find(s=>s.id==='maverick-jakes').destination.area,'jakesLower');
+ assert.ok(route.segments.filter(s=>s.id.startsWith('sunnyside')).every(s=>s.features.every(f=>['bump','jump'].includes(f.kind))));
+ assert.ok(m.features.every(f=>['bump','jump'].includes(f.kind)),'ordinary Maverick merge has no park rails');
+ assert.ok(!route.segments.some(s=>Number.isFinite(s.parkEntry)),'no park invitation after Sunnyside');
+ if(key==='long-hollow')assert.ok(route.segments.find(s=>s.id==='long-hollow-junction').fork.wait);
+}
+const mv=defs.maverick,upper=mv.segments.find(s=>s.id==='maverick-upper');assert.ok(Number.isFinite(upper.parkEntry));assert.ok(upper.parkEntry>80&&upper.parkEntry<upper.length-80);assert.ok(mv.segments.filter(s=>s.id.startsWith('maverick')).every(s=>s.features.every(f=>['bump','jump'].includes(f.kind))));
+console.log('PASS Rollers and all Maverick ordinary segments use snow features; separate park offered only partway down Maverick');
+
 let tested=0;
 const areas=new Set(['redsBase','redsSummit','jakesUpper','jakesLower','flatheadUpper','flatheadLower','midway','schoolApproach','mandanHikeBase']);
 function paths(r){
@@ -119,3 +131,17 @@ for(const chooseHike of [false,true]){
  }else{run('press("b")');assert.equal(run('mode'),'ride');assert.equal(run('segment.id'),'roundup-upper');assert.ok(!events.some(e=>e.type==='sundance-run-complete'&&e.runId===id));}
 }
 console.log('PASS untimed Mandan Hike route choice; no automatic selection, no downhill hike or duplicate payout, Roundup default preserved');
+
+// Authentic mid-run threshold stops once; skipping and visiting both resume the same trail and score.
+for(const visited of [false,true]){
+ run('initialized=false;exitSent=false;paused=false;run=null;mode="set"');t=1000;
+ const id='maverick-park-'+visited;msg({type:'sundance-run-init',route:mv,runId:id,progress:trained,companionKelsie:true,health:5});run('start();run.trickScore=42;run.score=42;run.coins=1;run.elapsed=7;run.y=segment.parkEntry-.2;run.speed=32;run.x=center(run.y);last=950;loop(1000)');
+ assert.equal(run('paused'),true);assert.equal(run('run.y'),upper.parkEntry);assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,1);
+ t=2000;run('loop(2000)');assert.equal(run('run.y'),upper.parkEntry);
+ msg({type:'sundance-maverick-park-resume',runId:'wrong',health:4});assert.equal(run('paused'),true);
+ msg({type:'sundance-maverick-park-resume',runId:id,health:visited?4:5,landings:visited?{ollie:1}:{},visited,companionKelsie:true});
+ assert.equal(run('paused'),false);assert.equal(run('run.y'),upper.parkEntry);assert.equal(run('run.score'),42);assert.equal(run('run.coins'),1);assert.equal(run('state.landings.ollie'),visited?1:0);assert.equal(run('health'),visited?4:5);assert.ok(run('camCompanion'));
+ msg({type:'sundance-maverick-park-resume',runId:id,health:5,landings:{ollie:4}});assert.equal(run('state.landings.ollie'),visited?1:0);
+ assert.equal(run('maybeParkEntry(segment.parkEntry-1,segment.parkEntry+1,3000)'),false);assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,1);
+}
+console.log('PASS optional Maverick mid-slope stop, authenticated resume, no duplicate payouts/offer, Kelsie rejoins');

@@ -58,8 +58,22 @@ const SundanceLiftRide = (() => {
   function rect(ctx, color, x, y, w, h) {
     ctx.fillStyle = color; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
   }
+  // Exact original station lettering and plaque frame, without the maroon I
+  // station marker. Recenter just the affected text row at native pixel size.
+  const jakeRows={base:[10,26,23],mid:[2,20,35],upper:[10,20,29]};
+  function drawJakeSign(ctx,im,x,y,w,h,kind){
+    if(!ready(im)||!jakeRows[kind])return false;
+    const [row,start,len]=jakeRows[kind],nw=im.naturalWidth,nh=im.naturalHeight;
+    const sx=w/nw,sy=h/nh,xx=Math.round(x),yy=Math.round(y);
+    ctx.imageSmoothingEnabled=false;ctx.drawImage(im,xx,yy,w,h);
+    ctx.fillStyle='#ffe8a0';ctx.fillRect(xx+2*sx,yy+row*sy,(nw-4)*sx,7*sy);
+    ctx.drawImage(im,start,row,len,7,xx+Math.floor((nw-len)/2)*sx,yy+row*sy,len*sx,7*sy);
+    return true;
+  }
   function pic(ctx, im, x, y, w, h) {
     if (!ready(im)) return false;
+    const kind=im===assets.jakesBasePlaque?'base':im===assets.jakesMidPlaque?'mid':im===assets.jakesUpperPlaque?'upper':null;
+    if(kind)return drawJakeSign(ctx,im,Math.round(x),Math.round(y),Math.round(w),Math.round(h),kind);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(im, Math.round(x), Math.round(y), Math.round(w), Math.round(h));
     return true;
@@ -339,5 +353,5 @@ const SundanceLiftRide = (() => {
     return true;
   }
   function drawGround(ctx){ctx.save();ctx.imageSmoothingEnabled=false;terminalBase(ctx,54,10,52,59);pic(ctx,assets.midway,53,58,54,22);pic(ctx,assets.directionPost,37,83,85,40);ctx.restore()}
-  return {draw,drawGround, phasePose, ready: () => [assets.approved, assets.back, assets.front, assets.midway, assets.directionPost, assets.station, assets.summit, assets.patrolShack, assets.reds, assets.redsBase, assets.transfer, assets.raysBack, assets.redsLower, assets.redsLiftSign, assets.openReturn, assets.openDrive, assets.jakesUpper, assets.jakesMid, assets.operatorHut, assets.redsUpperPlaque, assets.jakesUpperPlaque, assets.jakesBasePlaque, assets.jakesMidPlaque, assets.flatheadUpperPlaque, assets.flatheadBasePlaque, ...assets.pines].every(ready)};
+  return {draw,drawGround,drawJakeSign,phasePose, ready: () => [assets.approved, assets.back, assets.front, assets.midway, assets.directionPost, assets.station, assets.summit, assets.patrolShack, assets.reds, assets.redsBase, assets.transfer, assets.raysBack, assets.redsLower, assets.redsLiftSign, assets.openReturn, assets.openDrive, assets.jakesUpper, assets.jakesMid, assets.operatorHut, assets.redsUpperPlaque, assets.jakesUpperPlaque, assets.jakesBasePlaque, assets.jakesMidPlaque, assets.flatheadUpperPlaque, assets.flatheadBasePlaque, ...assets.pines].every(ready)};
 })();

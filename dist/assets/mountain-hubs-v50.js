@@ -1042,7 +1042,7 @@ const SUNDANCE_HUBS={
         15
       ],
       [
-        1,
+        2,
         11,
         10,
         13
@@ -1160,34 +1160,21 @@ const SUNDANCE_HUBS={
           6,
           8
         ]
-      },
-      {
-        "file": "mountain-v50/jakes-lower-village.png",
-        "x": 16,
-        "y": 132,
-        "w": 68,
-        "h": 31,
-        "block": [
-          47,
-          155,
-          6,
-          8
-        ]
       }
     ],
     "landmarks": [
       {
         "type": "mountainLift",
         "name": "Jake’s Lift – base",
-        "x": 193,
-        "y": 180,
+        "x": 218,
+        "y": 181,
         "lift": "jakes"
       },
       {
         "type": "mountainLift",
         "name": "Jake’s Lift – mid-load",
-        "x": 192,
-        "y": 52,
+        "x": 225,
+        "y": 55,
         "lift": "jakes-mid"
       },
       {
@@ -1231,40 +1218,9 @@ const SUNDANCE_HUBS={
           "Walk across the marked crossing.",
           "Look both ways!"
         ]
-      },
-      {
-        "type": "mountainWalk",
-        "name": "Upper Village",
-        "difficulty": "walk",
-        "x": 50,
-        "y": 166,
-        "to": {
-          "area": "ticketApproach",
-          "x": 280,
-          "y": 200
-        },
-        "routeSign": true
       }
     ],
-    "exits": [
-      {
-        "type": "mountainWalk",
-        "name": "Upper Village",
-        "difficulty": "walk",
-        "side": "left",
-        "x": 12,
-        "y": 184,
-        "edgeTile": [
-          1,
-          12
-        ],
-        "to": {
-          "area": "ticketApproach",
-          "x": 280,
-          "y": 200
-        }
-      }
-    ],
+    "exits": [],
     "arrivalLanes": [
       {
         "route": "maverick",
@@ -2120,6 +2076,10 @@ function drawMountainHub(id){
  ctx.imageSmoothingEnabled=false;
  for(const a of h.art){
   const im=mountainHubImages.get(a.file);
-  if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,a.x,a.y,a.w,a.h);
+  if(im&&im.complete&&im.naturalWidth){
+   const kind=({'mountain-v50/jakes-lower-base.png':'base','mountain-v50/jakes-lower-mid-load.png':'mid','mountain-v50/jakes-upper-station.png':'upper'})[a.file];
+   if(kind&&typeof SundanceLiftRide!=='undefined'&&SundanceLiftRide.drawJakeSign)SundanceLiftRide.drawJakeSign(ctx,im,a.x,a.y,a.w,a.h,kind);
+   else ctx.drawImage(im,a.x,a.y,a.w,a.h);
+  }
  }
 }

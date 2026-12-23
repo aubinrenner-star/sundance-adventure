@@ -157,8 +157,8 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 150</small><button id=m>MENU</button><small>///////</small></footer></main>
-<script src="assets/audio/manifest.js"></script><script src="assets/audio/audio.js"></script><script src="assets/dialogue-sheet.js?v=144"></script><script src="assets/lift-ride-v35.js?v=150"></script><script src="assets/trail-routes-v35.js?v=149"></script><script src="assets/mountain-hubs-v50.js"></script><script src="assets/bearclaw-rooms-v85.js?v=116"></script><script src="assets/bearclaw-market-v87.js?v=121"></script><script>
+<footer><small>BUILD 151</small><button id=m>MENU</button><small>///////</small></footer></main>
+<script src="assets/audio/manifest.js"></script><script src="assets/audio/audio.js"></script><script src="assets/dialogue-sheet.js?v=144"></script><script src="assets/lift-ride-v35.js?v=151"></script><script src="assets/trail-routes-v35.js?v=151"></script><script src="assets/mountain-hubs-v50.js?v=151"></script><script src="assets/bearclaw-rooms-v85.js?v=116"></script><script src="assets/bearclaw-market-v87.js?v=121"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
 const colors={k:'#243752',w:'#fffdf1',s:'#edfaff',i:'#b6d8eb',g:'#397371',t:'#70aaa0',r:'#c34438',o:'#ff9760',y:'#ffda80',h:'#994e39'}
@@ -272,7 +272,7 @@ const fireForkPoints=[[664,200],[677,224],[692,256],[708,302],[711,336],[711,383
 function forkDistance(x,y,segments){return Math.min(...segments.map(([ax,ay,bx,by])=>{const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));return Math.hypot(x-ax-t*dx,y-ay-t*dy)}))}
 const fireForkSegments=fireForkPoints.slice(1).map(([x,y],i)=>[...fireForkPoints[i],x,y]);
 function fireForkClear(x,y){return forkDistance(x,y,[[605,200,735,200],...fireForkSegments])<18}
-function forkSignClear(tx,ty){return [[650,160,72,28],[662,208,72,28]].some(([x,y,w,h])=>tx+18>=x&&tx<=x+w&&ty+18>=y&&ty-8<=y+h)}
+function forkSignClear(tx,ty){return [[668,160,68,28],[632,214,72,28]].some(([x,y,w,h])=>tx+18>=x&&tx<=x+w&&ty+18>=y&&ty-8<=y+h)}
 function drawFireForkPath(){
  // Preserve the approved stepped path silhouette and draw before foliage.
  ctx.fillStyle=PACKED_SNOW;
@@ -283,8 +283,8 @@ function drawFireForkPath(){
 function drawFireFork(s){
  s.obstacles=s.obstacles.filter(o=>!fireForkClear(o.x+o.w/2,o.y+o.h/2)||!(o.x>=620||o.y<=251&&o.x>=603));
  // Physical signs mounted outside the travel width. Straight right / diagonal branch.
- villageArt.push(['winter/handle-tow-post-monogram',652,164,68,24]);block(s,683,181,5,7);
- villageArt.push(['winter/east-village-post-monogram',668,226,68,24]);block(s,699,243,5,7);
+ villageArt.push(['winter/handle-tow-post-monogram',668,164,68,24]);block(s,699,181,5,7);
+ villageArt.push(['winter/east-village-post-monogram',636,218,68,24]);block(s,667,235,5,7);
 }
 
 function drawCreek20(s){
@@ -660,6 +660,33 @@ scene('terrainParkBase',192,160,s=>{
 if(typeof configureBearclawExterior==='function')configureBearclawExterior();
 if(typeof installMountainHubs==='function')installMountainHubs();
 if(typeof installBearclawRooms==='function')installBearclawRooms();
+// Free outdoor village shuttle. The bus and its stop use independent map coordinates,
+// never change trail/quest completion, gear, pass state, companion or lift stage.
+const shuttleStops=Object.freeze({
+ ticketApproach:{name:'Ticket booth',x:104,y:201},
+ landmarks:{name:'East Village',x:64,y:305},
+ jakesLower:{name:'Jake’s base',x:290,y:150}
+});
+const shuttleArt=typeof Image==='undefined'?null:new Image();
+if(shuttleArt)shuttleArt.src='assets/world/winter/sundance-shuttle-bus.png';
+for(const [name,p] of Object.entries(shuttleStops)){const s=scenes[name];if(!s)continue;
+ add(s,p.x+24,p.y+1,'shuttle','Free shuttle');block(s,p.x-28,p.y-16,56,14);
+}
+function shuttleActors(){const p=shuttleStops[area];return p&&readyImage(shuttleArt)?[{type:'shuttle-prop',im:shuttleArt,x:p.x,y:p.y,xx:p.x-32,top:p.y-33,w:64,h:36}]:[]}
+function shuttleMenu(){
+ if(!shuttleStops[area]||pendingTravel)return false;
+ say(['Free Sundance shuttle','Where to?'],[...Object.entries(shuttleStops).filter(([name])=>name!==area&&scenes[name]).map(([name,p])=>({label:p.name,action:()=>takeShuttle(name)})),{label:'Leave',action:close}],false,null,close);return true;
+}
+function takeShuttle(to){
+ const current=shuttleStops[area],dest=shuttleStops[to];
+ if(!current||!dest||to===area||!scenes[to]||pendingTravel||Math.hypot(player.x-(current.x+24),player.y-(current.y+1))>21)return false;
+ // Pedestrian village transport is free. Entering a ski-area station still
+ // requires a valid pass and the staff check-in; the bus never grants access.
+ if(to==='jakesLower'&&(!validPass()||(hasPass&&!reportDone&&dayPassDay!==day))){
+  say([!validPass()?'You need a valid lift pass to visit Jake’s base.':'Check in at Ski School first.'],[{label:'Back',action:shuttleMenu},{label:'Leave',action:close}],false,null,shuttleMenu);return false;
+ }
+ close();rideMode='';beginTravel({to,x:dest.x+28,y:dest.y+12,after:()=>{player.facing='d';saveLocation()}});return true;
+}
 ctx.canvas.width=320;ctx.canvas.height=288;ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=false;
 const mountainHub=(id=area)=>typeof SUNDANCE_HUBS==='undefined'?null:SUNDANCE_HUBS[id];
 const isMountainHub=(id=area)=>id==='midway'||id==='raySummit'||id==='redsBase'||!!mountainHub(id);
@@ -1385,7 +1412,7 @@ function launchDownhill(clinic='',trail='stampede',startSegment=null){
  const sport=hasSkis()?'ski':'snowboard';
  if(sport==='ski'&&trail!=='navajo'&&trail!=='navajo-green'&&trail!=='navajo-blue'){say(['This run needs a snowboard and bindings.']);return false}
  if(typeof SUNDANCE_TRAIL_ROUTES_V35==='undefined'||(!clinic&&!SUNDANCE_TRAIL_ROUTES_V35[trail])){say(['This route isn’t available yet.']);return false}
- if(!clinic&&camTripState==='summit')ditchCamTrip();clear();let frame=document.createElement('iframe');frame.className='downhill-frame';frame.title=clinic?'Dani’s trick clinic':(SUNDANCE_TRAIL_ROUTES_V35[trail]?.name||'Downhill')+' run';frame.src='downhill/index.html?v=149';frame.setAttribute?.('aria-label','Downhill run');
+ if(!clinic&&camTripState==='summit')ditchCamTrip();clear();let frame=document.createElement('iframe');frame.className='downhill-frame';frame.title=clinic?'Dani’s trick clinic':(SUNDANCE_TRAIL_ROUTES_V35[trail]?.name||'Downhill')+' run';frame.src='downhill/index.html?v=151';frame.setAttribute?.('aria-label','Downhill run');
  const route=clinic?{id:'clinic-'+clinic,name:'Ski School Practice Hill',difficulty:'green',segments:[{id:'clinic',name:'Ski School Practice Hill',difficulty:'green',length:385,centerline:[{y:0,x:80},{y:385,x:80}],features:[{id:'demo1',y:95,kind:'jump',offset:0,width:60},{id:'demo2',y:200,kind:'jump',offset:0,width:60},{id:'demo3',y:305,kind:'bump',offset:0,width:60}]}]}:startSegment?{...SUNDANCE_TRAIL_ROUTES_V35[trail],startSegment}:SUNDANCE_TRAIL_ROUTES_V35[trail];
  downhillSession={frame,route,sport,clinic,companionKelsie:!clinic&&kelsieIsFollowing()&&!kelsieCompetingCompanion(),companionCam:!clinic&&sport==='snowboard'&&camTripState==='descending'&&area===camDescentLocation?.area,lostFind:clinic?null:planLostFind(route),returnLocation:clinic?{area,x:player.x,y:player.y,facing:player.facing}:null,abortLocation:clinic?null:{area,x:player.x,y:player.y,facing:player.facing},finishLocation:null,wax:!clinic&&waxArmed,started:false,id:'run-'+Date.now()+'-'+(++downhillSeq),paid:false,paused:false,ready:false};
  downhillHint=clinic?'Loading the clinic…':'Loading '+route.name+'…';screen='downhill';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();return true;
@@ -1466,7 +1493,7 @@ function handleDownhillMessage(e){
  if(m.type==='sundance:health'){if(!d.paid)applyRunHealth(m.health);return}
  if(m.type==='sundance-brett-tamedog'){recordBrettTamedog(d,m);return}
  if(health<=0)return;
- if(m.type==='sundance-kelsie-task'){offerKelsieTask(d,m);return}if(m.type==='sundance-rj-encounter'){offerRJEncounter(d,m);return}
+ if(m.type==='sundance-maverick-park'){offerMaverickPark(d,m);return}if(m.type==='sundance-kelsie-task'){offerKelsieTask(d,m);return}if(m.type==='sundance-rj-encounter'){offerRJEncounter(d,m);return}
  if(m.type==='sundance-boot-hill-encounter'){offerBootHillEncounter(d);return}
  if(m.type==='sundance-run-found'){if(collectLostFind(d,m)){const item=lostFindById[m.itemId];sendRun({type:'sundance-run-found-accepted',runId:d.id,itemId:m.itemId,segmentId:m.segmentId,name:item.name})}return}
  if(m.type==='sundance-run-start')beginDownhillGear(d);
@@ -1794,7 +1821,11 @@ function kelsieFollowerEntities(list){
  }else if(Math.hypot(kelsieFollower.x-player.x,kelsieFollower.y-player.y)>17){const nx=kelsieFollower.x+(player.x-kelsieFollower.x)*.20,ny=kelsieFollower.y+(player.y-kelsieFollower.y)*.20;if(valid(nx,ny)){kelsieFollower.x=nx;kelsieFollower.y=ny}}
  return [...own,kelsieFollower]
 }
-function drawKelsieActor(p){const art=p.type==='kelsie'?(p.happy&&readyImage(kelsieSmileArt)?kelsieSmileArt:kelsieBoardArt):(['terrainParkBase','raySummit','jakesUpper','jakesLower','redsBase','redsSummit'].includes(area)&&readyImage(kelsieSmileArt)?kelsieSmileArt:kelsieFootArt);if(readyImage(art)){/* At 30 logical px the original mouth samples identically; 29 retains the frown at native raster and matches the crew. */const h=29,w=Math.max(1,Math.round(h*art.naturalWidth/art.naturalHeight));ctx.imageSmoothingEnabled=false;ctx.drawImage(art,Math.round(p.x-w/2),Math.round(p.y-h),w,h)}}
+function drawKelsieActor(p){const art=p.type==='kelsie'?(p.happy&&readyImage(kelsieSmileArt)?kelsieSmileArt:kelsieBoardArt):(['terrainParkBase','raySummit','jakesUpper','jakesLower','redsBase','redsSummit'].includes(area)&&readyImage(kelsieSmileArt)?kelsieSmileArt:kelsieFootArt);if(readyImage(art)){/* At 30 logical px the original mouth samples identically; 29 retains the frown at native raster and matches the crew. */const h=29,w=Math.max(1,Math.round(h*art.naturalWidth/art.naturalHeight));ctx.imageSmoothingEnabled=false;const left=Math.round(p.x-w/2),top=Math.round(p.y-h);ctx.drawImage(art,left,top,w,h);
+ if(p.type==='kelsie'&&!p.happy){/* Original art unchanged except the frown, readable on the 2x game canvas. */
+  ctx.fillStyle='#fdd5b6';ctx.fillRect(left+10,top+10,3,1);
+  ctx.fillStyle='#986040';ctx.fillRect(left+10.5,top+10,2,.5);ctx.fillRect(left+10,top+10.5,.5,.5);ctx.fillRect(left+12.5,top+10.5,.5,.5);
+ }}}
 function brettIsFollowing(){return brettQuest.phase==='celebrate'}
 function brettAtVenue(){return brettIsFollowing()&&area===brettVenueArea[brettQuest.venue]}
 function brettWorldEntities(list){
@@ -1848,15 +1879,34 @@ function brettTalk(){
 function refreshBrettLesson(){return false}
 function brettLessonReady(){return brettQuest.phase==='lessonDone'||brettQuest.phase==='oweBeer'}
 function recordBrettTamedog(){return false}
+// Pause the exact downhill iframe at the Maverick entrance; park lines keep
+// their own existing rewards and Brett results. Blake can talk to Brett before
+// returning to the same point of the original run.
+function offerMaverickPark(d,m){
+ if(!d||d!==downhillSession||d.paid||d.clinic||d.sport!=='snowboard'||!d.started||d.paused||d.parkOffered||d.route.id!=='maverick'||m.segmentId!=='maverick-upper'||!d.route.segments.some(s=>s.id===m.segmentId&&Number.isFinite(s.parkEntry))||health<=0||parkSession)return false;
+ d.parkOffered=true;d.paused=true;d.parkLandings={...downhillProgress.landings};clear();d.frame.hidden=true;overlay.classList.add('downhill-choice');
+ const skip=()=>resumeMaverickPark(d);say(['Terrain Park?'],[{label:'Enter Terrain Park',action:()=>enterMaverickPark(d)},{label:'Continue Maverick',action:skip}],false,null,skip);render();return true;
+}
+function enterMaverickPark(d){
+ if(d!==downhillSession||!d.paused||!d.parkOffered||d.parkSuspended||parkSession)return false;
+ d.parkSuspended=true;d.parkVisited=true;overlay.classList.remove('downhill-choice');enter('terrainParkBase',96,36);saveLocation();render();return true;
+}
+function resumeMaverickPark(d=downhillSession){
+ if(!d||d!==downhillSession||!d.parkOffered||!d.paused||parkSession||health<=0)return false;
+ if(d.parkSuspended&&area!=='terrainParkBase')return false;
+ const landings={};if(d.parkVisited)for(const [id,n] of Object.entries(downhillProgress.landings))landings[id]=Math.max(0,n-(d.parkLandings[id]||0));
+ d.companionKelsie=!!(d.companionKelsie&&kelsieIsFollowing()&&!kelsieCompetingCompanion());d.parkSuspended=false;clear();d.paused=false;d.frame.hidden=false;overlay.classList.remove('downhill-choice');screen='downhill';overlay.hidden=true;previousKey='';
+ sendRun({type:'sundance-maverick-park-resume',runId:d.id,health,landings,visited:!!d.parkVisited,companionKelsie:!!d.companionKelsie,companionBrett:brettIsFollowing(),companionCam:!!d.companionCam});render();return true;
+}
 function enterTerrainPark(){if(!ridingCheck()||hasSkis())return false;enter('terrainParkBase',96,36);saveLocation();return true}
 function parkKeys(k){return k==='m'?'menu':downhillKeys[k]}
 function sendPark(msg){const p=parkSession;if(p?.frame?.contentWindow)p.frame.contentWindow.postMessage({...msg,runId:p.id},typeof location!=='undefined'?location.origin:'*')}
 function launchTerrainPark(){
- if(area!=='terrainParkBase'||parkSession||downhillSession||health<=0||!ridingCheck()||hasSkis())return false;
+ if(area!=='terrainParkBase'||parkSession||(downhillSession&&!downhillSession.parkSuspended)||health<=0||!ridingCheck()||hasSkis())return false;
  clear();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Terrain Park';frame.src='terrain-park/index.html?embed=1&v=140';
  parkSession={frame,id:'park-'+Date.now()+'-'+(++parkSequence),ready:false,seen:new Set(),lastLine:0,origin:{area,x:player.x,y:player.y,facing:player.facing}};screen='terrain-park';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();return true
 }
-function finishTerrainPark(reason){const p=parkSession;if(!p)return false;parkSession=null;p.frame.remove?.();clear();if(brettQuest.phase==='active'&&p.ready){brettQuest.attempted=true;saveProgress()}if(reason==='rescue'){if(kelsieIsFollowing())exitKelsieOuting(undefined,false);patrolReturn();return true}const loc=reason==='leave'?p.origin:{area:'terrainParkBase',x:96,y:103,facing:'d'};enter(loc.area,loc.x,loc.y);player.facing=loc.facing;saveLocation();if(brettQuest.phase==='active'||brettQuest.phase==='return')queueNotice('Brett is waiting','Talk to him at the end of the park','beer');if(reason!=='leave'&&kelsieIsFollowing()&&!kelsieCompetingCompanion()){if(kelsieOuting===2)exitKelsieOuting(kelsieLine('parkBye'));else say([kelsieLine('parkSick')]);}render();return true}
+function finishTerrainPark(reason){const p=parkSession;if(!p)return false;parkSession=null;p.frame.remove?.();clear();if(brettQuest.phase==='active'&&p.ready){brettQuest.attempted=true;saveProgress()}if(reason==='rescue'){if(kelsieIsFollowing())exitKelsieOuting(undefined,false);if(downhillSession?.parkSuspended){if(downhillSession.companionCam)cancelCamTrip(false);detachDownhill()}patrolReturn();return true}const loc=reason==='leave'?p.origin:{area:'terrainParkBase',x:96,y:103,facing:'d'};enter(loc.area,loc.x,loc.y);player.facing=loc.facing;saveLocation();if(brettQuest.phase==='active'||brettQuest.phase==='return')queueNotice('Brett is waiting','Talk to him at the end of the park','beer');if(reason!=='leave'&&kelsieIsFollowing()&&!kelsieCompetingCompanion()){say([kelsieLine('parkSick')]);}render();return true}
 const parkJumpIds={green:[1,3],blue:[1,4],black:[1,4,6]};
 function handleParkMessage(e){
  const p=parkSession,m=e.data;if(!p||e.source!==p.frame.contentWindow||e.origin!==(typeof location!=='undefined'?location.origin:'')||!m||typeof m!=='object')return;
@@ -1882,7 +1932,7 @@ function startBrettLesson(){
 }
 function talk(e){
  switch(e.type){
- case 'ticket': ticket();break;case 'kelsie':kelsieTalk();break;
+ case 'ticket': ticket();break;case 'shuttle':shuttleMenu();break;case 'kelsie':kelsieTalk();break;
  case 'rob-hide':case 'rob-parking':case 'rob-race':robTalk();break;case 'cam':camMeetTalk();break;case 'dani':daniTalk();break;case 'nadia':nadiaTalk();break;case 'nadia-student':say([dialogueText("nadia.student.reply")]);break;
  case 'firePit':ollieFireTalk();break;
  case 'student':case 'lineFlag':studentMenu(e.sport);break;
@@ -1932,7 +1982,7 @@ function talk(e){
  case 'bearclawDeckCabin':enterBearclawInterior(true);break;
  case 'bearclawDeckExit':leaveBearclaw(true);break;
  case 'bearclawCounter':bearclawTalk();break;
- case 'terrainParkStart':case 'parkMap':launchTerrainPark();break;case 'terrainParkExit':say(['Continue down Maverick?'],[{label:'Continue riding',action:()=>launchDownhill('','maverick','maverick-middle')},{label:'Stay at Terrain Park',action:close}]);break;case 'brett':brettTalk();break;
+ case 'terrainParkStart':case 'parkMap':launchTerrainPark();break;case 'terrainParkExit':say(['Continue down Maverick?'],[{label:'Continue riding',action:()=>downhillSession?.parkSuspended?resumeMaverickPark():launchDownhill('','maverick','maverick-middle')},{label:'Stay at Terrain Park',action:close}]);break;case 'brett':brettTalk();break;
  case 'bearclawSeat':say(['A good spot to rest.']);break;
  case 'bearclawView':say(['What a view!']);break;
  case 'mountainInfo':say(e.lines||[e.name||'Enjoy the mountain.']);break;
@@ -2214,7 +2264,7 @@ function sendRJ(m){if(rjSession?.frame?.contentWindow)rjSession.frame.contentWin
 const KELSIE_LINES={hello:'Hey Kels, how are you doing?',snow:'The snow sucks this year.',agree:'Yeah, it totally does.',good:'I’ve had a good time.',patches:'I just came down No Excuse and Snow Stake. The snow was shit! Someone should cover the dirt patches with a snow machine.',someone:'Yeah, someone should.',help:'I’ll take care of it.',report:'Let me know when it’s fixed.',wait:'Have you fixed both No Excuse and Snow Stake yet?',fixed:'I fixed the snow for you. It was a doozy. You were right.',stump:'And that stump on Snow Stake was pretty gnarly.',groom:'Ugh. I bet the snow isn’t even groomed, is it?',fine:'No, I like it. It’s fine.',cat:'I’m going to wait until the snowcat goes out.',thanks:'Thanks, that’s awesome! Let’s do a run together. Your choice!',later:'Maybe later.',ride:'Let’s ride.',companionConflict:'Kelsie: Finish your other outing first, then let’s go.',companionStart:'Kelsie: Your choice. Let’s do a run together!',farewellRob:'Kelsie: Awesome! I’m gonna go hang out with Rob.',farewellBathroom:'Kelsie: That was fun! I have to go find a bathroom.',parkSick:'Kelsie: That was sick!',parkBye:'Kelsie: That was sick! I’ll catch you later.',hikeBye:'Kelsie: Oh, I don’t have my gear. See you later!',chaseBye:'Kelsie: I’m not ducking ropes!',friendBye:'Kelsie: I’ll let you catch up with your friend. See you later!'};
 function kelsieLine(k){try{return dialogueText('kelsie.'+k)}catch{return KELSIE_LINES[k]}}
 const kelsieTrails=['no-excuse','snow-stake'],kelsieTrailName=id=>id==='no-excuse'?'No Excuse':'Snow Stake';
-function kelsieQuestEntities(list){if(area!=='jakesLower'||kelsieIsFollowing())return list;return [...list,{type:'kelsie',name:'Kelsie',happy:kelsieQuest.stage===4,x:216,y:196}]}
+function kelsieQuestEntities(list){if(area!=='jakesLower'||kelsieIsFollowing())return list;return [...list,{type:'kelsie',name:'Kelsie',happy:kelsieQuest.stage===4,x:264,y:193}]}
 function pendingKelsieTrails(){let q=kelsieQuest,stage=q.stage===1?'snow':q.stage===3?'groom':null;return stage?kelsieTrails.filter(id=>!q[stage].includes(id)):[]}
 function kelsieQuestRows(){const q=kelsieQuest;return [[1,'snow','Fix the snow for Kelsie','Snow-blow'],[3,'groom','Groom the snow for Kelsie','Groom']].filter(([n])=>q.stage>=n).map(([n,key,title,verb])=>({giver:'Kelsie',title,desc:verb+' No Excuse and Snow Stake, then report to Kelsie at Jake’s Lower.',requirement:kelsieTrails.map(id=>(q[key].includes(id)?'✓':'○')+' '+kelsieTrailName(id)).concat((q.stage>n?'✓':'○')+' Report to Kelsie').join(' · '),steps:kelsieTrails.map(id=>({done:q[key].includes(id),label:verb+' '+kelsieTrailName(id)})).concat({done:q.stage>n,label:'Report to Kelsie'}),reward:'+1 Sun Dollar per completed slope',status:q.stage>n?'Completed':'Active'}))}
 function kelsiePages(keys,options=[],done=null,backAction=close){const pages=keys.flatMap(k=>(kelsieLine(k).match(/[^.!?]+(?:[.!?]+|$)/g)||[]).map(t=>t.trim()).filter(Boolean));const show=i=>i===pages.length-1?say([pages[i]],options,false,done,backAction):say([pages[i]],[],false,()=>show(i+1),backAction);if(pages.length)show(0);else done?.()}
@@ -2305,7 +2355,7 @@ function village(){
  for(const coupon of s.entities.filter(e=>e.type==='sunDollar'&&!foundItems[e.sunId||'sundollar']))drawGroundSunDollar(coupon);
  let npcs=kelsieFollowerEntities(kelsieQuestEntities(robWorldEntities(brettWorldEntities(ollieWorldEntities(camWorldEntities(s.entities)))))).filter(e=>['npc','kelly','shop','lift','warmKid','yurtMom','aubin','cam','dani','nadia','nadia-student','summitPatroller','brett','ollie-kid','rob-parking','rob-race','kelsie','kelsie-follower'].includes(e.type)&&(!nadiaDeparted||!['nadia','nadia-student'].includes(e.type))).map(e=>({x:e.type==='lift'?e.x+(e.staffOffset??-12):['kelly','warmKid','yurtMom','aubin','cafeStaff','cam','dani','nadia','nadia-student','summitPatroller','brett','ollie-kid','rob-parking','rob-race','kelsie','kelsie-follower'].includes(e.type)?e.x:e.x-12,y:e.type==='aubin'?e.y+11:e.y-2,npc:true,type:e.type,happy:!!e.happy,facing:'d',walk:0}));for(let e of s.entities.filter(e=>e.type==='student'||e.type==='lineFlag')){if(e.type==='student'&&e.index>=studentsUsed[e.sport])npcs.push({...e,child:true});else if(e.type==='lineFlag')drawLessonArt(e.sport+'-flag',e.x-8,e.y-16,18,16)}if((area==='bunnyLesson'||area==='bunnyLong')&&activeLesson){npcs.push(...lessonDrawKids(activeLesson));if(activeLesson.brettTraining)npcs.push({x:Math.max(25,Math.min(135,player.x+10)),y:Math.min(activeLesson.plan.end+15,player.y+21),type:'brett-training',walk:0})}if(area==='run'&&rideMode==='lesson')npcs.push({x:player.x-12,y:player.y-10,npc:true,facing:player.facing,walk:player.walk});
  if(chasePatrolAtBase&&area===rayFinishLocation.area&&['dialog','choice'].includes(screen))npcs.push({x:rayFinishLocation.x+18,y:rayFinishLocation.y,type:'summitPatroller',walk:0});
- for(let p of (area==='raySummit'&&patrolTreatment?npcs:[...npcs,player,...robPropActors()]).sort((a,b)=>a.y-b.y)){if(p.type==='rob-prop'){ctx.imageSmoothingEnabled=false;ctx.drawImage(p.im,p.xx,p.top,p.w,p.h);continue}let step=p.walk?1+Math.floor(p.walk*10)%2:0;if(p.type==='kelsie'||p.type==='kelsie-follower')drawKelsieActor(p);else if(p.type==='ollie-kid'){if(handleTowWithOllie&&area==='handleTow'&&handleTowPhase&&ollieCheckArt?.complete&&ollieCheckArt.naturalWidth){const h=28,w=Math.round(h*ollieCheckArt.naturalWidth/ollieCheckArt.naturalHeight);ctx.imageSmoothingEnabled=false;ctx.drawImage(ollieCheckArt,Math.round(p.x-w/2),Math.round(p.y-h),w,h)}else if(area==='handleTow'&&ollieWormStage<2&&readyImage(ollieSadArt)){ctx.imageSmoothingEnabled=false;const h=28,w=Math.round(h*ollieSadArt.naturalWidth/ollieSadArt.naturalHeight);ctx.drawImage(ollieSadArt,Math.round(p.x-w/2),Math.round(p.y-h),w,h)}else drawLessonArt('ollie-standing',p.x-9,p.y-23,18,23)}else if(p.type==='rob-parking'||p.type==='rob-race'){const art=p.type==='rob-parking'&&robTailgateState>0&&readyImage(robDrinkArt)?robDrinkArt:readyImage(robTailgateArt)?robTailgateArt:robStandingArt;if(readyImage(art)){const h=30,w=Math.round(h*art.naturalWidth/art.naturalHeight);ctx.drawImage(art,p.x-w/2,p.y-h,w,h)}}else if(p.type==='brett-training'){if(readyImage(brettLessonRider)){ctx.imageSmoothingEnabled=false;ctx.drawImage(brettLessonRider,Math.round(p.x-16),Math.round(p.y-28),32,32)}}else if(p.type==='brett'&&typeof drawBearclawBrett==='function')drawBearclawBrett(p.x,p.y+2);else if(p.type==='summitPatroller')SundanceSprites.npc(ctx,'patrol-standing',p.x-9,p.y-32,18,32);else if(p===player){const sip=drinkAnimationPhase();if(sip&&SundanceSprites.drink(ctx,sip,equipped,p.x,p.y,BLAKE_WORLD_DRAW)){}else if(isMountainHub()&&area!=='mandan'&&area!=='mandanHikeBase')drawMidwayBlake(p,step);else if((area==='bunnyLesson'||area==='bunnyLong')||area==='run'||area==='handleTow'&&handleTowPhase)drawRidingBlake(p);else drawWorldBlake(p,step)}else if(p.child){if((area==='bunnyLesson'||area==='bunnyLong')){drawStudent(p);if(p.behind){box(p.x-1,p.y-31,2,5,'r');box(p.x-1,p.y-24,2,1,'r')}}else drawLessonArt(p.sport+'-kid'+(p.index+1),p.x-KID_LINE_W/2,p.y-KID_LINE_H,KID_LINE_W,KID_LINE_H)}else if(p.type==='cam'&&camTripState!=='none'){if(!SundanceSprites.npc(ctx,'cam-carry',p.x-14,p.y-27,28,27))drawLessonArt('cam-standing',p.x-10,p.y-27,21,27)}else if(npcSceneLooks[p.type]){const [w,h]=npcSceneLooks[p.type];drawLessonArt(p.type==='cam'?'cam-standing':p.type==='nadia'&&!nadiaFacingBlake?'nadia-side-standing':p.type==='nadia-student'?'nadia-student-side-standing':p.type==='warmKid'&&(kidGift||cocoaState===3)?'warmKidMug':p.type,p.x-w/2,p.y-h,w,h)}else person(p.x,p.y,true,p.facing,step)}
+ for(let p of (area==='raySummit'&&patrolTreatment?npcs:[...npcs,player,...robPropActors(),...shuttleActors()]).sort((a,b)=>a.y-b.y)){if(p.type==='rob-prop'||p.type==='shuttle-prop'){ctx.imageSmoothingEnabled=false;ctx.drawImage(p.im,p.xx,p.top,p.w,p.h);continue}let step=p.walk?1+Math.floor(p.walk*10)%2:0;if(p.type==='kelsie'||p.type==='kelsie-follower')drawKelsieActor(p);else if(p.type==='ollie-kid'){if(handleTowWithOllie&&area==='handleTow'&&handleTowPhase&&ollieCheckArt?.complete&&ollieCheckArt.naturalWidth){const h=28,w=Math.round(h*ollieCheckArt.naturalWidth/ollieCheckArt.naturalHeight);ctx.imageSmoothingEnabled=false;ctx.drawImage(ollieCheckArt,Math.round(p.x-w/2),Math.round(p.y-h),w,h)}else if(area==='handleTow'&&ollieWormStage<2&&readyImage(ollieSadArt)){ctx.imageSmoothingEnabled=false;const h=28,w=Math.round(h*ollieSadArt.naturalWidth/ollieSadArt.naturalHeight);ctx.drawImage(ollieSadArt,Math.round(p.x-w/2),Math.round(p.y-h),w,h)}else drawLessonArt('ollie-standing',p.x-9,p.y-23,18,23)}else if(p.type==='rob-parking'||p.type==='rob-race'){const art=p.type==='rob-parking'&&robTailgateState>0&&readyImage(robDrinkArt)?robDrinkArt:readyImage(robTailgateArt)?robTailgateArt:robStandingArt;if(readyImage(art)){const h=30,w=Math.round(h*art.naturalWidth/art.naturalHeight);ctx.drawImage(art,p.x-w/2,p.y-h,w,h)}}else if(p.type==='brett-training'){if(readyImage(brettLessonRider)){ctx.imageSmoothingEnabled=false;ctx.drawImage(brettLessonRider,Math.round(p.x-16),Math.round(p.y-28),32,32)}}else if(p.type==='brett'&&typeof drawBearclawBrett==='function')drawBearclawBrett(p.x,p.y+2);else if(p.type==='summitPatroller')SundanceSprites.npc(ctx,'patrol-standing',p.x-9,p.y-32,18,32);else if(p===player){const sip=drinkAnimationPhase();if(sip&&SundanceSprites.drink(ctx,sip,equipped,p.x,p.y,BLAKE_WORLD_DRAW)){}else if(isMountainHub()&&area!=='mandan'&&area!=='mandanHikeBase')drawMidwayBlake(p,step);else if((area==='bunnyLesson'||area==='bunnyLong')||area==='run'||area==='handleTow'&&handleTowPhase)drawRidingBlake(p);else drawWorldBlake(p,step)}else if(p.child){if((area==='bunnyLesson'||area==='bunnyLong')){drawStudent(p);if(p.behind){box(p.x-1,p.y-31,2,5,'r');box(p.x-1,p.y-24,2,1,'r')}}else drawLessonArt(p.sport+'-kid'+(p.index+1),p.x-KID_LINE_W/2,p.y-KID_LINE_H,KID_LINE_W,KID_LINE_H)}else if(p.type==='cam'&&camTripState!=='none'){if(!SundanceSprites.npc(ctx,'cam-carry',p.x-14,p.y-27,28,27))drawLessonArt('cam-standing',p.x-10,p.y-27,21,27)}else if(npcSceneLooks[p.type]){const [w,h]=npcSceneLooks[p.type];drawLessonArt(p.type==='cam'?'cam-standing':p.type==='nadia'&&!nadiaFacingBlake?'nadia-side-standing':p.type==='nadia-student'?'nadia-student-side-standing':p.type==='warmKid'&&(kidGift||cocoaState===3)?'warmKidMug':p.type,p.x-w/2,p.y-h,w,h)}else person(p.x,p.y,true,p.facing,step)}
 
  if(area==='raySummit'&&patrolTreatment)drawPatrolHearts(performance.now(),oy);
  else drawDizzySign(player.x,Math.max(oy+2,player.y-39),baileysUntil);

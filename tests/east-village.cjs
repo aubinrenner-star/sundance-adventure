@@ -8,6 +8,13 @@ let p=boot(),r=p.run;r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=tru
 function walk(x,y){const path=r(`(()=>{let start=[Math.round(player.x),Math.round(player.y)],q=[start],seen=new Map([[start.join(','),null]]),end=null;for(let i=0;i<q.length;i++){let [x,y]=q[i];if(Math.hypot(x-${x},y-${y})<=1){end=[x,y];break}for(let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)){seen.set(k,[x,y]);q.push([a,b])}}}if(!end)return null;let out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse()})()`);assert.ok(path,'reachable '+x+','+y+' in '+r('area'));const area=r('area');for(const [a,b] of path){r('move('+a+'-player.x,'+b+'-player.y,Math.hypot('+a+'-player.x,'+b+'-player.y))');assert.equal(r('area'),area);assert.equal(r('screen'),'world')}}
 assert.equal(r("entities.some(e=>e.type==='handleTowGate')"),false);
 assert.equal(r("entities.some(e=>e.type==='cam')&&entities.some(e=>e.type==='firePit')"),true);
+// Keep the original Ray's loading approach open, including the former signpost column.
+walk(364,200);for(let i=0;i<95;i++)r('move(0,-1,1)');
+assert.equal(r('area'),'schoolApproach');assert.ok(r('player.y<=107'),'straight Ray’s approach no longer catches on the Handle Tow signpost');
+walk(344,105);assert.equal(r('valid(player.x,player.y)'),true);
+walk(344,89);assert.equal(r('nearest()?.type'),'lift');
+walk(340,196);
+
 walk(400,200);r('move(1,0,16)');assert.equal(r('area'),'handleTow');assert.equal(r('valid(player.x,player.y)'),true);
 walk(20,239);r('move(-1,0,16)');assert.equal(r('area'),'schoolApproach');assert.equal(r('player.x'),392);
 walk(400,200);r('move(1,0,16)');assert.equal(r('area'),'handleTow');walk(96,240);r('move(0,1,16)');assert.equal(r('area'),'landmarks');assert.equal(r('player.x'),416);assert.equal(r('valid(player.x,player.y)'),true);walk(416,27);r('move(0,-1,12)');assert.equal(r('area'),'handleTow');assert.equal(r('player.y'),238);walk(20,239);r('move(-1,0,16)');assert.equal(r('area'),'schoolApproach');
