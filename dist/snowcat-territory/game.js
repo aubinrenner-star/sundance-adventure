@@ -5,7 +5,7 @@ function snowcat(x,y,heading){
  // The groomer's collision cell is still 10x10; a larger centered image is visual only.
  g.save();g.translate(x,y);
  const facing=heading==='left'?'right':heading;
- const approved=art['snowcat-'+facing+'-final'];const im=approved?.complete&&approved.naturalWidth?approved:art['snowcat-'+facing+'-v2'];
+ const approved=art['snowcat-'+facing+(facing==='right'?'-final':'-birdseye')];const im=approved?.complete&&approved.naturalWidth?approved:art['snowcat-'+facing+'-v2'];
  if(im?.complete&&im.naturalWidth){
   // Small high-contrast footprint marker beneath the cat. Transparent margins keep the trail visible.
   rect('#304653',-5,4,10,1);
@@ -17,7 +17,7 @@ function snowcat(x,y,heading){
  if(art.snowcat.complete&&art.snowcat.naturalWidth){g.drawImage(art.snowcat,-7,-7,14,14);g.restore();return}
  rect('#26394a',-5,-4,3,9);rect('#26394a',2,-4,3,9);rect('#90a0a8',-4,-3,1,6);rect('#90a0a8',3,-3,1,6);rect('#ad3b39',-2,-3,4,8);rect('#f2aa4b',-2,0,4,3);rect('#9ccbd7',-2,-3,4,3);rect('#d9e1e1',-6,-6,12,2);g.restore()
 }
-const art={};for(const k of ['pine-small','snow-boulder','snowcat','snowcat-up-v2','snowcat-right-v2','snowcat-right-v3','snowcat-down-v2','snowcat-up-final','snowcat-right-final','snowcat-down-final']){let a=new Image();a.src='assets/'+k+'.png'+(k==='snowcat'?'?v=142':k.endsWith('-final')?'?v=145':(k.endsWith('-v2')||k.endsWith('-v3'))?'?v=144':'');art[k]=a}
+const art={};for(const k of ['pine-small','snow-boulder','snowcat','snowcat-up-v2','snowcat-right-v2','snowcat-right-v3','snowcat-down-v2','snowcat-up-final','snowcat-right-final','snowcat-down-final','snowcat-up-birdseye','snowcat-down-birdseye']){let a=new Image();a.src='assets/'+k+'.png'+(k==='snowcat'?'?v=142':k.endsWith('-birdseye')?'?v=146':k.endsWith('-final')?'?v=145':(k.endsWith('-v2')||k.endsWith('-v3'))?'?v=144':'');art[k]=a}
 function draw(){rect('#d6e7ed',0,0,160,144);rect('#24394c',0,0,160,17);text('#fff8df','GROOMED '+P.percent(s)+'%',5,8);text('#fff8df',Math.max(0,Math.ceil(s.limit-s.time))+'s',127,8);rect('#4a6270',5,11,150,3);rect('#7dc49d',5,11,150*P.percent(s)/100,3);rect('#fff2bd',5+150*s.goal/100,10,1,5);
 for(let y=0;y<P.H;y++)for(let x=0;x<P.W;x++){let ix=P.key(x,y),v=s.grid[ix],a=ox+x*tile,b=oy+y*tile;rect('#f2f7f8',a,b,tile,tile);if(v===1||v===2){rect(v===2?'#c2d9d0':'#bbdbe5',a,b,tile,tile);for(let k=1;k<10;k+=3)rect('#8cb3c0',a+k,b,1,tile)}else if(v===3){let im=art[(x+y)%2?'pine-small':'snow-boulder'];if(im.complete&&im.naturalWidth)g.drawImage(im,a,b,10,10);else rect('#647d77',a+2,b+2,6,7)}else{rect('#dce8ed',a+2,b+3,2,1);if((x+y)%3===0)rect('#d6e3e9',a+6,b+7,2,1)}if(s.trail.has(ix)){rect('#e7b363',a,b,tile,tile);rect('#ca9356',a+3,b,2,10)}}
 for(const rider of s.skiers||[]){if(rider.y<0||rider.y>=P.H||rider.x<0||rider.x>=P.W)continue;const x=ox+rider.x*tile+5,y=oy+rider.y*tile+5;g.save();g.translate(x,y);g.rotate(({top:0,left:-Math.PI/2,right:Math.PI/2,bottom:Math.PI})[rider.side||'top']);if(rider.kind==='snowboarder'){rect('#365277',-4,3,8,2);rect('#f7c459',-3,-1,6,4);rect('#584363',-2,-4,4,3);rect('#efc092',-1,-3,2,2)}else{rect('#466876',-3,2,1,5);rect('#466876',3,2,1,5);rect('#304653',-2,-4,4,3);rect('#e06549',-2,-1,4,5);rect('#efc092',-1,-3,2,2)}g.restore()}

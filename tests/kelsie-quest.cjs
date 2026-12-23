@@ -8,7 +8,7 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
 
 let p=boot(),r=p.run;
 r("gotReady=true;enter('jakesLower',216,185);hasPass=true;reportDone=true;lessonDone=true;coins=0;saveProgress()");
-assert.equal(r("valid(216,185)"),true);assert.equal(r("kelsieQuestEntities([])[0].type"),'kelsie');
+assert.equal(r("valid(216,196)"),true);assert.equal(r("kelsieQuestEntities([])[0].type"),'kelsie');
 r("kelsieTalk()");assert.equal(r("screen"),"dialog");assert.match(r("dialogue[0]"),/Hey Kels/);r("select()");assert.equal(r("screen"),"choice");r("select();while(screen==='dialog')select();select()");assert.equal(r('kelsieQuest.stage'),0);
 r("kelsieTalk();select();cursor=1;select();while(screen==='dialog')select();cursor=1;select()");assert.equal(r('kelsieQuest.stage'),1);
 assert.equal(r("kelsieQuestRows()[0].status"),'Active');

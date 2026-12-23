@@ -16,6 +16,7 @@ const SundanceLiftRide = (() => {
     blakeFallback: load(root + 'blake-seated-rear-fallback.png'),
     cam: load(root + 'cam-seated-rear.png'),
     brett: load(root + 'brett-seated-rear.png'),
+    kelsie: load('assets/characters/standing/kelsie-seated.png'),
     back: load(root + 'chair-frame-back.png'),
     front: load(root + 'chair-frame-front.png'),
     midway: load(root + 'midway-station-sign.png'),
@@ -261,6 +262,7 @@ const SundanceLiftRide = (() => {
   const companionImages = new Map();
   function companionArt(desc) {
     if (!desc) return null;
+    if (desc.id==='kelsie'||desc==='kelsie')return assets.kelsie;
     if (desc.image && typeof desc.image === 'object') return desc.image;
     const src = desc.png || desc.src || (typeof desc.image === 'string' ? desc.image : '');
     if (src) {

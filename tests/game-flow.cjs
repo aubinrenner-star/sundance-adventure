@@ -27,7 +27,7 @@ function walkTo(type){
  const target=run('entities.find(e=>e.type==='+JSON.stringify(type)+')');assert.ok(target,type);
  const path=run(`(()=>{let start=[Math.round(player.x),Math.round(player.y)],q=[start],seen=new Map([[start.join(','),null]]),end=null;
  for(let i=0;i<q.length;i++){let [x,y]=q[i],e=nearestAt(x,y);if(e&&e.type===${JSON.stringify(type)}){end=[x,y];break}
- for(let [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)){seen.set(k,[x,y]);q.push([a,b])}}}
+ for(let [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)&&!(area==='schoolApproach'&&dx<0&&entities.some(e=>['yurt','lockerYurt'].includes(e.type)&&Math.abs(x-e.x)<=6&&Math.abs(y-e.y)<=8))){seen.set(k,[x,y]);q.push([a,b])}}}
  if(!end)return null;let out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse();
  function nearestAt(x,y){return entities.map(e=>({e,d:Math.hypot(e.x-x,e.y-y)})).filter(o=>o.d<=21).sort((a,b)=>a.d-b.d)[0]?.e}})()`);
  assert.ok(path,'reachable '+type+' in '+run('area'));
@@ -43,7 +43,7 @@ function travel(side,to){
  const dest=run('({x:'+ (horizontal?side==='left'?'20':'scenes[area].w-20':link.at)+',y:'+(horizontal?link.at:side==='up'?'26':'scenes[area].h-15')+'})');
  const path=run(`(()=>{let start=[Math.round(player.x),Math.round(player.y)],q=[start],seen=new Map([[start.join(','),null]]),end=null;
  for(let i=0;i<q.length;i++){let [x,y]=q[i];if(Math.abs(x-${dest.x})<=2&&Math.abs(y-${dest.y})<=2){end=[x,y];break}
- for(let [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)){seen.set(k,[x,y]);q.push([a,b])}}}
+ for(let [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)&&!(area==='schoolApproach'&&dx<0&&entities.some(e=>['yurt','lockerYurt'].includes(e.type)&&Math.abs(x-e.x)<=6&&Math.abs(y-e.y)<=8))){seen.set(k,[x,y]);q.push([a,b])}}}
  if(!end)return null;let out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse()})()`);
  assert.ok(path,'reachable portal '+before+' '+side);
  for(let [x,y] of path)run('move('+x+'-player.x,'+y+'-player.y,Math.hypot('+x+'-player.x,'+y+'-player.y))');
@@ -69,7 +69,7 @@ run('coins=52;ticket();cursor=1;select();select();select()');assert.equal(run('c
 // Navigate to each real approved piece and door. Return route saves all items.
 run("player.x=64;player.y=356;move(0,1,23)");assert.equal(run('screen'),'dress');assert.equal(run('coins'),2);assert.equal(run('hasPass'),true);assert.equal(run('hasBrochure'),true);assert.equal(run('equipped.board'),true);run('back()');
 travel('right','schoolApproach');assert.equal(run('player.x'),24);assert.equal(run('knownQuests()[0].status'),'Active');assert.equal(run('down("r")'),false);run('move(0,0,0)');assert.equal(run('area'),'schoolApproach');travel('left','ticketApproach');assert.equal(run('hasPass&&hasBrochure&&foundItems.sundollar'),true);assert.equal(run('coins'),2);travel('right','schoolApproach');
-for(let t of ['cafe','yurt']){run("var e=entities.find(e=>e.type==='"+t+"');player.x=e.x;player.y=e.y+("+(t==='cafe'?-12:14)+");move(0,"+(t==='cafe'?1:-1)+",20)");assert.equal(run('area'),t);run('move(0,-1,8)');assert.equal(run('area'),t);run('move(0,1,45)');assert.equal(run('area'),'schoolApproach');}
+for(let t of ['cafe','yurt']){run("var e=entities.find(e=>e.type==='"+t+"');player.x=e.x+"+(t==='cafe'?0:12)+";player.y=e.y+"+(t==='cafe'?-12:0)+";move("+(t==='cafe'?'0,1':'-1,0')+",20)");assert.equal(run('area'),t);run('move(0,-1,8)');assert.equal(run('area'),t);run('move(0,1,45)');assert.equal(run('area'),'schoolApproach');}
 walkTo('cafe');assert.equal(run('area'),'cafe');walkTo('stairs');assert.equal(run('area'),'rentals');walkTo('changing');assert.equal(run('screen'),'dress');run('back()');assert.equal(run('area'),'rentals');
 walkTo('rentalStaff');run('close()');walkTo('exit');assert.equal(run('area'),'cafe');walkTo('exit');assert.equal(run('area'),'schoolApproach');
 walkTo('kelly');assert.equal(run('coins'),3);assert.equal(run('reportDone'),true);assert.equal(run('lessonKnown'),false);assert.ok(run('pendingKelly>0'));
@@ -79,9 +79,9 @@ walkTo('lockerYurt');walkTo('locker');assert.match(run('responses[0].label'),/St
 run("change('r');cursor=1;select();back()");assert.equal(run('equipped.pants'),true);assert.equal(run('equipped.blackpants'),false);
 walkTo('otherLocker');run('select()');assert.equal(run('foundItems.yurtDollar'),true);assert.equal(run('coins'),3);walkTo('exit');walkTo('yurt');walkTo('roster');run('close()');walkTo('warmKid');assert.equal(run('responses.length'),2);run('select()');assert.match(run('dialogue[0]'),/marshmallows/);run('select()');walkTo('warmKid');run('cursor=1;select()');assert.match(run('dialogue[0]'),/squishy/);run('select()');walkTo('warmKid');run('back()');assert.equal(run('cocoaState'),0);walkTo('yurtMom');run('cursor=1;select();select()');assert.equal(run('cocoaState'),0);
 walkTo('exit');walkTo('kelly');assert.match(run('dialogue[0]'),/pick up a student/);assert.equal(run('lessonKnown'),true);assert.equal(run('lessonCleared'),true);run('close()');
-function walkToPoint(x,y){let path=run(`(()=>{let start=[Math.round(player.x),Math.round(player.y)],q=[start],seen=new Map([[start.join(','),null]]),end=null;for(let i=0;i<q.length;i++){let [x,y]=q[i];if(Math.abs(x-${x})<=2&&Math.abs(y-${y})<=2){end=[x,y];break}for(let [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)){seen.set(k,[x,y]);q.push([a,b])}}}if(!end)return null;let out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse()})()`);assert.ok(path,'reachable '+x+','+y);for(let [x,y] of path)run('move('+x+'-player.x,'+y+'-player.y,Math.hypot('+x+'-player.x,'+y+'-player.y))')}
-walkToPoint(149,96);assert.equal(run("nearest().sport"),'ski');run('select()');assert.match(run('dialogue[0]'),/try snowboarding/);run('close()');
-walkToPoint(211,96);assert.equal(run("nearest().sport"),'snowboard');run('select()');assert.equal(run('responses[0].label'),'One-on-one');run('cursor=1;select();back();cursor=0;select();back();cursor=0;select();select()');assert.equal(run('coins'),3);run('advanceTravel(performance.now()+300)');assert.equal(run('area'),'bunnyLesson');assert.equal(run('activeLesson.n'),1);
+function walkToPoint(x,y){let path=run(`(()=>{let start=[Math.round(player.x),Math.round(player.y)],q=[start],seen=new Map([[start.join(','),null]]),end=null;for(let i=0;i<q.length;i++){let [x,y]=q[i];if(Math.abs(x-${x})<=2&&Math.abs(y-${y})<=2){end=[x,y];break}for(let [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)&&!(area==='schoolApproach'&&dx<0&&entities.some(e=>['yurt','lockerYurt'].includes(e.type)&&Math.abs(x-e.x)<=6&&Math.abs(y-e.y)<=8))){seen.set(k,[x,y]);q.push([a,b])}}}if(!end)return null;let out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse()})()`);assert.ok(path,'reachable '+x+','+y);for(let [x,y] of path)run('move('+x+'-player.x,'+y+'-player.y,Math.hypot('+x+'-player.x,'+y+'-player.y))')}
+walkToPoint(121,73);assert.equal(run("nearest().sport"),'ski');run('select()');assert.match(run('dialogue[0]'),/try snowboarding/);run('close()');
+walkToPoint(121,139);assert.equal(run("nearest().sport"),'snowboard');run('select()');assert.equal(run('responses[0].label'),'One-on-one');run('cursor=1;select();back();cursor=0;select();back();cursor=0;select();select()');assert.equal(run('coins'),3);run('advanceTravel(performance.now()+300)');assert.equal(run('area'),'bunnyLesson');assert.equal(run('activeLesson.n'),1);
 run('lessonHud()');assert.equal(uiElements.get('.lesson-hud').classList.contains('staging'),true);
 function runFrames(n){for(let i=0;i<n;i++)frame()}
 function rideLesson(group=false){
@@ -107,7 +107,7 @@ run("beginLesson('snowboard',1);advanceTravel(performance.now()+300)");
 let solo=rideLesson();assert.equal(run('lessonDone'),true);assert.equal(run('lessonCount'),1);let firstPay=run('coins');assert.ok(firstPay>=4&&firstPay<=5);assert.equal(run('studentsUsed.snowboard'),1);
 assert.equal(run('knownQuests().filter(q=>q.title==="Teach One Lesson"&&q.status==="Completed").length'),1);
 walkTo('kelly');assert.match(run('dialogue[0]'),/pass is all set/);run('cursor=0;select();close()');
-walkToPoint(211,96);run('select();cursor=1;select();cursor=1;select();select()');run('advanceTravel(performance.now()+300)');assert.equal(run('activeLesson.n'),3);assert.equal(run('coins'),firstPay);
+walkToPoint(121,139);run('select();cursor=1;select();cursor=1;select();select()');run('advanceTravel(performance.now()+300)');assert.equal(run('activeLesson.n'),3);assert.equal(run('coins'),firstPay);
 assert.equal(run('activeLesson.level'),0);assert.equal(run('activeLesson.plan.gates.length'),2);let group=rideLesson();assert.equal(group.pay,3);assert.equal(group.falls,0);assert.equal(run('lessonPayout(4,23,25,100)'),11);assert.equal(run('lessonPayout(4,23,25,0)'),0);assert.equal(run('lessonPayout(3,1,3,6)'),5);assert.equal(run('lessonPayout(4,0,2,0)'),4);assert.deepEqual(JSON.parse(cache.get('sundance-v10-progress')).lessonProgress,{solo:1,group:1});assert.equal(run('lessonPlan(1).gates.length'),3);assert.ok(run('lessonPlan(1).gates[0][0]!==lessonPlan(1).gates[1][0]'));assert.ok(run('lessonPlan(2).end>lessonPlan(1).end'));assert.ok(run('lessonPlan(2).gates[0][2]<lessonPlan(1).gates[0][2]'));assert.equal(run('lessonCount'),2);assert.equal(run('coins'),firstPay+group.pay);assert.equal(run('studentsUsed.snowboard'),4);assert.equal(run('knownQuests().length'),2);assert.ok(run('[...notices,activeNotice].filter(Boolean).filter(x=>x.title==="Quest Completed: Teach One Lesson").length')<=1);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).lessonDone,true);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).coins,firstPay+group.pay);
 console.log('PASS solo and group lesson, fall/catch-up, automatic finish and atomic payouts',solo,group);
 run("studentsUsed.snowboard=0;beginLesson('snowboard',3);advanceTravel(performance.now()+300)");
@@ -204,10 +204,10 @@ assert.equal(Math.round(run('player.x')),72); assert.equal(Math.round(run('playe
 assert.equal(run('nearest().type'),'otherLocker');
 console.log('PASS walking around both benches, both shop curtain approaches, and interaction at yurt lockers.');
 // World display inspection uses A, rotates lines, and never spends coins.
-run("enter('schoolApproach',165,139);player.facing='u';select()");
+run("enter('schoolApproach',144,93);player.facing='u';select()");
 assert.match(run('dialogue[0]'),/Sick skis/);
 run("close();select()");assert.match(run('dialogue[0]'),/groomer/);
-run("enter('schoolApproach',232,139);player.facing='u';select()");
+run("enter('schoolApproach',144,159);player.facing='u';select()");
 assert.match(run('dialogue[0]'),/board looks fun/);
 run("enter('rentals',63,156);player.facing='u';purchased.splitboard=false;select()");
 assert.match(run('dialogue[0]'),/splitboard! I wonder how much/);
@@ -366,7 +366,7 @@ for(let level=1;level<12;level++){
  assert.ok(run(`lessonPlan(${level}).hazards.every(h=>lessonPlan(${level}).gates.every(g=>Math.abs(g[1]-h.y)>12))`));
 }
 assert.notEqual(run("JSON.stringify(lessonPlan(2).gates.map(g=>g[0]))"),run("JSON.stringify(lessonPlan(3).gates.slice(0,4).map(g=>g[0]))"));
-run("pendingTravel=null;hasPass=true;reportDone=true;lessonKnown=true;lessonCleared=true;equipped.pants=true;equipped.board=true;equipped.bindings=true;studentsUsed.snowboard=0;lessonProgress.solo=3;enter('schoolApproach',211,101);beginLesson('snowboard',1);advanceTravel(performance.now()+300);var hazard=activeLesson.plan.hazards[0];player.x=hazard.x;player.y=hazard.y-5;activeLesson.started=true;activeLesson.vy=61;rideTick(.03,performance.now(),0,0)");
+run("pendingTravel=null;hasPass=true;reportDone=true;lessonKnown=true;lessonCleared=true;equipped.pants=true;equipped.board=true;equipped.bindings=true;studentsUsed.snowboard=0;lessonProgress.solo=3;enter('schoolApproach',121,144);beginLesson('snowboard',1);advanceTravel(performance.now()+300);var hazard=activeLesson.plan.hazards[0];player.x=hazard.x;player.y=hazard.y-5;activeLesson.started=true;activeLesson.vy=61;rideTick(.03,performance.now(),0,0)");
 assert.equal(run("activeLesson.lastHazard"),run("hazard.y"));
 assert.ok(run("activeLesson.vy<35"));
 assert.equal(run("activeLesson.finishing"),false);
@@ -527,6 +527,8 @@ assert.equal(JSON.parse(cache.get('sundance-v10-progress')).nadiaDeparted,true);
 console.log('PASS Danny clinic earned move, Nadia Russian optional tutorial, and persisted departure');
 run("{const p=downhillProgress,q=clinicLandings,n=nadiaDeparted;downhillProgress={version:8,slots:['ollie','nollie','nosepress','tailpress'],learned:['ollie','nollie','nosepress','tailpress','tamedog'],landings:{}};clinicLandings={};normalizeDownhillSlots();if(downhillProgress.slots.length!==4||!downhillProgress.learned.includes('tamedog'))throw Error('fifth learned trick missing');downhillProgress={version:8,slots:['ollie'],learned:['ollie'],landings:{}};clinicLandings={nollie:2,tailpress:1};nadiaDeparted=true;normalizeDownhillSlots();if(!downhillProgress.learned.includes('nollie')||downhillProgress.learned.includes('tailpress')||nadiaDeparted)throw Error('earned trick recovery or Nadia recovery incorrect');downhillProgress=p;clinicLandings=q;nadiaDeparted=n}");
 console.log('PASS four slots, fifth learned trick retained, saved clinic credit recovered, Nadia remains available before learning');
+run("{const old={downhillProgress,clinicLandings,brettQuest,nadiaDeparted,camTrickTaught};downhillProgress={version:8,slots:['ollie',null,null,null],learned:['ollie'],landings:{nosepress:1,nollie:3}};clinicLandings={tailpress:1};brettQuest={...brettQuest,phase:'active'};camTrickTaught=false;normalizeDownhillSlots();if(downhillProgress.slots.filter(Boolean).length!==4||!downhillProgress.learned.includes('tamedog')||!downhillProgress.learned.includes('nollie')||downhillProgress.learned.includes('tailpress'))throw Error('verified history recovery failed');({downhillProgress,clinicLandings,brettQuest,nadiaDeparted,camTrickTaught}=old)}");
+console.log('PASS saved earned landing history and accepted Brett quest recover missing learned tricks, partial clinic still locked');
 run("close();enter('schoolApproach',257,179)");walkTo('dani');assert.match(run('dialogue[0]'),/^Hi Blake!$/);
 console.log('PASS new instructor reachable from village path');
 // Midway has two reachable exits, one reward per completed route; no extra merge payout.
