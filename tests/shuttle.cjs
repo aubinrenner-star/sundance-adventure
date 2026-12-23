@@ -70,4 +70,4 @@ r("close();hasPass=true;wornPass='pass';equipped.board=false;equipped.bindings=f
 console.log('PASS visible terminal zones, Jake’s lifty, run-return and shuttle walking, real crosswalk, explicit pass/gear gates and optional equip-to-board');
 
 r("equipped.board=true;equipped.bindings=true;hasPass=true;wornPass='pass';saveGear();saveProgress();enter('chair',80,90);chairPhase='jakes-mid-up';chairStarted=performance.now();saveLocation()");
-p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('chairPhase'),'jakes-up');r('finishChair();select()');assert.equal(r('area'),'jakesUpper');console.log('PASS legacy saved Jake’s mid-load ride migrates to sole lift and reaches upper station');
+p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('chairPhase'),'jakes-up');r('finishChair();tick(2000)');assert.equal(r('area'),'jakesUpper');console.log('PASS legacy saved Jake’s mid-load ride migrates to sole lift and reaches upper station');

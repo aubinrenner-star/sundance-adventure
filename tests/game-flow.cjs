@@ -629,8 +629,7 @@ run("setHeld('summit-menu2','m');release('summit-menu2');cursor=0;select();setHe
 const summitSaved=JSON.parse(cache.get('sundance-v10-location'));assert.equal(summitSaved.chairPhase,'summit');
 run('cursor=1;select()');assert.equal(run('chairPhase'),'to-reds');assert.equal(run('area'),'chair');
 let redsAt=run('chairStarted');run('tick('+redsAt+'+CHAIR_RIDE_MS)');assert.equal(run('chairPhase'),'reds-base');
-assert.equal(run('responses.length'),1);assert.equal(run('responses[0].label'),'Get off here');
-run('select()');assert.equal(run('area'),'redsBase');assert.equal(run('valid(player.x,player.y)'),true);
+assert.equal(run('screen'),'world');run('select()');assert.equal(run('area'),'chair');now=run('chairStarted')+1000;run('tick('+now+')');assert.equal(run('area'),'redsBase');assert.equal(run('valid(player.x,player.y)'),true);
 assert.equal(run('entities.some(e=>e.type==="summitPatroller")'),false,'Patrol is at the summit, not Reds');
 walkTo('mountainLift');assert.match(run('dialogue[0]'),/Red’s Lift/);run('close()');assert.equal(run('mountainHub().art.find(a=>a.file.endsWith("/map-board.png")).w'),68);
 walkTo('board');assert.ok(run('responses.some(r=>r.label.includes("Map"))'));run('close()');walkTo('summitBench');assert.match(run('dialogue[0]'),/view/);run('close()');assert.equal(run('entities.some(e=>e.type==="redsReturn")'),false);walkTo('mountainLift');assert.ok(!run('responses.some(r=>r.label.includes("Ray’s"))'));run('close();enter("chair",80,90);chairPhase="continue";finishChair()');assert.equal(run('chairPhase'),'summit');
@@ -739,12 +738,12 @@ run("equipped.skis=false;equipped.shop_skis=false;equipped.board=true;equipped.b
 for(const [from,key,arr,to] of [['redsBase','reds','reds-arrival','redsSummit'],['jakesLower','jakes','jakes-arrival','jakesUpper'],['flatheadLower','flathead','flathead-arrival','flatheadUpper']]){
  run(`{const h=mountainHub('${from}');enter('${from}',h.spawn.x,h.spawn.y);mountainLiftTalk('${key}');select();}`);
  assert.equal(run('area'),'chair','boarding '+key);
- run('finishChair()');assert.equal(run('chairPhase'),arr);assert.equal(run('screen'),key==='reds'?'world':'choice');
+ run('finishChair()');assert.equal(run('chairPhase'),arr);assert.equal(run('screen'),['reds','jakes'].includes(key)?'world':'choice');
  const arrivalSave=JSON.parse(cache.get('sundance-v10-location'));assert.equal(arrivalSave.chairPhase,arr);
  const reload=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
  vm.runInContext(source,reload);
  assert.equal(vm.runInContext('chairPhase',reload),arr);
- if(key==='reds'){
+ if(['reds','jakes'].includes(key)){
   assert.equal(vm.runInContext('screen',reload),'world');assert.equal(vm.runInContext('isLiftChoice()',reload),false);
   run('select()');assert.equal(run('area'),'chair');now+=999;run('tick('+now+')');assert.equal(run('area'),'chair');now+=1;run('tick('+now+')');
  }else{assert.equal(vm.runInContext('responses[0].label',reload),'Get off here');run('select()')}

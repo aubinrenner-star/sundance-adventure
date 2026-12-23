@@ -29,7 +29,7 @@ function cleanProgress(q){
  v.sunAwards=q?.sunAwards&&typeof q.sunAwards==='object'?{...q.sunAwards}:{};for(const k of ['coins','sunDollars'])delete v[k];return v;
 }
 let brettChallengeActive=false,tamedogLocked=false;
-let pipelineEnabled=false,pipeSession=null,rjEncounterEnabled=false,rjRescuedThisRun=false,rjCompanion=null,ollieCompanionEnabled=false,ollieCompanion=null,camCompanionEnabled=false,camCompanion=null;
+let parkBypass=false,pipelineEnabled=false,pipeSession=null,rjEncounterEnabled=false,rjRescuedThisRun=false,rjCompanion=null,ollieCompanionEnabled=false,ollieCompanion=null,camCompanionEnabled=false,camCompanion=null;
 const rjSnowbank=new Image();rjSnowbank.src="downhill/assets/rj-snowbank.png";const rjStanding=new Image();rjStanding.src="downhill/assets/rj-standing.png";
 const camRider=new Image();camRider.src="assets/world/cam.png";let brettRiding=false,kelsieRiding=false;const kelsieRider=new Image();kelsieRider.src='assets/characters/standing/kelsie-glide.png';const kelsieRiderFallback=new Image();kelsieRiderFallback.src='assets/characters/standing/kelsie-original-smile.png';const brettRider=new Image();brettRider.src='assets/characters/student-motion/brett-glide.png';
 const ollieSkier=new Image();ollieSkier.src="assets/characters/Ollie-Standing-on-Skis.png";
@@ -65,9 +65,10 @@ const regularGrade=()=>!clinicMove&&!segment?.halfpipe&&!/^pipeline/.test(segmen
 const difficultyPace=()=>regularGrade()&&!flatPatch()?GRADE_BALANCE[segment?.difficulty||course.difficulty].pace:1;
 const difficultyPoints=()=>regularGrade()?GRADE_BALANCE[segment?.difficulty||course.difficulty].points:1;
 const powderDrag=()=>expertPitch()>1&&Math.abs(run.x-center(run.y))>segment.trailHalfWidth+3?.58:1;
-// DOWN gives a responsive burst toward the same existing capped speed, then finishes the
-// acceleration over a few animation frames. Coasting, braking and B landing stay unchanged.
-const boostTarget=()=>64*difficultyPace()*powderDrag()*gearStats.speed*(woozy?.72:1)*injurySpeed()*trailPace();
+// DOWN reaches a higher cap on open slopes, with existing caps on training, park and traverse lanes.
+// Coasting, braking and B landing/coast behavior are unchanged.
+const downBoostBase=()=>regularGrade()&&!flatPatch()&&!/cat[- ]?track/i.test(segment?.id+" "+segment?.name)?73:64;
+const boostTarget=()=>downBoostBase()*difficultyPace()*powderDrag()*gearStats.speed*(woozy?.72:1)*injurySpeed()*trailPace();
 const boostAcceleration=()=>155*gearStats.accel;
 const CRASH_PENALTIES=Object.freeze({tree:15,rock:15,mogul:7,miss:10,gate:10});
 const DIFFICULTY_TIME={green:1,blue:.79,black:.62};
@@ -152,7 +153,7 @@ function normalizeRoute(raw){
    hazards:list(s.hazards,(p,i)=>({id:String(p.id||'h'+i),y:num(p.y,0,0,len),x:num(p.x,80,18,142),kind:['tree','rock','mogul'].includes(p.kind)?p.kind:'rock',r:num(p.r,6,3,20)})),
    coins:list(s.coins,(p,i)=>({id:String(p.id||'c'+i),y:num(p.y,0,0,len),x:num(p.x,80,18,142)})),
    gates:list(s.gates,(p,i)=>({id:String(p.id||'gate'+i),art:['outlaw-saloon','outlaw-wheel','outlaw-sheriff'].includes(p.art)?p.art:null,y:num(p.y,0,0,len),offset:num(p.offset,0,-36,36)})).filter(p=>p.art),
-   parkEntry:String(s.id)==='maverick-upper'&&Number.isFinite(s.parkEntry)?num(s.parkEntry,215,30,len-30):null,halfpipe:!!s.halfpipe,mark:typeof s.mark==='string'?s.mark:null,physicalFork:s.physicalFork||null,destination:s.destination||null,arrivalOnly:!!s.arrivalOnly,scenery:list(s.scenery,p=>({art:['outlaw-grave-tall','outlaw-grave-small'].includes(p.art)?p.art:null,y:num(p.y,0,0,len),offset:num(p.offset,0,-70,70)})).filter(p=>p.art),fork:s.fork||null};
+   parkEntry:['maverick-upper','maverick-middle'].includes(String(s.id))?num(s.parkEntry??(s.id==='maverick-upper'?215:120),s.id==='maverick-upper'?215:120,30,len-30):null,halfpipe:!!s.halfpipe,mark:typeof s.mark==='string'?s.mark:null,physicalFork:s.physicalFork||null,destination:s.destination||null,arrivalOnly:!!s.arrivalOnly,scenery:list(s.scenery,p=>({art:['outlaw-grave-tall','outlaw-grave-small'].includes(p.art)?p.art:null,y:num(p.y,0,0,len),offset:num(p.offset,0,-70,70)})).filter(p=>p.art),fork:s.fork||null};
  });
  for(const s of segs){
   clearLandingHazards(s);
@@ -202,15 +203,15 @@ function handlePipeEvent(e){
  for(const id of p.chain){run.visited.add(id)}run.routeNames.push('Pipeline');updateScore();
  p.frame.remove();pipeSession=null;mode='ride';downhillAudioScene();setSegment(p.resume);run.x=center(0);run.y=0;run.vx=0;run.speed=26;held.clear();padKey=null;show();tell('Continuing on '+segment.name);
 }
-// Only a real Maverick start can offer this optional stop. The ordinary slope
+// A real Maverick segment can offer this stop regardless of the originating trail. The ordinary slope
 // never takes a park branch or forces rails onto Blake.
 function maybeParkEntry(oldY,newY,now){
- if(mode!=='ride'||course.id!=='maverick'||clinicMove||sport!=='snowboard'||segment.id!=='maverick-upper'||!Number.isFinite(segment.parkEntry)||oldY>=segment.parkEntry||newY<segment.parkEntry||run.parkOffered)return false;
- run.y=segment.parkEntry;run.parkOffered=true;pauseRun(true,now);
+ if(mode!=='ride'||clinicMove||sport!=='snowboard'||parkBypass||!Number.isFinite(segment.parkEntry)||newY<segment.parkEntry||run.parkOffered)return false;
+ run.y=Math.max(oldY,segment.parkEntry);run.parkOffered=true;run.parkSegment=segment.id;pauseRun(true,now);
  send('sundance-maverick-park',{segmentId:segment.id});return true;
 }
 function resumeParkEntry(m){
- if(!run?.parkOffered||run.parkResumed||!paused||course.id!=='maverick'||segment.id!=='maverick-upper')return false;
+ if(!run?.parkOffered||run.parkResumed||!paused||segment.id!==run.parkSegment)return false;
  run.parkResumed=true;health=Math.max(0,Math.min(5,Number(m.health)||0));
  // Park line rewards are banked by the parent; fold mastery into this running
  // progress snapshot without paying the park's coins or points twice.
@@ -234,29 +235,13 @@ function maybeFork(oldY,newY,now){
  forkChoice={options:opts,opened:now,limit:f.wait||(f.confirm&&opts.length===1)?null:1800,defaultTarget:opts.some(o=>o.target===f.defaultTarget)?f.defaultTarget:(opts.find(o=>o.direction==='straight')||opts[0]).target};
  index=Math.max(0,opts.findIndex(o=>o.target===forkChoice.defaultTarget));mode='fork';held.clear();padKey=null;padRepeatAt=Infinity;show();return true;
 }
-function chooseFork(i,automatic=false){
- if(mode!=='fork'||!forkChoice||run.forkRisk)return false;const opt=forkChoice.options[i]||forkChoice.options.find(o=>o.target===forkChoice.defaultTarget);if(!opt)return false;
- const target=segments.find(s=>s.id===opt.target);
- // Warn on a deliberate expert-trail selection only, never an automatic
- // default, physical lane choice or arrival at a lift/station.
- if(!automatic&&!clinicMove&&health>0&&health<=2&&bucket(opt.difficulty)==='black'&&!opt.hike&&!target?.arrivalOnly&&!/\b(?:station|lift)\b/i.test(target?.name||'')&&typeof parent==='object'&&parent!==window){
-  run.forkRisk={target:opt.target,index:forkChoice.options.indexOf(opt)};pauseRun(true);
-  send('sundance-trail-risk',{segmentId:segment.id,targetId:opt.target,alternatives:forkChoice.options.length>1});return true;
- }
+function chooseFork(i){
+ if(mode!=='fork'||!forkChoice)return false;const opt=forkChoice.options[i]||forkChoice.options.find(o=>o.target===forkChoice.defaultTarget);if(!opt)return false;
  if(!travelTo(opt.target))return false;
  if(mode==='pipeline'){forkChoice=null;return true}
  mode='ride';index=0;forkChoice=null;held.clear();padKey=null;if(segment.arrivalOnly){finish();return true}show();tell('Continuing on '+segment.name);return true;
 }
-function updateFork(t){if(mode!=='fork'||forkChoice.limit===null)return;const r=Math.max(0,forkChoice.limit-(t-forkChoice.opened));const c=$('forkClock');if(c)c.textContent=(r/1000).toFixed(1);if(r<=0)chooseFork(forkChoice.options.findIndex(o=>o.target===forkChoice.defaultTarget),true)}
-function resolveForkRisk(m){
- if(mode!=='fork'||!forkChoice||!paused||!run?.forkRisk||m.targetId!==run.forkRisk.target||!['ride','another'].includes(m.decision)||!Number.isInteger(m.health)||m.health<health||m.health>5)return false;
- const pending=run.forkRisk;delete run.forkRisk;health=m.health;
- pauseRun(false);
- if(m.decision==='ride')return chooseFork(pending.index,true);
- // Reopen this exact choice without a timer so declining a risky run can
- // never unexpectedly push the rider into the default black route.
- forkChoice.limit=null;index=pending.index;show();return true;
-}
+function updateFork(t){if(mode!=='fork'||forkChoice.limit===null)return;const r=Math.max(0,forkChoice.limit-(t-forkChoice.opened));const c=$('forkClock');if(c)c.textContent=(r/1000).toFixed(1);if(r<=0)chooseFork(forkChoice.options.findIndex(o=>o.target===forkChoice.defaultTarget))}
 function start(){downhillAudioScene();downhillAudio('menu-confirm');send('sundance-run-start');run=null;rescue=null;rjCompanion=null;setSegment(course.startSegment);run={x:80,y:0,vx:0,speed:22,score:0,elapsed:0,trickScore:0,gateScore:0,passedGates:new Set(),gateCrossings:new Set(),speedScore:0,varietyScore:0,basePoints:Object.fromEntries(state.learned.map(id=>[id,points(get(id))])),landCounts:{},attempts:0,peakAir:0,topSpeed:22,penalties:0,falls:0,clean:0,coins:0,sunEarned:0,paid:false,collected:new Set(),coinPassed:new Set(),completedFeatures:new Set(),upHeldAt:null,hop:null,hitHazards:new Set(),seenHazards:new Set(),visited:new Set([segment.id]),forks:new Set(),routeNames:[segment.name],message:'',msgUntil:0,used:new Set(),crash:0};jump=null;mode='ride';ollieCompanion=ollieCompanionEnabled&&!clinicMove?{segment:segment.id,x:Math.max(25,center(0)-14),y:-18,direction:-1}:null;camCompanion=camCompanionEnabled&&!clinicMove?{segment:segment.id,x:Math.min(137,center(0)+30),y:-15,side:1}:null;index=0;held.clear();padKey=null;show();if(health===0)startRescue()}
 function updateScore(){run.varietyScore=varietyBonus();run.score=Math.max(0,run.trickScore+run.gateScore+run.varietyScore-run.penalties)}
 function wipeout(kind){if(!run||run.crash>0||mode==='rescue'||run.paid)return false;downhillAudio('crash');const loss=Math.round(CRASH_PENALTIES[kind]*gearStats.penalty);run.penalties+=loss;run.falls++;run.speed=Math.min(12,run.speed*.25);run.vx=0;run.crash=Math.round((kind==='mogul'?650:1100)*gearStats.recovery);updateScore();tell('Wipeout! -'+loss+' pts');health=Math.max(0,health-1);send('sundance:health',{health});if(health===0)startRescue();return true;}
@@ -445,6 +430,7 @@ function snow(sceneY){g.fillStyle='#edf4f7';g.fillRect(0,0,160,144);
  }
  const treeStep=segment.halfpipe?90:segment.wooded?15:29;for(let y=Math.floor((sceneY-72)/treeStep)*treeStep;y<sceneY+105;y+=treeStep){for(let x of segment.wooded?[center(y)-56,center(y)+53,center(y)-76,center(y)+73]:[center(y)-64,center(y)+60]){const r=backgroundTreeRect(x,y,sceneY);if(gateVisualClearance(r,sceneY)&&stumpVisualClearance(r,sceneY)&&cannonVisualClearance(r,sceneY))sprite(pine,r.x,r.y,r.w,r.h)}}
  drawKelsieCannons(sceneY);
+ if(Number.isFinite(segment.parkEntry)&&!run.parkOffered&&!parkBypass){const p=project(center(segment.parkEntry)-29,segment.parkEntry,sceneY);if(p.y>-30&&p.y<165){g.fillStyle='#5b5140';g.fillRect(p.x-1,p.y-18,3,18);g.fillStyle='#665447';g.fillRect(p.x-14,p.y-20,29,11);g.fillStyle='#f8f2dd';g.fillRect(p.x-12,p.y-18,25,7);g.fillStyle='#283c4a';g.font='7px Snow, monospace';g.fillText('PARK',p.x-10,p.y-12)}}
  if((segment.fork||segment.physicalFork)&&(!run.forks.has(segment.id)||mode==='fork')){let f=segment.fork||segment.physicalFork,p=project(center(f.at)+38,f.at,sceneY);if(p.y>-20&&p.y<160)sprite(worldForkMarker,p.x-7,p.y-18,14,22)}
  for(const f of FEATURES){let p=project(center(f.y)+f.offset,f.y,sceneY);if(p.y>160||p.y<-18)continue;let x=p.x,sy=p.y,w=Math.round(f.width*p.scale);
  if(f.art==='snow-stump'&&stumpArt.complete&&stumpArt.naturalWidth){const r=stumpRect(f,sceneY);sprite(stumpArt,r.x,r.y,r.w,r.h);g.fillStyle='#475e75';g.fillRect(x+13,sy-12,2,10);g.fillStyle='#e7a94f';g.fillRect(x+13,sy-12,5,3);continue}
@@ -700,7 +686,7 @@ function loop(t){if(woozyUntil&&Date.now()>=woozyUntil)woozy=false;updateLostToa
  if(maybeKelsieTask(t)||maybeRJEncounter(t)){requestAnimationFrame(loop);return}
  if(mode==='drop'){advanceStumpDrop(dt);updateRideHUD(ui.querySelector('.hud'))}
  else if(mode==='ride'&&run.hop){advanceUphillHop(dt);updateRideHUD(ui.querySelector('.hud'))}
- else if(mode==='ride'){let braking=held.has('up'),fast=held.has('down')||held.has('b'),target=(run.crash>0?8:braking?0:fast?64:32)*(woozy?.72:1)*(run.crash>0||braking?1:gearStats.speed*injurySpeed()*trailPace()*difficultyPace()*powderDrag());if(flatPatch()?.scoot&&!braking&&!fast&&run.speed<22)target=8;
+ else if(mode==='ride'){let braking=held.has('up'),fast=held.has('down')||held.has('b'),target=(run.crash>0?8:braking?0:fast?(held.has('down')?downBoostBase():64):32)*(woozy?.72:1)*(run.crash>0||braking?1:gearStats.speed*injurySpeed()*trailPace()*difficultyPace()*powderDrag());if(flatPatch()?.scoot&&!braking&&!fast&&run.speed<22)target=8;
  run.speed+=Math.max(-dt*75,Math.min(dt*(!braking&&!run.crash&&held.has('down')?boostAcceleration():48*gearStats.accel),target-run.speed));let dir=Number(held.has('right'))-Number(held.has('left')),vxTarget=run.crash>0?0:dir*(braking?42:76)*(woozy?.64:1),rate=dir?245:350;run.vx+=Math.max(-rate*dt,Math.min(rate*dt,vxTarget-run.vx));let oldX=run.x,oldY=run.y;run.x=Math.max(18,Math.min(142,run.x+run.vx*dt));run.y+=run.speed*dt;run.topSpeed=Math.max(run.topSpeed,run.speed);checkTerrain(oldX,oldY,run.x,run.y);if(mode==='rescue'){rescueFrame(0);requestAnimationFrame(loop);return}run.crash=Math.max(0,run.crash-dt*1000);if(maybeParkEntry(oldY,run.y,t)){requestAnimationFrame(loop);return}if(!maybeFork(oldY,run.y,t))checkFeature(oldY,run.y,t,oldX);if(mode==='pipeline'){requestAnimationFrame(loop);return}if(mode==='ride'){if(run.y>=END){if(!segment.next||!travelTo(segment.next))finish();else{show();tell('Continuing on '+segment.name)}}else if(run.msgUntil&&t>run.msgUntil){run.message='';run.msgUntil=0;hint.textContent='← → Carve · Hold ↑ Brake · Tap ↑ Hop'}if(mode==='ride'&&!run.message)hint.textContent=segment.physicalFork&&segment.physicalFork.at>=run.y&&segment.physicalFork.at-run.y<70?segment.name+' splits ahead · Steer left or right':sport!=='ski'&&FEATURES.some(f=>f.y>=run.y&&f.y-run.y<52&&!run.used.has(keyFor(f.id||f.y)))?'Feature ahead! Steer toward it.':trailPace()<1?(flatPatch()?.scoot&&run.speed<22?'Scoot · Hold ↓ to push through':'Flat traverse · Hold ↓ to keep moving'):'← → Carve · Hold ↑ Brake · Tap ↑ Hop';updateRideHUD(ui.querySelector('.hud'))}}
  if(mode==='pipeline'){requestAnimationFrame(loop);return}updateChoice(t);updateFork(t);updateRJCompanion(dt);updateOllieCompanion(dt);updateCamCompanion(dt);relayHint();
  if(run&&mode!=='set'&&mode!=='library'&&mode!=='exit'){const stumpFlight=mode==='perform'&&jump.feature.art==='snow-stump',flightP=stumpFlight?landingProgress(t):0,sceneY=stumpFlight?run.y+(stumpEnd(jump.feature)-run.y)*flightP:run.y;snow(sceneY);drawLost(sceneY);drawGraves(sceneY);drawVillage(sceneY,false);drawCam(sceneY);drawOllie(sceneY);drawRJ(sceneY,t);let height=mode==='drop'?Math.round(Math.sin(Math.PI*run.stumpDrop.elapsed/run.stumpDrop.duration)*run.stumpDrop.peak):stumpFlight?Math.round(Math.sin(Math.PI*flightP)*Math.max(20,jump.peak)):run.hop?Math.round(Math.sin(Math.min(1,run.hop.elapsed/run.hop.duration)*Math.PI)*7):mode==='perform'?Math.round((jump.move.id==='tripod'?0:jump.move.type==='PRESS'?3:jump.peak)*Math.cos(Math.PI*.5*Math.min(1,(t-jump.at)/performDuration()))):mode==='air'?jump.peak:0;g.fillStyle='#89a8b8';let p=project(run.x+center(sceneY)-center(run.y),sceneY,sceneY);g.fillRect(p.x-6,p.y+1,12,2);const pose=riderPose();if(pose==='wipeout'&&!stumpFlight)height=0;if(pose==='penguinslide'&&penguinPerform()){drawPenguin(p.x,p.y,t)}else if(pose==='tamedog'&&tameDogPerform()){height=Math.round(Math.sin(Math.PI*tameDogProgress(t))*Math.max(25,jump.peak));drawTameDog(p.x,p.y-height,t)}else drawRider(pose,p.x,p.y-height);drawVillage(sceneY,true);if(pose==='wipeout'&&!stumpFlight)drawImpact(p.x,p.y);if(clinicMove&&['ride','demo','air','perform'].includes(mode))drawClinicDani(t,p);}
@@ -722,14 +708,13 @@ function pauseRun(value,now=performance.now()){
  paused=false;last=now;
 }
 function initialize(m){
- if(initialized)return false;kelsieTasks=Array.isArray(m.kelsieTasks)?m.kelsieTasks.filter(x=>['no-excuse','snow-stake'].includes(x)):[];kelsieSnowTasks=Array.isArray(m.kelsieSnowTasks)?m.kelsieSnowTasks.filter(x=>kelsieTasks.includes(x)):[];lostToastUntil=0;const toast=$('lost-toast');if(toast)toast.hidden=true;initialized=true;downhillAudioScene();runId=String(m.runId);health=m.health==null?5:Math.max(0,Math.min(5,Math.round(Number(m.health)||0)));rescue=null;state=cleanProgress(m.progress);brettChallengeActive=m.brettChallengeActive===true;tamedogLocked=m.tamedogLocked===true;pipelineEnabled=m.pipelineEnabled===true;rjEncounterEnabled=m.rjEncounterEnabled===true;rjRescuedThisRun=false;rjCompanion=null;ollieCompanionEnabled=m.companionOllie===true;ollieCompanion=null;brettRiding=m.companionBrett===true&&!m.companionCam;kelsieRiding=m.companionKelsie===true&&!m.companionCam&&!brettRiding;camCompanionEnabled=m.companionCam===true||brettRiding||kelsieRiding;camCompanion=null;course=normalizeRoute(m.route);sport=['navajo-cat-track','navajo-blue'].includes(course.id)&&m.sport==='ski'?'ski':'snowboard';segments=course.segments;reward={...ECONOMY[bucket(course.difficulty)],coinCap:course.coinCap??ECONOMY[bucket(course.difficulty)].coinCap,target:course.goal||ECONOMY[bucket(course.difficulty)].target};
+ if(initialized)return false;kelsieTasks=Array.isArray(m.kelsieTasks)?m.kelsieTasks.filter(x=>['no-excuse','snow-stake'].includes(x)):[];kelsieSnowTasks=Array.isArray(m.kelsieSnowTasks)?m.kelsieSnowTasks.filter(x=>kelsieTasks.includes(x)):[];lostToastUntil=0;const toast=$('lost-toast');if(toast)toast.hidden=true;initialized=true;downhillAudioScene();runId=String(m.runId);health=m.health==null?5:Math.max(0,Math.min(5,Math.round(Number(m.health)||0)));rescue=null;state=cleanProgress(m.progress);brettChallengeActive=m.brettChallengeActive===true;tamedogLocked=m.tamedogLocked===true;pipelineEnabled=m.pipelineEnabled===true;parkBypass=m.parkBypass===true;rjEncounterEnabled=m.rjEncounterEnabled===true;rjRescuedThisRun=false;rjCompanion=null;ollieCompanionEnabled=m.companionOllie===true;ollieCompanion=null;brettRiding=m.companionBrett===true&&!m.companionCam;kelsieRiding=m.companionKelsie===true&&!m.companionCam&&!brettRiding;camCompanionEnabled=m.companionCam===true||brettRiding||kelsieRiding;camCompanion=null;course=normalizeRoute(m.route);sport=['navajo-cat-track','navajo-blue'].includes(course.id)&&m.sport==='ski'?'ski':'snowboard';segments=course.segments;reward={...ECONOMY[bucket(course.difficulty)],coinCap:course.coinCap??ECONOMY[bucket(course.difficulty)].coinCap,target:course.goal||ECONOMY[bucket(course.difficulty)].target};
  if(m.equipment&&typeof m.equipment==='object')eq={...m.equipment};woozy=!!m.woozy;woozyUntil=Number(m.woozyUntil)||0;clinicMove=['ollie','nollie','tailpress'].includes(m.clinicMove)?m.clinicMove:null;clinicNeeded=Math.min(2,Math.max(1,Number(m.clinicNeeded)||2));if(sport==='ski')clinicMove=null;if(clinicMove)clinicPose.src='assets/world/dani-'+clinicMove+'.png';gearStats=ridingStats(sport==='ski'?{...eq,snowboard_boots:false,snowboard_bindings:false,all_mountain_snowboard:false}:eq,!!m.wax);lostPlan=normalizeLostPlan(m.lostFind);setSegment(course.startSegment);show();relayHint();return true;
 }
 addEventListener('message',handlePipeEvent);
 addEventListener('message',event=>{if(event.source!==parent||event.origin!==location.origin)return;let m=event.data;if(!m||typeof m!=='object')return;
  if(m.type==='sundance-run-init'&&m.runId!=null)initialize(m);
  else if(m.type==='sundance-rj-rescued'&&initialized&&run?.rjOffered&&!rjRescuedThisRun&&segment?.id==='bishop-bowl'){const from=rjPosition();rjEncounterEnabled=false;rjRescuedThisRun=true;rjCompanion={...from,segment:segment.id,popAt:performance.now(),popping:true};renderRJPop(rjCompanion.popAt);}
- else if(m.type==='sundance-trail-risk-resolve'&&m.runId===runId)resolveForkRisk(m);
  else if(m.type==='sundance-maverick-park-resume'&&m.runId===runId)resumeParkEntry(m);
  else if(m.type==='sundance-run-found-accepted')acceptLostToast(m);
  else if(m.type==='sundance-run-key'&&initialized&&(!m.runId||String(m.runId)===runId)&&['up','down','left','right','a','b'].includes(m.key)){if(m.down===false)up(m.key);else down(m.key)}

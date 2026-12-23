@@ -12,29 +12,23 @@ for(const [trail,start] of grades)for(const hp of [1,2,3]){
  r('health='+hp+';firstAidCharges=0;saveProgress();launchDownhill("",'+JSON.stringify(trail)+','+JSON.stringify(start)+')');
  if(hp<=2){
   assert.equal(r('screen'),'choice');assert.match(r('dialogue[0]'),/pretty beat up.*first aid or Ski Patrol/);assert.equal(r('downhillSession'),null);
-  assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(o=>o.label))')),['Ride anyway','Choose another']);
+  assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(o=>o.label))')),['Ride anyway','Go back','Bag']);
   r('cursor=1;select()');assert.equal(r('screen'),'world');assert.equal(r('area'),'raySummit');assert.equal(r('health'),hp);
   r('launchDownhill("",'+JSON.stringify(trail)+','+JSON.stringify(start)+');cursor=0;select()');
  }
  assert.equal(r('screen'),'downhill');assert.ok(r('downhillSession'));assert.equal(r('health'),hp);
  r('leaveDownhill()');
 }
+// Open the real Bag even with no first aid; B returns to the same warning.
+r('health=2;firstAidCharges=0;saveProgress();launchDownhill("","beyond-edge");cursor=2;select()');assert.equal(r('screen'),'bag');assert.equal(r('bagCategory'),4);assert.equal(r('health'),2);assert.equal(r('downhillSession'),null);r('back()');assert.equal(r('screen'),'choice');r('cursor=1;select()');assert.equal(r('screen'),'world');
 r('health=2;firstAidCharges=2;saveProgress();launchDownhill("","beyond-edge");cursor=2;select()');
-assert.equal(r('health'),4);assert.equal(r('firstAidCharges'),1);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).health,4);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).firstAidCharges,1);r('select()');assert.equal(r('screen'),'downhill');r('leaveDownhill()');
+assert.equal(r('screen'),'bag');assert.equal(r('health'),2);assert.equal(r('firstAidCharges'),2);assert.equal(r('bagItems()[cursor].id'),r('FIRST_AID_ID'));r('select()');assert.equal(r('screen'),'item');assert.equal(r('health'),2);r('select()');assert.equal(r('screen'),'dialog');assert.equal(r('health'),4);assert.equal(r('firstAidCharges'),1);assert.equal(r('downhillSession'),null);
+assert.equal(JSON.parse(cache.get('sundance-v10-progress')).health,4);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).firstAidCharges,1);
+r('select();back();back()');assert.equal(r('screen'),'choice');assert.equal(r('dialogue[0]'),'Ready to ride?');assert.equal(r('downhillSession'),null);r('cursor=1;select()');assert.equal(r('screen'),'world');
+p=boot();r=p.run;assert.equal(r('health'),4);assert.equal(r('firstAidCharges'),1);assert.equal(r('restoreLocation()'),true);assert.equal(r('area'),'raySummit');assert.equal(r('downhillSession'),null);
 r('health=2;launchDownhill("","navajo-blue")');assert.equal(r('screen'),'downhill','blue route should not warn');r('leaveDownhill()');
-function parentFork(route,segmentId,targetId,alternatives,health=2){
- r('health='+health+';launchDownhill("",'+JSON.stringify(route)+',null,true)');
- const f=frames.at(-1),id=r('downhillSession.id');p.msg('handleDownhillMessage',f,{type:'sundance-run-ready'});p.msg('handleDownhillMessage',f,{type:'sundance-run-start',runId:id});
- p.msg('handleDownhillMessage',f,{type:'sundance-trail-risk',runId:id,segmentId,targetId,alternatives});return {f,id};
-}
-let child=parentFork('bear-claw','bear-claw-snow-junction','snow-stake',true);
-assert.equal(r('downhillSession.paused'),true);assert.equal(r('screen'),'choice');r('cursor=1;select()');assert.equal(r('screen'),'downhill');assert.equal(events.at(-1).m.decision,'another');assert.equal(child.f.hidden,false);r('leaveDownhill()');
-child=parentFork('bishops-bowl','ridge-wonderboy','wonderboy',true,1);
-assert.equal(r('screen'),'choice');r('cursor=2;select();select()');assert.equal(r('health'),3);assert.equal(r('firstAidCharges'),0);assert.equal(events.at(-1).m.decision,'ride');assert.equal(events.at(-1).m.health,3);assert.equal(r('screen'),'downhill');r('leaveDownhill()');
-child=parentFork('bear-claw','snow-stake','roundup-east-lower',false,2); // blue target: reject a fabricated warning
-assert.equal(r('screen'),'downhill');assert.equal(r('downhillSession.riskPending'),undefined);r('leaveDownhill()');
-child=parentFork('bishops-cat-track','flathead-connector','flathead-ridge-access',false,2);assert.equal(r('screen'),'choice');r('cursor=1;select()');assert.equal(r('screen'),'world');assert.equal(r('downhillSession'),null);assert.equal(r('area'),'raySummit');assert.equal(r('health'),2);
-console.log('PASS parent risk warnings on 1/2 not 3 hearts; black and double black start; safe decline, confirm, first aid charge/health saved, verified multi-fork, reject fabricated nonblack event');
+r('health=2;enter("mandanHikeBase",100,90);launchDownhill("","boot-hill")');assert.equal(r('screen'),'downhill','hike continuation is not a station start');r('leaveDownhill()');
+console.log('PASS station-only risk warnings 1/2 not 3; exact three choices; real Bag, explicit first aid use, no automatic descent, reload preserves health/uses, safe go back');
 // Child actual D-pad choice and timeout behaviour, independent of host mocks.
 const vmSource=fs.readFileSync('dist/downhill/game.js','utf8'),downEvents=[],nodes=new Map();let time=1000,listener={};
 const el=id=>nodes.get(id)||nodes.set(id,elem()).get(id);
@@ -45,14 +39,9 @@ const make=(grade,single=false)=>({id:'risk-route',name:'risk route',difficulty:
 function fork(grade,hp,single=false){d('initialized=false;exitSent=false;paused=false;run=null;mode="set"');time=1000;downEvents.length=0;send({type:'sundance-run-init',runId:'risk',route:make(grade,single),health:hp});d('start();maybeFork(88,93,1000)');assert.equal(d('mode'),'fork');}
 function tap(key){send({type:'sundance-run-key',runId:'risk',key,down:true});send({type:'sundance-run-key',runId:'risk',key,down:false})}
 for(const grade of ['black','double-black'])for(const hp of [1,2,3]){
- fork(grade,hp);tap('a');
- if(hp<=2){assert.equal(d('paused'),true);assert.equal(d('segment.id'),'start');assert.equal(downEvents.filter(e=>e.type==='sundance-trail-risk').length,1);
- send({type:'sundance-trail-risk-resolve',runId:'wrong',targetId:'hard',decision:'ride',health:hp});assert.equal(d('paused'),true);
- send({type:'sundance-trail-risk-resolve',runId:'risk',targetId:'hard',decision:'another',health:hp});assert.equal(d('paused'),false);assert.equal(d('mode'),'fork');assert.equal(d('forkChoice.limit'),null);d('updateFork(99999)');assert.equal(d('segment.id'),'start');tap('down');tap('a');assert.equal(d('segment.id'),'easy');
- fork(grade,hp);tap('a');send({type:'sundance-trail-risk-resolve',runId:'risk',targetId:'hard',decision:'ride',health:hp});assert.equal(d('paused'),false);assert.equal(downEvents.filter(e=>e.type==='sundance-trail-risk').length,1);
- }
- assert.equal(d('segment.id'),'hard');
+ fork(grade,hp);tap('a');assert.equal(d('paused'),false);assert.equal(d('segment.id'),'hard');assert.equal(downEvents.filter(e=>e.type==='sundance-trail-risk').length,0);
 }
-fork('black',2);time=3200;d('updateFork(3200)');assert.equal(d('segment.id'),'hard');assert.equal(downEvents.filter(e=>e.type==='sundance-trail-risk').length,0,'automatic timeout not warned');
-fork('double-black',1,true);tap('a');assert.equal(d('paused'),true);assert.equal(downEvents.find(e=>e.type==='sundance-trail-risk').alternatives,false);send({type:'sundance-trail-risk-resolve',runId:'risk',targetId:'hard',decision:'ride',health:3});assert.equal(d('health'),3);assert.equal(d('segment.id'),'hard');
-console.log('PASS actual authenticated D-pad fork warning, cancel to unlocked choice, explicit confirm no repeat, timeout default stays automatic, single expert continuation and synchronized kit health');
+fork('black',2);time=3200;d('updateFork(3200)');assert.equal(d('segment.id'),'hard');assert.equal(downEvents.filter(e=>e.type==='sundance-trail-risk').length,0);
+fork('double-black',1,true);assert.equal(d('forkChoice.limit'),null);tap('a');assert.equal(d('paused'),false);assert.equal(d('health'),1);assert.equal(d('segment.id'),'hard');
+fork('black',2);tap('down');tap('a');assert.equal(d('segment.id'),'easy');
+console.log('PASS real D-pad forks at 1/2/3 hearts, deliberate black/double-black selection and automatic timeout continue uninterrupted; single confirmation remains untimed');

@@ -96,8 +96,8 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
  // Jake's skier-right lane reaches its chair; its other lane / Rollers feed the lower Stampede corridor.
  Object.assign(specs['maverick-middle'],{fork:{...pick(300,[['Lower Village','blue','left','maverick-village'],['Jake’s Lift','blue','right','maverick-jakes']],'maverick-jakes'),wait:true}});
  specs['maverick-village'].next='stampede-low-link';specs.rollers.next='stampede-low-link';
- // Only the Maverick start offers the separate Terrain Park, partway down the ordinary slope.
- specs['maverick-upper'].terrain='open groomer';specs['maverick-upper'].parkEntry=215;specs['maverick-middle'].terrain='open groomer';
+ // Maverick's upper entrance and lower merger each offer the separate Terrain Park once per continuous run.
+ specs['maverick-upper'].terrain='open groomer';specs['maverick-upper'].parkEntry=215;specs['maverick-middle'].terrain='open groomer';specs['maverick-middle'].parkEntry=120;
  // Rollers is a separate named blue run, not the Maverick terrain park. Use natural snow rollers only.
  specs.rollers.terrain='rolling slope';specs['rollers-approach'].terrain='rolling slope';
  define('stampede-low-link','Stampede','green',[[355,882],[349,916],[345,936]],125,'stampede','slow',{next:'lower-stampede'});

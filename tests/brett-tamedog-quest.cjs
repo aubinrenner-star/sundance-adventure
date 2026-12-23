@@ -42,7 +42,7 @@ cache.clear();p=boot();r=p.run;enterOffer();pages();r('select()');pages();r('sel
 for(const accept of [false,true]){
  r("enter('jakesUpper',180,120);launchDownhill('','maverick')");const downhillFrame=frames.at(-1);const id=r('downhillSession.id');
  p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-run-ready'});p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-run-start',runId:id});
- p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-maverick-park',runId:id,segmentId:'maverick-middle'});assert.equal(r('downhillSession.parkOffered'),undefined);
+ p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-maverick-park',runId:id,segmentId:'rollers'});assert.equal(r('downhillSession.parkOffered'),undefined);
  p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-maverick-park',runId:id,segmentId:'maverick-upper'});assert.equal(r('downhillSession.paused'),true);assert.equal(downhillFrame.hidden,true);assert.match(r('dialogue[0]'),/Terrain Park/);
  if(!accept){r('cursor=1;select()');assert.equal(r('screen'),'downhill');assert.equal(downhillFrame.hidden,false);assert.equal(events.at(-1).m.type,'sundance-maverick-park-resume');}
  else{

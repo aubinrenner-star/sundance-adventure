@@ -104,7 +104,7 @@ assert.equal(run('peakHeight({kind:"jump"},64)'),17);
 run('start();wipeout("tree")');assert.equal(run('run.crash'),880);assert.equal(run('run.penalties'),12);
 run('run.crash=0;checkTerrain(96,80,96,88)');assert.equal(run('run.coins'),1);
 run('run.speed=64;press("down")');assert.ok(run('run.speed')>64);
-run('woozy=true;run.speed=64;press("down")');assert.ok(run('run.speed')<55,'Baileys detriment persists with wax');
+run('woozy=true;run.speed=64;press("down")');assert.ok(Math.abs(run('run.speed')-run('boostTarget()'))<.001&&run('run.speed')<73,'Baileys detriment persists with wax');
 assert.ok(events.some(e=>e.type==='sundance-run-start'&&e.runId==='gear37'));
 assert.equal(run('ridingStats({}).coinRadius'),8);
 console.log('PASS equipped-only stat effects, wax speed, and Baileys handicap');
@@ -204,11 +204,11 @@ console.log('PASS empty/loaded sled mirrored with direction, continuous trailing
 // Last-heart injury reduces regular and boosted downhill speed 10%, not steering.
 injuredRun(1,'last-heart-speed');
 assert.equal(run('injurySpeed()'),.9);
-run('run.speed=60;press("down")');assert.ok(Math.abs(run('run.speed')-57.6)<.001);
+run('run.speed=60;press("down")');assert.ok(Math.abs(run('boostTarget()')-65.7)<.001);assert.ok(run('run.speed')<=65.7);
 run('run.speed=32;run.y=0;last=1000;loop(1050)');assert.ok(Math.abs(run('run.speed')-28.8)<.001);
 run('held.add("right");run.vx=0;last=1050;loop(1100)');assert.equal(run('run.vx'),12.25);
 injuredRun(2,'two-heart-speed');assert.equal(run('injurySpeed()'),1);
-run('run.speed=60;press("down")');assert.equal(run('run.speed'),64);
+run('run.speed=60;press("down")');assert.equal(run('boostTarget()'),73);assert.ok(run('run.speed')>64&&run('run.speed')<=73);
 console.log('PASS last-heart 10% speed handicap, normal steering and 2+ hearts unchanged');
 // Compare actual rounded projected render rectangles across camera positions,
 // not merely the route-space coordinates. No gate covers an authored item.

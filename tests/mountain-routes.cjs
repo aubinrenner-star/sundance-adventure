@@ -17,7 +17,7 @@ for(const key of ['sunnyside','sunnyside-reds','long-hollow']){
  assert.equal(route.segments.find(s=>s.id==='maverick-jakes').destination.area,'jakesLower');
  assert.ok(route.segments.filter(s=>s.id.startsWith('sunnyside')).every(s=>s.features.every(f=>['bump','jump'].includes(f.kind))));
  assert.ok(m.features.every(f=>['bump','jump'].includes(f.kind)),'ordinary Maverick merge has no park rails');
- assert.ok(!route.segments.some(s=>Number.isFinite(s.parkEntry)),'no park invitation after Sunnyside');
+ assert.equal(m.parkEntry,120,'merged Maverick has one lower optional park opportunity');assert.ok(route.segments.filter(s=>s.id.startsWith('sunnyside')).every(s=>!Number.isFinite(s.parkEntry)));
  if(key==='long-hollow')assert.ok(route.segments.find(s=>s.id==='long-hollow-junction').fork.wait);
 }
 const mv=defs.maverick,upper=mv.segments.find(s=>s.id==='maverick-upper');assert.ok(Number.isFinite(upper.parkEntry));assert.ok(upper.parkEntry>80&&upper.parkEntry<upper.length-80);assert.ok(mv.segments.filter(s=>s.id.startsWith('maverick')).every(s=>s.features.every(f=>['bump','jump'].includes(f.kind))));
@@ -145,3 +145,12 @@ for(const visited of [false,true]){
  assert.equal(run('maybeParkEntry(segment.parkEntry-1,segment.parkEntry+1,3000)'),false);assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,1);
 }
 console.log('PASS optional Maverick mid-slope stop, authenticated resume, no duplicate payouts/offer, Kelsie rejoins');
+for(const bypass of [false,true]){
+ run('initialized=false;exitSent=false;paused=false;run=null;mode="set"');t=1000;
+ const route=bypass?{...defs.maverick,startSegment:'maverick-middle'}:{...defs.sunnyside,startSegment:'maverick-middle'},id='park-middle-'+bypass;
+ msg({type:'sundance-run-init',route,runId:id,progress:trained,health:5,parkBypass:bypass});run('start();run.y=segment.parkEntry+3;run.x=center(run.y);last=950;loop(1000)');
+ assert.equal(run('paused'),!bypass);
+ assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,bypass?0:1);
+ if(!bypass){msg({type:'sundance-maverick-park-resume',runId:id,health:5,landings:{},visited:false});assert.equal(run('paused'),false);assert.equal(run('segment.id'),'maverick-middle');assert.equal(run('maybeParkEntry(110,130,1100)'),false)}
+}
+console.log('PASS Sunnyside-to-Maverick merged entrance after threshold and no repeated prompt on direct exit from park');

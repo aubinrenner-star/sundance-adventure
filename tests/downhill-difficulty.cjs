@@ -80,10 +80,10 @@ for(const cfg of [{grade:'green'},{grade:'blue'},{grade:'black'},{grade:'double-
  listener.message({origin:'https://example.test',source:parent,data:{type:'sundance-run-init',runId:id,route,health:cfg.health||5,equipment:cfg.gear?{insulated_jacket:true}:{},wax:!!cfg.wax,woozy:!!cfg.woozy,progress:{}}});
  run('start()');t=1000;run('last=1000');
  const cap=run('boostTarget()');
- const expected=64*(cfg.flat?.68:({'green':1,'blue':1.12,'black':1.25,'double-black':1.375}[cfg.grade]))*(cfg.health===1?.9:1)*(cfg.wax?1.1:1)*(cfg.woozy?.72:1);
+ const expected=(cfg.flat?64:73)*(cfg.flat?.68:({'green':1,'blue':1.12,'black':1.25,'double-black':1.375}[cfg.grade]))*(cfg.health===1?.9:1)*(cfg.wax?1.1:1)*(cfg.woozy?.72:1);
  assert.ok(Math.abs(cap-expected)<.0001);
  // Coast from the actual steady-state speed (or stalled scoot on flat cat track).
- run('run.speed='+ (cfg.flat?8:cap/2));
+ run('run.speed='+ (cfg.flat?8:cap*32/73));
  const before=run('run.speed');run('down("down")');
  const first=run('run.speed');assert.ok(first>before+(cap-before)*.6);
  let ms=0;
@@ -109,3 +109,20 @@ run('start();down("down")');t=1000;run('last=1000');
 for(let j=0;j<60&&run('health===5');j++){t+=16;run('loop('+t+')')}
 assert.equal(run('health'),4);assert.equal(run('run.hitHazards.size'),1);assert.ok(run('run.speed')<20);
 console.log('PASS actual boosted rock collision still costs heart and speed, no obstacle tunneling.');
+// Open-grade down boost alone receives the new cap. A named cat track remains capped,
+// and a legacy B hold never takes the higher cap.
+const catFixture={id:'sample-cat-track',name:'Sample Cat Track',difficulty:'green',segments:[{id:'sample-cat-track',name:'Sample Cat Track',difficulty:'green',length:3000,centerline:[{y:0,x:80},{y:3000,x:80}],hazards:[],features:[],coins:[]}]};
+run('initialized=false;exitSent=false;run=null;mode="set";paused=false;held.clear()');
+listener.message({origin:'https://example.test',source:parent,data:{type:'sundance-run-init',runId:'cat-speed',route:catFixture,health:5,progress:{}}});
+run('start();down("down")');assert.equal(run('boostTarget()'),64);
+const openFixture={...catFixture,id:'open-boost',name:'Open Boost',segments:[{...catFixture.segments[0],id:'open-boost',name:'Open Boost'}]};
+run('initialized=false;exitSent=false;run=null;mode="set";paused=false;held.clear()');
+listener.message({origin:'https://example.test',source:parent,data:{type:'sundance-run-init',runId:'open-speed',route:openFixture,health:5,progress:{}}});
+run('start();down("b")');t=1000;run('last=1000');
+for(let j=0;j<100;j++){t+=16;run('loop('+t+')')}
+assert.equal(run('run.speed'),64);
+run('up("b");down("down")');
+for(let j=0;j<100;j++){t+=16;run('loop('+t+')')}
+assert.equal(run('run.speed'),73);
+assert.ok(run('speedBonus(1)')<=60);
+console.log('PASS named cat-track restriction, legacy B cap and capped speed reward; held DOWN receives 14.1% boost on open slopes.');

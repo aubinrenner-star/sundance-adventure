@@ -7,22 +7,37 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
 
 
 let p=boot(),r=p.run;
-const selectRed=()=>r("enter('redsBase',hubPoint('redsBase').x,hubPoint('redsBase').y);mountainLiftTalk('reds');select()");
+const board=(base,key)=>r(`enter('${base}',hubPoint('${base}').x,hubPoint('${base}').y);mountainLiftTalk('${key}');select()`);
 const tick=(ms)=>{now+=ms;r('tick('+now+')')};
 r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');wornPass='pass';equipped.board=true;equipped.bindings=true;saveGear();saveProgress()");
-for(const companion of ['none','kelsie','brett']){
+for(const [base,key,destination] of [['redsBase','reds','redsSummit'],['jakesLower','jakes','jakesUpper']])for(const companion of ['none','kelsie','brett']){
  r("kelsieOuting="+(companion==='kelsie'?1:0)+";brettQuest.phase='"+(companion==='brett'?'celebrate':'complete')+"';brettQuest.venue='creekside';saveProgress()");
- selectRed();assert.equal(r('chairPhase'),'reds-up');assert.equal(r('chairCompanion?.id||"none"'),companion);
- tick(10000);assert.equal(r('chairPhase'),'reds-arrival');assert.equal(r('screen'),'world');assert.equal(r('isLiftChoice()'),false);assert.equal(r('chairCompanion?.id||"none"'),companion);
+ board(base,key);assert.equal(r('chairPhase'),key+'-up');assert.equal(r('chairCompanion?.id||"none"'),companion);
+ tick(10000);assert.equal(r('chairPhase'),key+'-arrival');assert.equal(r('screen'),'world');assert.equal(r('isLiftChoice()'),false);assert.equal(r('chairCompanion?.id||"none"'),companion);
  r('select();select()');assert.equal(r('area'),'chair');tick(500);r('saveLocation()');
- let saved=JSON.parse(cache.get('sundance-v10-location'));assert.equal(saved.chairPhase,'reds-arrival');assert.equal(saved.chairElapsed,500);
- p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('chairPhase'),'reds-arrival');assert.equal(r('chairCompanion?.id||"none"'),companion);assert.equal(r('screen'),'world');
- r('openMenu()');tick(600);assert.equal(r('area'),'chair');r('close()');tick(16);assert.equal(r('area'),'redsSummit');
+ let saved=JSON.parse(cache.get('sundance-v10-location'));assert.equal(saved.chairPhase,key+'-arrival');assert.equal(saved.chairElapsed,500);
+ p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('chairPhase'),key+'-arrival');assert.equal(r('chairCompanion?.id||"none"'),companion);assert.equal(r('screen'),'world');
+ r('openMenu()');tick(600);assert.equal(r('area'),'chair');r('close()');tick(16);assert.equal(r('area'),destination);
  assert.equal(r('chairCompanion'),null);assert.equal(r('valid(player.x,player.y)'),true);
  if(companion==='kelsie'){assert.equal(r('kelsieOuting'),2);assert.equal(r("kelsieFollowerEntities(entities).filter(e=>e.type==='kelsie-follower').length"),1)}
  if(companion==='brett'){assert.equal(r('brettIsFollowing()'),true);assert.equal(r("brettWorldEntities(entities).filter(e=>e.type==='brett').length"),1)}
- assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,'redsSummit');tick(2000);assert.equal(r('area'),'redsSummit');
+ assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,destination);tick(2000);assert.equal(r('area'),destination);
 }
 r("enter('chair',80,90);chairPhase='continue';chairStarted=performance.now();finishChair()");assert.equal(r('screen'),'choice');assert.equal(r('responses.length'),2);assert.equal(r('chairPhase'),'summit');
-r("enter('chair',80,90);chairPhase='jakes-up';chairStarted=performance.now();finishChair()");assert.equal(r('screen'),'choice');assert.equal(r('responses[0].label'),'Get off here');
-console.log('PASS Red automatic terminal dwell, A ignored, save/reload/dwell preserved, menu resume, safe arrival, no duplicate Kelsie/Brett; Ray and Jake choices unchanged');
+r("enter('chair',80,90);chairPhase='flathead-up';chairStarted=performance.now();finishChair()");assert.equal(r('screen'),'choice');assert.equal(r('responses[0].label'),'Get off here');
+r("enter('jakesUpper',200,120)");assert.equal(r("mountainHub().art.some(a=>a.file.includes('closed_drive'))"),false);assert.equal(r('valid(180,55)'),true);assert.equal(r("entities.some(e=>e.type==='mountainLift')"),false);assert.equal(r("entities.some(e=>e.name==='Jake’s Upper Station')"),true);assert.equal(r('kelsieQuestEntities([]).length'),0);
+console.log('PASS Red and Jake automatic terminal dwell, A ignored, save/reload/dwell preserved, menu resume, safe arrival, no duplicate Kelsie/Brett; Ray and Flathead choices unchanged; upper terminal art and collision removed');
+
+for(const companion of ['none','kelsie','brett','cam']){
+ r("kelsieOuting="+(companion==='kelsie'?2:0)+";brettQuest.phase='"+(companion==='brett'?'celebrate':'complete')+"';camTripState='"+(companion==='cam'?'riding':'none')+"';chairCompanion="+(companion==='none'?'null':companion==='kelsie'?'kelsieChairCompanion()':"{id:'"+companion+"'}")+";saveProgress();enter('chair',80,90);summitChoice();cursor=1;select()");
+ assert.equal(r('chairPhase'),'to-reds');tick(10000);assert.equal(r('chairPhase'),'reds-base');assert.equal(r('screen'),'world');assert.equal(r('isLiftChoice()'),false);r('select()');assert.equal(r('area'),'chair');
+ tick(450);r('saveLocation()');p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('chairPhase'),'reds-base');p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('chairPhase'),'reds-base');assert.equal(r('chairCompanion?.id||"none"'),companion==='cam'?'none':companion);
+ r('openMenu()');tick(600);assert.equal(r('area'),'chair');r('close()');tick(16);assert.equal(r('area'),'redsBase');assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('chairCompanion'),null);assert.equal(r('camTripState'),'none');
+ if(companion==='kelsie')assert.equal(r("kelsieFollowerEntities(entities).filter(e=>e.type==='kelsie-follower').length"),1);
+ if(companion==='brett')assert.equal(r("brettWorldEntities(entities).filter(e=>e.type==='brett').length"),1);
+}
+r("kelsieOuting=0;camTripState='none';brettQuest.phase='complete';wornPass='';enter('redsBase',hubPoint('redsBase').x,hubPoint('redsBase').y)");
+const walk=JSON.parse(r(`JSON.stringify((()=>{const start=[Math.round(player.x),Math.round(player.y)],q=[start],seen=new Map([[start.join(','),null]]);let end;for(let i=0;i<q.length;i++){const [x,y]=q[i];if(Math.hypot(x-216,y-110)<3){end=[x,y];break}for(const [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){const a=x+dx,b=y+dy,k=a+','+b;if(valid(a,b)&&!seen.has(k)){q.push([a,b]);seen.set(k,[x,y])}}}if(!end)return null;const out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse()})())`));assert.ok(walk);
+for(const [x,y] of walk)r(`move(${x}-player.x,${y}-player.y,Math.hypot(${x}-player.x,${y}-player.y)/.63)`);
+assert.equal(r('nearest().type'),'mountainLiftie');r('select();select()');assert.match(r('dialogue[0]'),/pass is valid/);r('select()');assert.equal(r('chairPhase'),'reds-up');assert.equal(r('wornPass'),'pass');
+console.log('PASS Ray back arrival with both legacy/optional choice, Red’s base timed unload and double reload, companion cleanup, reachable liftie and pass assist');

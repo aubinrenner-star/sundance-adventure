@@ -124,12 +124,12 @@ const SUNDANCE_HUBS={
       },
       {
         "file": "mountain-v50/Reds-Liftie.png",
-        "x": 249,
+        "x": 209,
         "y": 70,
         "w": 14,
         "h": 28,
         "block": [
-          251,
+          211,
           91,
           9,
           7
@@ -213,14 +213,17 @@ const SUNDANCE_HUBS={
         "name": "Red’s Lift",
         "x": 234,
         "y": 75,
-        "lift": "reds"
+        "lift": "reds",
+        "reach": 29,
+        "anchors": [[174,64],[234,77],[254,76]]
       },
       {
         "type": "mountainLiftie",
         "name": "Red’s Liftie",
-        "x": 255,
+        "x": 216,
         "y": 100,
-        "lift": "reds"
+        "lift": "reds",
+        "reach": 25
       },
       {
         "type": "board",
@@ -761,19 +764,6 @@ const SUNDANCE_HUBS={
       120.342
     ],
     "art": [
-      {
-        "file": "mountain-v50/closed_drive.png",
-        "x": 149,
-        "y": 0,
-        "w": 68,
-        "h": 64,
-        "block": [
-          153,
-          39,
-          60,
-          23
-        ]
-      },
       {
         "file": "mountain-v50/map-board.png",
         "x": 223,
