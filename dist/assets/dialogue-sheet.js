@@ -454,6 +454,9 @@ const sundanceDialogueRows=Object.freeze({
   "rob.tailgate.toast": "Okay, Blake. I’m definitely faster than you.",
   "rob.race.challenge": "Race me to the bottom. If you beat me, I’ll teach you one of my tricks.",
   "rob.race.deal": "You’re on.",
-  "rob.race.ready": "I’ll see you at the top. Don’t let the mountain spin off without you."
+  "rob.race.ready": "I’ll see you at the top. Don’t let the mountain spin off without you.",
+  "rob.race.summit": "Okay, Blake. Ready? Beat me to the bottom!",
+  "rob.race.won": "You got me! I owe you a trick, man.",
+  "rob.race.lost": "Ha! You nearly had me. Meet me at the summit if you want another round."
 });
 function dialogueText(key,...args){const t=sundanceDialogueRows[key];if(typeof t!=='string')throw Error('Missing dialogue: '+key);return t.replace(/\{([1-9][0-9]*)\}/g,(_,n)=>String(args[Number(n)-1]??''));}
