@@ -157,7 +157,7 @@ footer #m::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <div class="font-error" role="status" hidden></div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 160</small><button id=m>MENU</button><small>///////</small></footer></main>
+<footer><small>BUILD 161</small><button id=m>MENU</button><small>///////</small></footer></main>
 <script src="assets/audio/manifest.js"></script><script src="assets/audio/audio.js"></script><script src="assets/dialogue-sheet.js?v=144"></script><script src="assets/lift-ride-v35.js?v=157"></script><script src="assets/trail-routes-v35.js?v=159"></script><script src="assets/mountain-hubs-v50.js?v=159"></script><script src="assets/bearclaw-rooms-v85.js?v=152"></script><script src="assets/bearclaw-market-v87.js?v=155"></script><script src="assets/inline-trail-map-v159.js"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
@@ -340,8 +340,8 @@ const villageScene=scene('ticketApproach',46*tile,24*tile,s=>{
  a=placeArt(s,'tickets','tickets',48,20,{dx:18});block(s,a.cx-3,a.bottom-8,6,8);
  a=placeArt(s,'map','map-board',68,52);block(s,a.x+4,a.y+2,a.w-8,a.h-6);add(s,a.cx,a.bottom+5,'board','Trail Map');
  // Sketch-aligned stacked yurts; same shell and existing room names.
- villageArt.push(['yurt-east-door',328,26,72,56]);block(s,331,32,66,50);add(s,407,74,'lockerYurt','Locker Yurt');label(s,364,20,'Lockers',44);
- villageArt.push(['yurt-east-door',328,112,72,56]);block(s,331,118,66,50);add(s,407,160,'yurt','Ski School Office');label(s,364,106,'Yurt Mom',50);
+ villageArt.push(['yurt-east-door',328,26,72,56]);block(s,331,32,66,50);add(s,407,74,'lockerYurt','Locker Yurt');
+ villageArt.push(['yurt-east-door',328,112,72,56]);block(s,331,118,66,50);add(s,407,160,'yurt','Ski School Office');
  villageArt.push(['school-sign',439,158,68,24]);block(s,470,174,6,8);
  drawCreek20(s);
  // Keep the whole Creekside sign on the second map.
