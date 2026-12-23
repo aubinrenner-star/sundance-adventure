@@ -21,7 +21,7 @@ function purchaseBearclaw(it){
 function sendNacho(m){nachoSession?.frame?.contentWindow?.postMessage(m,typeof location!=='undefined'?location.origin:'*')}
 function startNachoOrder(it){
  if(area!=='bearclawInterior'||nachoSession||hikeSession||downhillSession||chaseSession||it.id!=='nachos')return false;
- clear();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Bearclaw Nacho Stack';frame.src='nacho/?embedded=1&v=91';frame.setAttribute?.('aria-label','Nacho stacking');
+ clear();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Bearclaw Nacho Stack';frame.src='nacho/?embedded=1&v=155';frame.setAttribute?.('aria-label','Nacho stacking');
  const session='nacho-'+Date.now()+'-'+(++nachoSeq);nachoSession={frame,session,ready:false,paid:false,round:0,price:0,origin:{area,x:player.x,y:player.y,facing:player.facing},hint:'A Start · MENU Leave',receipt:null};screen='nacho';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();return true
 }
 function leaveNachoOrder(){const h=nachoSession;if(!h)return;nachoSession=null;h.frame.remove?.();clear();enter(h.origin.area,h.origin.x,h.origin.y);player.facing=h.origin.facing;saveLocation();render()}

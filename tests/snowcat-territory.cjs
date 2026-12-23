@@ -21,5 +21,5 @@ for(let i=0;i<P.LEVELS.length;i++){
 }
 // Test cycling the real live traffic, not just creating riders directly.
 s=P.create(31);P.start(s,'easy');const edges=new Set(),types=new Set();for(let i=0;i<1600&&s.phase==='play';i++){P.tick(s,.05);for(const rider of s.skiers)if(rider.x>=0&&rider.y>=0&&rider.x<P.W&&rider.y<P.H){edges.add(rider.side);types.add(rider.kind)}}assert.equal(edges.size,4);assert.equal(types.size,2);
-const code=require('node:fs').readFileSync(require('node:path').join(__dirname,'../dist/snowcat-territory/game.js'),'utf8');assert.match(code,/ALL GROOMED!/);assert.match(code,/\+1 SUN DOLLAR/);assert.match(code,/s\.sunDollar\?/);assert.match(code,/pad\.onpointermove/);assert.match(code,/P\.LEVELS\.map/);assert.match(code,/art\.snowcat\.complete/);assert.doesNotMatch(code,/localStorage/);
+const code=require('node:fs').readFileSync(require('node:path').join(__dirname,'../dist/snowcat-territory/game.js'),'utf8');assert.match(code,/ALL GROOMED!/);assert.match(code,/alt="Sun Dollar"> \+1/);assert.match(code,/s\.sunDollar\?/);assert.match(code,/pad\.onpointermove/);assert.match(code,/P\.LEVELS\.map/);assert.match(code,/art\.snowcat\.complete/);assert.doesNotMatch(code,/localStorage/);
 console.log('PASS menu, retry and timeout reward state, live all-edge traffic, explicit result reward UI and retained slide D-pad');

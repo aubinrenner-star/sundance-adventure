@@ -71,3 +71,41 @@ listener.message({origin:'https://example.test',source:parent,data:{type:'sundan
 run('start();checkTerrain(80,85,80,175)');assert.equal(run('health'),5);assert.equal(run('HAZARDS.length'),1);
 run('checkTerrain(80,215,80,235)');assert.equal(run('health'),4);assert.equal(run('run.hitHazards.size'),1);
 console.log('PASS actual checkTerrain protected legacy launch/landing collision, further obstacle still causes wipeout');
+// Real held DOWN contact, first-frame acceleration, time to 90% of unchanged
+// capped boost, coasting after release, and unchanged uphill braking.
+const boostResults=[];
+for(const cfg of [{grade:'green'},{grade:'blue'},{grade:'black'},{grade:'double-black'},{grade:'green',flat:true},{grade:'black',flat:true},{grade:'black',health:1,wax:true,woozy:true,gear:true}]){
+ const id='boost-'+boostResults.length,route={id,name:id,difficulty:cfg.grade,segments:[{id,name:id,difficulty:cfg.grade,length:3000,centerline:[{y:0,x:80},{y:3000,x:80}],flatPatches:cfg.flat?[{from:0,to:2900,factor:.68,scoot:true}]:[],hazards:[],features:[],coins:[]}]};
+ run('initialized=false;exitSent=false;run=null;mode="set";paused=false;held.clear()');
+ listener.message({origin:'https://example.test',source:parent,data:{type:'sundance-run-init',runId:id,route,health:cfg.health||5,equipment:cfg.gear?{insulated_jacket:true}:{},wax:!!cfg.wax,woozy:!!cfg.woozy,progress:{}}});
+ run('start()');t=1000;run('last=1000');
+ const cap=run('boostTarget()');
+ const expected=64*(cfg.flat?.68:({'green':1,'blue':1.12,'black':1.25,'double-black':1.375}[cfg.grade]))*(cfg.health===1?.9:1)*(cfg.wax?1.1:1)*(cfg.woozy?.72:1);
+ assert.ok(Math.abs(cap-expected)<.0001);
+ // Coast from the actual steady-state speed (or stalled scoot on flat cat track).
+ run('run.speed='+ (cfg.flat?8:cap/2));
+ const before=run('run.speed');run('down("down")');
+ const first=run('run.speed');assert.ok(first>before+(cap-before)*.6);
+ let ms=0;
+ while(run('run.speed')<cap*.9&&ms<1000){t+=16;ms+=16;run('loop('+t+')')}
+ assert.ok(ms<=160,'90% boost nearly immediate: '+ms);
+ for(let j=0;j<25;j++){t+=16;run('loop('+t+')')}
+ assert.ok(Math.abs(run('run.speed')-cap)<.0001);
+ run('up("down")');
+ let release=0;while(run('run.speed')>cap*.55&&release<1000){t+=16;release+=16;run('loop('+t+')')}
+ assert.ok(release<=650,'release naturally coasts, not stuck boosting');
+ run('down("up")');
+ for(let j=0;j<60;j++){t+=16;run('loop('+t+')')}
+ assert.ok(run('run.speed')<.001,'brake unchanged');run('up("up")');
+ boostResults.push({grade:cfg.grade,flat:!!cfg.flat,injuredWoozy:!!cfg.woozy,first:Math.round(first*10)/10,cap:Math.round(cap*10)/10,to90ms:ms,releaseMs:release});
+}
+console.log('PASS real RAF boost latency, cap, release, brake, cat-track, health/gear/woozy balance: '+JSON.stringify(boostResults));
+// A real boosted collision still produces the normal heart loss; fast input does not
+// tunnel through obstacles or bypass the existing crash penalty/cap.
+const fastFixture={id:'boost-hazard',name:'Boost Hazard',difficulty:'black',segments:[{id:'boost-hazard',name:'Boost Hazard',difficulty:'black',length:300,centerline:[{y:0,x:80},{y:300,x:80}],hazards:[{id:'rock-ahead',kind:'rock',x:80,y:40,r:7}],features:[],coins:[]}]};
+run('initialized=false;exitSent=false;run=null;mode="set";paused=false;held.clear()');
+listener.message({origin:'https://example.test',source:parent,data:{type:'sundance-run-init',runId:'boost-hazard',route:fastFixture,health:5,progress:{}}});
+run('start();down("down")');t=1000;run('last=1000');
+for(let j=0;j<60&&run('health===5');j++){t+=16;run('loop('+t+')')}
+assert.equal(run('health'),4);assert.equal(run('run.hitHazards.size'),1);assert.ok(run('run.speed')<20);
+console.log('PASS actual boosted rock collision still costs heart and speed, no obstacle tunneling.');

@@ -23,3 +23,5 @@ r("enter('jakesLower',264,193);kelsieTalk()");assert.equal(r('kelsieQuest.stage'
 console.log('PASS Kelsie encounter walkable, accepted/declined branches, both checklists, reload, no payout on quit or save failure, four one-time awards and separate reports');
 
 r('kelsieOuting=4;kelsieTalk()');assert.equal(r('screen'),'dialog');r('select()');assert.equal(r('screen'),'world');assert.equal(r('kelsieOuting'),4);console.log('PASS click-through dialogue, both response paths, guarded protocol, no repeated outing invite');
+
+assert.match(r("currencyText('+1 Sun Dollar')"),/assets\/items\/sundollar\.png/);assert.doesNotMatch(r("currencyText('+1 Sun Dollar')"),/\+1 Sun Dollar/);assert.match(r("currencyText('+2 coins')"),/assets\/items\/coin\.png/);assert.doesNotMatch(r("currencyText('Trick unlocked!')"),/coin\.png|sundollar\.png/);assert.match(r("noticeHTML({title:'Trick unlocked!',detail:'',icon:'star'})"),/aria-label=\"Star\"/);console.log('PASS currency icons in Kelsie dialogue and reward notices, no false coin for trick unlock');

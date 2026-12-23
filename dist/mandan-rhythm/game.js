@@ -95,7 +95,7 @@ globalThis.SundanceAudio?.scene('mandan');
   }else if(state==='done'){
     const best=bestScore(),action=exitChoice==='ride'?'Ride '+arrival.label:exitChoice==='terminal'?(approach==='summit'?'Continue Roundup':'Exit at Ray’s Summit'):'Return to '+arrival.label;
     const actions=exitChoice==='terminal'?[action,'Turn back toward '+(approach==='roundup'?'Marmot Gulch':'Boot Hill')]:[action];
-    overlay.innerHTML='<div class="panel hike-results"><h1>HIKE COMPLETE!</h1><p class="secondary">'+arrival.label+' · '+(leg+1)+'/3 legs</p><p>'+s.score+' pts · '+(s.t/1000).toFixed(1)+'s</p><p class="secondary">Perfect '+s.perfect+' · Streak '+s.bestStreak+' · Rests '+s.restCount+'</p>'+(s.record?'<div class="record"><strong>NEW HIGH SCORE!</strong><span><img src="../assets/items/coin.png" alt="Coin"> +1 coin</span></div>':'<p class="secondary">Best: '+best+' pts</p>')+rows(actions)+'</div>';setHint('A · Continue');
+    overlay.innerHTML='<div class="panel hike-results"><h1>HIKE COMPLETE!</h1><p class="secondary">'+arrival.label+' · '+(leg+1)+'/3 legs</p><p>'+s.score+' pts · '+(s.t/1000).toFixed(1)+'s</p><p class="secondary">Perfect '+s.perfect+' · Streak '+s.bestStreak+' · Rests '+s.restCount+'</p>'+(s.record?'<div class="record"><strong>NEW HIGH SCORE!</strong><span><img src="../assets/items/coin.png" alt="Coin"> +1</span></div>':'<p class="secondary">Best: '+best+' pts</p>')+rows(actions)+'</div>';setHint('A · Continue');
   }
  }
  function showChoose(){if(embedded){state='leaving';send('sundance-hike-quit');return}state='choose';choice=0;s=start();visualProgress=0;menuMessage='';menu()}
