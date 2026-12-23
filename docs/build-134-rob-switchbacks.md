@@ -1,0 +1,2 @@
+# Build 134 — Opposite Day
+Rob's race preview only: unpredictable alternating bends, fresh seeded course on retry, actual off-trail speed penalty, increased wobble, first-screen “Hint: It's opposite day.” Reverse all directions (Up accelerates, Down brakes, Left steers right and vice versa; B brake unchanged). Worried expression drawn directly on Blake's race sprite, unmodified master art. 100 simulated seeds: skilled controller wins 94, blind boost wins zero. No reward or main game quest changes.
