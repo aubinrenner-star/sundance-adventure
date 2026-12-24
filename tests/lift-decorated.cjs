@@ -13,3 +13,10 @@ for(const [phase,elapsed,expected] of [['jakes-up',3500,true],['jakes-mid-up',0,
  calls=[];vm.runInContext('SundanceLiftRide.draw(ctx,'+JSON.stringify({phase,elapsed,duration:10000})+')',ctx);assert.equal(calls.some(x=>/jakes-midload/.test(x[0])),expected,phase+' '+elapsed);
 }
 console.log('PASS Jake’s whole-lift ride passes mid-load, mid-load boarding starts there, both finish at upper station');
+for(const [phase,arrival,sprite] of [['continue','summit','rays-summit'],['jakes-up','jakes-arrival','jakes-upper'],['jakes-mid-up','jakes-mid-arrival','jakes-upper'],['flathead-up','flathead-arrival','flathead-upper'],['reds-up','reds-arrival','reds-summit']]){
+ const get=(p,t)=>{calls=[];vm.runInContext('SundanceLiftRide.draw(ctx,'+JSON.stringify({phase:p,elapsed:t,duration:10000})+')',ctx);return calls.filter(c=>c[0].endsWith(sprite+'-liftie.png'))};
+ assert.equal(get(phase,0).length,0,phase+' not visible at base');
+ const approach=get(phase,9600);assert.equal(approach.length,1,phase+' on approach');
+ const stopped=get(arrival,10000);assert.equal(stopped.length,1,arrival+' visible at unloading terminal');assert.equal(stopped[0][1],31);assert.equal(stopped[0][2],17);
+}
+console.log('PASS all summit attendants enter with their actual upper terminal and remain at the stopped arrival');

@@ -27,6 +27,7 @@ function tomPages(lines,choices=[],done=close){
 const tomAsk=(lines,answers)=>tomPages(lines,answers.map(([label,action])=>({label,action})));
 function tomTalk(){
  const q=tomQuest;
+ if(q.stage===3&&typeof banterChat==='function'&&banterChat('tom',tomTalk))return;
  if(q.stage===3)return tomPages(['Tom: Next time,|I’m going first again.'],(typeof localReplayOptions==='function'?localReplayOptions(['tom-goes-first'],tomTalk):[]));
  if(q.stage===2)return tomRideOffer(['Tom: Ready for that run?','Tom: I’ll go first.']);
  if(q.stage===1){

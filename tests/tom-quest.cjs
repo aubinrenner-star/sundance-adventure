@@ -32,8 +32,9 @@ assert.deepEqual(JSON.parse(r('JSON.stringify([sanitizeTom(null),sanitizeTom({st
 console.log('PASS Tom quest: accept/decline, save failure, reload, one iPod, return and gift, one-time Jib Saw, Tom moves to Ray’s Lift, no lift drop, old saves');
 // Targhee (Kenzie) still gets first word with Tom, and hands back to Tom's own quest.
 cache.clear();p=boot();r=p.run;r("gotReady=true;enter('raySummit',282,122);kenzieQuest.stage=1;talk({type:'tom',name:'Tom',x:300,y:120})");
-for(let i=0;i<4&&!r("responses.some(q=>q.label==='Talk about something else.')");i++)r('select()');
-assert.ok(r("responses.some(q=>q.label==='Talk about something else.')"));r("responses.find(q=>q.label==='Talk about something else.').action()");assert.match(r('dialogue[0]'),/Hey, man/);
+// Build 225: a friend talks normally first; the Targhee question is offered once that ends.
+function targhee(){for(let i=0;i<200&&r('!!kenziePending');i++){if(r("['dialog','choice'].includes(screen)")){if(r("screen==='choice'&&!dialogueMore()"))r('cursor=responses.length-1');r('select()')}else r('kenzieOfferAfterTalk()')}}
+for(let i=0;i<6&&!/Hey, man/.test(r('dialogue[0]'));i++)r('select()');assert.match(r('dialogue[0]'),/Hey, man/);targhee();assert.ok(r("responses.some(q=>q.label==='Ask about Targhee')"));
 console.log('PASS Targhee menu passes through to Tom');
 cache.clear();p=boot();r=p.run;r("gotReady=true;enter('raySummit',212,152);tomQuest={stage:2,rode:false};foundItems[ipodID]=true;saveProgress();close()");
 assert.equal(r("tomStartRace()"),true);let frame=r("rjSession.frame"),session=r("rjSession.session");

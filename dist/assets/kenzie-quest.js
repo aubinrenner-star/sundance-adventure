@@ -147,6 +147,7 @@ function kenziePages(lines,choices=[],done=close){const page=i=>{const last=i===
 
 // --- Kenzie ---
 function kenzieTalk(){
+ if(kenzieQuest.stage===2&&typeof banterChat==='function'&&banterChat('kenzie',kenzieTalk))return;
  if(kenzieQuest.stage===2)return kenziePages(['Kenzie: January 9th. Nobody’s allowed to change their mind.']);
  if(kenzieQuest.stage===1){
   const left=kenzieMissing();
@@ -176,17 +177,32 @@ function kenzieNormalTalk(e){
  close();kenziePassThrough=true;try{talk(e,true)}finally{kenziePassThrough=false}
 }
 // Returns true when the quest handled the conversation; existing dialogue stays one choice away.
+let kenziePending=null;
+// Friends with nothing else to say (kq-friend) go straight to the question.
+function kenzieAfter(e,question,label,action){
+ const offer=()=>kzSay([question],[{label,action},{label:'Not now',action:close}],false,null,close);
+ if(e.type==='kq-friend'){offer();return true}
+ kenzieNormalTalk(e);kenziePending={area,offer,frames:0};return true;
+}
+function kenzieOfferAfterTalk(){
+ const p=kenziePending;if(!p)return;
+ if(screen==='dialog'||screen==='choice'){p.frames=0;return}
+ if(screen!=='world'||area!==p.area||kenzieQuest.stage!==1||pendingTravel){kenziePending=null;return}
+ if(++p.frames<3)return;
+ kenziePending=null;p.offer();
+}
 function kenzieIntercept(e){
  if(kenziePassThrough)return false;
  if(e.type==='kenzie'){kenzieTalk();return true}
  const id=kenzieFriendOf(e);if(!id)return false;
  if(Object.hasOwn(KENZIE_KIDS,id)){
   if(kenzieQuest.stage!==1)return false;
-  kzSay([e.name+': Hi, Blake!'],[{label:'Talk about something else.',action:()=>kenzieNormalTalk(e)},{label:'Mention Targhee',action:()=>kenziePages(KENZIE_KIDS[id])},{label:'Bye.',action:close}],false,null,close);return true;
+  return kenzieAfter(e,'Mention Targhee to '+e.name+'?','Mention Targhee',()=>kenziePages(KENZIE_KIDS[id]));
  }
  const f=KENZIE_FRIENDS[id];
  if(kenzieQuest.stage===1){
-  kzSay([f.name+': Hey, Blake.'],[{label:e.type==='kq-friend'?'Just saying hi.':'Talk about something else.',action:()=>kenzieNormalTalk(e)},{label:kenzieQuest.asked.includes(id)?'Ask about Targhee again':'Ask about Targhee',action:()=>kenzieAsk(id)},{label:'Bye.',action:close}],false,null,close);return true;
+  const again=kenzieQuest.asked.includes(id);
+  return kenzieAfter(e,'Ask '+f.name+' about Targhee'+(again?' again':'')+'?',again?'Ask about Targhee again':'Ask about Targhee',()=>kenzieAsk(id));
  }
  // Each friend reacts to the finished plan once, then goes back to their own dialogue.
  if(kenzieQuest.stage===2){
@@ -208,6 +224,7 @@ function kenzieAsk(id){
 // --- Friends with no spot of their own right now (only while the quest is running) ---
 function kenzieSpot(who,x,y){return {type:'kq-friend',who,name:KENZIE_FRIENDS[who].name,x,y}}
 function kenzieWorldEntities(list){
+ KENZIE_FRIENDS.aubin.where=typeof foundItems!=='undefined'&&foundItems.aubinOwlVisit?'Owl Bar':'Creekside Cafe';
  // Use real encounters first, including the permanent Build 210 Tom/Kasey.
  // If a separate quest has temporarily moved someone, a Targhee-only check-in
  // at their normal home keeps the puzzle completable even mid-quest.

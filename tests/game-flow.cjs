@@ -583,12 +583,15 @@ run("applyRunHealth(2);aidStation({area:'schoolApproach',x:24,y:192});close()");
 assert.equal(run('health'),5);assert.equal(run('area'),'schoolApproach','future doorway service needs no interior');
 assert.equal(run('valid(player.x,player.y)'),true);
 assert.equal(run('acceptCamAid()'),false);assert.equal(run('camAidCharges'),3);
+const pickAid=()=>run("cursor=responses.findIndex(r=>r.label==='Yeah, probably a good idea.')");
+const stop=()=>{run("close();camTripState='lift';warnTrailRisk(()=>{},()=>close())");for(let i=0;i<20&&run('dialogueMore()');i++)run('select()')};
 for(let i=0;i<3;i++){
- run("close();applyRunHealth(1);camFire();cursor=responses.findIndex(r=>r.label==='Do you have first aid?');select()");
+ run("close();applyRunHealth(1)");stop();assert.ok(pickAid()>=0);run('select()');
  assert.equal(run('health'),3);assert.equal(run('camAidCharges'),2-i);
 }
-run("close();applyRunHealth(2);camFire();cursor=responses.findIndex(r=>r.label==='Do you have first aid?');select()");
-assert.equal(run('health'),2);assert.equal(run('camAidCharges'),0);assert.match(run('dialogue[0]'),/out of supplies/);
+run("close();applyRunHealth(2)");stop();assert.equal(pickAid(),-1);
+assert.equal(run('health'),2);assert.equal(run('camAidCharges'),0);
+run("close();camTripState='none'");
 run("close();firstAidCharges=1;saveNamedSlot('Health A');aidStation();close();firstAidCharges=3;camAidCharges=3;saveNamedSlot('Health B')");
 const savedHealth=name=>JSON.parse(JSON.parse(cache.get('sundance-named-saves-v1')).find(x=>x.name===name).data['sundance-v10-progress']);
 assert.deepEqual([savedHealth('Health A').health,savedHealth('Health A').firstAidCharges,savedHealth('Health A').camAidCharges],[2,1,0]);
@@ -780,7 +783,7 @@ assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,'jakesUpper');
 assert.ok(run("launchDownhill('','maverick')"));
 assert.ok(run("bankDownhill({routeId:'maverick',score:0,coins:0,sunEligible:false,stats:{terminalId:'rays-run',visited:['maverick-upper','rollers-approach','rollers','stampede-low-link','lower-stampede','rays-run']}})"));
 run('leaveDownhill()');assert.equal(run('area'),'schoolApproach');assert.equal(run('valid(player.x,player.y)'),true);
-run("for(const [key,route] of Object.entries(SUNDANCE_TRAIL_ROUTES_V35)){mountainTrail({route:key});if(dialogue.length!==1||dialogue[0]!=='ⓘ '+runLabel(route.name,route.difficulty)||!/[●■◆]/.test(dialogue[0])||responses[0].label!=='Start downhill')throw Error('Bad intro '+key+': '+dialogue);close()}");
+run("for(const [key,route] of Object.entries(SUNDANCE_TRAIL_ROUTES_V35)){mountainTrail({route:key});if(dialogue.length!==1||dialogue[0]!==runLabel(route.name,route.difficulty)||!/[●■◆]/.test(dialogue[0])||responses[0].label!=='Start downhill')throw Error('Bad intro '+key+': '+dialogue);close()}");
 console.log('PASS exact Ray’s Summit -> Navajo -> Jake’s -> Maverick -> Rollers -> Ray’s Base station sequence');
 run("enter('raySummit',184,120);showSummitTrail(summitTrails.find(t=>t.id==='mandan-hike'))");
 assert.equal(run('responses[0].label'),'Carry board');assert.equal(run('responses.length'),2);assert.equal(run('responses[1].label'),'Equip splitboard');

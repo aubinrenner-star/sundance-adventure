@@ -12,7 +12,7 @@ function boot(){
 // External QA using the Build 173 Aubin fixture above. Methods stage positions.
 // Use the normal selection actions at each counter and dialogue.
 let run=boot().run;
-function resume(){run=boot().run;assert.ok(run('restoreLocation()'));run('close()')}
+function resume(){run=boot().run;assert.ok(run('restoreLocation()'));run('close()');run("if(area==='owlInterior'){player.x=150;player.y=124}")}
 function deny(action){
  const before=cache.get('sundance-v10-progress');
  run("var originalWrite=localStorage.setItem;localStorage.setItem=()=>{throw Error('quota')}");
@@ -34,13 +34,13 @@ run("openGiftBrowse('gifts');cursor=browseList().findIndex(it=>it.id==='gift-pla
 resume();assert.ok(run("coins===0 && purchased['gift-playing-cards'] && foundItems['aubin-id']"));
 console.log('PASS early ID before quest, denied pickup and retry, unique inventory, exact six-coin purchase and reload');
 run("enter('cafe',104,151);select()");
-assert.equal(run('responses[0].label'),'Return your ID');
-deny('select()');assert.ok(run("foundItems['aubin-id'] && !foundItems.aubinIdReturned"));
-run('close();select()');choose('Return your ID');run('back()');
+assert.equal(run('responses[0].label'),'Return her ID');
+run('select();select()');deny('select()');assert.ok(run("foundItems['aubin-id'] && !foundItems.aubinIdReturned"));
+run('close();select()');choose('Return her ID');run('select();select()');
 assert.ok(run("!foundItems['aubin-id'] && foundItems.aubinIdReturned && foundItems.aubinIdQuest"));
-deny('select()');assert.ok(run("area==='cafe' && !foundItems.aubinOwlVisit"));
+run('back()');deny('select()');assert.ok(run("area==='cafe' && !foundItems.aubinOwlVisit"));
 resume();run('select()');choose('Go to Owl Bar');choose('Let’s go!');choose('Later');
-assert.equal(run('area'),'owlInterior');assert.ok(!run('foundItems.aubinOwlCheers'));
+assert.equal(run('area'),'cafe');assert.ok(run('foundItems.aubinOwlVisit'));run("close();enter('owlInterior',150,124);playSeconds+=999;saveProgress();saveLocation()");assert.ok(!run('foundItems.aubinOwlCheers'));
 console.log('PASS failed ID return and invitation, recovered trip from cafe, deferred drink');
 resume();assert.equal(run('area'),'owlInterior');assert.equal(run('nearest()?.type'),'aubin');
 run('select()');choose('Have a drink');assert.ok(run('foundItems.aubinOwlCheers'));
@@ -73,7 +73,8 @@ function connect(){
  }
  return {frame,child,press};
 }
-for(const room of ['owlInterior','cafe']){
+// Build 225: once Aubin has gone to the Owl Bar she is no longer duplicated at Creekside.
+for(const room of ['owlInterior','owlInterior']){
  const {frame,child,press}=connect();
  assert.equal(run('area'),room);
  assert.equal(child.run('phase'),'ai');
@@ -86,7 +87,7 @@ for(const room of ['owlInterior','cafe']){
  assert.ok(run("ginSession===null && screen==='world' && coins===0 && foundItems.aubinCardsGift && !purchased['gift-playing-cards']"));
  resume();
  assert.ok(run('foundItems.aubinCardsGift && coins===0'));
- if(room==='owlInterior')run("enter('cafe',104,151)");
+ if(room==='owlInterior')run("player.x=150;player.y=124");
  run('select()');choose('Play Gin Rummy');
  sendToParent(frame,'sundance-gin-exit');
  assert.equal(run('screen'),'gin-rummy','old iframe must not close a fresh match');

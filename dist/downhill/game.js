@@ -632,13 +632,13 @@ function actionEquipment(e){
 function dressedAction(pose){
  const im=actionFrames[pose],ids=actionEquipment(eq),off=(typeof SundanceBare!=='undefined'?SundanceBare.missing(eq):{});
  if(!im||!im.complete||!im.naturalWidth||(!ids.length&&!Object.keys(off).length))return im;
- const signature=pose+'|'+ids.join(',')+'|'+Object.keys(off).join(',');if(actionCache.has(signature))return actionCache.get(signature);
+ const R=globalThis.SundanceRentals,signature=pose+'|'+ids.join(',')+'|'+Object.keys(off).join(',')+'|'+(globalThis.SundanceRentals?.lookKey()||'');if(actionCache.has(signature))return actionCache.get(signature);
  const overlays=ids.filter(id=>actionHeadgear[id]).map(id=>actionGearFrames[pose][id]);
  if(overlays.some(im=>!im.complete||!im.naturalWidth))return im;
  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,0,0);
- const map=Object.assign({},...ids.filter(id=>actionPalettes[id]).map(id=>actionPalettes[id]));
+ const map=Object.assign({},...ids.filter(id=>actionPalettes[id]).map(id=>Object.fromEntries(Object.entries(actionPalettes[id]).map(([k,v])=>[k,R?.tint(id,v)||v]))));
  if(Object.keys(map).length||Object.keys(off).length){const d=ctx.getImageData(0,0,c.width,c.height),p=d.data;if(Object.keys(off).length)SundanceBare.flat(p,c.width,c.height,off);for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const rgb=map[[p[i],p[i+1],p[i+2]].join(',')];if(rgb){p[i]=rgb[0];p[i+1]=rgb[1];p[i+2]=rgb[2]}}ctx.putImageData(d,0,0)}
- for(const overlay of overlays)ctx.drawImage(overlay,0,0);
+ for(const id of ids.filter(id=>actionHeadgear[id]))ctx.drawImage(R?.paint(id,actionGearFrames[pose][id])||actionGearFrames[pose][id],0,0);
  actionCache.set(signature,c);return c;
 }
 // Approved revised 80 × 80 frames, registered gear layers. The full rider
@@ -651,11 +651,11 @@ const tameDogCache=new Map(),tameDogReady=im=>!!(im?.complete&&im.naturalWidth==
 function tameDogOutfit(e){return {jacket:(['gift-hoodie-olive','gift-hoodie-navy','gift-hoodie'].find(k=>e[k])||(e.insulated_jacket?'insulated-jacket':null)),pants:e.snow_pants?'snow-pants':e.blackpants?'blackpants':null,gloves:e.riding_gloves?'riding-gloves':null,boots:e.snowboard_boots?'snowboard-boots':null,bindings:e.snowboard_bindings?'snowboard-bindings':null,board:e.splitboard?'splitboard':e.all_mountain_snowboard?'all-mountain-snowboard':null,helmet:e.ski_helmet?'ski-helmet':e.helmet?'bike-helmet':null,goggles:e.ski_goggles?'ski-goggles':e.goggles?'fog-machines-goggles':null}}
 function dressedTameDog(phase){
  const a=tameDogArt[phase];if(!a)return null;const wanted=tameDogOutfit(eq),off=(typeof SundanceBare!=='undefined'?SundanceBare.missing(eq):{});if(!Object.values(wanted).some(Boolean)&&!Object.keys(off).length)return a.base;
- const key=phase+'|'+JSON.stringify(wanted)+'|'+Object.keys(off).join(',');if(tameDogCache.has(key))return tameDogCache.get(key);
+ const key=phase+'|'+JSON.stringify(wanted)+'|'+Object.keys(off).join(',')+'|'+(globalThis.SundanceRentals?.lookKey()||'');if(tameDogCache.has(key))return tameDogCache.get(key);
  if(!TAME_DOG_SLOTS.every(slot=>tameDogReady(a.defaults[slot])))return a.base;
  const layers=TAME_DOG_SLOTS.map(slot=>wanted[slot]?a.options[wanted[slot]]:a.defaults[slot]),bare=(im,slot)=>off[slot]?SundanceBare.layer(im,slot,a.defaults.jacket,()=>document.createElement('canvas')):im;
  if(!layers.every(tameDogReady))return a.base;
- try{const c=document.createElement('canvas');c.width=80;c.height=80;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;layers.forEach((im,i)=>ctx.drawImage(bare(im,TAME_DOG_SLOTS[i]),0,0));tameDogCache.set(key,c);return c}catch{return a.base}
+ try{const c=document.createElement('canvas');c.width=80;c.height=80;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;layers.forEach((im,i)=>{const w=wanted[TAME_DOG_SLOTS[i]],art=w&&globalThis.SundanceRentals?.paint(w.replace(/-/g,'_'),im)||im;ctx.drawImage(bare(art,TAME_DOG_SLOTS[i]),0,0)});tameDogCache.set(key,c);return c}catch{return a.base}
 }
 function tameDogSpin(progress){const t=Math.max(0,Math.min(1,progress/TAME_DOG_FROM)),roll=360*(t*t*(3-2*t)),pose=roll<25?'downhill':roll<105?'pop':roll<248?'invert':'land',baked={downhill:0,pop:50,invert:180,land:360}[pose];return {pose,roll,angle:(roll-baked)*Math.PI/180}}
 function drawTameDog(x,y,t){const spin=tameDogSpin(tameDogProgress(t)),im=spin.pose==='downhill'?dressedAction('downhill'):dressedTameDog(spin.pose);if(!im||!(im.naturalWidth||im.width)){drawRider('downhill',x,y);return}
@@ -698,14 +698,15 @@ function dressedTripod(detailed=false){
  // These are existing approved inverted headgear sprites, re-registered to
  // the slightly smaller head on the Tripod pose (not upright overlays).
  const head=[
-  helmet?{im:tameDogArt.invert.options[helmet],src:helmet==='ski-helmet'?[25,54,27,20]:[25,59,27,15],dst:helmet==='ski-helmet'?[16,51,15,11]:[16,54,15,8]}:null,
+  helmet?{id:eq.ski_helmet?'ski_helmet':'helmet',im:tameDogArt.invert.options[helmet],src:helmet==='ski-helmet'?[25,54,27,20]:[25,59,27,15],dst:helmet==='ski-helmet'?[16,51,15,11]:[16,54,15,8]}:null,
   goggles?{im:tameDogArt.invert.options[goggles],src:[26,54,24,7],dst:[17,49,14,5]}:null
  ].filter(Boolean);
- const key='tripod|'+(simple?'simple':'detailed')+'|'+ids.join(',')+'|'+Object.keys(off).join(',');if(actionCache.has(key))return actionCache.get(key);
+ const R=globalThis.SundanceRentals,rented=Object.keys(R?.look()||{}).filter(id=>eq[id]),without=rented.map(id=>[id,{...eq,[id]:false}]);
+ const key='tripod|'+(simple?'simple':'detailed')+'|'+ids.join(',')+'|'+Object.keys(off).join(',')+'|'+(globalThis.SundanceRentals?.lookKey()||'');if(actionCache.has(key))return actionCache.get(key);
  try{
   const canvas=document.createElement('canvas');canvas.width=80;canvas.height=80;const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(im,0,0);
-  const d=c.getImageData(0,0,80,80);for(let i=0;i<d.data.length;i+=4){const p=d.data;if(!p[i+3])continue;const n=i/4,rgb=[p[i],p[i+1],p[i+2]].join(','),newColor=tripodPixel(eq,n%80,Math.floor(n/80),simple?(SIMPLE_TRIPOD_COLOR[rgb]||rgb):rgb);if(newColor){p[i]=newColor[0];p[i+1]=newColor[1];p[i+2]=newColor[2]}}c.putImageData(d,0,0);
-  for(const h of head)if(tameDogReady(h.im))c.drawImage(h.im,...h.src,...h.dst);
+  const d=c.getImageData(0,0,80,80);for(let i=0;i<d.data.length;i+=4){const p=d.data;if(!p[i+3])continue;const n=i/4,rgb=[p[i],p[i+1],p[i+2]].join(','),source=simple?(SIMPLE_TRIPOD_COLOR[rgb]||rgb):rgb;let newColor=tripodPixel(eq,n%80,Math.floor(n/80),source);if(newColor){for(const [id,rest] of without)if(String(tripodPixel(rest,n%80,Math.floor(n/80),source))!==String(newColor))newColor=R.tint(id,newColor);p[i]=newColor[0];p[i+1]=newColor[1];p[i+2]=newColor[2]}}c.putImageData(d,0,0);
+  for(const h of head)if(tameDogReady(h.im))c.drawImage(R?.paint(h.id,h.im)||h.im,...h.src,...h.dst);
   if(head.every(h=>tameDogReady(h.im)))actionCache.set(key,canvas);return canvas
  }catch{return im}
 }
@@ -929,7 +930,7 @@ function pauseRun(value,now=performance.now()){
 }
 function initialize(m){
  if(initialized)return false;initKasey(m.kaseyMode);initCrewRiders(m.crew);calebRunTrail=['jamies','juniors'].includes(m.companionCaleb)?m.companionCaleb:null;calebRunFollowing=!!calebRunTrail&&m.calebFollowing===true;calebJoined=false;calebWaitingSent=false;calebRiderPos=null;kelsieOfferedTasks=new Set();kelsieTasks=kelsieTrailList(m.kelsieTasks);kelsieSnowTasks=kelsieTrailList(m.kelsieSnowTasks).filter(x=>kelsieTasks.includes(x));kelsieGroomProps=kelsieTrailList(m.kelsieGroomProps);kelsieGroomReplayTasks=kelsieTrailList(m.kelsieGroomReplayTasks).filter(x=>kelsieGroomProps.includes(x));lostToastUntil=0;const toast=$('lost-toast');if(toast)toast.hidden=true;initialized=true;downhillAudioScene();runId=String(m.runId);health=m.health==null?5:Math.max(0,Math.min(5,Math.round(Number(m.health)||0)));rescue=null;state=cleanProgress(m.progress);brettChallengeActive=m.brettChallengeActive===true;tamedogLocked=m.tamedogLocked===true;pipelineEnabled=m.pipelineEnabled===true;avalancheEnabled=m.avalancheEnabled===true;parkBypass=m.parkBypass===true;brettAtPark=m.brettAtPark===true;rjEncounterEnabled=m.rjEncounterEnabled===true;rjRescuedThisRun=false;rjCompanion=null;ollieCompanionEnabled=m.companionOllie===true;ollieCompanion=null;brettRiding=m.companionBrett===true&&!m.companionCam;kelsieRiding=m.companionKelsie===true&&!m.companionCam&&!brettRiding;camCompanionEnabled=m.companionCam===true||brettRiding||kelsieRiding;camCompanion=null;course=normalizeRoute(m.route);sport=['navajo-cat-track','navajo-blue'].includes(course.id)&&m.sport==='ski'?'ski':'snowboard';segments=course.segments;reward={...ECONOMY[bucket(course.difficulty)],coinCap:course.coinCap??ECONOMY[bucket(course.difficulty)].coinCap,target:course.goal||ECONOMY[bucket(course.difficulty)].target};
- if(m.equipment&&typeof m.equipment==='object')eq={...m.equipment};woozy=!!m.woozy;woozyUntil=Number(m.woozyUntil)||0;clinicMove=['ollie','nollie','tailpress'].includes(m.clinicMove)?m.clinicMove:null;clinicNeeded=Math.min(2,Math.max(1,Number(m.clinicNeeded)||2));if(sport==='ski')clinicMove=null;if(clinicMove)clinicPose.src='assets/world/dani-'+clinicMove+'.png';gearStats=ridingStats(sport==='ski'?{...eq,snowboard_boots:false,snowboard_bindings:false,all_mountain_snowboard:false}:eq,!!m.wax,sport==='snowboard'&&m.bindingTune===true);lostPlan=normalizeLostPlan(m.lostFind);tomIpod=m.tomIpod===true;setSegment(course.startSegment);show();relayHint();return true;
+ if(m.equipment&&typeof m.equipment==='object')eq={...m.equipment};woozy=!!m.woozy;woozyUntil=Number(m.woozyUntil)||0;clinicMove=['ollie','nollie','tailpress'].includes(m.clinicMove)?m.clinicMove:null;clinicNeeded=Math.min(2,Math.max(1,Number(m.clinicNeeded)||2));if(sport==='ski')clinicMove=null;if(clinicMove)clinicPose.src='assets/world/dani-'+clinicMove+'.png';gearStats=(globalThis.SundanceRentals?.ride||((f,...a)=>f(...a)))(ridingStats,sport==='ski'?{...eq,snowboard_boots:false,snowboard_bindings:false,all_mountain_snowboard:false}:eq,!!m.wax,sport==='snowboard'&&m.bindingTune===true,m.rental);lostPlan=normalizeLostPlan(m.lostFind);tomIpod=m.tomIpod===true;setSegment(course.startSegment);show();relayHint();return true;
 }
 addEventListener('message',handlePipeEvent);
 addEventListener('message',handleAvalancheEvent);

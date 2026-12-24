@@ -10,10 +10,12 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
 
 let p=boot(),r=p.run;
 r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;wornPass='pass';equipped.jacket=true;equipped.blackpants=true;equipped.board=true;equipped.bindings=true;equipped.boots=true;saveGear();coins=37;k2Noticed=true;saveProgress();enter('flatheadLower',153,146);close()");
+// Build 225: a friend talks normally first; the Targhee question is offered once that ends.
+function targhee(){for(let i=0;i<200&&r('!!kenziePending');i++){if(r("['dialog','choice'].includes(screen)")){if(r("screen==='choice'&&!dialogueMore()"))r('cursor=responses.length-1');r('select()')}else r('kenzieOfferAfterTalk()')}}
 function click(label){for(let i=0;i<40&&r('dialogueMore()');i++)r('select()');const ix=r(`responses.findIndex(x=>x.label===${JSON.stringify(label)})`);assert.ok(ix>=0,label+' missing in '+r('JSON.stringify(responses.map(q=>q.label))'));r(`cursor=${ix};select()`)}
 function first(){for(let i=0;i<140&&r("['dialog','choice'].includes(screen)");i++){if(r("screen==='choice'&&!dialogueMore()"))r('cursor=0');r('select()')}}
 assert.equal(r("nearest()?.type"),'kasey');assert.equal(r("kenzieAvailable(entities).filter(e=>e.type==='kasey').length"),1);
-r("kenzieQuest={offered:true,stage:1,asked:[],heard:[],date:null};select()");click('Ask about Targhee');first();assert.ok(r("kenzieQuest.asked.includes('kasey')"));r("close();select()");click('Talk about something else.');first();assert.equal(r('kaseyQuest.stage'),1);
+r("kenzieQuest={offered:true,stage:1,asked:[],heard:[],date:null};select()");targhee();click('Ask about Targhee');first();assert.ok(r("kenzieQuest.asked.includes('kasey')"));r("close();select()");first();assert.equal(r('kaseyQuest.stage'),1);
 assert.ok(r("knownQuests().some(q=>q.title==='Rumor Has It'&&q.status==='Active')"));
 r("enter('giftInterior',157,151);close()");assert.equal(r("nearest()?.type"),'kq-underwear');r('select()');first();assert.ok(r('kaseyQuest.store'));
 r("enter('bearclawInterior',145,65);close()");failProgress=true;assert.equal(r("purchaseBearclaw(BEARCLAW_MENU.find(i=>i.id==='deli_coffee'))"),false);assert.equal(r('kaseyQuest.cups'),0);assert.equal(r('coins'),37);failProgress=false;r("close();purchaseBearclaw(BEARCLAW_MENU.find(i=>i.id==='deli_coffee'));close();snackOffer(inventory().find(i=>i.id==='deli_coffee'))");

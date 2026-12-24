@@ -47,6 +47,7 @@ const kaseyReply=(answer,next)=>()=>answer?kaseyPages([answer],[],next):next();
 function kaseyTalk(){
  const q=kaseyQuest;
  if(q.stage===2){
+  if(typeof banterChat==='function'&&banterChat('kasey',kaseyTalk))return;
   if(!kaseySave({after:q.after?0:1}))return;
   const opts=(typeof localReplayOptions==='function'?localReplayOptions(['ski-utah']):[]);return q.after?kaseyPages(['Kasey: Let me know if you hear anything else.','Blake: I thought you weren’t a gossip.','Kasey: I’m not.'],opts):kaseyPages(['Kasey: Just so we’re clear, none of this was gossip.','Kasey: It was investigative journalism.'],opts);
  }

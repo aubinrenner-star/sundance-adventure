@@ -162,12 +162,12 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
  Object.assign(specs['pipeline-approach'],{name:'Pipeline',points:[[168,1004],[179,1024],[164,1044]],next:'long-hollow-junction'});
  for(const id of ['long-hollow','long-hollow-west']){delete specs[id].destination;specs[id].next='long-hollow-junction'}
  define('long-hollow-junction','Long Hollow','blue',[[194,1030],[164,1035]],105,'long-hollow','slow',{fork:{...pick(105,flatheadReturnOptions,'flathead-arrival'),wait:true}});
- define('flathead-arrival','Flathead Lift','blue',[[164,1035],[153,1035]],80,'','slow',{destination:{area:'flatheadLower',x:352,y:72}});
+ define('flathead-arrival','Flathead Lift','blue',[[164,1035],[153,1035]],80,'','slow',{destination:{area:'flatheadLower',x:229,y:116}});
  // Lone Pine runs TO the back mountain in the period map; the signed return is Sunnyside.
  // Keep the descent to Flathead and the alternate front return, never a fake uphill chair teleport.
  delete specs['lone-pine'].destination;
  Object.assign(specs['lone-pine'],{fork:pick(360,[['Flathead Lift','blue','straight','lone-pine-arrival'],['Sunnyside Cat Track','green','left','sunnyside']],'lone-pine-arrival')});
- define('lone-pine-arrival','Flathead Lift','blue',[[164,154],[153,154]],80,'','slow',{destination:{area:'flatheadLower',x:352,y:152}});
+ define('lone-pine-arrival','Flathead Lift','blue',[[164,154],[153,154]],80,'','slow',{destination:{area:'flatheadLower',x:229,y:116}});
  define('sunnyside-reds','Sunnyside','green',[[788,960],[747,989],[705,1022],[651,1040]],280,'sunnyside','flat traverse',{next:'sunnyside'});
  // Flathead expert routes: Redfinger/Drop Out reach the same lower bowl/collector,
  // and Grizzly Bowl/Ridge have a shared junction rather than artificial terminal portals.

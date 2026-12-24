@@ -10,7 +10,7 @@ const run=s=>vm.runInContext(s,ctx);
 function event(x,y){return {pointerId:1,pointerType:'touch',clientX:x,clientY:y,preventDefault:noop}}
 function frame(){now+=16;run('tick('+now+')')}
 
-run("gotReady=true;saveFlag('sundance-v10-ready');bookState=2;kidsCheck=1;coins=10;equipped.board=true;equipped.bindings=true;saveGear();enter('schoolApproach',344,105)");
+run("gotReady=true;saveFlag('sundance-v10-ready');bookState=2;kidsCheck=1;coins=10;equipped.jacket=true;equipped.blackpants=true;equipped.board=true;equipped.bindings=true;equipped.boots=true;saveGear();enter('schoolApproach',344,105)");
 assert.equal(run("entities.some(e=>e.type==='ollie-kid')"),false,'Ollie no longer waits at Ray’s base');
 function approach(type){
  const path=run(`(()=>{let target=entities.find(e=>e.type==="${type}");let start=[Math.round(player.x),Math.round(player.y)],q=[start],seen=new Map([[start.join(','),null]]),end=null;

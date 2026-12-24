@@ -93,14 +93,15 @@ function dressedParkTripod(){
  // These are existing approved inverted headgear sprites, re-registered to
  // the slightly smaller head on the Tripod pose (not upright overlays).
  const head=[
-  helmet?{im:parkTripodHeads[helmet],src:helmet==='ski-helmet'?[25,54,27,20]:[25,59,27,15],dst:helmet==='ski-helmet'?[16,51,15,11]:[16,54,15,8]}:null,
+  helmet?{id:eq.ski_helmet?'ski_helmet':'helmet',im:parkTripodHeads[helmet],src:helmet==='ski-helmet'?[25,54,27,20]:[25,59,27,15],dst:helmet==='ski-helmet'?[16,51,15,11]:[16,54,15,8]}:null,
   goggles?{im:parkTripodHeads[goggles],src:[26,54,24,7],dst:[17,49,14,5]}:null
  ].filter(Boolean);
- const key='tripod|'+ids.join(',');if(parkTripodCache.has(key))return parkTripodCache.get(key);
+ const R=globalThis.SundanceRentals,without=Object.keys(R?.look()||{}).filter(id=>eq[id]).map(id=>[id,{...eq,[id]:false}]);
+ const key='tripod|'+ids.join(',')+'|'+(globalThis.SundanceRentals?.lookKey()||'');if(parkTripodCache.has(key))return parkTripodCache.get(key);
  try{
   const canvas=document.createElement('canvas');canvas.width=80;canvas.height=80;const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(im,0,0);
-  const d=c.getImageData(0,0,80,80);for(let i=0;i<d.data.length;i+=4){const p=d.data;if(!p[i+3])continue;const n=i/4,rgb=[p[i],p[i+1],p[i+2]].join(','),newColor=tripodPixel(eq,n%80,Math.floor(n/80),rgb);if(newColor){p[i]=newColor[0];p[i+1]=newColor[1];p[i+2]=newColor[2]}}c.putImageData(d,0,0);
-  for(const h of head)if(parkTripodReady(h.im))c.drawImage(h.im,...h.src,...h.dst);
+  const d=c.getImageData(0,0,80,80);for(let i=0;i<d.data.length;i+=4){const p=d.data;if(!p[i+3])continue;const n=i/4,rgb=[p[i],p[i+1],p[i+2]].join(','),x=n%80,y=Math.floor(n/80);let newColor=tripodPixel(eq,x,y,rgb);if(newColor){for(const [id,rest] of without)if(String(tripodPixel(rest,x,y,rgb))!==String(newColor))newColor=R.tint(id,newColor);p[i]=newColor[0];p[i+1]=newColor[1];p[i+2]=newColor[2]}}c.putImageData(d,0,0);
+  for(const h of head)if(parkTripodReady(h.im))c.drawImage(R?.paint(h.id,h.im)||h.im,...h.src,...h.dst);
   if(head.every(h=>parkTripodReady(h.im)))parkTripodCache.set(key,canvas);return canvas
  }catch{return im}
 }

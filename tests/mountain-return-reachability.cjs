@@ -18,7 +18,7 @@ for(const d of entries) {
  r(`enter(${JSON.stringify(d.area)},${d.x},${d.y})`);
  const res=JSON.parse(r(`JSON.stringify((()=>{
  const from=[Math.round(player.x),Math.round(player.y)];const initialValid=valid(...from);
- let q=[from],seen=new Map([[from.join(','),null]]);let targets=entities.filter(e=>['summitTrail','mountainTrail','mountainLiftie','mountainLift','redsReturn','mountainWalk','lift','rayLift','trail','board','mountainCabin','shuttle','jakesLiftie','bearclawDeck','summitPatrolDoor','trailPost'].includes(e.type));
+ let q=[from],seen=new Map([[from.join(','),null]]);let targets=entities.filter(e=>['summitTrail','mountainTrail','mountainLiftie','mountainLift','redsReturn','mountainWalk','lift','rayLift','trail','board','mountainCabin','shuttle','jakesLiftie','flatheadLiftie','jakesMidLiftie','summitLiftie','bearclawDeck','summitPatrolDoor','trailPost'].includes(e.type));
  // Reachability uses actual collision and nearest interaction semantics, not just straight-line distance.
  let eligible=targets.map(e=>({name:e.name,type:e.type,x:e.x,y:e.y,route:e.route||e.trail||e.key||'',hit:false,path:null,facing:null}));
  const old={...player};for(let i=0;i<q.length;i++){

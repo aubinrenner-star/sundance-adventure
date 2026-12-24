@@ -1978,6 +1978,7 @@ const SUNDANCE_HUBS={
  h.art.push({file:'mountain-v50/midload.png',x:201,y:17,w:48,h:38,block:[204,35,42,17]});
  h.art.push({file:'mountain-v50/jakes-lower-mid-load.png',x:197,y:54,w:55,h:25,block:[221,72,6,6]});
  h.landmarks.push({type:'mountainLift',name:'Board Jake’s Lift – mid-load',x:224,y:85,lift:'jakes-mid',reach:25,anchors:[[224,58],[208,77],[240,77]]});
+ h.landmarks.push({type:'jakesMidLiftie',name:'Mid-load lift operator',x:256,y:42,lift:'jakes-mid',reach:17});
 }
 // Separate game-scale patrol cabin at the documented Red’s Summit first-aid location.
 {
@@ -1987,16 +1988,49 @@ const SUNDANCE_HUBS={
  h.landmarks.push({type:'summitPatrolDoor',name:'Ski Patrol first aid',x:271,y:59,reach:17});
  h.landmarks.push({type:'summitPatroller',name:'Ski Patrol',x:241,y:65,reach:16});
 }
+// Approved historical Flathead lower clearing; paths are schematic of the
+// Ray’s-era map and the 2015 A-frame, operator hut and tension shed photographs.
+{
+ const h=SUNDANCE_HUBS.flatheadLower;
+ h.paths=[[6,4,19,12],[17,2,24,7],[16,9,24,13],[1,9,11,13],[10,1,16,6],[10,8,14,11]];
+ h.visualPaths=[{points:[[383,40],[342,61],[307,75],[269,104],[229,116]],width:38},{points:[[383,168],[348,170],[299,164],[268,142],[270,120],[229,116]],width:38},{points:[[194,123],[155,136],[102,159],[51,174],[0,190]],width:39},{points:[[205,136],[191,117],[183,94]],width:65}];
+ h.visualClearing=[107,82,164,83];
+ h.spawn={x:229,y:116};
+ h.art=[
+  {file:'mountain-v50/flathead-historic-terminal.png',x:141,y:17,w:86,h:86,block:[149,78,70,25]},
+  {file:'mountain-v50/flathead-lower-lift.png',x:231,y:25,w:68,h:31,block:[262,48,6,8]},
+  {file:'mountain-v50/flathead-historic-hut.png',x:92,y:59,w:42,h:36,block:[96,77,34,18]},
+  {file:'mountain-v50/flathead-historic-shed.png',x:159,y:124,w:48,h:37,block:[163,144,40,17]},
+  {file:'mountain-v50/map-board.png',x:279,y:120,w:43,h:33,block:[281,129,39,23]},
+  {file:'mountain-v50/bench.png',x:286,y:183,w:30,h:14,block:[287,190,28,7]},
+  {file:'mountain-v50/flathead-lower-sunnyside.png',x:16,y:144,w:68,h:31,block:[47,167,6,8]}
+ ];
+ h.cables=[[[178,99],[176,128]],[[184,99],[183,128]],[[190,99],[190,128]]];
+ h.queueRope={x:219,y:133,posts:[219,239,259]};
+ h.landmarks=[
+  {type:'mountainLift',name:'Flathead Lift',x:229,y:108,lift:'flathead',reach:25,anchors:[[220,111],[237,120]]},
+  {type:'flatheadLiftie',name:'Flathead lift operator',x:133,y:106,lift:'flathead',reach:18},
+  {type:'mountainInfo',name:'Machinery shed',x:184,y:169,lines:['Staff only. The old lift’s cables run into this enclosure.']},
+  {type:'board',name:'Trail Map',x:300,y:155},
+  {type:'summitBench',name:'Bench',x:301,y:199},
+  {route:'sunnyside',name:'Sunnyside Cat Track',difficulty:'green',x:50,y:178,type:'mountainTrail',routeSign:true}
+ ];
+ h.exits=[{...h.exits[0],x:12,y:184,edgeTile:[1,12]}];
+ h.arrivalLanes=h.arrivalLanes.map(a=>a.route==='lone-pine'?{...a,edgeTile:[24,11],y:168}:{...a,edgeTile:[24,3],y:40});
+ for(const [k,a] of Object.entries(h.arrivals))h.arrivals[k]={...a,y:k==='lone-pine'?168:40};
+}
 /* All coordinates remain at native game scale. Art is drawn at the designed sizes with
    interpolation disabled; loading is deferred until the host installs the scenes. */
 const mountainHubImages = new Map();
+// Summit operators stand beside the unload station: no uphill boarding prompt.
+for(const [id,x,y] of [['jakesUpper',130,60],['flatheadUpper',221,60]])SUNDANCE_HUBS[id].landmarks.push({type:'summitLiftie',name:'Summit liftie',x,y,reach:16});
 function installMountainHubs(){
  for (const [id,h] of Object.entries(SUNDANCE_HUBS)){
   // The source artwork uses one-based 16px tiles; inclusive path rectangles.
   const rects=h.paths.map(([x1,y1,x2,y2])=>[(x1-1)*16,(y1-1)*16,(x2-x1+1)*16,(y2-y1+1)*16]);
   scene(id,h.w,h.h,s=>{
    snow(s);
-   winterPaths(rects);
+   if(h.visualPaths){ctx.save();ctx.strokeStyle='#d0e4ef';ctx.fillStyle='#d0e4ef';ctx.lineJoin='round';for(const line of h.visualPaths){ctx.lineWidth=line.width;ctx.beginPath();line.points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke()}if(h.visualClearing){let [x,y,w,ht]=h.visualClearing;ctx.beginPath();ctx.ellipse(x+w/2,y+ht/2,w/2,ht/2,0,0,Math.PI*2);ctx.fill()}ctx.restore()}else winterPaths(rects);
    // Inbound and outbound lanes erase the perimeter wall only where the
    // actual signed path crosses it. No lift cable becomes a walking portal.
    const lanes=[...h.exits,...h.arrivalLanes];
@@ -2033,6 +2067,8 @@ function installMountainHubs(){
     ctx.fillStyle='#a5a197';for(let y=98;y<112;y+=4)ctx.fillRect(192,y,32,2);
     block(s,0,96,192,16);block(s,224,96,h.w-224,16);
    }
+   if(h.cables){ctx.save();ctx.strokeStyle='#476d66';ctx.lineWidth=1;for(const [[x,y],[xx,yy]] of h.cables){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(xx,yy);ctx.stroke()}ctx.restore()}
+   if(h.queueRope){const {x,y,posts}=h.queueRope;ctx.fillStyle='#745846';for(const a of posts)ctx.fillRect(a,y,2,9);ctx.fillStyle='#b77d95';ctx.fillRect(x+1,y+2,posts.at(-1)-x+1,1)}
    for(const lot of h.parking||[]){
     ctx.fillStyle='#c4d0ce';ctx.fillRect(lot.x,lot.y,lot.w,lot.h);
     ctx.fillStyle='#b1bebd';ctx.fillRect(lot.x+2,lot.y+2,lot.w-4,lot.h-4);

@@ -140,7 +140,7 @@ visit("enter('rentals',129,100);openBrowse('buy');cursor=browseList().findIndex(
 wallet(2,1,3);
 assert.equal(visit('firstAidCharges'),3);
 visit("close();enter('landmarks',228,133);move(0,-1,22);move(0,-1,100);select();cursor=2;select();select();select()");
-assert.match(visit('dialogue[0]'),/Not enough/);
+assert.match(visit('dialogue[0]'),/Not enough|short on coins/);
 visit("back()");
 assert.ok(visit("screen==='browse' && cursor===2"),'B must return to the sandwich row after insufficient funds');
 wallet(2,1,3);

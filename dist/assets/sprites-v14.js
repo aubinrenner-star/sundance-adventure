@@ -19,12 +19,12 @@ const SundanceSprites = (() => {
  }
  function composite(key,eq){
    const frame=poses[key];if(!frame)return null;
-   const list=visible(key,eq),signature=key+'|'+list.join(',');
+   const list=visible(key,eq),signature=key+'|'+list.join(',')+'|'+(globalThis.SundanceRentals?.lookKey()||'');
    if(cache.has(signature))return cache.get(signature);
    // Do not publish a partly loaded avatar, or sample neighboring cells.
    if(list.some(n=>!ready(layers[n])||layers[n].naturalWidth!==320||layers[n].naturalHeight!==256))return null;
    const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
-   for(const n of list)g.drawImage(layers[n],...frame.rect,0,0,64,64);
+   for(const n of list)g.drawImage(globalThis.SundanceRentals?.paint(Object.keys(names).find(id=>names[id]===n),layers[n])||layers[n],...frame.rect,0,0,64,64);
    if(cache.size>=192)cache.delete(cache.keys().next().value);
    cache.set(signature,c);return c
  }

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const source=['dialogue-sheet','trail-routes-v35','mountain-hubs-v50','bearclaw-rooms-v85','bearclaw-market-v87','caleb-quest','kenzie-quest'].map(x=>fs.readFileSync('dist/assets/'+x+'.js','utf8')).join('\n')+'\n'+fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
+const source=['dialogue-sheet','trail-routes-v35','mountain-hubs-v50','bearclaw-rooms-v85','bearclaw-market-v87','rentals','caleb-quest','banter','kenzie-quest'].map(x=>fs.readFileSync('dist/assets/'+x+'.js','utf8')).join('\n')+'\n'+fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
 let failProgress=false;const cache=new Map(),origin='https://game.local',frames=[],events=[],noop=()=>{},ctxCanvas=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});
 function elem(tag){const classes=new Set();let el={style:{},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>{if(on===undefined)on=!classes.has(k);if(on)classes.add(k);else classes.delete(k);return on}},getContext:()=>ctxCanvas,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true};if(tag==='iframe'){el.contentWindow={postMessage:(m,o)=>{assert.equal(o,origin);events.push({frame:el,m})}};el.remove=()=>el.removed=true;frames.push(el)}return el}
 function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||elements.set(k,elem()).get(k),querySelectorAll:()=>[],createElement:elem,getElementById:elem,addEventListener:noop};
@@ -15,6 +15,8 @@ function approach(id){
  const found=r(`(()=>{const q=[[player.x,player.y]],seen=new Set(q.map(p=>p.join(',')));for(let i=0;i<q.length;i++){const [x,y]=q[i];player.x=x;player.y=y;let n=nearest();if(n&&(n.type==='${id}'||kenzieFriendOf(n)==='${id}'))return true;for(const [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy,k=a+','+b;if(valid(a,b)&&!seen.has(k)){seen.add(k);q.push([a,b])}}}return false})()`);
  assert.ok(found,'unreachable '+id);return r("nearest()?.type")
 }
+// Build 225: a friend talks normally first; the Targhee question is offered once that ends.
+function targhee(){for(let i=0;i<200&&r('!!kenziePending');i++){if(r("['dialog','choice'].includes(screen)")){if(r("screen==='choice'&&!dialogueMore()"))r('cursor=responses.length-1');r('select()')}else r('kenzieOfferAfterTalk()')}}
 function click(label){if(process.env.PAGED)for(let i=0;i<40&&r('dialogueMore()');i++)r('select()');const ix=r(`responses.findIndex(x=>x.label===${JSON.stringify(label)})`);assert.ok(ix>=0,label+' missing in '+r('JSON.stringify(responses.map(q=>q.label))'));r(`cursor=${ix};select()`)}
 function pages(){for(let i=0;i<20&&r("screen==='dialog'");i++)r('select()')}
 assert.equal(approach('kenzie'),'kenzie');r('select()');pages();click('Not right now.');pages();assert.equal(r('kenzieQuest.stage'),0);
@@ -23,7 +25,7 @@ assert.ok(r("knownQuests().some(q=>q.title===KENZIE_TITLE&&q.status==='Active')"
 for(const id of ['brett','cam','tom','kasey','rob','caleb','aubin','kelsie']){
  approach(id);r('select()');
  const ask=r(`KENZIE_FRIENDS.${id}.ask||KENZIE_ASK`);
- click('Ask about Targhee');pages();if(id==='aubin'){click('Check with everyone');pages()}
+ targhee();click('Ask about Targhee');pages();if(id==='aubin'){click('Check with everyone');pages()}
  assert.ok(r(`kenzieQuest.asked.includes('${id}')`));r('close();saveLocation()');
  p=boot();r=p.run;assert.ok(r(`kenzieQuest.asked.includes('${id}')`));console.log('PASS actual interaction and reload: '+id)
 }

@@ -43,6 +43,7 @@ const SundanceLiftRide = (() => {
     jakesMidPlaque: load(root + 'jakes-midload-plaque.png'),
     flatheadUpperPlaque: load(root + 'flathead-upper-plaque.png'),
     flatheadBasePlaque: load(root + 'flathead-base-plaque.png'),
+    summitLifties: Object.fromEntries(['rays-summit','jakes-upper','flathead-upper','reds-summit'].map(name=>[name,load('assets/characters/standing/'+name+'-liftie.png')])),
     pines: ['pine-tall.png', 'pine-medium.png', 'pine-small.png'].map(n => load(winter + n)),
     beadsTree: load(root + 'mardi-gras-beads-tree.png'),
     braTree: load(root + 'bra-tree.png'),
@@ -60,9 +61,11 @@ const SundanceLiftRide = (() => {
   }
   // Exact original station lettering and plaque frame, without the maroon I
   // station marker. Recenter just the affected text row at native pixel size.
-  const jakeRows={base:[10,26,23],mid:[2,20,35],upper:[10,20,29]};
+  const jakeRows={base:[10,26,23],mid:[2,20,35]};
   function drawJakeSign(ctx,im,x,y,w,h,kind){
-    if(!ready(im)||!jakeRows[kind])return false;
+    if(!ready(im))return false;
+    if(kind==='upper'){ctx.imageSmoothingEnabled=false;ctx.drawImage(im,Math.round(x),Math.round(y),Math.round(w),Math.round(h));return true}
+    if(!jakeRows[kind])return false;
     const [row,start,len]=jakeRows[kind],nw=im.naturalWidth,nh=im.naturalHeight;
     const sx=w/nw,sy=h/nh,xx=Math.round(x),yy=Math.round(y);
     ctx.imageSmoothingEnabled=false;ctx.drawImage(im,xx,yy,w,h);
@@ -204,6 +207,7 @@ const SundanceLiftRide = (() => {
     pic(ctx,im,x,y,w,h);
   }
   function visibleStation(y) {return Number.isFinite(y) && y+80>=-2 && y<144;}
+  function unloadingAttendant(ctx,kind,y){const im=assets.summitLifties[kind];if(ready(im))pic(ctx,im,31,y+9,16,30)}
   function newStation(ctx, pose) {
     const k=pose.liftKind, base=pose.liftBaseY, upper=pose.liftUpperY, mid=pose.liftMidY;
     if (visibleStation(base)) {
@@ -223,6 +227,7 @@ const SundanceLiftRide = (() => {
       fitTerminal(ctx,k.startsWith('jakes')?assets.jakesUpper:assets.openReturn,80,upper);
       const plaque=k==='reds'?assets.redsUpperPlaque:k==='flathead'?assets.flatheadUpperPlaque:assets.jakesUpperPlaque;
       pic(ctx,plaque,1,upper+49,61,31);
+      unloadingAttendant(ctx,k==='reds'?'reds-summit':k==='flathead'?'flathead-upper':'jakes-upper',upper);
       // Bearclaw remains in the walkable summit hub, not the chair view.
     }
   }
@@ -240,6 +245,7 @@ const SundanceLiftRide = (() => {
     if(Number.isFinite(sy) && sy+80>=-2 && sy<144) {
       terminalBase(ctx,54,sy,52,59);
       pic(ctx,assets.summit,1,sy+45,62,28);
+      unloadingAttendant(ctx,'rays-summit',sy);
       // Viewed from the lift, ski patrol is on the rider's right. The
       // sign indicates the onward route without inventing a second lift.
       // The trail's right edge ends at x=118 (including blue edging).
@@ -257,6 +263,11 @@ const SundanceLiftRide = (() => {
     }
   }
   function gearBoard(equipped) {
+    const id = equipped?.shop_skis ? 'shop_skis' : equipped?.skis ? 'skis' : equipped?.splitboard ? 'splitboard' : equipped?.all_mountain_snowboard ? 'all_mountain_snowboard' : 'board';
+    const art = plainBoard(equipped);
+    return art && (globalThis.SundanceRentals?.paint(id, art) || art);
+  }
+  function plainBoard(equipped) {
     if (equipped?.shop_skis) return assets.shop_skis;
     if (equipped?.skis) return assets.skis;
     if (equipped?.splitboard) return assets.splitboard;
@@ -288,9 +299,9 @@ const SundanceLiftRide = (() => {
       if (rear) {
         ctx.drawImage(rear,12,0,40,39,x+4,top+14,15,16);
         ctx.drawImage(rear,20,35,25,22,x+5,top+28,14,11);
-        pic(ctx,gearBoard(equipped),x-1,top+5,24,43);
+        pic(ctx,gearBoard(equipped),x-1,top+1,24,43);
       } else pic(ctx,assets.blakeFallback,x-1,top+5,24,43);
-      pic(ctx,passenger,x+22,top+15,14,27);
+      if(passenger===assets.cam||passenger===assets.brett)pic(ctx,passenger,x+23,top+18,12,22);else pic(ctx,passenger,x+22,top+15,14,27);
       pic(ctx,assets.front,x,top,40,48);
       return;
     }
@@ -306,7 +317,7 @@ const SundanceLiftRide = (() => {
       // Preserve native equipment colors and boot silhouettes; lower body is
       // compressed into the seated pose, attached below the backrest.
       ctx.drawImage(rear, 20, 35, 25, 22, x + 11, top + 28, 18, 12.5);
-      pic(ctx, gearBoard(equipped), x, top, 40, 48);
+      pic(ctx, gearBoard(equipped), x, top - 3, 40, 48);
       pic(ctx, assets.front, x, top, 40, 48);
       return;
     }
