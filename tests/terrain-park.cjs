@@ -106,3 +106,5 @@ run("P.chooseLine(s,0);P.prepare(s);s.mode='ride';s.run={x:30,y:IPOD_Y.green+1,f
 run("s.run.x=80;takeIpod(IPOD_Y.green-1)");assert.equal(run('ipodOut'),false);
 run("takeIpod(IPOD_Y.green-1)");assert.equal(run('ipodOut'),false);
 console.log('PASS park iPod one pickup through center crossing, not by merely reaching halfway.');
+
+run("initCrewRiders(['cam','rob','tom']);for(const im of Object.values(crewRiderArt))im.naturalHeight=36;P.chooseLine(s,0);P.prepare(s);P.start(s)");draw=[];run('drawCrewPark(s.run,s.run.y)');assert.equal(draw.filter(x=>x?.includes('../assets/')).length,3);console.log('PASS terrain park crew rendering');

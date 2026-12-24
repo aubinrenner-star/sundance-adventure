@@ -1,3 +1,6 @@
-# Build 224 — public audit checkpoint
-Canonical game logic as of Build 224. Public GitHub deliberately omits newer private audio recordings; previous audio files remain and the public-only service worker excludes absent media from mandatory caching. Do not overwrite private production audio or service worker from this audit branch. Run locally from dist. Tests are in tests/.
-Recent: 16 minigames unlock in Menu and their original locations; Caleb rental replay, Tom lost iPod/5-level challenge/reward, Kasey quest, dialogue paging and save reliability, wardrobe and shop, call-safe audio. Outstanding: multi-friend party, Caleb Helicopter reward, Claude's Carve Runner split-screen task. Do not duplicate these. Physical iPhone not independently verified.
+# Sundance Adventure — public audit checkpoint Build 233b
+The full playable preview is separately owner-private.
+Integration branch: full current gameplay code, tests and approved game-ready artwork. Private newer audio recordings and original reference photos are not included; missing audio is excluded from mandatory public service worker precache. Existing public audio retained.
+Changes since 224: eight-member unlockable persistent riding crew; Ollie Shadow Tag after Burn the Worm with actual outfit sprite and replay; 45-group Lift Operator standalone preview with randomized 2–4 groups, paired chickens, chair weight and bounce, progressive 5 levels and checkpoints; lift audio cues using existing assets on private preview; no cast gallery or spoilers, normal four-character-wide chair, opening instructions B Slow Chair / A Hold Chair; negative debt fine fix.
+Lift Operator quest placement/reward awaiting Aubin's decision. Physical iPhone not verified. Claude Carve Runner and trail-shape prototypes remain separate.
+Tested: lift operator 1,000 shifts, 31 complete native playable runs, audio/call-safe, offline and legacy regression checks. Private preview remains authoritative for full media.

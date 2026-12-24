@@ -161,6 +161,7 @@ root.SundanceAudioManifest={
   "lift-jakes":"LIFT-MUSIC-03",
   "lift-reds":"LIFT-MUSIC-04",
   "lift-ray":"LIFT-RAY-BOUNCE",
+  "lift-operator":"LIFT-RAY-BOUNCE",
   "map-bearclawDeck":"MAP-MUSIC-01",
   "map-bearclawInterior":"LODGE-MUSIC-01",
   "map-mandanHikeBase":"MAP-MUSIC-14",
@@ -266,6 +267,7 @@ root.SundanceAudioManifest={
  /* 4. LOOPING BACKGROUND SOUND (wind, lift, fire). Up to three at once, under the music. */
  ambience:[
   {id:'amb-mountain-wind',name:'Wind while riding',when:{activity:'run'},assets:["AMB-SFX-01"],volume:1,status:'awaiting-audio',approved:false},
+  {id:'amb-lift-operator',name:'Quiet lift operator hum',when:{scene:'lift-operator',phase:'play'},assets:['AMB-SFX-03'],volume:.28,status:'assigned',approved:true},
   {id:'amb-lift',name:'Chairlift hum',when:{activity:'lift'},assets:["AMB-SFX-03"],volume:1,status:'awaiting-audio',approved:false},
   {id:'amb-summit',name:'Summit wind',when:{area:['raySummit','redsSummit'],activity:'explore'},assets:["AMB-SFX-01"],volume:1,status:'awaiting-audio',approved:false},
   {id:'amb-fire',name:'Fire crackle by the lodge',when:{area:'bearclawDeck'},assets:["AMB-SFX-02"],volume:1,status:'awaiting-audio',approved:false},
@@ -318,6 +320,7 @@ root.SundanceAudioManifest={
   "game-start":"START-SFX-01",
   "game-round":"ROUND-SFX-01",
   "game-correct":"RIGHT-SFX-01",
+  "lift-operator-bonk":"CRASH-SFX-02",
   "game-wrong":"UI-SFX-06",
   "game-timeout":"TIME-SFX-01",
   "snow-hit":"HIT-SFX-01",
