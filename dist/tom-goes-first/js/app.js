@@ -1,0 +1,219 @@
+/* Screens, input and the frame loop. */
+(function () {
+  'use strict';
+  const T = window.TGF;
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('screen');
+  const g = canvas.getContext('2d');
+  const names = ['blake', 'tom', 'log', 'rock', 'stump', 'drift', 'fence', 'board', 'pine-small', 'pine-medium', 'pine-tall', 'pole', 'rail', 'rainbow', 'box', 'raised', 'skier', 'deer', 'turkey', 'branch', 'banner'];
+  const assets = {};
+  for (const n of names) {
+    const i = new Image();
+    i.src = (window.TGF_ASSETS && window.TGF_ASSETS[n]) || 'assets/' + n + '.png';
+    assets[n] = i;
+  }
+  const renderer = T.createRenderer(g, assets);
+
+  // The main game can hand in Blake wearing the current outfit (URL, image or canvas).
+  function setRider(source) {
+    if (!source) { renderer.rider = null; return Promise.resolve(true); }
+    return new Promise((done) => {
+      const use = (image) => { renderer.rider = fitRider(image); done(true); };
+      if (typeof source !== 'string') return use(source);
+      const image = new Image();
+      image.onload = () => use(image);
+      image.onerror = () => done(false); // keep the supplied sprite
+      image.src = source;
+    });
+  }
+  // Trim empty space and scale to the 27 pixel rider height.
+  function fitRider(image) {
+    const w = image.naturalWidth || image.width, h = image.naturalHeight || image.height;
+    const full = document.createElement('canvas'); full.width = w; full.height = h;
+    const c = full.getContext('2d'); c.drawImage(image, 0, 0);
+    let x0 = 0, y0 = 0, x1 = w, y1 = h;
+    try {
+      const d = c.getImageData(0, 0, w, h).data;
+      x0 = w; y0 = h; x1 = 0; y1 = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) {
+        x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + 1); y1 = Math.max(y1, y + 1);
+      }
+    } catch (e) { x0 = 0; y0 = 0; x1 = w; y1 = h; }
+    if (x1 <= x0) return null;
+    const out = document.createElement('canvas');
+    out.height = 27; out.width = Math.max(1, Math.round((x1 - x0) * 27 / (y1 - y0)));
+    const o = out.getContext('2d'); o.imageSmoothingEnabled = false;
+    o.drawImage(full, x0, y0, x1 - x0, y1 - y0, 0, 0, out.width, out.height);
+    return out;
+  }
+  const LINES = { checkpoint: 'Checkpoint!', crack: 'CRACK! JUMP!', bounce: 'BOING!' };
+
+  let session, run, mode, practice = false, levelIndex = 0, line = '', lineT = 0, acc = 0, last = 0, markup = '';
+
+  function emitResult(result) {
+    window.dispatchEvent(new CustomEvent('tomgoesfirst:result', { detail: result }));
+    if (typeof window.TomGoesFirstOnResult === 'function') window.TomGoesFirstOnResult(result);
+  }
+
+  // ---- input: each button or key is its own source, so one press is one jump ----
+  const sources = new Map();
+  const down = (k) => [...sources.values()].includes(k);
+  function press(source, k) {
+    if (sources.get(source) === k) return;
+    const already = down(k);
+    sources.set(source, k);
+    paintButtons();
+    if (!already) command(k);
+  }
+  function release(source) { if (sources.delete(source)) paintButtons(); }
+  function releaseAll() { sources.clear(); paintButtons(); }
+  function paintButtons() {
+    for (const b of document.querySelectorAll('[data-key]')) b.classList.toggle('on', down(b.dataset.key));
+  }
+
+  function command(k) {
+    if (k === 'menu') {
+      if (mode === 'play') setMode('pause');
+      else if (mode === 'pause') setMode('play');
+      return;
+    }
+    if (mode === 'play') {
+      if (k === 'a' || k === 'up') run.jump();
+      return;
+    }
+    const buttons = [...$('ui').querySelectorAll('button')];
+    if (!buttons.length) return;
+    let at = Math.max(0, buttons.findIndex((b) => b.classList.contains('selected')));
+    if (k === 'up' || k === 'down') {
+      buttons[at].classList.remove('selected');
+      at = (at + (k === 'up' ? buttons.length - 1 : 1)) % buttons.length;
+      buttons[at].classList.add('selected');
+    } else if (k === 'a') act(buttons[at].dataset.cmd);
+  }
+
+  // ---- flow ----
+  function newSession() {
+    session = T.createSession({ count: T.LEVELS.length, onResult: emitResult });
+    practice = false; levelIndex = 0; run = T.createRun(T.LEVELS[0]);
+    setMode('title');
+  }
+  function load(i) { levelIndex = i; run = T.createRun(T.LEVELS[i]); line = ''; setMode('intro'); }
+  function act(cmd) {
+    releaseAll();
+    if (cmd === 'story') { practice = false; load(session.level); }
+    else if (cmd === 'practice') setMode('practice');
+    else if (cmd.startsWith('p')  && cmd.length === 2) { practice = true; load(Number(cmd[1])); }
+    else if (cmd === 'go' || cmd === 'resume') setMode('play');
+    else if (cmd === 'retry') load(levelIndex);
+    else if (cmd === 'next') load(session.level);
+    else if (cmd === 'title') { practice = false; setMode('title'); }
+    else if (cmd === 'quit') { session.quit(); setMode('closed'); }
+    else if (cmd === 'again') newSession();
+  }
+  function setMode(m) { mode = m; releaseAll(); acc = 0; show(); }
+
+  const btn = (cmd, label, i) => `<button data-cmd="${cmd}" class="${i ? '' : 'selected'}">${label}</button>`;
+  function panel(title, lines, buttons, extra = '') {
+    const html = `<div class="panel ${extra}"><h1>${title}</h1>${lines.map((l) => `<p>${l}</p>`).join('')}${buttons.map(([c, l], i) => btn(c, l, i)).join('')}</div>`;
+    if (html === markup) return;
+    markup = html; $('ui').hidden = false; $('ui').innerHTML = html;
+  }
+  function hidePanel() { markup = ''; $('ui').hidden = true; $('ui').innerHTML = ''; }
+
+  function show() {
+    const L = T.LEVELS[levelIndex], s = run.state;
+    let hint = 'D-pad chooses · A confirms';
+    if (mode === 'title') {
+      panel('TOM GOES FIRST', ['He picks the line. You follow.'], [['story', session.level ? 'Continue: level ' + (session.level + 1) : 'Start'], ['practice', 'Practice a level'], ['quit', 'Quit']]);
+    } else if (mode === 'practice') {
+      panel('PRACTICE', ['Just for fun. No reward.'], T.LEVELS.map((l, i) => ['p' + i, 'Level ' + (i + 1)]).concat([['title', 'Back']]), 'tight');
+    } else if (mode === 'intro') {
+      panel(`LEVEL ${levelIndex + 1}`, ['<em>A jump, A again: double<br>▼ duck · ◀ ▶ move</em>'], [['go', 'Drop in'], ['title', 'Back']]);
+    } else if (mode === 'pause') {
+      panel('PAUSED', [], [['resume', 'Resume'], ['retry', 'Retry level'], ['title', 'Title screen'], ['quit', 'Quit game']]);
+    } else if (mode === 'clear') {
+      const n = run.stars() || 1;
+      panel('LEVEL CLEAR', ['★'.repeat(n) + '☆'.repeat(3 - n)], practice ? [['retry', 'Ride again'], ['title', 'Title screen']] : [['next', 'Next level'], ['title', 'Title screen']]);
+    } else if (mode === 'lose') {
+      panel('WIPEOUT', [], [['retry', 'Retry level'], ['title', 'Title screen'], ['quit', 'Quit game']]);
+    } else if (mode === 'win') {
+      panel('YOU SURVIVED TOM', ['Stars: ' + session.result.totalStars + '/' + T.LEVELS.length * 3], [['again', 'Play again']]);
+    } else if (mode === 'closed') {
+      panel('SEE YOU', ['Tom went ahead without you.'], [['again', 'Play again']]);
+    } else {
+      hidePanel();
+      hint = 'A A double · ▼ duck · ◀ ▶';
+    }
+    $('hint').textContent = hint;
+  }
+
+  $('ui').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) act(b.dataset.cmd);
+  });
+
+  // D-pad: one finger can slide between directions.
+  const pad = $('pad');
+  const padKey = (e) => {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    return el && pad.contains(el) ? el.dataset.key : undefined;
+  };
+  pad.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); pad.setPointerCapture(e.pointerId);
+    const k = padKey(e); if (k) press('p' + e.pointerId, k);
+  });
+  pad.addEventListener('pointermove', (e) => {
+    if (!pad.hasPointerCapture(e.pointerId)) return;
+    const k = padKey(e), src = 'p' + e.pointerId;
+    if (!k) release(src); else if (sources.get(src) !== k) press(src, k);
+  });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(n, (e) => release('p' + e.pointerId));
+  for (const b of document.querySelectorAll('.ab button, #menu')) {
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); press('p' + e.pointerId, b.dataset.key); });
+    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, (e) => release('p' + e.pointerId));
+  }
+  const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', ' ': 'a', a: 'a', A: 'a', b: 'b', B: 'b', Enter: 'a', Escape: 'menu' };
+  addEventListener('keydown', (e) => { const k = KEYS[e.key]; if (k) { e.preventDefault(); if (!e.repeat) press('k' + e.code, k); } });
+  addEventListener('keyup', (e) => { if (KEYS[e.key]) { e.preventDefault(); release('k' + e.code); } });
+  // Stop iOS page scroll, pinch, long-press menu and double-tap zoom.
+  for (const n of ['touchmove', 'gesturestart', 'contextmenu', 'dblclick', 'selectstart']) document.addEventListener(n, (e) => e.preventDefault(), { passive: false });
+  const interrupt = () => { releaseAll(); if (mode === 'play') setMode('pause'); };
+  addEventListener('blur', interrupt);
+  addEventListener('pagehide', interrupt);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) interrupt(); });
+
+  // ---- loop: fixed 60 Hz simulation ----
+  function tick(dt) {
+    if (mode !== 'play') return;
+    run.update(dt, { right: down('right'), left: down('left') || down('b'), down: down('down') });
+    lineT -= dt;
+    if (lineT <= 0) line = '';
+    for (const e of run.events.splice(0)) if (LINES[e]) { line = LINES[e]; lineT = 1.3; }
+    const s = run.state;
+    if (s.phase === 'lose') setMode('lose');
+    else if (s.phase === 'win') {
+      if (practice) setMode('clear');
+      else {
+        session.clearLevel(levelIndex, run.stars());
+        setMode(session.done ? 'win' : 'clear');
+      }
+    }
+  }
+  function frame(now) {
+    acc += Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
+    while (acc >= 1 / 60) { tick(1 / 60); acc -= 1 / 60; }
+    renderer.draw(run, levelIndex + 1, mode === 'play' ? line : '');
+    requestAnimationFrame(frame);
+  }
+
+  // Integration and test surface.
+  window.TomGoesFirst = {
+    quit: () => act('quit'),
+    result: () => session.result,
+    setRider,
+    debug: { act, tick, state: () => ({ mode, practice, levelIndex, held: [...sources.values()], ...run.state }), run: () => run },
+  };
+  newSession();
+  if (window.TomGoesFirstRider) setRider(window.TomGoesFirstRider);
+  requestAnimationFrame((t) => { last = t; frame(t); });
+})();

@@ -7,8 +7,8 @@ function create(prefix,makeImage=src=>{const i=new Image();i.src=src;return i},m
  const imgs={},cache=new Map();
  for(const pose of poses){imgs[pose]={};for(const key of [...slots.map(s=>'default-'+s),...opt.map(o=>'option-'+o)])imgs[pose][key]=makeImage(prefix+pose+'/'+key+'.png')}
  const ready=i=>i?.complete&&i.naturalWidth===80&&i.naturalHeight===80;
- function draw(pose,eq,base){if(!imgs[pose])return base;const target=selected(eq);if(!Object.values(target).some(Boolean))return base;const key=pose+'|'+JSON.stringify(target);if(cache.has(key))return cache.get(key);
- const layers=slots.map(slot=>imgs[pose][target[slot]?'option-'+target[slot]:'default-'+slot]);if(!layers.every(ready))return base;try{const c=makeCanvas();c.width=80;c.height=80;const g=c.getContext('2d');g.imageSmoothingEnabled=false;for(const i of layers)g.drawImage(i,0,0);cache.set(key,c);return c}catch{return base}}
+ function draw(pose,eq,base){if(!imgs[pose])return base;const target=selected(eq),off=root.SundanceBare?.missing(eq)||{};if(!Object.values(target).some(Boolean)&&!Object.keys(off).length)return base;const key=pose+'|'+JSON.stringify(target)+'|'+Object.keys(off).join(',');if(cache.has(key))return cache.get(key);
+ const layers=slots.map(slot=>imgs[pose][target[slot]?'option-'+target[slot]:'default-'+slot]);if(!layers.every(ready))return base;try{const c=makeCanvas();c.width=80;c.height=80;const g=c.getContext('2d');g.imageSmoothingEnabled=false;layers.forEach((i,n)=>g.drawImage(off[slots[n]]?root.SundanceBare.layer(i,slots[n],imgs[pose]['default-jacket'],makeCanvas):i,0,0));cache.set(key,c);return c}catch{return base}}
  return {draw};
 }
 const api={create,selected,slots,opt,poses};if(typeof module!=='undefined')module.exports=api;else root.SundanceSpinOutfit=api;

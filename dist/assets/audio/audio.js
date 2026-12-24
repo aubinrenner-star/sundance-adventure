@@ -9,7 +9,7 @@
 })(typeof globalThis==='object'?globalThis:this,function(win,doc,manifest){
 'use strict';
 const KEY='sundance-audio-preferences-v1',IPOD_KEY='sundance-audio-ipod-v1',MAX_VOICES=6,MAX_AMBIENCE=3;
-const DEFAULT={masterVolume:1,musicVolume:.65,ipodVolume:.65,sfxVolume:.8,ambienceVolume:.6,voiceVolume:.9,muted:false};
+const DEFAULT={masterVolume:1,musicVolume:.65,ipodVolume:.65,sfxVolume:.8,ambienceVolume:.6,voiceVolume:.9,muted:false,musicOn:true,sfxOn:true};
 const VOLUMES=['masterVolume','musicVolume','ipodVolume','sfxVolume','ambienceVolume','voiceVolume'];
 const PRIORITY={general:10,location:20,ipod:30,quest:40,character:50,minigame:60,critical:70,cinematic:80};
 const SILENCE='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
@@ -34,7 +34,7 @@ const clamp=v=>Math.min(1,Math.max(0,v));
 function safePrefs(o,prior=DEFAULT){
  const n={...prior};if(!o||typeof o!=='object')return n;
  for(const k of VOLUMES)if(typeof o[k]==='number'&&Number.isFinite(o[k]))n[k]=clamp(o[k]);
- if(typeof o.muted==='boolean')n.muted=o.muted;return n
+ for(const k of ['muted','musicOn','sfxOn'])if(typeof o[k]==='boolean')n[k]=o[k];return n
 }
 function readJSON(k){try{return JSON.parse(win.localStorage.getItem(k)||'null')}catch{return null}}
 function writeJSON(k,v){try{win.localStorage.setItem(k,JSON.stringify(v))}catch{}}
@@ -43,7 +43,7 @@ let prefs=readPrefs(),unlocked=false,hidden=!!doc?.hidden,sceneId=null,music=nul
 const voiceSet=new Set(),fading=new Set(),ambient=new Map(),buffers=new Map(),positions=new Map(),finished=new Set(),turns=new Map(),pool=[],events=[];
 let host={},child={},listenerAt=null,order=null;
 const saved=readJSON(IPOD_KEY)||{};
-const box={trackId:word(saved.trackId)?saved.trackId:null,position:Number.isFinite(saved.position)?Math.max(0,saved.position):0,shuffle:!!saved.shuffle,repeat:['off','all','one'].includes(saved.repeat)?saved.repeat:'off',playlist:typeof saved.playlist==='string'?saved.playlist:'all',favorites:list(saved.favorites).filter(word)};
+const box={trackId:word(saved.trackId)?saved.trackId:null,position:Number.isFinite(saved.position)?Math.max(0,saved.position):0,shuffle:!!saved.shuffle,repeat:['off','all','one'].includes(saved.repeat)?saved.repeat:'off',playlist:typeof saved.playlist==='string'?saved.playlist:'all',clicker:saved.clicker!==false,favorites:list(saved.favorites).filter(word)};
 const note=(what,detail)=>{events.push({what,detail});if(events.length>60)events.shift()};
 /* ---------- asset registry ---------- */
 function source(v){
@@ -133,11 +133,15 @@ function tryPlay(m,allowed){
 }
 /* ---------- iPod library ---------- */
 function playlist(){
+ return library().filter(t=>t.available).map(({available,...t})=>t)
+}
+/* Every registered song, including ones whose file has not been supplied yet. */
+function library(){
  let seen=new Set(),p=[];
  for(const t of Array.isArray(manifest.playlist)?manifest.playlist:[]){
   if(!t||typeof t.id!=='string'||!t.id||seen.has(t.id))continue;
-  const a=own(assets,t.asset)?assets[t.asset]:null,file=t.src??a?.file;if(!source(file))continue;
-  seen.add(t.id);p.push({id:t.id,title:t.title||a?.title||t.id,artist:t.artist||a?.artist||'',src:file,playlists:list(t.playlists),volume:Number.isFinite(a?.volume)?a.volume:1})
+  const a=own(assets,t.asset)?assets[t.asset]:null,file=t.src??a?.file,url=source(file);
+  seen.add(t.id);p.push({id:t.id,title:t.title||a?.title||t.id,artist:t.artist||a?.artist||'',album:t.album||a?.album||'',src:file||'',playlists:list(t.playlists),friends:list(t.friends),volume:Number.isFinite(a?.volume)?a.volume:1,available:!!url&&!failed.has(url)&&a?.available!==false})
  }return p
 }
 const playable=()=>playlist().filter(t=>!failed.has(source(t.src)));
@@ -147,6 +151,8 @@ function playlists(){
  add('favorites','Favorites',box.favorites.filter(id=>p.some(t=>t.id===id)));
  for(const name of new Set([...list(manifest.playlists),...p.flatMap(t=>t.playlists)]))add('list:'+name,name,p.filter(t=>t.playlists.includes(name)).map(t=>t.id));
  for(const name of new Set(p.map(t=>t.artist).filter(Boolean)))add('artist:'+name,'Artist: '+name,p.filter(t=>t.artist===name).map(t=>t.id));
+ for(const name of new Set(p.map(t=>t.album).filter(Boolean)))add('album:'+name,'Album: '+name,p.filter(t=>t.album===name).map(t=>t.id));
+ for(const name of new Set(p.flatMap(t=>t.friends||[])))add('friend:'+name,name+'’s favorites',p.filter(t=>t.friends.includes(name)).map(t=>t.id));
  return out
 }
 function currentList(){return playlists().find(l=>l.id===box.playlist)||playlists()[0]}
@@ -183,7 +189,7 @@ function musicWanted(){
  const a=(music?.kind==='scene'&&list(ref).map(asset).find(x=>x&&x.id===music.asset))||pick('scene:'+sceneId,ref);
  return a?{kind:'scene',...a,id:sceneId,asset:a.id,loop:true,resume:false,fadeIn:a.fadeIn??500,fadeOut:a.fadeOut??500}:null
 }
-const musicAllowed=()=>unlocked&&!hidden&&!prefs.muted&&!!music&&level({...music,fade:1})>0&&!(music.kind==='ipod'&&ipod?.paused);
+const musicAllowed=()=>unlocked&&!hidden&&!prefs.muted&&!!music&&(prefs.musicOn||music.kind==='ipod')&&level({...music,fade:1})>0&&!(music.kind==='ipod'&&ipod?.paused);
 function releaseMusic(ms){
  if(!music)return;const m=music;music=null;
  if(Number.isFinite(m.audio.currentTime)){if(m.resume)positions.set(m.id,m.audio.currentTime);if(m.kind==='ipod'&&ipod&&m.id===ipod.id)ipod.at=m.audio.currentTime}
@@ -232,7 +238,7 @@ function updateAmbience(){
  }
  const keep=new Set([...wanted.keys()].slice(0,MAX_AMBIENCE));
  for(const [id,m] of ambient)if(!keep.has(id)){ambient.delete(id);drop(m,400)}
- const allowed=()=>unlocked&&!hidden&&!prefs.muted&&prefs.ambienceVolume>0&&prefs.masterVolume>0;
+ const allowed=()=>unlocked&&!hidden&&!prefs.muted&&prefs.sfxOn&&prefs.ambienceVolume>0&&prefs.masterVolume>0;
  for(const id of keep){
   const {a,gain}=wanted.get(id);let m=ambient.get(id);
   if(!m){m=deck({...a,kind:'ambience',loop:true});if(!m)continue;m.onerror=()=>{failed.add(m.src);ambient.delete(id);drop(m)};ambient.set(id,m)}
@@ -270,7 +276,7 @@ function startBuffer(v){
 function effect(id){
  if(!own(effects,id))return false;if(embedded)return relay('effect',id);
  const voice=list(manifest.voiceEffects).includes(id),a=pick('fx:'+id,effects[id]);
- if(!a||!unlocked||hidden||prefs.muted)return false;
+ if(!a||!unlocked||hidden||prefs.muted||!prefs.sfxOn)return false;
  const v={id,src:a.src,volume:a.volume,start:a.start,voice};if(voiceLevel(v)<=0)return false;
  if(voiceSet.size>=MAX_VOICES)removeVoice(voiceSet.values().next().value);
  voiceSet.add(v);if(voice||list(manifest.duckingEffects).includes(id)){v.ducked=true;duck(1)}
@@ -319,7 +325,7 @@ function companions(ids){
 function listener(area,x,y){if(embedded||!list(manifest.emitters).length)return false;listenerAt={area,x,y};updateAmbience();return true}
 function setPreferences(p){
  if(embedded)return prefCopy();prefs=safePrefs(p,prefs);writeJSON(KEY,prefs);
- if(prefs.muted||prefs.masterVolume===0)stopVoices();
+ if(prefs.muted||!prefs.sfxOn||prefs.masterVolume===0)stopVoices();
  else for(const v of [...voiceSet]){if(voiceLevel(v)<=0)removeVoice(v);else if(v.gainNode)v.gainNode.gain.value=voiceLevel(v);else if(v.audio)setLevel(v.audio,voiceLevel(v))}
  updateMusic();return {...prefs}
 }
@@ -349,10 +355,27 @@ function toggleFavorite(id){
  if(i<0)box.favorites.push(id);else box.favorites.splice(i,1);
  if(!playlists().some(l=>l.id===box.playlist))box.playlist='all';order=null;saveBox();return i<0
 }
+function seekIpod(seconds){
+ if(embedded||!ipod||!Number.isFinite(seconds))return false;
+ const live=music?.kind==='ipod'?music.audio:null,end=live&&Number.isFinite(live.duration)?live.duration:Infinity,at=Math.max(0,Math.min(end-.5,seconds));
+ ipod.at=at;if(live)try{live.currentTime=at}catch{}
+ rememberIpod();return true
+}
+function setClicker(on){if(embedded)return false;box.clicker=!!on;saveBox();return box.clicker}
+/* The wheel's click: an original few-millisecond snap like an old piezo clicker, so it needs no sound file. */
+let clickSound=null;
+function tick(){
+ if(embedded||!box.clicker||!unlocked||hidden||prefs.muted||!prefs.sfxOn||!graph())return false;
+ const volume=prefs.masterVolume*prefs.sfxVolume*.35;if(!(volume>0))return false;
+ try{
+  if(!clickSound){const n=Math.ceil(ac.sampleRate*.006);clickSound=ac.createBuffer(1,n,ac.sampleRate);const d=clickSound.getChannelData(0);for(let i=0;i<n;i++){const t=i/ac.sampleRate;d[i]=Math.sin(2*Math.PI*3600*t)*Math.exp(-t*1400)}}
+  const src=ac.createBufferSource(),g=ac.createGain();src.buffer=clickSound;g.gain.value=volume;src.connect(g);g.connect(ac.destination);src.start();return true
+ }catch{return false}
+}
 function ipodState(){
  if(embedded){try{return win.parent.SundanceAudio.ipodState()}catch{}}
  const live=music?.kind==='ipod'?music.audio:null,time=n=>Number.isFinite(n)?n:0;
- return {trackId:ipod?.id||null,lastTrackId:box.trackId,paused:!ipod||ipod.paused,playing:!!ipod&&!ipod.paused&&!!live&&!!music.playing,interrupted:!!ipod&&music?.kind==='rule',position:live?time(live.currentTime):time(ipod?ipod.at:box.position),duration:live?time(live.duration):0,shuffle:box.shuffle,repeat:box.repeat,playlist:currentList().id,playlistName:currentList().name,favorites:[...box.favorites]}
+ return {trackId:ipod?.id||null,lastTrackId:box.trackId,paused:!ipod||ipod.paused,playing:!!ipod&&!ipod.paused&&!!live&&!!music.playing,interrupted:!!ipod&&music?.kind==='rule',position:live?time(live.currentTime):time(ipod?ipod.at:box.position),duration:live?time(live.duration):0,shuffle:box.shuffle,repeat:box.repeat,clicker:box.clicker,playlist:currentList().id,playlistName:currentList().name,favorites:[...box.favorites]}
 }
 function status(){return {scene:sceneId,embedded,unlocked,hidden,muted:prefs.muted,context:context(),activeTrack:music?{id:music.id,kind:music.kind,rule:music.rule||null,playing:music.playing,loop:!!music.loop}:null,fading:fading.size,ambience:[...ambient.keys()],activeEffects:voiceSet.size,missing:[...failed],events:events.slice(),ipod:ipodState()}}
 function stopAll(){stopVoices();for(const m of [...fading]){fading.delete(m);if(m.timer)win.clearInterval(m.timer);freeElement(m.audio)}ipod=null;releaseMusic(0);for(const m of ambient.values())drop(m);ambient.clear();sceneId=null;host={};hostKey='';child={};finished.clear();listenerAt=null}
@@ -377,5 +400,5 @@ try{win.addEventListener('message',receive);if(!embedded){
  win.addEventListener('pagehide',()=>visibility(true));
  win.addEventListener('pageshow',()=>visibility(!!doc?.hidden));
 }}catch{}
-return Object.freeze({unlock,scene,effect,setPreferences,preferences:prefCopy,playlist,playlists,playIpod,pauseIpod,stopIpod,nextIpod,previousIpod,setShuffle,setRepeat,setPlaylist,toggleFavorite,ipodState,status,context,setContext,state,companions,listener,stopAll,refresh});
+return Object.freeze({unlock,scene,effect,setPreferences,preferences:prefCopy,library,seekIpod,setClicker,tick,playlist,playlists,playIpod,pauseIpod,stopIpod,nextIpod,previousIpod,setShuffle,setRepeat,setPlaylist,toggleFavorite,ipodState,status,context,setContext,state,companions,listener,stopAll,refresh});
 });

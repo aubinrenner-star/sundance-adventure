@@ -1,6 +1,6 @@
 # Sundance audio
 
-No audio is bundled. Every slot is empty and silent until you add an approved file.
+Original synthesized music, ambience and effects are bundled. Songs are not: see `scripts/add-songs.py`.
 
 | What | Where |
 |---|---|

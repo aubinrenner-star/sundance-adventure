@@ -629,14 +629,14 @@ function actionEquipment(e){
  return [e.snow_pants?'snow_pants':e.blackpants?'blackpants':null,(['gift-hoodie-olive','gift-hoodie-navy','gift-hoodie'].find(k=>e[k])||(e.insulated_jacket?'insulated_jacket':null)),e.splitboard?'splitboard':e.all_mountain_snowboard?'all_mountain_snowboard':null,e.riding_gloves?'riding_gloves':null,e.snowboard_boots?'snowboard_boots':null,e.snowboard_bindings?'snowboard_bindings':null,e.ski_helmet?'ski_helmet':e.helmet?'helmet':null,e.ski_goggles?'ski_goggles':e.goggles?'goggles':null].filter(Boolean);
 }
 function dressedAction(pose){
- const im=actionFrames[pose],ids=actionEquipment(eq);
- if(!im||!im.complete||!im.naturalWidth||!ids.length)return im;
- const signature=pose+'|'+ids.join(',');if(actionCache.has(signature))return actionCache.get(signature);
+ const im=actionFrames[pose],ids=actionEquipment(eq),off=(typeof SundanceBare!=='undefined'?SundanceBare.missing(eq):{});
+ if(!im||!im.complete||!im.naturalWidth||(!ids.length&&!Object.keys(off).length))return im;
+ const signature=pose+'|'+ids.join(',')+'|'+Object.keys(off).join(',');if(actionCache.has(signature))return actionCache.get(signature);
  const overlays=ids.filter(id=>actionHeadgear[id]).map(id=>actionGearFrames[pose][id]);
  if(overlays.some(im=>!im.complete||!im.naturalWidth))return im;
  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,0,0);
  const map=Object.assign({},...ids.filter(id=>actionPalettes[id]).map(id=>actionPalettes[id]));
- if(Object.keys(map).length){const d=ctx.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const rgb=map[[p[i],p[i+1],p[i+2]].join(',')];if(rgb){p[i]=rgb[0];p[i+1]=rgb[1];p[i+2]=rgb[2]}}ctx.putImageData(d,0,0)}
+ if(Object.keys(map).length||Object.keys(off).length){const d=ctx.getImageData(0,0,c.width,c.height),p=d.data;if(Object.keys(off).length)SundanceBare.flat(p,c.width,c.height,off);for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const rgb=map[[p[i],p[i+1],p[i+2]].join(',')];if(rgb){p[i]=rgb[0];p[i+1]=rgb[1];p[i+2]=rgb[2]}}ctx.putImageData(d,0,0)}
  for(const overlay of overlays)ctx.drawImage(overlay,0,0);
  actionCache.set(signature,c);return c;
 }
@@ -649,12 +649,12 @@ const tameDogArt=Object.fromEntries(['pop','invert','land','penguin'].map(phase=
 const tameDogCache=new Map(),tameDogReady=im=>!!(im?.complete&&im.naturalWidth===80&&im.naturalHeight===80);
 function tameDogOutfit(e){return {jacket:(['gift-hoodie-olive','gift-hoodie-navy','gift-hoodie'].find(k=>e[k])||(e.insulated_jacket?'insulated-jacket':null)),pants:e.snow_pants?'snow-pants':e.blackpants?'blackpants':null,gloves:e.riding_gloves?'riding-gloves':null,boots:e.snowboard_boots?'snowboard-boots':null,bindings:e.snowboard_bindings?'snowboard-bindings':null,board:e.splitboard?'splitboard':e.all_mountain_snowboard?'all-mountain-snowboard':null,helmet:e.ski_helmet?'ski-helmet':e.helmet?'bike-helmet':null,goggles:e.ski_goggles?'ski-goggles':e.goggles?'fog-machines-goggles':null}}
 function dressedTameDog(phase){
- const a=tameDogArt[phase];if(!a)return null;const wanted=tameDogOutfit(eq);if(!Object.values(wanted).some(Boolean))return a.base;
- const key=phase+'|'+JSON.stringify(wanted);if(tameDogCache.has(key))return tameDogCache.get(key);
+ const a=tameDogArt[phase];if(!a)return null;const wanted=tameDogOutfit(eq),off=(typeof SundanceBare!=='undefined'?SundanceBare.missing(eq):{});if(!Object.values(wanted).some(Boolean)&&!Object.keys(off).length)return a.base;
+ const key=phase+'|'+JSON.stringify(wanted)+'|'+Object.keys(off).join(',');if(tameDogCache.has(key))return tameDogCache.get(key);
  if(!TAME_DOG_SLOTS.every(slot=>tameDogReady(a.defaults[slot])))return a.base;
- const layers=TAME_DOG_SLOTS.map(slot=>wanted[slot]?a.options[wanted[slot]]:a.defaults[slot]);
+ const layers=TAME_DOG_SLOTS.map(slot=>wanted[slot]?a.options[wanted[slot]]:a.defaults[slot]),bare=(im,slot)=>off[slot]?SundanceBare.layer(im,slot,a.defaults.jacket,()=>document.createElement('canvas')):im;
  if(!layers.every(tameDogReady))return a.base;
- try{const c=document.createElement('canvas');c.width=80;c.height=80;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;for(const im of layers)ctx.drawImage(im,0,0);tameDogCache.set(key,c);return c}catch{return a.base}
+ try{const c=document.createElement('canvas');c.width=80;c.height=80;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;layers.forEach((im,i)=>ctx.drawImage(bare(im,TAME_DOG_SLOTS[i]),0,0));tameDogCache.set(key,c);return c}catch{return a.base}
 }
 function tameDogSpin(progress){const t=Math.max(0,Math.min(1,progress/TAME_DOG_FROM)),roll=360*(t*t*(3-2*t)),pose=roll<25?'downhill':roll<105?'pop':roll<248?'invert':'land',baked={downhill:0,pop:50,invert:180,land:360}[pose];return {pose,roll,angle:(roll-baked)*Math.PI/180}}
 function drawTameDog(x,y,t){const spin=tameDogSpin(tameDogProgress(t)),im=spin.pose==='downhill'?dressedAction('downhill'):dressedTameDog(spin.pose);if(!im||!(im.naturalWidth||im.width)){drawRider('downhill',x,y);return}
@@ -666,12 +666,19 @@ function drawPenguin(x,y,t){const im=dressedTameDog('penguin');g.imageSmoothingE
 // [40,64] anchor as the ordinary action art. Outfit colors are mapped by
 // body region, since its jacket, gloves, boots and board share pigments.
 const tripodArt=new Image();tripodArt.src='downhill/assets/tripod-downhill.png';const tripodDetailedArt=new Image();tripodDetailedArt.src='downhill/assets/tripod.png';
-const SIMPLE_TRIPOD_COLOR={'197,65,89':'169,59,84','195,63,87':'169,59,84','134,35,70':'126,42,70','109,61,134':'109,62,131','111,64,136':'109,62,131','97,53,100':'93,55,110','164,131,197':'128,84,154','61,199,194':'64,181,181','64,200,195':'64,181,181','58,196,187':'64,181,181','53,162,158':'36,142,150','37,103,99':'36,142,150','247,116,190':'235,100,155','249,119,193':'235,100,155'};
+const SIMPLE_TRIPOD_COLOR={'78,66,100':'109,62,131','197,65,89':'169,59,84','195,63,87':'169,59,84','134,35,70':'126,42,70','109,61,134':'109,62,131','111,64,136':'109,62,131','97,53,100':'93,55,110','164,131,197':'128,84,154','61,199,194':'64,181,181','64,200,195':'64,181,181','58,196,187':'64,181,181','53,162,158':'36,142,150','37,103,99':'36,142,150','247,116,190':'235,100,155','249,119,193':'235,100,155'};
 const tripodColorSource={'109,62,131':'136,75,170','93,55,110':'97,58,132','128,84,154':'156,106,194','64,181,181':'94,191,193','36,142,150':'94,191,193','108,205,204':'94,191,193','235,100,155':'223,108,187','189,66,117':'205,114,202'};
 const tripodPurple=['109,62,131','93,55,110','128,84,154'],tripodTeal=['64,181,181','36,142,150','108,205,204'];
 function tripodPixel(e,x,y,rgb){
  // Never recolor the face, hair, outline or transparent pixels.
  if(x>=16&&x<=30&&y>=46&&y<=60)return null
+ if(typeof SundanceBare!=='undefined'){const off=SundanceBare.missing(e),skin=SundanceBare.SKIN[1],shade=SundanceBare.SKIN[0];
+  if(off.pants&&x>=26&&y<46&&['169,59,84','126,42,70'].includes(rgb))return x<40?SundanceBare.SHORTS[rgb==='126,42,70'?0:2]:rgb==='126,42,70'?shade:skin;
+  if(off.boots&&x>=40&&y<58&&tripodPurple.includes(rgb))return rgb==='93,55,110'?shade:skin;
+  if(off.gloves&&x<41&&y>=61&&tripodPurple.includes(rgb))return rgb==='93,55,110'?shade:skin;
+  if(off.jacket&&x<44&&tripodColorSource[rgb]&&!tripodPurple.includes(rgb))return skin;
+  if(off.jacket&&x<39&&y<60&&tripodColorSource[rgb])return skin;
+ }
  if(x>=26&&y<46&&['169,59,84','126,42,70'].includes(rgb)){
   const dark=rgb==='126,42,70';if(e.snow_pants)return dark?[61,75,97]:[115,127,147];if(e.blackpants)return dark?[70,71,78]:[101,102,108];return null
  }
@@ -685,7 +692,7 @@ function tripodPixel(e,x,y,rgb){
  return null
 }
 function dressedTripod(detailed=false){
- const simple=!detailed&&tripodArt.complete&&tripodArt.naturalWidth,im=simple?tripodArt:tripodDetailedArt,ids=actionEquipment(eq);if(!im||!im.complete||!im.naturalWidth||!ids.length)return im;
+ const simple=!detailed&&tripodArt.complete&&tripodArt.naturalWidth,im=simple?tripodArt:tripodDetailedArt,ids=actionEquipment(eq),off=(typeof SundanceBare!=='undefined'?SundanceBare.missing(eq):{});if(!im||!im.complete||!im.naturalWidth||(!ids.length&&!Object.keys(off).length))return im;
  const helmet=eq.ski_helmet?'ski-helmet':eq.helmet?'bike-helmet':null,goggles=eq.ski_goggles?'ski-goggles':eq.goggles?'fog-machines-goggles':null;
  // These are existing approved inverted headgear sprites, re-registered to
  // the slightly smaller head on the Tripod pose (not upright overlays).
@@ -693,7 +700,7 @@ function dressedTripod(detailed=false){
   helmet?{im:tameDogArt.invert.options[helmet],src:helmet==='ski-helmet'?[25,54,27,20]:[25,59,27,15],dst:helmet==='ski-helmet'?[16,51,15,11]:[16,54,15,8]}:null,
   goggles?{im:tameDogArt.invert.options[goggles],src:[26,54,24,7],dst:[17,49,14,5]}:null
  ].filter(Boolean);
- const key='tripod|'+(simple?'simple':'detailed')+'|'+ids.join(',');if(actionCache.has(key))return actionCache.get(key);
+ const key='tripod|'+(simple?'simple':'detailed')+'|'+ids.join(',')+'|'+Object.keys(off).join(',');if(actionCache.has(key))return actionCache.get(key);
  try{
   const canvas=document.createElement('canvas');canvas.width=80;canvas.height=80;const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(im,0,0);
   const d=c.getImageData(0,0,80,80);for(let i=0;i<d.data.length;i+=4){const p=d.data;if(!p[i+3])continue;const n=i/4,rgb=[p[i],p[i+1],p[i+2]].join(','),newColor=tripodPixel(eq,n%80,Math.floor(n/80),simple?(SIMPLE_TRIPOD_COLOR[rgb]||rgb):rgb);if(newColor){p[i]=newColor[0];p[i+1]=newColor[1];p[i+2]=newColor[2]}}c.putImageData(d,0,0);
