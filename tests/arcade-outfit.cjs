@@ -26,5 +26,15 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
  assert.ok(run("ArcadeOutfit.draw(g,'snowboard-glide',32,56,64)"));
  assert.deepEqual(reward.toBuffer('image/png'),alias.toBuffer('image/png'),'earned Jib Saw uses same approved placeholder art as host');
 
+ const underwear=['gift-boxers','gift-panties'];
+ for(const pose of run('Object.keys(SundanceSprites.poses)')){
+   const noPants={...starter,pants:false};
+   const render=e=>{C.eq=e;return run('SundanceSprites.composite('+JSON.stringify(pose)+',eq)').toBuffer('image/png')};
+   const plain=render(noPants),box=render({...noPants,[underwear[0]]:true}),panty=render({...noPants,[underwear[1]]:true});
+   assert.notDeepEqual(plain,box,pose+' boxers');assert.notDeepEqual(plain,panty,pose+' panties');assert.notDeepEqual(box,panty,pose+' different colours');
+   assert.deepEqual(render(starter),render({...starter,[underwear[0]]:true}),pose+' covered boxers');
+   assert.deepEqual(render(starter),render({...starter,[underwear[1]]:true}),pose+' covered panties');
+ }
+ console.log('PASS both underwear colours visible in all 20 actual shared standing, walking, ski and snowboard PNG poses; hidden with pants');
  console.log('PASS actual equipped vs upgraded shared PNG composites (8 standing/riding poses); standalone save read and host snapshot priority and invalid fields sanitized');
 })().catch(e=>{console.error(e);process.exitCode=1});

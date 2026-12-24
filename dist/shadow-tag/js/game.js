@@ -41,9 +41,7 @@ function cast(a) {
   const ang = theme() === 'day' ? Math.PI * (.15 + .7 * k) : Math.PI * (.95 - .9 * k);
   return { x: Math.cos(ang), y: Math.sin(ang) * .55, len: theme() === 'day' ? 20 : 34 };
 }
-const inShade = (x, y) => things.some(o => o.k === 'shade' && x > o.x - o.w / 2 && x < o.x + o.w / 2 && y > o.y && y < o.y + o.h);
 function shadow(a) {
-  if (inShade(a.x, a.y)) return null;
   const c = cast(a), up = a.air > 0 ? Math.sin(Math.PI * a.air / .6) : 0;
   // in the air the shadow slides away from the board
   const bx = a.x + c.x * up * 14, by = a.y + c.y * up * 14;
@@ -57,7 +55,7 @@ function addRow() {
   const y = 170;
   if (theme() === 'night') things.push({ k: 'lamp', x: rnd() < .5 ? 16 : 144, y });
   const r = rnd();
-  if (r < .12 && theme() !== 'night') { things.push({ k: 'shade', x: 30 + rnd() * 100, y, w: 40, h: 22 }); return; }
+  if (r < .12 && theme() !== 'night') { rnd(); return; } // clear snow, no artificial gray shade square
   const kind = r < .4 ? 'tree' : r < .55 ? 'rock' : r < .65 ? 'log' : 'kicker';
   things.push({ k: kind, x: rnd() < .5 ? 14 + rnd() * 34 : 112 + rnd() * 34, y });
 }
@@ -68,7 +66,7 @@ function ride(a, dx, dy, jump, dt, who) {
   a.vx += (dx * 108 - a.vx) * Math.min(1, dt * (a.air > 0 ? 9 : 18));
   a.x = Math.max(7, Math.min(153, a.x + a.vx * dt)); a.y = Math.max(28, Math.min(138, a.y + dy * 86 * dt));
   for (const o of things) {
-    if (o.k === 'shade' || o.k === 'lamp' || o.hit === who || Math.abs(o.x - a.x) > (o.k === 'log' ? 11 : o.k === 'kicker' ? 10 : 6) || Math.abs(o.y - a.y) > 4) continue;
+    if (o.k === 'lamp' || o.hit === who || Math.abs(o.x - a.x) > (o.k === 'log' ? 11 : o.k === 'kicker' ? 10 : 6) || Math.abs(o.y - a.y) > 4) continue;
     if (o.k === 'kicker') { if (a.air <= 0) { a.air = .6; o.hit = who; } }
     else if (a.air <= 0 && a.crash <= 0) { a.crash = .3; o.hit = who; }
   }
@@ -83,7 +81,7 @@ function brain(dt) {
   let dx = Math.abs(a.gx - a.x) < 3 ? 0 : Math.sign(a.gx - a.x);
   const dy = Math.abs(a.gy - a.y) < 3 ? 0 : Math.sign(a.gy - a.y);
   let jump = it === 0 && Math.hypot(a.x - me.x, a.y - me.y) < 24 && rnd() < dt * 3;
-  const block = things.find(o => !['shade', 'lamp', 'kicker'].includes(o.k) && o.hit !== 1 && o.y > a.y && o.y < a.y + 26 && Math.abs(o.x - a.x) < (o.k === 'log' ? 17 : 11));
+  const block = things.find(o => !['lamp', 'kicker'].includes(o.k) && o.hit !== 1 && o.y > a.y && o.y < a.y + 26 && Math.abs(o.x - a.x) < (o.k === 'log' ? 17 : 11));
   if (block) { if (block.k === 'tree') dx = a.x >= block.x ? 1 : -1; else if (block.y - a.y < 14) jump = true; }
   const pace = [.55, .63, .7][round];
   return [dx * pace, dy * pace, jump];
@@ -183,9 +181,8 @@ function draw() {
     text(wins[0] > wins[1] ? 'YOU WIN!' : 'OLLIE WINS!', 80, 54); text(CFG.rounds > 1 ? 'ROUNDS ' + wins[0] + ' - ' + wins[1] : 'Bottom of the run', 80, 70); text('A: DONE', 80, 87);
   } else {
     snow();
-    for (const o of things) if (o.k === 'shade') { g.globalAlpha = .55; box(o.x - o.w / 2, o.y, o.w, o.h, '#4a5a80'); g.globalAlpha = 1; }
     drawShadow(me, 0, 'blake'); drawShadow(ol, 1, olKey());
-    const list = things.filter(o => o.k !== 'shade').map(o => ({ y: o.y, f: () => thing(o) }));
+    const list = things.map(o => ({ y: o.y, f: () => thing(o) }));
     list.push({ y: me.y, f: () => drawRider(me, 'blake', 30) }, { y: ol.y, f: () => drawRider(ol, olKey()) });
     list.sort((p, q) => p.y - q.y).forEach(o => o.f());
     const who = it ? ol : me, top = who.y - (it ? 30 : 36) - (who.air > 0 ? Math.sin(Math.PI * who.air / .6) * 12 : 0);

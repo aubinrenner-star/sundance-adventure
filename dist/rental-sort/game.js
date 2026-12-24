@@ -5,7 +5,7 @@ const embedded=new URLSearchParams(location.search).get('embedded')==='1'&&windo
 if(embedded)document.documentElement.classList.add('embedded');
 let state=E.create(),session='',sent=false,saveError=false,hostPaused=false,menu=false,menuIndex=0,instructions=false,last=performance.now(),shown='';
 const wallArt=new Image();wallArt.src='../assets/shop/Ski-Shop-Blank-Zoom-Wall.png';
-const ITEMS=['Resume','Instructions','Start over','Quit'];
+const ITEMS=['Resume','Instructions','Start over','Leave'];
 
 // --- artwork: one pre-rotated sheet per piece and turn, so art and mask turn together ---
 const sheets={},placeholder={};
@@ -27,7 +27,7 @@ function panel(){const s=state.phase,o=$('overlay'),sig=[s,menu,menuIndex,instru
  if(instructions)return box('HOW TO PLAY','<p>◀ ▶ Move · ▼ Drop faster<br>A Turn right · B Turn left</p><p>Fill a row to put it away. Sort '+E.GOAL+' rows to finish the shift.</p><p class="secondary">A or B · Back</p>');
  if(menu)return box('PAUSED',ITEMS.map((x,i)=>'<div class="row '+(i===menuIndex?'current':'')+'">'+(i===menuIndex?'▶ ':'　')+x+'</div>').join('')+'<p class="secondary">A · Confirm · B Resume</p>');
  if(s==='intro')return box('RENTAL SORT','<p>Stack the gear. Sort '+E.GOAL+' rows.</p><p class="secondary">A Turn · ▼ Drop · MENU Pause</p><div class="start-row">'+(embedded&&!session?'Getting ready…':'A · Start')+'</div><p class="secondary">B · Leave</p>');
- if(s==='lost')return box('RACKS FULL!','<p>Rows sorted: '+state.lines+' / '+E.GOAL+'</p><div class="start-row">A · Try again</div><p class="secondary">B · Quit</p>');
+ if(s==='lost')return box('RACKS FULL!','<p>Rows sorted: '+state.lines+' / '+E.GOAL+'</p><div class="start-row">A · Try again</div><p class="secondary">B · Leave</p>');
  if(s==='won')return box('ALL SORTED!','<p>Rows sorted: '+state.lines+'</p>'+(saveError?'<p>Could not save. Your result is safe.</p>':'')+'<div class="start-row">'+(embedded?(saveError?'A · Retry save':'A · Continue'):'A · Play again')+'</div>');
  box('RENTAL SORT','<p>Sorting stopped.</p><div class="start-row">A · Play again</div>')}
 function toggle(){if(sent||state.phase!=='play'&&state.phase!=='intro')return;if(instructions){instructions=false}else{menu=!menu;menuIndex=0}state.held.clear();shown='';panel()}

@@ -3,7 +3,7 @@ const pipeAudio=(id)=>{try{window.SundanceAudio?.effect?.(id)}catch{}};
 const pipeAudioScene=()=>{try{window.SundanceAudio?.scene?.('pipeline')}catch{}};
 const P=Pipeline,$=id=>document.getElementById(id),canvas=$('screen'),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
 const embedded=!!window.parent&&window.parent!==window&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('embedded')==='1';
-let parentReady=!embedded,parentPaused=false,parentDone=false,entryOffset=0,available=P.TRICKS.filter(t=>!['tamedog','penguinslide','tripod','back360','spin2160','front180','helicopter'].includes(t.id)),allowedSlots=4,coinAllowance=3,lastHealth=5,companionRJ=false,companionOllie=false,companionCam=false;
+let parentReady=!embedded,parentPaused=false,parentDone=false,entryOffset=0,available=P.TRICKS.filter(t=>!['tamedog','penguinslide','tripod','back360','spin2160','front180','helicopter','indy'].includes(t.id)),allowedSlots=4,coinAllowance=3,lastHealth=5,companionRJ=false,companionOllie=false,companionCam=false;
 const replayPipe=typeof location!=='undefined'&&new URLSearchParams(location.search).has('replay');let replayProgress=null;try{if(replayPipe){replayProgress=JSON.parse(localStorage.getItem('sundance-v10-progress')||'{}').downhillProgress||{};available=P.TRICKS.filter(t=>(replayProgress.learned||[]).includes(t.id))}}catch{if(replayPipe)available=[]}
 const send=(type,data={})=>{if(embedded)window.parent.postMessage({type,...data},location.origin)};
 const initialBest=()=>0;
@@ -17,7 +17,8 @@ const art=Object.fromEntries(['downhill','ollie','nollie','nosepress','tailpress
 // default Image could briefly draw the stale default while decode is pending.
 // Wait for the complete outfit batch, but tolerate a missing/invalid individual
 // frame from legacy builds. Standalone Pipeline intentionally retains lab art.
-const outfitKeys=['downhill','ollie','nollie','nosepress','tailpress','wipeout','tamedog-pop','tamedog-invert','tamedog-land','penguinslide','tripod','back360','spin2160','front180','helicopter'];
+const indyOriginal=new Image();indyOriginal.src='../downhill/assets/indy-approved.png';
+const outfitKeys=['indy','downhill','ollie','nollie','nosepress','tailpress','wipeout','tamedog-pop','tamedog-invert','tamedog-land','penguinslide','tripod','back360','spin2160','front180','helicopter'];
 let outfitPending=false,outfitFailures=[];
 function installOutfitFrames(frames){
  const loading=[],incoming={},failures=[];
@@ -150,7 +151,7 @@ function render(){
  if(ipodOut){const [ix,iy]=surface(0,142+IPOD_AT-state.distance);if(iy>-24&&iy<304&&ipodArt.complete&&ipodArt.naturalWidth)g.drawImage(ipodArt,Math.round(ix-12),Math.round(iy-12),24,24)}
  if(state.phase==='rescue'){renderRescue(x,y);return}
  drawCamPipeline();drawOlliePipeline();drawRJPipeline();if(companionCaleb&&calebPipeArt.complete&&calebPipeArt.naturalWidth){const cx=Math.max(23,Math.min(135,80-(state.x||0)*30)),cy=103+Math.sin(state.time*2)*3;g.fillStyle='#273744';g.fillRect(cx-10,cy-2,20,3);g.drawImage(calebPipeArt,Math.round(cx-11),Math.round(cy-37),22,37)}
- if(state.air){let q=state.air,f=q.t/q.duration;heightShadow(x,y);y-=P.currentHeight(state)*30;if(q.trick==='tamedog')drawTameDog(x,y,q);else if(['back360','spin2160','front180','helicopter'].includes(q.trick)&&typeof SundanceTrickMotion!=='undefined'){SundanceTrickMotion.draw(g,art[q.trick],x,y+24,80,q.trick,Math.min(1,(q.t-q.chosenAt)/Math.max(.001,q.spinEnd-q.chosenAt)))}else if(q.trick==='tripod'){const p=(q.t-q.chosenAt)/Math.max(.001,q.duration-q.chosenAt),pose=typeof SundanceTrickMotion!=='undefined'?SundanceTrickMotion.tripodPhase(p):p>.15?'tripod':'downhill';image(pose,x-40,y-45,80,80)}else image(q.trick==='penguinslide'?'downhill':q.trick||'downhill',x-39,y-39,78,78)}
+ if(state.air){let q=state.air,f=q.t/q.duration;heightShadow(x,y);y-=P.currentHeight(state)*30;if(q.trick==='tamedog')drawTameDog(x,y,q);else if(['back360','spin2160','front180','helicopter'].includes(q.trick)&&typeof SundanceTrickMotion!=='undefined'){SundanceTrickMotion.draw(g,art[q.trick],x,y+24,80,q.trick,Math.min(1,(q.t-q.chosenAt)/Math.max(.001,q.spinEnd-q.chosenAt)))}else if(q.trick==='tripod'){const p=(q.t-q.chosenAt)/Math.max(.001,q.duration-q.chosenAt),pose=typeof SundanceTrickMotion!=='undefined'?SundanceTrickMotion.tripodPhase(p):p>.15?'tripod':'downhill';image(pose,x-40,y-45,80,80)}else if(q.trick==='indy'&&f>=.18&&f<=.82){const im=art.indy;if(im?.complete&&im.naturalWidth)g.drawImage(im,x-39,y-39,78,78);else if(indyOriginal.complete&&indyOriginal.naturalWidth)g.drawImage(indyOriginal,256,244,824,735,x-35,y-33,70,62);else image('ollie',x-39,y-39,78,78)}else image(q.trick==='penguinslide'?'downhill':q.trick==='indy'?'ollie':q.trick||'downhill',x-39,y-39,78,78)}
  else if(state.crash>0)image('wipeout',x-40,y-40,80,80);
  else if(state.time<state.slideUntil){heightShadow(x,y);image('penguinslide',x-40,y-65,80,80);for(let i=0;i<5;i++){const q=(Math.floor(state.time*24)+i*6)%28;rect(q>20?'#dceff8':'#fff',x+16+q,y-16-q*.35+(i%3)*4,3+q/10,3)}}
  else{heightShadow(x,y);image('downhill',x-40,y-40,80,80);}

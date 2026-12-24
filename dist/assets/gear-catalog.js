@@ -21,26 +21,26 @@ const ITEMS=[
  row('board_jones_flagship','all_mountain_snowboard',24,'Flagship','Jones Flagship','navy',{speed:1.08,penalty:.9,trick:.92,drag:.8},'Speed +8%, tricks −8%','Built to go fast down steep things. Not interested in your spins.'),
  row('board_burton_custom','all_mountain_snowboard',28,'Burton Custom','Burton Custom','red',{speed:1.05,accel:1.05,trick:1.07,air:1.05},'Speed, jump, tricks all up','Cambered classic. Good at everything, the best at nothing.'),
  // Snowboard boots
- row('boots_burton_moto','snowboard_boots',7,'Moto','Burton Moto','gray',{air:1.05,recovery:.9},'Jump +5%, quicker recovery','Soft and comfy. The couch of snowboard boots.'),
+ row('boots_burton_moto','snowboard_boots',7,'Moto','Burton Moto','sea',{air:1.05,recovery:.9},'Jump +5%, quicker recovery','Soft and comfy. The couch of snowboard boots.'),
  row('boots_vans_histandard','snowboard_boots',9,'Hi-Standard','Vans Hi-Standard','black',{air:1.08,trick:1.04},'Jump +8%, tricks +4%','Plain laces, skate feel. Nothing to break.'),
- row('boots_burton_ion','snowboard_boots',18,'Ion','Burton Ion','white',{air:1.15,speed:1.03},'Jump +15%, speed +3%','Stiff and serious. Your shins will know.'),
+ row('boots_burton_ion','snowboard_boots',18,'Ion','Burton Ion','rust',{air:1.15,speed:1.03},'Jump +15%, speed +3%','Stiff and serious. Your shins will know.'),
  // Snowboard bindings
- row('bind_burton_custom','snowboard_bindings',6,'Custom Bdg','Burton Custom Bindings','black',{landing:60},'Easier landings','The first bindings half the mountain ever owned.'),
+ row('bind_burton_custom','snowboard_bindings',6,'Custom Bdg','Burton Custom Bindings','white',{landing:60},'Easier landings','The first bindings half the mountain ever owned.'),
  row('bind_burton_cartel','snowboard_bindings',15,'Cartel','Burton Cartel','red',{landing:75,speed:1.03},'Easier landings, speed +3%','A stiffer workhorse. Edge to edge without a meeting about it.'),
  // Skis
  row('ski_armada_arv96','shop_skis',18,'ARV 96','Armada ARV 96','lime',{trick:1.1,landing:60,speed:.98},'Tricks +10%, soft landings','Twin tips. Lands forwards, backwards, or with apologies.'),
  row('ski_line_sickday','shop_skis',18,'Sick Day 94','Line Sick Day 94','orange',{accel:1.1,recovery:.85},'Quick pickup, fast recovery','Light and lively. Named for what you tell your boss.'),
  row('ski_k2_pinnacle','shop_skis',20,'Pinnacle 95','K2 Pinnacle 95','navy',{speed:1.07,penalty:.9,trick:.95},'Speed +7%, tricks −5%','Calm at speed, easy on the legs late in the day.'),
- row('ski_rossignol_soul7','shop_skis',24,'Soul 7 HD','Rossignol Soul 7 HD','white',{drag:.92,speed:1.03,landing:50},'Powder float, soft landings','Wide, rockered and everywhere. The minivan of powder skis. A great minivan.'),
+ row('ski_rossignol_soul7','shop_skis',24,'Soul 7 HD','Rossignol Soul 7 HD','banana',{drag:.92,speed:1.03,landing:50},'Powder float, soft landings','Wide, rockered and everywhere. The minivan of powder skis. A great minivan.'),
  // Ski boots
  row('skiboot_fulltilt','ski_boots',11,'Full Tilt','Full Tilt Drop Kick','purple',{air:1.08,airScore:1.03},'Jump +8%, air tricks +3%','Three-piece boot the park skiers swear by.'),
- row('skiboot_alltrack','ski_boots',13,'Alltrack','Rossignol Alltrack Pro 100','black',{speed:1.03,accel:1.05},'Speed +3%, pickup +5%','Has a walk mode. You will tell people about the walk mode.'),
+ row('skiboot_alltrack','ski_boots',13,'Alltrack','Rossignol Alltrack Pro 100','orange',{speed:1.03,accel:1.05},'Speed +3%, pickup +5%','Has a walk mode. You will tell people about the walk mode.'),
  // Helmets
  row('helm_bern_watts','ski_helmet',6,'Bern Watts','Bern Watts','olive',{recovery:.9},'Recover 10% faster','Skate-style brim lid. Looks good off the hill too.'),
  row('helm_smith_vantage','ski_helmet',16,'Vantage','Smith Vantage','white',{recovery:.78,vision:1.05},'Recover 22% faster','More vents than a submarine. Less wet.'),
  // Goggles
  row('gog_mirror_shields','ski_goggles',4,'Neon Shields','Neon Mirror Shields','lime',{vision:1.03},'Trick timing +3%','Gas-station rack special. Blindingly confident.'),
- row('gog_smith_io','ski_goggles',12,'Smith I/O','Smith I/O','black',{vision:1.1,coinRadius:9},'Trick timing +10%, coin reach','Big lens, no frame in the way. You can actually see coins.'),
+ row('gog_smith_io','ski_goggles',12,'Smith I/O','Smith I/O','orange',{vision:1.1,coinRadius:9},'Trick timing +10%, coin reach','Big lens, no frame in the way. You can actually see coins.'),
  row('gog_anon_m2','ski_goggles',14,'Anon M2','Anon M2','navy',{vision:1.16},'Trick timing +16%','Magnetic lenses. Snap, swap, show off.'),
  // Jackets (looks only)
  row('jkt_686_block','insulated_jacket',9,'686 Block','686 Color-Block Shell','orange',{},'Looks only','Three colors, zero subtlety.'),
@@ -93,12 +93,13 @@ const STORE=[
  ['gift-stickers','Sundance Sticker Pack',2,'Mountain stickers. One is already stuck to the other three.'],
  ['gift-patch','Trail Crew Patch',3,'Iron-on. You do not own an iron.'],
  ['gift-mug','Sundance Camp Mug',4,'Speckled enamel. Makes cocoa taste about nine percent better.'],
- ['gift-boxers','Sundance Underwear',4,'Mountain logo on the front. Yes, they really sell it.'],
+ ['gift-boxers','Sundance Boxers',4,'Navy resort boxers. Equip underneath your pants.'],
+ ['gift-panties','Sundance Panties',4,'Berry-red resort underwear. Equip underneath your pants.'],
  ['gift-lipbalm','Mountain Lip Balm',1,'You will lose this within the hour.'],
  ['gift-sunscreen','Pocket Sunscreen',2,'For the goggle tan you are about to get anyway.'],
  ['gift-warmers','Hand Warmers',2,'Two little packets of hope.'],
  ['gift-print','Timpanogos Art Print',9,'The mountain, from somebody who sat still long enough.']
-].map(([id,name,price,desc])=>({id,name,price,desc,kind:'item'}));
+].map(([id,name,price,desc])=>({id,name,price,desc,...(['gift-boxers','gift-panties'].includes(id)?{kind:'gear',slot:'Underwear'}:{kind:'item'})}));
 const api={ITEMS,byId,RAMPS,FICTIONAL,RENAMES,BRAND_ONLY,DESCS,GIFT_DESCS,STORE,shopItems,worn,shadow,sync,stats,MAX};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SundanceGear=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

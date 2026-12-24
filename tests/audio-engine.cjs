@@ -93,13 +93,22 @@ console.log('PASS simulated iPhone element reuse and gain volume');
 // Shipped user-supplied files: local-only URLs, settings and real manifest assignments.
 {
  const h=harness({production:true}),A=h.A;
- assert.equal(Object.keys(h.m.assets).length,139);
+ assert.equal(Object.keys(h.m.assets).length,168);
  for(const a of Object.values(h.m.assets))assert.ok(fs.existsSync(path.join(dir,a.file)),a.file);
  assert.equal(A.library().length,83);assert.equal(A.playlist().length,0);
  h.tap();A.scene('village');h.run();assert.ok(h.playing().some(x=>x.includes('Cocoa-Stroll')));
  A.scene('downhill');A.setContext({activity:'run'});h.run();assert.ok(h.playing().some(x=>x.includes('Easy-Turns')));assert.ok(h.playing().some(x=>x.includes('Ridge-wind')));
  A.setPreferences({musicOn:false});h.run();assert.ok(!h.playing().some(x=>x.includes('Easy-Turns')));assert.ok(h.playing().some(x=>x.includes('Ridge-wind')));
  A.setPreferences({sfxOn:false});h.run();assert.equal(h.playing().length,0);assert.equal(A.effect('coin'),false);
- A.setPreferences({musicOn:true,sfxOn:true});h.tap();h.run();assert.ok(h.playing().some(x=>x.includes('Easy-Turns')));assert.ok(A.effect('coin'));
- console.log('PASS all 139 supplied audio asset paths, 83 unavailable song metadata entries, real scene assignments, independent music/SFX toggles');
+ A.setPreferences({musicOn:true,sfxOn:true});h.tap();h.run();assert.ok(h.playing().some(x=>x.includes('Easy-Turns')));assert.ok(A.effect('coin'));assert.ok(A.effect('carve-scream'));
+ A.setContext({activity:'explore',area:'lockerYurt',zone:''});A.scene('locker-search');h.run();assert.ok(h.playing().some(x=>x.includes('LOCKER-MUSIC-01')));
+ A.scene('locker-polaroid');h.run();assert.ok(h.playing().some(x=>x.includes('LOCKER-MUSIC-02')));
+ for(const id of ['locker-dial','locker-stuck','locker-unlock','locker-open','locker-close','locker-paper','locker-clothes','locker-skis','locker-wallet','locker-bag'])assert.ok(A.effect(id),id);
+ A.scene('yurt');h.run();assert.ok(!h.playing().some(x=>x.includes('LOCKER-MUSIC')));A.setPreferences({muted:true});h.run();assert.equal(A.effect('locker-dial'),false);assert.equal(h.playing().length,0);
+ console.log('PASS user supplied locker search/Polaroid transitions, ten effects, exit and mute');
+ A.setPreferences({muted:false});h.tap();A.scene('outfit-sneak');h.run();assert.ok(h.playing().some(x=>x.includes('OUTFIT-MUSIC-01')));
+ for(const id of ['outfit-hanger','outfit-cloth','outfit-boots','outfit-board','outfit-snap','outfit-off','outfit-tada','outfit-caught'])assert.ok(A.effect(id),id);
+ A.scene('village');h.run();assert.ok(!h.playing().some(x=>x.includes('OUTFIT-MUSIC')));A.setPreferences({muted:true});h.run();assert.equal(A.effect('outfit-caught'),false);
+ console.log('PASS supplied tiptoe music, eight outfit effects, scene restoration and mute');
+ console.log('PASS all 168 supplied audio asset paths, 83 unavailable song metadata entries, real scene assignments, independent music/SFX toggles');
 }

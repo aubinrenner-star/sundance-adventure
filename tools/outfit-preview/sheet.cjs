@@ -1,0 +1,14 @@
+const fs=require('fs'),{launch,wait}=require('./common.cjs');
+(async()=>{const[root,out]=process.argv.slice(2);const G=await launch(root);const{run}=G;await wait(2000);
+ console.log(await run('JSON.stringify(Object.entries(SundanceSprites.poses).map(([k,v])=>k))'));
+ console.log('ready',await run('SundanceSprites.ready()'));
+ const save=async(name,rows,poses)=>{const url=await run(`(()=>{const rows=${JSON.stringify(rows)},poses=${JSON.stringify(poses)},S=3,W=64*S,L=150,c=document.createElement('canvas');c.width=L+poses.length*W;c.height=18+rows.length*W;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#b9c9d0';g.fillRect(0,0,c.width,c.height);g.fillStyle='#000';g.font='11px monospace';poses.forEach((p,i)=>g.fillText(p,L+i*W+4,12));rows.forEach(([label,eq],r)=>{g.fillStyle='#000';g.fillText(label,3,18+r*W+W/2);poses.forEach((p,i)=>{const im=SundanceSprites.composite(p,Object.fromEntries(eq.map(k=>[k,true])));if(im)g.drawImage(im,L+i*W,18+r*W,W,W);else{g.fillStyle='red';g.fillText('MISSING',L+i*W+50,18+r*W+100)}})});return c.toDataURL()})()`);fs.writeFileSync(out+'/'+name+'.png',Buffer.from(url.split(',')[1],'base64'))};
+ const poses=await run('Object.keys(SundanceSprites.poses)');
+ const walk=poses.filter(p=>!p.startsWith('ski-')&&!p.startsWith('snowboard-')),ski=poses.filter(p=>p.startsWith('ski-')),sb=poses.filter(p=>p.startsWith('snowboard-'));
+ const R=a=>a.map(x=>[x,x==='base'?[]:[x]]);
+ const clothes=['base','jacket','insulated_jacket','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive','blackpants','pants','snow_pants'],acc=['base','gloves','riding_gloves','helmet','ski_helmet','goggles','ski_goggles','boots','snowboard_boots','ski_boots','loanerboots'];
+ await save('walk-clothes',R(clothes),walk);await save('walk-acc',R(acc),walk);
+ const full=['jacket','pants','gloves','helmet','goggles','boots','board','bindings'],up=['insulated_jacket','snow_pants','riding_gloves','ski_helmet','ski_goggles','snowboard_boots','all_mountain_snowboard','snowboard_bindings'];
+ await save('sb-items',[['starter',full],['upgraded',up],['board',['board']],['all_mtn',['all_mountain_snowboard']],['split',['splitboard']],['k2',['board','bindings','boots']],['newbind',['board','snowboard_bindings','snowboard_boots']],['bare',[]]],sb);
+ await save('ski-items',[['loaner',['skis','loanerboots','jacket','pants','helmet']],['shop',['shop_skis','ski_boots','ski_poles','insulated_jacket','snow_pants','ski_helmet','ski_goggles','riding_gloves']],['skis',['skis']],['shop_skis',['shop_skis']],['poles',['ski_poles']],['bare',[]]],ski);
+ console.log('ERRORS',G.errors);await G.close()})();

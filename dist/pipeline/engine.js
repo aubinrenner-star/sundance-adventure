@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 const LENGTH=4660,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-const TRICKS=[{id:'ollie',name:'Ollie',points:42},{id:'nollie',name:'Nollie',points:48},{id:'nosepress',name:'Nose Press',points:46},{id:'tailpress',name:'Tail Press',points:46},{id:'tripod',name:'Tripod',points:75},{id:'penguinslide',name:'Penguin Slide',points:60},{id:'tamedog',name:'Tame Dog',points:125},{id:'back360',name:'Backside 360',points:115},{id:'spin2160',name:'2160 Grab',points:180},{id:'front180',name:'Frontside 180',points:80},{id:'helicopter',name:'Helicopter',points:95}];
+const TRICKS=[{id:'ollie',name:'Ollie',points:42},{id:'nollie',name:'Nollie',points:48},{id:'nosepress',name:'Nose Press',points:46},{id:'tailpress',name:'Tail Press',points:46},{id:'tripod',name:'Tripod',points:75},{id:'penguinslide',name:'Penguin Slide',points:60},{id:'tamedog',name:'Tame Dog',points:125},{id:'back360',name:'Backside 360',points:115},{id:'spin2160',name:'2160 Grab',points:180},{id:'indy',name:'Indy Grab',points:65},{id:'front180',name:'Frontside 180',points:80},{id:'helicopter',name:'Helicopter',points:95}];
 // One deliberately spaced collectible every 194 distance units; two ground
 // coins for each airborne coin, with only four directly on the center line.
 const COINS=Array.from({length:24},(_,i)=>{
@@ -9,7 +9,7 @@ const COINS=Array.from({length:24},(_,i)=>{
  if(i%3===2){const n=Math.floor(i/3);return{id:i,d,x:n%2===0?-.96:.96,h:n%3===0?1.25:.8}}
  const n=i-Math.floor(i/3);return{id:i,d,x:[0,-.44,.48,-.26,.26,-.52,0,.43][n%8],h:0}
 });
-const LAND_MS={ollie:528,nollie:494,nosepress:508,tailpress:508,tripod:373,penguinslide:432,tamedog:237,back360:257,spin2160:180,front180:360,helicopter:305};
+const LAND_MS={ollie:528,nollie:494,nosepress:508,tailpress:508,tripod:373,penguinslide:432,tamedog:237,back360:257,spin2160:180,indy:470,front180:360,helicopter:305};
 function configureScoring(s,p={}){
  s.basePoints=Object.fromEntries(TRICKS.map(t=>[t.id,Number.isFinite(p.basePoints?.[t.id])?p.basePoints[t.id]:t.points+15*Math.min(2,Math.floor((Number(p.landings?.[t.id])||0)/3))]));
  s.initialLandCounts={...(p.landCounts||{})};s.mastery={...(p.landings||{})};s.gear={trick:Number(p.gear?.trick)||1,airScore:Number(p.gear?.airScore)||1,landing:Math.max(0,Number(p.gear?.landing)||0)};

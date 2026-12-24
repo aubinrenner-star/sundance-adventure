@@ -1,6 +1,14 @@
-# Sundance Adventure — public audit checkpoint Build 233b
-The full playable preview is separately owner-private.
-Integration branch: full current gameplay code, tests and approved game-ready artwork. Private newer audio recordings and original reference photos are not included; missing audio is excluded from mandatory public service worker precache. Existing public audio retained.
-Changes since 224: eight-member unlockable persistent riding crew; Ollie Shadow Tag after Burn the Worm with actual outfit sprite and replay; 45-group Lift Operator standalone preview with randomized 2–4 groups, paired chickens, chair weight and bounce, progressive 5 levels and checkpoints; lift audio cues using existing assets on private preview; no cast gallery or spoilers, normal four-character-wide chair, opening instructions B Slow Chair / A Hold Chair; negative debt fine fix.
-Lift Operator quest placement/reward awaiting Aubin's decision. Physical iPhone not verified. Claude Carve Runner and trail-shape prototypes remain separate.
-Tested: lift operator 1,000 shifts, 31 complete native playable runs, audio/call-safe, offline and legacy regression checks. Private preview remains authoritative for full media.
+# Current integration: Build 269 (December 24, 2026)
+
+Work from the tip of **integration-current**, not the older production main branch. This is the entire playable game distribution, including every runtime sprite and supplied audio asset, tests, tools and development documentation.
+
+Recent checkpoints:
+- 254–262: crew profile/walking and snowboard scooching; wallet/ID and Owl Bar access; merchandise and wearable underwear, first-person locker, boot dryer, personal gag, quest audio and the special General Store counter scene.
+- 263–266: approved gear and overhead rider artwork; ski school roster; longer historically inspired trail shapes; Indy Grab taught by Tom; rental returns/renewals; locker photo close-up; two-conversation Aubin reaction; general fixes.
+- 267: readable General Store stock.
+- 268: rear-facing child and crew lift passengers; full active riding roster, four seats per chair; concise dialogue choice labels and corrected repeat quest dialogue.
+- 269: removed Shadow Tag's artificial rectangular shade patch.
+
+22 focused Build 268 regression suites passed including actual native 2x chair art, quest hosts, companion persistence, game flow, shops, saves and offline. Build 269 Shadow Tag native gameplay, host, legacy and offline checks passed. Physical iPhone validation remains open. Do not infer gameplay coverage solely from source or test fixtures.
+
+Preserve approved sprites, dialogue, 2017–18 trail layout, user-supplied audio, quest/economy decisions and saves. For a proposed patch, identify the starting commit, include a focused diff and reproducible tests, and do not deploy or overwrite production. The developer-only docs and tests are part of the game handoff; see docs/dialogue-standard.md and docs/OVERNIGHT-QA.md. Keep separate new branches for parallel work.

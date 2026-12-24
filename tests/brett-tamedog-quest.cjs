@@ -111,8 +111,8 @@ cache.set('sundance-v10-progress',JSON.stringify({brettQuest:{version:2,phase:'c
 p=boot();r=p.run;r("enter('bearclawDeck',103,117);brettTalk()");pages();
 assert.equal(r('screen'),'choice');assert.equal(r('brettBeerTeachEligible()'),true);assert.equal(r('downhillProgress.learned.includes("tamedog")'),false);
 r('cursor=1;select()');assert.equal(r('brettBeerTeachEligible()'),true);assert.equal(r('coins'),5);
-r('brettTalk()');pages();failProgress=true;r('select()');failProgress=false;assert.equal(r('brettBeerTeachEligible()'),true);assert.equal(r('downhillProgress.learned.includes("tamedog")'),false);
-r('close();brettTalk()');pages();r('select()');assert.equal(r('brettTamedogEarned()'),true);assert.equal(r('downhillProgress.learned.includes("tamedog")'),true);assert.equal(r('brettQuest.wins.length'),1);assert.equal(r('coins'),5);
+r('brettTalk()');pages();r('select()');failProgress=true;r('select()');failProgress=false;assert.equal(r('brettBeerTeachEligible()'),true);assert.equal(r('downhillProgress.learned.includes("tamedog")'),false);
+r('close();brettTalk()');pages();r('select();select()');assert.equal(r('brettTamedogEarned()'),true);assert.equal(r('downhillProgress.learned.includes("tamedog")'),true);assert.equal(r('brettQuest.wins.length'),1);assert.equal(r('coins'),5);
 assert.equal(r('learnBrettAfterBeer()'),false);
 p=boot();r=p.run;assert.equal(r('brettTamedogEarned()'),true);assert.equal(r('downhillProgress.learned.includes("tamedog")'),true);assert.equal(r('brettBeerTeachEligible()'),false);
 r("enter('jakesUpper',180,120);launchDownhill('','maverick')");let taughtFrame=frames.at(-1);p.msg('handleDownhillMessage',taughtFrame,{type:'sundance-run-ready'});assert.equal(events.at(-1).m.tamedogLocked,false);assert.ok(events.at(-1).m.progress.learned.includes('tamedog'));r('detachDownhill()');

@@ -129,3 +129,11 @@ assert.deepEqual([...seen],['cafe','schoolApproach','landmarks','owlInterior']);
 k('playSeconds=foundItems.aubinWalkAt+5;saveProgress()');
 k=boot().run;assert.equal(k('aubinWalkPosition().area'),'schoolApproach');
 console.log('PASS simultaneous departure, failure rollback, incomplete quest protection, Aubin three-map walk/unique sprite/elapsed reload and Owl Bar arrival');
+
+// Short choices display their original spoken words; no stale RJ prompt or repeat thank-you.
+r("close();bookState=0;rjState=2;aubinOriginalTalk();select()");assert.match(r('dialogue[0]'),/car/);
+r("close();bookState=2;kidsCheck=2;foundItems.aubinIdReturned=true;delete foundItems.aubinKidsThanked;aubinOriginalTalk()");assert.match(r('dialogue[0]'),/checking on the kids/i);
+r("close();aubinOriginalTalk()");assert.equal(r('dialogue[0]'),'Aubin: Thanks again. Go enjoy your run.');
+r("close();hasPass=false;staffSent=false;boothMet=true;dayPassDay=-1;Object.assign(equipped,{jacket:true,blackpants:true});ticket()");assert.equal(r('dialogue[0]'),'Ticket clerk: Back again. What’ll it be?');
+r("close();staffSent=true;reportDone=true;ticket()");assert.equal(r('dialogue[0]'),'Ticket clerk: Finish up with Kelly for your Season Pass.');
+console.log('PASS no stale RJ question, repeat Aubin and ticket dialogue');

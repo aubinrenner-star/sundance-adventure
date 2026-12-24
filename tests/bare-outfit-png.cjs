@@ -15,10 +15,13 @@ const difference=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4)if(a[i]!==b[i]||a[i
  const gaps=[],comp=Park.createCompositor(manifest,{loadImage:f=>images.get(f),canvasFactory:()=>createCanvas(112,120),onGap:k=>gaps.push(k)});
  let n=0;for(const pose of Object.keys(manifest.poses)){const base=await loadImage('dist/terrain-park/assets/'+pose+'.png'),baseline=rgba(base);comp.setEquipment(starter);{const actual=rgba(comp.draw(pose,base)),mask=rgba(images.get(manifest.poses[pose].layers.pants));for(let i=0;i<actual.length;i+=4)if(!actual.subarray(i,i+4).equals(baseline.subarray(i,i+4))){assert.ok(mask[i+3]>0,pose+' non-pants pixel changed');assert.equal(actual[i+3],baseline[i+3],pose+' opaque shape changed')}}
  for(const slot of slots){comp.setEquipment({...starter,[slot]:false});const result=comp.draw(pose,base);assert.notEqual(result,base,pose+' '+slot+' fallback');assert.ok(difference(rgba(result),baseline)>0,pose+' '+slot+' did not change');n++}}
+ for(const pose of Object.keys(manifest.poses)){const base=await loadImage('dist/terrain-park/assets/'+pose+'.png');const bare={...starter,pants:false};comp.setEquipment({...bare,'gift-boxers':true});const box=rgba(comp.draw(pose,base));comp.setEquipment({...bare,'gift-panties':true});const panty=rgba(comp.draw(pose,base));assert.ok(difference(box,panty)>0,'underwear '+pose);comp.setEquipment(starter);const covered=rgba(comp.draw(pose,base));comp.setEquipment({...starter,'gift-panties':true});assert.equal(difference(rgba(comp.draw(pose,base)),covered),0,'covered '+pose)}
+ console.log('PASS distinct boxer/panty colours across park and rear rider poses');
  assert.deepEqual(gaps,[]);console.log('PASS '+n+' park pose/unequipped garment pairs with actual layer PNGs');
  const prefix='dist/downhill/assets/spin-outfits/',spImgs=new Map();for(const pose of Spin.poses)for(const f of fs.readdirSync(prefix+pose)){const p=prefix+pose+'/'+f;spImgs.set(p,readyImage(await loadImage(p)));}
  const sc=Spin.create(prefix,p=>spImgs.get(p),()=>createCanvas(80,80));n=0;
  for(const pose of Spin.poses){const base=spImgs.get(prefix+pose+'/base.png'),baseline=rgba(base);assert.equal(sc.draw(pose,starter,base),base);for(const slot of slots){const im=sc.draw(pose,{...starter,[slot]:false},base);assert.notEqual(im,base);assert.ok(difference(rgba(im),baseline)>0,pose+' '+slot);n++}}
+ for(const pose of Spin.poses){const base=spImgs.get(prefix+pose+'/base.png'),off={...starter,pants:false};assert.ok(difference(rgba(sc.draw(pose,{...off,'gift-boxers':true},base)),rgba(sc.draw(pose,{...off,'gift-panties':true},base)))>0,pose+' underwear')}
  console.log('PASS '+n+' spin pose/unequipped garment pairs');
  class LocalImage extends Image{set src(v){try{super.src=fs.readFileSync('dist/'+v)}catch{}}}
  const canvas=createCanvas(320,288),g=canvas.getContext('2d'),nodes=new Map(),el=id=>nodes.get(id)||nodes.set(id,{style:{},getContext:()=>g,querySelectorAll:()=>[],querySelector:()=>null,classList:{add(){},remove(){},toggle(){}}}).get(id);
@@ -29,6 +32,8 @@ const difference=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4)if(a[i]!==b[i]||a[i
  const poses=['downhill','ollie','nollie','nosepress','tailpress','wipeout','tripod','tamedog-pop','tamedog-invert','tamedog-land','penguinslide'];let tested=0;
  const poseFn=p=>p==='tripod'?'dressedTripod()':p==='penguinslide'?'dressedTameDog("penguin")||dressedAction("penguinslide")':p.startsWith('tamedog-')?'dressedTameDog('+JSON.stringify(p.slice(8))+')':'dressedAction('+JSON.stringify(p)+')';
  for(const pose of poses){const fn=poseFn(pose),base=run('eq='+JSON.stringify(starter)+';'+fn);assert.ok(base?.width,pose);for(const slot of slots){const im=run('eq='+JSON.stringify({...starter,[slot]:false})+';'+fn);assert.ok(im?.width,pose+' '+slot);const delta=difference(rgba(base),rgba(im));if(delta)tested++;} }
+ for(const pose of poses){const fn=poseFn(pose),off={...starter,pants:false};const box=run('eq='+JSON.stringify({...off,'gift-boxers':true})+';'+fn),panty=run('eq='+JSON.stringify({...off,'gift-panties':true})+';'+fn);assert.ok(difference(rgba(box),rgba(panty))>0,pose+' underwear')}
+ console.log('PASS distinct underwear on actual downhill and trick pose artwork');
  assert.equal(tested,44,'every tested pose/garment slot should visibly change');
  console.log('PASS '+tested+' visibly changed flat/Tame Dog/Tripod/Penguin pose-slot pairs (44 exercised)');
 })().catch(e=>{console.error(e);process.exitCode=1});

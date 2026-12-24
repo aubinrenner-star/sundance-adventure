@@ -27,3 +27,19 @@ console.log('PASS menu, retry and timeout reward state, live all-edge traffic, e
 s=P.create(8);s.allowedLevels=P.LEVELS.slice(1);press(s,'a');assert.equal(s.difficulty,'medium');
 s.time=s.limit;P.tick(s,.05);press(s,'down');press(s,'a');assert.equal(s.phase,'intro');assert.equal(s.menu,0);press(s,'up');assert.equal(s.menu,1);press(s,'a');assert.equal(s.difficulty,'hard');press(s,'menu');press(s,'down');press(s,'down');press(s,'a');assert.equal(s.phase,'intro');assert.equal(s.menu,1);press(s,'down');assert.equal(s.menu,0);
 console.log('PASS restricted Snow Stake difficulty menu wraps only Medium/Hard including retry and pause return.');
+
+// Draw both approved crops in all four directions through the actual renderer.
+const vm=require('node:vm'), fs=require('node:fs'), draws=[], rotations=[];
+const mockCtx=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
+mockCtx.drawImage=(im,...a)=>{if(im.src.endsWith('overhead-riders-approved.png'))draws.push(a)};
+mockCtx.rotate=(a)=>rotations.push(a);
+const node={getContext:()=>mockCtx,querySelectorAll:()=>[],classList:{add(){},remove(){}}};
+const ctx=vm.createContext({SnowTerritory:P,document:{getElementById:()=>node,querySelector:()=>node,querySelectorAll:()=>[]},Image:class{complete=true;naturalWidth=1086;naturalHeight=1448},performance:{now:()=>0},location:{search:'',origin:'https://game.local'},URLSearchParams,window:{addEventListener(){}},requestAnimationFrame(){}});
+vm.runInContext(code.replace('draw();render();requestAnimationFrame(loop)})();','globalThis.qa={s,draw};draw();render();requestAnimationFrame(loop)})();'),ctx);
+ctx.qa.s.skiers=['skier','snowboarder'].flatMap((kind,j)=>['top','left','right','bottom'].map((side,i)=>({kind,side,x:i+1,y:j+1})));
+ctx.qa.draw();
+assert.equal(draws.length,8);assert.equal(new Set(draws.map(a=>a.slice(0,4).join(','))).size,2);
+assert.equal(new Set(rotations).size,4);
+for(const d of draws){assert.ok(d[0]>=0&&d[1]>=724&&d[0]+d[2]<=1086&&d[1]+d[3]<=1448);assert.ok(d[6]>0&&d[6]<=12&&d[7]>0&&d[7]<=12)}
+assert.ok(fs.existsSync('dist/snowcat-territory/assets/overhead-riders-approved.png'));
+console.log('PASS approved overhead sprites drawn in both sports and all four orientations');

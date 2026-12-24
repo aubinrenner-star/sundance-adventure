@@ -112,10 +112,10 @@ function sprite(id, cx, foot, spin = 0, fit=1) {
     box(cx - ww / 2, foot - hh, ww, hh, INK); box(cx - ww / 2 + 1, foot - hh + 1, ww - 2, hh - 2, '#fffdf1'); text('?', cx, foot - hh / 2 + 4);
     return;
   }
-  const h=Math.round(C[id].height*fit),w=Math.round(im.width*h/im.height);
+  const crop=C[id].crop,h=Math.round(C[id].height*fit),w=Math.round((crop?crop[2]/crop[3]:im.width/im.height)*h);
   g.save(); g.translate(Math.round(cx), Math.round(foot - h / 2));
   if (spin) g.rotate(Math.floor(spin) * Math.PI / 2);
-  g.drawImage(im, -Math.floor(w / 2), -Math.floor(h / 2), w, h);
+  if(crop){g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(im,...crop,-Math.floor(w/2),-Math.floor(h/2),w,h)}else g.drawImage(im, -Math.floor(w / 2), -Math.floor(h / 2), w, h);
   g.restore();
 }
 // The cable runs level over the loading spot, then climbs toward the top of the hill.

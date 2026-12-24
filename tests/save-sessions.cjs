@@ -54,8 +54,8 @@ for(const move of ['ollie','nollie','tailpress']){
  assert.equal(r("downhillProgress.learned.includes('"+move+"')"),true);
  assert.equal(r("clinicLandings['"+move+"']"),2);
 }
-r("enter('midway',390,98);nadiaTalk();cursor=0;select();close()");
-if(!r("downhillProgress.learned.includes('nosepress')"))r("nadiaTalk();cursor=0;select();close()");
+r("enter('midway',390,98);nadiaTalk();cursor=0;select();select();close()");
+if(!r("downhillProgress.learned.includes('nosepress')"))r("nadiaTalk();cursor=0;select();select();close()");
 assert.equal(r("downhillProgress.learned.includes('nosepress')"),true);
 r("openNamedSaves();saveNamedSlot('Four earned tricks')");
 page=boot('index.html','?build=147');r=page.run;

@@ -10,7 +10,7 @@ const MOVES=[
 {id:'nollie',name:'Nollie',type:'AIR',points:48,window:1.7,desc:'A small pop off the nose.',starter:true},
 {id:'nosepress',name:'Nose Press',type:'PRESS',points:46,window:1.75,desc:'Balance over the nose.',starter:true},
 {id:'tailpress',name:'Tail Press',type:'PRESS',points:46,window:1.75,desc:'Balance over the tail.',starter:true},
-{id:'indy',name:'Indy Grab',type:'GRAB',points:65,window:1.45,desc:'Learn from a friend.'},
+{id:'indy',name:'Indy Grab',type:'GRAB',points:65,window:1.45,desc:'Learn from Tom. Finish Lost iPod.'},
 {id:'front180',name:'Frontside 180',type:'SPIN',points:80,window:1.35,desc:'Learn from a friend.'},
 {id:'tripod',name:'Tripod',type:'PRESS',points:75,window:1.4,desc:'Learn from Kelsie. Handplant on snow; B to recover.'},
 {id:'penguinslide',name:'Penguin Slide',type:'SLIDE',points:60,window:1.55,desc:'Learn from Cam. Slide on snow, B to recover.'},
@@ -153,7 +153,7 @@ function normalizeRoute(raw){
  let segs=defs.map((s,i)=>{
   let len=num(s.length,LAB_END,30,100000),list=(src,fn)=>Array.isArray(src)?src.map(fn):[];
   return {id:String(s.id||'seg'+i),name:String(s.name||name),difficulty:grade(s.difficulty||difficulty),length:len,wooded:!!s.wooded,trailHalfWidth:num(s.trailHalfWidth,s.wooded?39:48,30,62),flatPatches:list(s.flatPatches,p=>({from:num(p.from,0,0,len),to:num(p.to,0,0,len),factor:num(p.factor,1,.65,1),scoot:!!p.scoot})).filter(p=>p.to>p.from),next:s.next==null?null:String(s.next),
-   centerline:Array.isArray(s.centerline)?s.centerline.filter(p=>Number.isFinite(Number(p.y))&&Number.isFinite(Number(p.x))).map(p=>({y:num(p.y,0,0,len),x:num(p.x,80,20,140)})).sort((a,b)=>a.y-b.y):null,
+   bend:Array.isArray(s.bend)?s.bend.filter(p=>Number.isFinite(Number(p.y))&&Number.isFinite(Number(p.x))).map(p=>({y:num(p.y,0,0,len),x:num(p.x,0,-600,600)})):null,centerline:Array.isArray(s.centerline)?s.centerline.filter(p=>Number.isFinite(Number(p.y))&&Number.isFinite(Number(p.x))).map(p=>({y:num(p.y,0,0,len),x:num(p.x,80,20,140)})).sort((a,b)=>a.y-b.y):null,
    features:list(s.features,(p,i)=>({id:String(p.id||'f'+i),y:num(p.y,0,0,len),kind:['jump','bump','cliff','rail','box'].includes(p.kind)?p.kind:'bump',offset:num(p.offset,0,-48,48),width:num(p.width,28,4,60),...(String(s.id)==='snow-stake'&&p.id==='snow-stake-stump'&&p.art==='snow-stump'&&p.kind==='jump'?{art:'snow-stump'}:{})})),
    hazards:list(s.hazards,(p,i)=>({id:String(p.id||'h'+i),y:num(p.y,0,0,len),x:num(p.x,80,18,142),kind:['tree','rock','mogul'].includes(p.kind)?p.kind:'rock',r:num(p.r,6,3,20)})),
    coins:list(s.coins,(p,i)=>({id:String(p.id||'c'+i),y:num(p.y,0,0,len),x:num(p.x,80,18,142)})),
@@ -210,7 +210,7 @@ function beginPipe(target){
  const frame=document.createElement('iframe');frame.className='pipeline-frame';frame.title='Pipeline';frame.src='pipeline/?embedded=1&v=225';document.getElementById('screen').append(frame);
  pipeSession={frame,entry:target.id,chain,resume:cur.id,ready:false,finished:false,healthAtEntry:health};mode='pipeline';held.clear();padKey=null;forkChoice=null;ui.innerHTML='';hint.textContent='Pipeline · Prepare tricks';relayHint();return true
 }
-function pipeArt(){let frames={};for(let pose of [...ACTIONS,'tamedog-pop','tamedog-invert','tamedog-land','penguinslide','tripod','back360','spin2160','front180','helicopter']){try{const im=pose==='tripod'?dressedTripod(true):pose==='penguinslide'?dressedTameDog('penguin'):pose.startsWith('tamedog-')?dressedTameDog(pose.slice(8)):dressedSpin(pose)||dressedAction(pose);if(!im||!(im.naturalWidth||im.width))continue;const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;c.getContext('2d').drawImage(im,0,0);frames[pose]=c.toDataURL()}catch{}}return frames}
+function pipeArt(){let frames={};for(let pose of [...ACTIONS,'tamedog-pop','tamedog-invert','tamedog-land','penguinslide','tripod','back360','spin2160','front180','helicopter','indy']){try{const im=pose==='tripod'?dressedTripod(true):pose==='penguinslide'?dressedTameDog('penguin'):pose.startsWith('tamedog-')?dressedTameDog(pose.slice(8)):dressedSpin(pose)||dressedAction(pose);if(!im||!(im.naturalWidth||im.width))continue;const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;c.getContext('2d').drawImage(im,0,0);frames[pose]=c.toDataURL()}catch{}}return frames}
 function handlePipeEvent(e){
  const p=pipeSession,m=e.data;if(!p||e.source!==p.frame.contentWindow||e.origin!==location.origin||!m||typeof m!=='object')return;
  if(m.type==='sundance-pipeline-ready'&&!p.ready){p.ready=true;const idx=Math.max(0,pipeOrder.indexOf(p.entry));pipePost('sundance-pipeline-init',{crew:crewRiders,ipod:tomIpod,slots:[...state.slots],landings:{...state.landings},basePoints:{...run.basePoints},landCounts:{...run.landCounts},gear:{trick:gearStats.trick,airScore:gearStats.airScore,landing:gearStats.landing},learned:state.learned.filter(id=>id!=='tamedog'||!tamedogLocked),brettChallengeActive,tamedogLocked,health,offset:Math.round(idx/pipeOrder.length*4660),coinAllowance:Math.max(0,reward.coinCap-run.coins),best:state.pipelineBest[p.entry]||0,legacyBest:state.legacyPipelineBest?.[p.entry]||0,companionCaleb:calebJoined,companionRJ:!!rjCompanion,companionOllie:!!ollieCompanion,companionCam:!!camCompanion&&!brettRiding&&!kelsieRiding,companionBrett:!!camCompanion&&brettRiding,companionKelsie:!!camCompanion&&kelsieRiding,frames:pipeArt()});if(paused)pipePost('sundance-pipeline-pause',{paused:true});return}
@@ -454,7 +454,9 @@ function center(y){let p=segment?.centerline;if(!p||!p.length)return 80+Math.sin
 const expansionArt=Object.fromEntries(['pipeline-left','pipeline-right','park-box','park-rail','park-kicker','expert-rock'].map(n=>{const im=new Image();im.src='downhill/assets/'+n+'.png';return [n,im]}));
 const worldForkMarker=new Image();worldForkMarker.src='downhill/assets/trail-fork-world-marker.png';
 // A modest diagonal projection, with the boarder's body never stretched.
-function project(x,y,sceneY){const d=y-sceneY;return {x:Math.round(x+d*.23),y:Math.round(58+d*.91),scale:1}}
+// Turns: shift the picture, not the physics. The offset is zero at the rider's own row.
+function bendShift(y){const b=segment?.bend;if(!b||!b.length)return 0;let v=b[b.length-1].x;if(y<=b[0].y)v=b[0].x;else for(let i=1;i<b.length;i++)if(y<=b[i].y){const p=b[i-1],q=b[i];v=p.x+(q.x-p.x)*(y-p.y)/Math.max(1,q.y-p.y);break}return v-(center(y)-80)}
+function project(x,y,sceneY){const d=y-sceneY;return {x:Math.round(x+d*.23+(segment?.bend?bendShift(y)-bendShift(sceneY):0)),y:Math.round(58+d*.91),scale:1}}
 function sprite(im,x,y,w,h){if(im.complete&&im.naturalWidth)g.drawImage(im,Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
 const stumpArt=new Image();stumpArt.src='downhill/assets/snow-stump.png';
 const snowCannonArt=new Image();snowCannonArt.src='downhill/assets/snow-cannon-fan.png';
@@ -582,7 +584,7 @@ function snow(sceneY){
   const step=37;
   for(let y=Math.floor((sceneY-70)/step)*step;y<sceneY+105;y+=step){for(const side of [-1,1]){const p=project(center(y)+side*45,y,sceneY);sprite(expansionArt[side<0?'pipeline-left':'pipeline-right'],p.x-16,p.y-32,32,44)}}
  }
- const treeStep=segment.halfpipe?90:segment.wooded?15:29;for(let y=Math.floor((sceneY-72)/treeStep)*treeStep;y<sceneY+105;y+=treeStep){for(let x of segment.wooded?[center(y)-56,center(y)+53,center(y)-76,center(y)+73]:[center(y)-64,center(y)+60]){const r=backgroundTreeRect(x,y,sceneY);if(gateVisualClearance(r,sceneY)&&stumpVisualClearance(r,sceneY)&&cannonVisualClearance(r,sceneY)&&snowcatVisualClearance(r,sceneY))sprite(pine,r.x,r.y,r.w,r.h)}}
+ const treeStep=segment.halfpipe?90:segment.wooded?(segment.bend?13:15):segment.bend?17:29;for(let y=Math.floor((sceneY-72)/treeStep)*treeStep;y<sceneY+105;y+=treeStep){for(let x of segment.wooded?[center(y)-56,center(y)+53,center(y)-76,center(y)+73,...(segment.bend?[center(y)-108,center(y)+105]:[])]:[center(y)-64,center(y)+60,...(segment.bend?[center(y)-102,center(y)+98]:[])]){const r=backgroundTreeRect(x,y,sceneY);if(gateVisualClearance(r,sceneY)&&stumpVisualClearance(r,sceneY)&&cannonVisualClearance(r,sceneY)&&snowcatVisualClearance(r,sceneY))sprite(pine,r.x,r.y,r.w,r.h)}}
  drawKelsieCannons(sceneY);drawKelsieGroomingProps(sceneY);
  if(Number.isFinite(segment.parkEntry)&&(!run.parkOffered||forkChoice?.parkJunction)&&!parkBypass){const p=project(center(segment.parkEntry)+38,segment.parkEntry,sceneY);if(p.y>-20&&p.y<160)sprite(worldForkMarker,p.x-7,p.y-18,14,22)}
  if((segment.fork||segment.physicalFork)&&(!run.forks.has(segment.id)||mode==='fork')){let f=segment.fork||segment.physicalFork,p=project(center(f.at)+38,f.at,sceneY);if(p.y>-20&&p.y<160)sprite(worldForkMarker,p.x-7,p.y-18,14,22)}
@@ -601,7 +603,8 @@ function snow(sceneY){
 const ACTIONS=['downhill','ollie','nollie','nosepress','tailpress','wipeout'];
 const spinFrames=Object.fromEntries(['back360','spin2160','front180','helicopter'].map(name=>{const im=new Image();im.src='downhill/assets/'+name+'.png';return[name,im]}));
 const spinComposer=typeof SundanceSpinOutfit!=='undefined'?SundanceSpinOutfit.create('downhill/assets/spin-outfits/'):null;
-const dressedSpin=id=>spinFrames[id]?(spinComposer?.draw(id,eq,spinFrames[id])||spinFrames[id]):null;
+const indyArt=new Image();indyArt.src='downhill/assets/indy-approved.png';
+const dressedSpin=id=>id==='indy'?(typeof SundanceSpinOutfit!=='undefined'?(spinComposer?.draw('indy',eq,SundanceSpinOutfit.indyFrame(indyArt))||SundanceSpinOutfit.indyFrame(indyArt)):null):spinFrames[id]?(spinComposer?.draw(id,eq,spinFrames[id])||spinFrames[id]):null;
 const isSpin=id=>['back360','spin2160','front180','helicopter'].includes(id);
 const actionFrames=Object.fromEntries(ACTIONS.map(name=>{const im=new Image();im.src='downhill/assets/'+name+'.png';return [name,im]}));
 // Exact palette masks from the approved action art and existing game equipment
@@ -654,7 +657,7 @@ function dressedTameDog(phase){
  const a=tameDogArt[phase];if(!a)return null;const wanted=tameDogOutfit(eq),off=(typeof SundanceBare!=='undefined'?SundanceBare.missing(eq):{});if(!Object.values(wanted).some(Boolean)&&!Object.keys(off).length)return a.base;
  const key=phase+'|'+JSON.stringify(wanted)+'|'+Object.keys(off).join(',')+'|'+(globalThis.SundanceRentals?.lookKey()||'');if(tameDogCache.has(key))return tameDogCache.get(key);
  if(!TAME_DOG_SLOTS.every(slot=>tameDogReady(a.defaults[slot])))return a.base;
- const layers=TAME_DOG_SLOTS.map(slot=>wanted[slot]?a.options[wanted[slot]]:a.defaults[slot]),bare=(im,slot)=>off[slot]?SundanceBare.layer(im,slot,a.defaults.jacket,()=>document.createElement('canvas')):im;
+ const layers=TAME_DOG_SLOTS.map(slot=>wanted[slot]?a.options[wanted[slot]]:a.defaults[slot]),bare=(im,slot)=>off[slot]?SundanceBare.layer(im,slot,a.defaults.jacket,()=>document.createElement('canvas'),eq):im;
  if(!layers.every(tameDogReady))return a.base;
  try{const c=document.createElement('canvas');c.width=80;c.height=80;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;layers.forEach((im,i)=>{const w=wanted[TAME_DOG_SLOTS[i]],art=w&&globalThis.SundanceRentals?.paint(w.replace(/-/g,'_'),im)||im;ctx.drawImage(bare(art,TAME_DOG_SLOTS[i]),0,0)});tameDogCache.set(key,c);return c}catch{return a.base}
 }
@@ -675,7 +678,7 @@ function tripodPixel(e,x,y,rgb){
  // Never recolor the face, hair, outline or transparent pixels.
  if(x>=16&&x<=30&&y>=46&&y<=60)return null
  if(typeof SundanceBare!=='undefined'){const off=SundanceBare.missing(e),skin=SundanceBare.SKIN[1],shade=SundanceBare.SKIN[0];
-  if(off.pants&&x>=26&&y<46&&['169,59,84','126,42,70'].includes(rgb))return x<40?SundanceBare.SHORTS[rgb==='126,42,70'?0:2]:rgb==='126,42,70'?shade:skin;
+  if(off.pants&&x>=26&&y<46&&['169,59,84','126,42,70'].includes(rgb))return x<40?SundanceBare.shorts(e)[rgb==='126,42,70'?0:2]:rgb==='126,42,70'?shade:skin;
   if(off.boots&&x>=40&&y<58&&tripodPurple.includes(rgb))return rgb==='93,55,110'?shade:skin;
   if(off.gloves&&x<41&&y>=61&&tripodPurple.includes(rgb))return rgb==='93,55,110'?shade:skin;
   if(off.jacket&&x<44&&tripodColorSource[rgb]&&!tripodPurple.includes(rgb))return skin;
@@ -745,7 +748,7 @@ function drawClinicDani(t,p){let f=mode==='demo'?Math.min(1,Math.max(0,(t-jump.d
 function riderPose(){
  if(run.forwardHop)return 'downhill';if(run.hop)return 'ollie';if(mode==='perform'&&tameDogPerform())return 'tamedog';if(mode==='perform'&&penguinPerform())return 'penguinslide'; if(run.crash>0||(mode==='perform'&&!jump.selectionClean))return 'wipeout';
  if(mode==='rescue')return 'wipeout';
- if(mode==='perform'&&jump.selectionClean)return jump.move.id==='tripod'&&typeof SundanceTrickMotion!=='undefined'?SundanceTrickMotion.tripodPhase(landingProgress()/landingBounds()[1]):jump.move.id;
+ if(mode==='perform'&&jump.selectionClean)return jump.move.id==='tripod'&&typeof SundanceTrickMotion!=='undefined'?SundanceTrickMotion.tripodPhase(landingProgress()/landingBounds()[1]):jump.move.id==='indy'?(landingProgress()<.18||landingProgress()>.82?'ollie':'indy'):jump.move.id;
  return held.has('up')?'brake':held.has('down')||held.has('b')?'downhill':run.vx<-8?'turn-left':run.vx>8?'turn-right':'glide';
 }
 const patrolArt=Object.fromEntries(['patrol-ski-left','patrol-ski-right','patrol-ski-back','patrol-sled-empty','patrol-sled-loaded'].map(n=>{const im=new Image();im.src='downhill/assets/'+n+'.png';return[n,im]}));

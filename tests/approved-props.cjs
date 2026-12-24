@@ -16,7 +16,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
   qg.imageSmoothingEnabled=false;qg.drawImage(world,i*106+3,0,104,130);
   assert.ok(fs.readFileSync('dist/sw.js','utf8').includes('./'+asset));
  }
- assert.ok(host.includes("['gift-flask','blake-wallet-id'].includes(id)?approvedItemIcon"));
+ assert.ok(host.includes("['gift-flask','blake-wallet-id','gift-boxers','gift-panties'].includes(id)?approvedItemIcon"));
  assert.ok(host.includes('drawOwlBouncer(p)')&&host.includes('drawBlakeWallet(x,y'));
  if(process.env.PROPS_QA)fs.writeFileSync(process.env.PROPS_QA,qa.toBuffer('image/png'));
  console.log('PASS original transparent PNGs, direct 2x game-space rendering, aspect-fit and smoothing-state restore, Bag icon and offline registration');

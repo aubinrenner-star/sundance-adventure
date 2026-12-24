@@ -11,7 +11,7 @@ function event(x,y){return {pointerId:1,pointerType:'touch',clientX:x,clientY:y,
 function frame(){now+=16;run('tick('+now+')')}
 
 run("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');equipped.jacket=true;equipped.blackpants=true;equipped.board=true;equipped.bindings=true;saveGear();close();saveProgress()");
-const defs=run('explorationSpots.map(d=>({id:d.id,area:d.area,loot:d.loot,unique:d.unique}))');assert.equal(defs.length,29);
+const defs=run('explorationSpots.map(d=>({id:d.id,area:d.area,loot:d.loot,unique:d.unique}))');assert.equal(defs.length,30);
 const approach=d=>run('('+String(({id,area:where})=>{
  close();enter(where,Math.round(scenes[where].w/2),scenes[where].h-22);close();
  const room=scenes[where],target=room.entities.find(e=>e.exploreId===id);if(!target)return {error:'missing target'};

@@ -1,4 +1,10 @@
 # Change history
+- Build 183: Carve Runner review uses canonical Game Boy frame, snow textures and actual game sprites; draft hazard pixels for art approval.
+- Build 182: Carve Runner v2 review (true corners, skids, jumps, hazards) and Claude Phase 4 frame/Gin failure recovery.
+- Build 181: simplify avalanche review to continuous obstacle-dodging descent, three increasingly difficult slopes.
+- Build 180: two-beat cards discovery, gift-triggered Gin challenge and durable match win; efficiency workflow in DEV-STATE.md.
+- Build 179: landscape Menu fit and Brett companion interaction priority fix. Ten previously unavailable graphics suites passed.
+- Build 178: recover Brett concession and Cam-lift prompt; revised avalanche standalone, approved playing-card sprite, and experimental loose-boot runner.
 - Build 173, overnight preview only. Walk down the Creekside shop stairs with Down, retain A in both directions, and show a single counter control hint with a readable coin balance.
 - Build 172, overnight preview only. Restore the highlighted counter item after insufficient funds, show food quantities in the list, and use Monogram and correct singular units for prices.
 - Build 171, overnight preview only. Keep failed sale feedback visible, return to the same shop row, show even trades and coin credits, and fit buyback and bundle names and prices on phones.

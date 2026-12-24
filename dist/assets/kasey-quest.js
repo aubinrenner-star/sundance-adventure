@@ -132,8 +132,8 @@ function kaseyIntercept(e){
  if((e.type==='kelly'||e.type==='dani')&&kaseyQuest.kids==='escort')return menu('Are these yours?',()=>kaseyDropOff(e.type));
  return false;
 }
-function kaseyClerk(){kaseyPages(['Blake: I heard you guys are selling|Sundance underwear now.','Clerk: Table by the door. Mountain logo on the front.','Clerk: One guy bought three|and wouldn’t make eye contact.'],[],()=>{close();kaseyFinding({store:true},'General Store investigated.')})}
-function kaseyUnderwearLook(){kaseyPages(['Blake: Sundance underwear.|With the little mountain on it.'],[],()=>{close();if(kaseyQuest.stage===1&&!kaseyQuest.store)kaseyFinding({store:true},'General Store investigated.')})}
+function kaseyClerk(){if(typeof underwearScene!=='undefined')underwearScene=true;kaseyPages(['Blake: I heard you guys are selling|Sundance underwear now.','Clerk: How did you find out about that?','Clerk: Hold on…','Clerk: Want to buy some and try them on for me?','Blake: What the…'],[],()=>{close();if(kaseyFinding({store:true},'General Store investigated.')&&typeof openGiftBrowse==='function')openGiftBrowse('underwear-special')})}
+function kaseyUnderwearLook(){if(kaseyQuest.stage===1&&!kaseyQuest.store)return kaseyClerk();close()}
 function kaseyDropOff(who){
  const lines=who==='kelly'?['Kelly: Oh, good. We were wondering where they went.','Blake: Found them terrorizing Grizzly Bowl.','Kelly: All four came back? That’s a school record.']:['Dani: There they are!','Blake: Found them terrorizing Grizzly Bowl.','Dani: Did they behave? Don’t answer that.'];
  kaseyPages(['Blake: Are these yours?',...lines],[],()=>{close();if(kaseyQuest.kids==='escort')kaseyFinding({kids:'done',atRays:false},'Grizzly Bowl investigated.')});
@@ -174,7 +174,7 @@ function kaseyFinishSnake(r,outcome){
 
 // --- People and merchandise placed by this quest. ---
 function kaseyWorldEntities(list){
- if(area==='giftInterior')return [...list,{type:'kq-underwear',name:'Underwear display',x:KASEY_DISPLAY.x,y:149}];
+ if(area==='giftInterior'&&kaseyQuest.stage===1&&!kaseyQuest.store)return [...list,{type:'kq-underwear',name:'Check the display',x:KASEY_DISPLAY.x,y:149}];
  return list;
 }
 const KASEY_DISPLAY=Object.freeze({x:157,y:140});
@@ -205,7 +205,7 @@ function drawKaseyActor(p){
  const student=p.type==='kq-student',art=kaseyArt[student?p.who+({u:'up',d:'down',l:'left',r:'right'}[p.facing]||'down'):'kasey'];
  if(!readyImage(art))return;const h=student?23:30,w=Math.round(h*art.naturalWidth/art.naturalHeight);ctx.imageSmoothingEnabled=false;ctx.drawImage(art,Math.round(p.x-w/2),Math.round(p.y-h+(student?2:0)),w,h);
 }
-function drawKaseyDisplay(){if(area==='giftInterior'&&readyImage(kaseyArt.display))ctx.drawImage(kaseyArt.display,KASEY_DISPLAY.x-20,KASEY_DISPLAY.y-28,40,30)}
+function drawKaseyDisplay(){/* Underwear is shown only in its special purchase scene, never on ordinary shelves. */}
 
 function kaseyQuestRows(){
  const q=kaseyQuest;if(!q.stage)return [];const done=q.stage===2,n=done?4:kaseyFound();

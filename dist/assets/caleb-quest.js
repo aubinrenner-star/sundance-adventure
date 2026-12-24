@@ -57,7 +57,7 @@ function calebPages(lines,choices,done=close){const page=i=>{const last=i===line
 function calebSave(next){const before=calebShift;calebShift=next;if(saveProgress())return true;calebShift=before;say(['Could not save. Try again.'],[],false,close,close);return false}
 
 function calebTalk(){
- if(calebShift===0)return calebPages(CALEB_LINES.hello,[{label:CALEB_LINES.cover,action:calebOffer},{label:CALEB_LINES.later,action:close}]);
+ if(calebShift===0)return calebPages(CALEB_LINES.hello,[{label:'Offer to cover',said:CALEB_LINES.cover,action:calebOffer},{label:CALEB_LINES.later,action:close}]);
  if(calebShift===1)return calebPages([CALEB_LINES.tell],[]);
  if(calebShift===2){const reward=SUNDANCE_ECONOMY.calebShiftReward;const before=coins;coins+=reward;if(!calebSave(3)){coins=before;return}ding('quest-complete');queueNotice('Quest Completed: Cover Caleb’s Shift','+'+reward+' coins','coin');return calebPages(CALEB_LINES.thanks,calebRunChoices())}
  if(calebRide?.phase==='completed'){if(foundItems.calebHelicopterTaught)return calebPages([calebRewardLine('greet','Nice run, Blake!'),calebRewardLine('after','How’s that Helicopter coming along?')],[]);return calebPages([calebRewardLine('greet','Nice run, Blake!'),calebRewardLine('offer','Let me teach you a trick.'),calebRewardLine('lesson','It’s a Helicopter. Arms out, one full spin.')],[{label:calebRewardLine('accept','Show me.'),action:teachCalebHelicopter},{label:calebRewardLine('later','Maybe later.'),action:close}]);}
@@ -72,7 +72,7 @@ function chooseCalebRun(trail){if(calebShift!==3||calebRide||!Object.hasOwn(CALE
 function calebOffer(){say([CALEB_LINES.really],[],false,()=>say([CALEB_LINES.tell],[{label:CALEB_LINES.deal,action:calebAccept}],false,null,close),close)}
 function calebAccept(){if(calebShift!==0||!calebSave(1))return;ding('quest-new');queueNotice('New Quest: Cover Caleb’s Shift','From Caleb','star');close()}
 
-function calebShopOptions(){return calebShift===1?[{label:CALEB_LINES.shiftReply,action:calebShopExplain}]:calebShift>=3?[{label:'Sort rentals again',action:calebReplayRentals}]:[]}
+function calebShopOptions(){return calebShift===1?[{label:'Cover Caleb’s shift',said:CALEB_LINES.shiftReply,action:calebShopExplain}]:calebShift>=3?[{label:'Sort rentals again',action:calebReplayRentals}]:[]}
 function calebReplayRentals(){if(calebShift<3||area!=='rentals')return false;close();screen='replay-list';cursor=0;const ok=startReplay('rental-sort',shopTalk);if(!ok)shopTalk();return ok}
 function calebShopExplain(){calebPages(CALEB_LINES.shop,[{label:CALEB_LINES.start,action:startRentalSort},{label:CALEB_LINES.notYet,action:close}])}
 

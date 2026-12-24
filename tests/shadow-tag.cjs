@@ -18,6 +18,9 @@ const assert=require('node:assert/strict'),fs=require('fs'),path=require('path')
  handlers.message({source:parent,origin:'https://other.test',data:{type:'shadowtag:init',session:'bad',quest:true}});assert.equal(r('tagReady'),false);
  handlers.message({source:parent,origin:'https://game.local',data:{type:'shadowtag:init',session:'one',quest:true,equipment:{jacket:true,blackpants:true,board:true,bindings:true,boots:true,helmet:true,goggles:true,gloves:true},sport:'snowboard'}});
  r("updateTagOutfit();draw()");assert.equal(r('tagComposite'),true);assert.ok(r('A.blake.width')>8&&r('A.blake.height')>20&&r('A.blake.height')<=64);assert.ok(r("normalizedRiders.has('ollie')"));assert.equal(canvas.width,320);
+ // The former gray rectangular shade patch is gone, including invisible immunity.
+ r("for(round=0;round<3;round++){things=[];seed=41+round*97;for(let i=0;i<160;i++)addRow();if(things.some(o=>o.k==='shade'))throw Error('shade spawned')}round=0;things=[{k:'shade',x:56,y:40,w:40,h:22}];");
+ assert.ok(r("shadow({x:56,y:52,air:0})"));r("things=[];begin()");
  assert.equal(r('CFG.rounds'),1);assert.equal(r('mode'),'card');r("press('a');step(1/60);draw()");fs.writeFileSync('/tmp/shadow-tag-riders227.png',canvas.toBuffer('image/png'));
  for(let i=0;i<2200&&r("mode==='play'");i++){r("keys={left:Math.sin(t*1.4)>0,right:Math.sin(t*1.4)<0};if(Math.floor(t*60)%60===0)wantJump=true;step(1/60)");if(i%120===0)r('draw()')}
  assert.equal(r('mode'),'end');r("press('a');draw()");assert.equal(events.length,1);r("press('a')");assert.equal(events.length,2);assert.equal(events[1].session,'one');assert.ok(['win','loss'].includes(events[1].status));assert.equal(events[1].rounds,1);r("report('win')");assert.equal(events.length,2);

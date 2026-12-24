@@ -12,6 +12,21 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
   let center=points.map(([x],i)=>{let f=ds[i]/ds.at(-1),baseline=points[0][0]+f*(points.at(-1)[0]-points[0][0]);return {y:Math.round(f*length),x:Math.round(80+Math.max(-24,Math.min(24,(x-baseline)*.3)))}});
   return center;
  }
+ // Each run's shape as traced from the printed 2017–18 map (top of run first). Used only to draw the turns.
+ const MAP_SHAPES={"upper-outlaw-continue":[[396,875],[397,884],[405,890],[413,886],[422,878],[433,876],[445,876]],"midway-east-arrival":[[472,873],[465,872],[455,875],[445,876]],"expedition":[[748,726],[748,743],[749,761]],"pipeline-approach":[[270,640],[262,665],[250,690],[255,720],[266,745]],"ridge-wonderboy":[[300,491],[286,498],[271,507]],"navajo-cat-track":[[500,757],[487,757],[472,761],[450,762],[417,761],[390,766],[365,772],[347,779],[340,786]],"navajo-green-arrival":[[500,757],[487,757],[472,761],[450,762],[417,761],[390,766],[365,772],[347,779],[340,786]],"navajo-blue":[[497,765],[480,766],[457,766]],"navajo-blue-west":[[457,766],[440,769],[425,771],[405,775],[382,780]],"navajo-blue-jakes":[[382,780],[362,782],[340,786]],"montoya":[[382,780],[400,797],[418,808],[429,816]],"montoya-lower":[[429,816],[442,830],[455,845]],"montoya-final":[[455,845],[465,860],[472,872]],"cotton-mouth":[[457,766],[446,785],[436,805],[429,816]],"flatnose-from-cotton":[[429,816],[420,835],[412,848],[402,862],[396,875]],"flatnose":[[396,875],[393,883],[383,900],[360,917],[340,925],[320,932],[310,940]],"beyond-edge":[[500,758],[485,790],[475,815],[468,840],[472,872]],"wedding-ring":[[502,759],[509,776],[515,790],[521,805],[529,800]],"top-gun":[[510,752],[530,754],[533,775],[529,800],[523,825]],"top-gun-lower":[[523,825],[515,848],[505,862],[490,870],[472,873]],"outlaw-upper":[[340,786],[340,795],[341,802],[350,811],[367,816],[390,819],[412,822],[414,829],[402,834],[382,835],[365,841],[359,850],[365,859],[380,866]],"outlaw-upper-jakes":[[340,786],[340,795],[341,802],[350,811],[367,816],[390,819],[412,822],[414,829],[402,834],[382,835],[365,841],[359,850],[365,859],[380,866],[396,875]],"outlaw-trail":[[396,875],[397,885],[405,895],[411,910],[420,920],[435,923],[450,926],[455,935]],"outlaw-shared":[[396,875],[397,885],[405,895],[411,910],[420,920],[435,923],[450,926],[455,935]],"stampede-upper":[[445,876],[465,873],[478,880],[486,890],[480,902],[465,918],[450,940],[437,960],[422,990]],"stampede-merge":[[455,935],[445,950],[437,960],[422,990]],"stampede-from-summit":[[472,872],[482,882],[485,892],[477,902],[462,922],[450,940],[437,960],[422,990]],"stampede-after-roundup":[[476,902],[465,918],[450,940],[437,960],[422,990]],"stampede-main":[[422,990],[400,1000],[373,1010],[353,1020],[340,1030],[327,1047],[321,1058],[318,1087]],"center-aisle":[[422,990],[410,1010],[393,1037],[377,1057],[357,1070],[333,1078],[318,1087]],"stampede-low-link":[[321,1058],[320,1074],[318,1087]],"lower-stampede":[[318,1087],[310,1113],[297,1137],[280,1150],[263,1167],[248,1178]],"rays-run":[[248,1178],[227,1190],[200,1208],[177,1220],[160,1237],[152,1250]],"maverick-upper":[[340,790],[332,815],[322,840],[314,860],[306,880]],"maverick-middle":[[306,880],[300,900],[294,920],[287,937],[272,970]],"maverick-village":[[272,970],[280,983],[292,1000],[303,1018],[313,1040],[321,1058]],"maverick-jakes":[[272,970],[263,990],[257,1017],[250,1040],[243,1047],[232,1047]],"rollers-approach":[[306,880],[300,897],[301,920],[305,937]],"rollers":[[305,937],[310,960],[318,980],[322,1000],[322,1030],[321,1058]],"lone-pine":[[337,785],[312,780],[282,775],[257,774],[251,767],[254,764],[266,754]],"sunnyside":[[251,767],[232,772],[215,780],[211,792],[222,802],[237,812],[257,825],[275,836],[290,852],[297,870],[300,887],[300,902]],"sunnyside-reds":[[172,277],[150,262],[147,254],[151,227],[147,217],[155,205],[175,196],[200,194],[225,200],[250,204],[262,202],[270,195],[287,191],[300,186]],"diamondback":[[72,174],[57,185],[44,202],[37,225],[39,237],[47,247],[54,260],[68,280],[82,302],[100,315],[120,324],[140,321],[160,315],[177,305],[180,290],[180,277]],"long-hollow":[[545,727],[520,740],[490,748],[442,752],[379,752],[320,751],[266,752]],"bear-claw-upper":[[616,328],[645,333],[676,344]],"bear-claw-top":[[676,344],[695,355],[704,372],[700,390],[689,415],[678,430],[669,436]],"bear-claw-shared":[[669,436],[660,444],[651,452]],"bear-claw-middle":[[635,480],[630,490],[625,501]],"bear-claw-before-split":[[625,501],[614,525],[609,542]],"bear-claw-outer":[[609,542],[625,560],[635,580]],"bear-claw-outer-lower":[[635,580],[636,600],[628,615],[612,635],[598,650],[586,659]],"bear-claw-inner":[[609,542],[600,560],[592,582]],"bear-claw-inner-lower":[[592,582],[590,605],[589,635],[586,659]],"bear-claw-rejoin":[[586,659],[575,675],[564,689]],"bear-claw-lower":[[564,689],[552,700],[538,715],[525,728]],"last-chance":[[586,659],[610,650],[640,640],[671,628]],"amys-ridge":[[616,328],[609,347],[606,362],[601,380]],"amys-ridge-middle":[[601,380],[595,398],[588,413],[577,431]],"amys-ridge-lower":[[577,431],[567,445],[555,455],[537,470],[522,480]],"no-excuse":[[601,379],[610,394],[627,418],[651,452]],"wild-flower":[[616,330],[630,370],[645,397],[660,422],[669,436]],"headwall-upper":[[676,343],[702,342],[737,345],[765,350],[773,359],[767,370],[745,390],[716,420]],"headwall-lower":[[716,420],[700,431],[685,437]],"holmans-hollow":[[685,437],[690,465],[697,495],[704,524]],"freddies":[[716,420],[718,440],[722,468],[726,497]],"snow-stake":[[651,452],[660,475],[670,500],[687,544]],"roundup-east-upper":[[726,497],[715,510],[704,524]],"roundup-east-middle":[[704,524],[694,535],[687,544]],"roundup-east-lower":[[687,544],[672,560],[670,585],[671,607]],"roundup-east":[[635,580],[650,592],[671,607]],"roundup-east-return":[[671,607],[674,630],[683,660],[692,677],[710,703]],"roundup-upper":[[710,703],[727,715],[747,725],[770,739],[762,747],[742,770],[735,792]],"roundup-merge":[[735,792],[720,820],[700,845],[677,860],[647,870],[615,872],[580,880],[550,886],[515,884],[495,891],[476,902]],"mandan":[[594,721],[600,729],[607,734],[625,734],[647,736],[670,732],[687,725],[702,717]],"boot-hill":[[702,717],[715,735],[727,752],[742,770]],"marmot-gulch":[[607,734],[601,748],[595,765],[585,785],[572,805],[552,820],[532,835],[508,851]],"cassidys-middle":[[537,489],[560,486],[583,485]],"cassidys-lower":[[583,485],[600,485],[616,486],[625,501]],"hawkeye":[[537,489],[550,497],[570,524],[585,550],[595,572]],"quickdraw":[[577,431],[579,450],[578,470],[583,485]],"quickdraw-lower":[[583,485],[582,502],[595,522],[609,542]],"juniors":[[502,507],[520,525],[530,550],[537,575],[545,600],[556,634],[562,643],[572,653],[586,659]],"badlands":[[474,647],[490,652],[510,662],[522,678],[532,694],[538,711]],"flathead-ridge-access":[[489,503],[480,507],[462,514],[437,521],[418,532],[408,541],[407,551]],"redfinger":[[407,551],[395,567],[385,577]],"redfinger-lower":[[385,577],[365,605],[340,642],[320,675],[295,705],[268,736],[262,745]],"drop-out":[[385,577],[384,600],[380,630],[375,660],[370,685],[360,725]],"grizzly-bowl":[[489,507],[488,530],[476,560],[463,585]],"grizzly-bowl-after-junction":[[463,585],[450,612],[432,637],[412,667],[390,695],[360,725]],"grizzly-bowl-lower":[[360,725],[340,737],[319,751]],"grizzly-ridge-upper":[[496,507],[495,542],[490,590],[486,607]],"grizzly-ridge-mid":[[486,607],[480,625],[474,647]],"grizzly-ridge-access":[[407,551],[410,562],[425,580],[450,595],[486,607]],"grizzly-ridge-lower":[[474,647],[450,675],[432,695],[412,715],[395,735],[379,752]],"tombstone":[[474,647],[465,662],[457,695],[450,725],[442,752]],"summit-bishop-access":[[616,328],[590,327],[555,320],[520,324]],"bishop-bowl":[[590,327],[580,350],[567,377],[550,405],[530,425],[507,445],[482,463]],"ridge-shaunas":[[520,324],[495,332],[477,345],[453,364]],"ridge-secret":[[453,364],[435,377],[413,392]],"ridge-fareast":[[413,392],[390,408],[369,422]],"ridge-sting":[[369,422],[352,442],[334,462]],"ridge-jango":[[334,462],[318,477],[300,491]],"shaunas":[[453,364],[457,387],[465,425],[474,445],[482,463]],"shaunas-secret":[[413,392],[425,420],[440,442],[462,460],[482,463]],"jamies":[[369,422],[377,455],[385,485],[397,505],[410,517]],"sting":[[334,462],[337,485],[347,510],[360,535],[369,551]],"jango":[[300,491],[304,520],[310,550],[317,575],[325,594]],"wonderboy":[[271,507],[274,535],[280,562],[287,592],[299,614]],"vertigo":[[271,507],[254,516],[245,530],[241,555],[244,580],[250,600],[259,622],[268,637]]};
+ // Visual bends from the printed trace: rotated so the segment runs down the screen, keeping its real left and right turns.
+ // Rendering only. Collision, hazards and coins stay in the straight-lane coordinates above.
+ function bendOf(points,length){
+  const a=points[0],b=points.at(-1),chord=Math.hypot(b[0]-a[0],b[1]-a[1]);if(points.length<3||chord<1)return null;
+  const ux=(b[0]-a[0])/chord,uy=(b[1]-a[1])/chord,ds=[0];for(let i=1;i<points.length;i++)ds.push(ds.at(-1)+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
+  const total=ds.at(-1),side=points.map(([x,y])=>uy*(x-a[0])-ux*(y-a[1])),n=Math.max(4,Math.round(length/10));
+  let line=Array.from({length:n+1},(_,k)=>{const d=total*k/n;let i=1;while(i<ds.length-1&&ds[i]<d)i++;return side[i-1]+(side[i]-side[i-1])*(d-ds[i-1])/Math.max(1e-6,ds[i]-ds[i-1])});
+  for(let pass=0;pass<2;pass++)line=line.map((v,k)=>k===0||k===n?0:(line[k-1]+2*v+line[k+1])/4);
+  const step=length/n,scale=length/total,ahead=Math.max(1,Math.round(80/step));
+  // Bold, but the trail within one screen ahead never swings more than 55px, so it stays in view.
+  const swing=Math.max(...line.map((v,k)=>Math.max(...line.slice(k,k+ahead+1).map(w=>Math.abs(w-v)*scale))),1e-6),gain=scale*Math.min(2.6,50/swing);
+  return line.map((v,k)=>({y:Math.round(k*step),x:Math.round(v*gain*10)/10}));
+ }
  // Clear collision envelopes (obstacle radius + rider radius) from approach through landing.
  // Bumps need room too; a normal jump lands at +12, Snow Stake lands at +38.
  function clearOfFeature(f,y,r=7,difficulty='green'){
@@ -20,7 +35,7 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
   return y+pad<f.y-approach||y-pad>f.y+recovery;
  }
  function seg(id,name,length,points,features,hazards,coins,extra={}){
-  return{id,name,difficulty:'green',length,centerline:trace(points,length),
+  return{id,name,difficulty:'green',length,centerline:trace(points,length),bend:bendOf(MAP_SHAPES[id]||points,length),
    features:features.map(([y,kind,offset,width])=>({y,kind,offset,width:Math.min(width,kind==='bump'?9:kind==='cliff'?12:11)})),
    hazards:hazards.map(([y,x,kind,r],i)=>({id:id+'-hazard-'+i,y,x,kind,r})),
    coins:coins.map(([y,x],i)=>({id:id+'-coin-'+i,y,x})),...extra};
@@ -94,7 +109,7 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
  Object.assign(specs['outlaw-upper-jakes'],{points:[[395,274],[411,310],[458,340],[530,344],[563,357],[536,378],[495,386],[461,404],[441,426],[482,450],[523,473]],fork:pick(390,[['Flatnose','blue','left','flatnose'],['Outlaw Trail','green','straight','outlaw-shared'],['Midway','green','right','upper-outlaw-continue']],'outlaw-shared')});
  Object.assign(specs['upper-outlaw-continue'],{name:'Midway',mark:'',points:[[523,473],[569,467],[601,470],[634,474]],length:100,terrain:'slow'});
  // Jake's skier-right lane reaches its chair; its other lane / Rollers feed the lower Stampede corridor.
- Object.assign(specs['maverick-middle'],{fork:{...pick(300,[['Lower Village','blue','left','maverick-village'],['Jake’s Lift','blue','right','maverick-jakes']],'maverick-jakes'),wait:true}});
+ Object.assign(specs['maverick-middle'],{fork:{...pick(300,[['Jake’s Lift','blue','left','maverick-jakes'],['Lower Village','blue','right','maverick-village']],'maverick-jakes'),wait:true}});
  specs['maverick-village'].next='stampede-low-link';specs.rollers.next='stampede-low-link';
  // Maverick's upper entrance and lower merger each offer the separate Terrain Park once per continuous run.
  specs['maverick-upper'].terrain='open groomer';specs['maverick-upper'].parkEntry=215;specs['maverick-middle'].terrain='open groomer';specs['maverick-middle'].parkEntry=120;
@@ -223,13 +238,13 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
   // A collectible is a fair invitation, never a collision trap.
   if(regular)for(const h of hazards)for(const c of coins)if(Math.abs(h.y-c.y)<h.r+7&&Math.abs(h.x-c.x)<h.r+7)h.x=Math.max(22,Math.min(138,c.x+(h.x<c.x?-1:1)*(h.r+16)));
 
-  named[id]={...extra,id,name:s.name,difficulty,length,mark,centerline:line,wooded,trailHalfWidth:halfpipe?48:wooded?39:expert?43:55,features,hazards,coins,
+  named[id]={...extra,id,name:s.name,difficulty,length,mark,centerline:line,bend:halfpipe||terrain==='park'?null:bendOf(MAP_SHAPES[id]||points,length),wooded,trailHalfWidth:halfpipe?48:wooded?39:expert?43:55,features,hazards,coins,
    ...(flat?{flatPatches:[{from:Math.round(length*.28),to:Math.round(length*.61),factor:.68,scoot:!/slow/.test(terrain)}]}:{}),
    ...(halfpipe?{halfpipe:true}:{}),...(physicalFork?{physicalFork}:{})};
  }
  for(const s of route.segments)named[s.id]=s;
  named[merge.id]=merge;
- named['outlaw-shared']={...outlaw,id:'outlaw-shared',mark:'outlaw-trail',centerline:trace([[523,473],[544,514],[558,566],[602,578],[654,600]],outlaw.length)};
+ named['outlaw-shared']={...outlaw,id:'outlaw-shared',mark:'outlaw-trail',centerline:trace([[523,473],[544,514],[558,566],[602,578],[654,600]],outlaw.length),bend:bendOf(MAP_SHAPES['outlaw-shared'],outlaw.length)};
  for(const id of ['midway-east-arrival','upper-outlaw-continue','jakes-green-arrival','jakes-blue-arrival','flathead-arrival','lone-pine-arrival','flathead-upper-arrival']){named[id].features=[];named[id].hazards=[];named[id].coins=[];}
  // All legacy/authored ordinary segments use the same clearance, without changing their trail or trick geometry.
  const authored=new Set([...route.segments,merge,navajo,outlawUpper,outlaw,named['outlaw-shared']]);
@@ -252,6 +267,38 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
   expansion[key]={id,name,difficulty,startSegment:start,goal,coinCap:3,speedScale:Math.min(2,Math.max(1,total/1320)),segments};
  }
  expansion['sunnyside-cat-track']=expansion.sunnyside;
+ // Long runs on the real mountain that were over in a few seconds. Stretched toward their real length
+ // relative to the other runs; extra rocks and trees fill the added distance. Coins are not added.
+ const STRETCH={'lone-pine':1.9,redfinger:1.6,'redfinger-lower':1.6,shaunas:1.6,'amys-ridge':1.45,'amys-ridge-middle':1.45,'amys-ridge-lower':1.45,'lower-stampede':1.45,wonderboy:1.4,'marmot-gulch':1.25,'long-hollow':1.25,'long-hollow-west':1.25,'long-hollow-mid':1.25,'long-hollow-east':1.25,'long-hollow-junction':1.25};
+ const stretched=new Set();
+ for(const s of [route,outlawRoute,navajoRoute,...Object.values(expansion)].flatMap(r=>r.segments)){
+  const k=STRETCH[s.id]||(s.id.startsWith('bear-claw')?1.35:0);if(!k||stretched.has(s))continue;stretched.add(s);
+  const at=y=>Math.round(y*k);s.length=at(s.length);
+  for(const list of [s.features,s.hazards,s.coins,s.centerline])for(const item of list||[])item.y=at(item.y);
+  for(const p of s.flatPatches||[]){p.from=at(p.from);p.to=at(p.to)}
+  if(s.fork)s.fork.at=s.length-8;if(s.physicalFork)s.physicalFork.at=s.length-12;
+  if(MAP_SHAPES[s.id])s.bend=bendOf(MAP_SHAPES[s.id],s.length);else for(const b of s.bend||[])b.y=at(b.y);
+  const rocks=[...s.hazards],wantRocks=Math.ceil(rocks.length*k);
+  // Jumps and bumps for the added distance, so tricks and hops have somewhere to happen.
+  // lower-stampede keeps its six-jump route; wonderboy has no room without losing rocks.
+  const add=s.features.length&&s.length>=190&&!/^(lower-stampede|wonderboy)$/.test(s.id)?Math.max(1,Math.round(s.features.length*(k-1))):0;
+  for(let n=0;n<add;n++){
+   const jump=s.features.filter(f=>f.kind==='jump').length<=s.features.filter(f=>f.kind==='bump').length;
+   const f={id:s.id+'-feature-more-'+n,kind:jump?'jump':'bump',offset:n%2?-10:12,width:jump?11:9};
+   const free=y=>s.features.every(v=>Math.abs(v.y-y)>=70)&&!(s.flatPatches||[]).some(p=>y>=p.from&&y<p.to);
+   let best=-1e9,y=0;for(let q=60;q<=s.length-70;q++)if(free(q)){const hit=s.hazards.filter(h=>!clearOfFeature({...f,y:q},h.y,h.r,s.difficulty)).length,score=Math.min(...s.features.map(v=>Math.abs(v.y-q)),s.length-q)-1000*hit;if(score>best){best=score;y=q}}
+   if(best<-1e8)break;s.features.push({...f,y});s.features.sort((a,b)=>a.y-b.y);
+  }
+  s.hazards=s.hazards.filter(h=>s.features.every(f=>clearOfFeature(f,h.y,h.r,s.difficulty)));
+  // Keep the run as busy as before: add rocks and trees in the longest empty stretches,
+  // using the same clearance from jumps and coins as the other obstacles.
+  for(let n=0;rocks.length&&s.hazards.length<wantRocks&&n<12;n++){
+   const h=rocks[n%rocks.length],x=160-h.x;
+   const safe=y=>s.features.every(f=>clearOfFeature(f,y,h.r,s.difficulty))&&s.hazards.every(v=>Math.abs(v.y-y)>=30)&&s.coins.every(c=>Math.abs(c.y-y)>=h.r+9||Math.abs(c.x-x)>=h.r+9)&&(!s.gates||s.gates.every(g=>Math.abs(g.y-y)>=35));
+   let best=-1,y=0;for(let q=40;q<=s.length-30;q++)if(safe(q)){const room=Math.min(...[...s.hazards,...s.features].map(v=>Math.abs(v.y-q)),q,s.length-q);if(room>best){best=room;y=q}}
+   if(best<0)break;s.hazards.push({...h,...(h.id?{id:h.id+'-more'+n}:{}),x,y});
+  }
+ }
  return Object.freeze({stampede:route,outlaw:outlawRoute,navajo:navajoRoute,...expansion});
 })();
 // ECONOMY: most coins one finished run can bank, by difficulty. See docs/ECONOMY-HANDOFF.md.

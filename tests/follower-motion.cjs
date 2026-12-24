@@ -1,0 +1,41 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{createCanvas,loadImage}=require('@napi-rs/canvas');
+(async()=>{
+ const host=fs.readFileSync('dist/index.html','utf8'),code=host.slice(host.indexOf('const FOLLOWER_SIDE ='),host.indexOf('function drawCrew(p)'));
+ const map=JSON.parse(code.match(/const FOLLOWER_SIDE = (.*);/)[1]);
+ const canvas=createCanvas(720,530),ctx=canvas.getContext('2d');ctx.fillStyle='#dce9ee';ctx.fillRect(0,0,720,530);
+ const ims={};for(const [id,def] of Object.entries(map)){if(!ims[def.sheet])ims[def.sheet]=await loadImage('dist/'+def.sheet);const im=ims[def.sheet];
+ assert.ok(fs.readFileSync('dist/sw.js','utf8').includes('./'+def.sheet));
+ for(const [x,y,w,h,ax] of def.frames){assert.ok(w>0&&h>0&&ax>0&&ax<w&&x>=0&&y>=0&&x+w<=im.width&&y+h<=im.height,id)}
+ assert.equal(def.frames.length,id==='caleb'?3:id==='caleb-ski'?1:5,id);
+ }
+ const sandbox={ctx,area:'schoolApproach',player:{facing:'r'},performance:{now:()=>0},Image:function(){},readyImage:im=>!!im,isMountainHub:()=>sandbox.area==='raySummit',handleTowWithOllie:false,calebRide:{phase:'following'},camFollowing:()=>true,brettIsFollowing:()=>true,ollieWalking:()=>true,aubinWalkPosition:()=>({area:sandbox.area})};
+ const c=vm.createContext(sandbox);vm.runInContext(code,c);c.ims=ims;vm.runInContext('Object.assign(followerSideArt,ims)',c);
+ function setArea(area){sandbox.area=area;vm.runInContext('followerMotion.clear();followerMotionArea=null',c)}
+ function pose(id,x,t,y=100){return c.followerPose({motionId:id,x,y},t)}
+ assert.equal(c.followerActorId({type:'crew',who:'rob'}),'rob');assert.equal(c.followerActorId({type:'cam'}),'cam');assert.equal(c.followerActorId({type:'rj-farewell',leaving:true}),'rj');assert.equal(c.followerActorId({type:'rj-mom'}),null);assert.equal(c.followerActorId({type:'kelly'}),null);assert.equal(c.followerActorId({type:'aubin'}),'aubin');
+ let i=0;
+ for(const id of Object.keys(map).filter(x=>x!=='caleb-ski')){
+  setArea('schoolApproach');let p=pose(id,40,0);assert.equal(p.frame,0);assert.equal(p.mode,'stand');
+  p=pose(id,42,30);assert.equal(p.frame,1);assert.equal(p.side,1);assert.equal(p.mode,'walk');
+  for(let t=60;t<=330;t+=30)p=pose(id,42+t/40,t);
+  assert.equal(p.frame,2,id);
+  p=pose(id,39,350);assert.equal(p.side,-1);
+  p=pose(id,39,600);assert.equal(p.frame,0);assert.equal(p.moving,false);assert.equal(p.side,-1);
+  p=pose(id,110,620);assert.equal(p.mode,'stand');assert.equal(p.side,1);
+  const x=50+(i%4)*170,y=100+Math.floor(i/4)*160;i++;
+  // Render direct world frames at 2x raster, on a snow-colored surface, not pre-shrunken files.
+  ctx.save();ctx.translate(x-30,y-75);ctx.scale(2,2);
+  setArea('schoolApproach');assert.equal(c.drawFollowerSide({motionId:id,x:15,y:34},0),true);assert.equal(c.drawFollowerSide({motionId:id,x:17,y:34},30),true);
+  ctx.restore();
+  setArea('raySummit');p=pose(id,40,0);
+  assert.equal(p.mode,id==='caleb'?'ski':'glide');
+  p=pose(id,42,30);assert.equal(p.mode,id==='caleb'?'ski':'scooch');assert.equal(p.frame,id==='caleb'?0:3);
+  for(let t=60;t<=310;t+=30)p=pose(id,42+t/40,t);
+  assert.equal(p.frame,id==='caleb'?0:4);
+  ctx.save();ctx.translate(x+30,y-75);ctx.scale(2,2);setArea('raySummit');assert.equal(c.drawFollowerSide({motionId:id,x:15,y:34},0),true);ctx.restore();
+  ctx.fillStyle='#203147';ctx.font='14px sans-serif';ctx.fillText(id,x-30,y+15);
+ }
+ assert.ok(host.includes('motionId:followerActorId(e)'));assert.ok(host.includes('if(drawFollowerSide(p))continue;'));
+ const png=canvas.toBuffer('image/png');if(process.env.MOTION_QA)fs.writeFileSync(process.env.MOTION_QA,png);
+ console.log('PASS all 11 follower motion sets, Caleb ski-only, left/right, walk and snow cycles, stop/teleport/area resets, original PNG bounds/caching and actual 2x raster rendering');
+})().catch(e=>{console.error(e);process.exitCode=1});

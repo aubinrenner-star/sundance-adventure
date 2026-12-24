@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const src=fs.readFileSync('dist/index.html','utf8');
+const fn=src.slice(src.indexOf('function handleParkMessage(e){'));
+const branch=fn.slice(fn.indexOf("if(m.type==='sundance-park-loadout')"),fn.indexOf("if(m.type==='sundance-park-ipod')"));
+const c=vm.createContext({downhillProgress:{learned:['ollie','helicopter','tripod'],slots:['ollie',null,null,null]},saveProgress:()=>true});
+const send=slots=>{c.m={type:'sundance-park-loadout',slots};vm.runInContext('(()=>{'+branch+'})()',c);return JSON.stringify(c.downhillProgress.slots)};
+assert.equal(send(['helicopter','tripod']),'["helicopter","tripod",null,null]');
+for(const bad of [['indy'],['ollie','ollie'],[],['ollie','a','b','c','d'],null])assert.equal(send(bad),'["helicopter","tripod",null,null]','rejects '+bad);
+assert.match(fs.readFileSync('dist/terrain-park/park.js','utf8'),/sundance-park-loadout/);
+console.log('PASS terrain park remembers the chosen tricks; unlearned or malformed picks are ignored');

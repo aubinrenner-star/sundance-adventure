@@ -298,3 +298,20 @@ Testing status: engine behaviour is tested with generated tones in Node and desk
 | SIMILAR-MUSIC-59 | undefined | Related Picks |
 | SIMILAR-MUSIC-60 | undefined | Related Picks |
 | SIMILAR-MUSIC-61 | undefined | Related Picks |
+
+## Locker scene — user-supplied December 24
+- Locker search: LOCKER-MUSIC-01 Rummaging (original uploaded file); Polaroid close-up: LOCKER-MUSIC-02 Smooth Polaroid (original uploaded file). Return to area music on B/close/menu.
+- LOCKER-SFX-01–10 are the split clips supplied in the locker audio patch: dial, wrong code, unlock, open, close, paper, clothes, ski clack, wallet, Bag. All respect existing audio and call-safe settings.
+
+## Outfit — user-supplied December 24
+- OUTFIT-MUSIC-01 Tiptoe: underdressed wardrobe and outdoor walking, stops when dressed; never overrides lift, lesson, or minigame music. Exact uploaded track.
+- OUTFIT-SFX-01–08 are separated user-supplied hanger, cloth, boots, board, snap, take-off, ta-da and caught clips. Only play on valid interactions; no repetitive wardrobe warning popup.
+
+### Aubin gag effects (user-supplied patch)
+- moon-1 – slide whistle
+- moon-2 – womp womp
+- moon-3 – ba dum tss
+
+### Additional supplied effects
+- eat, sip and card: new action cues. Indoor chatter quietly accompanies Creekside, Deli and Owl Bar.
+Existing music, murmurs and binding audio are retained.

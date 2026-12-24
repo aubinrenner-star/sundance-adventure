@@ -16,7 +16,9 @@ const SundanceLiftRide = (() => {
     blakeFallback: load(root + 'blake-seated-rear-fallback.png'),
     cam: load(root + 'cam-seated-rear.png'),
     brett: load(root + 'brett-seated-rear.png'),
-    kelsie: load('assets/characters/standing/kelsie-seated.png'),
+    childrenRear: load(root + 'children-seated-rear.png'),
+    menRear: load(root + 'men-seated-rear.png'),
+    womenRear: load(root + 'women-seated-rear.png'),
     back: load(root + 'chair-frame-back.png'),
     front: load(root + 'chair-frame-front.png'),
     midway: load(root + 'midway-station-sign.png'),
@@ -274,35 +276,61 @@ const SundanceLiftRide = (() => {
     if (equipped?.all_mountain_snowboard) return assets.all_mountain_snowboard;
     return equipped?.board === false ? null : assets.board;
   }
-  const companionImages = new Map();
-  function companionArt(desc) {
-    if (!desc) return null;
-    if (desc.id==='kelsie'||desc==='kelsie')return assets.kelsie;
-    if (desc.image && typeof desc.image === 'object') return desc.image;
-    const src = desc.png || desc.src || (typeof desc.image === 'string' ? desc.image : '');
-    if (src) {
-      if (!companionImages.has(src)) companionImages.set(src, load(src));
-      return companionImages.get(src);
-    }
-    if(desc.id==='brett'||desc==='brett')return assets.brett;
-    return desc.id === 'cam' || desc === 'cam' ? assets.cam : null;
+  // Original approved rear artwork, each source crop registered to its own gear.
+  const companionCrops = {
+    ollie:['childrenRear',303,260,314,669,22],
+    rj:['childrenRear',898,149,350,786,25],
+    caleb:['menRear',231,15,377,698,27],
+    rob:['menRear',866,11,439,672,26],
+    tom:['menRear',1534,14,435,669,26],
+    kasey:['womenRear',127,16,499,699,26],
+    kenzie:['womenRear',828,53,501,661,26],
+    kelsie:['womenRear',1545,52,503,662,26],
+  };
+  function passengerId(desc){return typeof desc==='string'?desc:desc?.id}
+  function passengerReady(id){return companionCrops[id]?ready(assets[companionCrops[id][0]]):['cam','brett'].includes(id)&&ready(assets[id])}
+  function passengerList(options){
+    const ids=[passengerId(options.companion),...(Array.isArray(options.companions)?options.companions.map(passengerId):[])];
+    return [...new Set(ids)].filter(id=>Object.hasOwn(companionCrops,id)||id==='cam'||id==='brett');
   }
-  function chair(ctx, cx, y, equipped, spriteRenderer, companion) {
+  function drawPassenger(ctx,id,cx,top,maxWidth=18){
+    const cell=companionCrops[id];
+    if(cell){const [key,sx,sy,sw,sh,h]=cell,im=assets[key];if(!ready(im))return false;
+      const scale=Math.min(h/sh,maxWidth/sw),dw=Math.round(sw*scale),dh=Math.round(sh*scale);
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(im,sx,sy,sw,sh,Math.round(cx-dw/2),Math.round(top+(id==='ollie'?40:id==='rj'?42:43)-dh),dw,dh);return true;
+    }
+    // Cam and Brett's existing approved compact rear seats.
+    return pic(ctx,assets[id],Math.round(cx-6),top+18,12,22);
+  }
+  function chairWidth(count){return count<=2?40:count===3?56:72}
+  function seatCenter(cx,width,count,i){return count===1?cx:cx-width/2+10+i*(width-20)/(count-1)}
+  function extraChair(ctx,cx,top,ids){
+    if(!ids.length||!ready(assets.back)||!ready(assets.front))return;
+    const w=chairWidth(ids.length);
+    pic(ctx,assets.back,cx-w/2,top,w,48);
+    ids.forEach((id,i)=>drawPassenger(ctx,id,seatCenter(cx,w,ids.length,i),top,17));
+    pic(ctx,assets.front,cx-w/2,top,w,48);
+  }
+  function chair(ctx, cx, y, equipped, spriteRenderer, companions) {
     const x = cx - 20, top = Math.round(y);
     const rear = spriteRenderer?.composite?.('n-idle', equipped || {});
-    const passenger = companionArt(companion);
-    if (ready(passenger) && ready(assets.back) && ready(assets.front)) {
-      // A single open-frame chair, two distinct seated riders. Keep a genuine
-      // transparent center gap and keep their boards separate.
-      pic(ctx,assets.back,x,top,40,48);
+    const passengers = companions.filter(passengerReady);
+    if (passengers.length && ready(assets.back) && ready(assets.front)) {
+      const own=passengers.slice(0,3),count=1+own.length,width=chairWidth(count);
+      // A following chair carries the remaining visible crew. Any further
+      // passengers travel on the next chair, beyond this camera's viewport.
+      extraChair(ctx,cx,top+55,passengers.slice(3,7));
+      pic(ctx,assets.back,cx-width/2,top,width,48);
+      const rider=seatCenter(cx,width,count,0);
       ctx.imageSmoothingEnabled=false;
       if (rear) {
-        ctx.drawImage(rear,12,0,40,39,x+4,top+14,15,16);
-        ctx.drawImage(rear,20,35,25,22,x+5,top+28,14,11);
-        pic(ctx,gearBoard(equipped),x-1,top+1,24,43);
-      } else pic(ctx,assets.blakeFallback,x-1,top+5,24,43);
-      if(passenger===assets.cam||passenger===assets.brett)pic(ctx,passenger,x+23,top+18,12,22);else pic(ctx,passenger,x+22,top+15,14,27);
-      pic(ctx,assets.front,x,top,40,48);
+        ctx.drawImage(rear,12,0,40,39,Math.round(rider-7),top+14,15,16);
+        ctx.drawImage(rear,20,35,25,22,Math.round(rider-6),top+28,14,11);
+        pic(ctx,gearBoard(equipped),rider-12,top+1,24,43);
+      } else pic(ctx,assets.blakeFallback,rider-12,top+5,24,43);
+      own.forEach((id,i)=>drawPassenger(ctx,id,seatCenter(cx,width,count,i+1),top,count===4?16:18));
+      pic(ctx,assets.front,cx-width/2,top,width,48);
       return;
     }
     // Rebuild the approved open frame with the exact native rear torso,
@@ -349,7 +377,7 @@ const SundanceLiftRide = (() => {
     // Keep exactly the same chair at a fixed viewpoint; the terminal passes
     // behind it as the rider ascends after choosing to stay aboard.
     const bob = (phase.includes('midway') || phase==='summit' || phase==='reds-base' || phase.endsWith('-arrival')) || elapsed===0 || elapsed>=duration ? 0 : Math.round(Math.sin(pose.worldMs / 1000));
-    chair(ctx, 80, pose.chairY + bob, options.equipped, options.spriteRenderer, options.companion);
+    chair(ctx, 80, pose.chairY + bob, options.equipped, options.spriteRenderer, passengerList(options));
     if (typeof options.dizzyDrawer === 'function') options.dizzyDrawer(80, pose.chairY - 2);
     ctx.restore();
     return true;

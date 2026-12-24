@@ -7,7 +7,7 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
 
 let p=boot(),r=p.run;
 r("gotReady=true;saveFlag('sundance-v10-ready');coins=17;enter('ticketApproach',67,165);saveProgress()");
-assert.equal(r('nearest().type'),'shuttle');r('select()');assert.equal(r('screen'),'choice');assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(q=>q.label))')),['East Village','Jake’s','Leave']);
+assert.equal(r('nearest().type'),'shuttle');r('select()');assert.equal(r('screen'),'choice');assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(q=>q.label))')),['East Village','Jake’s']);
 r('cursor=1;select()');assert.equal(r('area'),'ticketApproach');assert.equal(r('pendingTravel'),null);assert.match(r('dialogue[0]'),/valid lift pass/);r('select();cursor=0;select()');
 assert.equal(r('pendingTravel.to'),'landmarks');r('advanceTravel(1300)');assert.equal(r('area'),'landmarks');assert.equal(r('coins'),17);assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('nearest().type'),'shuttle');
 p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('area'),'landmarks');assert.equal(r('nearest().type'),'shuttle');

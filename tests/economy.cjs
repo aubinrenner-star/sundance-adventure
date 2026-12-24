@@ -60,21 +60,21 @@ console.log('PASS armed wax consumed on first run start only');
 // Walk-up bench: usable reach, independent services, no duplicate or failed-save charge.
 reset();run("enter('rentals',149,181);player.facing='d';coins=3;bindingTuneArmed=false;equipped.board=true;equipped.bindings=true");
 assert.equal(run("nearest()?.type"),'tuneBench');assert.equal(run('valid(149,181)'),true);assert.equal(run('valid(149,199)'),false);
-run('select()');assert.equal(run("responses[0].label"),'Wax base');assert.equal(run("responses[1].label"),'Use item');assert.equal(run("responses[2].label"),'Tighten bindings · 1 coin');
-run('cursor=2;select()');assert.equal(run('screen'),'tune-work');assert.equal(run('coins'),3);assert.equal(run('bindingTuneArmed'),false);assert.match(run('tuneWorkHTML()'),/four screws/);
+run('select()');assert.equal(run("responses[0].label"),'Wax Base');assert.equal(run("responses[1].label"),'Tighten bindings');
+run('cursor=1;select()');assert.equal(run('screen'),'tune-work');assert.equal(run('coins'),3);assert.equal(run('bindingTuneArmed'),false);assert.match(run('tuneWorkHTML()'),/four screws/);
 run('select();change("r");select()');assert.equal(run('coins'),3);assert.equal(run('bindingTuneArmed'),false);
 run('back()');assert.equal(run('screen'),'choice');assert.equal(run('tuneWork'),null);assert.equal(run('coins'),3);
-run('cursor=2;select();select();select();select()');assert.equal(run('coins'),3);assert.equal(run('bindingTuneArmed'),false);assert.match(run('tuneWorkHTML()'),/✓/);
-run('select()');assert.equal(run('coins'),2);assert.equal(run('bindingTuneArmed'),true);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).bindingTuneArmed,true);
-assert.equal(run('benchBindings()'),false);assert.equal(run('coins'),2);
-run("purchased.pocket_wax=true;benchWax()");assert.equal(run('coins'),2);assert.equal(run('waxArmed'),true);assert.equal(run("!!purchased.pocket_wax"),false);
+run('cursor=1;select();select();select();select()');assert.equal(run('coins'),3);assert.equal(run('bindingTuneArmed'),false);assert.match(run('tuneWorkHTML()'),/✓/);
+run('select()');assert.equal(run('coins'),3);assert.equal(run('bindingTuneArmed'),true);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).bindingTuneArmed,true);
+assert.equal(run('benchBindings()'),false);assert.equal(run('coins'),3);
+run("purchased.pocket_wax=true;benchWax()");assert.equal(run('coins'),3);assert.equal(run('waxArmed'),true);assert.equal(run("!!purchased.pocket_wax"),false);
 run("benchRun={wax:true,bindingTune:false,started:false};beginDownhillGear(benchRun)");assert.equal(run('waxArmed'),false);assert.equal(run('bindingTuneArmed'),true,'ski run does not consume binding tune');
 run("benchRun={wax:false,bindingTune:true,started:false};beginDownhillGear(benchRun)");assert.equal(run('bindingTuneArmed'),false);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).bindingTuneArmed,false);
 run("coins=1;bindingTuneArmed=false;equipped.board=true;equipped.bindings=true");const tuneSet=ctx.localStorage.setItem;ctx.localStorage.setItem=()=>{throw new Error('full')};assert.equal(run('benchBindings()'),false);ctx.localStorage.setItem=tuneSet;assert.equal(run('coins'),1);assert.equal(run('bindingTuneArmed'),false);
 console.log('PASS walk-up bench menu, wax/tune independence, save, consumption, failed-save rollback');
 
 // Wax interaction completes all four areas, rather than charging on menu selection.
-run("coins=2;waxArmed=false;bindingTuneArmed=false;area='rentals';equipped.board=true;equipped.bindings=true;purchased.pocket_wax=true;basis.pocket_wax=3;tuneBenchMenu();cursor=1;select();cursor=0;select()");
+run("coins=2;waxArmed=false;bindingTuneArmed=false;area='rentals';equipped.board=true;equipped.bindings=true;purchased.pocket_wax=true;basis.pocket_wax=3;tuneBenchMenu();cursor=0;select()");
 assert.equal(run('screen'),'tune-work');assert.match(run('tuneWorkHTML()'),/four wax sections/);assert.match(run('tuneWorkHTML()'),/Uses one Pocket Wax when finished/);assert.doesNotMatch(run('tuneWorkHTML()'),/1 coin when finished/);
 run('select();select();change("l");select()');assert.equal(run('coins'),2);assert.equal(run('waxArmed'),false);
 run('change("r");select();select()');assert.equal(run('coins'),2);assert.equal(run('waxArmed'),true);assert.equal(run('tuneWork'),null);assert.equal(run('!!purchased.pocket_wax'),false);

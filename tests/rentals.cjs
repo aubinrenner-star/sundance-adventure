@@ -70,9 +70,9 @@ assert.equal(R.ride(stats,{},true,false,{package:'stomp',active:true,ids:[]}).sp
 assert.equal(R.ride(stats,{},false,true,{package:'stomp',active:true,ids:[]}).landing,175);
 assert.deepEqual(R.ride(stats,all,false,false,null),stats(all,false,false));ok('package stats apply, no stacking, unchanged without a rental');
 // counter menu through the real dialogue
-fresh();run('rentalCounter()');assert.deepEqual(JSON.parse(run('JSON.stringify(responses.map(r=>r.label))')),['Ski setup','Snowboard setup','Only what I need','Leave']);
+fresh();run('rentalCounter()');assert.deepEqual(JSON.parse(run('JSON.stringify(responses.map(r=>r.label))')),['Ski setup','Snowboard setup','Only what I need']);
 run('responses[1].action();responses[1].action();responses[0].action()');assert.ok(run('dialogue[0]').includes('4 coins'));run('var yes=responses[0].action;yes();yes()');assert.equal(run('coins'),16);assert.equal(run('rental.package'),'treasure');
-run('close();rentalCounter()');assert.deepEqual(JSON.parse(run('JSON.stringify(responses.map(r=>r.label))')),['My rental','Return rental','Leave']);run('responses[1].action()');assert.equal(run('rental'),null);ok('counter menu: browse, rent once, inspect, return');
+run('close();rentalCounter()');assert.deepEqual(JSON.parse(run('JSON.stringify(responses.map(r=>r.label))')),['My rental','Return rental']);run('responses[1].action()');assert.equal(run('rental'),null);ok('counter menu: browse, rent once, inspect, return');
 console.log(n+' rental checks passed');
 // What child games receive includes rented pieces.
 {fresh();run("rentalRent('cruiser','ski')");const got=JSON.parse(run('JSON.stringify(wornIds())'));for(const id of ['shop_skis','ski_boots','ski_helmet','ski_poles','jacket'])assert.ok(got.includes(id),id);assert.ok(!got.includes('board'));assert.ok(run('statusHTML()').includes('RENTED'));console.log('PASS rented gear reaches the runs and the status page')}

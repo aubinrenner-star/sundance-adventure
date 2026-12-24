@@ -17,14 +17,16 @@ const SundanceSprites = (() => {
    for(const [id,n] of Object.entries(names)){const rule=layerRules[n];if(eq[id]&&rule.drawIn.includes(kind))active.set(rule.slot,n)}
    return slotOrder.map(slot=>slot==='base'?'base':active.get(slot)).filter(Boolean)
  }
+ function underwearId(eq){return eq?.['gift-panties']?'gift-panties':eq?.['gift-boxers']?'gift-boxers':''}
+ function paintUnderwear(g,frame,eq){const id=underwearId(eq);if(!id)return;const d=g.getImageData(0,0,64,64),p=d.data,rows=frame.index===0?[34,41]:[36,45],ramp=id==='gift-panties'?[[103,31,54],[158,45,76],[211,78,109]]:[[26,38,65],[44,67,111],[78,103,154]];for(let y=rows[0];y<=rows[1];y++)for(let x=24;x<=40;x++){const i=(y*64+x)*4,r=p[i],b=p[i+2],v=p[i+1];if(p[i+3]<200||Math.min(r,v,b)<185||Math.max(r,v,b)-Math.min(r,v,b)>45)continue;const rgb=ramp[y===rows[0]?0:Math.min(r,v,b)>244?2:1];p[i]=rgb[0];p[i+1]=rgb[1];p[i+2]=rgb[2]}g.putImageData(d,0,0)}
  function composite(key,eq){
    const frame=poses[key];if(!frame)return null;
-   const list=visible(key,eq),signature=key+'|'+list.join(',')+'|'+(globalThis.SundanceRentals?.lookKey()||'');
+   const list=visible(key,eq),signature=key+'|'+list.join(',')+'|'+underwearId(eq)+'|'+(globalThis.SundanceRentals?.lookKey()||'');
    if(cache.has(signature))return cache.get(signature);
    // Do not publish a partly loaded avatar, or sample neighboring cells.
    if(list.some(n=>!ready(layers[n])||layers[n].naturalWidth!==320||layers[n].naturalHeight!==256))return null;
    const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
-   for(const n of list)g.drawImage(globalThis.SundanceRentals?.paint(Object.keys(names).find(id=>names[id]===n),layers[n])||layers[n],...frame.rect,0,0,64,64);
+   for(const n of list){g.drawImage(globalThis.SundanceRentals?.paint(Object.keys(names).find(id=>names[id]===n),layers[n])||layers[n],...frame.rect,0,0,64,64);if(n==='base'&&!list.some(n=>layerRules[n]?.slot==='legs'))paintUnderwear(g,frame,eq)}
    if(cache.size>=192)cache.delete(cache.keys().next().value);
    cache.set(signature,c);return c
  }

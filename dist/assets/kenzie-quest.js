@@ -156,7 +156,7 @@ function kenzieTalk(){
  }
  if(!kenzieQuest.offered&&!kenzieSave({...kenzieQuest,offered:true}))return;
  kenziePages(['Blake: Hey, what’s going on?','Kenzie: I’m trying to plan our next Targhee trip, but getting everyone to agree on a date is turning into a nightmare.','Kenzie: Apparently we’re all adults with responsibilities now.','Kenzie: We’re going in January. I just need to find one day that works for everybody. Think you could help?'],
-  [{label:'Yeah, I’m on it.',action:kenzieAccept},{label:'Isn’t that what group texts are for?',action:kenzieGroupText},{label:'Not right now.',action:()=>kenziePages(['Kenzie: No worries. At this rate, we’ll be planning next January’s trip anyway.'])}]);
+  [{label:'Yeah, I’m on it.',action:kenzieAccept},{label:'Joke about group texts',said:'Isn’t that what group texts are for?',action:kenzieGroupText},{label:'Not right now.',action:()=>kenziePages(['Kenzie: No worries. At this rate, we’ll be planning next January’s trip anyway.'])}]);
 }
 function kenzieGroupText(){kenziePages(['Kenzie: Have you ever tried getting this group to make a decision in a group text?'],[{label:'Fair point. I’ll help.',action:kenzieAccept},{label:'Good luck with that.',action:close}])}
 function kenzieAccept(){
@@ -196,8 +196,8 @@ function kenzieIntercept(e){
  if(e.type==='kenzie'){kenzieTalk();return true}
  const id=kenzieFriendOf(e);if(!id)return false;
  if(Object.hasOwn(KENZIE_KIDS,id)){
-  if(kenzieQuest.stage!==1)return false;
-  return kenzieAfter(e,'Mention Targhee to '+e.name+'?','Mention Targhee',()=>kenziePages(KENZIE_KIDS[id]));
+  if(kenzieQuest.stage!==1||foundItems['targheeTold-'+id])return false;
+  return kenzieAfter(e,'Mention Targhee to '+e.name+'?','Mention Targhee',()=>{const key='targheeTold-'+id;foundItems[key]=true;if(!saveProgress()){delete foundItems[key];say(['Could not save. Try again.']);return}kenziePages(KENZIE_KIDS[id])});
  }
  const f=KENZIE_FRIENDS[id];
  if(kenzieQuest.stage===1){

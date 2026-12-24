@@ -20,7 +20,7 @@ function targhee(){for(let i=0;i<200&&r('!!kenziePending');i++){if(r("['dialog',
 function click(label){if(process.env.PAGED)for(let i=0;i<40&&r('dialogueMore()');i++)r('select()');const ix=r(`responses.findIndex(x=>x.label===${JSON.stringify(label)})`);assert.ok(ix>=0,label+' missing in '+r('JSON.stringify(responses.map(q=>q.label))'));r(`cursor=${ix};select()`)}
 function pages(){for(let i=0;i<20&&r("screen==='dialog'");i++)r('select()')}
 assert.equal(approach('kenzie'),'kenzie');r('select()');pages();click('Not right now.');pages();assert.equal(r('kenzieQuest.stage'),0);
-r('select()');pages();click('Isn’t that what group texts are for?');click('Fair point. I’ll help.');pages();assert.equal(r('kenzieQuest.stage'),1);
+r('select()');pages();click('Joke about group texts');r('select()');click('Fair point. I’ll help.');pages();assert.equal(r('kenzieQuest.stage'),1);
 assert.ok(r("knownQuests().some(q=>q.title===KENZIE_TITLE&&q.status==='Active')"));assert.equal(r('openKenzieCalendar()'),false);assert.ok(!r('downhillProgress.learned.includes("spin2160")'));
 for(const id of ['brett','cam','tom','kasey','rob','caleb','aubin','kelsie']){
  approach(id);r('select()');
@@ -40,3 +40,10 @@ console.log('PASS calendar D-pad, cancel, wrong date, failed-save rollback, corr
 r("kenzieQuest={offered:true,stage:1,asked:[],heard:[],date:null};robQuestStage=3;robDeparted=true;robTailgateState=3;camTripState='summit';brettQuest.phase='active';brettQuest.deckDeparturePending=false;calebRide={trail:'jamies',phase:'waiting',finish:null};kelsieOuting=1");
 for(const id of ['rob','cam','brett','caleb','kelsie']){approach(id);assert.equal(r('kenzieFriendOf(nearest())'),id);console.log('PASS availability during other quest: '+id)}
 console.log('PASS complete actual Kenzie quest host flow');
+
+// Targhee children hear it once, without repeating on a reload or losing the chance after failed save.
+r("close();kenzieQuest={offered:true,stage:1,asked:[],heard:[],date:null};delete foundItems['targheeTold-ollie'];kenzieAfter=(e,q,label,action)=>{action();return true}");
+failProgress=true;assert.equal(r("kenzieIntercept({type:'ollie-kid',name:'Ollie'})"),true);failProgress=false;assert.equal(r("!!foundItems['targheeTold-ollie']"),false);
+assert.equal(r("kenzieIntercept({type:'ollie-kid',name:'Ollie'})"),true);assert.equal(r("!!foundItems['targheeTold-ollie']"),true);assert.equal(r("kenzieIntercept({type:'ollie-kid',name:'Ollie'})"),false);
+p=boot();r=p.run;assert.equal(r("!!foundItems['targheeTold-ollie']"),true);assert.equal(r("kenzieIntercept({type:'ollie-kid',name:'Ollie'})"),false);
+assert.equal(r("voiceOf('Two groups are waiting. Go grab a lesson.')"),'Kelly');console.log('PASS Targhee child persistence, save rollback and distinct name tag');

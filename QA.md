@@ -51,4 +51,3 @@ See Review/INTEGRATION-174.md. Baseline 76/76; integrated 80/80 plus separately 
 
 ## Build 175
 Browser-observed old URL save loss, repaired and retested with dummy save; actual staged Flathead boarding, correct ride label, terminal dwell and automatic unload. Test suite includes legacy-preview-safety.cjs plus expanded terminal/reload tests. See Review/BUILD-175.md.
-Full bash scripts/check.sh exited 0 across 82 test files.

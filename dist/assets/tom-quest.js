@@ -27,6 +27,7 @@ function tomPages(lines,choices=[],done=close){
 const tomAsk=(lines,answers)=>tomPages(lines,answers.map(([label,action])=>({label,action})));
 function tomTalk(){
  const q=tomQuest;
+ if(q.stage===3&&!foundItems.tomIndyTaught)return tomIndyLesson();
  if(q.stage===3&&typeof banterChat==='function'&&banterChat('tom',tomTalk))return;
  if(q.stage===3)return tomPages(['Tom: Next time,|I’m going first again.'],(typeof localReplayOptions==='function'?localReplayOptions(['tom-goes-first'],tomTalk):[]));
  if(q.stage===2)return tomRideOffer(['Tom: Ready for that run?','Tom: I’ll go first.']);
@@ -82,7 +83,19 @@ function tomFinishRace(r,outcome){
  if(outcome==='rescued'&&tomQuest.stage===2){screen='world';say(['Could not save the finish. Ride it again.'],[],false,close,close);render();return false}
  if(tomQuest.stage!==3){close();render();return true}
  enter(TOM_BASE.area,TOM_BASE.blake.x,TOM_BASE.blake.y);player.facing='r';saveLocation();
- tomPages(['Tom: Those K2s are toast.','Tom: Take my Rossignol Jib Saw.|Bindings are on it.'],[],close);render();return true;
+ tomPages(['Tom: Those K2s are toast.','Tom: Take my Rossignol Jib Saw.|Bindings are on it.'],[],tomIndyLesson);render();return true;
+}
+
+// Tom's parting gift. Talking to him again covers saves that finished before this, or a closed app.
+function tomIndyLesson(){
+ if(tomQuest.stage!==3||foundItems.tomIndyTaught){close();return}
+ tomPages(['Tom: One more thing, man.','Tom: You earned this one.|The Indy grab.','Tom: Pop off the jump, tuck your knees,|and grab between your feet.','Tom: Then let go before you land.|That part’s important.','Blake: Noted.'],[],tomTeachIndy);
+}
+function tomTeachIndy(){
+ if(tomQuest.stage!==3||foundItems.tomIndyTaught){close();return false}
+ const before=JSON.parse(JSON.stringify(downhillProgress));foundItems.tomIndyTaught=true;normalizeDownhillSlots();
+ if(!saveProgress()){delete foundItems.tomIndyTaught;downhillProgress=before;say(['Could not save the trick. Talk to Tom to try again.'],[],false,close,close);return false}
+ ding('trick-learned');queueNotice('New Trick: Indy Grab','Pick it before your next run','star');close();return true;
 }
 
 // --- Tom in the world ---

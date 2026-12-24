@@ -23,20 +23,20 @@ const wait=ms=>new Promise(f=>setTimeout(f,ms)),shots=process.env.SHOTS;
  await go('jakesUpper',200,120,'d');
  assert.equal(await run(`(()=>{const seen=new Set(),q=[[Math.round(player.x),Math.round(player.y)]];while(q.length){const[x,y]=q.shift();if(Math.hypot(x-CALEB_SPOT.x,y-CALEB_SPOT.y)<=18)return true;for(const[a,b]of[[x+3,y],[x-3,y],[x,y+3],[x,y-3]]){const k=a+','+b;if(!seen.has(k)&&valid(a,b)){seen.add(k);q.push([a,b])}}}return false})()`),true,'Caleb reachable');
  const byCaleb=()=>go('jakesUpper',150,184,'u');
- const toChoice=async()=>{await tap('a');await say('Hey, Blake!');await tap('a');await say('Want to take a run?');await tap('a');await say('I still have to sort the rentals.');assert.deepEqual(await choices(),['I can cover for you.','Maybe later.'])};
+ const toChoice=async()=>{await tap('a');await say('Hey, Blake!');await tap('a');await say('Want to take a run?');await tap('a');await say('I still have to sort the rentals.');assert.deepEqual(await choices(),['Offer to cover','Maybe later.'])};
  await byCaleb();if(shots)await p.screenshot({path:shots+'/caleb.png'});
  // decline, then still available
  await toChoice();await tap('d');await tap('a');assert.equal(await text(),'world');assert.equal(await stage(),0);
  // B cancels on the last step without accepting
- await toChoice();await tap('a');await say('Really?');await tap('a');await say('Tell them you’re there for my shift.');await tap('b');assert.equal(await stage(),0);
+ await toChoice();await tap('a');await say('Blake: I can cover for you.');await tap('a');await say('Really?');await tap('a');await say('Tell them you’re there for my shift.');await tap('b');assert.equal(await stage(),0);
  // shop offers nothing before accepting
- await go('rentals',129,104,'u');await tap('a');assert((await choices()).includes('Buy Gear'));assert(!(await choices()).includes('I’m here for Caleb’s shift.'));await tap('b');
+ await go('rentals',129,104,'u');await tap('a');assert((await choices()).includes('Buy Gear'));assert(!(await choices()).includes('Cover Caleb’s shift'));await tap('b');
  // accept
- await byCaleb();await toChoice();await tap('a');await tap('a');assert.deepEqual(await choices(),['Deal.']);await tap('a');assert.equal(await stage(),1);
+ await byCaleb();await toChoice();await tap('a');await tap('a');await tap('a');assert.deepEqual(await choices(),['Deal.']);await tap('a');assert.equal(await stage(),1);
  assert((await notices()).includes('New Quest: Cover Caleb’s Shift'));
  await reload();assert.equal(await stage(),1,'reload after accept');assert.equal(await run("calebQuestRows()[0].status"),'Active');
  await byCaleb();await tap('a');await say('Tell them you’re there for my shift.');await tap('a');
- const toShop=async()=>{await go('rentals',129,104,'u');await tap('a');const c=await choices();assert(c.includes('I’m here for Caleb’s shift.'),JSON.stringify(c));assert(c.includes('Buy Gear'));await tap('a');for(let i=0;i<3;i++)await tap('a');assert.deepEqual(await choices(),['Start sorting','Not yet.'])};
+ const toShop=async()=>{await go('rentals',129,104,'u');await tap('a');const c=await choices();assert(c.includes('Cover Caleb’s shift'),JSON.stringify(c));assert(c.includes('Buy Gear'));await tap('a');for(let i=0;i<4;i++)await tap('a');assert.deepEqual(await choices(),['Start sorting','Not yet.'])};
  await toShop();if(shots)await p.screenshot({path:shots+'/shop.png'});await tap('d');await tap('a');assert.equal(await text(),'world');
  const start=async()=>{await toShop();await tap('a');await wait(900);const f=p.frames().find(f=>f.url().includes('rental-sort'));assert(f,'game frame');assert.equal(await run('calebSession&&calebSession.ready'),true);return f};
  const inGame=f=>f.evaluate(()=>state.phase);
@@ -56,7 +56,7 @@ const wait=ms=>new Promise(f=>setTimeout(f,ms)),shots=process.env.SHOTS;
  // a late duplicate result does nothing
  assert.equal(await run("finishRentalSort('complete')"),false);
  await reload();assert.equal(await stage(),2,'reload after sorting');
- await go('rentals',129,104,'u');await tap('a');assert((await choices()).includes('Buy Gear'));assert(!(await choices()).includes('I’m here for Caleb’s shift.'),'shift only once');await tap('b');
+ await go('rentals',129,104,'u');await tap('a');assert((await choices()).includes('Buy Gear'));assert(!(await choices()).includes('Cover Caleb’s shift'),'shift only once');await tap('b');
  // report back
  const before=await run('[coins,sunSpent,Object.keys(purchased).length]');
  await byCaleb();await tap('a');await say('Thanks, Blake!');assert.equal(await stage(),3);await tap('a');await say('Want to take that run?');await tap('a');assert.equal(await text(),'world');

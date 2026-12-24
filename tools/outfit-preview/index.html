@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Outfit preview</title>
+<style>body{font:13px monospace;background:#b9c9d0;margin:12px}fieldset{display:inline-block;vertical-align:top;border:1px solid #243752;margin:0 6px 6px 0}label{display:block}canvas{image-rendering:pixelated}figure{display:inline-block;margin:4px;text-align:center}button{font:inherit;margin-right:6px}h2{font-size:14px;margin:12px 0 4px}</style>
+<p>Developer tool. From the repository root run <code>python3 -m http.server</code> and open <code>/tools/outfit-preview/</code>. Nothing here ships in <code>dist</code>.</p>
+<div id="slots"></div><p><button id="random">Random outfit</button><button id="none">Nothing equipped</button><button id="save">Download contact sheet</button><label style="display:inline"><input type="checkbox" id="bare" checked> show unequipped as bare (untick to compare with the old behaviour)</label></p><p id="notes"></p><div id="out"></div>
+<script>window.DRINK_KINDS=['baileys','whiskey','beer','owl_red','owl_tequila_sunrise','owl_gin_tonic','owl_tom_collins','owl_whiskey_ginger','owl_ginger_ale'];window.SUNDANCE_SPRITE_ROOT='../../dist/';</script>
+<script src="../../dist/assets/sprites-v14.js"></script><script src="../../dist/assets/bare-layers.js"></script><script src="../../dist/assets/spin-outfit.js"></script>
+<script src="../../dist/terrain-park/park-outfit-manifest.js"></script><script src="../../dist/terrain-park/park-outfit.js"></script>
+<script>
+// Add a new item here after adding it to sprites-v14.js (and park/spin art).
+const SLOTS={Jacket:['jacket','insulated_jacket','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive'],Pants:['pants','blackpants','snow_pants'],Gloves:['gloves','riding_gloves'],Helmet:['helmet','ski_helmet'],Goggles:['goggles','ski_goggles'],Boots:['boots','snowboard_boots','ski_boots','loanerboots'],Board:['board','all_mountain_snowboard','splitboard'],Bindings:['bindings','snowboard_bindings'],Skis:['skis','shop_skis'],Poles:['ski_poles']};
+const BareModule=window.SundanceBare,pick={Jacket:'jacket',Pants:'pants',Gloves:'gloves',Boots:'boots',Board:'board',Bindings:'bindings'};
+const load=(src,ok,no)=>{const i=new Image();i.onload=()=>{ok&&ok();queue()};i.onerror=()=>{no&&no();note('Missing file: '+src);queue()};i.src=src;return i};
+const gaps=new Set(),note=t=>{gaps.add(t);document.querySelector('#notes').textContent=[...gaps].join(' | ')};
+const park=ParkOutfit.createCompositor(ParkOutfitManifest,{loadImage:(p,ok,no)=>load('../../dist/terrain-park/'+p,ok,no),canvasFactory:()=>document.createElement('canvas'),onGap:note});
+const spin=SundanceSpinOutfit.create('../../dist/downhill/assets/spin-outfits/',src=>load(src));
+let timer;function queue(){clearTimeout(timer);timer=setTimeout(render,150)}
+function equipment(){return Object.fromEntries(Object.values(pick).filter(Boolean).map(id=>[id,true]))}
+function figure(parent,label,image,w,h){const f=document.createElement('figure'),c=document.createElement('canvas');c.width=w;c.height=h;c.style.width=w*2+'px';const g=c.getContext('2d');g.imageSmoothingEnabled=false;if(image&&(image.naturalWidth||image.width))g.drawImage(image,0,0,w,h);else g.fillText('not ready',8,20);f.append(c,document.createElement('br'),label);parent.append(f)}
+function group(title){const h=document.createElement('h2');h.textContent=title;const d=document.createElement('div');document.querySelector('#out').append(h,d);return d}
+function render(){
+ window.SundanceBare=document.querySelector('#bare').checked?BareModule:undefined;const eq=equipment();document.querySelector('#out').textContent='';
+ let d=group('Overworld, ski and snowboard (every frame)');for(const p of Object.keys(SundanceSprites.poses))figure(d,p,SundanceSprites.composite(p,eq),64,64);
+ d=group('Terrain park');park.setEquipment(eq);for(const p of Object.keys(ParkOutfitManifest.poses)){const base=ParkOutfitManifest.poses[p];const fallback=document.createElement('canvas');fallback.width=112;fallback.height=120;let all=true;for(const s of base.order){if(!base.layers[s]||base.defaults[s]===null)continue;const i=load('../../dist/terrain-park/'+base.layers[s]);if(i.complete&&i.naturalWidth)fallback.getContext('2d').drawImage(i,0,0);else all=false}figure(d,p,park.draw(p,all?fallback:null),112,120)}
+ d=group('Downhill spins');for(const p of ['back360','spin2160'])figure(d,p,spin.draw(p,eq,null)||null,80,80);
+ note('Downhill action, Tame Dog and Tripod frames are dressed inside downhill/game.js: use tools/outfit-preview/sheets.cjs for those.');
+}
+const box=document.querySelector('#slots');for(const[slot,ids]of Object.entries(SLOTS)){const f=document.createElement('fieldset');f.innerHTML='<legend>'+slot+'</legend>';for(const id of ['',...ids]){const l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name=slot;r.value=id;r.checked=(pick[slot]||'')===id;r.onchange=()=>{pick[slot]=id;render()};l.append(r,id||'(none)');f.append(l)}box.append(f)}
+function choose(fn){for(const[slot,ids]of Object.entries(SLOTS)){pick[slot]=fn(ids);document.querySelector('input[name="'+slot+'"][value="'+pick[slot]+'"]').checked=true}render()}
+document.querySelector('#random').onclick=()=>choose(ids=>['',...ids][Math.floor(Math.random()*(ids.length+1))]);
+document.querySelector('#none').onclick=()=>choose(()=>'');document.querySelector('#bare').onchange=render;
+document.querySelector('#save').onclick=()=>{const cs=[...document.querySelectorAll('#out canvas')],W=120,H=128,C=8,o=document.createElement('canvas');o.width=W*C;o.height=Math.ceil(cs.length/C)*H;const g=o.getContext('2d');g.fillStyle='#b9c9d0';g.fillRect(0,0,o.width,o.height);cs.forEach((c,i)=>g.drawImage(c,(i%C)*W,Math.floor(i/C)*H));const a=document.createElement('a');a.href=o.toDataURL();a.download='outfit-sheet.png';a.click()};
+render();setTimeout(render,1500);
+</script>
