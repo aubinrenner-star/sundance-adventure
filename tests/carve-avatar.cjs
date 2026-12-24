@@ -10,7 +10,14 @@ const root=path.resolve(__dirname,'../dist');
  let base=new Map();for(const k of Object.keys(poses)){assert.deepEqual(fs.readFileSync(path.join(root,'carve-runner',k+'.png')),fs.readFileSync(path.join(root,'terrain-park/assets',k+'.png')));base.set(k,await loadImage(path.join(root,'carve-runner',k+'.png')));assert.equal(comp.draw(k,base.get(k)),base.get(k))}
  comp.setEquipment({insulated_jacket:true,blackpants:true,riding_gloves:true,snowboard_boots:true,snowboard_bindings:true,splitboard:true,ski_helmet:true,ski_goggles:true});
  for(const k of Object.keys(poses)){let out=comp.draw(k,base.get(k));assert.notEqual(out,base.get(k));assert.equal(out.width,112);assert.equal(out.height,120)}
+ // Use the already-approved bare clothing layer helper and the real four rear PNGs.
+ globalThis.SundanceBare=require(path.join(root,'assets/bare-layers.js'));
+ const outfit={jacket:true,blackpants:true,gloves:true,boots:true,board:true,bindings:true,helmet:true,goggles:true};
+ comp.setEquipment(outfit);
+ const clothed=Object.fromEntries(Object.keys(poses).map(k=>[k,comp.draw(k,base.get(k)).toBuffer('image/png')]));
+ comp.setEquipment({...outfit,jacket:false,gloves:false});
+ for(const k of Object.keys(poses)){const pic=comp.draw(k,base.get(k));assert.notDeepEqual(pic.toBuffer('image/png'),clothed[k],k+' bare layer must differ');assert.equal(pic.width,112);}
  assert.deepEqual(gaps,[]);assert.equal(comp.readiness().ready,true);
- let html=fs.readFileSync(path.join(root,'carve-runner/index.html'),'utf8');for(const p of ['../terrain-park/park-outfit-manifest.js','../terrain-park/park-outfit.js'])assert.ok(html.includes(p));assert.ok(html.includes('rearOutfit?.draw(rearOutfitPoses[kind],im)'));
+ let html=fs.readFileSync(path.join(root,'carve-runner/index.html'),'utf8');for(const p of ['../terrain-park/park-outfit-manifest.js','../terrain-park/park-outfit.js','../assets/bare-layers.js'])assert.ok(html.includes(p));assert.ok(html.includes('rearOutfit?.draw(rearOutfitPoses[kind],im)'));
  console.log('PASS Carve exact original rear sprite hashes in all four poses; real PNG upgraded clothes, helmet, goggles, board compose without gaps; standalone no-save uses original.');
 })().catch(e=>{console.error(e);process.exitCode=1});

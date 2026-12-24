@@ -38,7 +38,7 @@ function verifySaveReload(expected){
  assert.equal(run('currentMapMarker().join(",")'),run("mountainHub('redsSummit').mapAnchor.join(',')"));
 }
 // No pass/gear needed for summit amenities: enter through same move() used by D-pad.
-run("gotReady=true;Object.keys(equipped).forEach(k=>equipped[k]=false);enter('redsSummit',200,120);villageReturn={area:'schoolApproach',x:344,y:105}");const vr=run('JSON.stringify(villageReturn)');
+run("gotReady=true;Object.keys(equipped).forEach(k=>equipped[k]=false);equipped.jacket=true;equipped.blackpants=true;saveGear();enter('redsSummit',200,120);villageReturn={area:'schoolApproach',x:344,y:105}");const vr=run('JSON.stringify(villageReturn)');
 assert.equal(run('scenes.bearclawInterior.w'),240);assert.equal(run('scenes.bearclawDeck.h'),176);
 walkTo(93,99);run('move(0,-1,15)');finishTravel('bearclawInterior');
 assert.equal(run('JSON.stringify(villageReturn)'),vr);
@@ -97,9 +97,9 @@ console.log('PASS Bearclaw prices and food Bag; authenticated Nacho order, no ch
 // Brett's opening dialogue and explicit Deal gate are live.
 run("enter('bearclawDeck',100,100);talk({type:'brett'})");
 assert.match(run('dialogue[0]'),/^Hey, Diva!/);
-run('select()');assert.match(run('responses[1].label'),/Tame Dog/);
-run('responses[1].action()');
-assert.match(run('dialogue[0]'),/cartwheel flip/);run('select()');assert.match(run('dialogue[0]'),/beer is on me/);run('select()');assert.match(run('dialogue[0]'),/Diva/);run('select()');assert.match(run('dialogue[0]'),/owe me a beer/);run('select()');assert.match(run('dialogue[0]'),/one of my lessons/);
+run('select()');assert.equal(run('responses[0].label'),'Tell me the challenge.');
+run('responses[0].action()');
+assert.match(run('dialogue[0]'),/beer is on me/);run('select()');assert.match(run('dialogue[0]'),/queen/);run('select()');assert.match(run('dialogue[0]'),/owe me a beer/);run('select()');assert.match(run('dialogue[0]'),/one of my lessons/);assert.equal(run('responses[0].label'),'Deal. Accept challenge.');
 assert.equal(run('downhillProgress.learned.includes("tamedog")'),false);
 run('responses[1].action()');
 assert.equal(run('screen'),'world');

@@ -47,3 +47,19 @@ r("chairDisembark('flatheadUpper',184,120)");assert.equal(r('camTripState'),'lif
 r("enter('schoolApproach',294,262);close();camWorldEntities(entities)");
 assert.equal(r('camTripState'),'summit');assert.equal(r('camDitched'),false);
 console.log('PASS Cam boards Flathead, persists on reload, follows at the upper station, and waits at Mandan if Blake returns to village');
+
+// Cam should not be drawn through a solid object while catching up to Blake.
+r("clear();enter('schoolApproach',326,104);camTripState='lift';delete foundItems.camDeparted");
+let collision=r(`(()=>{for(const o of obstacles)for(let x=o.x-8;x<o.x+o.w+8;x+=2)for(let y=o.y-8;y<o.y+o.h+8;y+=2){if(!valid(x,y))continue;for(let dx=-40;dx<=40;dx+=4)for(let dy=-40;dy<=40;dy+=4){let d=Math.hypot(dx,dy);if(d<=15||d>44)continue;if(valid(x+dx,y+dy)&&!valid(x+dx*.18,y+dy*.18))return JSON.stringify({x,y,px:x+dx,py:y+dy})}}return ''})()`);
+assert.ok(collision,'find real obstacle with two valid positions');
+const point=JSON.parse(collision);
+r(`player.x=${point.px};player.y=${point.py};camTrail={area,type:'cam',name:'Cam',x:${point.x},y:${point.y}}`);
+assert.equal(r("(()=>{const q=camFollowerEntity();return valid(q.x,q.y)})()"),true,'Cam must remain on walkable ground');
+console.log('PASS Cam follows past a solid map obstacle without clipping into it');
+// Re-invite from a declined/aborted trip must be transactional, including
+// whether Cam has already followed Blake out of the fire pit.
+r("camTripState='none';camDitched=true;foundItems.camDeparted=true;var oldSet=localStorage.setItem;localStorage.setItem=()=>{throw Error('quota')}");
+assert.equal(r('acceptCamTrip()'),false);
+assert.ok(r("camTripState==='none' && camDitched && foundItems.camDeparted"));
+r('localStorage.setItem=oldSet');assert.equal(r('acceptCamTrip()'),true);assert.ok(r("camTripState==='lift' && !camDitched && !foundItems.camDeparted"));
+console.log('PASS Cam re-invite rollback restores departure flag and retry succeeds');

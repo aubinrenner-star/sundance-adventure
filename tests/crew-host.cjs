@@ -21,7 +21,7 @@ assert.equal(r("crewJoin('cam')"),false);
 r("camTripCompleted=true;camTrickTaught=true;camTripState='none';talk({type:'cam',x:326,y:104},true)");choose('Want to ride with me?');r('close()');assert.deepEqual(ids(),['cam']);
 r("robTailgateState=3;enter('raySummit',210,117);close();talk({type:'rob-race',x:210,y:117},true)");choose('Want to ride with me?');r('close()');assert.deepEqual(ids(),['cam','rob']);
 r("calebShift=3;calebRide={trail:'jamies',phase:'waiting'}");assert.equal(r("crewJoin('caleb')"),false);
-r("calebRide={trail:'jamies',phase:'completed',finish:null};talk({type:'caleb',x:212,y:152},true)");choose('Want to ride with me?');r('close()');assert.deepEqual(ids(),['cam','rob','caleb']);
+r("calebRide={trail:'jamies',phase:'completed',finish:null};foundItems.calebHelicopterTaught=true;talk({type:'caleb',x:212,y:152},true)");choose('Want to ride with me?');r('close()');assert.deepEqual(ids(),['cam','rob','caleb']);
 r("kenzieQuest={...freshKenzie(),stage:2,asked:[...KENZIE_IDS],date:KENZIE_ANSWER};tomQuest={stage:3,rode:true};kaseyQuest={...freshKasey(),stage:2};kelsieQuest.stage=4;brettQuest.phase='complete';brettQuest.outcome='won';");
 for(const id of ['tom','kasey','kelsie','kenzie','brett'])assert.equal(r("crewJoin("+JSON.stringify(id)+")"),true,id);
 assert.equal(ids().length,8);

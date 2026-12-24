@@ -88,6 +88,18 @@ function brain(dt) {
   const pace = [.55, .63, .7][round];
   return [dx * pace, dy * pace, jump];
 }
+let tagHeard = { mode: 'title', it: 1 };
+function tagSound() {
+  const A = window.SundanceAudio;
+  if (A) {
+    if (mode !== tagHeard.mode) {
+      if (mode === 'play' && tagHeard.mode !== 'pause') A.effect('game-start');
+      else if (mode === 'end') A.effect(it === 1 ? 'game-correct' : 'game-wrong');
+      else if (mode === 'final') A.effect(wins[0] > wins[1] ? 'game-success' : 'game-fail');
+    } else if (mode === 'play' && it !== tagHeard.it) A.effect('snow-hit');
+  }
+  tagHeard = { mode, it };
+}
 function step(dt) {
   t += dt;
   if (mode === 'card') { cardT += dt; if (cardT > 2.2) mode = 'play'; return; }
@@ -232,7 +244,7 @@ function frame(now) {
  updateTagOutfit();
   acc += Math.min(.1, (now - last) / 1000 || 0); last = now;
   while (acc >= 1 / 60) { step(1 / 60); acc -= 1 / 60; }
-  g.imageSmoothingEnabled = false; draw(); requestAnimationFrame(frame);
+  g.imageSmoothingEnabled = false; tagSound(); draw(); requestAnimationFrame(frame);
 }
 if(embedded){
  addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==location.origin||e.data?.type!=='shadowtag:init'||tagReady||typeof e.data.session!=='string')return;

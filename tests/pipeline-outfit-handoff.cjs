@@ -11,7 +11,7 @@ const keys=Array.from(r('outfitKeys')),frames=Object.fromEntries(keys.map(k=>[k,
 const init={type:'sundance-pipeline-init',frames,learned:P.TRICKS.map(x=>x.id),slots:['ollie','nollie','nosepress','tailpress']};
 send(init,{},origin);assert.equal(r('parentReady'),false);
 send(init,parent,'https://wrong.local');assert.equal(r('parentReady'),false);
-send(init);assert.equal(r('outfitPending'),true);assert.equal(pending.length,13);assert.match(el('overlay').innerHTML,/Getting your gear ready/);
+send(init);assert.equal(r('outfitPending'),true);assert.equal(pending.length,keys.length);assert.match(el('overlay').innerHTML,/Getting your gear ready/);
 tap('a');assert.equal(r('state.phase'),'intro');
 raf(1050);assert.equal(drawn.length,0,'do not flash default art while decoding');
 pending.slice(0,-1).forEach(x=>x.finish());assert.equal(r('outfitPending'),true);assert.doesNotMatch(r('art.ollie.src'),/EQUIPPED/);
@@ -23,7 +23,7 @@ r('render()');assert.ok(drawn.includes(frames.downhill));
 r('state.crash=1;render()');assert.ok(drawn.includes(frames.wipeout));
 r('state.crash=0;state.slideUntil=2;render()');assert.ok(drawn.includes(frames.penguinslide));
 for(const k of keys){r('image('+JSON.stringify(k)+',0,0,80,80)');assert.equal(drawn.at(-1),frames[k])}
-console.log('PASS authenticated asynchronous all 13 outfit images installed atomically, actual glide/wipeout/Penguin render, all pose drawing and picker preview, no default flash while loading.');
+console.log('PASS authenticated asynchronous all 15 outfit images installed atomically, actual glide/wipeout/Penguin render, all pose drawing and picker preview, no default flash while loading.');
 r('ipodOut=true;state.air=null;state.slideUntil=0;state.crash=0;state.distance=IPOD_AT+1;state.x=.95;takeIpod(IPOD_AT-1)');assert.equal(r('ipodOut'),true);
 r('state.x=0;takeIpod(IPOD_AT-1)');assert.equal(r('ipodOut'),false);
 assert.equal(sent.filter(m=>m.type==='sundance-pipeline-ipod').length,1);

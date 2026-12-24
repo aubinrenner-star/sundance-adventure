@@ -38,7 +38,7 @@ function verifySaveReload(expected){
  assert.equal(run('currentMapMarker().join(",")'),run("mountainHub('redsSummit').mapAnchor.join(',')"));
 }
 // No pass/gear needed for summit amenities: enter through same move() used by D-pad.
-run("gotReady=true;Object.keys(equipped).forEach(k=>equipped[k]=false);enter('redsSummit',200,120);villageReturn={area:'schoolApproach',x:344,y:105}");const vr=run('JSON.stringify(villageReturn)');
+run("gotReady=true;Object.keys(equipped).forEach(k=>equipped[k]=false);equipped.jacket=true;equipped.blackpants=true;saveGear();enter('redsSummit',200,120);villageReturn={area:'schoolApproach',x:344,y:105}");const vr=run('JSON.stringify(villageReturn)');
 assert.equal(run('scenes.bearclawInterior.w'),240);assert.equal(run('scenes.bearclawDeck.h'),176);
 walkTo(93,99);run('move(0,-1,15)');finishTravel('bearclawInterior');
 assert.equal(run('JSON.stringify(villageReturn)'),vr);

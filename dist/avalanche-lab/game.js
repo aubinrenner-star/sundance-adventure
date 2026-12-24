@@ -183,11 +183,15 @@ document.addEventListener('touchmove',e=>{let active=false;for(const t of e.chan
 function touchEnd(e){let active=false;for(const t of e.changedTouches){const id='t'+t.identifier,control=touchIds.get(id);if(!control)continue;active=true;touchIds.delete(id);if(control.k==='pad')slide(id,null);else{control.el.classList.remove('on');release(id)}}if(active)e.preventDefault()}
 document.addEventListener('touchend',touchEnd,{passive:false});document.addEventListener('touchcancel',touchEnd,{passive:false});
 document.getElementById('menu').onclick=()=>{if(s.phase==='result')select('title');else{E.pause(s);render()}};
+let avHeard={phase:s.phase,hearts:s.hearts,hop:false};
+function avSound(){const A=window.SundanceAudio;if(A){if(s.phase!==avHeard.phase){if(s.phase==='rescue')A.effect('patrol-rescue');else if(s.phase==='between')A.effect('game-round');else if(s.phase==='result'&&s.result&&s.result.won)A.effect('game-success')}
+ if(s.hearts<avHeard.hearts)A.effect('health-loss');if(s.hop&&!avHeard.hop)A.effect('jump')}avHeard={phase:s.phase,hearts:s.hearts,hop:!!s.hop}}
+window.SundanceAudio?.scene('avalanche');
 function frame(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
  if(!embedded||session&&!parentPaused&&!embeddedDone){E.tick(s,dt);
   if(embedded&&s.phase==='result'){resultAge+=dt;if(s.result.won&&resultAge>=1.3){embeddedDone=true;post('sundance-avalanche-complete',{won:true,progress:s.result.progress,time:s.result.time,hearts:s.result.hearts})}else if(!s.result.won&&resultAge>=1.6){resultAge=0;E.start(s)}}
   else resultAge=0;
  }
- draw();render();requestAnimationFrame(frame)}
+ avSound();draw();render();requestAnimationFrame(frame)}
 draw();render();if(embedded)post('sundance-avalanche-ready');requestAnimationFrame(frame);
 })();

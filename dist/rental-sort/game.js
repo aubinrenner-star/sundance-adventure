@@ -53,10 +53,18 @@ function hostMessage(e){const m=e.data;if(!embedded||e.source!==window.parent||e
  if(m.type==='sundance-rental-pause'){hostPaused=!!m.paused;state.held.clear()}}
 if(embedded){window.addEventListener('message',hostMessage);send('sundance-rental-ready')}
 
+// --- sound: follow the board instead of changing the rules ---
+let heard={phase:'intro',lines:0,locks:0,piece:''};
+function listen(){const s=state,p=s.piece,now={phase:s.phase,lines:s.lines,locks:s.events,piece:p?p.type+p.rot+','+p.x:''},A2=window.SundanceAudio;
+ if(A2){if(now.phase!==heard.phase){if(now.phase==='play')A2.effect('game-start');else if(now.phase==='won')A2.effect('game-success');else if(now.phase==='lost')A2.effect('game-fail')}
+  else if(now.lines>heard.lines)A2.effect('score');else if(now.locks>heard.locks)A2.effect('button');else if(now.piece&&heard.piece&&now.piece!==heard.piece&&now.piece[0]===heard.piece[0])A2.effect('menu-move')}
+ heard=now}
+window.SundanceAudio?.scene('rental-shift');
+
 // --- drawing, in 160x144 game pixels on a 2x canvas ---
 const rect=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x*2,y*2,w*2,h*2)};
 function text(t,x,y,size=12){g.fillStyle='#233749';g.font=size*2+'px MonogramExtended,monospace';g.textAlign='center';g.fillText(t,x*2,y*2)}
-function render(){
+function render(){listen();
  rect('#a7c8d2',0,0,160,144);rect('#c18751',4,0,80,144);if(wallArt.complete&&wallArt.naturalWidth)g.drawImage(wallArt,8,0,160,288);rect('#45646d',2,0,2,144);rect('#45646d',84,0,2,144);
  for(let x=1;x<E.COLS;x++)rect('#9d704c55',4+x*8,0,1,144);
  state.board.forEach((row,y)=>row.forEach((c,x)=>{if(c)cell(c.type,c.rot,c.cx,c.cy,8+x*16,y*16,16)}));

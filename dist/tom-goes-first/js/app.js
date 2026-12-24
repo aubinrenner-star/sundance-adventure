@@ -54,6 +54,8 @@
   }
   const LINES = { checkpoint: 'Checkpoint!', crack: 'CRACK! JUMP!', bounce: 'BOING!' };
 
+  const sfx = (id) => window.SundanceAudio?.effect(id);
+  const SOUNDS = { jump: 'jump', double: 'trick-select', kick: 'jump', bounce: 'jump', land: 'land', crack: 'brake', checkpoint: 'game-round', lose: 'game-fail', win: 'game-success' };
   let session, run, mode, practice = false, levelIndex = 0, line = '', lineT = 0, acc = 0, last = 0, markup = '';
 
   function emitResult(result) {
@@ -193,10 +195,16 @@
   // ---- loop: fixed 60 Hz simulation ----
   function tick(dt) {
     if (mode !== 'play' || hostPaused) return;
+    const hits = run.state.hits, finale = run.state.finale || 0;
     run.update(dt, { right: down('right'), left: down('left') || down('b'), down: down('down') });
+    if (run.state.hits > hits) sfx('health-loss');
+    // The K2 finale: stick the landing, then the binding lets go.
+    const k = run.state.finale || 0, passed = (at) => finale < at && k >= at;
+    if (passed(2.2)) sfx('land');
+
     lineT -= dt;
     if (lineT <= 0) line = '';
-    for (const e of run.events.splice(0)) if (LINES[e]) { line = LINES[e]; lineT = 1.3; }
+    for (const e of run.events.splice(0)) { if (SOUNDS[e]) sfx(SOUNDS[e]); if (LINES[e]) { line = LINES[e]; lineT = 1.3; } }
     const s = run.state;
     if (s.phase === 'lose') setMode('lose');
     else if (s.phase === 'win') {

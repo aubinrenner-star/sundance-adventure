@@ -1,6 +1,6 @@
 /* Shared arcade outfit snapshot. Host init supersedes standalone save fallback. */
 (()=>{'use strict';
- const clean=x=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).filter(([k,v])=>typeof v==='boolean')):null;
+ const clean=x=>{if(!x||typeof x!=='object'||Array.isArray(x))return null;const out=Object.fromEntries(Object.entries(x).filter(([k,v])=>typeof v==='boolean'));if(out.jib_saw===true){out.all_mountain_snowboard=true;out.snowboard_bindings=true}return out};
  let equipment=null;
  try{equipment=clean(JSON.parse(localStorage.getItem('sundance-v10-equipment')||'null'))}catch{}
  globalThis.ArcadeOutfit={

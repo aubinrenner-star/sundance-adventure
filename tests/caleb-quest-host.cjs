@@ -40,7 +40,22 @@ assert.equal(run("calebRunTarget(SUNDANCE_TRAIL_ROUTES_V35['juniors'],'','snowbo
 assert.equal(run("calebTargetReachable(SUNDANCE_TRAIL_ROUTES_V35['bishops-bowl'],'ridge-fareast','jamies')"),true);assert.equal(run("calebTargetReachable(SUNDANCE_TRAIL_ROUTES_V35['bishops-bowl'],'ridge-sting','jamies')"),false);
 // Parent authenticates actual selected segment and banks only the selected successful descent.
 run("const testRoute=MogulReview.integrate(SUNDANCE_TRAIL_ROUTES_V35['bishops-bowl']);const d={route:testRoute,companionCaleb:'jamies',started:true,ready:true,id:'caleb-qa',paid:false,frame:document.createElement('iframe'),finishLocation:{area:'flatheadLower',x:200,y:120}};downhillSession=d");let qf=frames.at(-1);booted.msg('handleDownhillMessage',qf,{type:'sundance-caleb-joined',runId:'caleb-qa',segmentId:'bishop-bowl'});assert.equal(run('Boolean(d.calebJoined)'),false);booted.msg('handleDownhillMessage',qf,{type:'sundance-caleb-joined',runId:'caleb-qa',segmentId:'jamies'});assert.equal(run('d.calebJoined'),true);
-assert.equal(run("calebRunFinished(d,['bishop-bowl'],d.route.segments[0])"),false);assert.equal(run("calebRunFinished(d,['jamies'],d.route.segments.find(x=>x.id==='jamies'))"),true);assert.equal(run('calebRide.phase'),'completed');run('saveProgress()');booted=boot();run=booted.run;assert.equal(run('calebRide.phase'),'completed');assert.equal(run("calebQuestRows().find(q=>q.title==='Ride with Caleb').status"),'Completed');
+assert.equal(run("calebRunFinished(d,['bishop-bowl'],d.route.segments[0])"),false);assert.equal(run("calebRunFinished(d,['jamies'],d.route.segments.find(x=>x.id==='jamies'))"),true);assert.equal(run('calebRide.phase'),'completed');run('saveProgress()');booted=boot();run=booted.run;assert.equal(run('calebRide.phase'),'completed');assert.equal(run("calebQuestRows().find(q=>q.title==='Ride with Caleb').status"),'Active');
+assert.equal(run("downhillProgress.learned.includes('helicopter')"),false);
+assert.equal(run("crewJoin('caleb')"),false);
+run("enter('flatheadLower',200,120);close();calebTalk();select();select()");
+assert.ok(run("responses.some(q=>q.label==='Show me.')"));
+run("cursor=1;select();close();calebTalk();select();select();var prevWrite=localStorage.setItem;localStorage.setItem=()=>{throw Error('quota')};cursor=0;select();localStorage.setItem=prevWrite");
+assert.equal(run("foundItems.calebHelicopterTaught"),undefined);assert.equal(run("downhillProgress.learned.includes('helicopter')"),false);
+run("close();calebTalk();select();select();cursor=0;select()");
+assert.equal(run("downhillProgress.learned.filter(k=>k==='helicopter').length"),1);
+assert.equal(run("calebQuestRows().find(q=>q.title==='Ride with Caleb').status"),'Completed');
+assert.equal(run("teachCalebHelicopter()"),false);
+booted=boot();run=booted.run;assert.equal(run("downhillProgress.learned.includes('helicopter')"),true);
+assert.equal(run("foundItems.calebHelicopterTaught"),true);
+run("calebRide={trail:'jamies',phase:'waiting',finish:null};enter('redsSummit',72,120)");
+assert.ok(run("calebWorldEntities([]).some(e=>e.type==='caleb'&&valid(e.x,e.y))"));
+
 // Junior’s real entrance: waiting actor on walkable ground.
 run("calebRide={trail:'juniors',phase:'waiting',finish:null};enter('flatheadUpper',320,168)");assert.equal(run('valid(320,168)'),true);assert.equal(run('calebWorldEntities([])[0].name'),'Caleb');assert.equal(run("calebRunTarget(SUNDANCE_TRAIL_ROUTES_V35['juniors'],'','snowboard')"),'juniors');
 console.log('PASS selected route, persistent detour/wait, exact route reachability, authenticated join and selected completion, waiting Junior’s actor on walkable ground.');

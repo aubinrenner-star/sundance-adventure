@@ -19,8 +19,8 @@ assert.equal(r('screen'),'replay-list');assert.equal(r('replayGames().length'),0
 assert.equal(r("startReplay('rental-sort')"),false);
 r("calebShift=2;ollieWormStage=3;robTailgateState=2;foundItems.aubinCardsGift=true;kaseyQuest={stage:1};kelsieQuest.stage=1;brettQuest.phase='active'");
 assert.equal(r('replayGames().length'),0);
-r("calebShift=3;ollieWormStage=4;rjState=2;robTailgateState=3;foundItems.aubinGinWon=true;kaseyQuest={stage:2};kelsieQuest.stage=4;camTripCompleted=true;brettQuest.phase='complete';runMarks.pipeline=true;runMarks.wonderboy=true;nachoRecord.best=30;foundItems.tomReplay=true;saveProgress()");
-const ids=JSON.parse(r('JSON.stringify(replayGames().map(g=>g.id))'));assert.equal(ids.length,16);
+r("calebShift=3;ollieWormStage=4;rjState=2;robTailgateState=3;foundItems.aubinGinWon=true;kaseyQuest={stage:2};kelsieQuest.stage=4;camTripCompleted=true;brettQuest.phase='complete';runMarks.pipeline=true;runMarks.wonderboy=true;nachoRecord.best=30;foundItems.tomReplay=true;foundItems.ollieShadowStage=4;foundItems.liftOps={stage:2,lift:'rays'};saveProgress()");
+const ids=JSON.parse(r('JSON.stringify(replayGames().map(g=>g.id))'));assert.equal(ids.length,18);
 const progress=cache.get('sundance-v10-progress'),position=r('JSON.stringify([area,player.x,player.y,coins,health])');
 for(const id of ids){
  assert.ok(fs.existsSync('dist/'+id+'/index.html'),id);
@@ -31,13 +31,18 @@ for(const id of ids){
  assert.equal(cache.get('sundance-v10-progress'),progress);
  assert.equal(r("handleReplayMessage({origin:location.origin,source:replaySession.frame.contentWindow,data:{type:'sundance-rental-complete',outcome:'complete',lines:8}})"),false);
  assert.equal(r("handleReplayMessage({origin:'https://not-game.local',source:replaySession.frame.contentWindow,data:{type:'sundance-gin-exit'}})"),false);
- r('leaveReplay()');assert.equal(r('screen'),'replay-list');assert.equal(r('replaySession'),null);
+ if(id==='shadow-tag'){
+  r("handleReplayMessage({origin:location.origin,source:replaySession.frame.contentWindow,data:{type:'shadowtag:ready'}})");
+  assert.equal(r("handleReplayMessage({origin:location.origin,source:replaySession.frame.contentWindow,data:{type:'shadowtag:result',game:'shadow-tag',version:1,session:replaySession.shadowSession,status:'win',rounds:3,roundsWon:3}})"),true)
+ }else if(id==='lift-operator'){
+  assert.equal(r("handleReplayMessage({origin:location.origin,source:replaySession.frame.contentWindow,data:{type:'sundance-lift-operator-result',game:'lift-operator',version:1,session:replaySession.liftSession,status:'win',success:true,chairs:24,stars:24}})"),true)
+ }else r('leaveReplay()');assert.equal(r('screen'),'replay-list');assert.equal(r('replaySession'),null);
  assert.equal(cache.get('sundance-v10-progress'),progress);
 }
 r("openReplayList();cursor=replayGames().findIndex(g=>g.id==='gin-rummy');select();handleReplayMessage({origin:location.origin,source:replaySession.frame.contentWindow,data:{type:'sundance-gin-exit'}})");assert.equal(r('screen'),'replay-list');
 r('back()');assert.equal(r('screen'),'menu');assert.equal(r('mainItems[cursor]'),'Replay Minigames');
 for(const id of ['boot-hill','rob-race-lab','pipeline','mandan-rhythm','snowcat-territory'])assert.match(fs.readFileSync('dist/'+id+'/index.html','utf8'),/!new URLSearchParams\(location.search\).has\("replay"\)/);
-console.log('PASS 16 unlocked game routes, no early access, actual menu selection, all replay frames and return, frozen world/health/currency/quest save, ignored child completion, authenticated Gin exit, original controls retained.');
+console.log('PASS 18 unlocked game routes, no early access, actual menu selection, all replay frames and return, frozen world/health/currency/quest save, ignored child completion, authenticated Gin exit, original controls retained.');
 r("enter('rentals',100,135);calebShift=1;close();shopTalk()");assert.equal(r("responses.some(q=>q.label==='Sort rentals again')"),false);
 r("calebShift=3;close();shopTalk()");assert.equal(r("responses.some(q=>q.label==='Sort rentals again')"),true);
 const wallet=r('coins'),state=r('calebShift');r("responses.find(q=>q.label==='Sort rentals again').action()");
@@ -65,7 +70,10 @@ const place=r('JSON.stringify([area,player.x,player.y,coins,health])');
 r("responses.find(q=>q.label==='Replay Pipeline').action()");assert.equal(r("replaySession.id"),'pipeline');r('leaveReplay()');assert.equal(r('JSON.stringify([area,player.x,player.y,coins,health])'),place);want('Start downhill');
 for(const [key,label] of [['maverick','Replay Terrain Park'],['boot-hill','Replay Boot Hill Chase'],['amys-ridge','Replay Snow Cannon'],['bear-claw','Replay Snowcat Grooming'],['grizzly-bowl','Replay Ski Utah']]){r("close();mountainTrail({route:"+JSON.stringify(key)+"})");want(label)}
 r("close();runMarks={};mountainTrail({route:'bishops-bowl'})");assert.ok(!names().includes('Replay Avalanche Escape'));assert.ok(!names().includes('Replay Pipeline'));
-console.log('PASS all 16 minigames have original-location choices, direct trail replay restores entrance, locked routes remain locked.');
+r("close();enter('schoolApproach',326,104)");
+assert.equal(r("liftOpsOptions().some(q=>q.label==='Replay Lift Operator')"),true);
+r("liftOpsOptions()[0].action()");assert.equal(r('replaySession.id'),'lift-operator');r('leaveReplay()');assert.equal(r('area'),'schoolApproach');
+console.log('PASS original-location choices, direct trail replay restores entrance, locked routes remain locked, and completed lift replay from liftie.');
 
 // Lift operator: authenticated 24-chair quest completion only, no duplicate reward.
 cache.clear();p=boot();r=p.run;r("gotReady=true;saveFlag('sundance-v10-ready');coins=21;health=5;equipped.jacket=true;equipped.blackpants=true;saveGear();enter('jakesLower',182,193);close()");

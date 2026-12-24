@@ -1,12 +1,12 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const source=['dialogue-sheet','trail-routes-v35','mountain-hubs-v50','bearclaw-rooms-v85','bearclaw-market-v87'].map(x=>fs.readFileSync('dist/assets/'+x+'.js','utf8')).join('\n')+'\n'+fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
 const cache=new Map(),origin='https://game.local',frames=[],events=[],noop=()=>{},ctxCanvas=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});
-function elem(tag){const classes=new Set();let el={style:{},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>{if(on===undefined)on=!classes.has(k);if(on)classes.add(k);else classes.delete(k);return on}},getContext:()=>ctxCanvas,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true};if(tag==='iframe'){el.contentWindow={postMessage:(m,o)=>{assert.equal(o,origin);events.push({frame:el,m})}};el.remove=()=>el.removed=true;frames.push(el)}return el}
+function elem(tag){const classes=new Set();let el={style:{},setAttribute:noop,remove:noop,classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>{if(on===undefined)on=!classes.has(k);if(on)classes.add(k);else classes.delete(k);return on}},getContext:()=>ctxCanvas,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true};if(tag==='iframe'){el.contentWindow={postMessage:(m,o)=>{assert.equal(o,origin);events.push({frame:el,m})}};el.remove=()=>el.removed=true;frames.push(el)}return el}
 // Load the real parent message handlers. Simulate font readiness, no painting.
 let receive=[];
 function boot(){
  receive=[];
- const window={addEventListener(k,fn){if(k==='message')receive.push(fn)}};const elements=new Map(),doc={querySelector:k=>elements.get(k)||elements.set(k,elem()).get(k),querySelectorAll:()=>[],createElement:elem,getElementById:elem,addEventListener:noop};
+ const window={addEventListener(k,fn){if(k==='message')receive.push(fn)}};const elements=new Map(),doc={body:{append:noop},querySelector:k=>elements.get(k)||elements.set(k,elem()).get(k),querySelectorAll:()=>[],createElement:elem,getElementById:elem,addEventListener:noop};
  doc.fonts={load:()=>({then(fn){fn([{status:"loaded"}]);return {catch:noop}}})};
  const c=vm.createContext({window,document:doc,localStorage:{getItem:k=>cache.get(k)||null,setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k),get length(){return cache.size},key:i=>[...cache.keys()][i]},requestAnimationFrame:noop,navigator:{},performance:{now:()=>1000},location:{origin,search:'',pathname:'/index.html'},console});vm.runInContext(source,c);return {run:s=>vm.runInContext(s,c),msg:(fn,frame,data,o=origin)=>{c.evt={source:frame?.contentWindow,origin:o,data};vm.runInContext(fn+'(evt)',c)}}}
 // External QA using the Build 173 Aubin fixture above. Methods stage positions.
@@ -81,6 +81,6 @@ assert.equal(run('coins'),0);assert.ok(run("notices.some(n=>n.title==='Quest Com
 let n=run("notices.filter(n=>n.title==='Quest Completed: Beat Aubin at Gin Rummy').length");
 deliver(frame,data);assert.equal(run("notices.filter(n=>n.title==='Quest Completed: Beat Aubin at Gin Rummy').length"),n);
 deliver(frame,{type:'sundance-gin-exit'});resume();assert.equal(status(),'Completed');assert.equal(run('coins'),0);
-run('aubinTalk()');choose('Play Gin Rummy');assert.equal(run('screen'),'gin-rummy');run('endGin()');
+run('aubinTalk()');choose('Play Gin Rummy');assert.equal(run('screen'),'replay');assert.equal(run('replaySession.id'),'gin-rummy');assert.match(run('replaySession.frame.src'),/gin-rummy\/index\.html\?replay=1/);let questBefore=cache.get('sundance-v10-progress');run('handleReplayMessage({source:replaySession.frame.contentWindow,origin:location.origin,data:{type:"sundance-gin-result",won:true}})');assert.equal(cache.get('sundance-v10-progress'),questBefore,'practice cannot award quest again');run('leaveReplay()');
 assert.equal(status(),'Completed');
 console.log('PASS real gift shelf clickthrough/cancel/6 coin purchase, failed gift rollback, durable legacy friendly quest and rematches, genuine child win result, denied save retry, invalid/foreign/stale rejection, no duplicates or new coins, leave and reload');

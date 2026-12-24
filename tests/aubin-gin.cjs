@@ -77,3 +77,55 @@ normal=boot().run;
 normal("enter('cafe',104,137);aubinTalk();responses.find(x=>x.label==='Play Gin Rummy').action()");
 assert.ok(normal("screen==='gin-rummy' && coins===5 && !purchased['gift-playing-cards'] && foundItems.aubinCardsGift"));
 console.log('PASS zero-coin book-first route, car and book fund deck, ID quest, Later, Owl toast, gift and replay after reload');
+
+// The ID outing must not cancel an unrelated active Shadow Tag quest or send an
+// unrescued RJ away simply because only Ollie was present.
+cache.clear();let k=boot().run;
+k("gotReady=true;enter('cafe',104,137);ollieWormStage=4;ollieCompanion=true;foundItems.ollieShadowStage=2;rjState=2;rjDeparted=true;sendKidsToCaleb(close);for(let i=0;i<20&&screen!=='world';i++)select()");
+assert.equal(k('ollieCompanion'),true,'active Shadow Tag must remain with Blake');
+assert.equal(k('foundItems.ollieShadowStage'),2);
+assert.ok(k('foundItems.kidsSentOff'));
+assert.ok(!k('foundItems.ollieSentOff'));
+assert.equal(k('kidsLeaving.kids.map(x=>x.name).join()'),'RJ');
+cache.clear();k=boot().run;
+k("gotReady=true;enter('cafe',104,137);ollieWormStage=4;ollieCompanion=true;rjState=0;rjDeparted=false;sendKidsToCaleb(close);for(let i=0;i<20&&screen!=='world';i++)select()");
+assert.equal(k('ollieCompanion'),false);
+assert.ok(k('foundItems.ollieSentOff'));
+assert.ok(!k('foundItems.kidsSentOff'),'RJ has never been rescued and should not be sent to Jake’s');
+assert.equal(k('kidsLeaving.kids.map(x=>x.name).join()'),'Ollie');
+k=boot().run;k("enter('cafe',104,137);rjState=2;rjDeparted=true");
+assert.equal(k("rjWorldEntities([]).filter(x=>x.name==='RJ').length"),1,'RJ’s normal post-rescue home is Creekside');
+console.log('PASS independent children’s outing states, no interrupted Shadow Tag and no premature RJ relocation');
+// Both ordinary companions leave independently and a failed write keeps them.
+cache.clear();k=boot().run;
+k("gotReady=true;enter('cafe',104,137);ollieWormStage=4;ollieCompanion=true;rjState=2;rjDeparted=true;var originalStore=localStorage.setItem;localStorage.setItem=()=>{throw Error('quota')};sendKidsToCaleb(close);for(let i=0;i<20&&!dialogue.some(x=>x.includes('Could not save'))&&screen!=='world';i++)select()");
+assert.ok(k('ollieCompanion && !foundItems.kidsSentOff && !foundItems.ollieSentOff && !kidsLeaving'));
+k("localStorage.setItem=originalStore;close();sendKidsToCaleb(close);for(let i=0;i<20&&screen!=='world';i++)select()");
+assert.ok(k('!ollieCompanion && foundItems.kidsSentOff && foundItems.ollieSentOff'));
+assert.equal(k("kidsLeaving.kids.map(x=>x.name).join()"),'Ollie,RJ');
+k=boot().run;k("enter('jakesUpper',160,160)");
+assert.equal(k("ollieWorldEntities([]).filter(x=>x.name==='Ollie').length"),1);
+assert.equal(k("rjWorldEntities([]).filter(x=>x.name==='RJ').length"),1);
+// A separate incomplete Burn the Worm quest must not be interrupted.
+cache.clear();k=boot().run;
+k("gotReady=true;enter('cafe',104,137);ollieWormStage=3;ollieCompanion=true;rjState=0;rjDeparted=false;sendKidsToCaleb(close)");
+assert.equal(k('screen'),'world');assert.ok(k('ollieCompanion && !foundItems.ollieSentOff'));
+// Aubin progresses independently through all three map segments, with a unique
+// sprite at her current location, not one at her old Creekside table and one at the pub.
+cache.clear();k=boot().run;
+k("gotReady=true;foundItems.aubinIdReturned=true;enter('cafe',104,137);aubinInvite();select();saveProgress()");
+assert.ok(k('foundItems.aubinOwlVisit'));
+const seen=new Set();
+for(let t=0;t<40;t++){
+ k('playSeconds=foundItems.aubinWalkAt+'+t);
+ const w=JSON.parse(k('JSON.stringify(aubinWalkPosition())'));
+ const loc=w?.area||'owlInterior';seen.add(loc);
+ for(const a of ['cafe','schoolApproach','landmarks','owlInterior']){
+  k('enter('+JSON.stringify(a)+',100,100)');
+  assert.equal(k("aubinEntities(entities).filter(x=>x.type==='aubin').length"),a===loc?1:0,'time '+t+' at '+a);
+ }
+}
+assert.deepEqual([...seen],['cafe','schoolApproach','landmarks','owlInterior']);
+k('playSeconds=foundItems.aubinWalkAt+5;saveProgress()');
+k=boot().run;assert.equal(k('aubinWalkPosition().area'),'schoolApproach');
+console.log('PASS simultaneous departure, failure rollback, incomplete quest protection, Aubin three-map walk/unique sprite/elapsed reload and Owl Bar arrival');

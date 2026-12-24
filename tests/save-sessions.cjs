@@ -44,7 +44,8 @@ console.log('PASS End Game frozen across reloads, title Continue, confirmed sepa
 // Four actually earned beginner moves must persist through repeated clinic visits,
 // ordinary reloads, named save restoration and a new build URL. No clinic bypass.
 cache.clear();page=boot();r=page.run;
-r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');wornPass='pass';equipped.board=true;equipped.bindings=true;equipped.skis=false;equipped.shop_skis=false;saveGear();saveProgress();enter('schoolApproach',257,179)");
+r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');wornPass='pass';equipped.board=true;equipped.bindings=true;equipped.skis=false;equipped.shop_skis=false;equipped.boots=false;saveGear();saveProgress();enter('schoolApproach',257,179)");
+assert.equal(r("launchClinic('ollie')"),false,'clinic must deny absent snowboard boots');r('close();equipped.boots=true;saveGear();saveProgress()');
 for(const move of ['ollie','nollie','tailpress']){
  assert.equal(r("launchClinic('"+move+"')"),true);
  assert.equal(r("bankDownhill({routeId:'clinic-"+move+"',clinicMove:'"+move+"',clinicLandings:2})"),true);

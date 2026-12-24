@@ -15,7 +15,7 @@ function boot(path='index.html',search='',fail=null){
 
 let p=boot(),r=p.run;
 r("gotReady=true;saveFlag('sundance-v10-ready');coins=21;equipped.jacket=true;equipped.blackpants=true;saveGear();enter('ticketApproach',64,350);close()");
-assert.deepEqual(JSON.parse(r("JSON.stringify(mainItems)")),['Bag','Quest Log','Trick Log','Map','Blake','Save Game','Load Game','Options','Return to Title','Replay Minigames','Resume']);
+assert.deepEqual(JSON.parse(r("JSON.stringify(mainItems)")),['Bag','Quest Log','Trick Log','Map','Blake','Save Game','Load Game','Options','Return to Title','Replay Minigames','Riding Crew','Resume']);
 function choose(label){const i=r(`(screen==='menu'?mainItems:screen==='title'?titleItems():screen==='options'?optionItems():responses.map(q=>q.label)).indexOf(${JSON.stringify(label)})`);assert.ok(i>=0,label+' missing');r('cursor='+i+';select()')}
 r('openMenu()');choose('Blake');assert.equal(r('screen'),'status');assert.match(r('statusHTML()'),/21/);r('back()');assert.equal(r('mainItems[cursor]'),'Blake');
 choose('Save Game');assert.equal(r('namedSaveName'),'Save 1');r('select()');assert.equal(r('namedSlots()[0].name'),'Save 1');

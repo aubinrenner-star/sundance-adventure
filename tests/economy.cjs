@@ -44,46 +44,48 @@ reset();run("miniPay={};bookState=2;foundItems.aubinIdQuest=true;area='cafe';aub
 assert.equal(run("miniGameCoins('a',4,1000)+miniGameCoins('a',4,2000)+miniGameCoins('a',4,3000)+miniGameCoins('a',4,4000)"),10);
 assert.equal(run("miniGameCoins('b',3,4000)"),3);assert.equal(run("miniGameCoins('a',4,601001)"),4);
 console.log('PASS economy: redemption, duplicates, no conversion, rollback, snacks, resale, affordability, recovery.');
-// Wax bench charges once, does not consume a wax item, and rolls back a failed save.
-reset();run("coins=2;waxArmed=false;area='rentals'");assert.equal(run('benchWax()'),true);assert.equal(run('coins'),1);assert.equal(run('waxArmed'),true);
-assert.equal(run('benchWax()'),false);assert.equal(run('coins'),1);assert.equal(run('waxArmed'),true);
+// Wax consumes a purchased Pocket Wax exactly once, never charges a second coin fee.
+reset();run("coins=2;waxArmed=false;area='rentals'");assert.equal(run('benchWax()'),false);assert.equal(run('coins'),2);assert.equal(run('waxArmed'),false);
+run("coins=20;openBuy(null)");assert.equal(run("purchase(catalog.find(x=>x.id==='pocket_wax'),null)"),false,'malformed raw catalogue entry cannot corrupt currency');assert.equal(run('coins'),20);run('openBuy(null)');const waxPrice=run("browseList().find(x=>x.id==='pocket_wax').price");assert.equal(run("purchase(browseList().find(x=>x.id==='pocket_wax'),null)"),true);assert.equal(run('coins'),20-waxPrice);
+assert.equal(run('benchWax()'),true);assert.equal(run('coins'),20-waxPrice);assert.equal(run('waxArmed'),true);assert.equal(run("!!purchased.pocket_wax"),false);
+assert.equal(run('benchWax()'),false);assert.equal(run('coins'),20-waxPrice);assert.equal(run('waxArmed'),true);
 assert.equal(JSON.parse(cache.get('sundance-v10-progress')).waxArmed,true);
 run("waxArmed=false;coins=0");assert.equal(run('benchWax()'),false);assert.equal(run('waxArmed'),false);
-run("waxArmed=false;coins=2");const waxSet=ctx.localStorage.setItem;ctx.localStorage.setItem=()=>{throw new Error('full')};assert.equal(run('benchWax()'),false);ctx.localStorage.setItem=waxSet;
-assert.equal(run('coins'),2);assert.equal(run('waxArmed'),false);
-console.log('PASS wax bench purchase, duplicate prevention, insufficient funds, save and rollback');
+run("waxArmed=false;coins=2;purchased.pocket_wax=true;basis.pocket_wax=3");const waxSet=ctx.localStorage.setItem;ctx.localStorage.setItem=()=>{throw new Error('full')};assert.equal(run('benchWax()'),false);ctx.localStorage.setItem=waxSet;
+assert.equal(run('coins'),2);assert.equal(run('waxArmed'),false);assert.equal(run('purchased.pocket_wax'),true);assert.equal(run('basis.pocket_wax'),3);
+console.log('PASS purchased wax, no double charge, missing item and failed-save rollback');
 run("coins=2;waxArmed=false;benchWax();benchRun={wax:true,started:false}");assert.equal(run('beginDownhillGear(benchRun)'),true);assert.equal(run('waxArmed'),false);assert.equal(run('beginDownhillGear(benchRun)'),false);
 assert.equal(JSON.parse(cache.get('sundance-v10-progress')).waxArmed,false);
-console.log('PASS purchased bench wax consumed on first run start only');
+console.log('PASS armed wax consumed on first run start only');
 // Walk-up bench: usable reach, independent services, no duplicate or failed-save charge.
 reset();run("enter('rentals',149,181);player.facing='d';coins=3;bindingTuneArmed=false;equipped.board=true;equipped.bindings=true");
 assert.equal(run("nearest()?.type"),'tuneBench');assert.equal(run('valid(149,181)'),true);assert.equal(run('valid(149,199)'),false);
-run('select()');assert.equal(run("responses[0].label"),'Wax base · 1 coin');assert.equal(run("responses[1].label"),'Tighten bindings · 1 coin');
-run('cursor=1;select()');assert.equal(run('screen'),'tune-work');assert.equal(run('coins'),3);assert.equal(run('bindingTuneArmed'),false);assert.match(run('tuneWorkHTML()'),/four screws/);
+run('select()');assert.equal(run("responses[0].label"),'Wax base');assert.equal(run("responses[1].label"),'Use item');assert.equal(run("responses[2].label"),'Tighten bindings · 1 coin');
+run('cursor=2;select()');assert.equal(run('screen'),'tune-work');assert.equal(run('coins'),3);assert.equal(run('bindingTuneArmed'),false);assert.match(run('tuneWorkHTML()'),/four screws/);
 run('select();change("r");select()');assert.equal(run('coins'),3);assert.equal(run('bindingTuneArmed'),false);
 run('back()');assert.equal(run('screen'),'choice');assert.equal(run('tuneWork'),null);assert.equal(run('coins'),3);
-run('cursor=1;select();select();select();select()');assert.equal(run('coins'),3);assert.equal(run('bindingTuneArmed'),false);assert.match(run('tuneWorkHTML()'),/✓/);
+run('cursor=2;select();select();select();select()');assert.equal(run('coins'),3);assert.equal(run('bindingTuneArmed'),false);assert.match(run('tuneWorkHTML()'),/✓/);
 run('select()');assert.equal(run('coins'),2);assert.equal(run('bindingTuneArmed'),true);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).bindingTuneArmed,true);
 assert.equal(run('benchBindings()'),false);assert.equal(run('coins'),2);
-run("benchWax()");assert.equal(run('coins'),1);assert.equal(run('waxArmed'),true);
+run("purchased.pocket_wax=true;benchWax()");assert.equal(run('coins'),2);assert.equal(run('waxArmed'),true);assert.equal(run("!!purchased.pocket_wax"),false);
 run("benchRun={wax:true,bindingTune:false,started:false};beginDownhillGear(benchRun)");assert.equal(run('waxArmed'),false);assert.equal(run('bindingTuneArmed'),true,'ski run does not consume binding tune');
 run("benchRun={wax:false,bindingTune:true,started:false};beginDownhillGear(benchRun)");assert.equal(run('bindingTuneArmed'),false);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).bindingTuneArmed,false);
 run("coins=1;bindingTuneArmed=false;equipped.board=true;equipped.bindings=true");const tuneSet=ctx.localStorage.setItem;ctx.localStorage.setItem=()=>{throw new Error('full')};assert.equal(run('benchBindings()'),false);ctx.localStorage.setItem=tuneSet;assert.equal(run('coins'),1);assert.equal(run('bindingTuneArmed'),false);
 console.log('PASS walk-up bench menu, wax/tune independence, save, consumption, failed-save rollback');
 
 // Wax interaction completes all four areas, rather than charging on menu selection.
-run("coins=2;waxArmed=false;bindingTuneArmed=false;area='rentals';equipped.board=true;equipped.bindings=true;tuneBenchMenu();cursor=0;select()");
-assert.equal(run('screen'),'tune-work');assert.match(run('tuneWorkHTML()'),/four wax sections/);
+run("coins=2;waxArmed=false;bindingTuneArmed=false;area='rentals';equipped.board=true;equipped.bindings=true;purchased.pocket_wax=true;basis.pocket_wax=3;tuneBenchMenu();cursor=1;select();cursor=0;select()");
+assert.equal(run('screen'),'tune-work');assert.match(run('tuneWorkHTML()'),/four wax sections/);assert.match(run('tuneWorkHTML()'),/Uses one Pocket Wax when finished/);assert.doesNotMatch(run('tuneWorkHTML()'),/1 coin when finished/);
 run('select();select();change("l");select()');assert.equal(run('coins'),2);assert.equal(run('waxArmed'),false);
-run('change("r");select();select()');assert.equal(run('coins'),1);assert.equal(run('waxArmed'),true);
+run('change("r");select();select()');assert.equal(run('coins'),2);assert.equal(run('waxArmed'),true);assert.equal(run('tuneWork'),null);assert.equal(run('!!purchased.pocket_wax'),false);
 console.log('PASS physical bench work: four areas/screws, cancellation free, no repeat payment, final persisted effect');
 
 // iPod catch-up: shop is optional and only appears after owning the player.
 reset();run("area='rentals';browseMode='buy';coins=10;foundItems={};sold={};headphoneTries=0");assert.equal(run("browseList().some(i=>i.id==='found-headphones')"),false);
-run("foundItems['found-ipod-classic']=true;openBrowse('buy')");assert.equal(run("browseList().some(i=>i.id==='found-headphones')"),true);assert.match(run('shopWall()'),/Headphones · 8 coins/);
+run("foundItems['found-ipod-classic']=true;openBrowse('buy')");assert.equal(run("browseList().some(i=>i.id==='found-headphones')"),true);assert.equal(run("browseList().find(i=>i.id==='found-headphones').price"),8);assert.match(run('shopWall()'),/wall-tag">8<\/span><span class="wall-label">Headphones<\/span>/);
 run("var newRide={started:false,lostFind:{itemId:'pole'}}");assert.equal(run('headphoneTries'),0);run('beginDownhillGear(newRide);beginDownhillGear(newRide)');assert.equal(run('headphoneTries'),1);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).headphoneTries,1);
 const headSet=ctx.localStorage.setItem;ctx.localStorage.setItem=()=>{throw Error('full')};assert.equal(run('purchase(headphonesStoreItem,null)'),false);ctx.localStorage.setItem=headSet;assert.equal(run('coins'),10);assert.equal(run('ownsHeadphones()'),false);
 assert.equal(run('purchase(headphonesStoreItem,null)'),true);assert.equal(run('coins'),2);assert.equal(run('ownsHeadphones()'),true);assert.equal(run("browseList().some(i=>i.id==='found-headphones')"),false);assert.equal(run('purchase(headphonesStoreItem,null)'),false);assert.equal(run('coins'),2);assert.equal(run("sellOffer(inventory().find(i=>i.id==='found-headphones'))"),null);
 run("foundItems['found-ipod-classic']=false;sold['found-ipod-classic']=true;lastLostFindId='mitten';var recoverPlan=planLostFind({segments:[{id:'rays-run'}]},()=>.99);var recoverRun={started:true,route:{segments:[{id:'rays-run'}]},lostFind:recoverPlan}");
-assert.equal(run('recoverPlan.itemId'),'found-ipod-classic');assert.equal(run("collectLostFind(recoverRun,{itemId:'found-ipod-classic',segmentId:'rays-run'})"),true);assert.equal(run('ownsIpod()'),true);assert.equal(run("!!sold['found-ipod-classic']"),false);
-console.log('PASS headphone shop visibility, buy once, save rollback, actual start-only pity counter and old sold iPod recovery.');
+assert.notEqual(run('recoverPlan.itemId'),'found-ipod-classic','Tom’s iPod is never a lift drop, even for a legacy sold entry');assert.equal(run("collectLostFind(recoverRun,{itemId:'found-ipod-classic',segmentId:'rays-run'})"),false);assert.equal(run("collectLostFind(recoverRun,{itemId:recoverPlan.itemId,segmentId:'rays-run'})"),true);assert.equal(run('ownsIpod()'),false);
+console.log('PASS headphone shop visibility, buy once, save rollback, actual start-only pity counter, and no superseded random iPod drop. Tom’s quest test covers its approved location.');

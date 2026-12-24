@@ -3,7 +3,7 @@ const pipeAudio=(id)=>{try{window.SundanceAudio?.effect?.(id)}catch{}};
 const pipeAudioScene=()=>{try{window.SundanceAudio?.scene?.('pipeline')}catch{}};
 const P=Pipeline,$=id=>document.getElementById(id),canvas=$('screen'),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
 const embedded=!!window.parent&&window.parent!==window&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('embedded')==='1';
-let parentReady=!embedded,parentPaused=false,parentDone=false,entryOffset=0,available=P.TRICKS.filter(t=>!['tamedog','penguinslide','tripod','back360','spin2160'].includes(t.id)),allowedSlots=4,coinAllowance=3,lastHealth=5,companionRJ=false,companionOllie=false,companionCam=false;
+let parentReady=!embedded,parentPaused=false,parentDone=false,entryOffset=0,available=P.TRICKS.filter(t=>!['tamedog','penguinslide','tripod','back360','spin2160','front180','helicopter'].includes(t.id)),allowedSlots=4,coinAllowance=3,lastHealth=5,companionRJ=false,companionOllie=false,companionCam=false;
 const replayPipe=typeof location!=='undefined'&&new URLSearchParams(location.search).has('replay');let replayProgress=null;try{if(replayPipe){replayProgress=JSON.parse(localStorage.getItem('sundance-v10-progress')||'{}').downhillProgress||{};available=P.TRICKS.filter(t=>(replayProgress.learned||[]).includes(t.id))}}catch{if(replayPipe)available=[]}
 const send=(type,data={})=>{if(embedded)window.parent.postMessage({type,...data},location.origin)};
 const initialBest=()=>0;
@@ -11,13 +11,13 @@ let rescueElapsed=0,lastHUD='',state=P.create(),last=performance.now(),shown='',
 // Tom's iPod waits on the flat of the pipe halfway down; the main game decides when it is out.
 const IPOD_AT=P.LENGTH/2,ipodArt=new Image();ipodArt.src='../assets/items/lost-found/ipod-classic.png';let ipodOut=false;
 function takeIpod(before){if(!ipodOut||state.air||state.crash>0||before>=IPOD_AT||state.distance<IPOD_AT||Math.abs(state.x)>.75)return;ipodOut=false;state.message='Found: iPod Classic';state.messageTime=2.5;pipeAudio('coin');send('sundance-pipeline-ipod')}
-const art=Object.fromEntries(['downhill','ollie','nollie','nosepress','tailpress','wipeout','tamedog-pop','tamedog-invert','tamedog-land','penguinslide','tripod','back360','spin2160','pipeline-left','pipeline-right','pine-small','pine-medium','snow-boulder','coin'].map(n=>{const im=new Image();im.src=['tripod','back360','spin2160'].includes(n)?'../downhill/assets/'+n+'.png':'assets/'+n+'.png';return[n,im]}));
+const art=Object.fromEntries(['downhill','ollie','nollie','nosepress','tailpress','wipeout','tamedog-pop','tamedog-invert','tamedog-land','penguinslide','tripod','back360','spin2160','front180','helicopter','pipeline-left','pipeline-right','pine-small','pine-medium','snow-boulder','coin'].map(n=>{const im=new Image();im.src=['tripod','back360','spin2160','front180','helicopter'].includes(n)?'../downhill/assets/'+n+'.png':'assets/'+n+'.png';return[n,im]}));
 // The downhill parent provides lossless PNGs of the SAME equipped rider in
 // every pose. Use a fresh image per frame: replacing the src on an existing
 // default Image could briefly draw the stale default while decode is pending.
 // Wait for the complete outfit batch, but tolerate a missing/invalid individual
 // frame from legacy builds. Standalone Pipeline intentionally retains lab art.
-const outfitKeys=['downhill','ollie','nollie','nosepress','tailpress','wipeout','tamedog-pop','tamedog-invert','tamedog-land','penguinslide','tripod','back360','spin2160'];
+const outfitKeys=['downhill','ollie','nollie','nosepress','tailpress','wipeout','tamedog-pop','tamedog-invert','tamedog-land','penguinslide','tripod','back360','spin2160','front180','helicopter'];
 let outfitPending=false,outfitFailures=[];
 function installOutfitFrames(frames){
  const loading=[],incoming={},failures=[];
@@ -49,7 +49,7 @@ const pipeBase=t=>t.id?(state.basePoints?.[t.id]??t.points):0;
 const canEquipPipe=id=>available.some(t=>t.id===id)&&!(id==='tamedog'&&state.tamedogLocked);
 function normalizePipeSlots(ids=preparedSlots){const choices=[...new Set([...(ids||[]).filter(canEquipPipe),...available.map(x=>x.id).filter(canEquipPipe)])].slice(0,4);return [...choices,...Array(4-choices.length).fill(null)]}
 function orderedPipeSlots(){return [...preparedSlots].sort((a,b)=>a===null?1:b===null?-1:pipeMove(a).points-pipeMove(b).points||P.TRICKS.indexOf(pipeMove(a))-P.TRICKS.indexOf(pipeMove(b)))}
-const pipeType=t=>!t.id?'—':t.id==='tamedog'?'FLIP':t.id==='penguinslide'?'SLIDE':['back360','spin2160'].includes(t.id)?'SPIN':t.id==='tripod'||t.id.includes('press')?'PRESS':'AIR';
+const pipeType=t=>!t.id?'—':t.id==='tamedog'?'FLIP':t.id==='penguinslide'?'SLIDE':['back360','spin2160','front180','helicopter'].includes(t.id)?'SPIN':t.id==='tripod'||t.id.includes('press')?'PRESS':'AIR';
 function pipePreview(id){return art[id==='tamedog'?'tamedog-invert':id||'downhill']?.src||art.downhill.src}
 function pipeSetupInfo(t){const lv=t.id?Math.min(3,1+Math.floor((Number(learnedLandings[t.id])||0)/3)):0;return '<div class="info"><div>TYPE/'+pipeType(t)+'</div><div>PTS '+pipeBase(t)+'</div><div>LV '+lv+'/3</div></div>'}
 function pipeSlotRows(){return orderedPipeSlots().map((id,i)=>'<button type="button" data-slot="'+i+'" class="move priced '+(i===setupCursor?'current':'')+'"><span>▶</span><span>'+pipeMove(id).name+'</span><span class="move-points">'+pipeBase(pipeMove(id))+'</span></button>').join('')}
@@ -150,7 +150,7 @@ function render(){
  if(ipodOut){const [ix,iy]=surface(0,142+IPOD_AT-state.distance);if(iy>-24&&iy<304&&ipodArt.complete&&ipodArt.naturalWidth)g.drawImage(ipodArt,Math.round(ix-12),Math.round(iy-12),24,24)}
  if(state.phase==='rescue'){renderRescue(x,y);return}
  drawCamPipeline();drawOlliePipeline();drawRJPipeline();if(companionCaleb&&calebPipeArt.complete&&calebPipeArt.naturalWidth){const cx=Math.max(23,Math.min(135,80-(state.x||0)*30)),cy=103+Math.sin(state.time*2)*3;g.fillStyle='#273744';g.fillRect(cx-10,cy-2,20,3);g.drawImage(calebPipeArt,Math.round(cx-11),Math.round(cy-37),22,37)}
- if(state.air){let q=state.air,f=q.t/q.duration;heightShadow(x,y);y-=P.currentHeight(state)*30;if(q.trick==='tamedog')drawTameDog(x,y,q);else if(['back360','spin2160'].includes(q.trick)&&typeof SundanceTrickMotion!=='undefined'){SundanceTrickMotion.draw(g,art[q.trick],x,y+24,80,q.trick,Math.min(1,(q.t-q.chosenAt)/Math.max(.001,q.spinEnd-q.chosenAt)))}else if(q.trick==='tripod'){const p=(q.t-q.chosenAt)/Math.max(.001,q.duration-q.chosenAt),pose=typeof SundanceTrickMotion!=='undefined'?SundanceTrickMotion.tripodPhase(p):p>.15?'tripod':'downhill';image(pose,x-40,y-45,80,80)}else image(q.trick==='penguinslide'?'downhill':q.trick||'downhill',x-39,y-39,78,78)}
+ if(state.air){let q=state.air,f=q.t/q.duration;heightShadow(x,y);y-=P.currentHeight(state)*30;if(q.trick==='tamedog')drawTameDog(x,y,q);else if(['back360','spin2160','front180','helicopter'].includes(q.trick)&&typeof SundanceTrickMotion!=='undefined'){SundanceTrickMotion.draw(g,art[q.trick],x,y+24,80,q.trick,Math.min(1,(q.t-q.chosenAt)/Math.max(.001,q.spinEnd-q.chosenAt)))}else if(q.trick==='tripod'){const p=(q.t-q.chosenAt)/Math.max(.001,q.duration-q.chosenAt),pose=typeof SundanceTrickMotion!=='undefined'?SundanceTrickMotion.tripodPhase(p):p>.15?'tripod':'downhill';image(pose,x-40,y-45,80,80)}else image(q.trick==='penguinslide'?'downhill':q.trick||'downhill',x-39,y-39,78,78)}
  else if(state.crash>0)image('wipeout',x-40,y-40,80,80);
  else if(state.time<state.slideUntil){heightShadow(x,y);image('penguinslide',x-40,y-65,80,80);for(let i=0;i<5;i++){const q=(Math.floor(state.time*24)+i*6)%28;rect(q>20?'#dceff8':'#fff',x+16+q,y-16-q*.35+(i%3)*4,3+q/10,3)}}
  else{heightShadow(x,y);image('downhill',x-40,y-40,80,80);}

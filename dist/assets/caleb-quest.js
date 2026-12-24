@@ -27,11 +27,17 @@ function calebRunTarget(route,clinic,sport){return !clinic&&sport==='snowboard'&
 function calebRunStart(d){if(!d.clinic&&!d.companionCaleb&&calebRide?.phase==='following')calebWait()}
 function calebRunFinished(d,visited,terminal){if(!d.companionCaleb||!d.calebJoined||!d.started||!terminal||!calebRide||calebRide.trail!==d.companionCaleb||!['following','waiting'].includes(calebRide.phase)||!visited.includes(calebRide.trail))return false;
  calebRide={...calebRide,phase:'completed',finish:{...d.finishLocation}};return true}
+function calebOpenSpot(anchor,list){
+ const candidates=[];for(const distance of [22,30,40,50,60])for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])candidates.push({x:anchor.x+dx*distance,y:anchor.y+dy*distance});
+ const clear=p=>list.every(e=>Math.hypot(p.x-e.x,p.y-e.y)>((e.routeSign||e.type==='mountainInfo')?39:26));
+ const safe=p=>valid(p.x,p.y)&&valid(p.x,p.y-9)&&[[0,8],[8,0],[-8,0]].some(([dx,dy])=>valid(p.x+dx,p.y+dy));
+ return candidates.find(p=>safe(p)&&clear(p))||candidates.find(safe)||anchor;
+}
 function calebActor(x,y){return {type:'caleb',name:'Caleb',x,y}}
 function calebWorldEntities(list){
  if(!calebRide)return area===CALEB_SPOT.area?[...list,calebActor(CALEB_SPOT.x,CALEB_SPOT.y)]:list;
- if(calebRide.phase==='completed'){const f=calebRide.finish;if(f?.area!==area)return list;const spot=[{x:f.x+18,y:f.y},{x:f.x-18,y:f.y},{x:f.x,y:f.y+18},{x:f.x,y:f.y-18}].find(q=>valid(q.x,q.y))||f;return [...list,calebActor(spot.x,spot.y)]}
- if(calebRide.phase==='waiting')return calebRide.trail==='juniors'&&area==='flatheadUpper'?[...list,calebActor(320,168)]:list;
+ if(calebRide.phase==='completed'){const f=calebRide.finish&&scenes[calebRide.finish.area]?calebRide.finish:CALEB_SPOT;if(f.area!==area)return list;const spot=calebOpenSpot(f,list);return [...list,calebActor(spot.x,spot.y)]}
+ if(calebRide.phase==='waiting'){if(calebRide.trail==='juniors'&&area==='flatheadUpper')return [...list,calebActor(320,168)];if(calebRide.trail==='jamies'&&area==='redsSummit'){const p=[{x:72,y:120},{x:68,y:128},{x:82,y:114}].find(p=>valid(p.x,p.y));if(p)return [...list,calebActor(p.x,p.y)]}return list;}
  if(area==='chair'||!scenes[area])return list;
  if(!calebFollower||calebFollower.area!==area||Math.hypot(calebFollower.x-player.x,calebFollower.y-player.y)>38){const off=player.facing==='u'?[0,17]:player.facing==='d'?[0,-17]:player.facing==='l'?[17,0]:[-17,0];const q=[{x:player.x+off[0],y:player.y+off[1]},{x:player.x-17,y:player.y},{x:player.x+17,y:player.y}].find(p=>valid(p.x,p.y))||{x:player.x,y:player.y};calebFollower={...calebActor(q.x,q.y),area}}
  else if(Math.hypot(calebFollower.x-player.x,calebFollower.y-player.y)>17){const x=calebFollower.x+(player.x-calebFollower.x)*.17,y=calebFollower.y+(player.y-calebFollower.y)*.17;if(valid(x,y)){calebFollower.x=x;calebFollower.y=y}}
@@ -54,11 +60,13 @@ function calebTalk(){
  if(calebShift===0)return calebPages(CALEB_LINES.hello,[{label:CALEB_LINES.cover,action:calebOffer},{label:CALEB_LINES.later,action:close}]);
  if(calebShift===1)return calebPages([CALEB_LINES.tell],[]);
  if(calebShift===2){const reward=SUNDANCE_ECONOMY.calebShiftReward;const before=coins;coins+=reward;if(!calebSave(3)){coins=before;return}ding('quest-complete');queueNotice('Quest Completed: Cover Caleb’s Shift','+'+reward+' coins','coin');return calebPages(CALEB_LINES.thanks,calebRunChoices())}
- if(calebRide?.phase==='completed')return calebPages(['Nice run, Blake!','Let me teach you a trick.'],[]);
+ if(calebRide?.phase==='completed'){if(foundItems.calebHelicopterTaught)return calebPages([calebRewardLine('greet','Nice run, Blake!'),calebRewardLine('after','How’s that Helicopter coming along?')],[]);return calebPages([calebRewardLine('greet','Nice run, Blake!'),calebRewardLine('offer','Let me teach you a trick.'),calebRewardLine('lesson','It’s a Helicopter. Arms out, one full spin.')],[{label:calebRewardLine('accept','Show me.'),action:teachCalebHelicopter},{label:calebRewardLine('later','Maybe later.'),action:close}]);}
  if(calebRide)return calebPages([calebRide.phase==='waiting'?'I’ll wait at '+CALEB_TRAILS[calebRide.trail].name+'.':'Let’s ride '+CALEB_TRAILS[calebRide.trail].name+'.'],[]);
  if(typeof banterChat==='function'&&banterChat('caleb',calebTalk))return;
  calebPages([CALEB_LINES.thanks[1]],calebRunChoices());
 }
+function calebRewardLine(key,fallback){const id='caleb.helicopter.'+key;return typeof sundanceDialogueRows!=='undefined'&&typeof sundanceDialogueRows[id]==='string'?dialogueText(id):fallback}
+function teachCalebHelicopter(){if(calebShift!==3||calebRide?.phase!=='completed'||foundItems.calebHelicopterTaught)return false;const old=JSON.parse(JSON.stringify(downhillProgress));foundItems.calebHelicopterTaught=true;normalizeDownhillSlots();if(!saveProgress()){downhillProgress=old;delete foundItems.calebHelicopterTaught;say(['Could not save. Talk to Caleb to try again.']);return false}ding('quest-complete');queueNotice('Quest Completed: Ride with Caleb','Helicopter learned','star');ding('trick-learned');queueNotice('New Trick: Helicopter','Trick Log · Equip in one of four slots','star');calebPages([calebRewardLine('taught','Caleb: Arms out. Give it a spin!')],[]);return true}
 function calebRunChoices(){return [{label:'Jamie’s',action:()=>chooseCalebRun('jamies')},{label:'Junior’s',action:()=>chooseCalebRun('juniors')},{label:'Maybe later.',action:close}]}
 function chooseCalebRun(trail){if(calebShift!==3||calebRide||!Object.hasOwn(CALEB_TRAILS,trail))return false;if(!calebRideSave({trail,phase:'following',finish:null})){say(['Could not save. Try again.']);return false}calebFollower=null;ding('quest-new');queueNotice('New Quest: Ride with Caleb',CALEB_TRAILS[trail].name,'star');calebPages(['Let’s go!',CALEB_TRAILS[trail].directions],[]);return true}
 function calebOffer(){say([CALEB_LINES.really],[],false,()=>say([CALEB_LINES.tell],[{label:CALEB_LINES.deal,action:calebAccept}],false,null,close),close)}
@@ -68,7 +76,7 @@ function calebShopOptions(){return calebShift===1?[{label:CALEB_LINES.shiftReply
 function calebReplayRentals(){if(calebShift<3||area!=='rentals')return false;close();screen='replay-list';cursor=0;const ok=startReplay('rental-sort',shopTalk);if(!ok)shopTalk();return ok}
 function calebShopExplain(){calebPages(CALEB_LINES.shop,[{label:CALEB_LINES.start,action:startRentalSort},{label:CALEB_LINES.notYet,action:close}])}
 
-function calebQuestRows(){const rows=calebShift?[{giver:'Caleb',title:'Cover Caleb’s Shift',desc:'Sort the rentals at the Creekside Ski Shop, then find Caleb at Jake’s Upper Station.',requirement:calebShift===1?'Tell the Ski Shop you’re there for Caleb’s shift':calebShift===2?'Go back to Caleb':'Rentals sorted',reward:'—',status:calebShift===3?'Completed':'Active'}]:[];if(calebRide){const t=CALEB_TRAILS[calebRide.trail];rows.push({giver:'Caleb',title:'Ride with Caleb',desc:t.directions,requirement:calebRide.phase==='completed'?'Ride completed':calebRide.phase==='waiting'?'Caleb is waiting at '+t.name:'Ride '+t.name+' together',reward:'Trick lesson',status:calebRide.phase==='completed'?'Completed':'Active'})}return rows}
+function calebQuestRows(){const rows=calebShift?[{giver:'Caleb',title:'Cover Caleb’s Shift',desc:'Sort the rentals at the Creekside Ski Shop, then find Caleb at Jake’s Upper Station.',requirement:calebShift===1?'Tell the Ski Shop you’re there for Caleb’s shift':calebShift===2?'Go back to Caleb':'Rentals sorted',reward:'+'+SUNDANCE_ECONOMY.calebShiftReward+' coins',status:calebShift===3?'Completed':'Active'}]:[];if(calebRide){const t=CALEB_TRAILS[calebRide.trail];rows.push({giver:'Caleb',title:'Ride with Caleb',desc:t.directions,requirement:calebRide.phase==='completed'?(foundItems.calebHelicopterTaught?'Helicopter learned':'Talk to Caleb to learn Helicopter'):calebRide.phase==='waiting'?'Caleb is waiting at '+t.name:'Ride '+t.name+' together',reward:'Learn Helicopter',status:calebRide.phase==='completed'&&foundItems.calebHelicopterTaught?'Completed':'Active'})}return rows}
 
 function sendRentalSort(m){calebSession?.frame?.contentWindow?.postMessage({...m,session:calebSession.session},typeof location!=='undefined'?location.origin:'*')}
 function startRentalSort(){

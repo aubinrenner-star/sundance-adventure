@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 const LENGTH=4660,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-const TRICKS=[{id:'ollie',name:'Ollie',points:42},{id:'nollie',name:'Nollie',points:48},{id:'nosepress',name:'Nose Press',points:46},{id:'tailpress',name:'Tail Press',points:46},{id:'tripod',name:'Tripod',points:75},{id:'penguinslide',name:'Penguin Slide',points:60},{id:'tamedog',name:'Tame Dog',points:125},{id:'back360',name:'Backside 360',points:115},{id:'spin2160',name:'2160 Grab',points:180}];
+const TRICKS=[{id:'ollie',name:'Ollie',points:42},{id:'nollie',name:'Nollie',points:48},{id:'nosepress',name:'Nose Press',points:46},{id:'tailpress',name:'Tail Press',points:46},{id:'tripod',name:'Tripod',points:75},{id:'penguinslide',name:'Penguin Slide',points:60},{id:'tamedog',name:'Tame Dog',points:125},{id:'back360',name:'Backside 360',points:115},{id:'spin2160',name:'2160 Grab',points:180},{id:'front180',name:'Frontside 180',points:80},{id:'helicopter',name:'Helicopter',points:95}];
 // One deliberately spaced collectible every 194 distance units; two ground
 // coins for each airborne coin, with only four directly on the center line.
 const COINS=Array.from({length:24},(_,i)=>{
@@ -9,7 +9,7 @@ const COINS=Array.from({length:24},(_,i)=>{
  if(i%3===2){const n=Math.floor(i/3);return{id:i,d,x:n%2===0?-.96:.96,h:n%3===0?1.25:.8}}
  const n=i-Math.floor(i/3);return{id:i,d,x:[0,-.44,.48,-.26,.26,-.52,0,.43][n%8],h:0}
 });
-const LAND_MS={ollie:528,nollie:494,nosepress:508,tailpress:508,tripod:373,penguinslide:432,tamedog:237,back360:257,spin2160:180};
+const LAND_MS={ollie:528,nollie:494,nosepress:508,tailpress:508,tripod:373,penguinslide:432,tamedog:237,back360:257,spin2160:180,front180:360,helicopter:305};
 function configureScoring(s,p={}){
  s.basePoints=Object.fromEntries(TRICKS.map(t=>[t.id,Number.isFinite(p.basePoints?.[t.id])?p.basePoints[t.id]:t.points+15*Math.min(2,Math.floor((Number(p.landings?.[t.id])||0)/3))]));
  s.initialLandCounts={...(p.landCounts||{})};s.mastery={...(p.landings||{})};s.gear={trick:Number(p.gear?.trick)||1,airScore:Number(p.gear?.airScore)||1,landing:Math.max(0,Number(p.gear?.landing)||0)};
@@ -45,7 +45,7 @@ function chooseTrick(s,q,id){if(id==='tamedog'&&s.tamedogLocked||id==='spin2160'
   const center=q.duration*(q.landFrom+q.landTo)/2,width=landingMs(s,id,q)/1000;
   q.landFrom=Math.max(q.pickUntil??.57,(center-width/2)/q.duration);q.landTo=Math.min(.99,(center+width/2)/q.duration);
  }
- if(id==='back360'||id==='spin2160'){const start=q.duration*q.landFrom,end=q.duration*q.landTo,shift=Math.max(0,q.t+(id==='spin2160'?1.9:.75)-start);q.chosenProgress=q.t/q.duration;q.duration+=shift;q.spinEnd=start+shift;q.landFrom=q.spinEnd/q.duration;q.landTo=Math.min(.99,(end+shift)/q.duration)}
+ if(['back360','spin2160','front180','helicopter'].includes(id)){const start=q.duration*q.landFrom,end=q.duration*q.landTo,shift=Math.max(0,q.t+(id==='spin2160'?1.9:id==='front180'?.45:.75)-start);q.chosenProgress=q.t/q.duration;q.duration+=shift;q.spinEnd=start+shift;q.landFrom=q.spinEnd/q.duration;q.landTo=Math.min(.99,(end+shift)/q.duration)}
  if(id==='tamedog'){const start=q.duration*q.landFrom,end=q.duration*q.landTo,shift=Math.max(0,q.t+1.05-start);q.chosenProgress=q.t/q.duration;q.duration+=shift;q.rollEnd=start+shift;q.landFrom=q.rollEnd/q.duration;q.landTo=(end+shift)/q.duration}
  return true
 }
@@ -57,7 +57,7 @@ function launch(s,force=false){let wall=Math.sign(s.x);if(!s.armed||!wall||s.air
  const eligible=s.slots.filter(id=>id!=='spin2160'||peak>=1.2);
  s.air={wall,t:0,duration:2.12+Math.min(.24,(s.speed-30)/150)-.70*p,pickUntil:.57-.015*p,landFrom:.66-.10*p,landTo:.99-.11*p,peak,trick:null,noTrick:eligible.length===0,land:null,cursor:0,pick:eligible.length>0,order:eligible.length?shufflePicker(s,eligible):[]};s.x=wall*.94;s.v=0;s.armed=false;s.edgeTime=0;cue(s,eligible.length?'Pick a trick · D-pad + A':'B in green to land');return true
 }
-function currentHeight(s){let q=s.air;if(!q)return 0;if(q.trick==='tripod'&&Number.isFinite(q.chosenHeight))return q.chosenHeight*Math.max(0,1-(q.t-q.chosenAt)/.18);const progress=['tamedog','back360','spin2160'].includes(q.trick)&&Number.isFinite(q.chosenProgress)?q.chosenProgress+(1-q.chosenProgress)*clamp((q.t-q.chosenAt)/Math.max(.001,q.duration-q.chosenAt),0,1):q.t/q.duration;return Math.sin(Math.PI*clamp(progress,0,1))*q.peak}
+function currentHeight(s){let q=s.air;if(!q)return 0;if(q.trick==='tripod'&&Number.isFinite(q.chosenHeight))return q.chosenHeight*Math.max(0,1-(q.t-q.chosenAt)/.18);const progress=['tamedog','back360','spin2160','front180','helicopter'].includes(q.trick)&&Number.isFinite(q.chosenProgress)?q.chosenProgress+(1-q.chosenProgress)*clamp((q.t-q.chosenAt)/Math.max(.001,q.duration-q.chosenAt),0,1):q.t/q.duration;return Math.sin(Math.PI*clamp(progress,0,1))*q.peak}
 function collect(s,prev){if(s.crash>0)return;let h=currentHeight(s);for(let c of COINS){if(s.coins.has(c.id)||c.d<prev-7||c.d>s.distance+7)continue;if(Math.abs(c.x-s.x)>.18)continue;if(c.h===0?h>.27:!s.air||Math.abs(c.h-h)>.42)continue;s.coins.add(c.id)}}
 function tick(s,dt){if(s.phase!=='ride')return;dt=clamp(dt,0,.06);let prev=s.distance;s.time+=dt;s.messageTime=Math.max(0,s.messageTime-dt);s.feedbackTime=Math.max(0,s.feedbackTime-dt);
  if(s.crash>0){s.crash=Math.max(0,s.crash-dt);s.distance+=s.speed*dt*.45}

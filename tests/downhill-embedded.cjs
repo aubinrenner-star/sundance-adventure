@@ -415,3 +415,12 @@ run('initialized=false;exitSent=false;run=null;mode="set";paused=false');
 msg({type:'sundance-run-init',runId:'tune202',route:{id:'test',name:'Tune Test'},progress:{},equipment:{},bindingTune:true});
 assert.equal(run('gearStats.landing'),75);
 console.log('PASS next-run tuned binding timing effect on initialized rider');
+
+// A first-time rider with no learned tricks can ride with either A or B.
+for(const button of ['a','b']){
+ run('initialized=false;exitSent=false;run=null;mode="set";paused=false;held.clear()');
+ msg({type:'sundance-run-init',runId:'first-descent-'+button,route:{id:'first-descent-'+button,name:'First descent',difficulty:'green'},progress:{version:8,learned:[],slots:[null,null,null,null]},equipment:{},health:5});
+ assert.equal(run('mode'),'set');assert.equal(run('state.learned.length'),0);assert.match(el('hint').textContent,/No tricks yet/);
+ run('press('+JSON.stringify(button)+')');assert.equal(run('mode'),'ride');assert.equal(run('state.learned.length'),0);
+}
+console.log('PASS untouched first-time rider A and B start descent without opening locked trick library');

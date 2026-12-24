@@ -166,3 +166,18 @@ r('start(0);distance=length-200;hazards.length=0;stars.length=0');thumb(100,60,4
 r('start(0);hazards.length=0;distance=length-1;update(.05);update(.05)');assert.ok(r('falling>0'));assert.equal(r('swipe(-1)'),true);r('update(.05)');assert.equal(r('next'),1);
 r('start(0);hazards.length=0;hop();update(.1);swipeDown();update(.05);update(.05)');assert.equal(r('skid'),true);assert.equal(r('air'),0);
 console.log('PASS two corners in one touch, late save, air-to-duck');
+
+// A swipe already under way when a run ends cannot silently begin a new run.
+// Result explicitly advertises A/B retry; screen and D-pad gestures stay inert.
+r('start(0);distance=880;end(false)');now+=100;
+navl.pointerdown(e(60,60,'pointerdown'));navl.pointermove(e(15,60));navl.pointerup(e(15,60,'pointerup'));
+assert.equal(r('mode'),'over','direction gesture must leave the results visible');assert.equal(r('distance'),880);
+listeners.pointerdown(e(220,110,'pointerdown'));listeners.pointermove(e(120,110));listeners.pointerup(e(120,110,'pointerup'));
+assert.equal(r('mode'),'over');assert.equal(r('distance'),880);
+navl.touchstart(te('touchstart',touch(60,60,81)));docl.touchmove(te('touchmove',touch(120,60,81)));docl.touchend(te('touchend',touch(120,60,81),[]));
+assert.equal(r('mode'),'over');assert.equal(r('activePadTouch'),null);
+bl.apointerdown(e());bl.apointerup(e());assert.equal(r('mode'),'play');assert.equal(r('distance'),0);
+r("mode='title';resetPad()");navl.pointerdown(e(60,60,'pointerdown'));navl.pointerup(e(60,60,'pointerup'));assert.equal(r('mode'),'play','title still starts on D-pad');
+const clothing=r("JSON.stringify(riderGear({board:true,boots:true,bindings:true,blackpants:true,jacket:false,gloves:false}))");
+assert.equal(JSON.parse(clothing).jacket,false);assert.equal(JSON.parse(clothing).gloves,false);
+console.log('PASS explicit A/B results retry, no accidental restart from pad/screen/touch gestures, title D-pad starts, existing clothing not invented');

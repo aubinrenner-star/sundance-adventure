@@ -17,5 +17,14 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
    assert.notDeepEqual(a.toBuffer('image/png'),b.toBuffer('image/png'),pose);
  }
  assert.equal(run('ArcadeOutfit.get().ski_helmet'),true);run('ArcadeOutfit.set({helmet:"true",pants:false})');assert.equal(run('ArcadeOutfit.get().helmet'),undefined);assert.equal(run('ArcadeOutfit.get().pants'),false);
+ run('ArcadeOutfit.set({jib_saw:true,board:false,bindings:false})');
+ assert.equal(run('ArcadeOutfit.get().all_mountain_snowboard'),true);
+ assert.equal(run('ArcadeOutfit.get().snowboard_bindings'),true);
+ let reward=canvas(),alias=canvas();C.g=reward.getContext('2d');
+ assert.ok(run("ArcadeOutfit.draw(g,'snowboard-glide',32,56,64)"));
+ C.g=alias.getContext('2d');run('ArcadeOutfit.set({all_mountain_snowboard:true,snowboard_bindings:true})');
+ assert.ok(run("ArcadeOutfit.draw(g,'snowboard-glide',32,56,64)"));
+ assert.deepEqual(reward.toBuffer('image/png'),alias.toBuffer('image/png'),'earned Jib Saw uses same approved placeholder art as host');
+
  console.log('PASS actual equipped vs upgraded shared PNG composites (8 standing/riding poses); standalone save read and host snapshot priority and invalid fields sanitized');
 })().catch(e=>{console.error(e);process.exitCode=1});

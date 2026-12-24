@@ -27,3 +27,10 @@ assert.equal(C.draw('rear-downhill',base),base);const prior={...Object.fromEntri
  slow.draw('rear-downhill',base);slow.draw('rear-tailpress',base);assert.deepEqual(drawn,['neutral-body','helmet-neutral','press-body','helmet-press']);
  console.log('PASS slow network: preloads both poses and helmet layers in parallel; ride gate waits; both completed poses retain helmet');
 }
+// Earned Jib Saw already has bindings attached. Bare clothing must not affect
+// the alias. Standalone/replay should select the same existing art as main game.
+const jib=O.sanitize({jib_saw:true,board:false,bindings:false});
+assert.ok(jib.all_mountain_snowboard && jib.snowboard_bindings);
+assert.equal(O.selected(jib,{}).board,'all_mountain_snowboard');
+assert.equal(O.selected(jib,{}).bindings,'snowboard_bindings');
+console.log('PASS Jib Saw existing board/binding alias in rear compositor');

@@ -42,7 +42,7 @@ button:focus-visible{outline:2px solid #e8b64f;outline-offset:1px}
 <figure><div class="screen"><canvas id="screen" width="640" height="576" aria-label="Carve Runner snowboarding challenge"></canvas><div id="ui"></div></div><aside id="hint" aria-live="polite">Drag to carve · swipe to turn</aside></figure>
 <section><nav aria-label="D-pad swipe surface"><i class="blank"></i><button data-k="up" aria-label="Up">▲</button><i class="blank"></i><button data-k="left" aria-label="Heel: carve left">◀</button><i>●</i><button data-k="right" aria-label="Toe: carve right">▶</button><i class="blank"></i><button data-k="down" aria-label="Down: Skid">▼</button><i class="blank"></i></nav><article><button data-k="b" aria-label="B: Brake / Back">B</button><button data-k="a" aria-label="A: Hop">A</button></article></section>
 <footer><small>CARVE LAB</small><button id="menu" aria-label="Menu">MENU</button><button id="sound" aria-label="Sound on or off">♪ ON</button></footer></main>
-<script src="../assets/audio/manifest.js?v=235"></script><script src="../assets/audio/audio.js?v=218"></script><script src="../terrain-park/park-outfit-manifest.js?v=197"></script><script src="../assets/rentals.js?v=245"></script><script src="../assets/gear-catalog.js?v=245"></script><script src="../terrain-park/park-outfit.js?v=197"></script><script>
+<script src="../assets/audio/manifest.js?v=235"></script><script src="../assets/audio/audio.js?v=218"></script><script src="../terrain-park/park-outfit-manifest.js?v=197"></script><script src="../assets/bare-layers.js?v=219"></script><script src="../assets/rentals.js?v=245"></script><script src="../assets/gear-catalog.js?v=245"></script><script src="../terrain-park/park-outfit.js?v=250"></script><script>
 'use strict';
 const c=document.querySelector('canvas'),g=c.getContext('2d');g.imageSmoothingEnabled=false;
 const P={sky:'#c9e1ed',snow:'#eef5fc',trail:'#f9fbfe',bank:'#c5daeb',edge:'#95b4cc',deep:'#28485a',dark:'#233749',gold:'#e8b64f',rose:'#a94960',steep:'#879eae',gap:'#526c80'};
@@ -55,9 +55,9 @@ const rearOutfitPoses={down:'rear-downhill',left:'rear-left',right:'rear-right',
 const rearOutfit=typeof ParkOutfit!=='undefined'&&window.ParkOutfitManifest?ParkOutfit.createCompositor({poses:Object.fromEntries(Object.values(rearOutfitPoses).map(k=>[k,window.ParkOutfitManifest.poses[k]]))},{loadImage:(path,ok,bad)=>{let im=new Image();im.onload=ok;im.onerror=bad;im.src='../terrain-park/'+path;return im},canvasFactory:()=>document.createElement('canvas'),onGap:k=>console.warn('Carve outfit fallback:',k)}):null;
 let GEAR={};try{GEAR=ParkOutfit.readEquipment(localStorage)||{}}catch{}
 function riderGear(eq){
- if(!eq||!Object.values(eq).some(Boolean))return null;const out={...eq};
+ if(!eq||!Object.keys(eq).length)return null;const out={...eq};
  out.skis=out.shop_skis=out.loanerboots=out.ski_boots=out.ski_poles=false;
- for(const [starter,...others] of [['board','all_mountain_snowboard','splitboard'],['boots','snowboard_boots'],['bindings','snowboard_bindings'],['jacket','insulated_jacket','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive'],['pants','blackpants','snow_pants'],['gloves','riding_gloves']])if(![starter,...others].some(id=>out[id]))out[starter]=true;
+ for(const [starter,...others] of [['board','all_mountain_snowboard','splitboard'],['boots','snowboard_boots'],['bindings','snowboard_bindings']])if(![starter,...others].some(id=>out[id]))out[starter]=true;
  return out
 }
 if(rearOutfit)try{rearOutfit.setEquipment(riderGear(GEAR))}catch{rearOutfit.setEquipment(null)}
@@ -218,7 +218,7 @@ function swipe(dir){
 function swipeDown(){if(mode==='play'&&!falling){if(air>0){air=Math.min(air,.07);hopQueued=false}swipeBrake=SKID_SECONDS;show('DUCK!',.4);puff(18)}}
 function swipeAction(axis,dir){if(axis==='x')return swipe(dir);if(dir<0){hop();return true}swipeDown();return true}
 
-function pressCarve(k){if(!held.has(k))held.add(k)}
+function pressCarve(k){if(mode==='play'&&!held.has(k))held.add(k)}
 // All nine D-pad cells form a single thumb surface, including its center and blank corners.
 function capturePointer(el,id){try{el?.setPointerCapture?.(id)}catch{}}
 function swipeAxis(dx,dy){const ax=Math.abs(dx),ay=Math.abs(dy);return ax>=ay*1.05?'x':ay>=ax*1.05?'y':null}
@@ -244,7 +244,7 @@ function moveGesture(p,e,threshold,setSteer){
 }
 function releaseGesture(p,e,threshold,setSteer){moveGesture(p,e,threshold,setSteer)}
 function onPadDown(e){
- if(padGesture)return;e.preventDefault();const starting=['title','done','over'].includes(mode);if(starting)start();if(mode!=='play')return;
+ if(padGesture)return;e.preventDefault();const starting=mode==='title';if(starting)start();if(mode!=='play')return;
  const r=pad.getBoundingClientRect();padGesture=newGesture(e,r,starting);
  if(!e.touch)capturePointer(pad,e.pointerId);const zone=padZone(e,r);padDirection(zone);
 }
@@ -279,7 +279,7 @@ window.addEventListener('keydown',ev=>{const k=keys[ev.key];if(!k)return;ev.prev
 window.addEventListener('keyup',ev=>held.delete(keys[ev.key]));window.addEventListener('blur',()=>{held.clear();resetPad();gesture=null;if(mode==='play')mode='pause'});
 for(const b of document.querySelectorAll('article [data-k]')){const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList?.add('on');pressControl(k)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{held.delete(k);b.classList?.remove('on')})}
 let gesture=null;
-function screenDown(e){if(gesture&&performance.now()-gesture.at<500)return;gesture=null;e.preventDefault();const starting=['title','over','done'].includes(mode);if(starting)start();if(mode!=='play')return;
+function screenDown(e){if(gesture&&performance.now()-gesture.at<500)return;gesture=null;e.preventDefault();const starting=mode==='title';if(starting)start();if(mode!=='play')return;
  gesture=newGesture(e,null,starting);if(!e.touch)capturePointer(c,e.pointerId)}
 c.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')screenDown(e)});
 function screenMove(e){if(!gesture||gesture.id!==e.pointerId)return;e.preventDefault();moveGesture(gesture,e,20,padDirection)}

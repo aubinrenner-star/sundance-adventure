@@ -127,3 +127,15 @@ assert.doesNotMatch(run("rentalArtHTML(dialogue.rentalPreview)"),/snowboard_bind
 run("responses[1].action()");
 assert.equal(run("dialogue.rentalPreview.kind"),'cruiser');
 console.log('PASS pictured gear preview follows selected package and attached bindings are not a separate item');
+// Selling the separately owned copy must not unequip the identically shaped rental.
+fresh();run("purchased.all_mountain_snowboard=true;basis.all_mountain_snowboard=14;equipped.board=false;equipped.all_mountain_snowboard=true;area='smoInterior';rentalRent('stomp','snowboard');area='rentals'");
+assert.equal(run("gearWorn('all_mountain_snowboard')"),false,'the owned copy is not the rented copy');
+assert.equal(run("commitSell(ownedGear().find(x=>x.id==='all_mountain_snowboard'))"),true);
+assert.ok(run("!purchased.all_mountain_snowboard&&equipped.all_mountain_snowboard&&equipped.snowboard_bindings&&SundanceRentals.active(rental)"),'sold owned board must preserve rental board and attached bindings');
+again=reload();assert.ok(again("equipped.all_mountain_snowboard&&equipped.snowboard_bindings&&SundanceRentals.active(rental)"),'reload retains rental outfit and package');
+assert.equal(run('rentalReturn()'),true);assert.ok(run('equipped.board&&!equipped.all_mountain_snowboard'),'return restores spare owned board, not sold board');
+console.log('PASS independent owned sale while matching active rental remains worn until return');
+fresh();run("purchased.shop_skis=purchased.ski_boots=purchased.ski_poles=true;area='smoInterior';rentalRent('cruiser','ski');area='rentals'");
+for(const id of ['shop_skis','ski_boots','ski_poles']){assert.equal(run("gearWorn('"+id+"')"),false);assert.equal(run("commitSell(ownedGear().find(x=>x.id==='"+id+"'))"),true);assert.ok(run("equipped['"+id+"']"),id)}
+assert.equal(run('missingGear().length'),0);assert.ok(run('SundanceRentals.active(rental)'));again=reload();assert.equal(again('missingGear().length'),0);assert.ok(again('SundanceRentals.active(rental)'));
+console.log('PASS separately owned skis/boots/poles can be sold without disabling matching rented riding gear');
