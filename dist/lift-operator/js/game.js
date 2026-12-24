@@ -1,5 +1,5 @@
 'use strict';
-const { RIDERS: C, makeShift, chairSlope, TIERS, TIER_SPEEDS, TIER_GRAB, TIER_PERFECT, QUAD_HALF, seatLayout } = typeof module === 'object' ? require('./roster.js') : window.LiftRoster;
+const { RIDERS: C, makeShift, chairSlope, TIERS, TIER_SPEEDS, TIER_GRAB, TIER_PERFECT, QUAD_HALF, seatLayout, chairSpeed } = typeof module === 'object' ? require('./roster.js') : window.LiftRoster;
 const A = {};
 for (const id in C) { A[id] = new Image(); A[id].src = 'assets/riders/' + id + '.png'; }
 A.pine = new Image(); A.pine.src = 'assets/pine.png';
@@ -15,7 +15,7 @@ function setup() {
   const ids=shift[n][1],{total,fit}=seatLayout(ids);
   let x = LINE - total / 2;
   const riders = ids.map((id, i) => { const w=C[id].seat*fit,r={id,w,fit,slot: x + w / 2, x: START + (x - LINE + total / 2) + i * 4, t: i * .7, y: 0, vy: 0, spin: 0 }; x += w; return r; });
-  return { riders,total,speed:TIER_SPEEDS[shift[n][2]],grabWindow:TIER_GRAB[shift[n][2]],perfectWindow:TIER_PERFECT[shift[n][2]],chair: -total / 2 - 10, power: POWER, state: 'load', t: 0, pressed: null, lift: 0, tilt: 0, targetTilt: chairSlope(riders,LINE) };
+  return { riders,total,speed:chairSpeed(n),grabWindow:TIER_GRAB[shift[n][2]],perfectWindow:TIER_PERFECT[shift[n][2]],chair: -total / 2 - 10, power: POWER, state: 'load', t: 0, pressed: null, lift: 0, tilt: 0, targetTilt: chairSlope(riders,LINE) };
 }
 const tierOf = i => shift[i][2];
 const audio = window.SundanceAudio;
@@ -34,6 +34,7 @@ let reported = true;
 function report(status) {
   if (reported) return; reported = true;
   const detail = { game: 'lift-operator', version: 1, status, success: status === 'win', chairs: status === 'win' ? shift.length : n, stars };
+  if(typeof location!=='undefined'&&window.parent&&window.parent!==window){const session=new URLSearchParams(location.search).get('liftSession');if(session)window.parent.postMessage({type:'sundance-lift-operator-result',session,...detail},location.origin)}
   window.dispatchEvent(new CustomEvent('liftoperator:result', { detail }));
   if (typeof window.LiftOperatorOnResult === 'function') window.LiftOperatorOnResult(detail);
 }

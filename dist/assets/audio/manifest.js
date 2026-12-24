@@ -9,6 +9,7 @@ root.SundanceAudioManifest={
     'my-song':{file:'tracks/my-song.m4a',title:'',artist:'',category:'music',volume:1,loop:true,
       start:0,end:0,fadeIn:600,fadeOut:600,available:true,approved:false,notes:''}                */
  assets:{
+
   "BOOT-SFX-01":{"file": "sfx/BOOT-SFX-01_Boot-crunch.mp3", "title": "Boot crunch", "artist": "Original", "category": "effect", "loop": false, "approved": false},
   "BUS-SFX-01":{"file": "sfx/BUS-SFX-01_Bus-brakes.mp3", "title": "Bus brakes", "artist": "Original", "category": "effect", "loop": false, "approved": false},
   "FALL-SFX-01":{"file": "sfx/FALL-SFX-01_Stumble.mp3", "title": "Stumble", "artist": "Original", "category": "effect", "loop": false, "approved": false},
@@ -339,6 +340,8 @@ root.SundanceAudioManifest={
   "wind":"WIND-SFX-01",
   "fire-crackle":"CRKL-SFX-01",
   "cliff-scream":"FUN-SFX-04",
+
+  "carve-bonk":"CRASH-SFX-02",
   "door-open":"DOOR-SFX-01",
   "crowd":"CROWD-SFX-01",
   "shop":"SHOP-SFX-02",

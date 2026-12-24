@@ -66,3 +66,15 @@ r("responses.find(q=>q.label==='Replay Pipeline').action()");assert.equal(r("rep
 for(const [key,label] of [['maverick','Replay Terrain Park'],['boot-hill','Replay Boot Hill Chase'],['amys-ridge','Replay Snow Cannon'],['bear-claw','Replay Snowcat Grooming'],['grizzly-bowl','Replay Ski Utah']]){r("close();mountainTrail({route:"+JSON.stringify(key)+"})");want(label)}
 r("close();runMarks={};mountainTrail({route:'bishops-bowl'})");assert.ok(!names().includes('Replay Avalanche Escape'));assert.ok(!names().includes('Replay Pipeline'));
 console.log('PASS all 16 minigames have original-location choices, direct trail replay restores entrance, locked routes remain locked.');
+
+// Lift operator: authenticated 24-chair quest completion only, no duplicate reward.
+cache.clear();p=boot();r=p.run;r("gotReady=true;saveFlag('sundance-v10-ready');coins=21;health=5;equipped.jacket=true;equipped.blackpants=true;saveGear();enter('jakesLower',182,193);close()");
+assert.equal(r("liftOpsGate('jakes')"),false);r("for(const id of LIFT_OPS_IDS)recordLiftRide(id)");assert.equal(r("liftOpsGate('jakes')"),true);assert.match(r('dialogue.join(" ")'),/report them/);assert.equal(r('knownQuests().some(q=>q.title==="Run the lift")'),false);
+r("cursor=1;select();for(let i=0;i<8&&screen==='dialog';i++)select()");assert.equal(r('replaySession?.id'),'lift-operator');assert.equal(r('foundItems.liftOps.stage'),1);assert.match(r('replaySession.frame.src'),/liftSession=/);
+const validResult="{type:'sundance-lift-operator-result',session:replaySession.liftSession,game:'lift-operator',version:1,status:'win',success:true,chairs:24,stars:16}";
+assert.equal(r("handleReplayMessage({origin:'https://wrong.example',source:replaySession.frame.contentWindow,data:"+validResult+"})"),false);
+assert.equal(r("handleReplayMessage({origin:location.origin,source:{},data:"+validResult+"})"),false);
+assert.equal(r("handleReplayMessage({origin:location.origin,source:replaySession.frame.contentWindow,data:{..."+validResult+",chairs:6}})"),false);
+r('leaveReplay()');assert.equal(r('foundItems.liftOps.stage'),1);assert.equal(r('replayGames().some(g=>g.id==="lift-operator")'),false);r('startLiftOps()');assert.equal(r('replaySession?.id'),'lift-operator');
+assert.equal(r("handleReplayMessage({origin:location.origin,source:replaySession.frame.contentWindow,data:"+validResult+"})"),true);assert.equal(r('foundItems.liftOps.stage'),2);assert.equal(r('coins'),21);assert.equal(r('area'),'jakesLower');assert.equal(r('replayGames().some(g=>g.id==="lift-operator")'),true);assert.equal(r("liftOpsGate('jakes')"),false);
+const restored=boot();assert.equal(restored.run('foundItems.liftOps.stage'),2);assert.equal(restored.run('knownQuests().find(q=>q.title==="Run the lift").status'),'Completed');console.log('PASS authentic full 24-chair shift, exact dialogue and unlock gate, quit/retry, rejected forged and six-chair results, persisted quest and isolated replay.');

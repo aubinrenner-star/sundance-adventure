@@ -36,10 +36,10 @@ console.log('PASS three reciprocal free shuttle stops, actual D-pad menu, safe a
 // using the real A selection, rather than invoking mountainLiftTalk directly.
 r("brettQuest.phase='complete';camTripState='none';kelsieOuting=0;hasPass=true;reportDone=true;wornPass='pass';equipped.board=true;equipped.bindings=true;equipped.boots=true;enter('jakesLower',264,193)");
 assert.equal(r('nearest().type'),'kelsie');r("move(-1,0,46/.63);move(0,-1,10/.63)");assert.equal(r('nearest().type'),'mountainLift');assert.equal(r('nearest().lift'),'jakes');r('select();select()');assert.equal(r('area'),'chair');assert.equal(r('chairPhase'),'jakes-up');
-// Road crossing stays walkable, but the old upper loading station is gone.
-r("enter('jakesLower',264,193);move(-1,0,56/.63);move(0,-1,138/.63)");assert.equal(r('area'),'jakesLower');assert.ok(r('player.y<70'));assert.notEqual(r('nearest()?.type'),'mountainLift');r('select()');assert.equal(r('area'),'jakesLower');assert.equal(r("entities.filter(e=>e.type==='mountainLift').length"),1);
+// Road crossing stays walkable, and both boarding platforms are functional.
+r("enter('jakesLower',264,193);move(-1,0,56/.63);move(0,-1,138/.63)");assert.equal(r('area'),'jakesLower');assert.ok(r('player.y<70'));assert.equal(r('nearest()?.lift'),'jakes-mid');r('select()');assert.equal(r('area'),'jakesLower');assert.equal(r("entities.filter(e=>e.type==='mountainLift').length"),2);
 r("enter('jakesLower',32,184);move(-1,0,80/.63)");assert.equal(r('area'),'jakesLower');assert.equal(r("entities.some(e=>e.type==='mountainWalk'&&e.to?.area==='ticketApproach')"),false);assert.equal(r('valid(12,184)'),false);
-console.log('PASS actual walking from Kelsie to Jake’s single lower sign, A boards lift; road crossing retained; removed fake left portal and closed boundary');
+console.log('PASS actual walking from Kelsie to Jake’s lower sign, A boards lift; road crossing retained; removed fake left portal and closed boundary');
 
 // New ticket pullout: the real pedestrian approach connects the bus and ticket
 // window, and the road exits the picture without a fake walking portal.
@@ -69,11 +69,11 @@ function walkToXY(tx,ty){
 r("enter('jakesLower',shuttleArrival(shuttleStops.jakesLower).x,shuttleArrival(shuttleStops.jakesLower).y);wornPass='pass';kelsieOuting=0");r('move(0,1,14/.63)');assert.ok(r('player.y>=138'));walkToXY(148,215);
 assert.equal(r('nearest().lift'),'jakes');r('select();select()');assert.equal(r('chairPhase'),'jakes-up');
 r("enter('jakesLower',shuttleArrival(shuttleStops.jakesLower).x,shuttleArrival(shuttleStops.jakesLower).y);wornPass='pass'");walkToXY(182,193);assert.equal(r('nearest().type'),'jakesLiftie');r('select();select()');assert.equal(r('chairPhase'),'jakes-up');
-r("enter('jakesLower',352,24);wornPass='pass'");walkToXY(161,50);assert.notEqual(r('nearest()?.type'),'mountainLift');r('select()');assert.equal(r('area'),'jakesLower');walkToXY(148,215);assert.equal(r('nearest().lift'),'jakes');r('select();select()');assert.equal(r('chairPhase'),'jakes-up');
+r("enter('jakesLower',352,24);wornPass='pass'");walkToXY(224,85);assert.equal(r('nearest()?.lift'),'jakes-mid');r('select();select()');assert.equal(r('chairPhase'),'jakes-mid-up');assert.equal(r('currentChairDuration()'),8000);r('finishChair();tick(2000)');assert.equal(r('area'),'jakesUpper');
 r("enter('jakesLower',352,24);wornPass=''");walkToXY(148,215);assert.equal(r('nearest().lift'),'jakes');r('select();select()');assert.match(r('dialogue[0]'),/pass is valid/);r('select()');assert.equal(r('chairPhase'),'jakes-up');assert.equal(r('wornPass'),'pass');
 r("enter('jakesLower',218,181);hasPass=false;dayPassDay=0;wornPass='';select();select()");assert.equal(r('area'),'jakesLower');assert.match(r('dialogue.join(" ")'),/pass/i);
 r("close();hasPass=true;wornPass='pass';equipped.board=false;equipped.bindings=false;select();select()");assert.equal(r('area'),'jakesLower');assert.match(r('dialogue.join(" ")'),/snowboard|bindings/i);
 console.log('PASS visible terminal zones, Jake’s lifty, run-return and shuttle walking, real crosswalk, explicit pass/gear gates and optional equip-to-board');
 
 r("equipped.board=true;equipped.bindings=true;equipped.boots=true;hasPass=true;wornPass='pass';saveGear();saveProgress();enter('chair',80,90);chairPhase='jakes-mid-up';chairStarted=performance.now();saveLocation()");
-p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('chairPhase'),'jakes-up');r('finishChair();tick(2000)');assert.equal(r('area'),'jakesUpper');console.log('PASS legacy saved Jake’s mid-load ride migrates to sole lift and reaches upper station');
+p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('chairPhase'),'jakes-mid-up');r('finishChair();tick(2000)');assert.equal(r('area'),'jakesUpper');console.log('PASS saved Jake’s mid-load ride resumes and reaches the same upper station');

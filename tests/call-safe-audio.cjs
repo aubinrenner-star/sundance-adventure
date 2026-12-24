@@ -19,3 +19,5 @@ const h=boot({query:'?call=1'});h.A.setPreferences({muted:false,masterVolume:1})
 const live=boot();live.events();assert.ok(live.count.context>0);const before=live.count.play;live.A.setPreferences({muted:true});assert.ok(live.count.close>0);live.events();assert.equal(live.count.play,before);assert.equal(live.A.status().activeTrack,null);
 const html=fs.readFileSync('dist/index.html','utf8');assert.ok(!html.includes('new C()')&&!html.includes('createOscillator()'));assert.match(html,/callMode\?\.\(\)/);
 console.log('PASS call-safe link and persisted session flag, normal mute/zero, no Audio or AudioContext creations/plays/resumes, shutdown active graph, explicit normal link enables audio, no legacy oscillator');
+
+const carve=fs.readFileSync('dist/carve-runner/index.html','utf8');assert.ok(carve.includes('../assets/audio/audio.js'));assert.ok(!/createOscillator|new (?:window\.)?AudioContext|navigator\.audioSession\.type/.test(carve));

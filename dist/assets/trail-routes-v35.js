@@ -67,12 +67,12 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
  // The two Navajo routes meet at Jake's; the blue line branches twice before reaching that junction.
  delete specs['navajo-green-arrival'].destination;
  Object.assign(specs['navajo-green-arrival'],{points:[[765,211],[735,219],[660,217],[593,223],[520,228],[456,245],[395,274]],length:660,fork:pick(660,jakesOptions,'jakes-green-arrival')});
- define('jakes-green-arrival','Jake’s Upper Station','green',[[395,274],[381,276]],80,'','slow',{destination:{area:'jakesUpper',x:352,y:72}});
+ define('jakes-green-arrival','Jake’s Upper Station','green',[[395,274],[381,276]],80,'','slow',{destination:{area:'jakesUpper',x:200,y:120}});
  Object.assign(specs['navajo-blue'],{points:[[765,218],[720,229],[662,230]],length:220,fork:pick(220,[['Navajo Cat Track','blue','left','navajo-blue-west'],['Cotton Mouth','black','straight','cotton-mouth']],'navajo-blue-west')});
  define('navajo-blue-west','Navajo Cat Track','blue',[[662,230],[610,241],[550,249],[492,261]],220,'navajo-blue','flat traverse',{fork:pick(220,[['Navajo Cat Track','blue','left','navajo-blue-jakes'],['Montoya','blue','straight','montoya']],'navajo-blue-jakes')});
  delete specs['navajo-blue-jakes'].destination;
  Object.assign(specs['navajo-blue-jakes'],{points:[[492,261],[445,271],[395,274]],fork:pick(220,blueJakesOptions,'jakes-blue-arrival')});
- define('jakes-blue-arrival','Jake’s Upper Station','blue',[[395,274],[381,278]],80,'','slow',{destination:{area:'jakesUpper',x:352,y:152}});
+ define('jakes-blue-arrival','Jake’s Upper Station','blue',[[395,274],[381,278]],80,'','slow',{destination:{area:'jakesUpper',x:200,y:120}});
  // Montoya and Cotton Mouth meet above Beyond the Edge. Flatnose heads left here.
  delete specs.montoya.destination;
  Object.assign(specs.montoya,{points:[[492,261],[536,292],[568,318],[597,346]],length:260,fork:pick(260,cottonOptions,'montoya-lower')});

@@ -9,7 +9,7 @@ console.log('PASS Red’s Mardi Gras tree and Flathead bra tree only midway thro
 
 for(const phase of ['summit','continue','to-reds','from-reds']){calls=[];vm.runInContext('SundanceLiftRide.draw(ctx,'+JSON.stringify({phase,elapsed:phase==='summit'?10000:5000,duration:10000})+')',ctx);assert.ok(!calls.some(x=>x[0].endsWith('reds-continuation-sign.png')),'no extra Red’s sign at Ray’s Summit')}
 
-for(const phase of ['jakes-up','jakes-mid-up','jakes-mid-arrival'])for(const elapsed of [0,2500,5000,7500,10000]){
- calls=[];vm.runInContext('SundanceLiftRide.draw(ctx,'+JSON.stringify({phase,elapsed,duration:10000})+')',ctx);assert.ok(!calls.some(x=>/jakes-midload/.test(x[0])),'single-lift ride never draws removed mid-load station')
+for(const [phase,elapsed,expected] of [['jakes-up',3500,true],['jakes-mid-up',0,true],['jakes-mid-up',10000,false],['jakes-arrival',10000,false]]){
+ calls=[];vm.runInContext('SundanceLiftRide.draw(ctx,'+JSON.stringify({phase,elapsed,duration:10000})+')',ctx);assert.equal(calls.some(x=>/jakes-midload/.test(x[0])),expected,phase+' '+elapsed);
 }
-console.log('PASS Jake’s ride artwork never shows removed mid-load station, including legacy phases');
+console.log('PASS Jake’s whole-lift ride passes mid-load, mid-load boarding starts there, both finish at upper station');

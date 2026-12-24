@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const R=require('../dist/lift-operator/js/roster.js');
 test('quad chair: paired chickens use one seat, heavy rider tilts loaded chair toward their side',()=>{
  assert.equal(R.RIDERS['chicken-white'],undefined);assert.equal(R.RIDERS['chicken-brown'],undefined);assert.equal(R.RIDERS.chickens.count,2);assert.equal(R.RIDERS['student-4'],undefined);assert.equal(R.RIDERS.skier,undefined);
- assert.equal(R.QUAD_HALF,46);assert.ok(R.seatLayout(['bear','yeti','shrek','santa']).total<=88);assert.ok(R.canLoad(['blake','kelly','chickens','tom']));assert.ok(!R.canLoad(['blake','kelly','chickens','tom','rob']));
+ assert.equal(R.QUAD_HALF,46);assert.equal(R.chairSpeed(0),34);assert.equal(R.chairSpeed(23),42);for(let n=1;n<24;n++)assert.ok(R.chairSpeed(n)>R.chairSpeed(n-1));assert.ok(R.seatLayout(['bear','yeti','shrek','santa']).total<=88);assert.ok(R.canLoad(['blake','kelly','chickens','tom']));assert.ok(!R.canLoad(['blake','kelly','chickens','tom','rob']));
  const l=R.chairSlope([{id:'bear',slot:54},{id:'blake',slot:114}]),r=R.chairSlope([{id:'blake',slot:54},{id:'bear',slot:114}]);assert.ok(l<-.05&&r>.05);assert.ok(Math.abs(l+r)<1e-9);assert.equal(R.chairSlope([{id:'tom',slot:64},{id:'tom',slot:104}]),0);
 });
 
@@ -28,7 +28,7 @@ test('native render and play actual full randomized shift, heart retries, ordina
  run('newShift();shift=makeShift(27);begin();press("a");grab();for(let j=0;j<500;j++)step(1/60)');assert.equal(run('hearts'),2,'first tier retry cannot refill hearts');
  run('newShift();shift=makeShift(42);begin()');
  for(let i=0;i<24;i++){
- assert.equal(run('n'),i);assert.ok(run('run.total')<=88.00001);assert.ok(run('run.riders.every(r=>Math.abs(r.slot-LINE)+r.w/2<=QUAD_HALF)'));if(run('mode')==='checkpoint'){assert.equal(run('hearts'),3);run('draw();press("a")');}run('press("a");keys.b=true');
+ assert.equal(run('n'),i);assert.equal(run('run.speed'),R.chairSpeed(i));assert.ok(run('run.total')<=88.00001);assert.ok(run('run.riders.every(r=>Math.abs(r.slot-LINE)+r.w/2<=QUAD_HALF)'));if(run('mode')==='checkpoint'){assert.equal(run('hearts'),3);run('draw();press("a")');}run('press("a");keys.b=true');
  for(let j=0;j<1000&&run('run.state==="load"');j++){run('if(ready())keys.b=false;step(1/60);if(run.chair>=LINE-1&&ready())grab()')}
  assert.equal(run('run.state'),'ride','chair '+i+' '+run('shift[n][0]'));
  if(i===22){run('draw()');fs.writeFileSync('/tmp/lift-actual-chair.png',canvas.toBuffer('image/png'))}

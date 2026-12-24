@@ -4,13 +4,15 @@ const RIDERS={"blake":{"name":"BLAKE","height":34,"seat":19,"speed":34,"tier":0,
 const TIERS=['THE CREW','VISITORS','CRITTERS','WAIT, WHAT?','EVERYBODY'];
 const TIER_SPEEDS=[34,36,38,40,42],TIER_GRAB=[11,10.5,10,9,8],TIER_PERFECT=[4,3.8,3.4,3,2.6];
 const ids=Object.keys(RIDERS),QUAD_HALF=46,MAX_SEATING=88;
+const LAST_CHAIR=[1,6,11,17,23];
+function chairSpeed(round){return 34+8*Math.max(0,Math.min(23,round))/23;}
 function seatLayout(group){const raw=group.reduce((sum,id)=>sum+RIDERS[id].seat,0),fit=Math.min(1,MAX_SEATING/raw);return {raw,total:raw*fit,fit};}
 function canLoad(group,tier=0){
  if(group.length<2||group.length>4||new Set(group).size!==group.length)return false;
  const {raw,total,fit}=seatLayout(group);if(raw>114)return false;
  // Exact walk distance from the prototype's start and slot placement; conservative stop allowance.
  const walk=Math.max(...group.map((id,i)=>(80+total/2-RIDERS[id].seat*fit/2+4*i-2)/RIDERS[id].speed*(RIDERS[id].habit?1.25:1)));
- return (walk-(84+total/2+10)/(TIER_SPEEDS[tier]||TIER_SPEEDS[0]))/.65<=2.4;
+ return (walk-(84+total/2+10)/chairSpeed(LAST_CHAIR[tier]??1))/.65<=2.4;
 }
 function makeShift(seed=Math.floor(Math.random()*2147483646)+1){
  let state=(Math.abs(Math.floor(seed))%2147483646)+1;
@@ -49,5 +51,5 @@ function chairSlope(riders,center=84){
  return Math.max(-.16,Math.min(.16,moment/total*.015));
 }
 const SHIFT=makeShift(43);
-const api={RIDERS,TIERS,SHIFT,makeShift,canLoad,chairSlope,TIER_SPEEDS,TIER_GRAB,TIER_PERFECT,QUAD_HALF,seatLayout};if(typeof module==='object')module.exports=api;else root.LiftRoster=api;
+const api={RIDERS,TIERS,SHIFT,makeShift,canLoad,chairSlope,TIER_SPEEDS,TIER_GRAB,TIER_PERFECT,QUAD_HALF,seatLayout,chairSpeed};if(typeof module==='object')module.exports=api;else root.LiftRoster=api;
 })(this);

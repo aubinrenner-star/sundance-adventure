@@ -1145,7 +1145,7 @@ const SUNDANCE_HUBS={
         "reach": 25
       },
       {
-        "type": "mountainInfo",
+        "type": "smoEntrance",
         "name": "SMO 2.0",
         "x": 279,
         "y": 200,
@@ -1957,6 +1957,36 @@ const SUNDANCE_HUBS={
  const lift= SUNDANCE_HUBS.redsBase.art.find(a=>a.file.endsWith('/Reds-Liftie.png'));
  Object.assign(lift,{x:247,y:70,w:16,h:28});
 }
+// Jake’s upper-village parking: retain the established road, crossing, shuttle,
+// lift approaches and return lanes. Reuse the established ticket booth art
+// for the confirmed historical upper-lot ticket booth.
+{
+ const h=SUNDANCE_HUBS.jakesLower;
+ const base=h.art.find(a=>a.file==='mountain-v50/open_return.png');
+ Object.assign(base,{file:'mountain-v50/jakes-historic-base.png',x:111,y:141,w:65,h:68,block:[117,184,52,23]});
+ h.art=h.art.filter(a=>a.file!=='mountain-v50/operator_hut.png');
+ const upper=SUNDANCE_HUBS.jakesUpper;
+ upper.art.push({file:'mountain-v50/jakes-historic-upper.png',x:143,y:5,w:76,h:60,block:[149,43,64,20]});
+ h.parking=[{x:8,y:16,w:122,h:52,name:'Boneyard East'},{x:8,y:128,w:122,h:52,name:'Boneyard West'}];
+ h.paths.push([1,2,9,5],[1,9,9,12],[9,2,13,5]);
+ for(const [row,top] of [['east',26],['west',138]])for(let i=0;i<4;i++){
+  const x=14+i*29;
+  h.art.push({file:'car'+(i+1)+'.png',x,y:top,w:21,h:28,block:[x+3,top+3,15,23]});
+ }
+ h.art.push({file:'booth.png',x:153,y:16,w:40,h:46,block:[157,33,32,27]});
+ h.landmarks.push({type:'ticket',name:'Jake’s Tickets',x:174,y:67,reach:21});
+ h.art.push({file:'mountain-v50/midload.png',x:201,y:17,w:48,h:38,block:[204,35,42,17]});
+ h.art.push({file:'mountain-v50/jakes-lower-mid-load.png',x:197,y:54,w:55,h:25,block:[221,72,6,6]});
+ h.landmarks.push({type:'mountainLift',name:'Board Jake’s Lift – mid-load',x:224,y:85,lift:'jakes-mid',reach:25,anchors:[[224,58],[208,77],[240,77]]});
+}
+// Separate game-scale patrol cabin at the documented Red’s Summit first-aid location.
+{
+ const h=SUNDANCE_HUBS.redsSummit;
+ h.paths.push([15,2,19,6]);
+ h.art.push({file:'lift-v35/ski-patrol-shack.png',x:239,y:8,w:65,h:43,block:[243,29,57,23]});
+ h.landmarks.push({type:'summitPatrolDoor',name:'Ski Patrol first aid',x:271,y:59,reach:17});
+ h.landmarks.push({type:'summitPatroller',name:'Ski Patrol',x:241,y:65,reach:16});
+}
 /* All coordinates remain at native game scale. Art is drawn at the designed sizes with
    interpolation disabled; loading is deferred until the host installs the scenes. */
 const mountainHubImages = new Map();
@@ -2003,6 +2033,12 @@ function installMountainHubs(){
     ctx.fillStyle='#a5a197';for(let y=98;y<112;y+=4)ctx.fillRect(192,y,32,2);
     block(s,0,96,192,16);block(s,224,96,h.w-224,16);
    }
+   for(const lot of h.parking||[]){
+    ctx.fillStyle='#c4d0ce';ctx.fillRect(lot.x,lot.y,lot.w,lot.h);
+    ctx.fillStyle='#b1bebd';ctx.fillRect(lot.x+2,lot.y+2,lot.w-4,lot.h-4);
+    ctx.fillStyle='#e7e8d6';for(let i=1;i<=3;i++)ctx.fillRect(lot.x+i*29,lot.y+9,1,29);
+    label(s,lot.x+lot.w/2,lot.y+3,lot.name,66);
+   }
    for(const a of h.art)if(a.block)block(s,...a.block);
    for(const e of [...h.landmarks,...h.exits]){
     add(s,e.x,e.y,e.type,e.name);
@@ -2035,6 +2071,7 @@ function drawMountainHub(id){
  const h=SUNDANCE_HUBS[id];if(!h)return;
  ctx.imageSmoothingEnabled=false;
  for(const a of h.art){
+  if(id==='redsBase'&&a.file.endsWith('/Reds-Liftie.png')&&typeof liftOpsAway==='function'&&liftOpsAway({type:'mountainLiftie'}))continue;
   const im=mountainHubImages.get(a.file);
   if(im&&im.complete&&im.naturalWidth){
    const kind=({'mountain-v50/jakes-lower-base.png':'base','mountain-v50/jakes-lower-mid-load.png':'mid','mountain-v50/jakes-upper-station.png':'upper'})[a.file];

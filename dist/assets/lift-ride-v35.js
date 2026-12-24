@@ -88,7 +88,7 @@ const SundanceLiftRide = (() => {
     const liftKind = {
       'reds-up':'reds', 'reds-arrival':'reds',
       'jakes-up':'jakes', 'jakes-arrival':'jakes',
-      'jakes-mid-up':'jakes', 'jakes-mid-arrival':'jakes', // legacy saves
+      'jakes-mid-up':'jakes-mid', 'jakes-mid-arrival':'jakes-mid',
       'flathead-up':'flathead', 'flathead-arrival':'flathead',
     }[phase];
     if (liftKind) {
@@ -96,7 +96,7 @@ const SundanceLiftRide = (() => {
       const u = isArrival ? 1 : t;
       const pose = {worldMs: (liftKind === 'reds' ? 4 : liftKind.startsWith('jakes') ? 6 : 8)*duration + u*duration,
         stationY:Infinity, stationScale:1, chairY:30, liftKind,
-        liftBaseY:8+u*280, liftUpperY:-272+u*280};
+        liftBaseY:8+u*280, liftUpperY:-272+u*280, liftMidY:liftKind==='jakes'?-86+u*280:undefined};
       return pose;
     }
     // Reverse the travel past the historical midstation on the return ride.
