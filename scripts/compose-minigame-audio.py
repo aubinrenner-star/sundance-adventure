@@ -159,7 +159,14 @@ def build(used_path=None):
     scene_of = dict(zip(games, [s for s in SONGS if s != 'mandan-tour']))
     text = (ROOT/'manifest.js').read_text()
     effect_ids = re.findall(r'^\s*"([a-z0-9-]+)":', text[text.index('effects:{'):], re.M)
-    for d in ('music','sfx'): (ROOT/'mini'/d).mkdir(parents=True, exist_ok=True)
+    # sounds somebody supplied are never replaced
+    keep = json.loads(subprocess.check_output(['node', '-e',
+        "const M=require(process.argv[1]);console.log(JSON.stringify(Object.entries(M.effects).filter(([k,v])=>[].concat(v).some(a=>M.assets[a]&&M.assets[a].artist!=='Original')).map(([k])=>k)))",
+        str(ROOT/'manifest.js')]))
+    effect_ids = [e for e in effect_ids if e not in keep]
+    for d in ('music','sfx'):
+        (ROOT/'mini'/d).mkdir(parents=True, exist_ok=True)
+        for old in (ROOT/'mini'/d).glob('*.mp3'): old.unlink()
     assets, scene_effects = {}, {}
     for index, (scene, spec) in enumerate(SONGS.items()):
         title, buf = song(spec)

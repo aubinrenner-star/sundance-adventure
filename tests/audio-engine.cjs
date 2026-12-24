@@ -100,7 +100,7 @@ console.log('PASS one retry, persisted next track, bounded failures, online reco
 // Shipped user-supplied files: local-only URLs, settings and real manifest assignments.
 {
  const h=harness({production:true}),A=h.A;
- assert.equal(Object.keys(h.m.assets).length,340);
+ assert.equal(Object.keys(h.m.assets).length,339);
  for(const a of Object.values(h.m.assets))assert.ok(fs.existsSync(path.join(dir,a.file)),a.file);
  assert.equal(A.library().length,83);assert.equal(A.playlist().length,0);
  h.tap();A.scene('village');h.run();assert.ok(h.playing().some(x=>x.includes('Cocoa-Stroll')));
