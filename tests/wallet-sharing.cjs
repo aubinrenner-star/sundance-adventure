@@ -19,7 +19,7 @@ assert.deepEqual(rows('blake-wallet-id'),['Show ID']);assert.equal(r("canToss(in
 use('blake-wallet-id','Show ID');assert.match(r("dialogue.join(' ')"),/Nobody here/);
 r("close();enter('landmarks',152,186)");use('blake-wallet-id','Show ID');assert.match(r("dialogue.join(' ')"),/Twenty-one/);
 r("close();move(0,-1,22)");assert.equal(r('area'),'owlInterior','shown ID gets in');
-r("leaveOwl();move(0,-1,22)");assert.equal(r('area'),'landmarks','checked again on each entry');
+r("leaveOwl();move(0,-1,22)");assert.equal(r('area'),'owlInterior','ID is only checked once');r('leaveOwl()');
 r("close();enter('owlInterior',97,84);player.facing='u'");assert.equal(r('nearest().exploreId'),'owl-rosewood');assert.equal(r('valid(97,84)'),true);
 r('talk(nearest())');assert.match(r("dialogue.join(' ')"),/bullet hole/);
 // snacks and flask

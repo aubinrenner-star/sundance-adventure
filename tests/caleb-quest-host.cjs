@@ -11,6 +11,7 @@ function boot(){
  const c=vm.createContext({window,document:doc,localStorage:{getItem:k=>cache.get(k)||null,setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k),get length(){return cache.size},key:i=>[...cache.keys()][i]},requestAnimationFrame:noop,navigator:{},performance:{now:()=>1000},location:{origin,search:'',pathname:'/index.html'},console});vm.runInContext(source,c);return {run:s=>vm.runInContext(s,c),msg:(fn,frame,data,o=origin)=>{c.evt={source:frame?.contentWindow,origin:o,data};vm.runInContext(fn+'(evt)',c)}}}
 
 let booted=boot(),run=booted.run;
+assert.equal(run('titleSplash'),true);run("select();cursor=titleItems().indexOf('New Game');select()");assert.equal(run('screen'),'dress');assert.equal(run('saveWritesPaused'),false);
 run("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');coins=20;saveProgress();enter('jakesUpper',150,184);close();calebTalk()");
 assert.equal(run('dialogue[0]'),'Hey, Blake!');run('select();select()');assert.equal(run('dialogue[0]'),'I’m teaching Ski Utah. I still have to sort the rentals.');
 run("cursor=responses.findIndex(x=>x.label==='Maybe later.');select()");assert.equal(run('calebShift'),0);

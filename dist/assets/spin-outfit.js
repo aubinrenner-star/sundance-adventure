@@ -11,6 +11,8 @@ const ramps={
  'gift-hoodie-olive':[[41,49,34],[78,94,64],[147,159,118]],'gift-hoodie-navy':[[27,31,45],[67,80,114],[121,139,179]],'gift-hoodie':[[37,35,42],[84,81,88],[163,78,92]],'insulated-jacket':[[36,60,72],[69,112,124],[228,212,164]],
  blackpants:[[51,52,64],[70,71,78],[101,102,108]],'snow-pants':[[39,52,73],[61,75,97],[115,127,147]],'riding-gloves':[[54,62,55],[63,67,87],[181,117,76]],'snowboard-boots':[[52,51,57],[129,115,172],[154,152,86]],'snowboard-bindings':[[25,37,45],[73,104,116],[181,200,205]],'all-mountain-snowboard':[[124,64,38],[206,148,63],[246,212,115]],splitboard:[[40,65,68],[69,111,112],[198,184,120]]
 };
+// Where the borrowed headgear art goes on each pose's head, in 80px frame units.
+const headgearAt={indy:{helmet:[9,7],goggles:[6,11]},front180:{helmet:[5,-3],goggles:[5,0]},helicopter:{helmet:[3,0],goggles:[0,3]}};
 const skin=[[206,151,107],[226,169,119],[236,188,139]],shorts=[[214,204,196],[255,246,230],[255,249,240]];
 function extraSlot(pose,x,y,r,g,b){
  if(Math.max(r,g,b)<57)return null;
@@ -46,7 +48,7 @@ function create(prefix,makeImage=src=>{const i=new Image();i.src=src;return i},m
    const im=g.getImageData(0,0,w,h),d=im.data;
    for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const n=i/4,x=(n%w)/w,y=Math.floor(n/w)/h,k=extraSlot(pose,x,y,d[i],d[i+1],d[i+2]);if(!k)continue;const r=off[k]?(k==='pants'&&y<.63?(root.SundanceBare?.shorts(eq)||shorts):skin):ramps[target[k]],l=.3*d[i]+.59*d[i+1]+.11*d[i+2];let colour=r?r[l<80?0:l<150?1:2]:[d[i],d[i+1],d[i+2]];if(target[k])colour=root.SundanceRentals?.tint(target[k].replace(/-/g,'_'),colour)||colour;d[i]=colour[0];d[i+1]=colour[1];d[i+2]=colour[2]}
    g.putImageData(im,0,0);
-   for(const k of ['helmet','goggles']){if(!target[k])continue;let art=imgs.back360['option-'+target[k]];if(!ready(art))continue;art=root.SundanceRentals?.paint(target[k].replace(/-/g,'_'),art)||art;const x=pose==='helicopter'?w*.04:0;g.drawImage(art,Math.round(x),Math.round(h*.07),w,h)}
+   for(const k of ['helmet','goggles']){if(!target[k])continue;let art=imgs.back360['option-'+target[k]];if(!ready(art))continue;art=root.SundanceRentals?.paint(target[k].replace(/-/g,'_'),art)||art;const [x,y]=headgearAt[pose][k];g.drawImage(art,Math.round(x*w/80),Math.round(y*h/80),w,h)}
    cache.set(key,c);return c;
   }catch{return base}
  }

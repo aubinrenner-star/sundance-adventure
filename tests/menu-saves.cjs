@@ -18,6 +18,7 @@ const wait=ms=>new Promise(f=>setTimeout(f,ms));
  const reloaded=async fn=>{await Promise.all([page.waitForNavigation(),fn()]);await ready()};
 
  await load();
+ if(await run('titleSplash')){await press('a');await choose('New Game');assert.equal(await run('screen'),'dress')}
  await run("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');equipped.board=true;equipped.bindings=true;equipped.jacket=true;saveGear();coins=21;saveProgress();close()");
  // Menu order, pause, cursor memory
  await press('m');assert.deepEqual(await run('mainItems'),['Bag','Quest Log','Trick Log','Map','Blake','Save Game','Load Game','Options','Return to Title','Resume']);await shot('02-menu');
@@ -38,15 +39,15 @@ const wait=ms=>new Promise(f=>setTimeout(f,ms));
  // Load an older slot restores that state exactly
  await press('m');await choose('Load Game');await shot('05-load');await run('cursor=0');await press('a');await reloaded(()=>choose('Load save'));
  assert.equal(await run('coins'),21);assert.equal(await run('equipped.jacket'),true);assert.equal(await run('screen'),'world');
- // Options: persist through reload and loading a save
+ // Title and options: retained sound, help, backup and defaults; no retired controls.
  await press('m');await choose('Return to Title');assert.equal(await run('screen'),'title');await shot('01-title');
- await choose('Options');await shot('06-options');await run('cursor=1');await press('r');await press('r');await run('cursor=2');await press('a');
- assert.deepEqual(await run('gameOptions'),{textSpeed:'normal',leftHanded:true,autosave:true});await shot('07-left-handed');
- await load();assert.deepEqual(await run('gameOptions'),{textSpeed:'normal',leftHanded:true,autosave:true});assert.equal(await run("getComputedStyle(document.querySelector('section')).flexDirection"),'row-reverse');
- assert.equal(await run('screen'),'title');await reloaded(()=>choose('Continue'));assert.equal(await run('coins'),21);
- // Text speed reveals gradually and A finishes it first
- await run("say(['A long line so the reveal can be seen on screen.'],[],false,()=>{window.done=1;close()});render()");assert.ok(await run("document.querySelectorAll('.reveal').length>20"));
- await press('a');assert.equal(await run('screen'),'dialog','first A only finishes the text');await press('a');assert.equal(await run('window.done'),1);
+ await choose('Options');await shot('06-options');assert.deepEqual(await run('optionItems()'),['Sound','How to play','Back up saves','Restore defaults','Back']);
+ await run('cursor=1');await press('r');assert.equal(await run('screen'),'options');
+ assert.deepEqual(await run('gameOptions'),{textSpeed:'instant',leftHanded:false,autosave:true});
+ await load();assert.equal(await run('screen'),'title');await reloaded(()=>choose('Continue'));assert.equal(await run('coins'),21);
+ // Dialogue uses original B behavior, instant text, and A advances.
+ await run("say(['A long line so the reveal can be seen on screen.'],[],false,()=>{window.done=1;close()});render()");
+ await press('a');assert.equal(await run('window.done'),1);
  // Restore defaults keeps saves
  await press('m');await choose('Options');await choose('Restore defaults');assert.deepEqual(await run('gameOptions'),{textSpeed:'instant',leftHanded:false,autosave:true});assert.deepEqual(await slots(),['Save 1']);
  await choose('How to play');await shot('08-help');await press('b');

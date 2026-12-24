@@ -60,7 +60,7 @@ run('dayPassDay=0;close();staffPickup();cursor=1;select()');assert.equal(run('st
  // Remaining old world/transport regressions exercise an existing legacy staff-pass save. Fresh lesson gate tested in batch-ab-host.
 run("hasPass=true;saveFlag('sundance-v10-pass');saveProgress();close()");
 walkTo('board');run('select()');assert.equal(run('screen'),'map');assert.equal(run('hasBrochure'),false);let boardMarker=run('currentMapMarker()').join(',');for(let i=0;i<4;i++){run('mapRegion='+i+';select()');assert.equal(run('mapMode'),'detail');assert.ok(run('mapLabels().length')>0);run('select();back()');assert.equal(run('mapMode'),'overview');assert.equal(run('mapRegion'),i)}run('back()');assert.equal(run('screen'),'choice');run('cursor=2;select()');assert.equal(run('hasBrochure'),false);walkTo('board');run('cursor=1;select();select();close()');assert.equal(run('hasBrochure'),true);walkTo('board');run('cursor=1;select();close()');
-function mapFromBag(){run("screen='bag';bagCategory=4;cursor=bagItems().findIndex(i=>i.id==='map');select()");assert.equal(run('screen'),'item');run('cursor=0;select()');assert.equal(run('screen'),'map');return run('currentMapMarker()').join(',')}
+function mapFromBag(){run("screen='bag';bagCategory=categories.indexOf('Items');cursor=bagItems().findIndex(i=>i.id==='map');select()");assert.equal(run('screen'),'item');run('cursor=0;select()');assert.equal(run('screen'),'map');return run('currentMapMarker()').join(',')}
 let baseMarker=mapFromBag();run('select();back();back()');assert.equal(run('screen'),'bag');assert.equal(run('bagItems()[cursor].id'),'map');run('close()');
 for(let id of ['car1','car1','car3']){run("talk(entities.find(e=>e.id==='"+id+"'));close()")}assert.equal(run('coins'),2);
 run("talk(entities.find(e=>e.id==='car2'));cursor=1;select()");assert.equal(run('foundItems.pole'),undefined);
@@ -121,7 +121,7 @@ let repeat=rideLesson(true);assert.ok(repeat.falls>0);assert.ok(repeat.pay>=0&&r
 assert.deepEqual(JSON.parse(cache.get('sundance-v10-progress')).lessonProgress,{solo:1,group:2});
 let finalCoins=run('coins');
 run("screen='quests';questView=0;cursor=0");assert.equal(run('groupedQuests().length'),1);run("change('r')");assert.equal(run('groupedQuests().length'),2);run("cursor=1;select()");assert.equal(run('screen'),'questDetail');run('back()');assert.equal(run('cursor'),1);run('close()');
-travel('down','landmarks');for(let dest of ['owl','deli','gift']){if(dest==='owl')run('owlIdShown=true');walkTo(dest);run('close()');assert.equal(run('area'),dest+'Interior');run('move(0,1,30)');assert.equal(run('area'),'landmarks')}travel('left','schoolApproach');
+travel('down','landmarks');for(let dest of ['owl','deli','gift']){if(dest==='owl')run('foundItems.owlIdShown=true');walkTo(dest);run('close()');assert.equal(run('area'),dest+'Interior');run('move(0,1,30)');assert.equal(run('area'),'landmarks')}travel('left','schoolApproach');
 assert.equal(run('links.schoolApproach.up'),undefined);run("enter('rayBase',24,132)");run("toggleGear(starterItems[1])");assert.equal(run('equipped.pants'),false);
 walkTo('lift');assert.doesNotMatch(run('dialogue.join(" ")'),/bike helmet/i);run('back()');run("toggleGear(starterItems[6])");walkTo('lift');assert.match(run('dialogue[0]'),/snowboard/);run('close();toggleGear(starterItems[6])');
 run("screen='bag';bagCategory=2;cursor=1;select();select();back();back();close()");assert.equal(run('equipped.helmet'),true);
@@ -137,9 +137,9 @@ console.log('PASS v11: approved village, map zoom/caller/marker, students, café
 const cocoaSunBefore=run('sunTotal()');
 travel('right','schoolApproach');walkTo('yurt');walkTo('yurtMom');run('select();select()');assert.equal(run('cocoaState'),1);
 walkTo('warmKid');assert.match(run('dialogue[0]'),/toes/);run('select()');walkTo('exit');travel('down','landmarks');walkTo('gift');walkTo('giftStaff');run('select();select()');assert.equal(run('cocoaState'),1);assert.match(run('dialogue[0]'),/3 coins/);run('select();select()');assert.equal(run('cocoaState'),2);run('leaveGift()');
-run("screen='bag';bagCategory=4;cursor=bagItems().findIndex(i=>i.id==='cocoa');select();select()");assert.equal(run('cocoaState'),2);assert.equal(run('screen'),'item');run('close()');
+run("screen='bag';bagCategory=categories.indexOf('Items');cursor=bagItems().findIndex(i=>i.id==='cocoa');select();select()");assert.equal(run('cocoaState'),2);assert.equal(run('screen'),'item');run('close()');
 travel('left','schoolApproach');walkTo('yurt');walkTo('warmKid');assert.match(run('dialogue[0]'),/found it/);run('select()');walkTo('yurtMom');assert.equal(run('responses[0].label'),'Talk');assert.equal(run('responses[1].label'),'Use item');run('select()');assert.match(run('dialogue[0]'),/hand it here/);run('select()');
-run("screen='bag';bagCategory=4;cursor=bagItems().findIndex(i=>i.id==='cocoa');select();select();back()");assert.equal(run('cocoaState'),2);assert.equal(run('screen'),'item');run('select();select();select()');assert.equal(run('cocoaState'),3);assert.equal(run('sunTotal()'),cocoaSunBefore+1);assert.equal(run('foundItems.cocoaQuestDollar'),true);assert.equal(run('coins'),finalCoins-3);
+run("screen='bag';bagCategory=categories.indexOf('Items');cursor=bagItems().findIndex(i=>i.id==='cocoa');select();select();back()");assert.equal(run('cocoaState'),2);assert.equal(run('screen'),'item');run('select();select();select()');assert.equal(run('cocoaState'),3);assert.equal(run('sunTotal()'),cocoaSunBefore+1);assert.equal(run('foundItems.cocoaQuestDollar'),true);assert.equal(run('coins'),finalCoins-3);
 walkTo('warmKid');assert.match(run('dialogue[0]'),/marshmallows/);run('select()');walkTo('yurtMom');for(let j=0;j<6;j++){assert.equal(run('screen'),'choice');assert.equal(run('dialogue[0]'),run('dialogueText("yurtMomOffer.story.line.'+(j+1)+'")'));assert.deepEqual(Array.from(run('responses.map(x=>x.label)')),['Uh-huh.','Sure.']);assert.equal(run('cocoaStory'),false);run('cursor='+(j%2)+';select()')}assert.equal(run('cocoaStory'),true);walkTo('yurtMom');assert.match(run('dialogue[0]'),/Stay warm/);run('select()');assert.equal(run('coins'),finalCoins-3);
 run('openMenu();newGameFromMenu(false)');assert.equal(run('cursor'),0);assert.match(run('responses[0].label'),/keep playing/);run('select();back();saveLocation()');
 let resumedContext=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});vm.runInContext(source,resumedContext);const resume=s=>vm.runInContext(s,resumedContext);
@@ -151,7 +151,7 @@ let bookCar=run("entities.find(e=>e.id==='car1')");for(let [x,y,f] of [[bookCar.
 run("inspectCar(entities.find(e=>e.id==='car1'));select()");assert.equal(run('foundItems.book'),true);let beforeBook=run('coins');
 travel('right','schoolApproach');walkTo('cafe');walkTo('aubin');run('select();select()');assert.equal(run('responses[0].label'),'Already on top of it.');
 const handInPages=['Thanks! Let me buy you a beer.','Oh no, I forgot my ID.','Here. Grab a beer if you want. I’ll pay.'];
-for(const page of handInPages){run('select()');assert.equal(run('dialogue[0]'),page)}run('select()');assert.equal(run('screen'),'world');
+run('select();if(screen==="bag")select()');assert.equal(run('screen'),'item');for(const page of handInPages){run('select()');assert.equal(run('dialogue[0]'),page)}run('select()');assert.equal(run('screen'),'world');
 assert.equal(run('bookState'),2);assert.equal(run('coins'),beforeBook+10);assert.equal(run('foundItems.book'),false);assert.equal(run('food.beer'),undefined);
 walkTo('aubin');run('cursor=1;select();close()');assert.equal(run('coins'),beforeBook+10);
 // Late 1984 route: accept, return empty-handed, then hand in after finding the book.
@@ -160,16 +160,16 @@ vm.runInContext(source,lateContext);const late=s=>vm.runInContext(s,lateContext)
 late('aubinTalk();select();select()');assert.equal(late('responses[0].label'),'I’ll grab it');
 late('select()');assert.equal(late('bookState'),1);assert.equal(late('coins'),0);
 late('aubinTalk()');assert.equal(late('dialogue[0]'),'Aubin: Have you got my book yet?');assert.equal(late('responses[0].label'),'Not yet');
-late('close();foundItems.book=true;aubinTalk()');assert.equal(late('responses[0].label'),'Already on top of it.');
-for(const page of handInPages){late('select()');assert.equal(late('dialogue[0]'),page)}late('select()');assert.equal(late('screen'),'world');
+late("close();enter('cafe',120,120);{const a=entities.find(e=>e.type==='aubin');player.x=a.x;player.y=a.y+14;player.facing='u'}foundItems.book=true;aubinTalk()");assert.equal(late('responses[0].label'),'Already on top of it.');
+late('select();if(screen==="bag")select()');assert.equal(late('screen'),'item');for(const page of handInPages){late('select()');assert.equal(late('dialogue[0]'),page)}late('select()');assert.equal(late('screen'),'world');
 late('aubinTalk();cursor=1;select()');assert.equal(late('bookState'),2);assert.equal(late('coins'),10);assert.equal(late('foundItems.book'),false);assert.equal(late('food.beer'),undefined);
 
 walkTo('cafeStaff');run('select();cursor=1;select();select();select()');assert.equal(run('food.hotcocoa'),1);assert.equal(run('coins'),beforeBook+7);run('back();close()');
 walkTo('stairs');assert.equal(run('area'),'rentals');walkTo('rentalStaff');run('coins=0;select();cursor=0;select();openBuy(null);cursor=0;select();cursor=0;select()');assert.equal(run('purchased.ski_helmet'),undefined);run('close()');
-run('coins=30;openBrowse("buy");cursor=0;select();select();cursor=0;select()');assert.equal(run('purchased.ski_helmet'),true);assert.equal(run('coins'),20);assert.equal(run('equipped.ski_helmet'),false);
+run('coins=30;openBrowse("buy");cursor=0;select();select();cursor=0;select()');assert.equal(run('purchased.ski_helmet'),true);assert.equal(run('coins'),15);assert.equal(run('equipped.ski_helmet'),false);
 run('toggleGear(ownedGear().find(i=>i.id==="ski_helmet"));assertDummy=0');assert.equal(run('equipped.ski_helmet'),true);assert.equal(run('equipped.helmet'),false);assert.equal(run('sellList().some(x=>x.id==="ski_helmet")'),true);
-run('toggleGear(ownedGear().find(i=>i.id==="ski_helmet"));openBrowse("sell");cursor=browseList().findIndex(i=>i.id==="ski_helmet");select();select();cursor=0;select()');assert.equal(run('coins'),25);assert.equal(run('purchased.ski_helmet'),undefined);
-run('openBrowse("buy");cursor=browseList().findIndex(i=>i.id==="all_mountain_snowboard");select();select();cursor=1;select();cursor=responses.findIndex(x=>x.label.includes("The Bike Helmet"));select();cursor=0;select()');assert.equal(run('coins'),12);assert.equal(run('sold.helmet'),true);assert.equal(run('purchased.all_mountain_snowboard'),true);assert.equal(run('equipped.all_mountain_snowboard'),false);
+run('toggleGear(ownedGear().find(i=>i.id==="ski_helmet"));openBrowse("sell");cursor=browseList().findIndex(i=>i.id==="ski_helmet");select();select();cursor=0;select()');assert.equal(run('coins'),22);assert.equal(run('purchased.ski_helmet'),undefined);
+run('openBrowse("buy");cursor=browseList().findIndex(i=>i.id==="all_mountain_snowboard");select();select();cursor=1;select();cursor=responses.findIndex(x=>x.label.includes("The Bike Helmet"));select();cursor=0;select()');assert.equal(run('coins'),2);assert.equal(run('sold.helmet'),true);assert.equal(run('purchased.all_mountain_snowboard'),true);assert.equal(run('equipped.all_mountain_snowboard'),false);
 run('close()');walkTo('exit');assert.equal(run('area'),'cafe');walkTo('exit');assert.equal(run('area'),'schoolApproach');walkTo('yurt');walkTo('warmKid');run('close()'); // already cocoa-complete; no duplicate gift
 assert.equal(run('food.hotcocoa'),1);
 console.log('PASS Creekside: car facing, 1984 turn-in once, food purchase, stock, insufficient balance, equip/sell, trade-in, return upstairs.');

@@ -28,7 +28,7 @@ assert.match(el('overlay').innerHTML,/Prepare tricks/);assert.doesNotMatch(el('o
 const e={pointerId:1,preventDefault(){}};el('left').pointerdown(e);for(let i=1;i<35;i++)raf(i*40);el('left').pointerup(e);assert.ok(r('state.air'));assert.match(el('overlay').innerHTML,/airmenu/);const expected=r('state.air.order[1]');press('down');press('a');assert.equal(r('state.air.trick'),expected);assert.ok(draws>100);
 el('m').onclick();assert.equal(r('menuOpen'),true);const d=r('state.distance');raf(1440);assert.equal(r('state.distance'),d);press('b');assert.equal(r('menuOpen'),false);
 r('state.score=777;state.phase="finish"');raf(1480);assert.match(el('overlay').innerHTML,/RUN COMPLETE/);assert.equal(store.get('pipeline-demo-best-v4'),'777');press('a');assert.equal(r('state.phase'),'prepare');assert.equal(r('state.score'),0);
-assert.match(fs.readFileSync('dist/pipeline/index.html','utf8'),/<footer><small>PIPELINE DEMO<\/small><button id="m">MENU<\/button><small>\/{7}<\/small><\/footer>/);assert.doesNotMatch(fs.readFileSync('dist/pipeline/game.js','utf8'),/\$\('start'\)\.onclick/);
+assert.match(fs.readFileSync('dist/pipeline/index.html','utf8'),/<footer><small>PIPELINE<\/small><button id="m">MENU<\/button><small>\/{7}<\/small><\/footer>/);assert.doesNotMatch(fs.readFileSync('dist/pipeline/game.js','utf8'),/\$\('start'\)\.onclick/);
 console.log('PASS physical D-pad/A loadout and trick selection, menu pause, results/best/replay, original console footer.');
 
 // Fast but continuous lateral movement: no teleport across the pipe, and

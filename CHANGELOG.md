@@ -1,4 +1,6 @@
 # Change history
+- Build 271: new animated title and playtest/audio/visual repairs; preserve original B behavior.
+- Build 270: migrated trick reward priorities for Tom and Kelsie.
 - Build 183: Carve Runner review uses canonical Game Boy frame, snow textures and actual game sprites; draft hazard pixels for art approval.
 - Build 182: Carve Runner v2 review (true corners, skids, jumps, hazards) and Claude Phase 4 frame/Gin failure recovery.
 - Build 181: simplify avalanche review to continuous obstacle-dodging descent, three increasingly difficult slopes.

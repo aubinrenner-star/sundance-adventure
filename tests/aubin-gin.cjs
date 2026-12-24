@@ -56,7 +56,7 @@ assert.equal(normal('bookState'),1);
 normal("enter('ticketApproach',64,192);talk(entities.find(e=>e.id==='car1'));select()");
 assert.ok(normal("foundItems.book && coins===1"));
 normal("close();talk(entities.find(e=>e.id==='car1'));close();enter('cafe',104,137);aubinTalk();select();select()");
-assert.equal(normal("dialogue[0]"),normal('dialogueText("bookOffer.line.4")'));
+if(["bag","item"].includes(normal("screen"))){normal("close();{const a=entities.find(e=>e.type==='aubin');player.x=a.x;player.y=a.y+9;player.facing='u'}giveAubinBook();select()")}assert.equal(normal("dialogue[0]"),normal('dialogueText("bookOffer.line.4")'));
 assert.ok(normal('bookState===2 && !foundItems.book && foundItems.aubinIdQuest && coins===6'));
 normal("select();close();aubinTalk()");
 assert.notEqual(normal("dialogue[0]"),normal('dialogueText("bookOffer.line.4")'));

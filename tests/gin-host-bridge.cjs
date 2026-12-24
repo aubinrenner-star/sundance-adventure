@@ -12,6 +12,7 @@ function boot(){
 // External QA using the Build 173 Aubin fixture above. Methods stage positions.
 // Use the normal selection actions at each counter and dialogue.
 let run=boot().run;
+if(run('titleSplash')){run("select();cursor=titleItems().indexOf('New Game');select()");assert.equal(run('screen'),'dress');}
 function resume(){run=boot().run;assert.ok(run('restoreLocation()'));run('close()');run("if(area==='owlInterior'){player.x=150;player.y=124}")}
 function deny(action){
  const before=cache.get('sundance-v10-progress');

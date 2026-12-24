@@ -25,9 +25,9 @@ r('cursor=1;select()');choose('Delete save');choose('Keep it');assert.equal(r('n
 r('cursor=1;select()');choose('Delete save');choose('Delete it');assert.equal(r('namedSlots().length'),1);
 r('close();coins=55');assert.equal(r('writeAutosave()'),true);const old=cache.get('sundance-autosave-v1'),manual=cache.get('sundance-named-saves-v1');
 r("kenzieQuest={stage:1,asked:['cam'],heard:[],date:null}");assert.equal(r('writeAutosave()'),true);assert.equal(cache.get('sundance-autosave-prev-v1'),old);assert.equal(cache.get('sundance-named-saves-v1'),manual);assert.ok(cache.get('sundance-autosave-v1').includes('cam'));const latest=cache.get('sundance-autosave-v1');cache.set('sundance-autosave-v1','bad');assert.equal(r('readAutosave().coins'),55);assert.equal(r('JSON.parse(readAutosave().data["sundance-v10-progress"]).kenzieQuest.asked.length'),0);cache.set('sundance-autosave-v1',latest);
-r('openMenu()');choose('Options');assert.equal(r('screen'),'options');choose('Controls: Standard');assert.equal(r('gameOptions.leftHanded'),true);choose('Autosave: On');assert.equal(r('gameOptions.autosave'),false);r('close()');assert.equal(r('writeAutosave()'),false);
-p=boot();r=p.run;assert.equal(r('gameOptions.leftHanded'),true);assert.equal(r('gameOptions.autosave'),false);
-r('openMenu()');choose('Options');choose('Restore defaults');assert.equal(r('gameOptions.autosave'),true);assert.equal(r('gameOptions.leftHanded'),false);assert.equal(cache.get('sundance-named-saves-v1'),manual);
+r('openMenu()');choose('Options');assert.equal(r('screen'),'options');assert.equal(r('optionItems().join()'),'Sound,How to play,Back up saves,Restore defaults,Back');r('close()');
+p=boot();r=p.run;assert.equal(r('gameOptions.leftHanded'),false);assert.equal(r('gameOptions.autosave'),true);
+r('openMenu()');choose('Options');choose('Restore defaults');assert.equal(cache.get('sundance-named-saves-v1'),manual);
 r('close();enter("chair",80,80)');assert.equal(r('canAutosave()'),false);assert.equal(r('writeAutosave()'),false);
 r('enter("ticketApproach",64,350);close();openMenu()');choose('Load Game');assert.equal(r('screen'),'loadSlots');assert.equal(r('loadList().length'),2);r('cursor=0;select()');choose('Load save');p=boot();r=p.run;assert.equal(r('coins'),21);assert.equal(r('namedSlots().length'),1);
 r('close();openMenu()');choose('Options');choose('Back up saves');assert.equal(r('screen'),'backup');let backup=r('buildBackup()'),active=JSON.stringify(Object.fromEntries([...cache].filter(([k])=>r('gameSaveKeys').includes(k))));let names=r('namedSlots().length');

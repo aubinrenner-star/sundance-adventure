@@ -44,7 +44,7 @@ walk(391,369);r('move(0,1,16)');assert.equal(r('area'),'landmarks');assert.equal
 for(const [x,y] of [[170,225],[250,310]])assert.equal(r('valid('+x+','+y+')'),true,'bridge walkable');
 assert.equal(r('valid(200,225)'),false,'river blocked');
 for(const [name,inside] of [['owl','owlInterior'],['deli','deliInterior'],['gift','giftInterior']]){
- let [x,y]=r("(()=>{let e=entities.find(z=>z.type==='"+name+"');return [e.x,e.y]})()");walk(x,y+13);if(name==='owl')r('owlIdShown=true');r('move(0,-1,14)');assert.equal(r('area'),inside);assert.equal(r('valid(player.x,player.y)'),true);if(name==='gift'){walk(175,80);r('select()');assert.ok(r("responses.some(x=>x.label==='View store items')"));r('close()');walk(128,178)}
+ let [x,y]=r("(()=>{let e=entities.find(z=>z.type==='"+name+"');return [e.x,e.y]})()");walk(x,y+13);if(name==='owl')r('foundItems.owlIdShown=true');r('move(0,-1,14)');assert.equal(r('area'),inside);assert.equal(r('valid(player.x,player.y)'),true);if(name==='gift'){walk(175,80);r('select()');assert.ok(r("responses.some(x=>x.label==='View store items')"));r('close()');walk(128,178)}
  r('move(0,1,24)');assert.equal(r('area'),'landmarks');assert.equal(r('player.x'),x);assert.equal(r('player.y'),y+13);assert.equal(r('valid(player.x,player.y)'),true);
 }
 walk(16,305);r('move(-1,0,16)');assert.equal(r('area'),'schoolApproach');assert.equal(r('player.x'),391);

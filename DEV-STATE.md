@@ -1,4 +1,4 @@
-# Current integration: Build 269 (December 24, 2026)
+# Current integration: Build 271 (December 24, 2026)
 
 Work from the tip of **integration-current**, not the older production main branch. This is the entire playable game distribution, including every runtime sprite and supplied audio asset, tests, tools and development documentation.
 
@@ -8,7 +8,9 @@ Recent checkpoints:
 - 267: readable General Store stock.
 - 268: rear-facing child and crew lift passengers; full active riding roster, four seats per chair; concise dialogue choice labels and corrected repeat quest dialogue.
 - 269: removed Shadow Tag's artificial rectangular shade patch.
+- 270: migrated Tom and Kelsie trick rewards take priority over companion invitations.
+- 271: new Sundance: One More Run looping title; fresh-player A-to-menu and save-safe title link; merged playtest, audio and visual audit repairs while preserving original B control. Includes Items pocket, manual book/photo handoff, persistent ID check, tune bench, shop price updates, compact quest cues, headgear, corrected audio triggers and clean minigame headers.
 
-22 focused Build 268 regression suites passed including actual native 2x chair art, quest hosts, companion persistence, game flow, shops, saves and offline. Build 269 Shadow Tag native gameplay, host, legacy and offline checks passed. Physical iPhone validation remains open. Do not infer gameplay coverage solely from source or test fixtures.
+22 focused Build 268 regression suites passed including actual native 2x chair art, quest hosts, companion persistence, game flow, shops, saves and offline. Build 269 Shadow Tag native gameplay, host, legacy and offline checks passed. Build 271: 43 combined focused native checks passed after correcting the title-start fixture, plus additional Gin, font, lift-operator and Shadow Tag checks. Browser title and Continue tested; local Playwright executable unavailable. Physical iPhone validation remains open. Do not infer gameplay coverage solely from source or test fixtures.
 
 Preserve approved sprites, dialogue, 2017–18 trail layout, user-supplied audio, quest/economy decisions and saves. For a proposed patch, identify the starting commit, include a focused diff and reproducible tests, and do not deploy or overwrite production. The developer-only docs and tests are part of the game handoff; see docs/dialogue-standard.md and docs/OVERNIGHT-QA.md. Keep separate new branches for parallel work.

@@ -337,7 +337,7 @@ function setPreferences(p){
  if(embedded||forcedCall)return prefCopy();prefs=safePrefs(p,prefs);writeJSON(KEY,prefs);if(silent()){shutdownAudio();return prefCopy()}
  if(prefs.muted||!prefs.sfxOn||prefs.masterVolume===0)stopVoices();
  else for(const v of [...voiceSet]){if(voiceLevel(v)<=0)removeVoice(v);else if(v.gainNode)v.gainNode.gain.value=voiceLevel(v);else if(v.audio)setLevel(v.audio,voiceLevel(v))}
- updateMusic();return {...prefs}
+ if(!unlocked&&nav.userActivation?.isActive)unlock(true);else updateMusic();return {...prefs}
 }
 function playIpod(id){
  if(embedded)return false;

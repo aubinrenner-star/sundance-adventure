@@ -17,7 +17,7 @@ vm.runInContext(fs.readFileSync('dist/snow-cannon/game.js','utf8'),c);let run=s=
 function press(k){el(k).pointerdown(e);el(k).pointerup(e)}
 assert.match(el('overlay').innerHTML,/SNOW CANNON/);press('a');assert.equal(run('state.phase'),'play');el('a').pointerdown(e);for(let i=1;i<=45;i++)raf(i*20);el('a').pointerup(e);assert.ok(run('state.shotCount')>=5);let ct=run('state.shotCount');for(let i=46;i<=65;i++)raf(i*20);assert.equal(run('state.shotCount'),ct);assert.ok(draws.some(d=>d.includes('blake.png')));
 el('m').onclick();assert.equal(run('menuOpen'),true);let t=run('state.time');raf(1400);assert.equal(run('state.time'),t);press('b');assert.equal(run('menuOpen'),false);run('state.score=123;state.phase="finish"');raf(1450);assert.match(el('overlay').innerHTML,/SNOW REPORT/);assert.match(el('overlay').innerHTML,/NEW HIGH SCORE!/);assert.match(el('overlay').innerHTML,/alt="Sun Dollar"> \+1/);assert.equal(JSON.parse(store.get('snow-cannon-pivot-record-v1')).sunDollars,1);raf(1470);assert.equal(JSON.parse(store.get('snow-cannon-pivot-record-v1')).sunDollars,1);press('a');assert.equal(run('state.phase'),'play');assert.equal(run('state.score'),0);
-assert.match(fs.readFileSync('dist/snow-cannon/index.html','utf8'),/<footer><small>SNOW DEMO<\/small><button id="m">MENU<\/button><small>\/{7}<\/small><\/footer>/);
+assert.match(fs.readFileSync('dist/snow-cannon/index.html','utf8'),/<footer><small>SNOW CANNON<\/small><button id="m">MENU<\/button><small>\/{7}<\/small><\/footer>/);
 console.log('PASS original console, A start/hold/release/retry, approved avatar, pause, results and single demo record.');
 
 // Fixed cannon, diagonal contact, frozen between commands, and no unintended pause on focus blur.

@@ -90,7 +90,7 @@ assert.ok(shop('coins===0 && sold.jacket && firstAidCharges===3'));
 assert.ok(boot().run('coins===0 && sold.jacket && firstAidCharges===3'));
 console.log('PASS visible failed sale and retry, trade surplus, even and short funds, cancel, repeat, equipped rollback, receipt and reload');
 assert.match(shop('shopWall()'),/<span class="wall-tag">3<\/span><span class="wall-label">Buy back: Yard Sale Special<\/span>/);
-assert.match(shop('shopWall()'),/<span class="wall-tag">18<\/span><span class="wall-label">Skis \+ Boots<\/span>/);
+assert.match(shop('shopWall()'),/<span class="wall-tag">27<\/span><span class="wall-label">Skis \+ Boots<\/span>/);
 
 // Revisit the same counters on a single save. Only the approaches are staged.
 cache.clear();

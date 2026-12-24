@@ -17,14 +17,14 @@ const wear=id=>run(`toggleGear(ownedGear().find(x=>x.id==='${id}'))`);
 const log=s=>console.log('PASS '+s);
 assert.equal(new Set(G.ITEMS.map(v=>v.id)).size,G.ITEMS.length);
 for(const v of G.ITEMS){assert.ok(fs.existsSync('dist/assets/items/'+v.id+'.png'),v.id);assert.ok(v.short.length<=14,v.short);
- fresh();buy(v.id);assert.equal(run('coins'),100-v.price,v.id+' price');assert.ok(run(`inventory().some(x=>x.id==='${v.id}')`),v.id+' in bag');
- buy(v.id);assert.equal(run('coins'),100-v.price,'no duplicate');
+ fresh();buy(v.id);assert.equal(run('coins'),100-run(`shopItems.find(x=>x.id==='${v.id}').price`),v.id+' price');assert.ok(run(`inventory().some(x=>x.id==='${v.id}')`),v.id+' in bag');
+ buy(v.id);assert.equal(run('coins'),100-run(`shopItems.find(x=>x.id==='${v.id}').price`),'no duplicate');
  wear(v.id);assert.ok(run(`equipped['${v.id}']&&equipped['${v.base}']`),v.id+' worn');assert.ok(!run(`gearWorn('${v.base}')`));
  assert.ok(run('wornIds()').includes(v.base));wear(v.id);assert.ok(!run(`equipped['${v.id}']||equipped['${v.base}']`),v.id+' off');
- assert.equal(run(`sellOffer({id:'${v.id}'})`),Math.floor(v.price/2),'resale '+v.id)}
+ assert.equal(run(`sellOffer({id:'${v.id}'})`),Math.floor(run(`shopItems.find(x=>x.id==='${v.id}').price`)/2),'resale '+v.id)}
 log(G.ITEMS.length+' new items: buy once, own, wear, take off, resell at half');
 fresh(3);buy('board_burton_custom');assert.equal(run('coins'),3);assert.ok(!run('purchased.board_burton_custom'));log('not enough coins changes nothing');
-fresh();buy('board_burton_custom');wear('board_burton_custom');assert.equal(run("commitSell(inventory().find(x=>x.id==='board_burton_custom'))"),true);assert.ok(!run('equipped.all_mountain_snowboard||equipped.board_burton_custom'));assert.equal(run('coins'),86);buy('board_burton_custom');assert.equal(run('coins'),58);log('sell then rebuy always loses coins; selling takes it off');
+fresh();buy('board_burton_custom');wear('board_burton_custom');assert.equal(run("commitSell(inventory().find(x=>x.id==='board_burton_custom'))"),true);assert.ok(!run('equipped.all_mountain_snowboard||equipped.board_burton_custom'));assert.equal(run('coins'),79);buy('board_burton_custom');assert.equal(run('coins'),37);log('sell then rebuy always loses coins; selling takes it off');
 fresh();buy('all_mountain_snowboard');buy('board_skate_banana');wear('all_mountain_snowboard');wear('board_skate_banana');assert.ok(run("gearWorn('board_skate_banana')&&!gearWorn('all_mountain_snowboard')"));wear('all_mountain_snowboard');assert.ok(run("gearWorn('all_mountain_snowboard')&&!equipped.board_skate_banana"));log('switching between an original and a new board');
 fresh();buy('board_jones_flagship');wear('board_jones_flagship');let again=reload();assert.ok(again('equipped.board_jones_flagship&&equipped.all_mountain_snowboard'));assert.ok(again('purchased.board_jones_flagship'));log('ownership and outfit survive reload');
 fresh();buy('board_capita_doa');wear('board_capita_doa');assert.equal(run("rentalRent('cruiser','snowboard')"),'ok');assert.ok(!run('equipped.board_capita_doa'));assert.equal(run('rentalReturn()'),true);assert.ok(run("gearWorn('board_capita_doa')&&equipped.all_mountain_snowboard"));log('rent over a new board, return, it comes back');

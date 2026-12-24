@@ -31,7 +31,7 @@ r("lockerUI.sel='wallet';select();select()");assert.equal(count('blake-wallet-id
 r("lockerUI.sel='skis';select();change('r');select()");assert.equal(r('skisOwned'),false);
 assert.equal(r('lockerThingIds().join()'),'skis,shut');r('back()');
 p=boot();r=p.run;r('restoreLocation();close()');assert.equal(r('lockerUnlocked'),true);r('lockerMenu()');assert.equal(r('screen'),'locker','code is only needed once');assert.equal(r('skisOwned'),false);assert.equal(r('pantsOwned'),true);
-assert.equal(r("categoryOf(inventory().find(x=>x.id==='aubin-polaroid'))"),'Key Items');assert.equal(r("sellList().some(x=>x.id==='aubin-polaroid'||x.id==='blake-wallet-id')"),false);
+assert.equal(r("categoryOf(inventory().find(x=>x.id==='aubin-polaroid'))"),'Items');assert.equal(r("sellList().some(x=>x.id==='aubin-polaroid'||x.id==='blake-wallet-id')"),false);
 assert.match(r("itemIcon('aubin-polaroid',true)"),/aubin-polaroid\.png/);
 for(const f of ['locker-inside','pants-folded','photo-taped','skis-boots','tape','wallet-shelf'])assert.ok(fs.existsSync('dist/assets/locker/'+f+'.png'));
 console.log('PASS Blake’s locker: combination lock, inside view, take or leave each item, save rollback and reload.');
