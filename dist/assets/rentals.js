@@ -60,7 +60,7 @@ function wearAll(r,equipped,slotOf){
  // His own ski helmet stays on: swapping it for the rental one would cost him its bonus.
  const keep=equipped.ski_helmet?'ski_helmet':'',pieces=r.pieces.filter(id=>id!==keep);
  const slots=new Set(pieces.map(id=>SLOT[id]));if(r.sport==='ski')slots.add('Bindings');
- r.before=Object.keys(equipped).filter(id=>equipped[id]&&slots.has(slotOf(id)));
+ r.before=Object.keys(equipped).filter(id=>equipped[id]&&slots.has(slotOf(id))&&!root.SundanceGear?.shadow(equipped,id));
  for(const id of r.before)equipped[id]=false;
  for(const id of pieces)wear(r,equipped,id,slotOf)
 }
@@ -91,8 +91,9 @@ const shade=(design,t)=>rgbOf(DESIGNS[design].ramp[Math.max(0,Math.min(3,Math.fl
 let seen=null,worn={},checked=0;
 function look(){
  const now=Date.now();if(seen!==null&&now-checked<250)return worn;checked=now;
- let raw='';try{raw=root.localStorage?.getItem('sundance-v10-progress')||''}catch{}
- if(raw===seen)return worn;seen=raw;worn={};
+ let raw='',gear='';try{raw=root.localStorage?.getItem('sundance-v10-progress')||'';gear=root.localStorage?.getItem('sundance-v10-equipment')||''}catch{}
+ if(raw+gear===seen)return worn;seen=raw+gear;worn={};
+ try{const eq=JSON.parse(gear);for(const v of root.SundanceGear?.ITEMS||[])if(eq[v.id]&&eq[v.base])worn[v.base]=v.id}catch{}
  try{const r=sanitize(JSON.parse(raw).rental);if(r)for(const id of r.worn)worn[id]=r.package}catch{}
  return worn
 }

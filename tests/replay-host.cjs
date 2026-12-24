@@ -69,7 +69,7 @@ console.log('PASS all 16 minigames have original-location choices, direct trail 
 
 // Lift operator: authenticated 24-chair quest completion only, no duplicate reward.
 cache.clear();p=boot();r=p.run;r("gotReady=true;saveFlag('sundance-v10-ready');coins=21;health=5;equipped.jacket=true;equipped.blackpants=true;saveGear();enter('jakesLower',182,193);close()");
-assert.equal(r("liftOpsGate('jakes')"),false);r("for(const id of LIFT_OPS_IDS)recordLiftRide(id)");assert.equal(r("liftOpsGate('jakes')"),true);r('responses[0].action()');assert.match(r('dialogue.join(" ")'),/report them/);assert.equal(r('knownQuests().some(q=>q.title==="Run the lift")'),false);
+assert.equal(r("liftOpsGate('jakes')"),false);r("for(const id of LIFT_OPS_IDS)recordLiftRide(id)");assert.equal(r("liftOpsGate('jakes')"),true);r('responses[0].action()');assert.match(r('dialogue.join(" ")'),/report them/);assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(x=>x.label))')),["Give them a break.","Yeah, alright."]);assert.equal(r('knownQuests().some(q=>q.title==="Run the lift")'),false);
 r("cursor=1;select();for(let i=0;i<8&&screen==='dialog';i++)select()");assert.equal(r('replaySession?.id'),'lift-operator');assert.equal(r('foundItems.liftOps.stage'),1);assert.match(r('replaySession.frame.src'),/liftSession=/);
 const validResult="{type:'sundance-lift-operator-result',session:replaySession.liftSession,game:'lift-operator',version:1,status:'win',success:true,chairs:24,stars:16}";
 assert.equal(r("handleReplayMessage({origin:'https://wrong.example',source:replaySession.frame.contentWindow,data:"+validResult+"})"),false);

@@ -165,7 +165,7 @@ for(const page of handInPages){late('select()');assert.equal(late('dialogue[0]')
 late('aubinTalk();cursor=1;select()');assert.equal(late('bookState'),2);assert.equal(late('coins'),10);assert.equal(late('foundItems.book'),false);assert.equal(late('food.beer'),undefined);
 
 walkTo('cafeStaff');run('select();cursor=1;select();select();select()');assert.equal(run('food.hotcocoa'),1);assert.equal(run('coins'),beforeBook+7);run('back();close()');
-walkTo('stairs');assert.equal(run('area'),'rentals');walkTo('rentalStaff');run('coins=0;select();cursor=0;select();select();cursor=0;select()');assert.equal(run('purchased.ski_helmet'),undefined);run('close()');
+walkTo('stairs');assert.equal(run('area'),'rentals');walkTo('rentalStaff');run('coins=0;select();cursor=0;select();openBuy(null);cursor=0;select();cursor=0;select()');assert.equal(run('purchased.ski_helmet'),undefined);run('close()');
 run('coins=30;openBrowse("buy");cursor=0;select();select();cursor=0;select()');assert.equal(run('purchased.ski_helmet'),true);assert.equal(run('coins'),20);assert.equal(run('equipped.ski_helmet'),false);
 run('toggleGear(ownedGear().find(i=>i.id==="ski_helmet"));assertDummy=0');assert.equal(run('equipped.ski_helmet'),true);assert.equal(run('equipped.helmet'),false);assert.equal(run('sellList().some(x=>x.id==="ski_helmet")'),true);
 run('toggleGear(ownedGear().find(i=>i.id==="ski_helmet"));openBrowse("sell");cursor=browseList().findIndex(i=>i.id==="ski_helmet");select();select();cursor=0;select()');assert.equal(run('coins'),25);assert.equal(run('purchased.ski_helmet'),undefined);
@@ -557,7 +557,7 @@ console.log('PASS actual scooting path from the central spawn to both runs');
 // Build 41: hearts, Ski Shop first aid, named snapshots and terminal Ski Patrol rescue.
 assert.equal(run('health'),5,'old/current saves without a heart field default to five');
 assert.equal(run("inventory().some(it=>it.id===FIRST_AID_ID)"),false);
-run("close();enter('rentals',129,87);coins=20;shopTalk();select()");
+run("close();enter('rentals',129,87);coins=20;shopTalk();openBuy(null)");
 assert.equal(run("browseList().filter(it=>it.id===FIRST_AID_ID).length"),1);
 assert.equal(run('firstAidShelfVisible()'),true);assert.equal(run('firstAidStoreItem.price'),6);
 run("cursor=browseList().findIndex(it=>it.id===FIRST_AID_ID);inspectBrowse();confirmBrowse();select()");
