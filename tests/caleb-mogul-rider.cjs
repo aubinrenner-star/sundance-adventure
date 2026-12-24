@@ -6,7 +6,7 @@ vm.runInContext(fs.readFileSync('dist/downhill/game.js','utf8'),c);const run=s=>
 function setup(route,chosen,following){events=[];run('initialized=false;exitSent=false;run=null;held.clear();padKey=null;health=5;mode="set"');listener.message({origin:'https://game.test',source:parent,data:{type:'sundance-run-init',runId:'caleb',route,companionCaleb:chosen,calebFollowing:following,health:5,progress:{version:8,learned:[],slots:[]}}});run('start()')}
 for(const [route,id] of [['bishops-bowl','jamies'],['juniors','juniors']]){
  const before=JSON.stringify(all[route]),r=M.integrate(all[route]),s=r.segments.find(s=>s.id===id),old=all[route].segments.find(s=>s.id===id);
- assert.equal(JSON.stringify(all[route]),before);assert.equal(s.length,old.length);assert.equal(s.next,old.next);assert.deepEqual(s.fork,old.fork);assert.equal(s.mark,old.mark);assert.equal(s.coins.length,old.coins.length);assert.ok(s.hazards.length>10);
+ assert.equal(JSON.stringify(all[route]),before);assert.ok(s.length>old.length);assert.equal(s.centerline.at(-1).y,s.length);assert.equal(s.next,old.next);assert.deepEqual(s.fork,old.fork);assert.equal(s.mark,old.mark);assert.equal(s.coins.length,old.coins.length);assert.ok(s.hazards.length>10);
  setup(r,id,false);if(id==='jamies'){assert.equal(run('calebJoined'),false);run('travelTo("ridge-shaunas");travelTo("ridge-secret");travelTo("ridge-fareast");travelTo("jamies")')}
  assert.equal(run('calebJoined'),true);assert.equal(events.filter(e=>e.type==='sundance-caleb-joined').length,1);run('drawCam(run.y)');
  const h=s.hazards[0];run('run.speed=30;checkTerrain('+h.x+','+(h.y-h.r-5)+','+h.x+','+(h.y+1)+')');assert.equal(run('health'),5);assert.equal(Math.abs(run('run.vx')),58);

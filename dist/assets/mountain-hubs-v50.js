@@ -1993,6 +1993,8 @@ function installMountainHubs(){
     if(!overlapsPath&&!overlapsArt&&!shuttlePullout)grovePoints.push([x,y]);
    }
    grove(s,id==='redsBase'?grovePoints.filter(([x,y])=>x!==340||y!==78):grovePoints);if(id==='redsBase')block(s,340,81,14,12);
+   // Trees the road or pullout would slice are removed whole.
+   if(h.road&&typeof clearCutTrees==='function')clearCutTrees(id==='jakesLower'?[[0,96,h.w,16],[0,48,145,48]]:[[0,96,h.w,16]],0);
    if(h.road){
     // Jake’s road crossing: walk through the marked gap only.
     ctx.fillStyle='#aaa79e';ctx.fillRect(0,96,h.w,16);

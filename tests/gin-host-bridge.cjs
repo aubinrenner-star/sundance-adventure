@@ -24,7 +24,7 @@ function choose(label){
  let i=run('responses.findIndex(x=>x.label==='+JSON.stringify(label)+')');
  assert.ok(i>=0,label+' should be present');run('cursor='+i+';select()')
 }
-run("gotReady=true;saveFlag('sundance-v10-ready');coins=6;saveProgress();enter('giftInterior',119,123);close()");
+run("gotReady=true;saveFlag('sundance-v10-ready');equipped.jacket=true;equipped.blackpants=true;saveGear();coins=6;saveProgress();enter('giftInterior',119,123);close()");
 assert.equal(run('nearest()?.type'),'aubinIdPickup');
 deny('select()');assert.ok(!run("foundItems['aubin-id']"));
 run('close();select();close();select();close()');

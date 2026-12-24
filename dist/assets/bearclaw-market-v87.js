@@ -4,18 +4,19 @@ const BEARCLAW_MENU=Object.freeze([
  {id:'chili',name:'Chili',price:5,desc:'A warm bowl of hearty chili.'},
  {id:'burrito',name:'Burrito',price:6,desc:'A filling mountaintop burrito.'},
  {id:'beer',name:'Beer',price:5,desc:'A cold beer at the summit.'},
- {id:'hotcocoa',name:'Hot Cocoa',price:3,desc:'A hot mug of chocolate.'}
+ {id:'hotcocoa',name:'Hot Cocoa',price:3,desc:'A hot mug of chocolate.'},
+ {id:'deli_coffee',name:'Coffee',price:2,desc:'Fresh and hot.'}
 ]);
 let nachoSession=null,nachoRecord={best:0,height:0,welcomed:false},nachoSeq=0;
 const nachoKeys={u:'up',d:'down',l:'left',r:'right',a:'a',b:'b',m:'menu'};
-function bearclawTalk(){const first=!nachoRecord.welcomed;nachoRecord.welcomed=true;if(first&&!saveProgress())nachoRecord.welcomed=false;say([first?'Hey, Blake! Great season. Nachos on me!':'Nachos again, Blake? Here you go!'],[...(typeof brettCounterOptions==='function'?brettCounterOptions():[]),{label:'Complimentary nachos',action:()=>purchaseBearclaw(BEARCLAW_MENU[0])},{label:'View menu',action:()=>openBrowse('bearclaw')},sunOption('bearclaw',bearclawTalk),{label:'Leave',action:close}])}
+function bearclawTalk(){const first=!nachoRecord.welcomed;nachoRecord.welcomed=true;if(first&&!saveProgress())nachoRecord.welcomed=false;say([first?'Hey, Blake! Great season. Nachos on me!':'Nachos again, Blake? Here you go!'],[...(typeof brettCounterOptions==='function'?brettCounterOptions():[]),{label:'Complimentary nachos',action:()=>purchaseBearclaw(BEARCLAW_MENU[0])},...(typeof localReplayOptions==='function'?localReplayOptions(['nacho'],bearclawTalk):[]),{label:'View menu',action:()=>openBrowse('bearclaw')},sunOption('bearclaw',bearclawTalk),{label:'Leave',action:close}])}
 function confirmBearclaw(it){const ret=()=>{screen='browseDetail';cursor=0};say([it.id==='nachos'?'Nachos on the house, Blake!':it.name+' for '+it.price+' coins?'],[{label:it.id==='nachos'?'Stack nachos':'Buy · '+it.price+' coins',action:()=>purchaseBearclaw(it)},{label:'Not now',action:ret}],false,null,ret)}
 function purchaseBearclaw(it){
  if(area!=='bearclawInterior'||nachoSession||!BEARCLAW_MENU.includes(it))return false;
  if(it.id==='nachos')return startNachoOrder(it);
  if(coins<it.price){say(['You don’t have enough coins.'],[],false,()=>openBrowse('bearclaw',browseIndex));return false}
- const previous=food[it.id]||0;coins-=it.price;food[it.id]=previous+1;
- if(!saveProgress()){coins+=it.price;if(previous)food[it.id]=previous;else delete food[it.id];say(['Could not save your order. Try again.']);return false}
+ const previous=food[it.id]||0,oldQuest=typeof kaseyQuest==='undefined'?null:kaseyQuest;coins-=it.price;food[it.id]=previous+1;if(it.id==='deli_coffee'&&oldQuest?.stage===1&&!oldQuest.coffee)kaseyQuest={...oldQuest,cups:Math.min(99,oldQuest.cups+1)};
+ if(!saveProgress()){if(oldQuest)kaseyQuest=oldQuest;coins+=it.price;if(previous)food[it.id]=previous;else delete food[it.id];say(['Could not save your order. Try again.']);return false}
  ding();queueNotice(it.name+' added to Bag','',it.id);say(['Here you go! Enjoy.'],[],false,()=>openBrowse('bearclaw',browseIndex));return true
 }
 function sendNacho(m){nachoSession?.frame?.contentWindow?.postMessage(m,typeof location!=='undefined'?location.origin:'*')}

@@ -2,7 +2,7 @@
 const M=BootMaze,$=id=>document.getElementById(id),canvas=$('screen'),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
 // The parent game owns saves, health, currency and its own console controls.
 const withCam=/(?:^|[?&])cam=1(?:&|$)/.test(window.location.search||'');
-const embedded=typeof window!=='undefined'&&!!window.parent&&window.parent!==window;
+const embedded=typeof window!=='undefined'&&!!window.parent&&window.parent!==window&&!(typeof location!=='undefined'&&/[?&]replay=1(?:&|$)/.test(location.search||''));
 const chaseToken=(window.location.search||'').match(/(?:^|[?&])session=([a-zA-Z0-9-]+)/)?.[1]||'';
 let sentOutcome=false,paused=false,lastHint='',localMenu=false,menuCursor=0,panelCursor=0,panelPhase='';
 function post(type,data={}){if(embedded)window.parent.postMessage({type,session:chaseToken,...data},window.location.origin)}

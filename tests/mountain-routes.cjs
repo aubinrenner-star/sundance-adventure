@@ -74,7 +74,7 @@ for(const [key,route] of Object.entries(defs)){
   }
   const messages=events.filter(e=>e.type==='sundance-run-complete'&&e.runId===rid);assert.equal(messages.length,1);
   const result=messages[0].result;
-  assert.equal(result.stats.terminalId,path.at(-1));assert.deepEqual(result.stats.visited,path);assert.ok(result.coins<=3);assert.ok(result.score>=route.goal,rid+' '+result.score+' < '+route.goal);assert.ok(result.sunEligible);assert.ok(result.stats.trailMarks.length);
+  assert.equal(result.stats.terminalId,path.at(-1));assert.deepEqual(result.stats.visited,path);assert.ok(result.coins<=route.coinCap);assert.ok(result.score>=route.goal,rid+' '+result.score+' < '+route.goal);assert.ok(result.sunEligible);assert.ok(result.stats.trailMarks.length);
   tested++;
  }
 }

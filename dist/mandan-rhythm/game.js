@@ -99,7 +99,7 @@ globalThis.SundanceAudio?.scene('mandan');
   }
  }
  function showChoose(){if(embedded){state='leaving';send('sundance-hike-quit');return}state='choose';choice=0;s=start();visualProgress=0;menuMessage='';menu()}
- function begin(mode){state='play';leg=startLeg;lastReached=startLeg-1;arrival=routes[approach][leg];s=start(mode,scales[leg]);legStart={...s};visualProgress=0;celebration=0;last=performance.now();overlay.hidden=true;setHint('Match ↑ ↓ ← → A B · MENU Rest')}
+ function begin(mode){globalThis.SundanceAudio?.scene?.(mode==='tour'?'mandan-tour':'mandan');state='play';leg=startLeg;lastReached=startLeg-1;arrival=routes[approach][leg];s=start(mode,scales[leg]);legStart={...s};visualProgress=0;celebration=0;last=performance.now();overlay.hidden=true;setHint('Match ↑ ↓ ← → A B · MENU Rest')}
  function nextLeg(){leg++;arrival=routes[approach][leg];advanceLeg(s,scales[leg]);legStart={...s};state='play';visualProgress=0;celebration=0;overlay.hidden=true;setHint('Keep hiking · '+arrival.label+' ahead')}
  function finishClimb(){globalThis.SundanceAudio?.effect('game-success');state='celebrate';lastReached=leg;celebration=0;choice=0;overlay.hidden=true;setHint(arrival.label+' reached · A Continue');send('sundance-hike-reached',{leg,progress:100})}
  function showResult(exit){
@@ -147,7 +147,7 @@ globalThis.SundanceAudio?.scene('mandan');
  const keys={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'a',z:'a',x:'b',Escape:'b',m:'menu'};
  document.addEventListener('keydown',e=>{if(keys[e.key]){e.preventDefault();if(!e.repeat)press(keys[e.key])}});
  for(const b of document.querySelectorAll('[data-key]'))b.addEventListener('pointerdown',e=>{e.preventDefault();press(b.dataset.key)});
- function tick(t){globalThis.SundanceAudio?.state?.(state);let dt=Math.min(50,Math.max(0,t-last));last=t;if(state==='play')update(s,dt);else if(state==='celebrate'){celebration=Math.min(2600,celebration+dt)}render();requestAnimationFrame(tick)}
+ function tick(t){globalThis.SundanceAudio?.state?.(state);if(s){const hit=s.perfect+s.good;if(tick.source===s&&state==='play'){if(hit>tick.hit){globalThis.SundanceAudio?.effect?.(s.mode==='tour'?'split-stride':'boot-step');if(s.streak&&s.streak%10===0&&s.last==='PERFECT!')globalThis.SundanceAudio?.effect?.('woo')}if(s.miss>tick.miss)globalThis.SundanceAudio?.effect?.('stumble')}tick.source=s;tick.hit=hit;tick.miss=s.miss}let dt=Math.min(50,Math.max(0,t-last));last=t;if(state==='play')update(s,dt);else if(state==='celebrate'){celebration=Math.min(2600,celebration+dt)}render();requestAnimationFrame(tick)}
  if(embedded){
   state='loading';overlay.hidden=false;overlay.innerHTML='<div class="panel"><h1>MANDAN HIKE</h1><p>Getting your gear ready…</p></div>';setHint('Mandan Hike · Loading gear');
   window.addEventListener('message',e=>{const m=e.data;if(e.source!==window.parent||e.origin!==location.origin||!m)return;

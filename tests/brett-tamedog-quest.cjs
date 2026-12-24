@@ -6,7 +6,7 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
  const c=vm.createContext({document:doc,localStorage:{getItem:k=>cache.get(k)||null,setItem:(k,v)=>{if(failProgress&&k==='sundance-v10-progress')throw Error('Storage full');cache.set(k,v)},removeItem:k=>cache.delete(k),get length(){return cache.size},key:i=>[...cache.keys()][i]},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},location:{origin,search:'',pathname:'/index.html'},console});vm.runInContext(source,c);return {run:s=>vm.runInContext(s,c),msg:(fn,frame,data,o=origin)=>{c.evt={source:frame?.contentWindow,origin:o,data};vm.runInContext(fn+'(evt)',c)}}}
 
 let p=boot(),r=p.run;
-const enterOffer=()=>r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');coins=10;equipped.board=true;equipped.bindings=true;saveGear();enter('bearclawDeck',103,117);brettTalk()");
+const enterOffer=()=>r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');coins=10;equipped.board=true;equipped.bindings=true;equipped.boots=true;k2Noticed=true;saveGear();enter('bearclawDeck',103,117);brettTalk()");
 function pages(){for(let i=0;i<10&&r('screen')==='dialog';i++)r('select()')}
 enterOffer();assert.equal(r('dialogue[0]'),'Hey, Diva!');pages();assert.equal(r('screen'),'choice');r('cursor=2;select()');assert.equal(r('brettQuest.phase'),'unoffered');assert.equal(r('downhillProgress.learned.includes("tamedog")'),false);
 r('brettTalk()');pages();r('cursor=1;select()');assert.match(r('dialogue[0]'),/cartwheel flip off the nose/);r('select()');assert.match(r('dialogue[0]'),/beer is on me, babe/);r('select()');assert.equal(r('dialogue[0]'),'But if you eat it, Diva…');assert.equal(r('screen'),'dialog');r('select()');assert.equal(r('dialogue[0]'),'You owe me a beer.');assert.equal(r('screen'),'dialog');r('select()');assert.equal(r('dialogue[0]'),'You’re taking one of my lessons.');assert.equal(r('screen'),'choice');r('cursor=0;select()');assert.equal(r('brettQuest.phase'),'active');assert.equal(r('downhillProgress.learned.includes("tamedog")'),false);assert.equal(r('knownQuests().find(q=>q.giver==="Brett").status'),'Active');assert.equal(r('dialogue[0]'),'I’ll meet you at the Terrain Park.');assert.equal(r('brettQuest.deckDeparturePending'),true);assert.equal(r("brettWorldEntities(entities).some(e=>e.type==='brett')"),true);pages();assert.equal(r("brettWorldEntities(entities).some(e=>e.type==='brett')"),true);
@@ -104,3 +104,19 @@ r("brettQuest.phase='active';brettQuest.attempted=true;enter('terrainParkBase',9
 for(const text of ['Oop, Diva.','Ready to buy me a beer?','And take my lesson?']){assert.equal(r('dialogue[0]'),text);assert.equal(r('screen'),'dialog');r('select()')}
 assert.equal(r('dialogue[0]'),'Or are you going again?');assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(x=>x.label))')),['No, I’m going again.','I’ll buy the beer.']);r('cursor=1;select()');assert.equal(r('brettQuest.phase'),'lesson');
 console.log('PASS old park tile save migrations, preserved saved line tally/coins, safe Maverick entrance and exact four-beat Brett retry/concede.');
+
+// Build204: paying after the concession makes a later voluntary lesson available,
+// without manufacturing park wins or weakening supervised-practice restrictions.
+cache.set('sundance-v10-progress',JSON.stringify({brettQuest:{version:2,phase:'complete',outcome:'concede',venue:'bearclaw',wins:['green']},coins:5}));
+p=boot();r=p.run;r("enter('bearclawDeck',103,117);brettTalk()");pages();
+assert.equal(r('screen'),'choice');assert.equal(r('brettBeerTeachEligible()'),true);assert.equal(r('downhillProgress.learned.includes("tamedog")'),false);
+r('cursor=1;select()');assert.equal(r('brettBeerTeachEligible()'),true);assert.equal(r('coins'),5);
+r('brettTalk()');pages();failProgress=true;r('select()');failProgress=false;assert.equal(r('brettBeerTeachEligible()'),true);assert.equal(r('downhillProgress.learned.includes("tamedog")'),false);
+r('close();brettTalk()');pages();r('select()');assert.equal(r('brettTamedogEarned()'),true);assert.equal(r('downhillProgress.learned.includes("tamedog")'),true);assert.equal(r('brettQuest.wins.length'),1);assert.equal(r('coins'),5);
+assert.equal(r('learnBrettAfterBeer()'),false);
+p=boot();r=p.run;assert.equal(r('brettTamedogEarned()'),true);assert.equal(r('downhillProgress.learned.includes("tamedog")'),true);assert.equal(r('brettBeerTeachEligible()'),false);
+r("enter('jakesUpper',180,120);launchDownhill('','maverick')");let taughtFrame=frames.at(-1);p.msg('handleDownhillMessage',taughtFrame,{type:'sundance-run-ready'});assert.equal(events.at(-1).m.tamedogLocked,false);assert.ok(events.at(-1).m.progress.learned.includes('tamedog'));r('detachDownhill()');
+for(const q of [{version:2,phase:'active',outcome:'concede',taughtAfterBeer:true},{version:2,phase:'oweBeer',outcome:'concede',taughtAfterBeer:true},{version:2,phase:'complete',outcome:null,taughtAfterBeer:true}]){
+ cache.set('sundance-v10-progress',JSON.stringify({brettQuest:q}));p=boot();r=p.run;r("enter('bearclawDeck',103,117)");assert.equal(r('learnBrettAfterBeer()'),false);assert.equal(r('brettTamedogEarned()'),false);
+}
+console.log('PASS post-beer Brett offer, decline, retry, unearned guard, save rollback, persisted unlock and downhill bridge');

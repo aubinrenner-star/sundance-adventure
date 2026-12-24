@@ -1,6 +1,6 @@
 'use strict';
 const downhillAudio=(id)=>{try{window.SundanceAudio?.effect?.(id)}catch{}};
-const downhillAudioScene=()=>{try{window.SundanceAudio?.scene?.('downhill')}catch{}};
+const downhillAudioScene=()=>{try{window.SundanceAudio?.scene?.('run-'+course.id)||window.SundanceAudio?.scene?.('downhill')}catch{}};
 const $=id=>document.getElementById(id),g=$('slope').getContext('2d'),ui=$('ui'), hint=$('hint');
 // Draw at 2x device raster, retaining the 160x144 world coordinates.
 // 80px art drawn at 40 logical units now maps 1:1 to its source pixels.
@@ -89,7 +89,7 @@ function speedBonus(seconds){seconds/=course.speedScale||1;return Math.round(Mat
 const LAB_COINS=[{id:'c1',y:85,x:87},{id:'c2',y:465,x:48},{id:'c3',y:1000,x:111}];
 const LAB_HAZARDS=[{id:'h1',y:235,x:66,kind:'tree',r:7},{id:'h2',y:270,x:105,kind:'rock',r:6},{id:'h3',y:405,x:94,kind:'mogul',r:7},{id:'h4',y:610,x:43,kind:'tree',r:7},{id:'h5',y:665,x:103,kind:'rock',r:6},{id:'h6',y:810,x:66,kind:'mogul',r:7},{id:'h7',y:890,x:101,kind:'tree',r:7},{id:'h8',y:1170,x:55,kind:'rock',r:6}];
 function esc(x){return String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
-function heartHUD(){return '<span class="run-hearts" role="img" aria-label="Health '+health+' of 5">'+Array.from({length:5},(_,i)=>'<i class="run-heart '+(i<health?'filled':'empty')+'"></i>').join('')+'</span>'}
+function heartHUD(){if(clinicMove)return '';return '<span class="run-hearts" role="img" aria-label="Health '+health+' of 5">'+Array.from({length:5},(_,i)=>'<i class="run-heart '+(i<health?'filled':'empty')+'"></i>').join('')+'</span>'}
 function rideHUD(){return '<span class="trail">'+esc(segment?.name||course.name)+'</span><span>SCORE '+run.score+'</span><span>'+Math.floor(run.speed)+' SPD</span><span>'+coinIcon+' '+run.coins+'</span>'+heartHUD()+(course.preview?'<span class="route-preview">LAYOUT PREVIEW</span>':'')}
 function updateRideHUD(hud){
  if(!hud)return false;const markup=rideHUD();
@@ -102,7 +102,7 @@ const info=m=>'<div class="info"><div>TYPE/'+m.type+'</div><div>PTS '+trickValue
 function show(){
  if(mode==='avalanche'){ui.innerHTML='';relayHint();return}if(mode==='pipeline'){ui.innerHTML='';hint.textContent='Pipeline · Prepare tricks';relayHint();return}
  let m=selectedMove();let text='';
- if(mode==='set'&&clinicMove){let move=get(clinicMove);text='<section class="panel full"><div class="topline"><span class="title">DANI’S CLINIC</span></div><div class="summary"><div class="caption"><div>'+move.name+'</div><div class="mini">Land '+clinicNeeded+' more</div><div class="mini">A or B: Practice</div><div class="mini">B: Land in green</div></div><img class="clinic-demo" src="assets/world/dani-'+clinicMove+'.png" alt="Dani demonstrates '+move.name+'"></div><div class="textbar">'+move.desc+'</div></section>';hint.textContent='A / B Practice · MENU Leave'}
+ if(mode==='set'&&clinicMove){let move=get(clinicMove);text='<section class="panel full"><div class="topline"><span class="title">DANI’S CLINIC</span></div><div class="summary"><div class="caption"><div>'+move.name+'</div><div class="mini">Land '+({1:'one',2:'two'}[clinicNeeded]||clinicNeeded)+'.</div><div class="mini">A picks the trick.</div><div class="mini">B lands it — in the green.</div></div><img class="clinic-demo" src="assets/world/dani-'+clinicMove+'.png" alt="Dani demonstrates '+move.name+'"></div><div class="textbar">'+move.desc+'</div></section>';hint.textContent='A / B Start · MENU Leave'}
  else if(mode==='set'&&sport==='ski'){text='<section class="panel full"><div class="topline"><span class="title">SKI DESCENT</span>'+heartHUD()+'</div><div class="summary"><div class="caption"><div>Navajo Cat Track</div><div class="mini">Easy return to the village</div><div class="mini">No snowboard tricks</div></div><canvas id="avatar" width="64" height="64"></canvas></div><div class="textbar">Follow the green trails downhill. A or B: Ride.</div></section>';hint.textContent='A / B Ride · MENU Leave'}
  else if(mode==='set'){text='<section class="panel full"><div class="topline"><span class="title">TRICKS</span><span class="mini">'+state.slots.filter(Boolean).length+'/4 SET</span></div><div class="summary"><div class="caption"><div>BLAKE</div><div class="mini subtle">Goal '+reward.target+' pts</div><div class="mini">Successes: '+state.total+'</div><div class="mini">'+bankHUD()+'</div></div><canvas id="avatar" width="64" height="64"></canvas></div><div class="movebox">'+info(m)+'<div class="moves">'+pickerSlots().map((id,i)=>row(get(id),i,i===index)).join('')+'</div></div><div class="textbar mini">'+slotHint(m)+'</div></section>';hint.textContent='↑ ↓ Select · A Change · B Ride'}
  else if(mode==='library'){let a=MOVES[libraryIndex];text='<section class="panel full"><div class="topline"><span class="title">LEARNED TRICKS</span><span class="mini">SLOT '+(slot+1)+'</span></div><div class="library-preview"><span>'+a.name+'</span><canvas id="avatar" width="64" height="64"></canvas></div><div class="library-list">'+MOVES.map((m,i)=>row({...m,name:m.name+(unlocked(m)?state.slots.includes(m.id)?' · SET':'':' · LOCKED')},i,i===libraryIndex,unlocked(m)?'':'locked')).join('')+'</div><div class="textbar mini">'+(unlocked(a)?a.desc+' · LV '+level(a.id)+'/3':a.id==='tamedog'&&tamedogLocked?'Complete Brett’s three Terrain Park lines.':a.id==='nosepress'?'Find Nadia at Midway.':a.starter?'Attend Dani’s clinic.':'Learn from a friend.')+'</div></section>';hint.textContent='A Set · B Back'}
@@ -189,7 +189,7 @@ function maybeAvalanche(){
  run.avalancheSeen??=new Set();run.avalancheSeen.add(segment.id);run.forwardHop=null;run.upHeldAt=null;run.vx=0;
  const frame=document.createElement('iframe');frame.className='pipeline-frame avalanche-frame';frame.title='Avalanche Escape';frame.style&&(frame.style.visibility='hidden');frame.src='avalanche-lab/?embedded=1&v=200';
  const id=runId+'-avalanche-'+segment.id;avalancheSession={frame,id,segment:segment.id,ready:false,done:false,wait:0};
- mode='avalanche';held.clear();padKey=null;forkChoice=null;ui.innerHTML='';hint.textContent='The slope begins to shake…';relayHint();
+ mode='avalanche';window.SundanceAudio?.scene?.('avalanche');held.clear();padKey=null;forkChoice=null;ui.innerHTML='';hint.textContent='The slope begins to shake…';relayHint();
  // Set mode and session before appending; the child handshake may arrive fast.
  document.getElementById('screen').append(frame);return true;
 }
@@ -206,14 +206,15 @@ function pipePost(type,data={}){pipeSession?.frame?.contentWindow?.postMessage({
 function beginPipe(target){
  let chain=[],cur=target;while(cur&&cur.name==='Pipeline'&&!chain.includes(cur.id)){chain.push(cur.id);cur=segments.find(s=>s.id===cur.next)}
  if(!cur||!chain.length)return false;
- const frame=document.createElement('iframe');frame.className='pipeline-frame';frame.title='Pipeline';frame.src='pipeline/?embedded=1&v=197';document.getElementById('screen').append(frame);
+ const frame=document.createElement('iframe');frame.className='pipeline-frame';frame.title='Pipeline';frame.src='pipeline/?embedded=1&v=222';document.getElementById('screen').append(frame);
  pipeSession={frame,entry:target.id,chain,resume:cur.id,ready:false,finished:false,healthAtEntry:health};mode='pipeline';held.clear();padKey=null;forkChoice=null;ui.innerHTML='';hint.textContent='Pipeline · Prepare tricks';relayHint();return true
 }
 function pipeArt(){let frames={};for(let pose of [...ACTIONS,'tamedog-pop','tamedog-invert','tamedog-land','penguinslide','tripod','back360','spin2160']){try{const im=pose==='tripod'?dressedTripod(true):pose==='penguinslide'?dressedTameDog('penguin'):pose.startsWith('tamedog-')?dressedTameDog(pose.slice(8)):dressedSpin(pose)||dressedAction(pose);if(!im||!(im.naturalWidth||im.width))continue;const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;c.getContext('2d').drawImage(im,0,0);frames[pose]=c.toDataURL()}catch{}}return frames}
 function handlePipeEvent(e){
  const p=pipeSession,m=e.data;if(!p||e.source!==p.frame.contentWindow||e.origin!==location.origin||!m||typeof m!=='object')return;
- if(m.type==='sundance-pipeline-ready'&&!p.ready){p.ready=true;const idx=Math.max(0,pipeOrder.indexOf(p.entry));pipePost('sundance-pipeline-init',{slots:[...state.slots],landings:{...state.landings},basePoints:{...run.basePoints},landCounts:{...run.landCounts},gear:{trick:gearStats.trick,airScore:gearStats.airScore,landing:gearStats.landing},learned:state.learned.filter(id=>id!=='tamedog'||!tamedogLocked),brettChallengeActive,tamedogLocked,health,offset:Math.round(idx/pipeOrder.length*4660),coinAllowance:Math.max(0,reward.coinCap-run.coins),best:state.pipelineBest[p.entry]||0,legacyBest:state.legacyPipelineBest?.[p.entry]||0,companionCaleb:calebJoined,companionRJ:!!rjCompanion,companionOllie:!!ollieCompanion,companionCam:!!camCompanion&&!brettRiding&&!kelsieRiding,companionBrett:!!camCompanion&&brettRiding,companionKelsie:!!camCompanion&&kelsieRiding,frames:pipeArt()});if(paused)pipePost('sundance-pipeline-pause',{paused:true});return}
+ if(m.type==='sundance-pipeline-ready'&&!p.ready){p.ready=true;const idx=Math.max(0,pipeOrder.indexOf(p.entry));pipePost('sundance-pipeline-init',{ipod:tomIpod,slots:[...state.slots],landings:{...state.landings},basePoints:{...run.basePoints},landCounts:{...run.landCounts},gear:{trick:gearStats.trick,airScore:gearStats.airScore,landing:gearStats.landing},learned:state.learned.filter(id=>id!=='tamedog'||!tamedogLocked),brettChallengeActive,tamedogLocked,health,offset:Math.round(idx/pipeOrder.length*4660),coinAllowance:Math.max(0,reward.coinCap-run.coins),best:state.pipelineBest[p.entry]||0,legacyBest:state.legacyPipelineBest?.[p.entry]||0,companionCaleb:calebJoined,companionRJ:!!rjCompanion,companionOllie:!!ollieCompanion,companionCam:!!camCompanion&&!brettRiding&&!kelsieRiding,companionBrett:!!camCompanion&&brettRiding,companionKelsie:!!camCompanion&&kelsieRiding,frames:pipeArt()});if(paused)pipePost('sundance-pipeline-pause',{paused:true});return}
  if(!p.ready||p.finished)return;
+ if(m.type==='sundance-pipeline-ipod'){if(tomIpod){tomIpod=false;send('sundance-run-ipod')}return}
  if(m.type==='sundance-pipeline-brett-tamedog'){
   if(!brettChallengeActive||tamedogLocked||clinicMove||!run||run.paid||!state.learned.includes('tamedog')||m.move!=='tamedog'||!['landed','failed'].includes(m.outcome)||!pipeOrder.includes(p.entry)||!p.chain.includes(p.entry)||!segments.some(s=>s.id===p.entry&&s.name==='Pipeline'))return;
   brettChallengeActive=false;if(m.outcome==='failed')tamedogLocked=true;
@@ -293,9 +294,9 @@ function chooseFork(i){
  mode='ride';index=0;forkChoice=null;held.clear();padKey=null;if(segment.arrivalOnly){finish();return true}show();tell('Continuing on '+segment.name);return true;
 }
 function updateFork(t){if(mode!=='fork'||forkChoice.limit===null)return;const r=Math.max(0,forkChoice.limit-(t-forkChoice.opened));const c=$('forkClock');if(c)c.textContent=(r/1000).toFixed(1);if(r<=0)chooseFork(forkChoice.options.findIndex(o=>o.target===forkChoice.defaultTarget))}
-function start(){downhillAudioScene();downhillAudio('menu-confirm');send('sundance-run-start');run=null;rescue=null;rjCompanion=null;setSegment(course.startSegment);run={x:80,y:0,vx:0,speed:sport==='ski'&&eq.ski_poles?28:22,score:0,elapsed:0,trickScore:0,gateScore:0,passedGates:new Set(),gateCrossings:new Set(),speedScore:0,varietyScore:0,basePoints:Object.fromEntries(state.learned.map(id=>[id,points(get(id))])),landCounts:{},attempts:0,peakAir:0,topSpeed:sport==='ski'&&eq.ski_poles?28:22,penalties:0,falls:0,clean:0,coins:0,sunEarned:0,paid:false,collected:new Set(),coinPassed:new Set(),completedFeatures:new Set(),upHeldAt:null,hop:null,forwardHop:null,hitHazards:new Set(),seenHazards:new Set(),visited:new Set([segment.id]),forks:new Set(),routeNames:[segment.name],message:'',msgUntil:0,used:new Set(),crash:0};jump=null;mode='ride';syncCalebSegment();ollieCompanion=ollieCompanionEnabled&&!clinicMove?{segment:segment.id,x:Math.max(25,center(0)-14),y:-18,direction:-1}:null;camCompanion=camCompanionEnabled&&!clinicMove?{segment:segment.id,x:Math.min(137,center(0)+30),y:-15,side:1}:null;index=0;held.clear();padKey=null;show();if(health===0)startRescue()}
+function start(){finishJump.streak=0;downhillAudioScene();downhillAudio('menu-confirm');send('sundance-run-start');run=null;rescue=null;rjCompanion=null;setSegment(course.startSegment);run={x:80,y:0,vx:0,speed:sport==='ski'&&eq.ski_poles?28:22,score:0,elapsed:0,trickScore:0,gateScore:0,passedGates:new Set(),gateCrossings:new Set(),speedScore:0,varietyScore:0,basePoints:Object.fromEntries(state.learned.map(id=>[id,points(get(id))])),landCounts:{},attempts:0,peakAir:0,topSpeed:sport==='ski'&&eq.ski_poles?28:22,penalties:0,falls:0,clean:0,coins:0,sunEarned:0,paid:false,collected:new Set(),coinPassed:new Set(),completedFeatures:new Set(),upHeldAt:null,hop:null,forwardHop:null,hitHazards:new Set(),seenHazards:new Set(),visited:new Set([segment.id]),forks:new Set(),routeNames:[segment.name],message:'',msgUntil:0,used:new Set(),crash:0};jump=null;mode='ride';syncCalebSegment();ollieCompanion=ollieCompanionEnabled&&!clinicMove?{segment:segment.id,x:Math.max(25,center(0)-14),y:-18,direction:-1}:null;camCompanion=camCompanionEnabled&&!clinicMove?{segment:segment.id,x:Math.min(137,center(0)+30),y:-15,side:1}:null;index=0;held.clear();padKey=null;show();if(health===0)startRescue()}
 function updateScore(){run.varietyScore=varietyBonus();run.score=Math.max(0,run.trickScore+run.gateScore+run.varietyScore-run.penalties)}
-function wipeout(kind){if(!run||run.crash>0||mode==='rescue'||run.paid)return false;run.forwardHop=null;downhillAudio('crash');const soft=sport==='ski'&&kind==='mogul'?.6:1,loss=Math.round(CRASH_PENALTIES[kind]*gearStats.penalty*soft);run.penalties+=loss;run.falls++;run.speed=Math.min(12,run.speed*.25);run.vx=0;run.crash=Math.round((kind==='mogul'?650:1100)*gearStats.recovery*soft);updateScore();tell('Wipeout! -'+loss+' pts');health=Math.max(0,health-1);send('sundance:health',{health});if(health===0)startRescue();return true;}
+function wipeout(kind){if(!run||run.crash>0||mode==='rescue'||run.paid)return false;run.forwardHop=null;downhillAudio('crash');const soft=sport==='ski'&&kind==='mogul'?.6:1,loss=Math.round(CRASH_PENALTIES[kind]*gearStats.penalty*soft);run.penalties+=loss;run.falls++;run.speed=Math.min(12,run.speed*.25);run.vx=0;run.crash=Math.round((kind==='mogul'?650:1100)*gearStats.recovery*soft);updateScore();tell('Wipeout! -'+loss+' pts');if(!clinicMove){health=Math.max(0,health-1);send('sundance:health',{health});if(health===0)startRescue()}return true;}
 function tell(s){run.message=s;run.msgUntil=performance.now()+2000;hint.textContent=s}
 function enterFeature(f,now=performance.now()){if(sport==='ski'||mode!=='ride'||run.crash>0||run.used.has(keyFor(f.id||f.y))||(!clinicMove&&!state.slots.some(id=>canUseMove(id,f))))return false;run.used.add(keyFor(f.id||f.y));run.forwardHop=null;downhillAudio('jump');run.upHeldAt=null;jump={feature:f,opened:now,peak:peakHeight(f,run.speed)};mode=clinicMove?'demo':'air';index=0;run.vx=0;padRepeatAt=Infinity;held.clear();if(clinicMove)jump.demoStarted=now;show();return true}
 const stumpEnd=f=>f.y+38;
@@ -349,7 +350,7 @@ function penguinBounds(){return landingBounds()}
 function landPenguin(t=performance.now()){return penguinPerform()&&landTrick(t)}
 function landTameDog(t=performance.now()){return tameDogPerform()&&landTrick(t)}
 function commit(now=performance.now()){if(mode!=='air')return false;let m=selectedMove();if(!clinicMove&&!canUseMove(m.id,jump?.feature))return false;const clean=now-jump.opened<=timingLimit(m);jump={...jump,move:m,at:now,attempted:true,selectionClean:clean,landed:false,clean:false,value:trickValue(m)};downhillAudio('trick-select');run.attempts++;mode='perform';show();return clean}
-function finishJump(){let q=jump;if(!q)return;if(q.feature.art==='snow-stump')settleStump(q.feature);
+function finishJump(){let q=jump;if(!q)return;finishJump.streak=q.clean&&q.move?(finishJump.streak||0)+1:0;if(finishJump.streak&&finishJump.streak%3===0)downhillAudio('woo');if(q.feature.art==='snow-stump')settleStump(q.feature);
  if(q.move?.id==='tamedog'&&q.attempted&&brettChallengeActive&&!clinicMove&&canUseMove(q.move.id,q.feature)){brettChallengeActive=false;if(!q.clean)tamedogLocked=true;send('sundance-brett-tamedog',{source:'downhill',move:'tamedog',outcome:q.clean?'landed':'failed',segmentId:segment.id,featureId:q.feature.id,kind:q.feature.kind})}
  if(q.clean&&q.move){downhillAudio('land');run.completedFeatures.add(keyFor(q.feature.id||q.feature.y));let earned=q.value??trickValue(q.move),oldVar=run.varietyScore;run.landCounts[q.move.id]=(run.landCounts[q.move.id]||0)+1;if(!['PRESS','SLIDE'].includes(q.move.type))run.peakAir=Math.max(run.peakAir,q.peak);if(!clinicMove){state.total++;state.landings[q.move.id]=(state.landings[q.move.id]||0)+1;}run.clean++;run.trickScore+=earned;updateScore();save();tell('Clean landing! +'+earned+(run.varietyScore>oldVar?' · Variety +'+(run.varietyScore-oldVar):''))}else{wipeout('miss');if(mode==='rescue')return}run.y=Math.max(run.y,q.feature.y+12);mode='ride';jump=null;show();hint.textContent=run.message}
 function skipFeature(){if(mode!=='air')return;if(jump.feature.art==='snow-stump'){beginStumpDrop(jump.feature);return}run.y=Math.max(run.y,jump.feature.y+12);jump=null;mode='ride';show();tell('Passed the feature.')}
@@ -392,7 +393,7 @@ function checkVillageGates(x1,y1,x2,y2){
 const LOST_WINDOWS=Object.freeze({'rays-run':[.32,.49],'lower-stampede':[.33,.48],'stampede-main':[.33,.48],'stampede-from-summit':[.36,.47],'beyond-edge':[.43,.52],'maverick-middle':[.52,.65],'maverick-jakes':[.54,.60],'amys-ridge-middle':[.65,.72],'bear-claw-lower':[.64,.72],'redfinger-lower':[.45,.54],'drop-out':[.45,.54],'grizzly-bowl-after-junction':[.55,.62],'montoya-final':[.59,.68],'outlaw-shared':[.68,.70],'outlaw-trail':[.68,.70],'cassidys-lower':[.62,.70],'no-excuse':[.40,.46],'quickdraw':[.54,.61],'hawkeye':[.36,.39]});
 const LOST_NAMES={'pole':'Loose Ski Pole','mitten':'Loose Mitten','found-goggles':'Goggles','found-sunglasses':'Sunglasses','found-beanie':'Beanie','found-loose-glove':'Loose Glove','found-headphones':'Headphones','found-ipod-classic':'iPod Classic','found-bra':'Bra','found-mardi-gras-beads':'Mardi Gras Beads','found-cracked-phone':'Cracked Phone','found-lip-balm':'Lip Balm','found-car-keys':'Car Keys','found-loose-single-ski':'Loose Ski','found-night-skiing-pass':'Night Skiing Pass','found-granola-snack-bar':'Granola Snack Bar','found-scarf':'Scarf'};
 const LOST_ART=Object.fromEntries(Object.keys(LOST_NAMES).map(id=>{const im=new Image();im.src='assets/items/lost-found/'+(id==='pole'?'loose-ski-pole':id==='mitten'?'loose-mitten':id.slice(6))+'.png';return [id,im]}));
-let lostPlan=null,lostToastUntil=0;
+let lostPlan=null,lostToastUntil=0,tomIpod=false;
 function normalizeLostPlan(p){return p&&Object.hasOwn(LOST_NAMES,p.itemId)&&Array.isArray(p.segmentIds)&&p.segmentIds.some(id=>Object.hasOwn(LOST_WINDOWS,id)&&segments.some(s=>s.id===id))&&Number.isFinite(p.roll)&&p.roll>=0&&p.roll<1?{itemId:p.itemId,segmentIds:p.segmentIds.filter(id=>Object.hasOwn(LOST_WINDOWS,id)&&segments.some(s=>s.id===id)),roll:p.roll}:null}
 function lostPosition(){if(!run||clinicMove||course.preview||!lostPlan||run.lostClaimed||run.lostMissed||!lostPlan.segmentIds.includes(segment.id))return null;
  if(run.lostPosition)return run.lostPosition.segmentId===segment.id?run.lostPosition:null;
@@ -612,8 +613,8 @@ const actionPalettes={
 
 "gift-hoodie":palette([[136, 75, 170], [223, 108, 187], [94, 191, 193], [156, 106, 194], [97, 58, 132], [205, 114, 202], [241, 161, 217]],[[58, 57, 63], [129, 53, 67], [84, 81, 88], [84, 81, 88], [37, 35, 42], [88, 32, 45], [163, 78, 92]]),
 
- blackpants:palette([[183,61,80],[199,80,98],[125,41,56]],[[70,71,78],[101,102,108],[51,52,64]]),
- snow_pants:palette([[183,61,80],[199,80,98],[125,41,56]],[[61,75,97],[115,127,147],[39,52,73]]),
+ blackpants:palette([[212,46,43],[231,60,56],[145,31,29],[183,61,80],[199,80,98],[125,41,56]],[[70,71,78],[101,102,108],[51,52,64],[70,71,78],[101,102,108],[51,52,64]]),
+ snow_pants:palette([[212,46,43],[231,60,56],[145,31,29],[183,61,80],[199,80,98],[125,41,56]],[[61,75,97],[115,127,147],[39,52,73],[61,75,97],[115,127,147],[39,52,73]]),
  insulated_jacket:palette([[136,75,170],[223,108,187],[94,191,193],[156,106,194],[97,58,132],[205,114,202],[241,161,217]],[[49,92,104],[228,212,164],[215,183,134],[69,112,124],[36,60,72],[215,183,134],[244,231,192]]),
  all_mountain_snowboard:palette([[53,140,150],[97,193,195],[156,71,127]],[[206,148,63],[246,212,115],[169,77,60]]),
  splitboard:palette([[53,140,150],[97,193,195],[156,71,127]],[[69,111,112],[198,184,120],[180,92,65]]),
@@ -821,7 +822,26 @@ function drawCam(sceneY){
  const h=31,w=Math.max(1,Math.round(h*rider.naturalWidth/(rider.naturalHeight||h)));
  g.fillStyle='#c6dce5';g.fillRect(p.x-7,p.y+1,14,2);sprite(rider,p.x-w/2,p.y-h,w,h);return true
 }
+// Kasey's quest: four Ski Utah students wait halfway down Grizzly Bowl, then ski in a line behind Blake.
+let kaseyMode=null,kaseyKids=[];const kaseyImages={};
+const kaseyImage=(n,dir)=>{const k=n+dir;if(!kaseyImages[k]){kaseyImages[k]=new Image();kaseyImages[k].src='../ski-utah/assets/student-'+n+'-'+dir+'.png'}return kaseyImages[k]};
+function initKasey(state){kaseyMode=['wait','follow'].includes(state)?state:null;kaseyKids=[];if(kaseyMode)for(let n=1;n<=4;n++)for(const d of ['down','left','right'])kaseyImage(n,d)}
+const kaseyWaitY=()=>kaseyMode==='wait'&&segment?.id==='grizzly-bowl-after-junction'?segment.length*.48:null;
+function updateKasey(dt){
+ if(kaseyMode!=='follow'||!run||!segment||!['ride','air','perform','fork'].includes(mode))return;
+ // Each student repeats Blake's line a little later.
+ const t=run.kaseyTrail||(run.kaseyTrail=[]),last=t[0];if(!last||last.segment!==segment.id||run.y-last.y>=1){t.unshift({segment:segment.id,y:run.y,x:run.x});if(t.length>160)t.pop()}
+ kaseyKids=[1,2,3,4].map(n=>{const y=run.y-15*n,p=t.find(q=>q.segment===segment.id&&q.y<=y),x=p?p.x:center(Math.max(0,y))+(n%2?7:-7),old=kaseyKids[n-1];return {n,x:Math.max(25,Math.min(137,x)),y,dir:old&&x-old.x>.4?'right':old&&old.x-x>.4?'left':'down'}});
+}
+function drawKasey(sceneY){
+ if(!run||!segment)return;const wait=kaseyWaitY();let kids=[];
+ if(wait!==null){const c=center(wait);kids=[[-19,0],[-6,9],[8,-4],[21,6]].map(([dx,dy],i)=>({n:i+1,x:c+dx,y:wait+dy,dir:i<2?'right':'left'}))}
+ else if(kaseyMode==='follow')kids=kaseyKids;
+ for(const k of [...kids].sort((a,b)=>a.y-b.y)){const art=kaseyImage(k.n,k.dir),p=project(k.x,k.y,sceneY);if(p.y<-20||p.y>165||!art.complete||!art.naturalWidth)continue;const h=23,w=Math.round(h*art.naturalWidth/art.naturalHeight);g.fillStyle='#c6dce5';g.fillRect(p.x-5,p.y+1,10,2);sprite(art,p.x-w/2,p.y-h,w,h)}
+}
+function maybeKaseyKids(t){const y=kaseyWaitY();if(y===null||!run||run.kaseyMet||mode!=='ride'||run.crash>0||run.hop||run.y<y-30)return false;run.kaseyMet=true;run.speed=0;run.vx=0;run.upHeldAt=null;pauseRun(true,t);send('sundance-kasey-kids',{segmentId:segment.id});return true}
 function updateOllieCompanion(dt){
+ updateKasey(dt);
  // Presentation only. No hazards, tricks, prizes or player control changes.
  if(!ollieCompanion||!run||!segment||!['ride','air','perform','fork'].includes(mode))return;
  const r=ollieCompanion,behind=run.y-18,c=center(Math.max(0,behind));
@@ -830,6 +850,7 @@ function updateOllieCompanion(dt){
  else{const a=1-Math.exp(-Math.max(0,dt)*7),dx=(target-r.x)*a;r.x+=dx;r.y+=(behind-r.y)*a;if(Math.abs(dx)>.15)r.direction=Math.sign(dx)}
 }
 function drawOllie(sceneY){
+ drawKasey(sceneY);
  if(!ollieCompanion||!['ride','air','perform','fork'].includes(mode))return false;
  const preferred=run.speed<12?ollieWedge:ollieGlide,art=preferred.complete&&preferred.naturalWidth?preferred:ollieSkier;if(!art.complete||!art.naturalWidth)return false;
  const r=ollieCompanion,p=project(r.x,r.y,sceneY);if(p.y<-20||p.y>165)return false;
@@ -860,7 +881,7 @@ function maybeRJEncounter(t){const r=rjPosition();if(!rjEncounterEnabled||!r||!r
 // Reports run events to the audio system once, on change. It never affects play.
 let runAudio={run:null,brake:false,dir:0,crash:0};
 function observeRunAudio(){
- const a=window.SundanceAudio;if(!a||!run||exitSent)return;if(paused||mode==='pipeline'||mode==='avalanche'){runAudio.needsSync=true;return}if(runAudio.needsSync){runAudio.needsSync=false;a.scene?.('downhill',true)}
+ const a=window.SundanceAudio;if(!a||!run||exitSent)return;if(paused||mode==='pipeline'||mode==='avalanche'){runAudio.needsSync=true;return}if(runAudio.needsSync){runAudio.needsSync=false;a.scene?.('run-'+course.id,true)||a.scene?.('downhill',true)}
  const riding=['ride','air','perform','fork'].includes(mode),live=mode==='ride'&&!run.crash,brake=live&&held.has('up'),dir=live?(held.has('right')?1:0)-(held.has('left')?1:0):0;
  if(riding&&runAudio.run!==run){runAudio.run=run;a.effect?.('run-start')}
  if(brake&&!runAudio.brake)a.effect?.('brake');
@@ -874,7 +895,7 @@ function loop(t){observeRunAudio();if(woozyUntil&&Date.now()>=woozyUntil)woozy=f
  if(mode==='rescue'){rescueFrame(dt);requestAnimationFrame(loop);return}
  if(run&&(['ride','air','perform','drop','park-approach'].includes(mode)||(mode==='fork'&&forkChoice?.limit!==null)))run.elapsed+=dt;
  if(mode==='ride'&&segment.id==='boot-hill'&&!run.bootHillOffered){run.bootHillOffered=true;send('sundance-boot-hill-encounter');}
- if(maybeKelsieTask(t)||maybeRJEncounter(t)){requestAnimationFrame(loop);return}
+ if(maybeKelsieTask(t)||maybeKaseyKids(t)||maybeRJEncounter(t)){requestAnimationFrame(loop);return}
  if(mode==='park-approach'){advanceParkApproach(dt,t);if(mode==='park-gate'){requestAnimationFrame(loop);return}updateRideHUD(ui.querySelector('.hud'))}
  else if(mode==='drop'){advanceStumpDrop(dt);updateRideHUD(ui.querySelector('.hud'))}
  else if(mode==='ride'&&run.hop){advanceUphillHop(dt);updateRideHUD(ui.querySelector('.hud'))}
@@ -901,17 +922,19 @@ function pauseRun(value,now=performance.now()){
  paused=false;last=now;
 }
 function initialize(m){
- if(initialized)return false;calebRunTrail=['jamies','juniors'].includes(m.companionCaleb)?m.companionCaleb:null;calebRunFollowing=!!calebRunTrail&&m.calebFollowing===true;calebJoined=false;calebWaitingSent=false;calebRiderPos=null;kelsieOfferedTasks=new Set();kelsieTasks=kelsieTrailList(m.kelsieTasks);kelsieSnowTasks=kelsieTrailList(m.kelsieSnowTasks).filter(x=>kelsieTasks.includes(x));kelsieGroomProps=kelsieTrailList(m.kelsieGroomProps);kelsieGroomReplayTasks=kelsieTrailList(m.kelsieGroomReplayTasks).filter(x=>kelsieGroomProps.includes(x));lostToastUntil=0;const toast=$('lost-toast');if(toast)toast.hidden=true;initialized=true;downhillAudioScene();runId=String(m.runId);health=m.health==null?5:Math.max(0,Math.min(5,Math.round(Number(m.health)||0)));rescue=null;state=cleanProgress(m.progress);brettChallengeActive=m.brettChallengeActive===true;tamedogLocked=m.tamedogLocked===true;pipelineEnabled=m.pipelineEnabled===true;avalancheEnabled=m.avalancheEnabled===true;parkBypass=m.parkBypass===true;brettAtPark=m.brettAtPark===true;rjEncounterEnabled=m.rjEncounterEnabled===true;rjRescuedThisRun=false;rjCompanion=null;ollieCompanionEnabled=m.companionOllie===true;ollieCompanion=null;brettRiding=m.companionBrett===true&&!m.companionCam;kelsieRiding=m.companionKelsie===true&&!m.companionCam&&!brettRiding;camCompanionEnabled=m.companionCam===true||brettRiding||kelsieRiding;camCompanion=null;course=normalizeRoute(m.route);sport=['navajo-cat-track','navajo-blue'].includes(course.id)&&m.sport==='ski'?'ski':'snowboard';segments=course.segments;reward={...ECONOMY[bucket(course.difficulty)],coinCap:course.coinCap??ECONOMY[bucket(course.difficulty)].coinCap,target:course.goal||ECONOMY[bucket(course.difficulty)].target};
- if(m.equipment&&typeof m.equipment==='object')eq={...m.equipment};woozy=!!m.woozy;woozyUntil=Number(m.woozyUntil)||0;clinicMove=['ollie','nollie','tailpress'].includes(m.clinicMove)?m.clinicMove:null;clinicNeeded=Math.min(2,Math.max(1,Number(m.clinicNeeded)||2));if(sport==='ski')clinicMove=null;if(clinicMove)clinicPose.src='assets/world/dani-'+clinicMove+'.png';gearStats=ridingStats(sport==='ski'?{...eq,snowboard_boots:false,snowboard_bindings:false,all_mountain_snowboard:false}:eq,!!m.wax,sport==='snowboard'&&m.bindingTune===true);lostPlan=normalizeLostPlan(m.lostFind);setSegment(course.startSegment);show();relayHint();return true;
+ if(initialized)return false;initKasey(m.kaseyMode);calebRunTrail=['jamies','juniors'].includes(m.companionCaleb)?m.companionCaleb:null;calebRunFollowing=!!calebRunTrail&&m.calebFollowing===true;calebJoined=false;calebWaitingSent=false;calebRiderPos=null;kelsieOfferedTasks=new Set();kelsieTasks=kelsieTrailList(m.kelsieTasks);kelsieSnowTasks=kelsieTrailList(m.kelsieSnowTasks).filter(x=>kelsieTasks.includes(x));kelsieGroomProps=kelsieTrailList(m.kelsieGroomProps);kelsieGroomReplayTasks=kelsieTrailList(m.kelsieGroomReplayTasks).filter(x=>kelsieGroomProps.includes(x));lostToastUntil=0;const toast=$('lost-toast');if(toast)toast.hidden=true;initialized=true;downhillAudioScene();runId=String(m.runId);health=m.health==null?5:Math.max(0,Math.min(5,Math.round(Number(m.health)||0)));rescue=null;state=cleanProgress(m.progress);brettChallengeActive=m.brettChallengeActive===true;tamedogLocked=m.tamedogLocked===true;pipelineEnabled=m.pipelineEnabled===true;avalancheEnabled=m.avalancheEnabled===true;parkBypass=m.parkBypass===true;brettAtPark=m.brettAtPark===true;rjEncounterEnabled=m.rjEncounterEnabled===true;rjRescuedThisRun=false;rjCompanion=null;ollieCompanionEnabled=m.companionOllie===true;ollieCompanion=null;brettRiding=m.companionBrett===true&&!m.companionCam;kelsieRiding=m.companionKelsie===true&&!m.companionCam&&!brettRiding;camCompanionEnabled=m.companionCam===true||brettRiding||kelsieRiding;camCompanion=null;course=normalizeRoute(m.route);sport=['navajo-cat-track','navajo-blue'].includes(course.id)&&m.sport==='ski'?'ski':'snowboard';segments=course.segments;reward={...ECONOMY[bucket(course.difficulty)],coinCap:course.coinCap??ECONOMY[bucket(course.difficulty)].coinCap,target:course.goal||ECONOMY[bucket(course.difficulty)].target};
+ if(m.equipment&&typeof m.equipment==='object')eq={...m.equipment};woozy=!!m.woozy;woozyUntil=Number(m.woozyUntil)||0;clinicMove=['ollie','nollie','tailpress'].includes(m.clinicMove)?m.clinicMove:null;clinicNeeded=Math.min(2,Math.max(1,Number(m.clinicNeeded)||2));if(sport==='ski')clinicMove=null;if(clinicMove)clinicPose.src='assets/world/dani-'+clinicMove+'.png';gearStats=ridingStats(sport==='ski'?{...eq,snowboard_boots:false,snowboard_bindings:false,all_mountain_snowboard:false}:eq,!!m.wax,sport==='snowboard'&&m.bindingTune===true);lostPlan=normalizeLostPlan(m.lostFind);tomIpod=m.tomIpod===true;setSegment(course.startSegment);show();relayHint();return true;
 }
 addEventListener('message',handlePipeEvent);
 addEventListener('message',handleAvalancheEvent);
 addEventListener('message',event=>{if(event.source!==parent||event.origin!==location.origin)return;let m=event.data;if(!m||typeof m!=='object')return;
  if(m.type==='sundance-run-init'&&m.runId!=null)initialize(m);
+ else if(m.type==='sundance-kasey-joined'&&initialized)initKasey('follow');
  else if(m.type==='sundance-rj-rescued'&&initialized&&run?.rjOffered&&!rjRescuedThisRun&&segment?.id==='bishop-bowl'){const from=rjPosition();rjEncounterEnabled=false;rjRescuedThisRun=true;rjCompanion={...from,segment:segment.id,popAt:performance.now(),popping:true};renderRJPop(rjCompanion.popAt);}
  else if(m.type==='sundance-kelsie-tasks')refreshKelsieTasks(m);
  else if(m.type==='sundance-maverick-park-resume'&&m.runId===runId)resumeParkEntry(m);
  else if(m.type==='sundance-run-found-accepted')acceptLostToast(m);
+ else if(m.type==='sundance-run-ipod-gone')tomIpod=false;
  else if(m.type==='sundance-run-key'&&initialized&&(!m.runId||String(m.runId)===runId)&&['up','down','left','right','a','b'].includes(m.key)){if(m.down===false){if(m.cancel&&m.key==='up'&&run)run.upHeldAt=null;up(m.key)}else down(m.key)}
  else if(m.type==='sundance-run-exit-request'&&initialized)exitRun();
  else if(m.type==='sundance-run-pause'&&initialized)pauseRun(!!m.paused);

@@ -6,8 +6,8 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
  const c=vm.createContext({document:doc,localStorage:{getItem:k=>cache.get(k)||null,setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k),get length(){return cache.size},key:i=>[...cache.keys()][i]},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},location:{origin,search:'',pathname:'/index.html'},console});vm.runInContext(source,c);return {run:s=>vm.runInContext(s,c),msg:(fn,frame,data,o=origin)=>{c.evt={source:frame?.contentWindow,origin:o,data};vm.runInContext(fn+'(evt)',c)}}}
 
 function scenario(takePark){const p=boot(),r=p.run;
-r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');equipped.board=true;equipped.bindings=true;saveGear();downhillProgress.learned=['ollie'];downhillProgress.slots=['ollie',null,null,null];enter('jakesUpper',250,210)");
-assert.equal(r('nearest()?.route'),'maverick');r('select()');assert.equal(r('dialogue[0]'),'Maverick');assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(q=>q.label))')),['Start downhill','Keep exploring']);r('cursor=0;select()');assert.ok(r('downhillSession'));
+r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');equipped.board=true;equipped.bindings=true;equipped.boots=true;saveGear();downhillProgress.learned=['ollie'];downhillProgress.slots=['ollie',null,null,null];enter('jakesUpper',250,210)");
+assert.equal(r('nearest()?.route'),'maverick');r('select()');assert.match(r('dialogue[0]'),/Maverick.*Blue.*Intermediate/);assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(q=>q.label))')),['Start downhill','Keep exploring']);r('cursor=0;select()');assert.ok(r('downhillSession'));
 const f=frames.at(-1),id=r('downhillSession.id'),childListeners={},childEvents=[];
 const childParent={postMessage:m=>{childEvents.push(m);p.msg('handleDownhillMessage',f,m)}};
 const dispatch=m=>{for(const h of childListeners.message||[])h({source:childParent,origin,data:m})};

@@ -6,7 +6,7 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
  const c=vm.createContext({document:doc,localStorage:{getItem:k=>cache.get(k)||null,setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k),get length(){return cache.size},key:i=>[...cache.keys()][i]},requestAnimationFrame:noop,navigator:{},performance:{now:()=>1000},location:{origin,search:'',pathname:'/index.html'},console});vm.runInContext(source,c);return {run:s=>vm.runInContext(s,c),msg:(fn,frame,data,o=origin)=>{c.evt={source:frame?.contentWindow,origin:o,data};vm.runInContext(fn+'(evt)',c)}}}
 
 let p=boot(),r=p.run;
-r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');wornPass='pass';coins=40;equipped.board=true;equipped.bindings=true;saveGear();enter('jakesLower',264,193);startKelsieOuting()");
+r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');wornPass='pass';coins=40;equipped.board=true;equipped.bindings=true;equipped.boots=true;saveGear();enter('jakesLower',264,193);startKelsieOuting()");
 assert.equal(r('kelsieOuting'),1);assert.equal(r("kelsieFollowerEntities(entities).filter(e=>e.type==='kelsie-follower').length"),1);
 r("close();enter('schoolApproach',326,104);startRun('ray')");assert.equal(r('area'),'chair');assert.equal(r('chairCompanion.id'),'kelsie');assert.equal(r('kelsieOuting'),2);
 r('saveLocation()');p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('chairCompanion.id'),'kelsie');

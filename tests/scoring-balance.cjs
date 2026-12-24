@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm'),P=require('../dist/pipeline/engine.js'),K=require('../dist/terrain-park/park-engine.js');
-const canon={ollie:42,nollie:48,nosepress:46,tailpress:46,indy:65,front180:80,tripod:75,penguinslide:60,tamedog:125,back360:115};
+const canon={ollie:42,nollie:48,nosepress:46,tailpress:46,indy:65,front180:80,tripod:75,penguinslide:60,tamedog:125,back360:115,spin2160:180};
 for(const m of P.TRICKS)assert.equal(m.points,canon[m.id]);for(const m of K.TRICKS)assert.equal(m.score,canon[m.id]);
 const p=P.create();P.configureScoring(p,{landings:{ollie:6},basePoints:{ollie:72},landCounts:{ollie:2},gear:{trick:1,airScore:1}});assert.equal(P.coreValue(p,'ollie'),45);assert.equal(P.coreValue(p,'ollie',9),45);p.landCounts.ollie=99;assert.equal(P.coreValue(p,'ollie',0),45,'base and prior counts frozen at Pipeline entry');
 for(const m of P.TRICKS){const a=P.landingMs(p,m.id,{duration:2});p.distance=P.LENGTH;const b=P.landingMs(p,m.id,{duration:2});assert.ok(a>=b);p.distance=0}

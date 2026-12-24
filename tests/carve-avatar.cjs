@@ -1,0 +1,16 @@
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('node:assert/strict'),{createCanvas,loadImage}=require('@napi-rs/canvas');
+const root=path.resolve(__dirname,'../dist');
+(async()=>{
+ const scope={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'terrain-park/park-outfit-manifest.js'),'utf8'),scope);
+ const original=scope.window.ParkOutfitManifest.poses,poses=Object.fromEntries(['rear-downhill','rear-left','rear-right','rear-wipeout'].map(k=>[k,original[k]]));
+ const O=require(path.join(root,'terrain-park/park-outfit.js'));
+ const files=new Set(Object.values(poses).flatMap(p=>[...Object.values(p.layers),...Object.values(p.options)])), loaded=new Map();
+ for(const f of files){let i=await loadImage(path.join(root,'terrain-park',f));Object.defineProperties(i,{naturalWidth:{value:i.width},naturalHeight:{value:i.height},complete:{value:true}});loaded.set(f,i)}
+ const gaps=[],comp=O.createCompositor({poses},{loadImage:p=>loaded.get(p),canvasFactory:()=>createCanvas(112,120),onGap:k=>gaps.push(k)});
+ let base=new Map();for(const k of Object.keys(poses)){assert.deepEqual(fs.readFileSync(path.join(root,'carve-runner',k+'.png')),fs.readFileSync(path.join(root,'terrain-park/assets',k+'.png')));base.set(k,await loadImage(path.join(root,'carve-runner',k+'.png')));assert.equal(comp.draw(k,base.get(k)),base.get(k))}
+ comp.setEquipment({insulated_jacket:true,blackpants:true,riding_gloves:true,snowboard_boots:true,snowboard_bindings:true,splitboard:true,ski_helmet:true,ski_goggles:true});
+ for(const k of Object.keys(poses)){let out=comp.draw(k,base.get(k));assert.notEqual(out,base.get(k));assert.equal(out.width,112);assert.equal(out.height,120)}
+ assert.deepEqual(gaps,[]);assert.equal(comp.readiness().ready,true);
+ let html=fs.readFileSync(path.join(root,'carve-runner/index.html'),'utf8');for(const p of ['../terrain-park/park-outfit-manifest.js','../terrain-park/park-outfit.js'])assert.ok(html.includes(p));assert.ok(html.includes('rearOutfit?.draw(rearOutfitPoses[kind],im)'));
+ console.log('PASS Carve exact original rear sprite hashes in all four poses; real PNG upgraded clothes, helmet, goggles, board compose without gaps; standalone no-save uses original.');
+})().catch(e=>{console.error(e);process.exitCode=1});

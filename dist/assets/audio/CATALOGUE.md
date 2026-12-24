@@ -29,8 +29,8 @@ Testing status: engine behaviour is tested with generated tones in Node and desk
 | kacey-riding | Blake rides with Kacey | with = kacey; activity = lift or run | character | no | yes | none | proposed | No Kacey companion found in this build. |
 | quest-brett-challenge | Brett challenge in progress | quest = brett:active or brett:lesson | quest | no | yes | none | awaiting-audio |  |
 | quest-cam-trip | Cam trip in progress | quest = cam:lift or cam:riding or cam:summit or cam:descending | quest | no | yes | none | awaiting-audio |  |
-| parking-lot-theme | Near the parked cars | zone = parking-lot; activity = explore | location | no | yes | none | awaiting-audio |  |
-| village-fire-pit | Near the village fire pit | zone = fire-pit; activity = explore | location | no | yes | none | awaiting-audio |  |
+| parking-lot-theme | Near the parked cars | zone = parking-lot; activity = explore | location | no | yes | SPOT-MUSIC-01 (tracks/spot-parking-lot.mp3) | awaiting approval |  |
+| village-fire-pit | Near the village fire pit | zone = fire-pit; activity = explore | location | no | yes | FIRE-MUSIC-01 (tracks/FIRE-MUSIC-01_Ember-Circle.mp3) | awaiting approval |  |
 | lift-ride | Any chairlift ride | activity = lift | general | no | yes | none | awaiting-audio | The iPod keeps playing over this. |
 | snow-run | Any downhill run | activity = run | general | no | yes | none | awaiting-audio |  |
 | run-final-stretch | Last part of a downhill run | phase = final-stretch | minigame | no | yes | none | awaiting-audio |  |
@@ -44,25 +44,63 @@ Testing status: engine behaviour is tested with generated tones in Node and desk
 
 | Scene ID | Files | Status |
 |---|---|---|
+| rental-shift | GAME-MUSIC-10 (tracks/game-rental-shift.mp3) | awaiting approval |
+| mandan-tour | GAME-MUSIC-06 (tracks/game-mandan-tour.mp3) | awaiting approval |
+| run-practice-angled | RUN-MUSIC-03 (tracks/run-practice.mp3) | awaiting approval |
+| run-navajo-cat-track | RUN-MUSIC-01 (tracks/run-navajo-cat-track.mp3) | awaiting approval |
+| run-outlaw-trail | RUN-MUSIC-02 (tracks/run-outlaw-trail.mp3) | awaiting approval |
+| run-stampede | RUN-MUSIC-04 (tracks/run-stampede.mp3) | awaiting approval |
+| lift-flathead | LIFT-MUSIC-02 (tracks/lift-flathead.mp3) | awaiting approval |
+| lift-jakes | LIFT-MUSIC-03 (tracks/lift-jakes.mp3) | awaiting approval |
+| lift-reds | LIFT-MUSIC-04 (tracks/lift-reds.mp3) | awaiting approval |
+| lift-ray | LIFT-RAY-BOUNCE (tracks/LIFT-MUSIC-02_Chair-Bounce.mp3) | awaiting approval |
+| map-bearclawDeck | MAP-MUSIC-01 (tracks/map-bearclaw-deck.mp3) | awaiting approval |
+| map-bearclawInterior | LODGE-MUSIC-01 (tracks/LODGE-MUSIC-01_Bearclaw-Fireside.mp3) | awaiting approval |
+| map-mandanHikeBase | MAP-MUSIC-14 (tracks/map-mandan-hike-base.mp3) | awaiting approval |
+| map-mandan | MAP-MUSIC-15 (tracks/map-mandan.mp3) | awaiting approval |
+| map-flatheadLower | MAP-MUSIC-07 (tracks/map-flathead-base.mp3) | awaiting approval |
+| map-flatheadUpper | MAP-MUSIC-08 (tracks/map-flathead-upper.mp3) | awaiting approval |
+| map-jakesLower | MAP-MUSIC-10 (tracks/map-jakes-base.mp3) | awaiting approval |
+| map-jakesUpper | MAP-MUSIC-11 (tracks/map-jakes-upper.mp3) | awaiting approval |
+| map-redsSummit | MAP-MUSIC-19 (tracks/map-reds-summit.mp3) | awaiting approval |
+| map-terrainParkBase | MAP-MUSIC-21 (tracks/map-terrain-park-base.mp3) | awaiting approval |
+| map-run | MAP-MUSIC-20 (tracks/map-run-top.mp3) | awaiting approval |
+| map-redsBase | MAP-MUSIC-18 (tracks/map-reds-base.mp3) | awaiting approval |
+| map-raySummit | SUMMIT-RAYS-NEW (tracks/SUMMIT-MUSIC-01_Top-of-Rays.mp3) | awaiting approval |
+| map-midway | MAP-MUSIC-16 (tracks/map-midway.mp3) | awaiting approval |
+| map-bunnyLong | MAP-MUSIC-04 (tracks/map-bunny-long.mp3) | awaiting approval |
+| map-bunnyLesson | MAP-MUSIC-03 (tracks/map-bunny-lesson.mp3) | awaiting approval |
+| map-lockerYurt | MAP-MUSIC-13 (tracks/map-locker-yurt.mp3) | awaiting approval |
+| map-yurt | MAP-MUSIC-23 (tracks/map-yurt.mp3) | awaiting approval |
+| map-rentals | SHOP-MUSIC-01 (tracks/SHOP-MUSIC-01_Gear-Counter.mp3) | awaiting approval |
+| map-cafe | MAP-MUSIC-05 (tracks/map-creekside.mp3) | awaiting approval |
+| map-deliInterior | MAP-MUSIC-06 (tracks/map-deli.mp3) | awaiting approval |
+| map-owlInterior | MAP-MUSIC-17 (tracks/map-owl.mp3) | awaiting approval |
+| map-giftInterior | MAP-MUSIC-12 (tracks/map-landmarks-gift.mp3) | awaiting approval |
+| map-landmarks | VILLAGE-MUSIC-01 (tracks/VILLAGE-MUSIC-01_Cocoa-Stroll.mp3) | awaiting approval |
+| map-rayBase | MAP-MUSIC-02 (tracks/map-bottom-of-rays.mp3) | awaiting approval |
+| map-handleTow | MAP-MUSIC-09 (tracks/map-handle-tow.mp3) | awaiting approval |
+| map-schoolApproach | VILLAGE-MUSIC-02 (tracks/VILLAGE-MUSIC-02_Boot-Path.mp3) | awaiting approval |
+| map-ticketApproach | MAP-MUSIC-22 (tracks/map-ticket-booth.mp3) | awaiting approval |
 | title | TITLE-MUSIC-01 (tracks/TITLE-MUSIC-01_First-Chair.mp3) | awaiting approval |
 | village | VILLAGE-MUSIC-01 (tracks/VILLAGE-MUSIC-01_Cocoa-Stroll.mp3) | awaiting approval |
 | deli | SHOP-MUSIC-01 (tracks/SHOP-MUSIC-01_Gear-Counter.mp3) | awaiting approval |
 | cabin | LODGE-MUSIC-01 (tracks/LODGE-MUSIC-01_Bearclaw-Fireside.mp3) | awaiting approval |
 | lift | LIFT-MUSIC-01 (tracks/LIFT-MUSIC-01_Quad-Chair-Daydream.mp3) | awaiting approval |
 | downhill | GREEN-MUSIC-01 (tracks/GREEN-MUSIC-01_Easy-Turns.mp3) | awaiting approval |
-| pipeline | PARK-MUSIC-01 (tracks/PARK-MUSIC-01_Rail-Jam.mp3) | awaiting approval |
+| pipeline | GAME-MUSIC-08 (tracks/game-pipeline.mp3) | awaiting approval |
 | park | PARK-MUSIC-01 (tracks/PARK-MUSIC-01_Rail-Jam.mp3) | awaiting approval |
 | lesson | VILLAGE-MUSIC-02 (tracks/VILLAGE-MUSIC-02_Boot-Path.mp3) | awaiting approval |
 | handle-tow | LIFT-MUSIC-01 (tracks/LIFT-MUSIC-01_Quad-Chair-Daydream.mp3) | awaiting approval |
-| ollie-simon | none | awaiting audio |
+| ollie-simon | GAME-MUSIC-07 (tracks/game-ollie-simon.mp3) | awaiting approval |
 | rj-rescue | BLACK-MUSIC-01 (tracks/BLACK-MUSIC-01_Cornice-Drop.mp3) | awaiting approval |
 | boot-hill | RACE-MUSIC-01 (tracks/RACE-MUSIC-01_Gate-Sprint.mp3) | awaiting approval |
-| mandan | none | awaiting audio |
+| mandan | GAME-MUSIC-05 (tracks/game-mandan-carry.mp3) | awaiting approval |
 | nacho | ARCADE-MUSIC-01 (tracks/ARCADE-MUSIC-01_Bonus-Round.mp3) | awaiting approval |
-| ski-utah | BLACK-MUSIC-01 (tracks/BLACK-MUSIC-01_Cornice-Drop.mp3) | awaiting approval |
-| snow-cannon | ARCADE-MUSIC-01 (tracks/ARCADE-MUSIC-01_Bonus-Round.mp3) | awaiting approval |
-| trail-lab | GREEN-MUSIC-01 (tracks/GREEN-MUSIC-01_Easy-Turns.mp3) | awaiting approval |
-| tamedog-lab | PARK-MUSIC-01 (tracks/PARK-MUSIC-01_Rail-Jam.mp3) | awaiting approval |
+| ski-utah | GAME-MUSIC-12 (tracks/game-ski-utah.mp3) | awaiting approval |
+| snow-cannon | GAME-MUSIC-13 (tracks/game-snow-cannon.mp3) | awaiting approval |
+| trail-lab | GAME-MUSIC-16 (tracks/game-trail-lab.mp3) | awaiting approval |
+| tamedog-lab | GAME-MUSIC-15 (tracks/game-tamedog.mp3) | awaiting approval |
 | shop | SHOP-MUSIC-01 (tracks/SHOP-MUSIC-01_Gear-Counter.mp3) | awaiting approval |
 | interior | LODGE-MUSIC-01 (tracks/LODGE-MUSIC-01_Bearclaw-Fireside.mp3) | awaiting approval |
 | fire-pit | FIRE-MUSIC-01 (tracks/FIRE-MUSIC-01_Ember-Circle.mp3) | awaiting approval |
@@ -72,15 +110,15 @@ Testing status: engine behaviour is tested with generated tones in Node and desk
 | ski-shop | SHOP-MUSIC-01 (tracks/SHOP-MUSIC-01_Gear-Counter.mp3) | awaiting approval |
 | summit | TITLE-MUSIC-02 (tracks/TITLE-MUSIC-02_Sundance-Morning.mp3) | awaiting approval |
 | general-store | SHOP-MUSIC-01 (tracks/SHOP-MUSIC-01_Gear-Counter.mp3) | awaiting approval |
-| parking-lot | VILLAGE-MUSIC-02 (tracks/VILLAGE-MUSIC-02_Boot-Path.mp3) | awaiting approval |
-| gin-rummy | ARCADE-MUSIC-01 (tracks/ARCADE-MUSIC-01_Bonus-Round.mp3) | awaiting approval |
-| rob-race | RACE-MUSIC-01 (tracks/RACE-MUSIC-01_Gate-Sprint.mp3) | awaiting approval |
-| snowcat | LIFT-MUSIC-01 (tracks/LIFT-MUSIC-01_Quad-Chair-Daydream.mp3) | awaiting approval |
-| avalanche | BLACK-MUSIC-01 (tracks/BLACK-MUSIC-01_Cornice-Drop.mp3) | awaiting approval |
-| carve-painter | ARCADE-MUSIC-01 (tracks/ARCADE-MUSIC-01_Bonus-Round.mp3) | awaiting approval |
+| parking-lot | SPOT-MUSIC-01 (tracks/spot-parking-lot.mp3) | awaiting approval |
+| gin-rummy | GAME-MUSIC-04 (tracks/game-gin-rummy.mp3) | awaiting approval |
+| rob-race | GAME-MUSIC-11 (tracks/game-rob-race.mp3) | awaiting approval |
+| snowcat | GAME-MUSIC-14 (tracks/game-snowcat.mp3) | awaiting approval |
+| avalanche | GAME-MUSIC-01 (tracks/game-avalanche.mp3) | awaiting approval |
+| carve-painter | GAME-MUSIC-02 (tracks/game-carve-painter.mp3) | awaiting approval |
 | tom-tree | none | not yet implemented |
-| carve-runner | RACE-MUSIC-01 (tracks/RACE-MUSIC-01_Gate-Sprint.mp3) | awaiting approval |
-| powder-pinball | ARCADE-MUSIC-01 (tracks/ARCADE-MUSIC-01_Bonus-Round.mp3) | awaiting approval |
+| carve-runner | GAME-MUSIC-03 (tracks/game-carve-runner.mp3) | awaiting approval |
+| powder-pinball | GAME-MUSIC-09 (tracks/game-powder-pinball.mp3) | awaiting approval |
 
 ## Ambience
 
@@ -96,6 +134,13 @@ Testing status: engine behaviour is tested with generated tones in Node and desk
 
 | Effect ID | Channel | Files | Status |
 |---|---|---|---|
+| woo | effects | WOO-SFX-01 (sfx/WOO-SFX-01_Perfect-combo.mp3) | awaiting approval |
+| stumble | effects | FALL-SFX-01 (sfx/FALL-SFX-01_Stumble.mp3) | awaiting approval |
+| boot-step | effects | BOOT-SFX-01 (sfx/BOOT-SFX-01_Boot-crunch.mp3) | awaiting approval |
+| split-stride | effects | SPLIT-SFX-01 (sfx/SPLIT-SFX-01_Stride-swish.mp3) | awaiting approval |
+| patrol-heal | effects | PATROL-SFX-02 (sfx/PATROL-SFX-02_All-healed.mp3) | awaiting approval |
+| patrol-rescue | effects | PATROL-SFX-01 (sfx/PATROL-SFX-01_Sled-rescue.mp3) | awaiting approval |
+| bus | effects | BUS-SFX-01 (sfx/BUS-SFX-01_Bus-brakes.mp3) | awaiting approval |
 | menu-confirm | effects | UI-SFX-03 (sfx/UI-SFX-03_Confirm-two-note.mp3) | awaiting approval |
 | menu-back | effects | UI-SFX-05 (sfx/UI-SFX-05_Back-two-note.mp3) | awaiting approval |
 | menu-move | effects | UI-SFX-01 (sfx/UI-SFX-01_Cursor-tick.mp3) | awaiting approval |
@@ -106,7 +151,10 @@ Testing status: engine behaviour is tested with generated tones in Node and desk
 | buy | effects | SHOP-SFX-01 (sfx/SHOP-SFX-01_Register-ding.mp3) | awaiting approval |
 | sell | effects | SELL-SFX-01 (sfx/SELL-SFX-01_Sell.mp3) | awaiting approval |
 | door | effects | DOOR-SFX-01 (sfx/DOOR-SFX-01_Lodge-door.mp3) | awaiting approval |
-| lift-start | effects | LIFT-SFX-01 (sfx/LIFT-SFX-01_Lift-Start.mp3) | awaiting approval |
+| lift-start | effects | LIFT-SFX-04 (sfx/LIFT-SFX-04_Chair-chime.mp3) | awaiting approval |
+| murmur-a | effects | UI-MURMUR-A (sfx/UI-SFX-20_Murmur-a.mp3) | awaiting approval |
+| murmur-b | effects | UI-MURMUR-B (sfx/UI-SFX-21_Murmur-b.mp3) | awaiting approval |
+| murmur-c | effects | UI-MURMUR-C (sfx/UI-SFX-22_Murmur-c.mp3) | awaiting approval |
 | lift-arrive | effects | LIFT-SFX-02 (sfx/LIFT-SFX-02_Lift-Arrive.mp3) | awaiting approval |
 | jump | effects | JUMP-SFX-01 (sfx/JUMP-SFX-01_Ollie-pop.mp3) | awaiting approval |
 | land | effects | LAND-SFX-01 (sfx/LAND-SFX-01_Soft-landing.mp3), LAND-SFX-02 (sfx/LAND-SFX-02_Hard-landing.mp3) | awaiting approval |

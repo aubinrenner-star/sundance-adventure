@@ -6,7 +6,7 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
  const c=vm.createContext({document:doc,localStorage:{getItem:k=>cache.get(k)||null,setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k),get length(){return cache.size},key:i=>[...cache.keys()][i]},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},location:{origin,search:'',pathname:'/index.html'},console});vm.runInContext(source,c);return {run:s=>vm.runInContext(s,c),msg:(fn,frame,data,o=origin)=>{c.evt={source:frame?.contentWindow,origin:o,data};vm.runInContext(fn+'(evt)',c)}}}
 
 let p=boot(),r=p.run;
-r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');coins=10;equipped.board=true;equipped.bindings=true;saveGear();enter('raySummit',340,140)");
+r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');coins=10;equipped.board=true;equipped.bindings=true;equipped.boots=true;saveGear();enter('raySummit',340,140)");
 const grades=[['beyond-edge',null],['bishops-bowl','wonderboy']];
 for(const [trail,start] of grades)for(const hp of [1,2,3]){
  r('health='+hp+';firstAidCharges=0;saveProgress();launchDownhill("",'+JSON.stringify(trail)+','+JSON.stringify(start)+')');

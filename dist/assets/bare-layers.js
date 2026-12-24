@@ -4,7 +4,7 @@
 (function(root){'use strict';
 const GROUPS={jacket:['jacket','insulated_jacket','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive'],pants:['pants','blackpants','snow_pants'],gloves:['gloves','riding_gloves'],boots:['boots','snowboard_boots','ski_boots','loanerboots']};
 // Exact colours of the default items in the flat riding frames.
-const COLORS={jacket:['136,75,170','223,108,187','94,191,193','156,106,194','97,58,132','205,114,202','241,161,217'],pants:['183,61,80','199,80,98','125,41,56'],gloves:['54,78,98','104,131,147'],boots:['60,52,89','137,115,172','224,216,184']};
+const COLORS={jacket:['136,75,170','223,108,187','94,191,193','156,106,194','97,58,132','205,114,202','241,161,217'],pants:['212,46,43','231,60,56','145,31,29','183,61,80','199,80,98','125,41,56'],gloves:['54,78,98','104,131,147'],boots:['60,52,89','137,115,172','224,216,184']};
 // Sampled from the base character.
 const SKIN=[[206,151,107],[226,169,119],[236,188,139]],SHORTS=[[214,204,196],[255,246,230],[255,249,240]];
 function missing(eq){const out={};if(!eq)return out;for(const[slot,ids]of Object.entries(GROUPS))if(!ids.some(id=>eq[id]))out[slot]=true;return out}

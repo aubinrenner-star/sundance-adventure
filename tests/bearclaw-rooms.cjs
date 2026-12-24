@@ -78,8 +78,8 @@ for(let [route,goalX,goalY,dx,dy,name] of [['bishops-bowl',23,88,-1,0,'Bishop'],
  assert.equal(run("responses[0].label"),'Start downhill');run('close()');
 }
 console.log('PASS revised Red’s upper map+bench, removal of lift square and all four historical directional trail gates.');
-run("enter('bearclawInterior',145,65);coins=20;nachoRecord={best:0,height:0};food={};bearclawTalk();responses[1].action()");assert.equal(run('browseMode'),'bearclaw');assert.equal(run('browseList().length'),5);
-const prices=JSON.parse(run('JSON.stringify(BEARCLAW_MENU.map(i=>[i.id,i.price]))'));assert.deepEqual(prices,[['nachos',6],['chili',5],['burrito',6],['beer',5],['hotcocoa',3]]);
+run("enter('bearclawInterior',145,65);coins=20;nachoRecord={best:0,height:0};food={};bearclawTalk();responses[1].action()");assert.equal(run('browseMode'),'bearclaw');assert.equal(run('browseList().length'),6);
+const prices=JSON.parse(run('JSON.stringify(BEARCLAW_MENU.map(i=>[i.id,i.price]))'));assert.deepEqual(prices,[['nachos',6],['chili',5],['burrito',6],['beer',5],['hotcocoa',3],['deli_coffee',2]]);
 run('browseIndex=1;confirmBrowse();responses[0].action()');assert.equal(run('coins'),15);assert.equal(run('food.chili'),1);assert.match(run("inventory().find(i=>i.id==='chili').name"),/Chili ×1/);
 run('purchaseBearclaw(BEARCLAW_MENU[4])');assert.equal(run('coins'),12);assert.equal(run('food.hotcocoa'),1);assert.equal(run("inventory().filter(i=>i.id==='hotcocoa').length"),1);
 run('browseIndex=0;confirmBearclaw(BEARCLAW_MENU[0]);responses[0].action()');assert.equal(run('screen'),'nacho');assert.equal(run('coins'),12);assert.equal(run('food.nachos'),undefined);

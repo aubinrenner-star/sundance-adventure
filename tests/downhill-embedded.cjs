@@ -187,9 +187,9 @@ run('rescueFrame(2.5)');assert.equal(run('rescue.phase'),'load');run('rescueFram
 const rescues=events.filter(e=>e.type==='sundance:patrol-rescue'&&e.runId==='patrol-rescue');assert.equal(rescues.length,1);assert.equal(rescues[0].health,5);assert.equal(rescues[0].previousHealth,0);
 run('rescueFrame(10);finish();exitRun()');assert.equal(events.filter(e=>e.type==='sundance:patrol-rescue'&&e.runId==='patrol-rescue').length,1);
 assert.equal(events.filter(e=>['sundance-run-complete','sundance-run-exit'].includes(e.type)&&e.runId==='patrol-rescue').length,0);
-injuredRun(1,'clinic-rescue','ollie');run('wipeout("mogul");rescueFrame(6.3)');assert.equal(events.find(e=>e.type==='sundance:patrol-rescue'&&e.runId==='clinic-rescue').clinicMove,'ollie');assert.equal(events.filter(e=>e.type==='sundance-run-complete'&&e.runId==='clinic-rescue').length,0);
+injuredRun(1,'clinic-safe','ollie');run('wipeout("mogul")');assert.equal(run('health'),1);assert.notEqual(run('mode'),'rescue');assert.equal(events.filter(e=>e.type==='sundance:patrol-rescue'&&e.runId==='clinic-safe').length,0);
 injuredRun(0,'resume-injured');assert.equal(run('mode'),'rescue');
-console.log('PASS persistent health initialization, hearts, duplicate wipeout guard, segment/exit/complete health, five-heart rescue animation and no payout, clinic rescue and zero-heart resume');
+console.log('PASS persistent health initialization, hearts, duplicate wipeout guard, segment/exit/complete health, five-heart rescue animation and no payout, clinic no health loss and zero-heart resume');
 // Sled artwork has left-facing handles, so both empty and loaded frames must
 // mirror on right turns; sled precedes skier in the draw stack.
 run('let patrolDraws=[];const origPatrolSprite=patrolSprite;patrolSprite=(...args)=>{patrolDraws.push(args);origPatrolSprite(...args)}');
@@ -272,7 +272,7 @@ assert.equal(run('contactAt({x:10,y:10},60,0,70,2,3)'),false);
 // Future/legacy learned move with no action bitmap falls back to valid atlas
 // glide rather than calling a nonexistent snowboard pose and vanishing.
 injuredRun(5,'fallback-pose');let fallbackPose;c.SundanceSprites.blake=(_g,key)=>{fallbackPose=key};
-for(const move of ['indy','front180','tripod','tamedog','back360','spin2160']){run('drawRider('+JSON.stringify(move)+',80,58)');assert.equal(fallbackPose,'snowboard-glide')}
+for(const move of ['indy','front180','tripod','tamedog','back360']){run('drawRider('+JSON.stringify(move)+',80,58)');assert.equal(fallbackPose,'snowboard-glide')}
 run('drawRider("turn-left",80,58)');assert.equal(fallbackPose,'snowboard-turn-left');
 run('drawRider("wipeout",80,58)');assert.equal(fallbackPose,'snowboard-brake');
 // HUD markup is written only when presented values actually change. Five
@@ -358,7 +358,7 @@ function landingSetup(id='ollie',difficulty='green',clinic=false){
 }
 const padTap=(key)=>{msg({type:'sundance-run-key',runId:'timed-landing',key,down:true});msg({type:'sundance-run-key',runId:'timed-landing',key,down:false})};
 const landingClock=(fraction)=>{t=run('jump.at+performDuration()*'+fraction);run('updateChoice('+t+')')};
-for(const id of ['ollie','nollie','nosepress','tailpress','indy','front180','tripod','penguinslide','tamedog','back360','spin2160']){
+for(const id of ['ollie','nollie','nosepress','tailpress','indy','front180','tripod','penguinslide','tamedog','back360']){
  landingSetup(id);padTap('a');assert.equal(run('jump.clean'),false);assert.equal(run('run.trickScore'),0);assert.match(el('ui').innerHTML,/B in green/);
  const middle=run('(landingBounds()[0]+landingBounds()[1])/2');
  landingClock(middle);assert.equal(el('tameDogLabel').textContent,'B · LAND NOW');padTap('b');
@@ -383,11 +383,11 @@ landingSetup();t=4000;run('updateChoice(4000)');assert.equal(run('mode'),'ride')
 const clinicWidths={};for(const id of ['ollie','nollie','tailpress']){
  landingSetup(id,'green',true);padTap('a');clinicWidths[id]=run('(landingBounds()[1]-landingBounds()[0])*performDuration()');assert.ok(clinicWidths[id]>=300&&clinicWidths[id]<=500);
  // Holding B from the start of the animation must not count as a timed tap.
- msg({type:'sundance-run-key',runId:'timed-landing',key:'b',down:true});assert.equal(run('mode'),'ride');assert.equal(run('health'),4);assert.equal(run('run.landCounts.'+id),undefined);msg({type:'sundance-run-key',runId:'timed-landing',key:'b',down:false});
+ msg({type:'sundance-run-key',runId:'timed-landing',key:'b',down:true});assert.equal(run('mode'),'ride');assert.equal(run('health'),5);assert.equal(run('run.landCounts.'+id),undefined);msg({type:'sundance-run-key',runId:'timed-landing',key:'b',down:false});
  landingSetup(id,'green',true);padTap('a');landingClock(.79);padTap('b');assert.equal(run('jump.clean'),true);landingClock(1);assert.equal(run('run.landCounts.'+id),1);run('finish()');assert.match(el('ui').innerHTML,/Practice again/);assert.doesNotMatch(el('ui').innerHTML,/clinic-confetti/);
 }assert.ok(clinicWidths.ollie>clinicWidths.nollie&&clinicWidths.nollie>clinicWidths.tailpress);
 landingSetup('ollie','green',true);padTap('a');assert.ok(run('(landingBounds()[1]-landingBounds()[0])*performDuration()')<widths.green.ollie);landingClock(1);run('finish()');assert.match(el('ui').innerHTML,/Practice again/);assert.doesNotMatch(el('ui').innerHTML,/clinic-confetti/);assert.equal(events.filter(e=>e.type==='sundance-run-complete'&&e.runId==='timed-landing').at(-1).result.clinicLandings,0);
-console.log('PASS all eleven real D-pad/A/B trick landings, graded timing, early/late/no B failure, chooser timeout/skip harmless, clinic no premature unlock/confetti',JSON.stringify(widths));
+console.log('PASS all ten ordinary-run real D-pad/A/B trick landings, graded timing, early/late/no B failure, chooser timeout/skip harmless, clinic no premature unlock/confetti',JSON.stringify(widths));
 
 // Kelsie's Tripod is a grounded advanced trick, not a cliff trick or a free aerial score.
 assert.equal(run('get("tripod").points'),75);assert.match(run('get("tripod").desc'),/Kelsie/);assert.equal(run('get("tripod").type'),'PRESS');
@@ -398,3 +398,17 @@ landingSetup('tripod');padTap('b');assert.equal(run('run.attempts'),0);assert.eq
 landingSetup('tripod');padTap('a');landingClock(1);assert.equal(run('health'),4);assert.equal(run('state.landings.tripod'),0);
 run('state=cleanProgress({version:8,learned:["ollie","nollie","nosepress","tailpress","tripod"],slots:["ollie","nollie","nosepress","tailpress"]});mode="set";index=0;openLibrary();libraryIndex=MOVES.findIndex(m=>m.id==="tripod")');assert.equal(run('equip()'),true);assert.equal(run('state.slots.length'),4);assert.equal(run('state.learned.length'),5);assert.ok(run('state.slots.includes("tripod")'));
 console.log('PASS Tripod grounded 75 points, ordinary snow only, learned-library swap, timed B, optional skip and missed recovery penalty');
+
+for(const kind of ['jump','bump','cliff','rail','box'])assert.equal(run('canUseMove(\"spin2160\",{kind:'+JSON.stringify(kind)+'})'),false);for(const kind of ['jump','bump','cliff','rail','box'])assert.equal(run('canUseMove(\"back360\",{kind:'+JSON.stringify(kind)+'})'),['jump','cliff'].includes(kind));console.log('PASS 2160 unavailable on ordinary features; 360 on jumps and cliff launches only.');
+// A skier with purchased poles starts faster; snowboards are unaffected.
+navajoRun('navajo-poles','ski');run("eq.ski_poles=true;press('a')");assert.equal(run('run.speed'),28);assert.equal(run('run.topSpeed'),28);
+run("run.crash=0;health=5;run.penalties=0;wipeout('mogul')");assert.equal(run('run.penalties'),4);assert.equal(run('run.crash'),390);assert.equal(run('health'),4);
+navajoRun('navajo-board-poles','snowboard');run("eq.ski_poles=true;start()");assert.equal(run('run.speed'),22);
+console.log('PASS ski poles initial speed, ski mogul recovery, snowboard isolation');
+assert.equal(run('ridingStats({},false,true).landing'),75);
+assert.equal(run('ridingStats({snowboard_bindings:true},false,true).landing'),175);
+assert.equal(run('ridingStats({},true,true).speed'),1.1);
+run('initialized=false;exitSent=false;run=null;mode="set";paused=false');
+msg({type:'sundance-run-init',runId:'tune202',route:{id:'test',name:'Tune Test'},progress:{},equipment:{},bindingTune:true});
+assert.equal(run('gearStats.landing'),75);
+console.log('PASS next-run tuned binding timing effect on initialized rider');

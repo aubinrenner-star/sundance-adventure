@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const dir=path.resolve(__dirname,'../dist/assets/audio'),read=f=>fs.readFileSync(path.join(dir,f),'utf8');
 const ORIGIN='https://game.test',BASE=ORIGIN+'/assets/audio/';
-function harness({storage=new Map(),iphone=false,edit}={}){
+function harness({storage=new Map(),iphone=false,edit,production=false}={}){
  const listeners={},docL={},audios=[],timers=new Map(),gains=[];let id=0;
  class FakeAudio{constructor(src){this._src=src;this.currentTime=0;this.duration=100;this.loop=false;this.paused=true;this.events={};this.blessed=false;this.v=1;audios.push(this)}
   set src(v){this._src=v;this.currentTime=0}get src(){return this._src}
@@ -17,15 +17,17 @@ function harness({storage=new Map(),iphone=false,edit}={}){
  window.parent=window;
  const c=vm.createContext({window,document,URL,URLSearchParams});vm.runInContext(read('manifest.js'),c);
  const m=c.SundanceAudioManifest;
+ if(!production){Object.keys(m.scenes).forEach(k=>m.scenes[k]=null);Object.keys(m.effects).forEach(k=>m.effects[k]=null);m.ambience.forEach(q=>q.assets=[]);m.assets={};m.playlist=[];m.playlists=[];
  const add=(k,o={})=>m.assets[k]={file:'tracks/'+k+'.mp3',...o};
  for(const k of ['village','run','rj','stretch','cue','song1','song2','song3','wind','ding'])add(k);
  m.scenes.village='village';m.scenes.downhill='run';
  const rule=i=>m.music.find(r=>r.id===i);rule('rj-riding').assets=['rj'];rule('run-final-stretch').assets=['stretch'];rule('patrol-rescue').assets=['cue'];
  m.ambience.find(r=>r.id==='amb-mountain-wind').assets=['wind'];m.effects.coin='ding';m.effects['quest-new']='ding';
  m.playlist.push({id:'a',asset:'song1',playlists:['Chill']},{id:'b',asset:'song2'},{id:'c',asset:'song3',playlists:['Chill']});
+ }
  edit?.(m);vm.runInContext(read('audio.js'),c);
  const A=window.SundanceAudio;
- return{A,m,audios,storage,listeners,docL,document,gains,tap(){inGesture=true;A.unlock();inGesture=false},run(){for(let i=0;i<200&&timers.size;i++)for(const f of [...timers.values()])f()},
+ return{A,m,audios,storage,listeners,docL,document,gains,tap(){inGesture=true;A.unlock(true);inGesture=false},run(){for(let i=0;i<200&&timers.size;i++)for(const f of [...timers.values()])f()},
   playing:()=>audios.filter(a=>!a.paused&&a.src&&!a.src.startsWith('data:')).map(a=>a.src.replace(BASE+'tracks/','').replace('.mp3','')).sort()};
 }
 const eq=(a,b,msg)=>assert.deepEqual(JSON.parse(JSON.stringify(a)),b,msg);
@@ -87,3 +89,17 @@ console.log('PASS simulated iPhone element reuse and gain volume');
  let r=await ranged(req('bytes=1-3'),hit());assert.equal(r.status,206);eq([...new Uint8Array(await r.arrayBuffer())],[1,2,3]);assert.equal(r.headers.get('Content-Range'),'bytes 1-3/6');
  r=await ranged(req('bytes=-2'),hit());eq([...new Uint8Array(await r.arrayBuffer())],[4,5]);assert.equal((await ranged(req(),hit())).status,200);assert.equal((await ranged(req('bytes=9-'),hit())).status,416);
  console.log('PASS offline range requests')})().catch(e=>{console.error(e);process.exitCode=1});
+
+// Shipped user-supplied files: local-only URLs, settings and real manifest assignments.
+{
+ const h=harness({production:true}),A=h.A;
+ assert.equal(Object.keys(h.m.assets).length,139);
+ for(const a of Object.values(h.m.assets))assert.ok(fs.existsSync(path.join(dir,a.file)),a.file);
+ assert.equal(A.library().length,83);assert.equal(A.playlist().length,0);
+ h.tap();A.scene('village');h.run();assert.ok(h.playing().some(x=>x.includes('Cocoa-Stroll')));
+ A.scene('downhill');A.setContext({activity:'run'});h.run();assert.ok(h.playing().some(x=>x.includes('Easy-Turns')));assert.ok(h.playing().some(x=>x.includes('Ridge-wind')));
+ A.setPreferences({musicOn:false});h.run();assert.ok(!h.playing().some(x=>x.includes('Easy-Turns')));assert.ok(h.playing().some(x=>x.includes('Ridge-wind')));
+ A.setPreferences({sfxOn:false});h.run();assert.equal(h.playing().length,0);assert.equal(A.effect('coin'),false);
+ A.setPreferences({musicOn:true,sfxOn:true});h.tap();h.run();assert.ok(h.playing().some(x=>x.includes('Easy-Turns')));assert.ok(A.effect('coin'));
+ console.log('PASS all 139 supplied audio asset paths, 83 unavailable song metadata entries, real scene assignments, independent music/SFX toggles');
+}

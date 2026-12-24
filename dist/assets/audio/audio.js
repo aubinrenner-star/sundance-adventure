@@ -29,6 +29,9 @@ try{
  }
 }catch{}
 /* iPhone/iPad ignore element.volume and only let elements that were started by a tap play later. */
+// Call-safe link disables audio at its source, not just the output volume.
+let forcedCall=false;
+try{const q=new URL(win.location.href).searchParams.get('call');if(q==='1'||q==='0'){forcedCall=q==='1';try{win.sessionStorage.setItem('sundance-call-mode-v1',forcedCall?'1':'0')}catch{}}else forcedCall=win.sessionStorage?.getItem('sundance-call-mode-v1')==='1'}catch{}
 const nav=win.navigator||{},apple=/iP(hone|ad|od)/.test(nav.userAgent||'')||(/Macintosh/.test(nav.userAgent||'')&&nav.maxTouchPoints>1);
 const clamp=v=>Math.min(1,Math.max(0,v));
 function safePrefs(o,prior=DEFAULT){
@@ -40,6 +43,7 @@ function readJSON(k){try{return JSON.parse(win.localStorage.getItem(k)||'null')}
 function writeJSON(k,v){try{win.localStorage.setItem(k,JSON.stringify(v))}catch{}}
 function readPrefs(){const s=readJSON(KEY),p=safePrefs(s);if(s&&typeof s.ipodVolume!=='number')p.ipodVolume=p.musicVolume;return p}
 let prefs=readPrefs(),unlocked=false,hidden=!!doc?.hidden,sceneId=null,music=null,ipod=null,failed=new Set(),ducks=0,ac=null;
+const silent=()=>forcedCall||prefs.muted||prefs.masterVolume<=0||!(prefs.musicOn&&prefs.musicVolume>0||prefs.sfxOn&&(prefs.sfxVolume>0||prefs.ambienceVolume>0||prefs.voiceVolume>0)||ipod&&!ipod.paused&&prefs.ipodVolume>0);
 const voiceSet=new Set(),fading=new Set(),ambient=new Map(),buffers=new Map(),positions=new Map(),finished=new Set(),turns=new Map(),pool=[],events=[];
 let host={},child={},listenerAt=null,order=null;
 const saved=readJSON(IPOD_KEY)||{};
@@ -81,7 +85,7 @@ function rules(rows){
 }
 /* ---------- playback primitives ---------- */
 function pause(a){try{a.pause()}catch{}}
-function graph(){if(ac)return ac;const C=win.AudioContext||win.webkitAudioContext;if(!C)return null;try{ac=new C()}catch{}return ac}
+function graph(){if(silent())return null;if(ac)return ac;const C=win.AudioContext||win.webkitAudioContext;if(!C)return null;try{ac=new C()}catch{}return ac}
 function setLevel(a,n){
  n=clamp(n);
  if(apple&&graph()){try{if(!a._gain){const s=ac.createMediaElementSource(a);a._gain=ac.createGain();s.connect(a._gain);a._gain.connect(ac.destination)}a._gain.gain.value=n;return}catch{}}
@@ -100,7 +104,7 @@ function ramp(m,to,ms,done){
 }
 function bind(a,event,fn){try{a.addEventListener(event,fn)}catch{try{a['on'+event]=fn}catch{}}}
 function takeElement(src){
- if(!src||typeof win.Audio!=='function')return null;
+ if(silent()||!src||typeof win.Audio!=='function')return null;
  try{
   let a=apple?pool.pop():null;if(a){a.src=src}else a=new win.Audio(src);
   a.preload='auto';return a
@@ -108,6 +112,7 @@ function takeElement(src){
 }
 function freeElement(a){
  pause(a);a._owner=null;
+ if(silent()){try{a.removeAttribute('src')}catch{}return}
  if(apple){if(pool.length<4&&!pool.includes(a))pool.push(a);return}
  try{a.removeAttribute('src');a.load()}catch{}
 }
@@ -189,14 +194,14 @@ function musicWanted(){
  const a=(music?.kind==='scene'&&list(ref).map(asset).find(x=>x&&x.id===music.asset))||pick('scene:'+sceneId,ref);
  return a?{kind:'scene',...a,id:sceneId,asset:a.id,loop:true,resume:false,fadeIn:a.fadeIn??500,fadeOut:a.fadeOut??500}:null
 }
-const musicAllowed=()=>unlocked&&!hidden&&!prefs.muted&&!!music&&(prefs.musicOn||music.kind==='ipod')&&level({...music,fade:1})>0&&!(music.kind==='ipod'&&ipod?.paused);
+const musicAllowed=()=>!silent()&&unlocked&&!hidden&&!prefs.muted&&!!music&&(prefs.musicOn||music.kind==='ipod')&&level({...music,fade:1})>0&&!(music.kind==='ipod'&&ipod?.paused);
 function releaseMusic(ms){
  if(!music)return;const m=music;music=null;
  if(Number.isFinite(m.audio.currentTime)){if(m.resume)positions.set(m.id,m.audio.currentTime);if(m.kind==='ipod'&&ipod&&m.id===ipod.id)ipod.at=m.audio.currentTime}
  drop(m,ms)
 }
 function updateMusic(){
- if(embedded)return;
+ if(embedded)return;if(silent()){shutdownAudio();return}
  const wanted=musicWanted();
  if(!wanted){releaseMusic(music?.fadeOut);updateAmbience();return}
  if(!music||music.src!==wanted.src||music.kind!==wanted.kind||music.id!==wanted.id||music.rule!==wanted.rule){
@@ -229,6 +234,7 @@ function updateMusic(){
 }
 /* ---------- ambience and simple positional sound ---------- */
 function updateAmbience(){
+ if(silent())return;
  const wanted=new Map();
  for(const r of rules(manifest.ambience)){const a=pick('amb:'+r.id,r.assets,'rotate');if(a)wanted.set(r.id,{a,gain:r.volume??1})}
  if(listenerAt)for(const e of list(manifest.emitters)){
@@ -263,7 +269,7 @@ function startElement(v){
 function loadBuffer(src){
  if(!buffers.has(src)){
   if(buffers.size>=32)buffers.delete(buffers.keys().next().value);
-  buffers.set(src,win.fetch(src).then(r=>{if(!r.ok)throw Error('missing');return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(()=>{failed.add(src);buffers.delete(src);note('missing-file',src);return null}))
+  const expected=ac;buffers.set(src,win.fetch(src).then(r=>{if(!r.ok)throw Error('missing');return r.arrayBuffer()}).then(b=>expected!==ac||silent()?null:new Promise((ok,no)=>expected.decodeAudioData(b,ok,no))).catch(()=>{if(expected===ac&&!silent()){failed.add(src);buffers.delete(src);note('missing-file',src)}return null}))
  }return buffers.get(src)
 }
 function startBuffer(v){
@@ -276,7 +282,7 @@ function startBuffer(v){
 function effect(id){
  if(!own(effects,id))return false;if(embedded)return relay('effect',id);
  const voice=list(manifest.voiceEffects).includes(id),a=pick('fx:'+id,effects[id]);
- if(!a||!unlocked||hidden||prefs.muted||!prefs.sfxOn)return false;
+ if(silent()||!a||!unlocked||hidden||prefs.muted||!prefs.sfxOn)return false;
  const v={id,src:a.src,volume:a.volume,start:a.start,voice};if(voiceLevel(v)<=0)return false;
  if(voiceSet.size>=MAX_VOICES)removeVoice(voiceSet.values().next().value);
  voiceSet.add(v);if(voice||list(manifest.duckingEffects).includes(id)){v.ducked=true;duck(1)}
@@ -284,17 +290,21 @@ function effect(id){
  return typeof win.fetch==='function'&&graph()&&!a.src.startsWith('blob:')?startBuffer(v):startElement(v)
 }
 /* ---------- public control ---------- */
-function prefCopy(){if(embedded){try{return win.parent.SundanceAudio.preferences()}catch{}}return {...prefs}}
+function prefCopy(){if(embedded){try{return win.parent.SundanceAudio.preferences()}catch{}}return {...prefs,...(forcedCall?{muted:true}:{} )}}
 function relay(kind,id){
  if(!embedded)return false;
  try{win.parent.postMessage({type:'sundance-audio-event',kind,id},origin);return true}catch{return false}
 }
-function unlock(){
- if(embedded)return true;
- const first=!unlocked;unlocked=true;
+/* iPhone only lets sound start from a finished tap (touchend, click, key), not from a finger going down.
+   Spare elements must be readied inside one, or later songs wait for another tap and seem to start late. */
+let primed=false;
+function unlock(tapped=nav.userActivation?.isActive===true){
+ if(embedded)return true;if(silent())return false;
+ if(apple&&!tapped&&!unlocked)return false;
+ unlocked=true;
  if(apple){
   if(graph()&&ac.state!=='running')try{ac.resume()?.catch?.(()=>{})}catch{}
-  if(first&&typeof win.Audio==='function')for(let i=0;i<4;i++){try{const a=new win.Audio(SILENCE);a.play()?.then?.(()=>{if(!a._owner)pause(a)},()=>{});pool.push(a)}catch{}}
+  if(tapped&&!primed&&typeof win.Audio==='function'){primed=true;for(let i=pool.length;i<4;i++){try{const a=new win.Audio(SILENCE);a.play()?.then?.(()=>{if(silent()||!a._owner)pause(a)},()=>{const n=pool.indexOf(a);if(n>=0)pool.splice(n,1);primed=false});pool.push(a)}catch{}}}
  }
  updateMusic();return true
 }
@@ -324,7 +334,7 @@ function companions(ids){
 }
 function listener(area,x,y){if(embedded||!list(manifest.emitters).length)return false;listenerAt={area,x,y};updateAmbience();return true}
 function setPreferences(p){
- if(embedded)return prefCopy();prefs=safePrefs(p,prefs);writeJSON(KEY,prefs);
+ if(embedded||forcedCall)return prefCopy();prefs=safePrefs(p,prefs);writeJSON(KEY,prefs);if(silent()){shutdownAudio();return prefCopy()}
  if(prefs.muted||!prefs.sfxOn||prefs.masterVolume===0)stopVoices();
  else for(const v of [...voiceSet]){if(voiceLevel(v)<=0)removeVoice(v);else if(v.gainNode)v.gainNode.gain.value=voiceLevel(v);else if(v.audio)setLevel(v.audio,voiceLevel(v))}
  updateMusic();return {...prefs}
@@ -365,7 +375,7 @@ function setClicker(on){if(embedded)return false;box.clicker=!!on;saveBox();retu
 /* The wheel's click: an original few-millisecond snap like an old piezo clicker, so it needs no sound file. */
 let clickSound=null;
 function tick(){
- if(embedded||!box.clicker||!unlocked||hidden||prefs.muted||!prefs.sfxOn||!graph())return false;
+ if(embedded||silent()||!box.clicker||!unlocked||hidden||prefs.muted||!prefs.sfxOn||prefs.masterVolume*prefs.sfxVolume<=0||!graph())return false;
  const volume=prefs.masterVolume*prefs.sfxVolume*.35;if(!(volume>0))return false;
  try{
   if(!clickSound){const n=Math.ceil(ac.sampleRate*.006);clickSound=ac.createBuffer(1,n,ac.sampleRate);const d=clickSound.getChannelData(0);for(let i=0;i<n;i++){const t=i/ac.sampleRate;d[i]=Math.sin(2*Math.PI*3600*t)*Math.exp(-t*1400)}}
@@ -377,7 +387,16 @@ function ipodState(){
  const live=music?.kind==='ipod'?music.audio:null,time=n=>Number.isFinite(n)?n:0;
  return {trackId:ipod?.id||null,lastTrackId:box.trackId,paused:!ipod||ipod.paused,playing:!!ipod&&!ipod.paused&&!!live&&!!music.playing,interrupted:!!ipod&&music?.kind==='rule',position:live?time(live.currentTime):time(ipod?ipod.at:box.position),duration:live?time(live.duration):0,shuffle:box.shuffle,repeat:box.repeat,clicker:box.clicker,playlist:currentList().id,playlistName:currentList().name,favorites:[...box.favorites]}
 }
-function status(){return {scene:sceneId,embedded,unlocked,hidden,muted:prefs.muted,context:context(),activeTrack:music?{id:music.id,kind:music.kind,rule:music.rule||null,playing:music.playing,loop:!!music.loop}:null,fading:fading.size,ambience:[...ambient.keys()],activeEffects:voiceSet.size,missing:[...failed],events:events.slice(),ipod:ipodState()}}
+function status(){return {scene:sceneId,embedded,unlocked,hidden,muted:prefs.muted||forcedCall,callMode:forcedCall,silent:silent(),context:context(),activeTrack:music?{id:music.id,kind:music.kind,rule:music.rule||null,playing:music.playing,loop:!!music.loop}:null,fading:fading.size,ambience:[...ambient.keys()],activeEffects:voiceSet.size,missing:[...failed],events:events.slice(),ipod:ipodState()}}
+function shutdownAudio(){
+ // Do not create a context, media element, or play silence while the game is quiet.
+ if(!music&&!ambient.size&&!voiceSet.size&&!fading.size&&!pool.length&&!ac){unlocked=false;primed=false;return}
+ rememberIpod();unlocked=false;primed=false;stopVoices();
+ for(const m of [...fading]){fading.delete(m);if(m.timer)win.clearInterval(m.timer);freeElement(m.audio)}
+ releaseMusic(0);for(const m of ambient.values())drop(m);ambient.clear();
+ for(const a of pool.splice(0)){pause(a);a._owner=null;try{a.removeAttribute('src')}catch{}}
+ const prev=ac;ac=null;clickSound=null;buffers.clear();try{prev?.close?.()?.catch?.(()=>{})}catch{}
+}
 function stopAll(){stopVoices();for(const m of [...fading]){fading.delete(m);if(m.timer)win.clearInterval(m.timer);freeElement(m.audio)}ipod=null;releaseMusic(0);for(const m of ambient.values())drop(m);ambient.clear();sceneId=null;host={};hostKey='';child={};finished.clear();listenerAt=null}
 /* Developer panel: retry files that failed and re-read the catalogue. */
 function refresh(){failed.clear();buffers.clear();finished.clear();turns.clear();updateMusic()}
@@ -392,13 +411,13 @@ function receive(e){
  else if(d.kind==='phase'&&word(d.id)){if(embedded)relay('phase',d.id);else state(d.id)}
  else if(d.kind==='with'&&typeof d.id==='string'&&d.id.length<200){if(embedded)relay('with',d.id);else companions(d.id.split(',').filter(x=>x&&x!=='-'))}
 }
-function visibility(isHidden){hidden=isHidden;if(hidden){rememberIpod();stopVoices();for(const m of [...fading]){fading.delete(m);if(m.timer)win.clearInterval(m.timer);freeElement(m.audio)}}else if(ac&&unlocked&&ac.state!=='running')try{ac.resume()?.catch?.(()=>{})}catch{}if(music){music.playing=false;pause(music.audio)}for(const m of ambient.values()){m.playing=false;pause(m.audio)}updateMusic()}
+function visibility(isHidden){hidden=isHidden;if(hidden){rememberIpod();stopVoices();for(const m of [...fading]){fading.delete(m);if(m.timer)win.clearInterval(m.timer);freeElement(m.audio)}}else if(!silent()&&ac&&unlocked&&ac.state!=='running')try{ac.resume()?.catch?.(()=>{})}catch{}if(music){music.playing=false;pause(music.audio)}for(const m of ambient.values()){m.playing=false;pause(m.audio)}updateMusic()}
 try{win.addEventListener('message',receive);if(!embedded){
- const trusted=e=>{if(e?.isTrusted)unlock()};
+ const trusted=e=>{if(e?.isTrusted)unlock(!['pointerdown','touchstart'].includes(e.type))};
  for(const kind of ['pointerdown','pointerup','touchstart','touchend','click','keydown'])win.addEventListener(kind,trusted,{passive:true,capture:true});
  doc?.addEventListener('visibilitychange',()=>visibility(!!doc.hidden));
  win.addEventListener('pagehide',()=>visibility(true));
  win.addEventListener('pageshow',()=>visibility(!!doc?.hidden));
 }}catch{}
-return Object.freeze({unlock,scene,effect,setPreferences,preferences:prefCopy,library,seekIpod,setClicker,tick,playlist,playlists,playIpod,pauseIpod,stopIpod,nextIpod,previousIpod,setShuffle,setRepeat,setPlaylist,toggleFavorite,ipodState,status,context,setContext,state,companions,listener,stopAll,refresh});
+return Object.freeze({unlock,scene,effect,setPreferences,preferences:prefCopy,callMode:()=>forcedCall,silent,library,seekIpod,setClicker,tick,playlist,playlists,playIpod,pauseIpod,stopIpod,nextIpod,previousIpod,setShuffle,setRepeat,setPlaylist,toggleFavorite,ipodState,status,context,setContext,state,companions,listener,stopAll,refresh});
 });

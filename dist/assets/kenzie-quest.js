@@ -4,7 +4,7 @@
 // Spoilers: the availability table and answer are below. docs/KENZIE-QUEST.md explains them.
 const KENZIE_TITLE='Getting the Gang Together';
 const KENZIE_YEAR=2017,KENZIE_ANSWER=9;
-const KENZIE_ASK='When are you free for Targhee?';
+const KENZIE_ASK='When are you free for Targhee?',KENZIE_ASK_AGAIN='When are you free for Targhee again?';
 
 // One place for every date. Pages are spoken in order; "Name: line" marks the speaker.
 // Exactly one date is shared by everyone (tests/kenzie-quest.cjs checks it).
@@ -23,7 +23,7 @@ const KENZIE_FRIENDS={
   lines:['Caleb: I could do the 8th. Or sometime in February.','Blake: We’re going in January.','Caleb: Oh. Then I could make the 9th work. Maybe the 23rd or 30th, too.'],after:'Wait, what day did we decide on again?'},
  aubin:{name:'Aubin',dates:[20,21,9],where:'Creekside Cafe',ask:'When can we go to Targhee?',
   lines:['Aubin: If I can find someone to watch the kids, we could do the 20th, the 21st, or the 9th.'],
-  replies:[['I’ll see what everyone else says.','Aubin: Good. Let me know before the sitters book up.'],['Should we just bring the kids?','Aubin: Then who’s going to carry all the snacks?'],['Remember when we could just leave?','Aubin: Barely. I think it was a Tuesday.']],after:'Great. Now I just need a babysitter.'},
+  askAgain:'When can we go to Targhee again?',replies:[['Check with everyone','I’ll see what everyone else says.','Aubin: Good. Let me know before the sitters book up.'],['Mention the kids','Should we just bring the kids?','Aubin: Then who’s going to carry all the snacks?'],['Reminisce','Remember when we could just leave?','Aubin: Barely. I think it was a Tuesday.']],after:'Great. Now I just need a babysitter.'},
  kelsie:{name:'Kelsie',dates:[4,20,9],where:'Jake’s Lower Station',
   lines:['Kelsie: The 4th, the 20th, or the 9th.','Kelsie: Pencil me in. Lightly.'],after:'Targhee in January. Don’t let anyone flake.'}
 };
@@ -182,11 +182,11 @@ function kenzieIntercept(e){
  const id=kenzieFriendOf(e);if(!id)return false;
  if(Object.hasOwn(KENZIE_KIDS,id)){
   if(kenzieQuest.stage!==1)return false;
-  kzSay([e.name+': Hi, Blake!'],[{label:'We’re planning Targhee.',action:()=>kenziePages(KENZIE_KIDS[id])},{label:'Talk about something else.',action:()=>kenzieNormalTalk(e)},{label:'Bye.',action:close}],false,null,close);return true;
+  kzSay([e.name+': Hi, Blake!'],[{label:'Talk about something else.',action:()=>kenzieNormalTalk(e)},{label:'Mention Targhee',action:()=>kenziePages(KENZIE_KIDS[id])},{label:'Bye.',action:close}],false,null,close);return true;
  }
  const f=KENZIE_FRIENDS[id];
  if(kenzieQuest.stage===1){
-  kzSay([f.name+': Hey, Blake.'],[{label:f.ask||KENZIE_ASK,action:()=>kenzieAsk(id)},{label:e.type==='kq-friend'?'Just saying hi.':'Talk about something else.',action:()=>kenzieNormalTalk(e)},{label:'Bye.',action:close}],false,null,close);return true;
+  kzSay([f.name+': Hey, Blake.'],[{label:e.type==='kq-friend'?'Just saying hi.':'Talk about something else.',action:()=>kenzieNormalTalk(e)},{label:kenzieQuest.asked.includes(id)?'Ask about Targhee again':'Ask about Targhee',action:()=>kenzieAsk(id)},{label:'Bye.',action:close}],false,null,close);return true;
  }
  // Each friend reacts to the finished plan once, then goes back to their own dialogue.
  if(kenzieQuest.stage===2){
@@ -196,13 +196,13 @@ function kenzieIntercept(e){
  return false;
 }
 function kenzieAsk(id){
- const f=KENZIE_FRIENDS[id];
- if(!kenzieQuest.asked.includes(id)){
+ const f=KENZIE_FRIENDS[id],again=kenzieQuest.asked.includes(id);
+ if(!again){
   if(!kenzieSave({...kenzieQuest,asked:[...kenzieQuest.asked,id]}))return;
   if(!kenzieMissing().length)queueNotice('Quest Updated: '+KENZIE_TITLE,'Return to Kenzie with a date.','star');
  }
- const replies=f.replies?f.replies.map(([label,answer])=>({label,action:()=>kenziePages([answer])})):[];
- kenziePages(['Blake: '+(f.ask||KENZIE_ASK),...f.lines],replies);
+ const replies=f.replies?f.replies.map(([label,line,answer])=>({label,action:()=>kenziePages(['Blake: '+kzText(line),answer])})):[];
+ kenziePages(['Blake: '+kzText(again?f.askAgain||KENZIE_ASK_AGAIN:f.ask||KENZIE_ASK),...f.lines],replies);
 }
 
 // --- Friends with no spot of their own right now (only while the quest is running) ---

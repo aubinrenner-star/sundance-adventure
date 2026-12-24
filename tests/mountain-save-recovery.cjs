@@ -10,7 +10,7 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
 // left Blake unable to take even one ordinary movement step. Use the same
 // station spawn fallback as other mountain hubs, without changing valid saves.
 for (const [areaName,x,y,recover] of [
- ['midway',180,35,true],['midway',-10,400,true],['midway',328,77,false],
+ ['midway',130,35,true],['midway',-10,400,true],['midway',328,77,true],['midway',280,77,false],
  ['redsBase',-10,500,true],['jakesUpper',1000,400,true]
 ]) {
  cache.clear();let p=boot(),r=p.run;

@@ -2,6 +2,12 @@
 (function () {
   'use strict';
   const T = window.TGF;
+  // Inside the main game the parent's buttons drive this page and hear the result.
+  const embedded = /[?&]embedded=1/.test(location.search) && window.parent !== window;
+  let hostSession = '', hostPaused = false, sent = false;
+  const post = (type, extra) => window.parent.postMessage(Object.assign({ type, session: hostSession }, extra), location.origin);
+  const hostDone = (outcome) => { if (!sent && hostSession) { sent = true; post('sundance-rj-complete', { outcome }); } };
+  if (embedded) document.documentElement.classList.add('embedded');
   const $ = (id) => document.getElementById(id);
   const canvas = $('screen');
   const g = canvas.getContext('2d');
@@ -53,6 +59,7 @@
   function emitResult(result) {
     window.dispatchEvent(new CustomEvent('tomgoesfirst:result', { detail: result }));
     if (typeof window.TomGoesFirstOnResult === 'function') window.TomGoesFirstOnResult(result);
+    if (embedded && result.success) post('sundance-tom-won', {result});
   }
 
   // ---- input: each button or key is its own source, so one press is one jump ----
@@ -89,6 +96,7 @@
       at = (at + (k === 'up' ? buttons.length - 1 : 1)) % buttons.length;
       buttons[at].classList.add('selected');
     } else if (k === 'a') act(buttons[at].dataset.cmd);
+    else if (k === 'b' && embedded && mode === 'title') act('quit');
   }
 
   // ---- flow ----
@@ -107,8 +115,8 @@
     else if (cmd === 'retry') load(levelIndex);
     else if (cmd === 'next') load(session.level);
     else if (cmd === 'title') { practice = false; setMode('title'); }
-    else if (cmd === 'quit') { session.quit(); setMode('closed'); }
-    else if (cmd === 'again') newSession();
+    else if (cmd === 'quit') { session.quit(); setMode('closed'); if (embedded) hostDone('quit'); }
+    else if (cmd === 'again') { if (embedded && session.done && session.result.success) hostDone('rescued'); else newSession(); }
   }
   function setMode(m) { mode = m; releaseAll(); acc = 0; show(); }
 
@@ -124,7 +132,7 @@
     const L = T.LEVELS[levelIndex], s = run.state;
     let hint = 'D-pad chooses · A confirms';
     if (mode === 'title') {
-      panel('TOM GOES FIRST', ['He picks the line. You follow.'], [['story', session.level ? 'Continue: level ' + (session.level + 1) : 'Start'], ['practice', 'Practice a level'], ['quit', 'Quit']]);
+      panel('TOM GOES FIRST', ['He picks the line. You follow.'], [['story', session.level ? 'Continue: level ' + (session.level + 1) : 'Start'], ['practice', 'Practice a level'], ['quit', embedded ? 'Back to Sundance' : 'Quit']]);
     } else if (mode === 'practice') {
       panel('PRACTICE', ['Just for fun. No reward.'], T.LEVELS.map((l, i) => ['p' + i, 'Level ' + (i + 1)]).concat([['title', 'Back']]), 'tight');
     } else if (mode === 'intro') {
@@ -137,7 +145,7 @@
     } else if (mode === 'lose') {
       panel('WIPEOUT', [], [['retry', 'Retry level'], ['title', 'Title screen'], ['quit', 'Quit game']]);
     } else if (mode === 'win') {
-      panel('YOU SURVIVED TOM', ['Stars: ' + session.result.totalStars + '/' + T.LEVELS.length * 3], [['again', 'Play again']]);
+      panel('YOU SURVIVED TOM', ['Stars: ' + session.result.totalStars + '/' + T.LEVELS.length * 3], [['again', embedded ? 'Continue' : 'Play again']]);
     } else if (mode === 'closed') {
       panel('SEE YOU', ['Tom went ahead without you.'], [['again', 'Play again']]);
     } else {
@@ -184,7 +192,7 @@
 
   // ---- loop: fixed 60 Hz simulation ----
   function tick(dt) {
-    if (mode !== 'play') return;
+    if (mode !== 'play' || hostPaused) return;
     run.update(dt, { right: down('right'), left: down('left') || down('b'), down: down('down') });
     lineT -= dt;
     if (lineT <= 0) line = '';
@@ -214,6 +222,19 @@
     debug: { act, tick, state: () => ({ mode, practice, levelIndex, held: [...sources.values()], ...run.state }), run: () => run },
   };
   newSession();
+  if (embedded) {
+    window.addEventListener('message', (e) => {
+      const m = e.data;
+      if (e.source !== window.parent || e.origin !== location.origin || !m || typeof m !== 'object') return;
+      if (m.type === 'sundance-rj-init' && !hostSession && typeof m.session === 'string') { hostSession = m.session; if(m.rider)setRider(m.rider); return; }
+      if (!hostSession || m.session !== hostSession) return;
+      if (m.type === 'sundance-rj-key') {
+        if (m.down) press('host:' + m.key, m.key); else release('host:' + m.key);
+      }
+      if (m.type === 'sundance-rj-pause') { hostPaused = !!m.paused; if (hostPaused) interrupt(); }
+    });
+    post('sundance-rj-ready');
+  }
   if (window.TomGoesFirstRider) setRider(window.TomGoesFirstRider);
   requestAnimationFrame((t) => { last = t; frame(t); });
 })();

@@ -4,7 +4,7 @@ let failProgress=false;const cache=new Map(),origin='https://game.local',frames=
 function elem(tag){const classes=new Set();let el={style:{},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>{if(on===undefined)on=!classes.has(k);if(on)classes.add(k);else classes.delete(k);return on}},getContext:()=>ctxCanvas,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true};if(tag==='iframe'){el.contentWindow={postMessage:(m,o)=>{assert.equal(o,origin);events.push({frame:el,m})}};el.remove=()=>el.removed=true;frames.push(el)}return el}
 function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||elements.set(k,elem()).get(k),querySelectorAll:()=>[],createElement:elem,getElementById:elem,addEventListener:noop};
  const c=vm.createContext({document:doc,localStorage:{getItem:k=>cache.get(k)||null,setItem:(k,v)=>{if(failProgress&&k==='sundance-v10-progress')throw Error('Test storage full');cache.set(k,v)},removeItem:k=>cache.delete(k),get length(){return cache.size},key:i=>[...cache.keys()][i]},requestAnimationFrame:noop,navigator:{},performance:{now:()=>1000},location:{origin,search:'',pathname:'/index.html'},console});vm.runInContext(source,c);return {run:s=>vm.runInContext(s,c),msg:(fn,frame,data,o=origin)=>{c.evt={source:frame?.contentWindow,origin:o,data};vm.runInContext(fn+'(evt)',c)}}}
-let p=boot(),r=p.run;r("gotReady=true;saveFlag('sundance-v10-ready');coins=50;enter('landmarks',327,189);move(0,-1,16)");
+let p=boot(),r=p.run;r("gotReady=true;saveFlag('sundance-v10-ready');equipped.jacket=true;equipped.blackpants=true;saveGear();coins=50;enter('landmarks',327,189);move(0,-1,16)");
 assert.equal(r('area'),'giftInterior');
 function walk(x,y){const path=r(`(()=>{let start=[Math.round(player.x),Math.round(player.y)],q=[start],seen=new Map([[start.join(','),null]]),end=null;for(let i=0;i<q.length;i++){let [x,y]=q[i];if(Math.hypot(x-${x},y-${y})<=1){end=[x,y];break}for(let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)){seen.set(k,[x,y]);q.push([a,b])}}}if(!end)return null;let out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse()})()`);assert.ok(path,'reachable '+x+','+y+' in '+r('area'));const area=r('area');for(const [a,b] of path){r('move('+a+'-player.x,'+b+'-player.y,Math.hypot('+a+'-player.x,'+b+'-player.y))');assert.equal(r('area'),area);assert.equal(r('screen'),'world')}}
 let groups=JSON.parse(r('JSON.stringify(giftShelfGroups)'));
@@ -39,7 +39,7 @@ p=boot();r=p.run;assert.equal(r("equipped['gift-hoodie-navy']"),true);const hood
 
 // Full counter purchase and post-purchase confirmation for the repaired shirt.
 r("close();enter('giftInterior',175,80);coins=20;select()");
-assert.ok(r("responses.some(x=>x.label==='View store items')"));
+if(r('screen')==='dialog'){for(let i=0;i<4&&r('screen')==='dialog';i++)r('select()')}assert.ok(r("responses.some(x=>x.label==='View store items')"));
 r("responses.find(x=>x.label==='View store items').action();cursor=browseList().findIndex(it=>it.id==='gift-long-sleeve');select();renderOverlay()");
 assert.match(r('itemIcon("gift-long-sleeve",true)'),/long-sleeve-detail/);assert.equal(r('screen'),'browseDetail');
 r("select();var shirtConfirm=responses[0].action;select();shirtConfirm()");

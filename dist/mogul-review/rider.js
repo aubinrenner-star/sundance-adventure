@@ -1,6 +1,6 @@
 'use strict';
 const downhillAudio=(id)=>{try{window.SundanceAudio?.effect?.(id)}catch{}};
-const downhillAudioScene=()=>{try{window.SundanceAudio?.scene?.('downhill')}catch{}};
+const downhillAudioScene=()=>{try{window.SundanceAudio?.scene?.('run-'+course.id)||window.SundanceAudio?.scene?.('downhill')}catch{}};
 const $=id=>document.getElementById(id),g=$('slope').getContext('2d'),ui=$('ui'), hint=$('hint');
 // Draw at 2x device raster, retaining the 160x144 world coordinates.
 // 80px art drawn at 40 logical units now maps 1:1 to its source pixels.
@@ -566,8 +566,8 @@ const actionPalettes={
 
 "gift-hoodie":palette([[136, 75, 170], [223, 108, 187], [94, 191, 193], [156, 106, 194], [97, 58, 132], [205, 114, 202], [241, 161, 217]],[[58, 57, 63], [129, 53, 67], [84, 81, 88], [84, 81, 88], [37, 35, 42], [88, 32, 45], [163, 78, 92]]),
 
- blackpants:palette([[183,61,80],[199,80,98],[125,41,56]],[[70,71,78],[101,102,108],[51,52,64]]),
- snow_pants:palette([[183,61,80],[199,80,98],[125,41,56]],[[61,75,97],[115,127,147],[39,52,73]]),
+ blackpants:palette([[212,46,43],[231,60,56],[145,31,29],[183,61,80],[199,80,98],[125,41,56]],[[70,71,78],[101,102,108],[51,52,64],[70,71,78],[101,102,108],[51,52,64]]),
+ snow_pants:palette([[212,46,43],[231,60,56],[145,31,29],[183,61,80],[199,80,98],[125,41,56]],[[61,75,97],[115,127,147],[39,52,73],[61,75,97],[115,127,147],[39,52,73]]),
  insulated_jacket:palette([[136,75,170],[223,108,187],[94,191,193],[156,106,194],[97,58,132],[205,114,202],[241,161,217]],[[49,92,104],[228,212,164],[215,183,134],[69,112,124],[36,60,72],[215,183,134],[244,231,192]]),
  all_mountain_snowboard:palette([[53,140,150],[97,193,195],[156,71,127]],[[206,148,63],[246,212,115],[169,77,60]]),
  splitboard:palette([[53,140,150],[97,193,195],[156,71,127]],[[69,111,112],[198,184,120],[180,92,65]]),
@@ -804,7 +804,7 @@ function maybeRJEncounter(t){const r=rjPosition();if(!rjEncounterEnabled||!r||!r
 // Reports run events to the audio system once, on change. It never affects play.
 let runAudio={run:null,brake:false,dir:0,crash:0};
 function observeRunAudio(){
- const a=window.SundanceAudio;if(!a||!run||exitSent)return;if(paused||mode==='pipeline'){runAudio.needsSync=true;return}if(runAudio.needsSync){runAudio.needsSync=false;a.scene?.('downhill',true)}
+ const a=window.SundanceAudio;if(!a||!run||exitSent)return;if(paused||mode==='pipeline'){runAudio.needsSync=true;return}if(runAudio.needsSync){runAudio.needsSync=false;a.scene?.('run-'+course.id,true)||a.scene?.('downhill',true)}
  const riding=['ride','air','perform','fork'].includes(mode),live=mode==='ride'&&!run.crash,brake=live&&held.has('up'),dir=live?(held.has('right')?1:0)-(held.has('left')?1:0):0;
  if(riding&&runAudio.run!==run){runAudio.run=run;a.effect?.('run-start')}
  if(brake&&!runAudio.brake)a.effect?.('brake');
