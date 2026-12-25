@@ -226,3 +226,6 @@ Correct Jake’s mid-load ride name; use actual persistent companion state for a
 
 ## Build 303 — reverse QA candidate
 Tom’s Jib Saw earned while wearing rented snowboard now clears the stale rental board and binding conflict; other rented pieces remain until return; save failure rolls back. Direct Tom and Rob challenges require proper gear and pass. Verified live Tom return/reborrow, no-board restriction, missing headphones, in-game installed song elapsed time, SMO old rental renewal and new rental/return, plus automated save, camera, economy and quest regressions. All 83 existing user-supplied full recordings recovered in private package; no tracks in public GitHub. See QA.md; final private preview deployment remains pending integrated regression.
+
+### Build 303 release candidate — integrated regression
+Final reverse-order crawl completed: verified real browser Flathead group photo, actual named-save navigation and IndexedDB selfie recovery, crew rollback (3→2→3), four-person uphill chair, all three followers at arrival, and Grizzly Bowl before Kasey’s quest (no premature students/Snake). See QA.md for coverage and limitations. No new gameplay code after the Build 303 fixes.
