@@ -4,6 +4,12 @@ const head=fs.readFileSync(__dirname+'/yurt-split.cjs','utf8').split('let p=boot
 const {boot,cache}=new Function('require','assert','fs',head+';return {boot,cache}')(require,assert,fs);
 let p=boot(),r=p.run;
 r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');coins=10;food.nachos=3;food.cookie=1;food.beer=1;cocoaState=2;health=MAX_HEARTS;firstAidCharges=3;purchased['gift-camera']=true;foundItems.mitten=true;saveProgress();close()");
+// Icon mapping follows pocket name, not positional order.
+const tabs=r('bagTabsHTML()');
+for(const [label,id] of [['Food','ramen'],['Items','map']]){
+ const item=r('itemIcon('+JSON.stringify(id)+')');
+ assert.ok(tabs.includes(item+'<span>'+label+'</span>'),label+' icon');
+}
 const pocket=n=>JSON.parse(r("JSON.stringify(inventory().filter(x=>categoryOf(x)==='"+n+"').map(x=>x.id))"));
 const row=id=>"inventory().find(x=>x.id==='"+id+"')",rows=id=>JSON.parse(r("JSON.stringify(itemMenuRows("+row(id)+"))"));
 assert.deepEqual(pocket('Food').sort(),['beer','cookie','nachos']);
