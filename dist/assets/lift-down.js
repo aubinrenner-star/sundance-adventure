@@ -6,17 +6,15 @@ const DOWN_RIDES=Object.freeze({
  redsSummit:{phase:'reds-down',to:'redsBase',x:228,y:116,ask:'Ride Red’s Lift down?'},
  jakesUpper:{phase:'jakes-down',to:'jakesLower',x:180,y:140,ask:'Ride Jake’s Lift down?'},
  flatheadUpper:{phase:'flathead-down',to:'flatheadLower',x:164,y:140,ask:'Ride Flathead Lift down?'},
- redsBase:{phase:'from-reds',to:'raySummit',x:180,y:192,sign:'TO RAY’S',ask:'Ride back over to Ray’s Summit?'}
+ redsBase:{phase:'from-reds',to:'raySummit',x:180,y:192,ask:'Ride back over to Ray’s Summit?'}
 });
 const DOWN_PHASES=Object.freeze(Object.values(DOWN_RIDES).map(r=>r.phase).filter(p=>p.endsWith('-down')));
-function installLiftDownSigns(){
- for(const [id,r] of Object.entries(DOWN_RIDES)){
-  const s=scenes[id];if(!s||s.entities.some(e=>e.type==='liftDown'))continue;
-  const text=r.sign||'LIFT DOWN',w=Math.ceil(text.length*5.2)+4,left=r.x-Math.floor(w/2),g=s.bg.getContext('2d');
-  const fill=(x,y,wide,high,c)=>{g.fillStyle=colors[c];g.fillRect(x,y,wide,high)};
-  fill(r.x-1,r.y-2,3,7,'h');fill(left-1,r.y-14,w+2,13,'k');fill(left,r.y-13,w,11,'y');
-  label(s,r.x,r.y-7,text,32);add(s,r.x,r.y+4,'liftDown',text);
- }
+// No invented directional signs on historical mountain artwork. Return travel is a
+// station-only menu option, preserving the escape route without an artificial hotspot.
+function syncLiftReturnMenu(){
+ const title='Return by chairlift',idx=mainItems.indexOf(title);
+ if(idx>=0)mainItems.splice(idx,1);
+ if(Object.hasOwn(DOWN_RIDES,area))mainItems.push(title);
 }
 function liftDownTalk(){
  const r=DOWN_RIDES[area];if(!r)return false;
