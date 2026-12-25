@@ -33,3 +33,5 @@ for(const f of ['dist/index.html','dist/assets/kasey-quest.js','dist/assets/dial
 // Characters' own lines carry their name even when the text has no "Name:" prefix; replies and narration do not.
 {const g=globalThis,vm2=require('node:vm'),x=vm2.createContext({console});vm2.runInContext(fs.readFileSync('dist/assets/dialogue-sheet.js','utf8')+'\n'+fs.readFileSync('dist/assets/banter.js','utf8')+'\n;globalThis.V=voiceOf;globalThis.R=sundanceDialogueRows',x);
 for(const [key,who] of Object.entries({'rob.delivered':'Rob','kelsie.snow':'Kelsie','kelsie.fixed':'Blake','ticket.line.2':'Ticket clerk','yurtMomOffer.story.line.1':'Yurt Mom','banter.ambient.kid.kid-0':'Kid','lifty.pass.valid':'Liftie','outfit.nadia':'Nadia','bookOffer.line.4':'Aubin','inspectCar.line.2':'','otherLocker.line.1':'','kelsie.agree':'','baileys.drink.ask':''}))assert.equal(x.V(x.R[key]),who,key+' → '+(who||'no name'))}
+// Tom Goes First shows its own controls under the screen, not RJ's "A Dig".
+assert.match(fs.readFileSync('dist/index.html','utf8'),/rjSession\.tom\?'A Jump · ▼ Duck · MENU Pause'/);
