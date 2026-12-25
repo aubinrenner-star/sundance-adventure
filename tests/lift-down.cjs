@@ -15,9 +15,10 @@ for(const id of ['raySummit','midway','redsSummit','jakesUpper','flatheadUpper',
  assert.ok(point,id);
  r(`enter(${JSON.stringify(id)},${point.x},${point.y});close()`);
  assert.ok(r("!entities.some(e=>e.type==='liftDown')"),id+' no invented Lift Down or To Ray’s sign');
- r("openMenu();cursor=mainItems.indexOf('Return by chairlift')");assert.ok(r('cursor>=0'),id+' station return available');
- r('select()');assert.equal(r('screen'),'choice');
- r("cursor=0;select()");
+ r("openMenu()");assert.ok(!r("mainItems.includes('Return by chairlift')"),id+' no return travel option');
+ assert.equal(r("typeof takeWayDown"),'undefined');assert.equal(r("typeof liftDownTalk"),'undefined');
+ // Only saved rides that were in progress before the removal are allowed to finish.
+ r("close();enter('chair',80,90);chairPhase=DOWN_RIDES["+JSON.stringify(id)+"].phase;chairStarted=performance.now();saveLocation()");
  assert.equal(r('area'),'chair');let phase=r('chairPhase');assert.equal(phase,r("DOWN_RIDES["+JSON.stringify(id)+"].phase"));
  const initial=r('JSON.stringify(currentMapMarker())');now+=4000;assert.notEqual(r('JSON.stringify(currentMapMarker())'),initial);
  r('advanceChairArrival('+now+')');assert.equal(r('area'),'chair');
@@ -25,7 +26,7 @@ for(const id of ['raySummit','midway','redsSummit','jakesUpper','flatheadUpper',
  now+=20000;r('advanceChairArrival('+now+')');
  if(id==='redsBase'){assert.equal(r('chairPhase'),'summit-return');r("chairDisembark('raySummit',summitSpawn.x,summitSpawn.y)")}
  assert.equal(r('area'),r("DOWN_RIDES["+JSON.stringify(id)+"].to"));assert.ok(r('valid(player.x,player.y)'),id+' landing collision');
- console.log('PASS',id,phase,'station menu, no signs, no-pass descent, partial animation, reload and landing');
+ console.log('PASS',id,phase,'no return option, legacy in-flight save compatibility, partial animation, reload and landing');
 }
 r("enter('schoolApproach',326,104);close();openMenu()");assert.ok(!r("mainItems.includes('Return by chairlift')"),'no fake route in the village');
 const rideSrc=fs.readFileSync('dist/assets/lift-ride-v35.js','utf8');
