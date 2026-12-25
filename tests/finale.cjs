@@ -52,7 +52,7 @@ assert.equal(r('bankFinale(downhillSession,'+JSON.stringify(result)+')'),true);
 assert.equal(r('bankFinale(downhillSession,'+JSON.stringify(result)+')'),false);
 assert.equal(r('JSON.stringify({coins,health,downhillProgress,crew:crewIds(),runMarks})'),before);
 r('leaveDownhill()');assert.equal(r('area'),'schoolApproach');
-r('openFinaleCredits()');assert.equal(r('screen'),'finale-credits');assert.match(r('finaleCreditHTML()'),/For Blake/);assert.match(r('finaleCreditHTML()'),/assets\/characters\/finale\/group-photo\.png/);assert.equal(run("crewRiders.includes('dottie')"),true);assert.equal(run("crewRiderArt.dottie.src"),'../assets/characters/finale/dottie-sled.png');
+r('openFinaleCredits()');assert.equal(r('screen'),'finale-credits');assert.match(r('finaleCreditHTML()'),/For Blake/);assert.match(r('finaleCreditHTML()'),/assets\/characters\/finale\/group-photo\.png/);assert.equal(run("crewRiders.includes('dottie')"),true);assert.equal(run("crewRiderArt.dottie.src"),'assets/characters/finale/dottie-sled.png');
 for(let i=0;i<5;i++)r('nextFinaleCredit()');assert.equal(r('screen'),'world');assert.equal(r('foundItems.finaleCreditsSeen'),true);
 assert.equal(r("knownQuests().find(q=>q.title==='One More Run').status"),'Completed');
 const reload=boot('index.html','').run;assert.equal(reload('foundItems.finaleComplete'),true);assert.equal(reload('foundItems.finaleCreditsSeen'),true);assert.equal(reload('area'),'schoolApproach');

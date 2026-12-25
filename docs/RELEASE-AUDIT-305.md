@@ -12,6 +12,7 @@
 - **N = not tested.**
 
 - Automated suite on Build 305: 190 of 190 test files passed.
+- Automated suite on Build 306: all 191 test files passed (three needed their expected image path updated, then passed on rerun).
 ## Coverage
 | System | Result |
 |---|---|
@@ -47,6 +48,7 @@
 | P2 | Tom gave away an iPod he said was a loan | Lent for the day, can be returned |
 | P3 | iPod last row, terrain park results, "Back to games" button clipped | Fit on small phones |
 | P3 | Gin ignored Z/X/M after a mouse click; Wonderboy spelling varied | Fixed |
+| P1 | On a site hosted in a subfolder (GitHub Pages), the finale crew, riding companions, Kasey's students and ride gear failed to load | Paths corrected; `tests/public-paths.cjs` added |
 | Tests | Six stale browser tests repaired; obsolete `caleb-quest-browser` retired | Caleb is covered by `caleb-quest-host`, `connected-caleb-victory` and `rental-sort-browser` |
 
 Builds 299–304 (merged) also repaired the empty summit gathering, student placement, Cam boarding and save rollback, rented gear versus the Jib Saw, and race gear checks.
