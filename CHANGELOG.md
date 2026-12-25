@@ -1,3 +1,8 @@
+## Build 335 — approved crew-style Blake movement and proportioned Midway directions
+- Use the approved five side poses with consistently small eyes; real gear palettes, bindings and board, native pixel rendering, mirrored stride, and front-facing up/down wiggle. Ski and partially dressed layers retain their original correct fallbacks.
+- Reduce the Midway Stampede/Outlaw sign to normal trail-sign size without moving the interaction or changing either route.
+- Preserve Claude’s Build 334 and earlier finale improvements.
+
 ## Build 334 — Ollie smiles
 - Ollie has a clear smile on the last run and whenever she rides along with Blake. Her old smile broke up when shrunk and looked like a frown.
 
