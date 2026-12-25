@@ -125,15 +125,13 @@ let kaseyPassThrough=false;
 function kaseyNormalTalk(e){close();kaseyPassThrough=true;try{talk(e)}finally{kaseyPassThrough=false}}
 function kaseyIntercept(e){
  if(e.type==='kasey'){kaseyTalk();return true}
- if(e.type==='kq-underwear'){kaseyUnderwearLook();return true}
  if(kaseyPassThrough||kaseyQuest.stage!==1)return false;
  const menu=(label,action)=>{say([e.name+': Hey, Blake.'],[{label,action},{label:e.type==='dani'?'Can you teach me a trick?':'Let’s talk about lessons.',action:()=>kaseyNormalTalk(e)},{label:'See you on the hill!',action:close}],false,null,close);return true};
 
  if((e.type==='kelly'||e.type==='dani')&&kaseyQuest.kids==='escort')return menu('Are these yours?',()=>kaseyDropOff(e.type));
  return false;
 }
-function kaseyClerk(){if(typeof underwearScene!=='undefined')underwearScene=true;kaseyPages(['Blake: I heard you guys are selling|Sundance underwear now.','Clerk: How did you find out about that?','Clerk: Hold on…','Clerk: Want to buy some and try them on for me?','Blake: What the…'],[],()=>{close();if(kaseyFinding({store:true},'General Store investigated.')&&typeof openGiftBrowse==='function')openGiftBrowse('underwear-special')})}
-function kaseyUnderwearLook(){if(kaseyQuest.stage===1&&!kaseyQuest.store)return kaseyClerk();close()}
+function kaseyClerk(){if(area!=='giftInterior'||kaseyQuest?.stage!==1||kaseyQuest.store)return close();if(typeof underwearScene!=='undefined')underwearScene=true;kaseyPages(['Blake: I heard you guys are selling|Sundance underwear now.','Clerk: How did you find out about that?','Clerk: Hold on…','Clerk: Want to buy some and try them on for me?','Blake: What the…'],[],()=>{close();if(kaseyFinding({store:true},'General Store investigated.')&&typeof openGiftBrowse==='function')openGiftBrowse('underwear-special')})}
 function kaseyDropOff(who){
  const lines=who==='kelly'?['Kelly: Oh, good. We were wondering where they went.','Blake: Found them terrorizing Grizzly Bowl.','Kelly: All four came back? That’s a school record.']:['Dani: There they are!','Blake: Found them terrorizing Grizzly Bowl.','Dani: Did they behave? Don’t answer that.'];
  kaseyPages(['Blake: Are these yours?',...lines],[],()=>{close();if(kaseyQuest.kids==='escort')kaseyFinding({kids:'done',atRays:false},'Grizzly Bowl investigated.')});
@@ -149,8 +147,8 @@ function kaseyDrankCoffee(){
 }
 
 // --- Grizzly Bowl: the run pauses, then the existing Snake game opens over it. ---
-// After the drop-off the class still turns up on Grizzly Bowl: play again, then ride on. No second escort.
-const kaseyRunState=()=>kaseyQuest.kids==='escort'?'follow':kaseyQuest.stage>=1?'wait':null;
+// Only after Kasey's quest is accepted. After the drop-off the class still turns up: play again, then ride on, no second escort.
+const kaseyRunState=()=>!(kaseyQuest?.stage>=1)?null:kaseyQuest.kids==='escort'?'follow':'wait';
 function kaseyFoundKids(d,m){
  if(!d||d!==downhillSession||d.paid||d.clinic||d.kaseyOffered||health<=0||kaseyRunState()!=='wait'||m.segmentId!=='grizzly-bowl-after-junction'||(d.route&&!d.route.segments?.some(s=>s.id===m.segmentId)))return false;
  d.kaseyOffered=true;const first=kaseyQuest.kids==='',again=kaseyQuest.kids==='done';
@@ -160,7 +158,7 @@ function kaseyFoundKids(d,m){
  kaseyPages(lines,[],play,play);render();return true;
 }
 function kaseyStartSnake(d){
- if(!d||d!==downhillSession||rjSession)return false;
+ if(!d||d!==downhillSession||rjSession||!d.kaseyOffered||!d.paused||!(kaseyQuest?.stage>=1)||!['found','done'].includes(kaseyQuest.kids))return false;
  clear();d.frame.hidden=true;overlay.classList.remove('downhill-choice');const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Ski Utah: round up the students';frame.src='ski-utah/index.html?embedded=1&v=220';frame.setAttribute?.('aria-label',frame.title);
  rjSession={frame,run:d,session:'ski-utah-'+Date.now()+'-'+(++kaseySessionSequence),ready:false,snake:true};screen='rj-rescue';overlay.hidden=true;document.querySelector('.screen').append(frame);render();return true;
 }
@@ -169,17 +167,13 @@ function kaseyFinishSnake(r,outcome){
  if(kaseyQuest.kids==='done')return resume();
  if(outcome==='rescued'&&kaseyQuest.stage===1&&kaseyQuest.kids==='found'){
   if(!kaseySave({kids:'escort'}))return resume();
-  kaseyUpdate('Escort the students to Ray’s.');sendRun({type:'sundance-kasey-joined'});return resume();
+  kaseyUpdate('Escort the students to Ray’s.');sendRun({type:'sundance-kasey-joined',runId:d.id});return resume();
  }
  kaseyPages(['Student: We’ll… wait here.'],[],resume,resume);render();return true;
 }
 
 // --- People and merchandise placed by this quest. ---
-function kaseyWorldEntities(list){
- if(area==='giftInterior'&&kaseyQuest.stage===1&&!kaseyQuest.store)return [...list,{type:'kq-underwear',name:'Check the display',x:KASEY_DISPLAY.x,y:149}];
- return list;
-}
-const KASEY_DISPLAY=Object.freeze({x:157,y:140});
+function kaseyWorldEntities(list){return list} // The secret shop scene is initiated at the counter only.
 const kaseyArt={};
 if(typeof Image!=='undefined'){
  const load=(id,src)=>{kaseyArt[id]=new Image();kaseyArt[id].src=src};
@@ -190,7 +184,7 @@ if(typeof Image!=='undefined'){
 let kaseyTrail=[],kaseyTrailArea='',kaseySessionSequence=0;
 const KASEY_GAP=13;
 function kaseyFollowers(){
- if(kaseyQuest.kids!=='escort'||area==='chair')return [];
+ if(kaseyQuest?.stage!==1||kaseyQuest.kids!=='escort'||area==='chair')return [];
  if(area==='schoolApproach'&&!kaseyQuest.atRays&&screen==='world'){const old=kaseyQuest;kaseyQuest={...old,atRays:true};if(saveProgress())kaseyUpdate('Return the students to Kelly or Dani.');else kaseyQuest=old}
  const head=kaseyTrail[0];
  if(kaseyTrailArea!==area||!head||Math.hypot(head.x-player.x,head.y-player.y)>24){

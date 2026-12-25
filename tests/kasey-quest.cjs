@@ -28,7 +28,7 @@ assert.strictEqual(run('kaseyDrankCoffee()'),true);assert.strictEqual(run('kasey
 // Wonderboy counts only from a finished run that used it.
 assert.strictEqual(run("kaseyRodeRun(['longhollow'])"),false);
 assert.strictEqual(run("kaseyRodeRun(['wonderboy'])"),true);assert.strictEqual(run("kaseyRodeRun(['wonderboy'])"),false);
-c.screen='dialog';run('kaseyUnderwearLook()');finish();assert(q().store);
+c.area='giftInterior';c.screen='dialog';run('kaseyClerk()');finish();assert(q().store);
 
 // Grizzly Bowl: leaving a page early still starts Snake, so the run is never stranded.
 let started=0;c.kaseyStartSnake=()=>{started++};

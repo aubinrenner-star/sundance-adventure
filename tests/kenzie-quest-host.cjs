@@ -41,9 +41,18 @@ r("kenzieQuest={offered:true,stage:1,asked:[],heard:[],date:null};robQuestStage=
 for(const id of ['rob','cam','brett','caleb','kelsie']){approach(id);assert.equal(r('kenzieFriendOf(nearest())'),id);console.log('PASS availability during other quest: '+id)}
 console.log('PASS complete actual Kenzie quest host flow');
 
-// Targhee children hear it once, without repeating on a reload or losing the chance after failed save.
-r("close();kenzieQuest={offered:true,stage:1,asked:[],heard:[],date:null};delete foundItems['targheeTold-ollie'];kenzieAfter=(e,q,label,action)=>{action();return true}");
-failProgress=true;assert.equal(r("kenzieIntercept({type:'ollie-kid',name:'Ollie'})"),true);failProgress=false;assert.equal(r("!!foundItems['targheeTold-ollie']"),false);
-assert.equal(r("kenzieIntercept({type:'ollie-kid',name:'Ollie'})"),true);assert.equal(r("!!foundItems['targheeTold-ollie']"),true);assert.equal(r("kenzieIntercept({type:'ollie-kid',name:'Ollie'})"),false);
-p=boot();r=p.run;assert.equal(r("!!foundItems['targheeTold-ollie']"),true);assert.equal(r("kenzieIntercept({type:'ollie-kid',name:'Ollie'})"),false);
-assert.equal(r("voiceOf('Two groups are waiting. Go grab a lesson.')"),'Kelly');console.log('PASS Targhee child persistence, save rollback and distinct name tag');
+// Aubin's requested adults-only planning: no mention option for either child, no stale pending offer, including legacy saves.
+for(const stage of [0,1,2])for(const type of ['ollie-kid','rj-mom','rj-farewell']){
+ r("close();kenzieQuest={offered:true,stage:"+stage+",asked:[],heard:[],date:null};kenziePending={area,offer:()=>{throw Error('Stale Targhee offer')},frames:2}");
+ assert.equal(r("kenzieFriendOf({type:"+JSON.stringify(type)+"})"),null);
+ assert.equal(r("kenzieIntercept({type:"+JSON.stringify(type)+",name:'Kid'})"),false);
+ assert.equal(r("kenziePending"),null);
+ r("kenzieOfferAfterTalk()");
+}
+r("close();kenzieQuest={offered:true,stage:1,asked:[],heard:[],date:null};foundItems['targheeTold-ollie']=true;foundItems['targheeTold-rj']=true;saveProgress()");
+p=boot();r=p.run;
+for(const type of ['ollie-kid','rj-mom','rj-farewell'])assert.equal(r("kenzieIntercept({type:"+JSON.stringify(type)+"})"),false);
+r("close();enter('handleTow',138,215);talk({type:'ollie-kid',name:'Ollie'},true)");assert.equal(r("kenziePending"),null);assert.ok(!r("responses.some(x=>/Targhee/.test(x.label))"));
+r("close();talk({type:'rj-mom',name:'RJ'},true)");assert.equal(r("kenziePending"),null);assert.ok(!r("responses.some(x=>/Targhee/.test(x.label))"));
+assert.equal(r("voiceOf('Two groups are waiting. Go grab a lesson.')"),'Kelly');
+console.log('PASS no Targhee option for Ollie or RJ, before/during/after quest and after legacy save reload; normal child dialogue and all eight adult dates retained.');

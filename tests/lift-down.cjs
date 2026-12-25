@@ -14,17 +14,11 @@ for(const id of ['raySummit','midway','redsSummit','jakesUpper','flatheadUpper',
  const point=JSON.parse(r('JSON.stringify(hubPoint('+JSON.stringify(id)+'))'));
  assert.ok(point,id);
  r(`enter(${JSON.stringify(id)},${point.x},${point.y});close()`);
- const reach=JSON.parse(r(`JSON.stringify((()=>{
- let q=[[Math.round(player.x),Math.round(player.y)]],seen=new Set([q[0].join(',')]);
- const target=entities.find(e=>e.type==='liftDown');if(!target)return null;
- for(let i=0;i<q.length;i++){const [x,y]=q[i];player.x=x;player.y=y;if(Math.hypot(x-target.x,y-target.y)<26){
- for(const facing of ['d','u','r','l']){player.facing=facing;const n=nearest();if(n?.type==='liftDown')return {x,y,facing}}
- }
- for(const [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){const a=x+dx,b=y+dy,k=a+','+b;if(valid(a,b)&&!seen.has(k)){seen.add(k);q.push([a,b])}}}
- return null})())`));
- assert.ok(reach,id+' sign reachable');
- r("talk(nearest())");assert.equal(r('screen'),'choice');
- r("cursor=0;select()");
+ assert.ok(r("!entities.some(e=>e.type==='liftDown')"),id+' no invented Lift Down or To Ray’s sign');
+ r("openMenu()");assert.ok(!r("mainItems.includes('Return by chairlift')"),id+' no return travel option');
+ assert.equal(r("typeof takeWayDown"),'undefined');assert.equal(r("typeof liftDownTalk"),'undefined');
+ // Only saved rides that were in progress before the removal are allowed to finish.
+ r("close();enter('chair',80,90);chairPhase=DOWN_RIDES["+JSON.stringify(id)+"].phase;chairStarted=performance.now();saveLocation()");
  assert.equal(r('area'),'chair');let phase=r('chairPhase');assert.equal(phase,r("DOWN_RIDES["+JSON.stringify(id)+"].phase"));
  const initial=r('JSON.stringify(currentMapMarker())');now+=4000;assert.notEqual(r('JSON.stringify(currentMapMarker())'),initial);
  r('advanceChairArrival('+now+')');assert.equal(r('area'),'chair');
@@ -32,8 +26,9 @@ for(const id of ['raySummit','midway','redsSummit','jakesUpper','flatheadUpper',
  now+=20000;r('advanceChairArrival('+now+')');
  if(id==='redsBase'){assert.equal(r('chairPhase'),'summit-return');r("chairDisembark('raySummit',summitSpawn.x,summitSpawn.y)")}
  assert.equal(r('area'),r("DOWN_RIDES["+JSON.stringify(id)+"].to"));assert.ok(r('valid(player.x,player.y)'),id+' landing collision');
- console.log('PASS',id,phase,'actual nearest sign, no-pass descent, partial animation, reload and landing');
+ console.log('PASS',id,phase,'no return option, legacy in-flight save compatibility, partial animation, reload and landing');
 }
+r("enter('schoolApproach',326,104);close();openMenu()");assert.ok(!r("mainItems.includes('Return by chairlift')"),'no fake route in the village');
 const rideSrc=fs.readFileSync('dist/assets/lift-ride-v35.js','utf8');
 const g=vm.createContext({Image:class{constructor(){this.complete=true;this.naturalWidth=86;this.naturalHeight=100}},ctx:ctxCanvas});
 vm.runInContext(rideSrc,g);

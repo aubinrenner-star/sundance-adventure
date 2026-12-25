@@ -224,6 +224,7 @@ const VOICE_KEYS=[
  [/^outfit\.yurtMom$|^yurtMom\.line\.|^yurtMomOffer\.(line|story\.line)\.|^banter\.ambient\.yurt\./,'Yurt Mom'],[/^warmKid\.line\.|^giveMug\.line\.3$|^banter\.ambient\.kid\./,'Kid'],
  [/^shopTalk\.line\.|^banter\.ambient\.(shop|gift)\./,'Shopkeeper'],[/^rob\.bottle\.offer$|^talk\.owl\.line\.1$|^banter\.ambient\.owl\./,'Bartender'],
 ];
+const NAMED_LINES={"Caleb":["Want to take a run?","I’m teaching Ski Utah. I still have to sort the rentals.","I’ll finish this lesson, you finish that shift, and then we can do a run. I’ll show you a new trick I’m working on.","Want to ride Jamie’s or Junior’s together?","Meet me at Junior’s at Flathead Upper Station.","Head toward Bishop’s Bowl. Take the Far East ridge until Jamie’s.","Nice run, Blake!","Let me teach you a trick.","It’s a Helicopter. Arms out, one full spin.","How’s that Helicopter coming along?"],"Kelsie":["The snow sucks this year.","The snow was shit!","Someone should cover the dirt patches with a snow machine.","Let me know when it’s fixed.","Have you fixed both No Excuse and Snow Stake yet?","Thanks for fixing the snow. That means a lot.","I’ll teach you a Tripod!","Ugh. I bet the snow isn’t even groomed, is it?","I’m going to wait until the snowcat goes out."],"Aubin":["Hey! How was your lesson?","Hey! How was your run?","I’m pretty sure I left my book in the car. Would you go grab it for me?","I’m pretty sure I left it in the car." ],"Ollie":["I want to ride the lift!"]};
 function voiceOf(line){
  if(!voiceMap){
   voiceMap=new Map();
@@ -235,7 +236,7 @@ function voiceOf(line){
   for(const rows of [typeof brettExtraLines!=='undefined'&&brettExtraLines,typeof camTripLines!=='undefined'&&camTripLines,typeof aubinLines!=='undefined'&&aubinLines,typeof sundanceDialogueRows!=='undefined'&&sundanceDialogueRows])
    if(rows)for(const [k,v] of Object.entries(rows))add(k,v);
  }
- return voiceMap.get(line)||REPLY_VOICES[line]||'';
+ return voiceMap.get(line)||REPLY_VOICES[line]||Object.keys(NAMED_LINES).find(who=>NAMED_LINES[who].includes(line))||'';
 }
 
 function banterEditableRows(){

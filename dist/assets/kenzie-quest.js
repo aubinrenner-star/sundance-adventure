@@ -27,11 +27,6 @@ const KENZIE_FRIENDS={
  kelsie:{name:'Kelsie',dates:[4,20,9],where:'Jake’s Lower Station',
   lines:['Kelsie: The 4th, the 20th, or the 9th.','Kelsie: Pencil me in. Lightly.'],after:'Targhee in January. Don’t let anyone flake.'}
 };
-// Aubin's kids want to come, but they aren't going: they never count toward the date.
-const KENZIE_KIDS={
- rj:['RJ: Targhee? I want to go!','Blake: Sorry, bud. Grown-ups only this time.'],
- ollie:['Ollie: I wanna go to Targhee!','Blake: Not this trip, Ollie. Grown-ups only.']
-};
 const KENZIE_IDS=Object.keys(KENZIE_FRIENDS);
 function kenzieCommonDates(friends=KENZIE_FRIENDS){const lists=Object.values(friends).map(f=>f.dates);return lists[0].filter(d=>lists.every(l=>l.includes(d)))}
 
@@ -168,8 +163,8 @@ function kenzieAccept(){
 // --- Friends ---
 // Which friend (if any) an entity is. Rob's three spots and both Kelsie forms are one person.
 function kenzieFriendOf(e){
- if(e.type==='kq-friend')return e.who;
- return {tom:'tom',kasey:'kasey',cam:'cam',brett:'brett',aubin:'aubin',caleb:'caleb',kelsie:'kelsie','kelsie-follower':'kelsie','rob-hide':'rob','rob-parking':'rob','rob-race':'rob','ollie-kid':'ollie','rj-mom':'rj'}[e.type]||null;
+ if(e.type==='kq-friend')return Object.hasOwn(KENZIE_FRIENDS,e.who)?e.who:null;
+ return {tom:'tom',kasey:'kasey',cam:'cam',brett:'brett',aubin:'aubin',caleb:'caleb',kelsie:'kelsie','kelsie-follower':'kelsie','rob-hide':'rob','rob-parking':'rob','rob-race':'rob'}[e.type]||null;
 }
 let kenziePassThrough=false;
 function kenzieNormalTalk(e){
@@ -194,11 +189,9 @@ function kenzieOfferAfterTalk(){
 function kenzieIntercept(e){
  if(kenziePassThrough)return false;
  if(e.type==='kenzie'){kenzieTalk();return true}
+ // The trip is adults-only. Talking to either child must not queue or inherit a Targhee offer.
+ if(['ollie-kid','rj-mom','rj-farewell'].includes(e.type)){kenziePending=null;return false}
  const id=kenzieFriendOf(e);if(!id)return false;
- if(Object.hasOwn(KENZIE_KIDS,id)){
-  if(kenzieQuest.stage!==1||foundItems['targheeTold-'+id])return false;
-  return kenzieAfter(e,'Mention Targhee to '+e.name+'?','Mention Targhee',()=>{const key='targheeTold-'+id;foundItems[key]=true;if(!saveProgress()){delete foundItems[key];say(['Could not save. Try again.']);return}kenziePages(KENZIE_KIDS[id])});
- }
  const f=KENZIE_FRIENDS[id];
  if(kenzieQuest.stage===1){
   const again=kenzieQuest.asked.includes(id);
