@@ -39,7 +39,7 @@ assert.equal(run('responses[0].label'),'Return her ID');
 run('select();select()');deny('select()');assert.ok(run("foundItems['aubin-id'] && !foundItems.aubinIdReturned"));
 run('close();select()');choose('Return her ID');run('select();select()');
 assert.ok(run("!foundItems['aubin-id'] && foundItems.aubinIdReturned && foundItems.aubinIdQuest"));
-run('back()');deny('select()');assert.ok(run("area==='cafe' && !foundItems.aubinOwlVisit"));
+run("close();kidsCheck=2;rjState=2;ollieChecked=true;foundItems.kidsSentOff=true;foundItems.ollieCalebHandoff=true;saveProgress();aubinInvite()");deny('select()');assert.ok(run("area==='cafe' && !foundItems.aubinOwlVisit"));
 resume();run('select()');choose('Go to Owl Bar');choose('Let’s go!');choose('Later');
 assert.equal(run('area'),'cafe');assert.ok(run('foundItems.aubinOwlVisit'));run("close();enter('owlInterior',150,124);playSeconds+=999;saveProgress();saveLocation()");assert.ok(!run('foundItems.aubinOwlCheers'));
 console.log('PASS failed ID return and invitation, recovered trip from cafe, deferred drink');

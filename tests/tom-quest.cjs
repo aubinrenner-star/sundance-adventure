@@ -29,7 +29,7 @@ assert.equal(JSON.parse(drops()).includes('found-ipod-classic'),false);
 // An old save that found the iPod under a lift keeps it and can hand it straight to Tom.
 r("foundItems[ipodID]=true");assert.equal(r('tomIpodOut()'),false);assert.equal(r('tomAccept(true)'),true);r('tomReturn()');assert.equal(r('tomQuest.stage'),2);assert.equal(r('ownsIpod()'),true);
 assert.deepEqual(JSON.parse(r('JSON.stringify([sanitizeTom(null),sanitizeTom({stage:9}),sanitizeTom({stage:3})])')),[{stage:0,rode:false},{stage:0,rode:false},{stage:3,rode:true}]);
-console.log('PASS Tom quest: accept/decline, save failure, reload, one iPod, return and gift, one-time Jib Saw, Tom moves to Ray’s Lift, no lift drop, old saves');
+console.log('PASS Tom quest: accept/decline, save failure, reload, one iPod, return and loan, one-time Jib Saw, Tom moves to Ray’s Lift, no lift drop, old saves');
 // Targhee (Kenzie) still gets first word with Tom, and hands back to Tom's own quest.
 cache.clear();p=boot();r=p.run;r("gotReady=true;enter('raySummit',282,122);kenzieQuest.stage=1;talk({type:'tom',name:'Tom',x:300,y:120})");
 // Build 225: a friend talks normally first; the Targhee question is offered once that ends.
@@ -51,3 +51,19 @@ p.msg('handleRJMessage',frame,won);assert.equal(r("inventory().filter(i=>i.id===
 p.msg('handleRJMessage',frame,{type:'sundance-rj-complete',session,outcome:'rescued'});assert.equal(r('area'),'schoolApproach');assert.equal(r("Math.hypot(player.x-TOM_BASE.tom.x,player.y-TOM_BASE.tom.y)<24"),true);
 assert.equal(r("replayGames().some(g=>g.id==='tom-goes-first')"),true);
 console.log('PASS actual embedded Tom host: decline/quit, reject foreign/wrong/short result, reward+replay after five levels only, one-time reward, both at base.');
+
+// Loan access persists across saves, can be returned to Tom only, and never duplicates the item.
+cache.clear();p=boot();r=p.run;r("gotReady=true;enter('raySummit',282,122);tomAccept(true);tomCollectIpod();tomReturn()");
+assert.equal(r('tomQuest.stage'),2);assert.equal(r('ownsIpod()'),true);assert.match(r("inventory().find(i=>i.id===ipodID).desc"),/borrowed iPod/);
+assert.equal(r('sellOffer(inventory().find(i=>i.id===ipodID))'),null);
+r("close();enter('landmarks',150,250)");assert.equal(r('returnTomLoan()'),false);
+assert.equal(r('ownsIpod()'),true);
+r("tomWin();close();enter('schoolApproach',352,112);player.facing='r'");assert.equal(r("nearest()?.type"),'tom');
+assert.ok(r("itemActionRows(inventory().find(i=>i.id===ipodID)).includes('Return to Tom')"));
+failProgress=true;assert.equal(r('returnTomLoan()'),false);assert.equal(r('ownsIpod()'),true);failProgress=false;
+r("close()");assert.equal(r('returnTomLoan()'),true);assert.equal(r('ownsIpod()'),false);assert.equal(r('tomQuest.stage'),3);assert.equal(r('tomIpodOut()'),false);
+assert.equal(r('returnTomLoan()'),false);assert.equal(r('tomCollectIpod()'),false);
+p=boot();r=p.run;r("enter('schoolApproach',352,112);player.facing='r'");assert.equal(r('ownsIpod()'),false);
+assert.equal(r('borrowTomLoan()'),true);assert.equal(r('borrowTomLoan()'),false);assert.equal(r("inventory().filter(i=>i.id===ipodID).length"),1);
+p=boot();r=p.run;assert.equal(r('ownsIpod()'),true);assert.equal(r('tomQuest.stage'),3);
+console.log('PASS Tom iPod loan: usable item, return only beside Tom, failed save rollback, no duplicate, reborrow and persistence.');

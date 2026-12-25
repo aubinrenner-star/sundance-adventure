@@ -28,7 +28,7 @@ r("kaseyQuest=freshKasey();enter('flatheadLower',153,146);close()");
 assert.equal(r("nearest()?.type"),'kasey');assert.equal(r("kenzieAvailable(entities).filter(e=>e.type==='kasey').length"),1);
 r("kenzieQuest={offered:true,stage:1,asked:[],heard:[],date:null};select()");targhee();click('Ask about Targhee');first();assert.ok(r("kenzieQuest.asked.includes('kasey')"));r("close();select()");first();assert.equal(r('kaseyQuest.stage'),1);
 assert.ok(r("knownQuests().some(q=>q.title==='Rumor Has It'&&q.status==='Active')"));
-r("enter('giftInterior',157,151);close()");assert.equal(r("nearest()?.type"),'kq-underwear');r('select()');first();assert.ok(r('kaseyQuest.store'));
+r("enter('giftInterior',157,151);close()");assert.ok(!r("kaseyWorldEntities([]).some(e=>e.type==='kq-underwear')"));r("enter('giftInterior',175,80);close();giftCounter()");click('About that underwear…');first();assert.ok(r('kaseyQuest.store'));
 r("enter('bearclawInterior',145,65);close()");failProgress=true;assert.equal(r("purchaseBearclaw(BEARCLAW_MENU.find(i=>i.id==='deli_coffee'))"),false);assert.equal(r('kaseyQuest.cups'),0);assert.equal(r('coins'),37);failProgress=false;r("close();purchaseBearclaw(BEARCLAW_MENU.find(i=>i.id==='deli_coffee'));close();snackOffer(inventory().find(i=>i.id==='deli_coffee'))");
 failProgress=true;click('Drink');assert.equal(r('kaseyQuest.coffee'),false);assert.equal(r('food.deli_coffee'),1);failProgress=false;r("close();snackOffer(inventory().find(i=>i.id==='deli_coffee'))");click('Drink');first();assert.ok(r('kaseyQuest.coffee'));assert.equal(r('food.deli_coffee||0'),0);
 r("close();enter('redsSummit',200,120);launchDownhill('','bishops-bowl',null,true);beginDownhillGear(downhillSession)");

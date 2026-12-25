@@ -125,15 +125,13 @@ let kaseyPassThrough=false;
 function kaseyNormalTalk(e){close();kaseyPassThrough=true;try{talk(e)}finally{kaseyPassThrough=false}}
 function kaseyIntercept(e){
  if(e.type==='kasey'){kaseyTalk();return true}
- if(e.type==='kq-underwear'){kaseyUnderwearLook();return true}
  if(kaseyPassThrough||kaseyQuest.stage!==1)return false;
  const menu=(label,action)=>{say([e.name+': Hey, Blake.'],[{label,action},{label:'Something else.',action:()=>kaseyNormalTalk(e)},{label:'Bye.',action:close}],false,null,close);return true};
 
  if((e.type==='kelly'||e.type==='dani')&&kaseyQuest.kids==='escort')return menu('Are these yours?',()=>kaseyDropOff(e.type));
  return false;
 }
-function kaseyClerk(){if(typeof underwearScene!=='undefined')underwearScene=true;kaseyPages(['Blake: I heard you guys are selling|Sundance underwear now.','Clerk: How did you find out about that?','Clerk: Hold on…','Clerk: Want to buy some and try them on for me?','Blake: What the…'],[],()=>{close();if(kaseyFinding({store:true},'General Store investigated.')&&typeof openGiftBrowse==='function')openGiftBrowse('underwear-special')})}
-function kaseyUnderwearLook(){if(kaseyQuest.stage===1&&!kaseyQuest.store)return kaseyClerk();close()}
+function kaseyClerk(){if(area!=='giftInterior'||kaseyQuest?.stage!==1||kaseyQuest.store)return close();if(typeof underwearScene!=='undefined')underwearScene=true;kaseyPages(['Blake: I heard you guys are selling|Sundance underwear now.','Clerk: How did you find out about that?','Clerk: Hold on…','Clerk: Want to buy some and try them on for me?','Blake: What the…'],[],()=>{close();if(kaseyFinding({store:true},'General Store investigated.')&&typeof openGiftBrowse==='function')openGiftBrowse('underwear-special')})}
 function kaseyDropOff(who){
  const lines=who==='kelly'?['Kelly: Oh, good. We were wondering where they went.','Blake: Found them terrorizing Grizzly Bowl.','Kelly: All four came back? That’s a school record.']:['Dani: There they are!','Blake: Found them terrorizing Grizzly Bowl.','Dani: Did they behave? Don’t answer that.'];
  kaseyPages(['Blake: Are these yours?',...lines],[],()=>{close();if(kaseyQuest.kids==='escort')kaseyFinding({kids:'done',atRays:false},'Grizzly Bowl investigated.')});
@@ -173,11 +171,7 @@ function kaseyFinishSnake(r,outcome){
 }
 
 // --- People and merchandise placed by this quest. ---
-function kaseyWorldEntities(list){
- if(area==='giftInterior'&&kaseyQuest.stage===1&&!kaseyQuest.store)return [...list,{type:'kq-underwear',name:'Check the display',x:KASEY_DISPLAY.x,y:149}];
- return list;
-}
-const KASEY_DISPLAY=Object.freeze({x:157,y:140});
+function kaseyWorldEntities(list){return list} // The secret shop scene is initiated at the counter only.
 const kaseyArt={};
 if(typeof Image!=='undefined'){
  const load=(id,src)=>{kaseyArt[id]=new Image();kaseyArt[id].src=src};
