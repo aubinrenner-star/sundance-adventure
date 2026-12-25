@@ -132,8 +132,10 @@ function drop(m,ms=0){
  if(ms>0&&m.playing&&typeof win.setInterval==='function'&&!hidden){fading.add(m);if(fading.size>2){const old=fading.values().next().value;fading.delete(old);if(old.timer)win.clearInterval(old.timer);freeElement(old.audio)}ramp(m,0,ms,end)}else end()
 }
 function tryPlay(m,allowed){
+ // A phone call or another app can pause the element without telling the game.
+ if(m?.playing&&m.audio.paused===true&&!m.audio.ended)m.playing=false;
  if(!m||m.playing||m.pending||!allowed())return;
- try{m.pending=true;let p=m.audio.play();if(p&&typeof p.then==='function'){p.then(()=>{m.pending=false;if(!m.active||!allowed())pause(m.audio);else m.playing=true},()=>{m.pending=false;m.playing=false;note('play-rejected',m.id)})}else{m.pending=false;m.playing=true}}
+ try{m.pending=true;let p=m.audio.play();if(p&&typeof p.then==='function'){p.then(()=>{m.pending=false;if(!m.active||!allowed())pause(m.audio);else if(m.audio.paused===true&&!m.audio.ended)tryPlay(m,allowed);else m.playing=true},e=>{m.pending=false;m.playing=false;if(e?.name==='AbortError'&&m.active&&allowed()){tryPlay(m,allowed);return}note('play-rejected',m.id)})}else{m.pending=false;m.playing=true}}
  catch{m.pending=false;m.playing=false}
 }
 /* ---------- iPod library ---------- */
@@ -433,7 +435,10 @@ function receive(e){
  else if(d.kind==='phase'&&word(d.id)){if(embedded)relay('phase',d.id);else state(d.id)}
  else if(d.kind==='with'&&typeof d.id==='string'&&d.id.length<200){if(embedded)relay('with',d.id);else companions(d.id.split(',').filter(x=>x&&x!=='-'))}
 }
-function visibility(isHidden){hidden=isHidden;if(hidden){rememberIpod();stopVoices();for(const m of [...fading]){fading.delete(m);if(m.timer)win.clearInterval(m.timer);freeElement(m.audio)}}else if(!silent()&&ac&&unlocked&&ac.state!=='running')try{ac.resume()?.catch?.(()=>{})}catch{}if(music){music.playing=false;pause(music.audio)}for(const m of ambient.values()){m.playing=false;pause(m.audio)}updateMusic()}
+function visibility(isHidden){
+ // Returning to the page can fire visibilitychange and pageshow together. The second must not cancel the first's restart.
+ if(!isHidden&&!hidden){updateMusic();return}
+ hidden=isHidden;if(hidden){rememberIpod();stopVoices();for(const m of [...fading]){fading.delete(m);if(m.timer)win.clearInterval(m.timer);freeElement(m.audio)}}else if(!silent()&&ac&&unlocked&&ac.state!=='running')try{ac.resume()?.catch?.(()=>{})}catch{}if(music){music.playing=false;pause(music.audio)}for(const m of ambient.values()){m.playing=false;pause(m.audio)}updateMusic()}
 try{win.addEventListener('message',receive);if(!embedded){
  const trusted=e=>{if(e?.isTrusted)unlock(!['pointerdown','touchstart'].includes(e.type))};
  for(const kind of ['pointerdown','pointerup','touchstart','touchend','click','keydown'])win.addEventListener(kind,trusted,{passive:true,capture:true});
