@@ -14,6 +14,17 @@ r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;wornPass='pass';equ
 function targhee(){for(let i=0;i<200&&r('!!kenziePending');i++){if(r("['dialog','choice'].includes(screen)")){if(r("screen==='choice'&&!dialogueMore()"))r('cursor=responses.length-1');r('select()')}else r('kenzieOfferAfterTalk()')}}
 function click(label){for(let i=0;i<40&&r('dialogueMore()');i++)r('select()');const ix=r(`responses.findIndex(x=>x.label===${JSON.stringify(label)})`);assert.ok(ix>=0,label+' missing in '+r('JSON.stringify(responses.map(q=>q.label))'));r(`cursor=${ix};select()`)}
 function first(){for(let i=0;i<140&&r("['dialog','choice'].includes(screen)");i++){if(r("screen==='choice'&&!dialogueMore()"))r('cursor=0');r('select()')}}
+// The player may freely ride Grizzly Bowl before accepting or after finishing the quest.
+for(const stage of [0,2]){
+ r("kaseyQuest={...freshKasey(),stage:"+stage+",offered:true,kids:"+JSON.stringify(stage===2?'done':'escort')+"};enter('redsSummit',200,120);close();launchDownhill('','grizzly-bowl',null,true);beginDownhillGear(downhillSession)");
+ const f=frames.at(-1),id=r('downhillSession.id');
+ p.msg('handleDownhillMessage',f,{type:'sundance-run-ready',runId:id});
+ assert.equal(events.at(-1).m.kaseyQuestActive,false);assert.equal(events.at(-1).m.kaseyMode,null);
+ p.msg('handleDownhillMessage',f,{type:'sundance-kasey-kids',runId:id,segmentId:'grizzly-bowl-after-junction'});
+ assert.equal(r('downhillSession.paused'),false);assert.equal(r('rjSession'),null);assert.equal(r('kaseyFollowers().length'),0);
+ assert.equal(events.at(-2).m.type,'sundance-kasey-clear');r("leaveDownhill();close()");
+}
+r("kaseyQuest=freshKasey();enter('flatheadLower',153,146);close()");
 assert.equal(r("nearest()?.type"),'kasey');assert.equal(r("kenzieAvailable(entities).filter(e=>e.type==='kasey').length"),1);
 r("kenzieQuest={offered:true,stage:1,asked:[],heard:[],date:null};select()");targhee();click('Ask about Targhee');first();assert.ok(r("kenzieQuest.asked.includes('kasey')"));r("close();select()");first();assert.equal(r('kaseyQuest.stage'),1);
 assert.ok(r("knownQuests().some(q=>q.title==='Rumor Has It'&&q.status==='Active')"));
@@ -24,7 +35,7 @@ r("close();enter('redsSummit',200,120);launchDownhill('','bishops-bowl',null,tru
 failProgress=true;assert.equal(r("bankDownhill({routeId:downhillSession.route.id,score:20,coins:0,sunEligible:false,stats:{terminalId:'flathead-arrival',visited:['wonderboy','flathead-arrival']}})"),false);assert.equal(r('kaseyQuest.wonder'),false);failProgress=false;assert.ok(r("bankDownhill({routeId:downhillSession.route.id,score:20,coins:0,sunEligible:false,stats:{terminalId:'flathead-arrival',visited:['wonderboy','flathead-arrival']}})"));r('leaveDownhill()');first();assert.ok(r('kaseyQuest.wonder'));
 r("close();enter('redsSummit',200,120);launchDownhill('','grizzly-bowl',null,true);beginDownhillGear(downhillSession)");
 let frame=frames.at(-1),runId=r('downhillSession.id');
-p.msg('handleDownhillMessage',frame,{type:'sundance-run-ready',runId});assert.equal(events.at(-1).m.kaseyMode,'wait');
+p.msg('handleDownhillMessage',frame,{type:'sundance-run-ready',runId});assert.equal(events.at(-1).m.kaseyMode,'wait');assert.equal(events.at(-1).m.kaseyQuestActive,true);
 p.msg('handleDownhillMessage',frame,{type:'sundance-kasey-kids',runId,segmentId:'grizzly-bowl-after-junction'});first();assert.ok(r('rjSession.snake'));assert.equal(r('kaseyQuest.kids'),'found');
 let snake=frames.at(-1);p.msg('handleRJMessage',snake,{type:'sundance-rj-ready'});let session=r('rjSession.session');p.msg('handleRJMessage',snake,{type:'sundance-rj-complete',session,outcome:'rescued',catches:3});assert.equal(r('kaseyQuest.kids'),'found');
 p.msg('handleRJMessage',snake,{type:'sundance-rj-complete',session,outcome:'rescued',catches:4});assert.ok(r('kaseyQuest.kids==="escort"&&!rjSession&&!downhillSession.paused'));assert.ok(events.some(o=>o.m.type==='sundance-kasey-joined'));

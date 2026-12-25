@@ -149,7 +149,7 @@ function kaseyDrankCoffee(){
 }
 
 // --- Grizzly Bowl: the run pauses, then the existing Snake game opens over it. ---
-const kaseyRunState=()=>kaseyQuest.kids==='escort'?'follow':kaseyQuest.stage===1&&kaseyQuest.kids!=='done'?'wait':null;
+const kaseyRunState=()=>kaseyQuest?.stage!==1?null:kaseyQuest.kids==='escort'?'follow':kaseyQuest.kids!=='done'?'wait':null;
 function kaseyFoundKids(d,m){
  if(!d||d!==downhillSession||d.paid||d.clinic||d.kaseyOffered||health<=0||kaseyRunState()!=='wait'||m.segmentId!=='grizzly-bowl-after-junction'||(d.route&&!d.route.segments?.some(s=>s.id===m.segmentId)))return false;
  d.kaseyOffered=true;const first=kaseyQuest.kids==='';
@@ -159,7 +159,7 @@ function kaseyFoundKids(d,m){
  kaseyPages(lines,[],play,play);render();return true;
 }
 function kaseyStartSnake(d){
- if(!d||d!==downhillSession||rjSession)return false;
+ if(!d||d!==downhillSession||rjSession||!d.kaseyOffered||!d.paused||kaseyQuest?.stage!==1||kaseyQuest.kids!=='found')return false;
  clear();d.frame.hidden=true;overlay.classList.remove('downhill-choice');const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Ski Utah: round up the students';frame.src='ski-utah/index.html?embedded=1&v=220';frame.setAttribute?.('aria-label',frame.title);
  rjSession={frame,run:d,session:'ski-utah-'+Date.now()+'-'+(++kaseySessionSequence),ready:false,snake:true};screen='rj-rescue';overlay.hidden=true;document.querySelector('.screen').append(frame);render();return true;
 }
@@ -167,7 +167,7 @@ function kaseyFinishSnake(r,outcome){
  const d=r.run,resume=()=>resumeRJRun(d);
  if(outcome==='rescued'&&kaseyQuest.stage===1&&kaseyQuest.kids==='found'){
   if(!kaseySave({kids:'escort'}))return resume();
-  kaseyUpdate('Escort the students to Ray’s.');sendRun({type:'sundance-kasey-joined'});return resume();
+  kaseyUpdate('Escort the students to Ray’s.');sendRun({type:'sundance-kasey-joined',runId:d.id});return resume();
  }
  kaseyPages(['Student: We’ll… wait here.'],[],resume,resume);render();return true;
 }
@@ -188,7 +188,7 @@ if(typeof Image!=='undefined'){
 let kaseyTrail=[],kaseyTrailArea='',kaseySessionSequence=0;
 const KASEY_GAP=13;
 function kaseyFollowers(){
- if(kaseyQuest.kids!=='escort'||area==='chair')return [];
+ if(kaseyQuest?.stage!==1||kaseyQuest.kids!=='escort'||area==='chair')return [];
  if(area==='schoolApproach'&&!kaseyQuest.atRays&&screen==='world'){const old=kaseyQuest;kaseyQuest={...old,atRays:true};if(saveProgress())kaseyUpdate('Return the students to Kelly or Dani.');else kaseyQuest=old}
  const head=kaseyTrail[0];
  if(kaseyTrailArea!==area||!head||Math.hypot(head.x-player.x,head.y-player.y)>24){
