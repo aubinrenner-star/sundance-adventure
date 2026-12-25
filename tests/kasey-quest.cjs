@@ -77,3 +77,11 @@ assert.strictEqual(run("sanitizeKasey({stage:1,kids:'many',reports:40}).reports"
 // Every spoken page fits the box.
 for(const s of said)assert(s.length<=66,s);
 console.log('PASS kasey quest');
+
+// The class glides behind Blake: small steps on foot must never bunch the line up and send students jumping around.
+{c.screen='world';c.area='flatheadLower';c.kaseyQuest={...run('freshKasey()'),stage:1,kids:'escort',atRays:true};
+ c.player.x=120;c.player.y=120;c.player.facing='r';run("kaseyTrailArea='';kaseyFollowers()");let before=run('kaseyFollowers()').map(p=>({x:p.x,y:p.y})),most=0;
+ const still=JSON.stringify(run('kaseyFollowers()'));assert.strictEqual(JSON.stringify(run('kaseyFollowers()')),still,'students stand still when Blake does');
+ for(let i=0;i<400;i++){const turn=Math.floor(i/80)%4;c.player.facing='rdlu'[turn];c.player.x+=[.7,0,-.7,0][turn];c.player.y+=[0,.7,0,-.7][turn];
+  const now=run('kaseyFollowers()').map(p=>({x:p.x,y:p.y}));now.forEach((p,n)=>most=Math.max(most,Math.hypot(p.x-before[n].x,p.y-before[n].y)));before=now}
+ assert(most<1.5,'students glide, largest step '+most);console.log('PASS students glide behind Blake without jumping.')}

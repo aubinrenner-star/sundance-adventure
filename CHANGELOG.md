@@ -1,4 +1,5 @@
 # Change history
+- Build 310: the Ski Utah students glide behind Blake in town and on the slopes instead of shaking and jumping.
 - Build 309: a second open tab can no longer overwrite newer progress; it stops saving and offers to continue from the newer game.
 - Build 308: music returns after switching apps or a phone call, images recompressed without pixel changes (7 MB smaller), clear message when a browser blocks saving, gear directions name the nearest place, integration Build 305 merged.
 - Build 307: offline setup downloads six files at a time, retries, and resumes instead of failing as a whole.
