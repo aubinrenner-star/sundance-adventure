@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const source=fs.readFileSync('dist/assets/rentals.js','utf8')+'\n'+fs.readFileSync('dist/assets/dialogue-sheet.js','utf8')+'\n'+fs.readFileSync('dist/assets/trail-routes-v35.js','utf8')+'\n'+fs.readFileSync('dist/assets/mountain-hubs-v50.js','utf8')+'\n'+fs.readFileSync('dist/assets/bearclaw-rooms-v85.js','utf8')+'\n'+fs.readFileSync('dist/assets/bearclaw-market-v87.js','utf8')+'\n'+fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
+const source=fs.readFileSync('dist/assets/rentals.js','utf8')+'\n'+fs.readFileSync('dist/assets/dialogue-sheet.js','utf8')+'\n'+fs.readFileSync('dist/assets/trail-routes-v35.js','utf8')+'\n'+fs.readFileSync('dist/assets/mountain-hubs-v50.js','utf8')+'\n'+fs.readFileSync('dist/assets/bearclaw-rooms-v85.js','utf8')+'\n'+fs.readFileSync('dist/assets/bearclaw-market-v87.js','utf8')+'\n'+fs.readFileSync('dist/assets/tom-quest.js','utf8')+'\n'+fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
 let now=0;const noop=()=>{};const c2d=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});
 function elem(){const classes=new Set();return {style:{},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>{if(on===undefined)on=!classes.has(k);if(on)classes.add(k);else classes.delete(k);return on}},getContext:()=>c2d,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true}}
 let nav=elem(),overlay=elem(),cache=new Map(),uiElements=new Map();
@@ -139,3 +139,27 @@ fresh();run("purchased.shop_skis=purchased.ski_boots=purchased.ski_poles=true;ar
 for(const id of ['shop_skis','ski_boots','ski_poles']){assert.equal(run("gearWorn('"+id+"')"),false);assert.equal(run("commitSell(ownedGear().find(x=>x.id==='"+id+"'))"),true);assert.ok(run("equipped['"+id+"']"),id)}
 assert.equal(run('missingGear().length'),0);assert.ok(run('SundanceRentals.active(rental)'));again=reload();assert.equal(again('missingGear().length'),0);assert.ok(again('SundanceRentals.active(rental)'));
 console.log('PASS separately owned skis/boots/poles can be sold without disabling matching rented riding gear');
+
+// Late-game reward while riding rented equipment must stop the rental board's
+// package bonus and not mark Tom's owned reward as a rented copy.
+fresh(50);run("tomQuest={stage:2,rode:true};rentalRent('stomp','snowboard');area='raySummit'");
+const rentedBefore=run('JSON.stringify(rental)');
+assert.equal(run('SundanceRentals.active(rental)'),true);
+ctx.localStorage.setItem=()=>{throw Error('full')};
+assert.equal(run('tomWin()'),false);
+ctx.localStorage.setItem=real;
+assert.equal(run('tomQuest.stage'),2);
+assert.equal(run('JSON.stringify(rental)'),rentedBefore);
+assert.equal(run('equipped.jib_saw'),false);
+assert.equal(run('tomWin()'),true);
+assert.equal(run('equipped.jib_saw'),true);
+assert.equal(run('SundanceRentals.active(rental)'),false,'the rented snowboard package cannot boost the earned Jib Saw');
+assert.ok(run("rental.worn.every(id=>!['all_mountain_snowboard','snowboard_bindings','board','bindings'].includes(id))"),'both attached rental pieces taken off together');
+assert.ok(run("rental.worn.includes('snowboard_boots')"),'rental boots remain on');
+assert.equal(run('missingGear().length'),0);
+again=reload();assert.ok(again('equipped.jib_saw&&!SundanceRentals.active(rental)&&hasBindings()'));
+assert.equal(run('rentalReturn()'),true);
+assert.equal(run('equipped.jib_saw'),true);
+assert.ok(run('!equipped.bindings&&!equipped.snowboard_bindings&&hasBindings()'),'return does not equip a second set of bindings over Tom’s integrated pair');
+assert.equal(run('missingGear().length'),0);
+console.log('PASS Tom reward replaces rental board and its binding pair, preserves boots temporarily, survives reload/failed write and returns rental.');

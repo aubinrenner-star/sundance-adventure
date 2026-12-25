@@ -223,3 +223,6 @@ Kasey student escort placement avoids map boundaries and other companions, waits
 
 ## Build 302 — reverse QA candidate
 Correct Jake’s mid-load ride name; use actual persistent companion state for aid offers (no phantom Caleb following after completion). Verified live Jake’s, Red’s and Flathead routes, Maverick park failure/continue, low-health warning/abort and Wonder Boy avalanche pause/failure/return. All 13 unique downhill terminal destinations mapped to valid terrain. See QA.md. No production deployment or audio edits.
+
+## Build 303 — reverse QA candidate
+Tom’s Jib Saw earned while wearing rented snowboard now clears the stale rental board and binding conflict; other rented pieces remain until return; save failure rolls back. Direct Tom and Rob challenges require proper gear and pass. Verified live Tom return/reborrow, no-board restriction, missing headphones, in-game installed song elapsed time, SMO old rental renewal and new rental/return, plus automated save, camera, economy and quest regressions. All 83 existing user-supplied full recordings recovered in private package; no tracks in public GitHub. See QA.md; final private preview deployment remains pending integrated regression.
