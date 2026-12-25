@@ -5,12 +5,12 @@ const {chromium,devices}=require('playwright');
 if(!process.env.CHROMIUM_PATH&&!fs.existsSync(chromium.executablePath())){console.log('SKIP: Chromium browser binary unavailable; use CHROMIUM_PATH on a browser-enabled executor');process.exit(0)}
 const root=path.resolve(__dirname,'../dist'),types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.ttf':'font/ttf','.png':'image/png','.mp3':'audio/mpeg'};
 const server=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';fs.readFile(path.join(root,path.normalize(u)),(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':types[path.extname(u)]||'application/octet-stream'});r.end(d)})});
-(async()=>{await new Promise(f=>server.listen(0,f));const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});try{
+(async()=>{await new Promise(f=>server.listen(0,f));const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});try{
 const context=await browser.newContext({...devices['iPhone 13'],serviceWorkers:'block'}),p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
 await p.goto('http://127.0.0.1:'+server.address().port+'/index.html?build=236&call=1');await p.waitForTimeout(1000);
 const run=s=>p.evaluate(s);
-await run("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');equipped.jacket=true;equipped.blackpants=true;equipped.board=true;equipped.bindings=true;saveGear();close();saveProgress()");
-const defs=await run('explorationSpots.map(d=>({id:d.id,area:d.area,loot:d.loot,unique:d.unique}))');assert.equal(defs.length,29);
+await run("if(titleSplash)openTitleMenu();if(screen==='title')newGameFromMenu(true);gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');equipped.jacket=true;equipped.blackpants=true;equipped.board=true;equipped.bindings=true;saveGear();close();saveProgress()");
+const defs=await run('explorationSpots.map(d=>({id:d.id,area:d.area,loot:d.loot,unique:d.unique}))');assert.equal(defs.length,30);
 const visits=[];
 async function approach(d){return p.evaluate(({id,area:where})=>{
  close();enter(where,Math.round(scenes[where].w/2),scenes[where].h-22);close();

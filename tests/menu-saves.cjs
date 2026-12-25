@@ -12,7 +12,7 @@ const wait=ms=>new Promise(f=>setTimeout(f,ms));
  const ready=async()=>{await page.waitForFunction('typeof gameFontsReady!=="undefined"&&gameFontsReady&&!roomPending()');await wait(250)};
  const load=async()=>{await page.goto('http://127.0.0.1:'+server.address().port+'/index.html');await ready()};
  const press=async k=>{await run(`setHeld('t','${k}');release('t')`);await wait(80)};
- const choose=async label=>{const i=await run(`(screen==='menu'?mainItems:screen==='title'?titleItems():screen==='options'?optionItems():responses.map(r=>r.label)).indexOf(${JSON.stringify(label)})`);assert.ok(i>=0,'no row '+label);await run('cursor='+i);await press('a')};
+ const choose=async label=>{const i=await run(`(screen==='menu'?mainItems:screen==='title'?titleItems():screen==='options'?optionItems():responses.map(r=>r.label)).indexOf(${JSON.stringify(label)})`);assert.ok(i>=0,'no row '+label);await run('while(dialogueMore())nextDialoguePage();revealUntil=0;cursor='+i);await press('a')};
  const shot=async name=>{if(shots){await run('previousKey="";render()');await wait(150);await page.screenshot({path:path.join(shots,name+'.png')})}};
  const slots=()=>run("namedSlots().map(x=>x.name)");
  const reloaded=async fn=>{await Promise.all([page.waitForNavigation(),fn()]);await ready()};

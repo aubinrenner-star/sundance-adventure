@@ -9,7 +9,7 @@ const types={'.html':'text/html','.js':'text/javascript','.json':'application/js
  page.on('pageerror',e=>errors.push(e.message));
  const run=s=>page.evaluate(s),load=async()=>{await page.goto('http://127.0.0.1:'+server.address().port+'/index.html');await page.waitForFunction('typeof gameFontsReady!=="undefined"&&gameFontsReady&&!roomPending()');await wait(300)};
  const press=async k=>{await run(`setHeld('t','${k}');release('t')`);await wait(150)};
- await load();await run("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;sunTutorialSeen=true;equipped.board=true;equipped.bindings=true;equipped.boots=true;saveGear();saveProgress();close()");
+ await load();await run("if(titleSplash)openTitleMenu();if(screen==='title')newGameFromMenu(true)");await wait(300);await run("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;sunTutorialSeen=true;equipped.board=true;equipped.bindings=true;equipped.boots=true;saveGear();saveProgress();close()");
  const spots=await run('hiddenSunSpots');assert.equal(spots.length,3);
  for(const [id,area,x,y] of spots){
   // Walk the collision map from the area's existing entities to the coupon.
