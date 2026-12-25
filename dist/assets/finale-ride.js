@@ -140,12 +140,12 @@ function frame(){
 // Aubin needs a new on-snowboard sprite; her standing art holds the spot until it exists.
 // When a swapped image already includes its board or skis, stop rider() drawing a plank under it.
 // The ride uses each friend's full-size art (the small glide frames break up), drawn at four pixels per point.
-const RIDE_ART={"aubin":"assets/characters/finale/aubin-ride.png","cam":"assets/characters/finale/cam-ride.png","brett":"assets/characters/finale/brett-ride.png","rob":"assets/characters/finale/rob-ride.png","tom":"assets/characters/finale/tom-ride.png","kelsie":"assets/characters/finale/kelsie-ride.png","kasey":"assets/characters/finale/kasey-ride.png","kenzie":"assets/characters/finale/kenzie-ride.png","rj":"assets/characters/finale/rj-ride.png","caleb":"assets/characters/finale/caleb-ride.png","dottie":"assets/characters/finale/dottie-sled.png","ollie":"assets/characters/Ollie-Ski-Glide.png"};
+const RIDE_ART={"aubin":"assets/characters/finale/aubin-ride.png","cam":"assets/characters/finale/cam-ride.png","brett":"assets/characters/finale/brett-ride.png","rob":"assets/characters/finale/rob-ride.png","tom":"assets/characters/finale/tom-ride.png","kelsie":"assets/characters/finale/kelsie-ride.png","kasey":"assets/characters/finale/kasey-ride.png","kenzie":"assets/characters/finale/kenzie-ride.png","rj":"assets/characters/finale/rj-ride.png","caleb":"assets/characters/finale/caleb-ride.png","dottie":"assets/characters/finale/dottie-sled.png","ollie":"assets/characters/finale/ollie-ride.png"};
 const art={};
 function preload(){for(const [id,src] of Object.entries(RIDE_ART))if(!art[id]){art[id]=new Image();art[id].src=src}for(const m of SIGNATURES)if(!signatureArt[m.id]){const im=new Image();im.src='assets/characters/finale/tricks/'+m.id+'.png';signatureArt[m.id]=im}}
 function rider(id,x,y,h,move){
  const im=art[id];if(!im?.complete||!im.naturalWidth)return;
- const c=FinaleArt.fit(im,h*4,undefined,id==='dottie');if(!c)return;
+ const c=FinaleArt.fit(im,h*4,undefined,id==='dottie'||id==='ollie');if(!c)return;
  const px=Math.round(x*4)/4,py=Math.round(y*4)/4,w=c.width/4,lift=move?.lift||0;
  g.fillStyle='rgba(60,60,110,.2)';g.fillRect(px-h*.3,py+.5,Math.max(h*.6,id==='dottie'?16:0),2);
  const sig=move?.performing, sheet=signatureArt[id];

@@ -1,3 +1,6 @@
+## Build 334 — Ollie smiles
+- Ollie has a clear smile on the last run and whenever she rides along with Blake. Her old smile broke up when shrunk and looked like a frown.
+
 ## Build 333 — the last run starts at Bearclaw
 - Everybody meets at Bearclaw (Red’s Summit). One More Run is Bear Claw all the way down to Ray’s Base, about two minutes at a slightly quicker cruise. Navajo is always an ordinary trail.
 - At the gathering everyone always has their board or skis, and Dottie is no longer hidden behind the name tag.

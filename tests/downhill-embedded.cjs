@@ -13,7 +13,7 @@ run("initCrewRiders(['cam','rob','caleb','tom','aubin','ollie','rj','rob','bogus
 assert.equal(run('crewRiders.length'),7);
 assert.equal(run('initialized'),true);assert.equal(run('runId'),'r1');assert.equal(run('course.preview'),true);assert.equal(run('state.landings.ollie'),2);assert.equal(run('eq.board'),true);
 assert.match(el('ui').innerHTML,/Verified Run/);msg({type:'sundance-run-key',key:'b',down:true,runId:'r1'});msg({type:'sundance-run-key',key:'b',down:false,runId:'r1'});assert.equal(run('mode'),'ride');
-let crewDraws=[];ctx2.drawImage=im=>crewDraws.push(im.src);run('drawCrewRiders(run.y)');assert.equal(crewDraws.filter(x=>x&&x.startsWith('assets/')).length,7);assert.ok(crewDraws.some(x=>x?.endsWith('aubin-ride.png')));assert.ok(crewDraws.some(x=>x?.endsWith('rj-ride.png')));assert.ok(crewDraws.some(x=>x?.endsWith('Ollie-Standing-on-Skis.png')));ctx2.drawImage=()=>{};
+let crewDraws=[];ctx2.drawImage=im=>crewDraws.push(im.src);run('drawCrewRiders(run.y)');assert.equal(crewDraws.filter(x=>x&&x.startsWith('assets/')).length,7);assert.ok(crewDraws.some(x=>x?.endsWith('aubin-ride.png')));assert.ok(crewDraws.some(x=>x?.endsWith('rj-ride.png')));assert.ok(crewDraws.some(x=>x?.endsWith('finale/ollie-ride.png')));ctx2.drawImage=()=>{};
 run('run.x=center(155);run.y=140;checkFeature(140,151,1000)');assert.equal(run('mode'),'air');
 run('index=pickerSlots().indexOf("ollie");commit(1600);landTrick(jump.at+performDuration()*.79);updateChoice(jump.at+performDuration())');assert.equal(run('state.landings.ollie'),3);assert.equal(run('run.score'),42);
 run('run.x=center(340)-12;run.y=330;checkFeature(330,336,3000);index=pickerSlots().indexOf("ollie");commit(9000);updateChoice(9630)');assert.equal(run('run.falls'),1);
