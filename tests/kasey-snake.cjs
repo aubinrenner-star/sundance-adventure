@@ -10,7 +10,11 @@ assert.equal(posts[0].m.type,'sundance-rj-ready');assert.equal(r('state.snake.le
 msg({type:'sundance-rj-init',session:'actual'});
 msg({type:'sundance-rj-key',session:'forged',key:'a',down:true});assert.equal(r('state.phase'),'intro');
 msg({type:'sundance-rj-key',session:'actual',key:'a',down:true});assert.equal(r('state.phase'),'play');
-for(let i=0;i<4;i++){r('state.coin={x:state.snake[0].x+1,y:5}');for(let j=1;j<=5&&r('state.catches')===i;j++)raf(i*500+j*100)}
-assert.equal(r('state.catches'),4);assert.equal(r('state.snake.length'),5);assert.equal(r('state.phase'),'finish');assert.match(el('overlay').innerHTML,/GROUP FOUND/);
-assert.equal(store.has('ski-utah-demo-record-v1'),false);msg({type:'sundance-rj-key',session:'actual',key:'a',down:true});msg({type:'sundance-rj-key',session:'actual',key:'a',down:true});assert.equal(posts.filter(p=>p.m.type==='sundance-rj-complete').length,1);assert.equal(posts.at(-1).m.catches,4);assert.equal(posts.at(-1).m.outcome,'rescued');
-console.log('PASS embedded Snake authentic four catches, four rescued students, automatic win, validated host key & single result, no standalone record mutation');
+const coin=()=>{const n=r('state.catches');r('state.coin={x:state.snake[0].x+1,y:5}');let t=r('last')||0;while(r('state.catches')===n&&r('state.phase')==='play')raf(t+=50)};
+for(let i=0;i<4;i++)coin();
+assert.equal(r('state.catches'),4);assert.equal(r('state.snake.length'),5);assert.equal(r('state.phase'),'play','four catches no longer ends the game');
+r('state.coin={x:0,y:0}');{let t=r('last');for(let i=0;i<200&&r('state.phase')==='play';i++)raf(t+=60)}
+assert.equal(r('state.phase'),'finish');assert.match(el('overlay').innerHTML,/NEW HIGH SCORE/);assert.equal(store.has('ski-utah-demo-record-v1'),false);
+assert.equal(posts.filter(p=>p.m.type==='sundance-ski-utah-score').length,1);assert.equal(posts.at(-1).m.catches,4);
+const key=k=>msg({type:'sundance-rj-key',session:'actual',key:k,down:true});key('a');key('a');assert.equal(posts.filter(p=>p.m.type==='sundance-rj-complete').length,1);assert.equal(posts.at(-1).m.catches,4);assert.equal(posts.at(-1).m.outcome,'rescued');
+console.log('PASS embedded endless Snake: keeps going past four, crash completes, one high score report, validated host key & single result, no standalone record mutation');

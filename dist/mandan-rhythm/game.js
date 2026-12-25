@@ -15,7 +15,7 @@ const leaveReplayGame=()=>{if(typeof location==='undefined'||typeof window==='un
  let approach=new URLSearchParams(location.search).get('approach')==='summit'?'summit':'roundup',startLeg=0,leg=0,arrival=routes[approach][0],celebration=0,legStart=null,exitChoice='',lastReached=-1;
  const ridgeSigns={};for(const name of ['Boot-Hill','Marmot-Gulch','Roundup','Ray-Summit']){const im=new Image();im.src=name==='Ray-Summit'?'../assets/world/lift-v35/rays-summit-sign.png':'../assets/world/mountain-v50/Draft-'+name+'-56x28.png';ridgeSigns[name]=im}
  const boardLayers={};
- for(const k of ['carry-yard-sale-special','carry-all-mountain-snowboard','carry-splitboard','carry-skis','carry-shop-skis','tour-splitboard'])for(const p of ['idle','step-a','step-b']){let im=new Image();im.src='../mandan-hike/assets/'+k+'-'+p+'.png';boardLayers[k+'-'+p]=im;}
+ for(const k of ['carry-yard-sale-special','carry-all-mountain-snowboard','carry-splitboard','carry-skis','tour-splitboard'])for(const p of ['idle','step-a','step-b']){let im=new Image();im.src='../mandan-hike/assets/'+k+'-'+p+'.png';boardLayers[k+'-'+p]=im;}
  const warningSign=new Image();warningSign.src='assets/mandan-warning-sign.png';
  const imgs={};for(const m of ['carry','tour'])for(const p of ['idle','step-a','step-b']){let i=new Image();i.src='assets/preview-'+m+'-'+p+'.png';imgs[m+'-'+p]=i}
  let pausedFrom='play',pausedChoice=0,state='choose',s=start(),choice=0,owned=new URLSearchParams(location.search).get('splitboard')!=='0',menuMessage='',last=performance.now(),scroll=0,visualProgress=0;
@@ -157,7 +157,7 @@ const leaveReplayGame=()=>{if(typeof location==='undefined'||typeof window==='un
     if(companionCam)for(const pose of ['idle','step-a','step-b']){const im=new Image();im.src='assets/cam-tour-'+pose+'.png';camFrames[pose]=im}
     approach=m.approach==='summit'?'summit':'roundup';startLeg=m.startLeg===2?2:0;
     mainBest=Number.isInteger(m.best)?m.best:0;mainCoins=Number.isInteger(m.coins)?m.coins:0;
-    boardArt=['yard-sale-special','all-mountain-snowboard','splitboard','skis','shop-skis'].includes(m.board)?m.board:'yard-sale-special';
+    boardArt=['yard-sale-special','all-mountain-snowboard','splitboard','skis'].includes(m.board)?m.board:'yard-sale-special';
     for(const pose of ['idle','step-a','step-b']){const url=m.frames?.[pose];if(typeof url==='string'&&url.startsWith('data:image/png')){const im=new Image();im.src=url;avatarFrames[pose]=im}}
     begin(m.mode);
    }else if(m.type==='sundance-hike-record'&&(['celebrate','done'].includes(state)||state==='pause'&&pausedFrom==='done')){if(Number.isInteger(m.best))mainBest=m.best;if(Number.isInteger(m.coins))mainCoins=m.coins;s.record=m.coin===1;if(state==='done')menu()}else if(m.type==='sundance-hike-key'&&m.down===true)press(m.key);

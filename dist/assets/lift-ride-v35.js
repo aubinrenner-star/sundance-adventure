@@ -18,6 +18,7 @@ const SundanceLiftRide = (() => {
     brett: load(root + 'brett-seated-rear.png'),
     childrenRear: load(root + 'children-seated-rear.png'),
     studentRear: load(root + 'student-seated-rear-native.png'),
+    aubinRear: load(root + 'aubin-seated-rear-native.png'),
     menRear: load(root + 'men-seated-rear.png'),
     womenRear: load(root + 'women-seated-rear.png'),
     back: load(root + 'chair-frame-back.png'),
@@ -284,6 +285,7 @@ const SundanceLiftRide = (() => {
   }
   // Original approved rear artwork, each source crop registered to its own gear.
   const companionCrops = {
+    aubin:['aubinRear',0,0,36,52,26],
     'student-1':['studentRear',0,0,32,44,22],
     'student-2':['studentRear',40,0,31,44,22],
     'student-3':['studentRear',80,0,31,44,22],
@@ -308,7 +310,7 @@ const SundanceLiftRide = (() => {
     if(cell){const [key,sx,sy,sw,sh,h]=cell,im=assets[key];if(!ready(im))return false;
       const scale=Math.min(h/sh,maxWidth/sw),dw=Math.round(sw*scale),dh=Math.round(sh*scale);
       ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(im,sx,sy,sw,sh,Math.round(cx-dw/2),Math.round(top+(id==='ollie'||id.startsWith('student-')?40:id==='rj'?42:43)-dh),dw,dh);return true;
+      ctx.drawImage(im,sx,sy,sw,sh,Math.round(cx-dw/2),Math.round(id==='aubin'?top+32-34*scale:top+(id==='ollie'||id.startsWith('student-')?40:id==='rj'?42:43)-dh),dw,dh);return true;
     }
     // Cam and Brett's existing approved compact rear seats.
     return pic(ctx,assets[id],Math.round(cx-6),top+18,12,22);

@@ -4,7 +4,7 @@
 const fs=require('node:fs'),Module=require('node:module'),path=require('node:path');
 const scenarios={
 'kasey-host':{
-anchor:`p.msg('handleRJMessage',snake,{type:'sundance-rj-complete',session,outcome:'rescued',catches:4});`,
+anchor:`p.msg('handleRJMessage',snake,{type:'sundance-rj-complete',session,outcome:'rescued',catches:0});`,
 code:`{
 const S=require('../dist/ski-utah/engine.js');
 const nodes=new Map(), oy=new Map(), posts=[];let raf;
@@ -29,14 +29,14 @@ function chooseNaturalPath(src){
   }
  }return null
 }
-while(cr('state.phase')==='play'&&turns<200){
+while(cr('state.phase')==='play'&&cr('state.catches')<4&&turns<200){
  const s=JSON.parse(cr('JSON.stringify(state)')),dir=chooseNaturalPath(s);
  assert.ok(dir,'Natural solver found legal route to randomly spawned coin');
  press(dir);const target=s.steps+1;
  for(let f=0;f<25&&cr('state.phase')==='play'&&cr('state.steps')<target;f++){now+=16;raf(now)}
  turns++;
 }
-assert.equal(cr('state.catches'),4);assert.equal(cr('state.phase'),'finish');assert.match(childNode('overlay').innerHTML,/GROUP FOUND/);press('a');press('a');
+assert.equal(cr('state.catches'),4);assert.equal(cr('state.phase'),'play','endless');for(let f=0;f<600&&cr('state.phase')==='play';f++){now+=16;raf(now)}assert.equal(cr('state.phase'),'finish');assert.match(childNode('overlay').innerHTML,/NEW HIGH SCORE/);press('a');press('a');
 const wins=posts.filter(m=>m.type==='sundance-rj-complete');assert.equal(wins.length,1);assert.equal(wins[0].session,session);assert.equal(wins[0].outcome,'rescued');p.msg('handleRJMessage',snake,wins[0]);console.log('CONNECTED NATURAL SNAKE:',turns,'D-pad steps; actual child win passed to host');
 }`},
 'cam-trip':{

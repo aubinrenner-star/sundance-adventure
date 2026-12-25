@@ -13,7 +13,7 @@ assert.equal(r('!!hasSkis()'),true);
 r('mandanHikeMenu()');assert.match(r('dialogue.join(" ")'),/can’t hike up on skis.*carry them, or get a splitboard/);
 assert.ok(labels().includes('Carry skis'));assert.ok(!labels().includes('Carry board'));assert.ok(!labels().includes('Ride Roundup down'));
 r("responses.find(o=>o.label==='Carry skis').action()");assert.equal(r('screen'),'hike');assert.equal(r('hikeSession.mode'),'carry');assert.equal(r('hikeSession.board'),'skis');
-for(const n of ['skis','shop-skis'])for(const q of ['idle','step-a','step-b']){const f='mandan-hike/assets/carry-'+n+'-'+q+'.png';assert.ok(fs.existsSync('dist/'+f),f);assert.ok(fs.readFileSync('dist/sw.js','utf8').includes(f),'offline '+f)}
+for(const n of ['skis'])for(const q of ['idle','step-a','step-b']){const f='mandan-hike/assets/carry-'+n+'-'+q+'.png';assert.ok(fs.existsSync('dist/'+f),f);assert.ok(fs.readFileSync('dist/sw.js','utf8').includes(f),'offline '+f)}
 // The base always has a way down, on skis or a board.
 r("hikeSession=null;clear();enter('mandanHikeBase',96,88);mandanHikeMenu()");assert.ok(labels().includes('Ride Roundup down'));
 r("responses.find(o=>o.label==='Ride Roundup down').action()");assert.equal(r('downhillSession.route.id'),'roundup');assert.equal(r('downhillSession.sport'),'ski');r('leaveDownhill()');
@@ -27,5 +27,6 @@ r("close();screen='world';replaySession={id:'ollie-simon',frame:{contentWindow:{
 r("handleReplayMessage({source:{},origin:location.origin,data:{type:'sundance-replay-leave'}})");assert.equal(r('!!replaySession'),true,'only the open game may close itself');
 r("replaySession.liftQuest=true;handleReplayMessage({source:replaySession.frame.contentWindow,origin:location.origin,data:{type:'sundance-replay-leave'}})");assert.equal(r('!!replaySession'),true);
 r("replaySession.liftQuest=false;handleReplayMessage({source:replaySession.frame.contentWindow,origin:location.origin,data:{type:'sundance-replay-leave'}})");assert.equal(r('!!replaySession'),false);assert.equal(r('screen'),'world');
+r("replaySession={id:'ski-utah',frame:{contentWindow:{}},panel:{remove(){}},returnTo:close};screen='replay';handleReplayMessage({source:replaySession.frame.contentWindow,origin:location.origin,data:{type:'sundance-replay-leave'}})");assert.equal(r('!!replaySession'),false,'Ski Utah leaves too');
 for(const f of ['ollie-simon/game','rental-sort/game','rj-rescue/game','nacho/game','boot-hill/game','pipeline/game','ski-utah/game','snow-cannon/game','rob-race-lab/game','terrain-park/park','mandan-rhythm/game','snowcat-territory/game','tom-goes-first/js/app'])assert.ok(fs.readFileSync('dist/'+f+'.js','utf8').split('leaveReplayGame()').length>1,f);
 console.log('ski rules ok');process.exit(0);
