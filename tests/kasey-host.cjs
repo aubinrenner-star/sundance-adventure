@@ -77,3 +77,9 @@ console.log('PASS escort boundary, overlapping crew, inappropriate interior, and
  for(let i=0;i<200;i++){const [dx,dy]=[[1,0],[0,-1],[-1,0],[0,1]][Math.floor(i/40)%4];if(!valid(player.x+dx,player.y+dy))continue;player.x+=dx;player.y+=dy;village();const now=read();for(const p of now){const q=before.find(b=>b.id===p.id);if(q)most=Math.max(most,Math.hypot(p.x-q.x,p.y-q.y))}before=now;far=Math.max(far,...now.filter(p=>p.id.startsWith('kq-student')).map(p=>Math.hypot(p.x-player.x,p.y-player.y)))}
  return {crew,count:before.length,most,far}})()`);
 assert.ok(out.crew>=1,'crew present');assert.equal(out.count,out.crew+4);assert.ok(out.most<=2.8,'no follower teleports: '+out.most);assert.ok(out.far<=80,'students stay near Blake: '+out.far);console.log('PASS class and crew glide together',JSON.stringify(out))}
+
+r("var lastChairOptions=null;var SundanceLiftRide={draw:(g,o)=>{lastChairOptions=o}};kaseyQuest={...freshKasey(),stage:1,kids:'escort'};chairView(1000)");
+assert.deepEqual(JSON.parse(r('JSON.stringify(lastChairOptions.studentPassengers)')),['student-1','student-2','student-3','student-4']);
+r("kaseyQuest.kids='done';chairView(1000)");assert.equal(r('lastChairOptions.studentPassengers.length'),0);
+r("kaseyQuest={...freshKasey(),stage:0,kids:'escort'};chairView(1000)");assert.equal(r('lastChairOptions.studentPassengers.length'),0);
+console.log('PASS active escorted class only, four rear passengers, no premature or departed students');

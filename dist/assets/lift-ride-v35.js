@@ -17,6 +17,7 @@ const SundanceLiftRide = (() => {
     cam: load(root + 'cam-seated-rear.png'),
     brett: load(root + 'brett-seated-rear.png'),
     childrenRear: load(root + 'children-seated-rear.png'),
+    studentRear: load(root + 'student-seated-rear-native.png'),
     menRear: load(root + 'men-seated-rear.png'),
     womenRear: load(root + 'women-seated-rear.png'),
     back: load(root + 'chair-frame-back.png'),
@@ -283,6 +284,10 @@ const SundanceLiftRide = (() => {
   }
   // Original approved rear artwork, each source crop registered to its own gear.
   const companionCrops = {
+    'student-1':['studentRear',0,0,32,44,22],
+    'student-2':['studentRear',40,0,31,44,22],
+    'student-3':['studentRear',80,0,31,44,22],
+    'student-4':['studentRear',120,0,31,44,22],
     ollie:['childrenRear',303,260,314,669,22],
     rj:['childrenRear',898,149,350,786,25],
     caleb:['menRear',231,15,377,698,27],
@@ -303,13 +308,13 @@ const SundanceLiftRide = (() => {
     if(cell){const [key,sx,sy,sw,sh,h]=cell,im=assets[key];if(!ready(im))return false;
       const scale=Math.min(h/sh,maxWidth/sw),dw=Math.round(sw*scale),dh=Math.round(sh*scale);
       ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(im,sx,sy,sw,sh,Math.round(cx-dw/2),Math.round(top+(id==='ollie'?40:id==='rj'?42:43)-dh),dw,dh);return true;
+      ctx.drawImage(im,sx,sy,sw,sh,Math.round(cx-dw/2),Math.round(top+(id==='ollie'||id.startsWith('student-')?40:id==='rj'?42:43)-dh),dw,dh);return true;
     }
     // Cam and Brett's existing approved compact rear seats.
     return pic(ctx,assets[id],Math.round(cx-6),top+18,12,22);
   }
   function chairWidth(count){return count<=2?40:count===3?56:72}
-  function seatCenter(cx,width,count,i){return count===1?cx:cx-width/2+10+i*(width-20)/(count-1)}
+  function seatCenter(cx,width,count,i){const margin=count===4?12:10;return count===1?cx:cx-width/2+margin+i*(width-2*margin)/(count-1)}
   function extraChair(ctx,cx,top,ids){
     if(!ids.length||!ready(assets.back)||!ready(assets.front))return;
     const w=chairWidth(ids.length);
@@ -317,15 +322,18 @@ const SundanceLiftRide = (() => {
     ids.forEach((id,i)=>drawPassenger(ctx,id,seatCenter(cx,w,ids.length,i),top,17));
     pic(ctx,assets.front,cx-w/2,top,w,48);
   }
-  function chair(ctx, cx, y, equipped, spriteRenderer, companions) {
+  function chair(ctx, cx, y, equipped, spriteRenderer, companions, classIds=[]) {
     const x = cx - 20, top = Math.round(y);
     const rear = spriteRenderer?.composite?.('n-idle', equipped || {});
     const passengers = companions.filter(passengerReady);
+    const klass=[...new Set(classIds)].filter(id=>/^student-[1-4]$/.test(id)&&passengerReady(id)).slice(0,4);
+    // Keep the supervised class together on the following four-seat chair.
+    if(klass.length)extraChair(ctx,cx,top+55,klass);
     if (passengers.length && ready(assets.back) && ready(assets.front)) {
       const own=passengers.slice(0,3),count=1+own.length,width=chairWidth(count);
       // A following chair carries the remaining visible crew. Any further
       // passengers travel on the next chair, beyond this camera's viewport.
-      extraChair(ctx,cx,top+55,passengers.slice(3,7));
+      if(!klass.length)extraChair(ctx,cx,top+55,passengers.slice(3,7));
       pic(ctx,assets.back,cx-width/2,top,width,48);
       const rider=seatCenter(cx,width,count,0);
       ctx.imageSmoothingEnabled=false;
@@ -382,7 +390,7 @@ const SundanceLiftRide = (() => {
     // Keep exactly the same chair at a fixed viewpoint; the terminal passes
     // behind it as the rider ascends after choosing to stay aboard.
     const bob = (phase.includes('midway') || phase==='summit' || phase==='reds-base' || phase.endsWith('-arrival')) || elapsed===0 || elapsed>=duration ? 0 : Math.round(Math.sin(pose.worldMs / 1000));
-    chair(ctx, 80, pose.chairY + bob, options.equipped, options.spriteRenderer, passengerList(options));
+    chair(ctx, 80, pose.chairY + bob, options.equipped, options.spriteRenderer, passengerList(options), Array.isArray(options.studentPassengers)?options.studentPassengers:[]);
     if (typeof options.dizzyDrawer === 'function') options.dizzyDrawer(80, pose.chairY - 2);
     ctx.restore();
     return true;
