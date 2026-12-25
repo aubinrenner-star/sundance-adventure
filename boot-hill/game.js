@@ -1,4 +1,4 @@
-'use strict';
+'use strict';const leaveReplayGame=()=>{if(typeof location==='undefined'||typeof window==='undefined'||window.parent===window||!/[?&]replay=1(?:&|$)/.test(location.search||''))return false;window.parent.postMessage({type:'sundance-replay-leave'},location.origin);return true};
 const M=BootMaze,$=id=>document.getElementById(id),canvas=$('screen'),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
 // The parent game owns saves, health, currency and its own console controls.
 const withCam=/(?:^|[?&])cam=1(?:&|$)/.test(window.location.search||'');
@@ -19,7 +19,7 @@ const clamp=(a,min,max)=>Math.max(min,Math.min(max,a));
 function reset(newSeed,whole=false){if(whole){level=1;priorCoins=0;priorTime=0}if(newSeed)seed=(Math.imul(seed,1664525)+1013904223)>>>0;state=M.create(seed,withCam,level);camera=0;shown='';panelPhase='';renderOverlay()}
 function advanceStage(){if(state.phase!=='escaped'||level>=M.MAX_LEVEL)return false;priorCoins+=state.collected;priorTime+=state.time;post('sundance-chase-stage',{cleared:level,name:M.STAGES[level-1],mazeCoins:state.collected,totalMazeCoins:priorCoins});level++;reset(true);begin();return true}
 function finalEscape(){if(state.phase!=='escaped'||level!==M.MAX_LEVEL)return false;if(embedded)complete('escaped');else{reset(true,true);begin()}return true}
-function leavePanel(){if(embedded)complete(state.phase==='escaped'&&level===M.MAX_LEVEL?'escaped':'caught');else reset(false,true)}
+function leavePanel(){if(leaveReplayGame())return;if(embedded)complete(state.phase==='escaped'&&level===M.MAX_LEVEL?'escaped':'caught');else reset(false,true)}
 
 function begin(){M.start(state);shown='';renderOverlay()}
 function fmt(t){return Math.floor(t/1000)+'s'}
@@ -74,7 +74,7 @@ function drawLocalMenu(){const o=$('overlay');o.hidden=false;o.innerHTML='<div c
 function closeLocalMenu(){localMenu=false;paused=false;last=performance.now();shown='';renderOverlay()}
 function toggleLocalMenu(){if(embedded)return;if(localMenu){closeLocalMenu();return}if(state.phase==='intro')return;localMenu=true;paused=true;state.held.clear();menuCursor=0;drawLocalMenu()}
 function control(k,down){
- if(!embedded&&localMenu){if(!down)return;if(k==='b'||k==='menu')closeLocalMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawLocalMenu()}else if(k==='a'){if(menuCursor===0)closeLocalMenu();else{localMenu=false;paused=false;reset(true,true);if(menuCursor!==3)begin()}}return}
+ if(!embedded&&localMenu){if(!down)return;if(k==='b'||k==='menu')closeLocalMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawLocalMenu()}else if(k==='a'){if(menuCursor===0)closeLocalMenu();else if(menuCursor===3&&leaveReplayGame())return;else{localMenu=false;paused=false;reset(true,true);if(menuCursor!==3)begin()}}return}
  if(!embedded&&k==='menu'&&down){toggleLocalMenu();return}
  if(paused||sentOutcome)return;
  if(state.phase!=='ride'){

@@ -1,4 +1,4 @@
-'use strict';
+'use strict';const leaveReplayGame=()=>{if(typeof location==='undefined'||typeof window==='undefined'||window.parent===window||!/[?&]replay=1(?:&|$)/.test(location.search||''))return false;window.parent.postMessage({type:'sundance-replay-leave'},location.origin);return true};
 const pipeAudio=(id)=>{try{window.SundanceAudio?.effect?.(id)}catch{}};
 const pipeAudioScene=()=>{try{window.SundanceAudio?.scene?.('pipeline')}catch{}};
 const P=Pipeline,$=id=>document.getElementById(id),canvas=$('screen'),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
@@ -104,10 +104,10 @@ function drawRJPipeline(){
 }
 function ollieCarveX(time){return -.30+.24*Math.sin(time*1.05+.7)}
 function camCarveX(time){return .40+.22*Math.sin(time*.9+.3)}
-const crewRiderPaths={cam:'assets/world/cam.png',brett:'assets/characters/student-motion/brett-glide.png',rob:'assets/characters/standing/rob-standing.png',caleb:'assets/characters/standing/caleb-standing.png',kelsie:'assets/characters/standing/kelsie-glide.png',tom:'assets/characters/standing/tom-standing.png',kasey:'assets/characters/standing/kasey-standing.png',kenzie:'assets/characters/standing/kenzie-standing.png'};
+const crewRiderPaths={ollie:'assets/characters/Ollie-Standing-on-Skis.png',rj:'assets/characters/finale/rj-ride.png',aubin:'assets/characters/finale/aubin-ride.png',cam:'assets/world/cam.png',brett:'assets/characters/student-motion/brett-glide.png',rob:'assets/characters/standing/rob-standing.png',caleb:'assets/characters/standing/caleb-standing.png',kelsie:'assets/characters/standing/kelsie-glide.png',tom:'assets/characters/standing/tom-standing.png',kasey:'assets/characters/standing/kasey-standing.png',kenzie:'assets/characters/standing/kenzie-standing.png'};
 const crewRiderArt={};let crewRiders=[];
 function initCrewRiders(ids){crewRiders=[...new Set((Array.isArray(ids)?ids:[]).filter(id=>typeof id==='string'&&Object.hasOwn(crewRiderPaths,id)))];for(const id of crewRiders)if(!crewRiderArt[id]){const im=new Image();im.src='../'+crewRiderPaths[id];crewRiderArt[id]=im}}
-function drawCrewSprite(id,x,y,h){const im=crewRiderArt[id];if(!im?.complete||!im.naturalWidth)return;const w=Math.max(6,Math.round(h*im.naturalWidth/(im.naturalHeight||h)));g.fillStyle='#bbd6e4';g.fillRect(Math.round(x-w*.45),Math.round(y+1),Math.round(w*.9),2);if(!['cam','brett','kelsie'].includes(id)){g.fillStyle='#22445d';if(id==='caleb'){g.fillRect(Math.round(x-6),Math.round(y-2),4,5);g.fillRect(Math.round(x+2),Math.round(y-2),4,5)}else g.fillRect(Math.round(x-9),Math.round(y-2),18,3)}g.imageSmoothingEnabled=false;g.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h)}
+function drawCrewSprite(id,x,y,h){if(id==='ollie')h=Math.max(10,Math.round(h*.7));else if(id==='rj')h=Math.max(11,Math.round(h*.85));const im=crewRiderArt[id];if(!im?.complete||!im.naturalWidth)return;const w=Math.max(6,Math.round(h*im.naturalWidth/(im.naturalHeight||h)));g.fillStyle='#bbd6e4';g.fillRect(Math.round(x-w*.45),Math.round(y+1),Math.round(w*.9),2);if(!['cam','brett','kelsie','aubin','ollie','rj'].includes(id)){g.fillStyle='#22445d';if(id==='caleb'){g.fillRect(Math.round(x-6),Math.round(y-2),4,5);g.fillRect(Math.round(x+2),Math.round(y-2),4,5)}else g.fillRect(Math.round(x-9),Math.round(y-2),18,3)}g.imageSmoothingEnabled=false;g.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h)}
 function drawCrewPipeline(){if(parentDone||state.phase!=='ride')return;for(let i=crewRiders.length-1;i>=0;i--){const [x,y]=surface([-.72,.72,0][i%3]+.08*Math.sin(state.time*1.7+i),42+Math.floor(i/3)*18);drawCrewSprite(crewRiders[i],x,y,32-Math.floor(i/3)*4)}}
 function drawCamPipeline(){
  drawCrewPipeline();
@@ -179,7 +179,7 @@ function drawMenu(){
  o.innerHTML='<div class="panel"><h1>MENU</h1>'+options.map((label,i)=>'<div class="pick-row '+(menuCursor===i?'current':'')+'">'+(menuCursor===i?'▶ ':'　')+label+'</div>').join('')+'<p class="secondary">A select · B back</p></div>';
 
 }
-function menuAction(i){if(i===0){closeMenu();return}reset();if(i===1)prepare()}
+function menuAction(i){if(i===0){closeMenu();return}if(i===3&&leaveReplayGame())return;reset();if(i===1)prepare()}
 function closeMenu(){menuOpen=false;shown='';state.held.clear();last=performance.now();updatePanel()}
 function toggleMenu(){if(embedded)return;if(['rescue','rescued','exited'].includes(state.phase))return;if(menuOpen){closeMenu();return}if(state.phase==='intro'){updatePanel();return}menuOpen=true;menuCursor=0;state.held.clear();drawMenu()}
 function controlRaw(k,down){

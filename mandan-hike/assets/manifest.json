@@ -152,6 +152,42 @@
         57,
         64
       ]
+    },
+    "carry-skis-idle.png": {
+      "poseIndex": 3,
+      "frame": "idle",
+      "mode": "hike",
+      "board": "skis",
+      "alphaBounds": [
+        10,
+        10,
+        22,
+        56
+      ]
+    },
+    "carry-skis-step-a.png": {
+      "poseIndex": 4,
+      "frame": "step-a",
+      "mode": "hike",
+      "board": "skis",
+      "alphaBounds": [
+        10,
+        11,
+        22,
+        57
+      ]
+    },
+    "carry-skis-step-b.png": {
+      "poseIndex": 5,
+      "frame": "step-b",
+      "mode": "hike",
+      "board": "skis",
+      "alphaBounds": [
+        10,
+        7,
+        22,
+        53
+      ]
     }
   },
   "previewClothing": [

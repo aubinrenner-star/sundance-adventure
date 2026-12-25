@@ -1,6 +1,6 @@
 /* Screens, input and the frame loop. */
 (function () {
-  'use strict';
+  'use strict';const leaveReplayGame=()=>{if(typeof location==='undefined'||typeof window==='undefined'||window.parent===window||!/[?&]replay=1(?:&|$)/.test(location.search||''))return false;window.parent.postMessage({type:'sundance-replay-leave'},location.origin);return true};
   const T = window.TGF;
   // Inside the main game the parent's buttons drive this page and hear the result.
   const embedded = /[?&]embedded=1/.test(location.search) && window.parent !== window;
@@ -118,7 +118,7 @@
     else if (cmd === 'retry') load(levelIndex);
     else if (cmd === 'next') load(session.level);
     else if (cmd === 'title') { practice = false; setMode('title'); }
-    else if (cmd === 'quit') { session.quit(); setMode('closed'); if (embedded) hostDone('quit'); }
+    else if (cmd === 'quit') { if(leaveReplayGame())return; session.quit(); setMode('closed'); if (embedded) hostDone('quit'); }
     else if (cmd === 'again') { if (embedded && session.done && session.result.success) hostDone('rescued'); else newSession(); }
   }
   function setMode(m) { mode = m; releaseAll(); acc = 0; show(); }

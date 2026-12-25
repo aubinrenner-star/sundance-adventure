@@ -231,8 +231,8 @@ function kenzieWorldEntities(list){
  return out;
 }
 const kenzieArt={};
-if(typeof Image!=='undefined')for(const [id,file] of Object.entries({kenzie:'kenzie-standing.png',tom:'tom-standing.png',kasey:'kasey-standing.png',caleb:'caleb-standing.png',brett:'brett.png',cam:'cam.png',rob:'rob-standing.png',kelsie:'kelsie-standing.png'})){kenzieArt[id]=new Image();kenzieArt[id].src='assets/characters/standing/'+file}
-function drawKenzieActor(p){const id=p.type==='kenzie'?'kenzie':p.who,art=kenzieArt[id];if(!readyImage(art))return;const h=30,w=Math.round(h*art.naturalWidth/art.naturalHeight);ctx.imageSmoothingEnabled=false;ctx.drawImage(art,Math.round(p.x-w/2),Math.round(p.y-h),w,h)}
+if(typeof Image!=='undefined')for(const [id,file] of Object.entries({ollie:'Ollie-Standing-No-Skis.png',rj:'RJ-Standing-No-Skis.png',aubin:'aubin-standing-native.png',kenzie:'kenzie-standing.png',tom:'tom-standing.png',kasey:'kasey-standing.png',caleb:'caleb-standing.png',brett:'brett.png',cam:'cam.png',rob:'rob-standing.png',kelsie:'kelsie-standing.png'})){kenzieArt[id]=new Image();kenzieArt[id].src='assets/characters/standing/'+file}
+function drawKenzieActor(p){const id=p.type==='kenzie'?'kenzie':p.who,art=kenzieArt[id];if(!readyImage(art))return;const h=id==='ollie'?23:id==='rj'?28:30,w=Math.round(h*art.naturalWidth/art.naturalHeight);ctx.imageSmoothingEnabled=false;ctx.drawImage(art,Math.round(p.x-w/2),Math.round(p.y-h),w,h)}
 
 // --- Calendar ---
 function openKenzieCalendar(){if(kenzieQuest.stage!==1||kenzieMissing().length)return false;screen='kcal';cursor=0;return true}

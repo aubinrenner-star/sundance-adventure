@@ -95,6 +95,7 @@ const sundanceDialogueRows=Object.freeze({
   "ipod.noHeadphones": "Oh, darn. No headphones.",
   "outfit.aubin": "Blake. It’s December. Put some pants on.",
   "outfit.kelly": "Staff pass? Check. Staff pants? Apparently not.",
+  "outfit.kelly.noPass": "Staff pass? Staff pants? Apparently not.",
   "outfit.brett": "Honey, this is Sundance, not a runway.",
   "outfit.rob": "Bold strategy, dude.",
   "outfit.tom": "I’ll go first. You go get dressed.",
