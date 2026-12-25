@@ -45,7 +45,7 @@ setup('midway','stampede',true);halfway();r('responses[0].action()');assert.equa
 r('saveWritesPaused=true');assert.equal(bank(),false);assert.equal(r('ollieShadowStage()'),1);assert.equal(r('ollieCompanion'),true);
 r('saveWritesPaused=false');assert.equal(bank(),true);assert.equal(status(),'Completed');assert.equal(r('ollieCompanion'),false);assert.equal(bank(),false);
 p=boot();r=p.run;assert.equal(status(),'Completed','reload from results cannot lose outing credit');
-for(const [area,trail] of [['jakesUpper','maverick'],['flatheadUpper','juniors'],['raySummit','outlaw']]){
+for(const [area,trail] of [['jakesUpper','maverick'],['flatheadUpper','amys-ridge'],['raySummit','outlaw']]){
  setup(area,trail);halfway();r('responses[1].action()');assert.equal(bank(),true);assert.equal(status(),'Active');assert.equal(r('ollieShadowStage()'),4);assert.equal(r('foundItems.ollieTag'),1);r('leaveDownhill();close();enter("cafe",85,148);ollieCafeTalk()');assert.ok(r("responses.some(q=>q.label==='Shadow Tag')"));
  r("responses.find(q=>q.label==='Shadow Tag').action()");playTag('quit');assert.equal(status(),'Active');r("close();ollieCafeTalk();responses.find(q=>q.label==='Shadow Tag').action()");playTag('win');assert.equal(status(),'Completed');assert.equal(r('finishOllieTag()'),false);
 }
