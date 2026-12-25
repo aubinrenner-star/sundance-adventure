@@ -1,8 +1,10 @@
 # Change history
-- Build 273: simplified title and menu, safe load/recovery, Ollie outing and halfway Shadow Tag, route/shop/quest and Creekside corrections.
-- Build 272: missing minigame music hooks and offline asset precache.
-- Build 271: new animated title and playtest/audio/visual repairs; preserve original B behavior.
-- Build 270: migrated trick reward priorities for Tom and Kelsie.
+- Build 305 candidate (not deployed): release audit merge. Ollie run credit, skis on every trail, Grizzly replay, readable shop text, Brett challenge setup, gear-swap directions, repaired browser tests. See docs/RELEASE-AUDIT-305.md.
+- Build 274: scripted Far East ridge cliff tumble, powder and safe continuation; supplied audio and new Ollie halfway prompt compatibility.
+- Build 273: simplified title and menu interactions with safe recovery; Ollie outing and halfway Shadow Tag as separate quests; route, shop, quest feedback and Creekside door repairs.
+- Build 272: Tom Goes First and Shadow Tag scene music hooks, complete Ski Utah and Carve Runner offline precache; existing approved music retained.
+- Build 271: Sundance: One More Run animated title and menu; Claude playtest, audio and visual fixes; old B dialogue behavior retained; no save reset or new music.
+- Build 270: migrated Tom and Kelsie missing trick lessons take priority over optional companion menus.
 - Build 183: Carve Runner review uses canonical Game Boy frame, snow textures and actual game sprites; draft hazard pixels for art approval.
 - Build 182: Carve Runner v2 review (true corners, skids, jumps, hazards) and Claude Phase 4 frame/Gin failure recovery.
 - Build 181: simplify avalanche review to continuous obstacle-dodging descent, three increasingly difficult slopes.
@@ -202,27 +204,41 @@
 ## Build 175 — legacy-link save protection, Flathead
 Four old demo aliases no longer launch outdated save-clearing scripts. Service-worker route guards drop stale reset flags; the intentional new-game recovery workflow remains. Corrected Flathead ride label and automatic terminal unload. Added regression coverage and independently reproduced/retested in browser with disposable fixtures.
 
-## Builds 274–279
-- Far East cliff event, sunset crew finale and isolated preview.
-- Boot loaner recovery, supplied audio minor trigger and volume fixes, iPod missing-track listing links.
-- Coffee/thermos/flask and Rob/Tom sipping sprites, reusable containers, safer sharing, and Mountain Mastery Stats.
-- Cam descent resume and Coffee with Tom encounter with related focused regression tests.
+## Build 275 — One More Run
+- Optional sunset crew finale via the authentic Navajo–Outlaw–Stampede–Ray’s Run path, credits, persistent completion, postgame and isolated playable preview.
+- Borrow sold snowboard boots in the locker; restore loaner state after reload. Adjust two supplied SFX volumes; map existing title cues to finale and credits.
 
-## Builds 280–281
-- Manual playing-card handoff and character replies, one-time Gin Rummy unlock.
-- iPod shortcuts, opt-in shuffle, minigame cue handover, position/pause persistence, and verified local file installer. Actual recordings remain private.
+## Build276 — iPod store preview links
+All registered songs with unavailable files open safe Apple track links (or precise song search) in a separate tab. Supplied audio and gameplay settings are preserved.
 
-## Build 282
-Complete privately supplied iPod collection. No gameplay changes; public source retains metadata only.
+## Build277 — coffee and thermos gestures
+Coffee, coffee with Baileys, and reusable thermos all animate using the original equipped outfit. Existing coffee consumption, Kasey clue and heal/save rules preserved.
 
+## Build278 — companion drinks and Mountain Mastery
+Approved Rob/Tom hold and sip poses, coffee sharing, reusable flask/thermos mechanics, liquor child guards, safe transactions, and four-tab read-only Stats menu. Kept newer cliff and finale implementation.
 
-## Build 283 — Finale group photo and Dottie's sled
-The approved 13-character group portrait appears on the first credits page. Dottie has a finale-only sled sprite; the existing route, requirements, completion and save schema are unchanged. Finale RAF, legacy saves, offline precache and audio regressions passed. The private preview preserves all 83 local audio files; no commercial recordings are included in this repository. Physical iPhone testing remains open.
+## Build279 — Cam resume and Coffee with Tom
+Restore safe ride continuation after interrupted hike descent, share coffee/cocoa and Baileys, animate the coffee-with-Tom scene with original sprites, preserve quest rewards, safe save and child safeguards.
 
+## Build280 — playing cards from the Bag
+Direct contextual handoff to Aubin in Creekside or Owl Bar, one-time Gin Rummy unlock, nonconsuming replies from other characters, and safe handling during Aubin's walk. Retained existing conversation route, purchase restrictions, save safeguards and all follower behavior.
 
-## Build 284 — cinematic finale and legible icons
-Approved 26-page finale and 26 on-run dialogue beats, sunset, authentic on-snowboard/ski sprite crops, Dottie sled, group Polaroid and approved epilogue integrated. 36 separate gear/souvenir/underwear icon PNGs prevent adjacent-sheet bleed; 36px Bag icons, improved breakfast and white sleeve icons, stronger mogul contrast. Finale and save/legacy/offline/audio/shop regression checks passed; browser preview checked the ending and starting ride. All 83 user-supplied private audio files preserved; no commercial music in public Git. Save recovery and skier escape patches pending separate integration.
+## Build281 — iPod local library and shuffle
+Add iPod menu shortcut, downhill pause access and opt-in shuffle with minigame cue handover and restoration. Installed tracks come only from privately supplied local files, unavailable entries remain external store listings. Preserve call-safe, pause and ordinary game audio controls.
 
+## Build282 — complete iPod collection
+All 83 privately supplied recordings installed, without changing gameplay or publishing music files to GitHub.
 
-## Build 285 — recovery and navigation
-User-approved Load Saved Game / New Game / Options title menu; active save, named saves, both autosaves and recovery backups accessible. Transactional malformed-save recovery, quota rollback, wall escape. Animated downhill lift rides (Ray's summit and Midway, Red's, Jake's, Flathead + Red's base return), no invented walking routes or skier teleport. Who's Missing finale readiness checklist. Approved Polaroid icon/name; full camera functionality still pending. Bounded iPod error retry, online recovery, explicit stop and repeat-off rest; current music and private 83 recordings unchanged. Browser verified actual QA save load, tests title-paths, save-recovery, lift-down, finale-cinematic, audio-engine, audio-280, legacy/offline and shop pass. No commercial audio in GitHub.
+## Build 283 — finale family photo and sled
+Approved 13-character group portrait appears on the first credits page. Dottie rides a red sled in the finale only; crew composition and reward-free route remain intact. No save schema changes. Full finale RAF, saved-state, legacy aliases, offline precache and audio regressions pass. All 83 private iPod tracks retained, excluded from public Git.
+
+## Build 284 — cinematic finale and optical item icons
+Integrated approved expanded sunset ride, 26 dialogue beats and 26 ending pages with bittersweet epilogue. Actual on-board/ski art extracted from approved follower motion sheets; Dottie uses approved sled, final Polaroids use approved 13-person group. Preserved completion and save schema, original B return, no teleport. Isolated 36 separate transparent gear/souvenir/underwear PNGs to prevent adjacent artwork in wide shop cells; new egg breakfast and high-contrast white long-sleeve Bag icon, stronger regular-run mogul shading. No economy or inventory changes.
+
+## Build 285 — save recovery, real lift descents and title load menu
+New user-approved Load Saved Game / New Game / Options menu. Last active game, named saves, both autosaves and recoverable backups remain accessible, without title deletion. Malformed save recoveries archive exact original bytes, restore good autosaves transactionally, and pause writes if quota fails; stuck locations get walkable recovery without destroying existing state. Ray’s summit/midway, Red’s, Jake’s and Flathead now have animated chair descents without gear/pass; Red’s base return works. Existing verified ski route access expanded. No invented walkouts; lower-base no-gear escape remains open. Finale missing-outing checklist, approved Polaroid camera icon/name (camera feature not coded yet), bounded iPod retry/recovery and explicit stop preserved. Existing title art/music and all 83 recordings retained. Actual browser title/load QA plus focused save, gear, lift, finale, audio, legacy and offline regressions passed.
+
+### Build 304
+- Prevent Cam hike completion from advancing to a descent when quest-state save fails; safe origin and retry preserved.
+- iPod title label cleanup and cache refresh, with all-library UI coverage.
+- Connected deep-mountain quest victory regressions from actual minigame inputs through real host rewards.
