@@ -21,7 +21,7 @@ const wait=ms=>new Promise(f=>setTimeout(f,ms));
  if(await run('titleSplash')){await press('a');await choose('New Game');assert.equal(await run('screen'),'dress')}
  await run("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');equipped.board=true;equipped.bindings=true;equipped.jacket=true;saveGear();coins=21;saveProgress();close()");
  // Menu order, pause, cursor memory
- await press('m');assert.deepEqual(await run('mainItems'),['Bag','Quest Log','Trick Log','Map','Save Game','Load Game','Options','Return to Title','Replay Minigames','Riding Crew']);await shot('02-menu');
+ await press('m');assert.deepEqual(await run('mainItems'),['Bag','Quest Log','Trick Log','Stats','Map','Save Game','Load Game','Options','Return to Title','Replay Minigames','Riding Crew']);await shot('02-menu');
  const at=await run('[player.x,player.y]');await run("setHeld('hold','d')");await wait(300);await run("release('hold')");assert.deepEqual(await run('[player.x,player.y]'),at,'menu pauses walking');
  await run('cursor=0');
  // Save with D-pad only, two slots, overwrite cancel, delete cancel and confirm

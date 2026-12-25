@@ -112,5 +112,5 @@ function drawTomBoard(p){if(readyImage(tomBoardArt)){ctx.imageSmoothingEnabled=f
 function tomQuestRows(){
  const q=tomQuest;if(!q.stage)return [];const done=q.stage===3,has=q.stage>=2||ownsIpod();
  const checklist=[['Find Tom’s iPod.',has],['Return the iPod to Tom.',q.stage>=2],['Ride with Tom.',q.rode],['Complete Tom Goes First.',done]].map(([label,d])=>({label,done:!!(done||d)}));
- return [{giver:'Tom',title:TOM_TITLE,desc:done?'Tom gave you the iPod and a Jib Saw.':q.stage===2?'The iPod is yours. Ride with Tom.':has?'Return the iPod to Tom.':'Find Tom’s missing iPod.',requirement:done?'Five levels survived':q.stage===2?'Ride with Tom':'Pipeline or Terrain Park',reward:'Rossignol Jib Saw',status:done?'Completed':'Active',checklist,columns:1,hint:''}];
+ return [{giver:'Tom',title:TOM_TITLE,desc:done?'Tom gave you the iPod and a Jib Saw.':q.stage===2?'The iPod is yours. Ride with Tom.':has?'Return the iPod to Tom.':'Find Tom’s missing iPod.',requirement:done?'Five levels survived':q.stage===2?'Ride with Tom':'Pipeline or Terrain Park',reward:'Rossignol Jib Saw · Indy Grab',status:done?'Completed':'Active',checklist,columns:1,hint:''}];
 }

@@ -201,3 +201,9 @@
 
 ## Build 175 — legacy-link save protection, Flathead
 Four old demo aliases no longer launch outdated save-clearing scripts. Service-worker route guards drop stale reset flags; the intentional new-game recovery workflow remains. Corrected Flathead ride label and automatic terminal unload. Added regression coverage and independently reproduced/retested in browser with disposable fixtures.
+
+## Builds 274–279
+- Far East cliff event, sunset crew finale and isolated preview.
+- Boot loaner recovery, supplied audio minor trigger and volume fixes, iPod missing-track listing links.
+- Coffee/thermos/flask and Rob/Tom sipping sprites, reusable containers, safer sharing, and Mountain Mastery Stats.
+- Cam descent resume and Coffee with Tom encounter with related focused regression tests.

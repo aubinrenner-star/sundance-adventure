@@ -61,3 +61,36 @@ assert.equal(r('foundItems.aubinOwlCheers'),undefined);assert.equal(r('baileysUn
 r('aubinCheers()');assert.equal(r('foundItems.aubinOwlCheers'),true);assert.equal(r('woozy()'),true);assert.equal(r('drinkAnimation.kind'),'beer');assert.equal(r('food.beer'),undefined);assert.equal(r('coins'),11);
 const beforeToast=r('baileysUntil');r('close();aubinCheers()');assert.equal(r('baileysUntil'),beforeToast);assert.equal(r('drinkAnimation'),null);
 console.log('PASS all five approved drinks and two legacy drinks animate with distinct props; Aubin toast consumes in place, persists only after safe save, and never duplicates');
+
+r("close();enter('deliInterior',128,150);health=3;food.deli_coffee=3;player.facing='r';snackOffer(inventory().find(i=>i.id==='deli_coffee'));select()");
+assert.equal(r('drinkAnimation.kind'),'deli_coffee');assert.equal(r('food.deli_coffee'),2);assert.equal(r('health'),4);
+r("close();purchased['gift-thermos']=true;basis['gift-thermos']=5");
+assert.ok(r("itemActionRows(inventory().find(i=>i.id==='gift-thermos')).includes('Fill with coffee')"));
+assert.equal(r('fillThermos()'),true);assert.equal(r('food.deli_coffee'),1);assert.equal(r("foundItems.thermos"),'coffee');
+r("close();drinkThermos()");
+assert.equal(r('drinkAnimation.kind'),'gift-thermos');assert.equal(r('food.deli_coffee'),1);assert.equal(r('health'),5);assert.equal(r('ownsThermos()'),true);
+r("close();fillThermos()");failProgress=true;r('drinkThermos()');failProgress=false;
+assert.equal(r('foundItems.thermos'),'coffee');assert.equal(r('drinkAnimation'),null);assert.equal(r('ownsThermos()'),true);
+r("close();foundItems.baileys=true;spikeThermos();close();drinkThermos()");
+assert.equal(r('drinkAnimation.kind'),'gift-thermos');assert.equal(r('foundItems.thermos'),undefined);assert.equal(r('ownsThermos()'),true);
+r("close();food.deli_coffee=1;mixCoffee();select()");
+assert.equal(r('drinkAnimation.kind'),'deli_coffee');assert.equal(r('food.deli_coffee'),undefined);
+r("close();drinkThermos()");assert.equal(r('drinkAnimation'),null);assert.equal(r('food.deli_coffee'),undefined);
+for(const id of ['deli_coffee','gift-thermos'])for(const up of [false,true]){const file='dist/assets/characters/drink-v2/drink-'+id+'-'+(up?'up':'down')+'.png';assert.ok(fs.existsSync(file));drawCalls=[];assert.ok(r("SundanceSprites.drinkComposite('"+id+"',"+up+",{jacket:true,gloves:true,helmet:true,pants:true})"))}
+console.log('PASS coffee and reusable thermos sip, fill/spike/drink, heal, optional Baileys cup, empty bottle and failed-save rollback');
+r("close();enter('landmarks',170,200);tomQuest.stage=3;robTailgateState=3;foundItems.crewIds=['tom','rob'];food.deli_coffee=2;foundItems.baileys=true;purchased['gift-flask']=true");
+assert.deepEqual(JSON.parse(r('JSON.stringify(coffeeFriends())')),['tom','rob']);
+r("shareCoffee();responses.find(q=>q.label==='Tom').action()");assert.equal(r('food.deli_coffee'),1);assert.equal(r('friendDrinkAnimation.id'),'tom');assert.equal(r('friendDrinkAnimation.kind'),'coffee');
+assert.equal(r('friendDrinkPhase().frame'),'hold');now+=150;assert.equal(r('friendDrinkPhase().frame'),'sip');now+=500;assert.equal(r('friendDrinkPhase()'),null);
+r("close();shareFriendBottle();responses.find(q=>q.label==='Tom').action()");assert.equal(r('friendDrinkAnimation.kind'),'liquor');
+r("close();shareFlask();responses.find(q=>q.label==='Rob').action()");assert.equal(r('friendDrinkAnimation.id'),'rob');assert.equal(r('friendDrinkAnimation.kind'),'flask');
+drawCalls=[];assert.equal(r("drawFriendDrink({type:'crew',who:'rob',x:160,y:200})"),true);assert.ok(drawCalls.some(a=>a[0]?.url?.includes('rob-flask-hold.png')));
+r("close();ollieWormStage=4;ollieCompanion=true;shareFlask()");assert.equal(r('friendDrinkAnimation'),null);assert.match(r("dialogue.join(' ')"),/kid watching/);
+console.log('PASS both friends have timed native coffee/bottle/flask poses, render at real actors, and child guard stops liquor');
+
+r("close();ollieCompanion=false;ollieWormStage=0;foundItems.baileys=false;food.deli_coffee=1;health=3;coffeeWithTom('cup')");
+assert.equal(r('food.deli_coffee'),undefined);assert.equal(r('health'),4);assert.equal(r('drinkAnimation.kind'),'deli_coffee');assert.equal(r('friendDrinkAnimation.id'),'tom');assert.equal(r('friendDrinkAnimation.kind'),'coffee');
+r("close();foundItems.baileys=true;foundItems.thermos='coffee';coffeeWithTom('thermos');responses.find(q=>q.label==='Add Baileys').action()");
+assert.equal(r('foundItems.thermos'),undefined);assert.equal(r('drinkAnimation.kind'),'gift-thermos');assert.equal(r('friendDrinkAnimation.id'),'tom');
+r("close();foundItems.thermos='baileys';ollieWormStage=4;ollieCompanion=true;coffeeWithTom('thermos')");assert.equal(r('foundItems.thermos'),'baileys');assert.equal(r('friendDrinkAnimation'),null);assert.match(r("dialogue.join(' ')"),/kid watching/);
+console.log('PASS Coffee with Tom plain and spiked, correct simultaneous props, child block preserves drink');

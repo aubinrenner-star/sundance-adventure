@@ -26,10 +26,10 @@ P.setup({api:()=>audio,headphones:()=>phones,complain:()=>complaints++,volume:v=
 const pick=label=>{const i=P.rows().findIndex(r=>r.label.startsWith(label));assert.ok(i>=0,label);P.scroll(-99);P.scroll(i);P.input('a')};
 assert.deepEqual(P.rows().map(r=>r.label),['Music','Shuffle Songs','Settings']);
 pick('Music');assert.deepEqual(P.rows().map(r=>r.label),['Playlists','Artists','Albums','All Songs','Friends’ Favorites','My Favorites']);
-pick('All Songs');assert.deepEqual(P.rows().map(r=>r.label),['A','B (no file)'],'whole library shows without headphones');
+pick('All Songs');assert.deepEqual(P.rows().map(r=>r.label),['A','B (preview)'],'whole library shows without headphones');
 pick('A');assert.equal(complaints,1);assert.deepEqual(calls,[],'nothing plays without headphones');
 P.input('play');assert.equal(complaints,2);assert.deepEqual(calls,[]);
-pick('B');assert.equal(complaints,3);phones=true;pick('B');assert.match(P.html(),/hasn|isn’t added/);
+pick('B');assert.equal(complaints,3);phones=true;pick('B');assert.equal(P.state().menu,'store');assert.match(P.html(),/Open song preview/);assert.match(P.html(),/https:\/\/music.apple.com\/us\/search\?term=B%20Two/);assert.deepEqual(calls,[]);const opened=[];globalThis.open=(...args)=>opened.push(args);P.input('a');delete globalThis.open;assert.deepEqual(opened,[['https://music.apple.com/us/search?term=B%20Two','_blank','noopener,noreferrer']]);assert.deepEqual(calls,[]);const hits=[{kind:'song',trackName:'B',artistName:'Not Two',trackViewUrl:'https://music.apple.com/us/song/123'},{kind:'song',trackName:'B',artistName:'Two',trackViewUrl:'https://music.apple.com/us/song/456'}];assert.equal(P.matchStoreTrack(tracks[1],hits),hits[1]);assert.equal(P.matchStoreTrack(tracks[1],[{...hits[1],trackViewUrl:'https://evil.example/song'}]),null);P.input('b');
 phones=true;pick('A');assert.deepEqual(calls,['list all','play a']);assert.equal(P.state().menu,'now');
 P.scroll(1);assert.equal(vol,.55);P.input('a');P.scroll(2);assert.equal(calls.at(-1),'seek 20');P.input('a');P.scroll(1);assert.deepEqual(st.favorites,['a']);P.scroll(1);assert.deepEqual(st.favorites,['a']);P.scroll(-1);assert.deepEqual(st.favorites,[]);
 P.input('play');assert.equal(st.paused,true);

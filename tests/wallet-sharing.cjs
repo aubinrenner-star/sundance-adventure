@@ -24,11 +24,11 @@ r("close();enter('owlInterior',97,84);player.facing='u'");assert.equal(r('neares
 r('talk(nearest())');assert.match(r("dialogue.join(' ')"),/bullet hole/);
 // snacks and flask
 r("close();enter('landmarks',152,200);food.cookie=2;purchased['gift-flask']=true;foundItems.baileys=true;saveProgress()");
-assert.ok(!rows('cookie').includes('Share snack'),'nobody to share with');assert.deepEqual(rows('gift-flask'),[]);
-r("ollieWormStage=4;ollieCompanion=true");assert.ok(rows('cookie').includes('Share snack'));assert.deepEqual(rows('gift-flask'),[],'never a child');
+assert.ok(!rows('cookie').includes('Share snack'),'nobody to share with');assert.ok(!rows('gift-flask').includes('Share flask'));
+r("ollieWormStage=4;ollieCompanion=true");assert.ok(rows('cookie').includes('Share snack'));assert.ok(!rows('gift-flask').includes('Share flask'),'never a child');
 use('cookie','Share snack');assert.equal(r('food.cookie'),1);
 r("close();snackOffer(inventory().find(x=>x.id==='cookie'))");assert.ok(r("responses.some(x=>x.label==='Share snack')"));r("close();saveWritesPaused=true");use('cookie','Share snack');assert.equal(r('food.cookie'),1,'failed save keeps snack');r("saveWritesPaused=false;close()");
-r("brettIsFollowing=()=>true");assert.deepEqual(rows('gift-flask'),['Share flask']);use('gift-flask','Share flask');assert.match(r("dialogue.join(' ')"),/Brett/);assert.doesNotMatch(r("JSON.stringify(dialogue)"),/Ollie/);
+r("brettIsFollowing=()=>true");use('gift-flask','Share flask');assert.match(r("dialogue.join(' ')"),/kid watching/,'blocked while Ollie tags along');r('close();ollieCompanion=false;ollieWormStage=0');assert.deepEqual(rows('gift-flask'),['Take a sip','Share flask']);use('gift-flask','Share flask');assert.match(r("dialogue.join(' ')"),/Brett/);assert.doesNotMatch(r("JSON.stringify(dialogue)"),/Ollie/);
 r("close();brettIsFollowing=()=>false;kelsieIsFollowing=()=>true");use('gift-flask','Share flask');assert.doesNotMatch(r("dialogue.join(' ')"),/top up/,'existing refusals kept');
 // coffee
 r("close();kelsieIsFollowing=()=>false;food.deli_coffee=2;health=1;baileysUntil=0;saveProgress()");assert.deepEqual(rows('deli_coffee'),['Drink','Add Baileys']);

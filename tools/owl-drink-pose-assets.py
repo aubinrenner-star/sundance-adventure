@@ -10,11 +10,12 @@ from PIL import Image
 assets = Path("dist/assets")
 dest = assets / "characters/drink-v2"
 for kind in ["owl_red", "owl_tequila_sunrise", "owl_gin_tonic", "owl_tom_collins",
-             "owl_whiskey_ginger", "owl_ginger_ale"]:
+             "owl_whiskey_ginger", "owl_ginger_ale", "deli_coffee", "gift-thermos", "gift-flask"]:
     prop = Image.open(assets / "items" / f"{kind}.png").convert("RGBA")
     prop = prop.crop(prop.getbbox())
-    width = max(7, min(round(prop.width * 15 / prop.height), 13))
-    prop = prop.resize((width, 15), Image.Resampling.NEAREST)
+    height = 19 if kind == "gift-thermos" else 15
+    width = max(7, min(round(prop.width * height / prop.height), 13))
+    prop = prop.resize((width, height), Image.Resampling.NEAREST)
     down = Image.new("RGBA", (64, 64))
     down.alpha_composite(prop, (39, 25))
     down.save(dest / f"drink-{kind}-down.png")
