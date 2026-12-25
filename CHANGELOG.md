@@ -1,3 +1,8 @@
+## Build 328 — sharp ending
+- Everyone in the ending is drawn at whole-number pixel scale, so no sprite is stretched or smoothed. Aubin, RJ and Ollie use their detailed approved art and turn toward Blake.
+- Ending and One More Run dialogue uses the game's own box with the name tag.
+- Art that is still loading is never remembered as a blank, so nobody can go missing from the picture.
+
 ## Build 327 — collecting the crew
 - One More Run now needs all eleven friends and family riding with Blake. The banner and Quest Log say to get everybody together, without naming who or where.
 - Whichever quest is last, everyone can be found and invited: Aubin no longer needs a Gin Rummy win first, and RJ cannot go missing if his goodbye was skipped.

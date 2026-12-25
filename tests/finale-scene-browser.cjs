@@ -14,6 +14,8 @@ const root=path.join(__dirname,'..','dist'),types={'.html':'text/html','.js':'te
    assert.equal(await page.evaluate(()=>screen+':'+finaleCreditPage),'finale-credits:'+i);
    assert.equal(await page.locator('.fs').count(),1,'page '+i+' renders');
    assert.equal(await page.locator('.fs img').evaluateAll(a=>a.every(im=>im.complete&&im.naturalWidth>0)),true,'page '+i+' art');
+   if(await page.evaluate(()=>FinaleScene.PAGES[finaleCreditPage].kind==='talk')){assert.equal(await page.locator('.fs .panel.dialogue.named .speaker').count(),1,'page '+i+' uses the game dialogue box and name tag');
+    assert.deepEqual(await page.evaluate(()=>{const p=document.querySelector('.fs .panel.dialogue p'),b=p.parentElement,im=document.querySelector('.fs-scene'),w=document.querySelector('.screen').clientWidth;return [p.getBoundingClientRect().bottom<=b.getBoundingClientRect().bottom,im.naturalWidth===Math.round(w*devicePixelRatio)]}),[true,true],'page '+i+' text fits and the picture matches the screen pixel for pixel')}
    await page.locator('#a').tap();
   }
   await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>screen+':'+area),'world:schoolApproach');
