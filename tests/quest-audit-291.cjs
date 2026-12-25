@@ -59,3 +59,13 @@ assert.equal(r('area'),'chair');
 assert.equal(r('camTripState'),'riding');
 assert.equal(r('chairCompanion.id'),'cam');
 console.log('PASS Cam direct boarding respects lift operator lock and trip-save rollback.');
+
+// Reverse QA: after Caleb's target run, his old walking sprite remains cached.
+// Low-health warnings must use actual current companion state, not that cache.
+r("close();camTripState='none';kelsieOuting=0;brettQuest.phase='complete';ollieCompanion=false;foundItems.crewIds=[];calebRide={trail:'jamies',phase:'completed',finish:{area:'flatheadLower',x:229,y:116}};calebFollower={area:'redsSummit',x:220,y:112};enter('raySummit',220,117);health=2;camAidCharges=3;close();launchDownhill('','beyond-edge')");
+assert.equal(r('followerName()'),'','Caleb is no longer accompanying Blake');
+assert.equal(r('responses[0].label'),'Ride anyway','no phantom aid offer');
+r("close();calebRide={trail:'jamies',phase:'following',finish:null};calebFollower=null;launchDownhill('','beyond-edge')");
+assert.equal(r('followerName()'),'Caleb','a valid escort works even before rendering/loading sprite');
+assert.equal(r('responses[0].label'),'Yeah, probably a good idea.');
+console.log('PASS low-health aid is based on current escort state, not stale render state.');

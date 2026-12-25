@@ -220,3 +220,6 @@ Finale dialogue gathering now shows the approved crew on the summit instead of i
 
 ## Build 301 — reverse QA candidate
 Kasey student escort placement avoids map boundaries and other companions, waits outside interiors, retains the escort until Kelly/Dani return. Cam can no longer bypass a locked Ray’s lift via quest dialogue, and a failed trip save prevents boarding and preserves quest state. Real browser Grizzly alternate route, failed Snake/retry/return, escort detour/drop-off, Cam lift and Mandan rest/leave, Kenzie wrong/right date verified. See QA.md. Preserve published 299 until final integrated regression and restoration of all 83 private user-provided recordings.
+
+## Build 302 — reverse QA candidate
+Correct Jake’s mid-load ride name; use actual persistent companion state for aid offers (no phantom Caleb following after completion). Verified live Jake’s, Red’s and Flathead routes, Maverick park failure/continue, low-health warning/abort and Wonder Boy avalanche pause/failure/return. All 13 unique downhill terminal destinations mapped to valid terrain. See QA.md. No production deployment or audio edits.

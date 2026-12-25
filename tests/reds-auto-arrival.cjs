@@ -42,3 +42,24 @@ const walk=JSON.parse(r(`JSON.stringify((()=>{const start=[Math.round(player.x),
 for(const [x,y] of walk)r(`move(${x}-player.x,${y}-player.y,Math.hypot(${x}-player.x,${y}-player.y)/.63)`);
 assert.equal(r('nearest().type'),'mountainLiftie');r("select();for(let i=0;i<8&&screen==='dialog';i++)select()");assert.ok(r("responses.some(x=>x.label==='Board lift')"));r("responses.find(x=>x.label==='Board lift').action()");assert.match(r('dialogue[0]'),/pass is valid/);assert.equal(r('wornPass'),'');r("responses.find(x=>x.label==='Equip pass and board').action()");assert.equal(r('wornPass'),'pass');assert.equal(r('chairPhase'),'reds-up');assert.equal(r('area'),'chair');
 console.log('PASS Ray back arrival with both legacy/optional choice, Red’s base timed unload and double reload, companion cleanup, reachable liftie and pass assist');
+
+// Reverse QA: the actual mid-load boarding phase has its own station label.
+r("close();enter('jakesLower',224,98);wornPass='pass';camTripState='none';mountainLiftTalk('jakes-mid');for(let i=0;i<8&&screen==='dialog';i++)select()");
+assert.ok(r("responses.some(x=>x.label==='Board lift')"));
+r("responses.find(x=>x.label==='Board lift').action();render()");
+assert.equal(r('chairPhase'),'jakes-mid-up');
+assert.match(r('hint.textContent'),/Jake’s Mid-load.*Riding uphill/);
+assert.ok(!r('hint.textContent').includes('Ray’s'));
+console.log('PASS distinct Jake’s mid-load ride label.');
+
+// Validate every unique shipped downhill destination against the actual map collision.
+// Some terminal positions are explicit (including the alternative branch returns).
+const endpoints=JSON.parse(r("JSON.stringify([...new Map(Object.values(SUNDANCE_TRAIL_ROUTES_V35).flatMap(route=>route.segments).filter(s=>s.destination).map(s=>[s.id,s.destination])).entries()])"));
+for(const [id,destination] of endpoints){
+ const point=JSON.parse(r("JSON.stringify(mountainDestination("+JSON.stringify(destination)+","+JSON.stringify(id)+"))"));
+ assert.ok(point?.area,id+' has a real destination');
+ r("enter("+JSON.stringify(point.area)+","+point.x+","+point.y+");close()");
+ assert.ok(r("valid(player.x,player.y)"),id+' arrived on a walkable tile');
+ assert.equal(r("area"),point.area,id+' arrived in the correct mapped region');
+}
+console.log('PASS all '+endpoints.length+' unique downhill terminal coordinates against real host collisions.');
