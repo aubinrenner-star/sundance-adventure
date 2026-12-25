@@ -1,3 +1,6 @@
+## Build 316 — ski carry on Mandan
+- Equipped skis and ski boots allow Carry skis, with a separate pair of skis drawn under each rear walking frame. Reuses established carry record timing and route exits; snowboard and splitboard unchanged.
+
 ## Build 315 — Aubin riding companion
 - Unlocks after her completed book, ID, kid handoff, Owl arrival and Gin quest. Invite/dismiss via shared crew, persistent across lifts, runs and saves. Original finale gate unchanged. New bench-aligned rear chair sprite, existing walk/scooch and board-glide artwork.
 - Ten focused regression suites passed.

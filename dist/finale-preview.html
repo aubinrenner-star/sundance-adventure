@@ -3891,7 +3891,7 @@ function mountainTrail(e){const key=e.route||e.trail;const route=typeof SUNDANCE
 function mountainWalk(e){const dest=typeof e.to==='string'?{area:e.to}:e.to;if(!dest||!scenes[dest.area])return;if(dest.area==='mandan'&&['raySummit','mandanHikeBase'].includes(area)){mandanHikeMenu();return;}if(area==='mandan'&&dest.area==='raySummit'){mandanHikeMenu({approach:'roundup',startLeg:2});return;}const p=mountainDestination(dest)||{area:dest.area,x:64,y:350};beginTravel({to:p.area,x:p.x,y:p.y,after:()=>{player.facing='d';saveLocation()}})}
 function mandanHikeMenu(resume=null){
  const split=inventory().find(it=>it.id==='splitboard'&&it.kind==='gear');
- say(['Mandan Hike','How do you want to climb?'],[{label:'Carry board',action:()=>startMandanHike('carry',resume)},{label:'Equip splitboard',action:()=>startMandanHike('tour',resume)},...(!downhillSession?localReplayOptions(['mandan-rhythm'],()=>mandanHikeMenu(resume)):[])],false,null,close)
+ say(['Mandan Hike','How do you want to climb?'],[{label:hasSkis()?'Carry skis':'Carry board',action:()=>startMandanHike('carry',resume)},{label:'Equip splitboard',action:()=>startMandanHike('tour',resume)},...(!downhillSession?localReplayOptions(['mandan-rhythm'],()=>mandanHikeMenu(resume)):[])],false,null,close)
 }
 const hikeKeys={...downhillKeys,m:'menu'};
 function sendHike(m){hikeSession?.frame?.contentWindow?.postMessage(m,typeof location!=='undefined'?location.origin:'*')}
@@ -3909,11 +3909,13 @@ function startMandanHike(mode='carry',resume=null){
   if(!split){say(['You don’t have a splitboard.'],[],false,()=>mandanHikeMenu(resume),()=>mandanHikeMenu(resume));return false}
   if(!equipped.splitboard){say(['Blake: Where is my splitboard? I don’t have it ready.','Blake: I need to swap at a locker or the ski shop.'],[],false,()=>mandanHikeMenu(resume),()=>mandanHikeMenu(resume));return false}
  }
- if(!equipped.splitboard&&!equipped.all_mountain_snowboard&&!equipped.board&&!equipped.jib_saw){
+ const carrySkis=mode==='carry'&&hasSkis();
+ if(carrySkis&&!hasSkiBoots()){say(['Blake: I need my ski boots ready.'],[],false,()=>mandanHikeMenu(resume),()=>mandanHikeMenu(resume));return false}
+ if(!carrySkis&&!equipped.splitboard&&!equipped.all_mountain_snowboard&&!equipped.board&&!equipped.jib_saw){
   say(['Blake: I need my board ready.','Blake: I should swap gear at the locker or ski shop.'],[],false,()=>mandanHikeMenu(resume),()=>mandanHikeMenu(resume));return false
  }
- const board=equipped.splitboard?'splitboard':(equipped.all_mountain_snowboard||equipped.jib_saw)?'all-mountain-snowboard':'yard-sale-special';
- clear();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Mandan rhythm hike';frame.src='mandan-rhythm/?embedded=1&v=155';frame.setAttribute?.('aria-label','Mandan hike');
+ const board=carrySkis?'skis':equipped.splitboard?'splitboard':(equipped.all_mountain_snowboard||equipped.jib_saw)?'all-mountain-snowboard':'yard-sale-special';
+ clear();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Mandan rhythm hike';frame.src='mandan-rhythm/?embedded=1&v=316';frame.setAttribute?.('aria-label','Mandan hike');
  const origin={area,x:player.x,y:player.y,facing:player.facing},approach=resume?.approach==='roundup'||area!=='raySummit'?'roundup':'summit',startLeg=area==='mandan'?2:0;
  hikeSession={frame,ready:false,companionCam,origin,safe:origin,approach,startLeg,reached:startLeg-1,mode,board,hint:'Match arrows + A/B · MENU Rest',frames:{}};
  screen='hike';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();return true

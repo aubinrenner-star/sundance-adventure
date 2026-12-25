@@ -11,14 +11,14 @@ const vm=require('node:vm'),fs=require('node:fs');const code=fs.readFileSync('di
 let draw=[],labels=[];const origin='https://game.local';
 const canvasCtx={setTransform(){},fillRect(){},fillText(t){labels.push(t)},drawImage(im){draw.push(im.src)}};
 class Img{constructor(){this.complete=true;this.naturalWidth=64}}
-function session(approach){
+function session(approach,mode='tour',board='splitboard'){
  let msg=[],now=0,anim,handler,note=0;
  const par={postMessage:(m,o)=>{assert.equal(o,origin);msg.push(m)}};
  const els={screen:{getContext:()=>canvasCtx},overlay:{innerHTML:'',hidden:false},hint:{textContent:''},hud:{textContent:''}};
  const win={parent:par,addEventListener:(k,f)=>{if(k==='message')handler=f}};
  const ctx=vm.createContext({window:win,location:{origin,search:'?embedded=1'},URLSearchParams,Image:Img,document:{getElementById:k=>els[k],querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem(){throw Error('no demo record in embedded')},setItem(){throw Error('no writes')}},performance:{now:()=>now},requestAnimationFrame:f=>anim=f,console});
  vm.runInContext(code,ctx);
- const frame='data:image/png;base64,TEST',input={type:'sundance-hike-start',mode:'tour',board:'splitboard',approach,frames:{idle:frame,'step-a':frame,'step-b':frame}};
+ const frame='data:image/png;base64,TEST',input={type:'sundance-hike-start',mode,board,approach,frames:{idle:frame,'step-a':frame,'step-b':frame}};
  handler({source:{},origin,data:input});assert(els.overlay.innerHTML.includes('Getting your gear'));
  handler({source:par,origin,data:input});assert(els.overlay.hidden);
  const advance=ms=>{const target=now+ms;while(now<target){now=Math.min(now+16,target);anim(now)}};
@@ -52,3 +52,5 @@ for(const owned of [true,false]){
  else {assert(el.overlay.innerHTML.includes("You don't have a splitboard."));buttonHandlers.up({preventDefault(){}});buttonHandlers.a({preventDefault(){}});assert.equal(el.overlay.hidden,true)}
 }
 console.log('PASS prototype two-option menu, one-press launch, ownership lock');
+
+const skiCarry=session('roundup','carry','skis');skiCarry.advance(100);assert(draw.some(p=>p.includes('carry-skis-idle.png')));skiCarry.press('menu');skiCarry.press('up');skiCarry.press('a');assert(skiCarry.msg.some(m=>m.type==='sundance-hike-quit'));console.log('PASS actual embedded ski carry artwork and safe quit');
