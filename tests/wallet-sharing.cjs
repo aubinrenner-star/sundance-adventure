@@ -13,7 +13,7 @@ r("gotReady=true;saveFlag('sundance-v10-ready');equipped.jacket=true;equipped.bl
 assert.equal(r('area'),'landmarks','no ID, no entry');assert.match(r("dialogue.join(' ')"),/Bouncer: ID, please/);
 r("close();enter('lockerYurt',118,62);lockerMenu();while(screen==='dialog'){revealUntil=0;select()}");assert.equal(r('screen'),'combo');r("lockerUI.digits=[1,4,2,3];select();while(screen==='dialog'){revealUntil=0;select()}");assert.equal(r('screen'),'locker');
 assert.equal(r("!!foundItems['blake-wallet-id']"),false,'wallet stays in locker until chosen');
-r("lockerUI.sel='wallet';select();change('r');select()");assert.equal(r("!!foundItems['blake-wallet-id']"),false,'decline leaves wallet');
+r("lockerUI.sel='wallet';select();back()");assert.equal(r("!!foundItems['blake-wallet-id']"),false,'decline leaves wallet');
 r("lockerUI.sel='wallet';select();select()");assert.equal(r("foundItems['blake-wallet-id']"),true);assert.equal(r("inventory().filter(i=>i.id==='blake-wallet-id').length"),1);r('back()');
 assert.deepEqual(rows('blake-wallet-id'),['Show ID']);assert.equal(r("canToss(inventory().find(i=>i.id==='blake-wallet-id'))"),false);assert.equal(r("sellList().some(i=>i.id==='blake-wallet-id')"),false);
 use('blake-wallet-id','Show ID');assert.match(r("dialogue.join(' ')"),/Nobody here/);

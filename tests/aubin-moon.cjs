@@ -4,7 +4,7 @@ eval(head.replace(/const assert=[^\n]*\n/,'const vm=require("node:vm");\n')+`
 const p=boot(),r=p.run;const flush=()=>{for(let i=0;i<8&&r("screen")==='dialog';i++)r('select()')};
 const leave=()=>r("enter('yurt',116,111);close();enter('cafe',100,100);close()");
 const mooning=()=>r("screen==='moon'&&!!aubinMoon");
-const afterwards=ask=>{r('select();back()');assert.equal(mooning(),true,'buttons do not skip the moon');r('aubinMoonEnd()');assert.equal(r('aubinMoon'),null);assert.equal(r('responses[0].label'),'What was that?');if(ask){r('select()');assert.match(r('dialogue.join(" ")'),/What was what/);flush()}else r('cursor=1;select()');assert.equal(r('screen'),'world')};
+const afterwards=ask=>{r('select();back()');assert.equal(mooning(),true,'buttons do not skip the moon');r('aubinMoonEnd()');assert.equal(r('aubinMoon'),null);assert.equal(r('responses[0].label'),'What was that?');if(ask){r('select()');assert.match(r('dialogue.join(" ")'),/What was what/);flush()}else r('back()');assert.equal(r('screen'),'world')};
 r("gotReady=true;bookState=1;enter('cafe',100,100);close()");
 const book=()=>{r('aubinTalk()');assert.equal(r('dialogue[0]'),'Aubin: Have you got my book yet?');assert.equal(r('responses[0].label'),'Not yet');r('select()');return mooning()};
 assert.equal(book(),false,'first no is a warning');flush();assert.equal(book(),true,'second conversation on same visit');afterwards(true);assert.equal(book(),false,'once a visit');flush();leave();assert.equal(book(),true);afterwards(false);

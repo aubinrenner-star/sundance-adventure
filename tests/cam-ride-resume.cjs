@@ -9,10 +9,10 @@ let p=boot(),r=p.run;
 for(const [at,route] of [[{area:'mandanHikeBase',x:96,y:88},'roundup'],[{area:'mandan',x:280,y:121},'boot-hill'],[{area:'mandan',x:120,y:128},'marmot-gulch']]){
  cache.clear();p=boot();r=p.run;
  r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;wornPass='pass';purchased.splitboard=true;purchased.avalanche_pack_kit=true;camPackClaimed=true;camGearQuestStarted=true;equipped.splitboard=true;equipped.bindings=true;equipped.boots=true;equipped.jacket=true;equipped.blackpants=true;saveGear();camTripState='descending';camDescentLocation="+JSON.stringify(at)+";saveProgress();enter('"+at.area+"',"+at.x+","+at.y+");camMeetTalk()");
- assert.equal(r('camTripGear()'),true);assert.equal(r('responses.map(c=>c.label).join("|")'),'Ride together|Cancel the trip|Maybe later.');
+ assert.equal(r('camTripGear()'),true);assert.equal(r('responses.map(c=>c.label).join("|")'),'Ride together|Cancel the trip');
  r('responses[0].action()');assert.equal(r('downhillSession.route.id'),route);assert.equal(r('downhillSession.companionCam'),true);r('leaveDownhill()');assert.equal(r('camTripState'),'descending');
 
 }
 // The top of Ray's has its own trail signs, so no extra button is offered there.
-cache.clear();p=boot();r=p.run;r("camTripState='descending';camDescentLocation={area:'raySummit',x:350,y:88};enter('raySummit',350,88);camMeetTalk()");assert.equal(r('responses.map(c=>c.label).join("|")'),'Cancel the trip|Maybe later.');
+cache.clear();p=boot();r=p.run;r("camTripState='descending';camDescentLocation={area:'raySummit',x:350,y:88};enter('raySummit',350,88);camMeetTalk()");assert.equal(r('responses.map(c=>c.label).join("|")'),'Cancel the trip');
 console.log('PASS Cam can resume the interrupted ride down from each hike junction');

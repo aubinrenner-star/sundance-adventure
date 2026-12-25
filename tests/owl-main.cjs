@@ -10,8 +10,8 @@ assert.equal(r('valid(172,62)'),false,'bar blocked');assert.equal(r('valid(208,1
 function walk(x,y){const path=r(`(()=>{let start=[Math.round(player.x),Math.round(player.y)],q=[start],seen=new Map([[start.join(','),null]]),end=null;for(let i=0;i<q.length;i++){let [x,y]=q[i];if(Math.hypot(x-${x},y-${y})<=1){end=[x,y];break}for(let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)){seen.set(k,[x,y]);q.push([a,b])}}}if(!end)return null;let out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse()})()`);assert.ok(path,'walkable '+x+','+y);for(const [a,b] of path)r('move('+a+'-player.x,'+b+'-player.y,Math.hypot('+a+'-player.x,'+b+'-player.y))')}
 walk(150,128);walk(172,96);assert.equal(r('nearest().type'),'owlStaff');r('select();select();renderOverlay()');assert.match(r('overlay.innerHTML'),/OWL BAR MENU/);assert.deepEqual(JSON.parse(r('JSON.stringify(browseList().map(i=>[i.id,i.price]))')),[['beer',5],['owl_red',6],['owl_tequila_sunrise',7],['owl_gin_tonic',7],['owl_tom_collins',7]]);
 // Use public menus: inspect, cancel, and buy/drink in a single transaction.
-r('select();select();cursor=1;select()');assert.equal(r('coins'),10);assert.equal(r('food.beer'),undefined);
-r('select()');assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(x=>x.label))')),['Drink now','Cancel']);
+r('select();select();back()');assert.equal(r('coins'),10);assert.equal(r('food.beer'),undefined);
+r('select()');assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(x=>x.label))')),['Drink now']);
 r('select()');assert.equal(r('coins'),5);assert.equal(r('food.beer'),undefined);
 assert.equal(r('inventory().filter(x=>x.id==="beer").length'),0);assert.equal(r('woozy()'),false);
 r("close();openNamedSaves();saveNamedSlot('Owl save')");

@@ -1874,7 +1874,7 @@ function loadEntries(){
   try{const earlier=JSON.parse(localStorage.getItem(autosavePrevKey)||'null');if(validSaveItem(earlier)&&!list.some(x=>x.auto&&JSON.stringify(x.data)===JSON.stringify(earlier.data)))rows.push({label:'Previous autosave · '+shortSummary(earlier),run:()=>confirmTitleSnapshot({...earlier,name:'Previous autosave'})})}catch{}
   recoverySlots().forEach((x,i)=>rows.push({label:x.name+' · '+(x.updated?dateLabel(x.updated)+' · ':'')+shortSummary(x),run:()=>confirmRecovery(i)}));
  }
- rows.push({label:'Back',run:back});return rows
+ return rows
 }
 function confirmTitleSnapshot(item){
  const ret=()=>openTitleSlots('loadSlots');
@@ -1909,7 +1909,7 @@ function titleHTML(){const chair='<path d="M0 0v38M-26 38h52v30h-52z" fill="#fff
 function titleSlotsHTML(kind){
  const rows=titleSlotRows(kind),from=Math.floor(cursor/4)*4;
  const visible=rows.slice(from,from+4).map((row,i)=>'<button type="button" data-title-slot="'+(i+from)+'" class="row-option'+(cursor===i+from?' selected':'')+'"><span class="cursor">▶</span><span>'+htmlEscape(row.label)+'</span></button>').join('');
- return full(heading(kind==='recoverSlots'?'RECOVER SESSION':loadFrom==='title'?'LOAD SAVED GAME':'LOAD GAME')+'<div class="save-slots">'+visible+(rows.length===1?'<p>No saved games yet.</p>':'')+'</div><div class="bottom secondary">'+(cursor+1)+' / '+rows.length+' · A Choose · B Back</div>')
+ return full(heading(kind==='recoverSlots'?'RECOVER SESSION':loadFrom==='title'?'LOAD SAVED GAME':'LOAD GAME')+'<div class="save-slots">'+visible+(rows.length?'':'<p>No saved games yet.</p>')+'</div><div class="bottom secondary">'+(rows.length?(cursor+1)+' / '+rows.length+' · A Choose · ':'')+'B Back</div>')
 }
 function namedSaveHTML(){const files=namedSlots();return full(heading('SAVE GAME')+'<form class="named-save"><input type="text" maxlength="24" placeholder="Name this save" aria-label="Save name" value="'+htmlEscape(namedSaveName)+'"><button type="submit" data-save-current class="'+(cursor===0?'selected':'')+'">'+'Save</button></form><div class="save-slots">'+(files.length?files.map((x,i)=>'<button type="button" data-load-save="'+i+'" class="'+(cursor===i+1?'selected':'')+'">'+(cursor===i+1?'▶ ':'')+htmlEscape(x.name)+' · '+htmlEscape(shortSummary(x))+'<span class="slot-detail">'+htmlEscape([x.meta?x.meta.done+' quests':'',dateLabel(x.updated)].filter(Boolean).join(' · '))+'</span></button>').join(''):'<p>No named saves yet.</p>')+'</div><div class="secondary" role="status">'+htmlEscape(savesNotice||'Saved on this device')+'</div><div class="bottom secondary">A Choose · B Back</div>')}
 
@@ -2248,7 +2248,7 @@ function dialogueHTML(){
  const i=dialogueIndex(pages),page=pages[i]||{speaker:'',text:''},who=page.speaker||(typeof voiceOf==='function'?voiceOf(dialogue[0]):'');
  return '<div class="panel dialogue paged'+font+(who?' named':'')+'">'+(who?'<span class="speaker">'+htmlEscape(who)+'</span>':'')+'<p>'+currencyText(page.text).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</p>'+(i<pages.length-1?'<span class="more" aria-label="More">▼</span>':'')+'</div>'
 }
-function say(lines,options=[],trial=false,next=null,backAction=null){const exit=options.find(o=>o.label==='Leave');if(exit){options=options.filter(o=>o!==exit);backAction=backAction||exit.action}healOffer=null;murmurPage='';lines=[...lines];revealedText='';revealUntil=0;previousKey='';screen=options.length?'choice':'dialog';dialogue=lines;responses=options;cursor=0;fontTrial=trial;dialogueNext=next;dialogueBack=backAction}
+function say(lines,options=[],trial=false,next=null,backAction=null){const isBack=o=>/^(Leave|Back|Back to menu|Back \/ keep playing|Cancel|Not now|Never mind\.?|Maybe later\.|Go back)$/.test(o.label),exit=options.find(isBack);if(exit){options=options.filter(o=>!isBack(o));backAction=backAction||exit.action;if(!options.length)next=next||backAction}healOffer=null;murmurPage='';lines=[...lines];revealedText='';revealUntil=0;previousKey='';screen=options.length?'choice':'dialog';dialogue=lines;responses=options;cursor=0;fontTrial=trial;dialogueNext=next;dialogueBack=backAction}
 function jakesTicketDirections(){say(['Ticket clerk: Jake’s has two loading points.','The mid-load is above the road. The base is below it.'],[],false,ticket,ticket)}
 function jakesTicketShuttle(){say(['Ticket clerk: The shuttle is free. It runs between the upper and lower villages.','For Ski School, take it down to Creekside.'],[],false,ticket,ticket)}
 function jakesTicketOptions(){return [{label:'Where do I board?',action:jakesTicketDirections},{label:'Ask about Creekside',said:'How do I get to Creekside?',action:jakesTicketShuttle}]}
@@ -2301,11 +2301,10 @@ function comboTry(){
  lockerUI.opening=true;audioFx('locker-unlock');say([lockerText('open')],[],false,openLockerView,openLockerView)
 }
 const LOCKER_THINGS={
- photo:{sound:'locker-paper',label:'Photo on the door',here:()=>!foundItems['aubin-polaroid'],choices:['closer','take','leave']},
- pants:{sound:'locker-clothes',label:'Red pants',here:()=>!pantsOwned,choices:['wear','take','leave']},
- wallet:{sound:'locker-wallet',label:'Wallet',here:()=>!foundItems[WALLET_ID],choices:['take','leave']},
- skis:{sound:'locker-skis',label:'Skis and boots',here:()=>!skisOwned,choices:['take','leave']},
- shut:{label:'Close locker',here:()=>true}
+ photo:{sound:'locker-paper',label:'Photo on the door',here:()=>!foundItems['aubin-polaroid'],choices:['closer','take']},
+ pants:{sound:'locker-clothes',label:'Red pants',here:()=>!pantsOwned,choices:['wear','take']},
+ wallet:{sound:'locker-wallet',label:'Wallet',here:()=>!foundItems[WALLET_ID],choices:['take']},
+ skis:{sound:'locker-skis',label:'Skis and boots',here:()=>!skisOwned,choices:['take']}
 };
 const lockerChoices=u=>LOCKER_THINGS[u.item].choices.filter(c=>c!=='closer'||!u.zoom);
 const lockerChoiceText={closer:'Look closer',wear:'Put them on',take:'Take it',leave:'Leave it'};
@@ -2347,8 +2346,8 @@ function lockerViewHTML(){
  const u=lockerUI,on=id=>(u.item||u.sel)===id?' selected':'';
  const spot=(id,img)=>LOCKER_THINGS[id].here()?'<div role="button" aria-label="'+LOCKER_THINGS[id].label+'" class="locker-spot locker-'+id+on(id)+'" data-locker="'+id+'"><img src="assets/locker/'+img+'.png" alt=""></div>':'';
  const art='<img class="locker-bg" src="assets/locker/locker-inside.png" alt="Inside Blake’s locker">'+(LOCKER_THINGS.photo.here()?'':'<img class="locker-tape" src="assets/locker/tape.png" alt="">')+spot('skis','skis-boots')+spot('pants','pants-folded')+spot('wallet','wallet-shelf')+(LOCKER_THINGS.photo.here()?'<div role="button" aria-label="Photo on the door" class="locker-spot locker-photo'+on('photo')+'" data-locker="photo">'+lockerPolaroidArt()+'<img class="photo-tape" src="assets/locker/tape.png" alt=""></div>':'');
- const row=u.item?lockerChoices(u).map((c,i)=>'<div role="button" class="locker-btn'+(u.choice===i?' selected':'')+'" data-locker-choice="'+i+'">'+(u.item==='pants'&&c!=='wear'?lockerChoiceText[c].replace(' it',' them'):lockerChoiceText[c])+'</div>').join(''):['shut'].filter(id=>LOCKER_THINGS[id].here()).map(id=>'<div role="button" class="locker-btn'+on(id)+'" data-locker="'+id+'">'+LOCKER_THINGS[id].label+'</div>').join('');
- const title=u.named&&!u.item&&u.sel!=='shut'?'<strong>'+LOCKER_THINGS[u.sel].label+'</strong> ':'';
+ const row=u.item?lockerChoices(u).map((c,i)=>'<div role="button" class="locker-btn'+(u.choice===i?' selected':'')+'" data-locker-choice="'+i+'">'+(u.item==='pants'&&c!=='wear'?lockerChoiceText[c].replace(' it',' them'):lockerChoiceText[c])+'</div>').join(''):['shut'].filter(id=>LOCKER_THINGS[id]?.here()).map(id=>'<div role="button" class="locker-btn'+on(id)+'" data-locker="'+id+'">'+LOCKER_THINGS[id].label+'</div>').join('');
+ const title=u.named&&!u.item&&LOCKER_THINGS[u.sel]?'<strong>'+LOCKER_THINGS[u.sel].label+'</strong> ':'';
  return '<div class="locker-view"><div class="locker-stage">'+(u.zoom?lockerPolaroidArt('locker-zoom'):'<div class="locker-box">'+art+'</div>')+'</div><div class="locker-say">'+title+htmlEscape(u.named&&title?'':u.msg)+'</div><div class="locker-row">'+row+'</div></div>'
 }
 // One-time finds in the staff lockers and around the yurts. Keyed by spot so each pays out once.
@@ -4212,7 +4211,7 @@ function renderOverlay(){
  if(key===previousKey)return;previousKey=key;overlay.hidden=screen==='world'||screen==='moon';if(screen==='world'||screen==='moon'){overlay.innerHTML='';return}
  let html='';
  if(screen==='photo')html=photoMode.html();else if(screen==='finale-credits')html=finaleCreditHTML();else if(screen==='roster')html=rosterHTML();else if(screen==='kcal')html=kenzieCalendarHTML();
- else if(screen==='dress'){let items=dressItems(),n=items.length;const cells=items.map((it,i)=>'<div data-dress="'+i+'" class="dress-cell'+(cursor===i?' selected':'')+(gearWorn(it.id)?' worn':'')+'" role="button" aria-label="'+htmlEscape(it.name)+(gearWorn(it.id)?', wearing':'')+'">'+itemIcon(it.id)+(gearWorn(it.id)?'<b>✓</b>':'')+'</div>').join('');const pick=dressPick!==null&&items[cursor],popup=pick?'<div class="dress-popup"><div class="item-heading">'+itemIcon(pick.id,true)+'<strong>'+htmlEscape(pick.name)+'</strong></div><p>'+htmlEscape(pick.desc||'')+'</p>'+statLine(pick)+'<div class="dress-acts">'+[gearWorn(pick.id)?'Take off':'Wear','Back'].map((t,i)=>'<div data-dress-act="'+i+'" role="button" class="dress-act'+(dressPick===i?' selected':'')+'">'+t+'</div>').join('')+'</div></div>':'';html=full(heading('GET READY')+'<div class="dress-layout"><div class="dress-preview"><canvas class="dress-avatar" width="64" height="64" aria-label="Live outfit preview"></canvas><span>BLAKE</span></div><div class="dress-grid">'+cells+'</div></div>'+popup+'<div data-dress="'+n+'" role="button" aria-label="'+(wardrobeOpening?'Hit the Slopes':'Done changing')+'" class="dress-done'+(cursor===n?' selected':'')+'">'+(cursor===n?'▶ ':'　')+(wardrobeOpening?'Hit the Slopes':'Done changing')+'</div><div class="secondary">A Open  ·  B Done</div>')}
+ else if(screen==='dress'){let items=dressItems(),n=items.length;const cells=items.map((it,i)=>'<div data-dress="'+i+'" class="dress-cell'+(cursor===i?' selected':'')+(gearWorn(it.id)?' worn':'')+'" role="button" aria-label="'+htmlEscape(it.name)+(gearWorn(it.id)?', wearing':'')+'">'+itemIcon(it.id)+(gearWorn(it.id)?'<b>✓</b>':'')+'</div>').join('');const pick=dressPick!==null&&items[cursor],popup=pick?'<div class="dress-popup"><div class="item-heading">'+itemIcon(pick.id,true)+'<strong>'+htmlEscape(pick.name)+'</strong></div><p>'+htmlEscape(pick.desc||'')+'</p>'+statLine(pick)+'<div class="dress-acts">'+[gearWorn(pick.id)?'Take off':'Wear'].map((t,i)=>'<div data-dress-act="'+i+'" role="button" class="dress-act'+(dressPick===i?' selected':'')+'">'+t+'</div>').join('')+'</div></div>':'';html=full(heading('GET READY')+'<div class="dress-layout"><div class="dress-preview"><canvas class="dress-avatar" width="64" height="64" aria-label="Live outfit preview"></canvas><span>BLAKE</span></div><div class="dress-grid">'+cells+'</div></div>'+popup+'<div data-dress="'+n+'" role="button" aria-label="'+(wardrobeOpening?'Hit the Slopes':'Done changing')+'" class="dress-done'+(cursor===n?' selected':'')+'">'+(cursor===n?'▶ ':'　')+(wardrobeOpening?'Hit the Slopes':'Done changing')+'</div><div class="secondary">A Open  ·  B Done</div>')}
   else if(screen==='tune-work')html=tuneWorkHTML();
  else if(screen==='combo')html=lockerComboHTML();else if(screen==='locker')html=lockerViewHTML();
  else if(screen==='browse'){let list=browseList();html=full('<div class="map-title shop-heading">'+heading(browseMode==='bearclaw'?'BEARCLAW MENU':browseMode==='owl'?'OWL BAR MENU':browseMode==='deli'?'DELI MENU':browseMode==='gift'?((giftBrowseGroup==='underwear-special'?'SUNDANCE UNDERWEAR':giftShelfGroups.find(g=>g[0]===giftBrowseGroup)?.[1]||'GENERAL STORE')):browseMode==='food'?'CREEKSIDE MENU':browseMode==='sell'?'SELL GEAR':'SKI SHOP')+coinHTML()+'</div>'+(browseMode==='buy'?shopWall():'<div class="bag-items shop-list">'+list.map((it,i)=>'<div data-browse="'+i+'" data-browse-key="'+htmlEscape(browseKey(it))+'" class="bag-line'+(cursor===i?' selected':'')+'"><span>'+ (cursor===i?'▶':'')+'</span>'+itemIcon(it.id==='bundle'?'shop_skis':it.id)+'<span>'+htmlEscape(it.name)+'<br><small>'+ htmlEscape(counterPrice(it))+'</small></span></div>').join('')+'</div>')+(browseMode==='sell'&&!list.length?'<p>No gear left to sell.</p>':''))}
@@ -4286,7 +4285,7 @@ function change(k){
  // Long item text scrolls with the D-pad; there is only one button to select here.
  if(screen==='browseDetail'){const b=overlay.querySelector('.trade-body');if(b&&(k==='u'||k==='d')&&b.scrollHeight>b.clientHeight+2){b.scrollTop+=(k==='u'?-1:1)*Math.max(24,b.clientHeight*.6);audioFx('menu-move')}return}
  if(screen==='browse'&&browseMode==='buy'){const n=browseList().length;if(n){const next=shopGridNext(cursor,k,n);if(next!==cursor){cursor=next;audioFx('menu-move')}}return}
- if(screen==='dress'){const n=dressItems().length;if(dressPick!==null){dressPick=1-dressPick;audioFx('menu-move');return}if(k==='l'||k==='r')cursor=(cursor+(k==='l'?-1:1)+n+1)%(n+1);else if(cursor>=n)cursor=k==='u'?Math.max(0,n-1):0;else{let next=cursor+(k==='u'?-DRESS_COLS:DRESS_COLS);if(next<0)next=n;else if(next>=n)next=Math.floor(cursor/DRESS_COLS)<Math.floor((n-1)/DRESS_COLS)?n-1:n;cursor=next}audioFx('menu-move');return}
+ if(screen==='dress'){const n=dressItems().length;if(dressPick!==null)return;if(k==='l'||k==='r')cursor=(cursor+(k==='l'?-1:1)+n+1)%(n+1);else if(cursor>=n)cursor=k==='u'?Math.max(0,n-1):0;else{let next=cursor+(k==='u'?-DRESS_COLS:DRESS_COLS);if(next<0)next=n;else if(next>=n)next=Math.floor(cursor/DRESS_COLS)<Math.floor((n-1)/DRESS_COLS)?n-1:n;cursor=next}audioFx('menu-move');return}
  if(k==='l'||k==='r'){let delta=k==='l'?-1:1;if(screen==='bag'){bagMemory[bagCategory]=cursor;bagCategory=(bagCategory+delta+categories.length)%categories.length;cursor=Math.min(bagMemory[bagCategory]||0,Math.max(0,bagItems().length-1));return}else if(screen==='quests')questView=1-questView;else if(screen==='tricks')trickView=1-trickView;else if(screen==='stats')statsTab=(statsTab+(k==='l'?3:1))%4;else return;cursor=0;return}
  let n=count();if(n){cursor=(cursor+(k==='u'?-1:1)+n)%n;audioFx('menu-move')}}
 const gearReactions={

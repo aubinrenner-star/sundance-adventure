@@ -19,17 +19,17 @@ for(let i=0;i<3;i++)r('select()');assert.equal(r('screen'),'combo');assert.match
 r('back()');assert.equal(r('screen'),'world');toCombo();
 failProgress=true;r('lockerUI.digits=[1,4,2,3];select()');assert.equal(r('screen'),'combo');assert.equal(r('lockerUnlocked'),false);failProgress=false;
 open();assert.equal(r('pantsOwned||skisOwned'),false,'nothing is taken until chosen');
-assert.equal(r('lockerThingIds().join()'),'photo,pants,wallet,skis,shut');
+assert.equal(r('lockerThingIds().join()'),'photo,pants,wallet,skis');
 // inspect the photo and leave it
 r('select()');assert.match(r('lockerUI.msg'),/My darling, my love, my beautiful/);
-r('select()');assert.equal(r('lockerUI.zoom'),true,'Look closer');assert.match(r('lockerViewHTML()'),/locker-zoom/);assert.equal(r('lockerChoices(lockerUI).join()'),'take,leave');r('back()');assert.equal(r('lockerUI.zoom'),false);
-r("select();change('r');select()");assert.equal(r('lockerUI.zoom'),false,'left from the close view');assert.equal(count('aubin-polaroid'),0);
+r('select()');assert.equal(r('lockerUI.zoom'),true,'Look closer');assert.match(r('lockerViewHTML()'),/locker-zoom/);assert.equal(r('lockerChoices(lockerUI).join()'),'take');r('back()');assert.equal(r('lockerUI.zoom'),false);
+r("select();back();back()");assert.equal(r('lockerUI.zoom'),false,'left from the close view');assert.equal(count('aubin-polaroid'),0);
 // failed save keeps the item in the locker
 r("select();select()");failProgress=true;r('select()');failProgress=false;assert.equal(count('aubin-polaroid'),0);assert.equal(r('LOCKER_THINGS.photo.here()'),true);r('select()');assert.equal(count('aubin-polaroid'),1);
 r("lockerUI.sel='pants';select();select()");assert.equal(r('equipped.pants'),true,'Put them on');
 r("lockerUI.sel='wallet';select();select()");assert.equal(count('blake-wallet-id'),1);
-r("lockerUI.sel='skis';select();change('r');select()");assert.equal(r('skisOwned'),false);
-assert.equal(r('lockerThingIds().join()'),'skis,shut');r('back()');
+r("lockerUI.sel='skis';select();back()");assert.equal(r('skisOwned'),false);
+assert.equal(r('lockerThingIds().join()'),'skis');r('back()');
 p=boot();r=p.run;r('restoreLocation();close()');assert.equal(r('lockerUnlocked'),true);r('lockerMenu()');assert.equal(r('screen'),'locker','code is only needed once');assert.equal(r('skisOwned'),false);assert.equal(r('pantsOwned'),true);
 assert.equal(r("categoryOf(inventory().find(x=>x.id==='aubin-polaroid'))"),'Items');assert.equal(r("sellList().some(x=>x.id==='aubin-polaroid'||x.id==='blake-wallet-id')"),false);
 assert.match(r("itemIcon('aubin-polaroid',true)"),/aubin-polaroid\.png/);

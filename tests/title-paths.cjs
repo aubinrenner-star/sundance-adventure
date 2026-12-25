@@ -16,7 +16,7 @@ function boot(path='index.html',search='',fail=null){
 // No browser profile is used: every save here is an in-memory fixture.
 let page=boot(),r=page.run;r("saveWritesPaused=true;openTitle('',true)");assert.equal(r('screen'),'title');
 r('select()');assert.equal(r('cursor'),1);
-r("cursor=0;select()");assert.equal(r('screen'),'loadSlots');assert.equal(r("loadEntries().map(x=>x.label).join()"),'Back');
+r("cursor=0;select()");assert.equal(r('screen'),'loadSlots');assert.equal(r("loadEntries().map(x=>x.label).join()"),'');
 r('back()');assert.equal(r('screen'),'title');assert.equal(r('cursor'),1);
 r('select()');assert.equal(r('screen'),'dress');
 r("gotReady=true;saveFlag('sundance-v10-ready');enter('ticketApproach',64,350);coins=17;saveProgress();saveLocation();openNamedSaves();saveNamedSlot('Blake');close()");
