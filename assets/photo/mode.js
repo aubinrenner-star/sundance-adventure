@@ -120,7 +120,7 @@ function create(host){
   for(const r of rows())if(!urls.has(r.id)){const b=await store.get(r.id).catch(()=>null);if(b)urls.set(r.id,URL.createObjectURL(b))}
   if(mine!==token||!st)return;st.ready=true;bump()
  }
- const albumRows=()=>[...rows().map(r=>({id:r.id,label:r.place})),{id:'all',label:'Save All'},{id:'export',label:'Export album'},{id:'import',label:'Import album'},{id:'back',label:'Back'}];
+ const albumRows=()=>[...rows().map(r=>({id:r.id,label:r.place})),{id:'all',label:'Save All'},{id:'export',label:'Export album'},{id:'import',label:'Import album'}];
  async function shotFor(id){
   const url=urls.get(id);if(!url)return null;const im=await C.image(url);return im
  }
@@ -134,7 +134,7 @@ function create(host){
   if(mine!==token||st?.stage!=='view'||st.id!==id)return;
   st.file=file;st.shot=shot;st.print=C.print(shot,meta).toDataURL();bump()
  }
- const VIEW=[['share','Save Photo'],['caption','Caption'],['zoom','Zoom'],['delete','Delete'],['back','Back']];
+ const VIEW=[['share','Save Photo'],['caption','Caption'],['zoom','Zoom'],['delete','Delete']];
  /* Phones reject very large shares, so photos are prepared and shared a few at a time. */
  const BATCH=5;
  async function saveAll(from=0){
@@ -195,20 +195,20 @@ function create(host){
  /* ---------- input ---------- */
  function options(){
   switch(st?.stage){
-   case 'modes':return [...MODES.map(([id,label])=>({id,label})),{id:'album',label:'Photo Album'},{id:'back',label:'Back'}];
+   case 'modes':return [...MODES.map(([id,label])=>({id,label})),{id:'album',label:'Photo Album'}];
    case 'pick':return pickRows();
    case 'pose':return [{id:'classic',label:'Classic'},...(C.hasSilly(st.who,st.mode)?[{id:'silly',label:'Silly'}]:[]),...(C.hasWave(st.who)?[{id:'wave',label:'Wave'}]:[]),...(C.hasHug(st.who,st.here.outfit)?[{id:'hug',label:'Arm around'}]:[])];
-   case 'discard':return [{id:'keep',label:'Go back'},{id:'leave',label:'Leave without it'}];
-   case 'print':return [{id:'done',label:'Back to play'},{id:'share',label:'Save Photo'},...(st.saved?[{id:'album',label:'Album'}]:[]),...(st.saved?[]:[{id:'retry',label:'Try storing again'}])];
+   case 'discard':return [{id:'leave',label:'Leave without it'}];
+   case 'print':return [{id:'share',label:'Save Photo'},...(st.saved?[{id:'album',label:'Album'}]:[]),...(st.saved?[]:[{id:'retry',label:'Try storing again'}])];
    case 'album':return albumRows();
    case 'view':return st.zoom?[]:VIEW.map(([id,label])=>({id,label}));
    case 'delete':return [{id:'no',label:'Keep it'},{id:'yes',label:'Delete forever'}];
    case 'saveall':{
-    if(!st.files)return [{id:'back',label:'Back'}];
+    if(!st.files)return [];
     const end_=Math.min(st.from+BATCH,st.total);
-    return [...(st.files.length?[{id:'shareall',label:'Save '+(st.from+1)+'–'+end_+' of '+st.total}]:[]),...(end_<st.total?[{id:'next',label:'Next batch'}]:[]),{id:'back',label:'Back'}]
+    return [...(st.files.length?[{id:'shareall',label:'Save '+(st.from+1)+'–'+end_+' of '+st.total}]:[]),...(end_<st.total?[{id:'next',label:'Next batch'}]:[])]
    }
-   case 'export':return [{id:'sharefile',label:'Save album file'},{id:'back',label:'Back'}];
+   case 'export':return [{id:'sharefile',label:'Save album file'}];
    case 'showend':return [{id:'replay',label:'Replay'},{id:'finish',label:'Keep riding'}];
    default:return []
   }
@@ -288,7 +288,7 @@ function create(host){
    case 'pose':return panel('POSE',list());
    case 'discard':return panel('NOT IN ALBUM','<p>This photo will be lost unless you save it first.</p>'+list());
    case 'loading':case 'showload':return panel('POLAROID','<p>Focusing…</p>');
-   case 'aim':return '<div class="photo-stage"><img class="photo-shot" src="'+st.preview+'" alt="Viewfinder: '+esc(st.scene.name)+'"><div class="photo-frame"></div><div class="photo-place">'+esc(st.scene.name)+'</div><div class="photo-aimbar"><button type="button" data-photo-key="a" class="photo-btn selected">A · Shutter</button><button type="button" data-photo-key="b" class="photo-btn">B · Cancel</button></div></div>';
+   case 'aim':return '<div class="photo-stage"><img class="photo-shot" src="'+st.preview+'" alt="Viewfinder: '+esc(st.scene.name)+'"><div class="photo-frame"></div><div class="photo-place">'+esc(st.scene.name)+'</div><div class="photo-aimbar"><button type="button" data-photo-key="a" class="photo-btn selected">A · Shutter</button></div></div>';
    case 'raise':return '<div class="photo-stage"><img class="photo-shot" src="'+st.preview+'" alt=""><img class="photo-camera" src="'+(st.raising||'assets/photo/poses/pose-2.png')+'" alt="Raising the camera"></div>';
    case 'flash':return '<div class="photo-stage photo-flash"></div>';
    case 'develop':return '<div class="photo-stage photo-table"><div class="photo-emerge"><img class="photo-developing" src="'+st.preview+'" alt="Photo developing"></div></div>';
@@ -299,7 +299,7 @@ function create(host){
     return panel('PHOTO ALBUM'+(n?' · '+n:''),'<div class="photo-grid">'+grid+'</div><div class="photo-row photo-tools">'+opts.slice(n).map((o,j)=>button(o,n+j)).join('')+'</div>')
    }
    case 'view':return '<div class="photo-stage photo-table">'+(st.print?'<img class="'+(st.zoom?'photo-zoom':'photo-print')+'" '+(st.zoom?'data-photo-key="b" ':'data-photo="zoom" ')+'src="'+(st.zoom?urls.get(st.id):st.print)+'" alt="'+esc(st.meta.place+': '+C.subjectLine(st.meta))+'">':'<p>'+(st.notice?'':'Loading…')+'</p>')+(st.notice?'<p class="photo-note" role="status">'+esc(st.notice)+'</p>':'')+(st.zoom?'':'<div class="photo-row">'+options().map((o,i)=>button(o,i)).join('')+'</div>')+'</div>';
-   case 'caption':return panel('CAPTION','<form class="photo-caption"><input type="text" maxlength="28" aria-label="Caption" value="'+esc(st.meta.caption)+'" placeholder="'+esc(st.meta.place)+'"><button type="submit" class="photo-btn selected">Save caption</button></form><button type="button" data-photo-key="b" class="photo-btn">Cancel</button>');
+   case 'caption':return panel('CAPTION','<form class="photo-caption"><input type="text" maxlength="28" aria-label="Caption" value="'+esc(st.meta.caption)+'" placeholder="'+esc(st.meta.place)+'"><button type="submit" class="photo-btn selected">Save caption</button></form>');
    case 'delete':return panel('DELETE PHOTO?','<p>'+esc(st.meta.place)+' · '+esc(C.subjectLine(st.meta))+'</p><p>It can’t be undone.</p>'+list());
    case 'saveall':return panel('SAVE ALL',list());
    case 'export':return panel('EXPORT ALBUM',list());

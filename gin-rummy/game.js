@@ -20,7 +20,7 @@ function render(){globalThis.SundanceAudio?.state?.(phase);ginSound(); $('score'
 $('discard').innerHTML=top===undefined?'<span class="card empty">–</span>Discard':'<span class="card '+(red(top)?'red':'')+'">'+label(top)+' '+pip(top)+'</span>Discard';$('stock').disabled=phase!=='draw';$('discard').disabled=!['opening','opening-second','draw'].includes(phase)||forbid===-2;$('actions').replaceChildren();const add=(name,fn,disabled=false)=>{const b=document.createElement('button');b.textContent=name;b.onclick=fn;b.disabled=disabled;$('actions').append(b)};if(phase.startsWith('opening'))add('Pass',pass);if(phase==='discard'){add('Discard',()=>finishCard(false),selected===null||selected===forbid);const pts=selected!==null&&selected!==forbid?G.best(state.hands[0].filter(c=>c!==selected)).points:99;add(pts===0?'Gin':'Knock',()=>finishCard(true),pts>10)}if(phase==='end')add(winSaveFailed?'Retry save':score.some(n=>n>=100)?'New match':'Next hand',()=>{if(winSaveFailed){reportWin();return}if(score.some(n=>n>=100))score=[0,0];newRound(state.drawn===true)});focusMark()}
 function buttons(){if(phase==='ai')return [];
  const choices=[...document.querySelectorAll('button:not(:disabled)')];
- return choices.filter(b=>b.id!=='leave').concat($('leave'))
+ return choices.filter(b=>b.id!=='leave')
 }
 function focusMark(){const b=buttons();focus=Math.min(focus,Math.max(0,b.length-1));document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));b[focus]?.classList.add('focus')}
 function key(k){if(phase==='ai'&&k!=='b'&&k!=='m')return;if(['l','u'].includes(k))focus--;else if(['r','d'].includes(k))focus++;else if(k==='a')buttons()[focus]?.click();else if(k==='b'||k==='m')leave();const n=buttons().length;if(n)focus=(focus+n)%n;focusMark()}
