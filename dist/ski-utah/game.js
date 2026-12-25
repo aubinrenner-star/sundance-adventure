@@ -1,4 +1,4 @@
-'use strict';
+'use strict';const leaveReplayGame=()=>{if(typeof location==='undefined'||typeof window==='undefined'||window.parent===window||!/[?&]replay=1(?:&|$)/.test(location.search||''))return false;window.parent.postMessage({type:'sundance-replay-leave'},location.origin);return true};
 const S=SkiUtah,$=id=>document.getElementById(id),canvas=$('screen'),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
 const KEY='ski-utah-demo-record-v1',CELL=21,L=34,T=27,ORIGIN_X=L+CELL,ORIGIN_Y=T+CELL;
 const embedded=typeof location!=='undefined'&&/[?&]embedded=1/.test(location.search||'')&&window.parent!==window;
@@ -43,10 +43,10 @@ function render(){
 function drawMenu(){const o=$('overlay');o.hidden=false;o.classList.remove('full-screen');o.innerHTML='<div class="panel"><h1>MENU</h1>'+['Resume','Restart','Instructions','Leave'].map((label,i)=>'<div class="pick-row '+(menuCursor===i?'current':'')+'">'+(menuCursor===i?'▶ ':'　')+label+'</div>').join('')+'<p class="secondary">A select · B back</p></div>'}
 function closeMenu(){menuOpen=false;last=performance.now();shown='';updatePanel()}
 function toggleMenu(){if(embedded&&state.phase!=='play'){if(state.phase==='intro')done(played?'rescued':'quit');return}if(menuOpen){closeMenu();return}if(state.phase!=='play')return;menuOpen=true;menuCursor=0;drawMenu()}
-function control(k){if(menuOpen){if(k==='b')closeMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawMenu()}else if(k==='a'){if(menuCursor===0)closeMenu();else if(embedded&&menuCursor===3){reportScore();done('rescued')}else{if(menuCursor===1&&(embedded||replay))reportScore();let again=menuCursor===1;reset();if(again)start()}}return}
+function control(k){if(menuOpen){if(k==='b')closeMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawMenu()}else if(k==='a'){if(menuCursor===0)closeMenu();else if(menuCursor===3&&replay){reportScore();leaveReplayGame()}else if(embedded&&menuCursor===3){reportScore();done('rescued')}else{if(menuCursor===1&&(embedded||replay))reportScore();let again=menuCursor===1;reset();if(again)start()}}return}
  if(embedded&&state.phase==='finish'){reportScore();if(k==='a')done('rescued');else if(k==='b'){reset();start()}return}
  if(embedded&&k==='b'&&state.phase==='intro'){done(played?'rescued':'quit');return}
- if(k==='b'&&state.phase==='finish'){reset();return}
+ if(k==='b'&&state.phase==='finish'){if(replay)reportScore();if(leaveReplayGame())return;reset();return}
  if(k==='a'&&(state.phase==='intro'||state.phase==='finish')){if(state.phase==='finish')reset();start()}else S.turn(state,k)}
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',a:'a',z:'a',b:'b',x:'b',Enter:'a',Escape:'b'};
 const pointers=new Map();const slideInstalled=globalThis.SundanceSlidePad?.install((id,b,k)=>{pointers.set(id,b);control(k)},id=>pointers.delete(id));

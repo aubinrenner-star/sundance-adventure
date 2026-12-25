@@ -1,4 +1,4 @@
-'use strict';
+'use strict';const leaveReplayGame=()=>{if(typeof location==='undefined'||typeof window==='undefined'||window.parent===window||!/[?&]replay=1(?:&|$)/.test(location.search||''))return false;window.parent.postMessage({type:'sundance-replay-leave'},location.origin);return true};
 const E=RentalSort,A=RENTAL_SORT_ASSETS,$=id=>document.getElementById(id),g=$('screen').getContext('2d');
 g.imageSmoothingEnabled=false;
 const embedded=new URLSearchParams(location.search).get('embedded')==='1'&&window.parent!==window;
@@ -20,7 +20,7 @@ function cell(type,rot,cx,cy,x,y,size){const n=A.cell;g.drawImage(sheets[type][r
 // --- host protocol (same shape as the other arcade games) ---
 function send(type,extra={}){if(embedded)window.parent.postMessage({type,session,...extra},location.origin)}
 function finish(outcome){if(embedded){if(sent||!session||outcome==='complete'&&state.phase!=='won')return;sent=true;saveError=false;send('sundance-rental-complete',{outcome,lines:state.lines});return}
- if(outcome==='quit'){state.phase='exited';menu=instructions=false;state.held.clear();shown='';panel()}else reset()}
+ if(outcome==='quit'){if(leaveReplayGame())return;state.phase='exited';menu=instructions=false;state.held.clear();shown='';panel()}else reset()}
 function reset(){state=E.create();saveError=false;menu=instructions=false;shown='';last=performance.now();panel()}
 function panel(){const s=state.phase,o=$('overlay'),sig=[s,menu,menuIndex,instructions,!!session,sent,saveError].join('|');if(sig===shown)return;shown=sig;o.hidden=!menu&&!instructions&&s==='play';if(o.hidden)return;
  const box=(title,body)=>o.innerHTML='<div class="panel"><h1>'+title+'</h1>'+body+'</div>';

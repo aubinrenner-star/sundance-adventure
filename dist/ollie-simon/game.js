@@ -1,4 +1,4 @@
-'use strict';
+'use strict';const leaveReplayGame=()=>{if(typeof location==='undefined'||typeof window==='undefined'||window.parent===window||!/[?&]replay=1(?:&|$)/.test(location.search||''))return false;window.parent.postMessage({type:'sundance-replay-leave'},location.origin);return true};
 const E=OllieSimon,$=id=>document.getElementById(id),g=$('screen').getContext('2d');
 g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
 const embedded=new URLSearchParams(location.search).get('embedded')==='1'&&window.parent!==window;
@@ -7,7 +7,7 @@ let state=E.create(),session='',sent=false,hostPaused=false,menu=false,menuIndex
 const art={};for(const [id,p] of Object.entries({glide:'../assets/characters/Ollie-Ski-Glide.png',wedge:'../assets/characters/Ollie-Ski-Wedge.png',blake:'../assets/characters/Blake-Snowboard-Pose.png'})){let im=new Image();im.src=p;art[id]=im}
 function send(type,extra={}){if(embedded)window.parent.postMessage({type,session,...extra},location.origin)}
 function finish(outcome){if(embedded){if(sent||!session||outcome==='complete'&&!state.done)return;sent=true;send('sundance-ollie-complete',{outcome,score:state.score});return}
- if(outcome==='quit'){state.phase='exited';menu=false;instructions=false;state.held.clear();panel()}else reset()
+ if(outcome==='quit'){if(leaveReplayGame())return;state.phase='exited';menu=false;instructions=false;state.held.clear();panel()}else reset()
 }
 function reset(){state=E.create();menu=false;instructions=false;shown='';last=performance.now();panel()}
 function panel(){const s=state.phase,o=$('overlay');let signature=[s,menu,menuIndex,instructions,!!session,sent].join('|');if(signature===shown)return;shown=signature;o.hidden=!menu&&!instructions&&!['intro','finish','exited'].includes(s);if(o.hidden)return;

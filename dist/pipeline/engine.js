@@ -11,12 +11,13 @@ const COINS=Array.from({length:24},(_,i)=>{
 });
 const LAND_MS={ollie:528,nollie:494,nosepress:508,tailpress:508,tripod:373,penguinslide:432,tamedog:237,back360:257,spin2160:180,indy:470,front180:360,helicopter:305};
 function configureScoring(s,p={}){
- s.basePoints=Object.fromEntries(TRICKS.map(t=>[t.id,Number.isFinite(p.basePoints?.[t.id])?p.basePoints[t.id]:t.points+15*Math.min(2,Math.floor((Number(p.landings?.[t.id])||0)/3))]));
+ s.basePoints=Object.fromEntries([...TRICKS,...SKI].map(t=>[t.id,Number.isFinite(p.basePoints?.[t.id])?p.basePoints[t.id]:t.points+15*Math.min(2,Math.floor((Number(p.landings?.[t.id])||0)/3))]));
  s.initialLandCounts={...(p.landCounts||{})};s.mastery={...(p.landings||{})};s.gear={trick:Number(p.gear?.trick)||1,airScore:Number(p.gear?.airScore)||1,landing:Math.max(0,Number(p.gear?.landing)||0)};
 }
-function coreValue(s,id,count=0){const t=TRICKS.find(t=>t.id===id);if(!t)return 0;const n=(s.initialLandCounts?.[id]||0)+count,bonus=(s.gear?.trick||1)*(['nosepress','tailpress','tripod','penguinslide'].includes(id)?1:s.gear?.airScore||1);return Math.round((s.basePoints?.[id]??t.points)*(bonus*1.25)*(n===0?1:n===1?.8:.5))}
-function landingMs(s,id,q){return (LAND_MS[id]||375)*(.90-.22*momentum(s).p)+Math.min(2,Math.floor((Number(s.mastery?.[id])||0)/3))*.015*q.duration*1000+(s.gear?.landing||0)}
+function coreValue(s,id,count=0){const t=find(id);if(!t)return 0;const n=(s.initialLandCounts?.[id]||0)+count,bonus=(s.gear?.trick||1)*(['nosepress','tailpress','tripod','penguinslide'].includes(id)?1:s.gear?.airScore||1);return Math.round((s.basePoints?.[id]??t.points)*(bonus*1.25)*(n===0?1:n===1?.8:.5))}
+function landingMs(s,id,q){return (LAND_MS[id]||find(id)?.land||375)*(.90-.22*momentum(s).p)+Math.min(2,Math.floor((Number(s.mastery?.[id])||0)/3))*.015*q.duration*1000+(s.gear?.landing||0)}
 function momentum(s){const p=clamp(s.distance/LENGTH,0,1);return {p,lateral:1.15+.75*p,response:4+2.2*p,returnV:.78+.45*p,recovery:.72+.44*p,target:48+46*p,cap:60+54*p,accel:.85+.25*p}}
+const SKI=(root.SundanceSkiTricks?.LIST||[]).map(t=>({id:t.id,name:t.name,points:t.points,ski:true,land:t.land}));const find=id=>TRICKS.find(t=>t.id===id)||SKI.find(t=>t.id===id);
 function create(slots=[],seed=(Date.now()>>>0)){return {seed:seed||1,lastPicker:null,feedback:"",feedbackTime:0,phase:'intro',health:5,rescue:null,flow:0,slotCount:4,landCounts:{},slideUntil:0,slots:[...slots],distance:0,speed:38,x:0,v:0,edgeTime:0,air:null,crash:0,falls:0,score:0,coreScore:0,styleScore:0,landed:0,missed:0,sloppy:0,bestCombo:0,combo:0,lastWall:0,lastTrick:null,variety:new Set(),coins:new Set(),peak:0,held:new Set(),message:'',messageTime:0,time:0,armed:true,brettChallengeActive:false,tamedogLocked:false,brettOutcome:null}}
 function feedback(s,text){s.feedback=text;s.feedbackTime=.8}
 function rng(s){let x=s.seed;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0;return s.seed/4294967296}
@@ -26,7 +27,7 @@ function shufflePicker(s,eligible=s.slots){let previous=(s.lastPicker||eligible)
  s.lastPicker=[...order];return order
 }
 function cue(s,text){s.message=text;s.messageTime=1.4}
-function start(s){if(['intro','prepare'].includes(s.phase)&&s.slots.length===s.slotCount&&new Set(s.slots).size===s.slotCount&&s.slots.every(id=>TRICKS.some(t=>t.id===id)&&!(id==='tamedog'&&s.tamedogLocked)))s.phase='ride'}
+function start(s){if(['intro','prepare'].includes(s.phase)&&s.slots.length===s.slotCount&&new Set(s.slots).size===s.slotCount&&s.slots.every(id=>find(id)&&!(id==='tamedog'&&s.tamedogLocked)))s.phase='ride'}
 function configureBrett(s,active,locked){s.brettChallengeActive=active===true&&!locked;s.tamedogLocked=locked===true;s.brettOutcome=null;if(s.tamedogLocked)s.slots=s.slots.filter(id=>id!=='tamedog')}
 function resolveBrett(s,q,clean){if(q.trick!=='tamedog'||!s.brettChallengeActive||s.brettOutcome)return;
  s.brettChallengeActive=false;s.brettOutcome=clean?'landed':'failed';
@@ -45,7 +46,7 @@ function chooseTrick(s,q,id){if(id==='tamedog'&&s.tamedogLocked||id==='spin2160'
   const center=q.duration*(q.landFrom+q.landTo)/2,width=landingMs(s,id,q)/1000;
   q.landFrom=Math.max(q.pickUntil??.57,(center-width/2)/q.duration);q.landTo=Math.min(.99,(center+width/2)/q.duration);
  }
- if(['back360','spin2160','front180','helicopter'].includes(id)){const start=q.duration*q.landFrom,end=q.duration*q.landTo,shift=Math.max(0,q.t+(id==='spin2160'?1.9:id==='front180'?.45:.75)-start);q.chosenProgress=q.t/q.duration;q.duration+=shift;q.spinEnd=start+shift;q.landFrom=q.spinEnd/q.duration;q.landTo=Math.min(.99,(end+shift)/q.duration)}
+ if(['back360','spin2160','front180','helicopter','ski360'].includes(id)){const start=q.duration*q.landFrom,end=q.duration*q.landTo,shift=Math.max(0,q.t+(id==='spin2160'?1.9:id==='front180'?.45:id==='ski360'?.6:.75)-start);q.chosenProgress=q.t/q.duration;q.duration+=shift;q.spinEnd=start+shift;q.landFrom=q.spinEnd/q.duration;q.landTo=Math.min(.99,(end+shift)/q.duration)}
  if(id==='tamedog'){const start=q.duration*q.landFrom,end=q.duration*q.landTo,shift=Math.max(0,q.t+1.05-start);q.chosenProgress=q.t/q.duration;q.duration+=shift;q.rollEnd=start+shift;q.landFrom=q.rollEnd/q.duration;q.landTo=(end+shift)/q.duration}
  return true
 }
@@ -96,5 +97,5 @@ function input(s,k,down){if(!down){s.held.delete(k);return}if(s.held.has(k))retu
    else if(k==='b'&&(q.trick||q.noTrick)&&!q.pick&&q.land!=='perfect'){if(p>=(q.landFrom??.66)&&p<=(q.landTo??.99)){q.land='perfect';cue(s,'Landing locked!')}else{q.land='bad';resolveBrett(s,q,false);s.missed++;fall(s,p<(q.landFrom??.66)?'Too early':'Too late')}}
  }else if(k==='a'){cue(s,'Carve into either wall to jump automatically')}
 }
-const api={LENGTH,TRICKS,COINS,LAND_MS,configureScoring,coreValue,landingMs,momentum,create,start,tick,input,currentHeight,configureBrett,takeBrettOutcome,tameDogSpin};if(typeof module!=='undefined')module.exports=api;else root.Pipeline=api;
+const api={LENGTH,TRICKS,SKI,find,COINS,LAND_MS,configureScoring,coreValue,landingMs,momentum,create,start,tick,input,currentHeight,configureBrett,takeBrettOutcome,tameDogSpin};if(typeof module!=='undefined')module.exports=api;else root.Pipeline=api;
 })(typeof window==='undefined'?globalThis:window);

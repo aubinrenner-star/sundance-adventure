@@ -1,4 +1,4 @@
-'use strict';
+'use strict';const leaveReplayGame=()=>{if(typeof location==='undefined'||typeof window==='undefined'||window.parent===window||!/[?&]replay=1(?:&|$)/.test(location.search||''))return false;window.parent.postMessage({type:'sundance-replay-leave'},location.origin);return true};
 const E=RJRescue,$=id=>document.getElementById(id),g=$('screen').getContext('2d');g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
 const embedded=new URLSearchParams(location.search).get('embedded')==='1'&&window.parent!==window;
 if(embedded)document.documentElement.classList.add('embedded');
@@ -9,7 +9,7 @@ let chosenLevel=embedded?1:0;let session='',sent=false,state=E.create(undefined,
 const art={};for(let id of ['blake','rj-buried','rj-rescued']){let im=new Image();im.src=id==='rj-rescued'?'../assets/characters/standing/RJ-Standing-No-Skis.png':'assets/'+id+'.png';art[id]=im}
 function send(type,extra={}){if(embedded)window.parent.postMessage({type,session,...extra},location.origin)}
 function finish(outcome){if(embedded){if(sent||!session)return;sent=true;send('sundance-rj-complete',{outcome});return}
- if(outcome==='quit'){state.phase='exited';state.held.clear();menu=false;instructions=false;shown='';panel()}
+ if(outcome==='quit'){if(leaveReplayGame())return;state.phase='exited';state.held.clear();menu=false;instructions=false;shown='';panel()}
 }
 function reset(){startQueued=false;state=E.create(undefined,chosenLevel);menu=false;instructions=false;shown='';last=performance.now();panel()}
 function panel(){

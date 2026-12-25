@@ -1,4 +1,4 @@
-globalThis.SundanceAudio?.scene('mandan');
+const leaveReplayGame=()=>{if(typeof location==='undefined'||typeof window==='undefined'||window.parent===window||!/[?&]replay=1(?:&|$)/.test(location.search||''))return false;window.parent.postMessage({type:'sundance-replay-leave'},location.origin);return true};globalThis.SundanceAudio?.scene('mandan');
 (()=>{
  const {config,expected,start,advanceLeg,update,tap,rest}=MandanRhythm,canvas=document.getElementById('screen'),g=canvas.getContext('2d');
  g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
@@ -108,7 +108,7 @@ globalThis.SundanceAudio?.scene('mandan');
   else if(s.score>bestScore()){s.record=true;demoRecords={...demoRecords,[s.mode]:{score:s.score,time:s.t},coins:coinCount()+1};try{localStorage.setItem(recordKey,JSON.stringify(demoRecords))}catch{}}
   menu()
  }
- function stopHike(){if(pausedFrom==='done'&&embedded){state='leaving';send('sundance-hike-complete',{stop:true,turnback:false})}else showChoose()}
+ function stopHike(){if(pausedFrom==='done'&&embedded){state='leaving';send('sundance-hike-complete',{stop:true,turnback:false})}else if(!leaveReplayGame())showChoose()}
  function resumePause(){state=pausedFrom;choice=pausedChoice;if(state==='play'||state==='celebrate'){overlay.hidden=true;setHint(state==='celebrate'?arrival.label+' reached · A Continue':'Match ↑ ↓ ← → A B · MENU Rest')}else menu()}
  function press(k){
   if(state==='loading'||state==='leaving')return;
@@ -119,11 +119,11 @@ globalThis.SundanceAudio?.scene('mandan');
    else if(k==='a'){if(choice===0)showResult('ride');else nextLeg()}return
   }
   if(state==='done'){
-   if(k==='b'){if(embedded){state='leaving';send('sundance-hike-complete',{stop:true,turnback:false})}else{state='exited';menu()}return}
+   if(k==='b'){if(embedded){state='leaving';send('sundance-hike-complete',{stop:true,turnback:false})}else if(!leaveReplayGame()){state='exited';menu()}return}
    if(exitChoice==='terminal'&&(k==='up'||k==='down')){choice=1-choice;menu();return}
    if(k==='a'){const turnback=exitChoice==='terminal'&&choice===1;if(embedded)send('sundance-hike-complete',{stop:exitChoice==='stop',turnback});
     else if(turnback){approach=approach==='roundup'?'summit':'roundup';startLeg=0;begin(s.mode)}
-    else{state='exited';menu()}}return}
+    else if(!leaveReplayGame()){state='exited';menu()}}return}
   if(state==='exited'){if(k==='a'||k==='menu')showChoose();return}
   if(k==='menu'){
    if(state==='play'){state='pause';choice=0;menu()}

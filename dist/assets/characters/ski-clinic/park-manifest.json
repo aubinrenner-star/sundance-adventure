@@ -1,0 +1,111 @@
+{
+  "nativeSize": [
+    112,
+    120
+  ],
+  "anchor": [
+    56,
+    110
+  ],
+  "frameMs": [
+    80,
+    130,
+    130,
+    130,
+    130
+  ],
+  "spinDurationMs": 600,
+  "poses": {
+    "rear-ski-glide": {
+      "anchor": [
+        56,
+        110
+      ],
+      "bounds": [
+        12,
+        12,
+        88,
+        98
+      ]
+    },
+    "rear-ski-spread-eagle": {
+      "anchor": [
+        56,
+        110
+      ],
+      "bounds": [
+        2,
+        12,
+        108,
+        98
+      ]
+    },
+    "rear-ski-mute-grab": {
+      "anchor": [
+        56,
+        110
+      ],
+      "bounds": [
+        13,
+        16,
+        86,
+        94
+      ]
+    },
+    "rear-ski360-right": {
+      "anchor": [
+        56,
+        110
+      ],
+      "bounds": [
+        14,
+        19,
+        85,
+        91
+      ]
+    },
+    "rear-ski360-front": {
+      "anchor": [
+        56,
+        110
+      ],
+      "bounds": [
+        14,
+        13,
+        84,
+        97
+      ]
+    },
+    "rear-ski360-left": {
+      "anchor": [
+        56,
+        110
+      ],
+      "bounds": [
+        14,
+        16,
+        84,
+        94
+      ]
+    }
+  },
+  "animation": {
+    "spreadEagle": [
+      "rear-ski-glide",
+      "rear-ski-spread-eagle",
+      "rear-ski-glide"
+    ],
+    "muteGrab": [
+      "rear-ski-glide",
+      "rear-ski-mute-grab",
+      "rear-ski-glide"
+    ],
+    "ski360": [
+      "rear-ski-glide",
+      "rear-ski360-right",
+      "rear-ski360-front",
+      "rear-ski360-left",
+      "rear-ski-glide"
+    ]
+  }
+}

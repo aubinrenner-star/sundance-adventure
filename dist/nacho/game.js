@@ -1,4 +1,4 @@
-'use strict';
+'use strict';const leaveReplayGame=()=>{if(typeof location==='undefined'||typeof window==='undefined'||window.parent===window||!/[?&]replay=1(?:&|$)/.test(location.search||''))return false;window.parent.postMessage({type:'sundance-replay-leave'},location.origin);return true};
 const N=Nachos,$=id=>document.getElementById(id),canvas=$('screen'),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
 let state=N.create(Date.now()),last=performance.now(),shown='',menuOpen=false,menuCursor=0,best=0,bestHeight=0,lastPreview='',lastHud='',lastNotice='',demoCoins=0;
 const coinKey='nacho-demo-record-v2',finishedRounds=new WeakMap();
@@ -9,7 +9,7 @@ let hostSession='',roundNumber=1,waitingRound=0,hostError='',lastHostHint='';
 if(!embedded)({best,height:bestHeight,coins:demoCoins}=readRecord());
 else document.documentElement.classList.add('embedded');
 function sendHost(message){if(embedded)window.parent.postMessage({...message,session:hostSession},location.origin)}
-function quitNachos(){state.held.clear();if(embedded){sendHost({type:'sundance-nacho-quit'});return}state.phase='exited';shown='';updatePanel()}
+function quitNachos(){state.held.clear();if(embedded){sendHost({type:'sundance-nacho-quit'});return}if(leaveReplayGame())return;state.phase='exited';shown='';updatePanel()}
 function hostMessage(e){const m=e.data;if(!embedded||e.origin!==location.origin||e.source!==window.parent||!m||typeof m!=='object')return;
  if(m.type==='sundance-nacho-init'&&!hostSession){hostSession=String(m.session);best=count(m.best);bestHeight=count(m.height);demoCoins=count(m.coins);shown='';updatePanel();return}
  if(m.session!==hostSession||!hostSession)return;
