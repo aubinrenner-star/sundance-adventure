@@ -1,3 +1,6 @@
+## Build 324 — Scripted finale keepsakes
+- Best friends forever, Together forever (family sled and snowball portrait), Red pants crew forever, and Sundance forever (Bearclaw overlook), with handwritten captions. Player camera album is unchanged.
+
 ## Build 323 — list fixes merged
 - Title menu Resume and delete save, no Riding Crew menu, shorter Quest Log, fun facts, and Ollie refusing black runs, together with Build 322.
 
