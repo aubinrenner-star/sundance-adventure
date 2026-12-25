@@ -47,7 +47,7 @@ const silent=()=>forcedCall||prefs.muted||prefs.masterVolume<=0||!(prefs.musicOn
 const voiceSet=new Set(),fading=new Set(),ambient=new Map(),buffers=new Map(),positions=new Map(),finished=new Set(),turns=new Map(),pool=[],events=[];
 let host={},child={},listenerAt=null,order=null;
 const saved=readJSON(IPOD_KEY)||{};
-const box={trackId:word(saved.trackId)?saved.trackId:null,position:Number.isFinite(saved.position)?Math.max(0,saved.position):0,shuffle:!!saved.shuffle,repeat:['off','all','one'].includes(saved.repeat)?saved.repeat:'off',playlist:typeof saved.playlist==='string'?saved.playlist:'all',clicker:saved.clicker!==false,favorites:list(saved.favorites).filter(word)};
+const box={trackId:word(saved.trackId)?saved.trackId:null,position:Number.isFinite(saved.position)?Math.max(0,saved.position):0,shuffle:!!saved.shuffle,auto:!!saved.auto,rest:!!saved.rest,repeat:['off','all','one'].includes(saved.repeat)?saved.repeat:'off',playlist:typeof saved.playlist==='string'?saved.playlist:'all',clicker:saved.clicker!==false,favorites:list(saved.favorites).filter(word)};
 const note=(what,detail)=>{events.push({what,detail});if(events.length>60)events.shift()};
 /* ---------- asset registry ---------- */
 function source(v){
@@ -137,6 +137,9 @@ function tryPlay(m,allowed){
  catch{m.pending=false;m.playing=false}
 }
 /* ---------- iPod library ---------- */
+const installed=new Set();
+// Only the private, locally supplied recordings listed by the installer are playable.
+function loadInstalledSongs(){if(embedded||typeof win.fetch!=='function'||!base)return;try{Promise.resolve(win.fetch(new URL('songs/installed.json',base).href,{cache:'no-cache',credentials:'same-origin'})).then(r=>r.ok?r.json():[]).then(ids=>{if(Array.isArray(ids))for(const id of ids)if(word(id))installed.add(id);order=null;updateMusic()}).catch(()=>{})}catch{}}
 function playlist(){
  return library().filter(t=>t.available).map(({available,...t})=>t)
 }
@@ -145,8 +148,8 @@ function library(){
  let seen=new Set(),p=[];
  for(const t of Array.isArray(manifest.playlist)?manifest.playlist:[]){
   if(!t||typeof t.id!=='string'||!t.id||seen.has(t.id))continue;
-  const a=own(assets,t.asset)?assets[t.asset]:null,file=t.src??a?.file,url=source(file);
-  seen.add(t.id);p.push({id:t.id,title:t.title||a?.title||t.id,artist:t.artist||a?.artist||'',album:t.album||a?.album||'',src:file||'',playlists:list(t.playlists),friends:list(t.friends),volume:Number.isFinite(a?.volume)?a.volume:1,available:!!url&&!failed.has(url)&&a?.available!==false})
+  const a=own(assets,t.asset)?assets[t.asset]:null,file=t.src??a?.file??(installed.has(t.id)&&t.localFile==='songs/'+t.id+'.mp3'?t.localFile:null),url=source(file);
+  seen.add(t.id);p.push({id:t.id,title:t.title||a?.title||t.id,artist:t.artist||a?.artist||'',album:t.album||a?.album||'',src:file||'',playlists:list(t.playlists),friends:list(t.friends),volume:Number.isFinite(t.volume)?t.volume:Number.isFinite(a?.volume)?a.volume:1,available:!!url&&!failed.has(url)&&a?.available!==false})
  }return p
 }
 const playable=()=>playlist().filter(t=>!failed.has(source(t.src)));
@@ -178,18 +181,22 @@ function chosenRule(){
  const found=rules(manifest.music);
  for(const id of finished)if(!found.some(r=>r.id===id))finished.delete(id);
  for(const r of found){
-  if(finished.has(r.id)||(ipod&&!r.overIpod))continue;
+  if(finished.has(r.id)||(ipod&&(!r.overIpod||!prefs.musicOn)))continue;
   const usable=list(r.assets).map(asset).filter(Boolean);if(!usable.length)continue;
   const a=(music?.rule===r.id&&usable.find(x=>x.id===music.id))||pick('music:'+r.id,r.assets,r.order);
   return {kind:'rule',rule:r.id,...a,loop:r.loop??a.loop??true,resume:!!r.resume,fadeIn:r.fadeIn??a.fadeIn??600,fadeOut:r.fadeOut??a.fadeOut??600,after:r.then||'resume'}
  }
  return null
 }
+/* iPod Shuffle yields to a minigame's own song while game music is on, then picks up where it left off. */
+const GAME_SCENES=new Set(['rental-shift','mandan-tour','lift-operator','pipeline','park','ollie-simon','rj-rescue','boot-hill','mandan','nacho','ski-utah','snow-cannon','trail-lab','tamedog-lab','gin-rummy','rob-race','snowcat','avalanche','carve-painter','tom-goes-first','shadow-tag','carve-runner','powder-pinball']);
+let rest=box.rest;
+const yielding=()=>box.auto&&prefs.musicOn&&prefs.musicVolume>0&&GAME_SCENES.has(sceneId)&&!!asset(list(scenes[sceneId])[0]);
 function musicWanted(){
  const rule=chosenRule(),placed=!!asset(list(scenes[sceneId])[0]);
  // A 'general' row only fills in where the place has no song of its own.
  if(rule&&!(placed&&rule.priority==='general'))return rule;
- if(ipod){const t=playlist().find(t=>t.id===ipod.id);return t&&!failed.has(source(t.src))?{kind:'ipod',id:t.id,src:source(t.src),volume:t.volume,loop:false,at:ipod.at||0,fadeIn:300,fadeOut:300}:null}
+ if(ipod&&!yielding()){const t=playlist().find(t=>t.id===ipod.id);return t&&!failed.has(source(t.src))?{kind:'ipod',id:t.id,src:source(t.src),volume:t.volume,loop:false,at:ipod.at||0,fadeIn:300,fadeOut:300}:null}
  const ref=scenes[sceneId];if(!ref)return null;
  const a=(music?.kind==='scene'&&list(ref).map(asset).find(x=>x&&x.id===music.asset))||pick('scene:'+sceneId,ref);
  return a?{kind:'scene',...a,id:sceneId,asset:a.id,loop:true,resume:false,fadeIn:a.fadeIn??500,fadeOut:a.fadeOut??500}:null
@@ -344,11 +351,22 @@ function playIpod(id){
  if(typeof id!=='string')id=ipod?.id||(playable().some(t=>t.id===box.trackId)?box.trackId:queue()[0]);
  const t=playlist().find(x=>x.id===id);
  if(!t||failed.has(source(t.src)))return false;
- if(ipod?.id===id)ipod.paused=false;else ipod={id,paused:false,at:id===box.trackId?box.position:0};
+ rest=box.rest=false;if(ipod?.id===id)ipod.paused=false;else ipod={id,paused:false,at:id===box.trackId?box.position:0};
  box.trackId=id;saveBox();updateMusic();return true
 }
-function pauseIpod(){if(embedded||!ipod)return false;ipod.paused=true;updateMusic();rememberIpod();return true}
+function pauseIpod(){if(embedded||!ipod)return false;ipod.paused=true;rest=box.rest=true;updateMusic();rememberIpod();return true}
 function stopIpod(){if(embedded||!ipod)return false;rememberIpod();ipod=null;updateMusic();return true}
+/* The Audio settings switch: shuffle every song behind the game until it is switched off. */
+function setAutoIpod(on){
+ if(embedded||forcedCall||on&&!playlist().length)return false;box.auto=!!on;rest=box.rest=false;
+ if(!on){saveBox();stopIpod();return false}
+ box.shuffle=true;box.repeat='all';box.playlist='all';order=null;saveBox();
+ const id=ipod?.id||queue()[0];if(id)playIpod(id);return true
+}
+/* Brings the shuffle back after the title screen or a reload. Never overrides a pause he chose. */
+/* Three missing files in a row means the songs are not installed: stop trying. */
+function autoIpod(){return !embedded&&!forcedCall&&box.auto&&!rest&&!ipod&&[...failed].filter(u=>u.includes('/songs/')).length<3&&queue().length?playIpod():false}
+function restIpod(){if(embedded)return false;rest=box.rest=true;saveBox();return stopIpod()}
 function step(by){
  if(embedded)return false;const q=queue();if(!q.length)return false;
  const i=q.indexOf(ipod?.id??box.trackId),id=q[i<0?0:(i+by+q.length)%q.length];
@@ -385,7 +403,7 @@ function tick(){
 function ipodState(){
  if(embedded){try{return win.parent.SundanceAudio.ipodState()}catch{}}
  const live=music?.kind==='ipod'?music.audio:null,time=n=>Number.isFinite(n)?n:0;
- return {trackId:ipod?.id||null,lastTrackId:box.trackId,paused:!ipod||ipod.paused,playing:!!ipod&&!ipod.paused&&!!live&&!!music.playing,interrupted:!!ipod&&music?.kind==='rule',position:live?time(live.currentTime):time(ipod?ipod.at:box.position),duration:live?time(live.duration):0,shuffle:box.shuffle,repeat:box.repeat,clicker:box.clicker,playlist:currentList().id,playlistName:currentList().name,favorites:[...box.favorites]}
+ return {auto:!!box.auto,trackId:ipod?.id||null,lastTrackId:box.trackId,paused:!ipod||ipod.paused,playing:!!ipod&&!ipod.paused&&!!live&&!!music.playing,interrupted:!!ipod&&!!music&&music.kind!=='ipod',position:live?time(live.currentTime):time(ipod?ipod.at:box.position),duration:live?time(live.duration):0,shuffle:box.shuffle,repeat:box.repeat,clicker:box.clicker,playlist:currentList().id,playlistName:currentList().name,favorites:[...box.favorites]}
 }
 function status(){return {scene:sceneId,embedded,unlocked,hidden,muted:prefs.muted||forcedCall,callMode:forcedCall,silent:silent(),context:context(),activeTrack:music?{id:music.id,kind:music.kind,rule:music.rule||null,playing:music.playing,loop:!!music.loop}:null,fading:fading.size,ambience:[...ambient.keys()],activeEffects:voiceSet.size,missing:[...failed],events:events.slice(),ipod:ipodState()}}
 function shutdownAudio(){
@@ -419,5 +437,6 @@ try{win.addEventListener('message',receive);if(!embedded){
  win.addEventListener('pagehide',()=>visibility(true));
  win.addEventListener('pageshow',()=>visibility(!!doc?.hidden));
 }}catch{}
-return Object.freeze({unlock,scene,effect,setPreferences,preferences:prefCopy,callMode:()=>forcedCall,silent,library,seekIpod,setClicker,tick,playlist,playlists,playIpod,pauseIpod,stopIpod,nextIpod,previousIpod,setShuffle,setRepeat,setPlaylist,toggleFavorite,ipodState,status,context,setContext,state,companions,listener,stopAll,refresh});
+loadInstalledSongs();
+return Object.freeze({unlock,scene,effect,setPreferences,preferences:prefCopy,callMode:()=>forcedCall,silent,library,setAutoIpod,autoIpod,restIpod,seekIpod,setClicker,tick,playlist,playlists,playIpod,pauseIpod,stopIpod,nextIpod,previousIpod,setShuffle,setRepeat,setPlaylist,toggleFavorite,ipodState,status,context,setContext,state,companions,listener,stopAll,refresh});
 });

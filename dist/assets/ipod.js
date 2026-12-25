@@ -223,7 +223,7 @@ function hide(){if(!box||box.hidden)return;box.hidden=true;drag=null;root.clearI
 const view={
  setup:h=>{hooks=h},
  reset:()=>{stack=[{id:'main',cursor:0}];nowMode='volume';message=''},
- input,scroll,show,hide,rows,refresh,matchStoreTrack,storeLink,
+ input,scroll,show,hide,rows,refresh,matchStoreTrack,nowPlaying:()=>{if(api().ipodState?.()?.trackId)push('now','Now Playing')},storeLink,
  state:()=>({menu:top().id,cursor:top().cursor,depth:stack.length,nowMode,message}),
  html:()=>hooks?screenHtml():''
 };

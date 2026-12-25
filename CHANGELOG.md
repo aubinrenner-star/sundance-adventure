@@ -207,3 +207,7 @@ Four old demo aliases no longer launch outdated save-clearing scripts. Service-w
 - Boot loaner recovery, supplied audio minor trigger and volume fixes, iPod missing-track listing links.
 - Coffee/thermos/flask and Rob/Tom sipping sprites, reusable containers, safer sharing, and Mountain Mastery Stats.
 - Cam descent resume and Coffee with Tom encounter with related focused regression tests.
+
+## Builds 280–281
+- Manual playing-card handoff and character replies, one-time Gin Rummy unlock.
+- iPod shortcuts, opt-in shuffle, minigame cue handover, position/pause persistence, and verified local file installer. Actual recordings remain private.
