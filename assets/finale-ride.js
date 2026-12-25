@@ -4,7 +4,7 @@
 // [progress 0-1, speaker id, line]. Every callback comes from that person's own quest or everyday lines.
 const BEATS=[
  [.015,'aubin','I’m really here. Riding with you.'],
- [.05,'cam','Beacons on. Nobody rides alone. Ever.'],
+ [.05,'cam','Nobody rides alone. Ever.'],
  [.085,'brett','Look at us, queen.'],
  [.12,'rob','Second breakfast tomorrow. All of us.'],
  [.155,'caleb','Rule one, dude. Never split the party.'],
@@ -123,7 +123,7 @@ function panel(){
  if(box&&box.isConnected!==false)return box;
  const host=document.querySelector?.('.screen');if(!host||!document.createElement)return null;
  box=document.createElement('div');box.className='panel finale-say';box.hidden=true;
- box.style.cssText='left:2px;right:2px;bottom:2px;padding:1.6cqw 2.6cqw;pointer-events:none;z-index:5;font-size:clamp(15px,6cqw,23px);line-height:1';
+ box.style.cssText='left:2px;right:2px;bottom:2px;padding:3cqw 3.2cqw;min-height:calc(2em + 6cqw + 4px);box-sizing:border-box;pointer-events:none;z-index:5;font-size:clamp(15px,6cqw,23px);line-height:1';
  host.appendChild(box);return box;
 }
 function frame(){
@@ -133,7 +133,7 @@ function frame(){
  g.fillStyle='rgba('+Math.round(r)+','+Math.round(gg)+','+Math.round(b)+','+a.toFixed(3)+')';g.fillRect(0,0,160,144);
  if(s.p>.72){const glow=Math.min(1,(s.p-.72)/.2);for(let i=0;i<22;i++){const x=(i*47+13)%160,y=(i*29+Math.floor(run.elapsed*(3+i%4)))%104+12;if(Math.sin(run.elapsed*3+i)>.2){g.fillStyle='rgba(255,236,170,'+(glow*.9).toFixed(2)+')';g.fillRect(x,y,1,1)}}}
  const next=BEATS[shown+1];
- if(next&&s.p>=next[0]&&run.elapsed-shownAt>=3.6){shown++;shownAt=run.elapsed;if(el){el.innerHTML='<div style="color:#79273e">'+NAMES[next[1]]+'</div><div>'+next[2]+'</div>'}}
+ if(next&&s.p>=next[0]&&run.elapsed-shownAt>=3.6){shown++;shownAt=run.elapsed;if(el){el.innerHTML='<span style="position:absolute;left:8px;bottom:calc(100% - 2px);background:#fffdf1;border:2px solid #243752;padding:0 6px;font-size:.8em;line-height:1.1">'+NAMES[next[1]]+'</span>'+next[2]}}
  if(el)el.hidden=!(shown>=0&&run.elapsed-shownAt<4.2);
 }
 // ART PLACEHOLDERS (see MILO-finale-art-notes): swap these for the on-snowboard / on-ski versions.
