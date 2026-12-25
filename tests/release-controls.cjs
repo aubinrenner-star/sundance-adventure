@@ -28,3 +28,5 @@ assert.equal(run('coinCount(1)'),'1 coin');assert.equal(run('coinCount(2)'),'2 c
 console.log('PASS '+n+' quest details, banner A press, held direction, name tabs, coin wording');
 // The curt "Bye" and vague "Something else." are gone from every menu.
 for(const f of ['dist/index.html','dist/assets/kasey-quest.js','dist/assets/dialogue-sheet.js'])assert.doesNotMatch(fs.readFileSync(f,'utf8'),/['"](Bye\.?|Something else\.)['"]\s*[,}]/,f);
+// Every "Name: line" speaker in the game gets a name tab, never a raw prefix in the box.
+{const vmTabs=fs.readFileSync('dist/index.html','utf8').match(/const DIALOGUE_SPEAKERS=\/\^\(([^)]*)\)/)[1].split('|');for(const n of ['Clerk','Ticket clerk','Rental guy','Bouncer','Student','Blake','Kelly'])assert.ok(vmTabs.includes(n),n+' has a name tab')}

@@ -2203,7 +2203,7 @@ function updateWorldAudio(){
 let dialogueNext=null,dialogueBack=null;
 // ---- Dialogue paging: every say() box shows at most two measured lines. See docs/DIALOGUE.md ----
 // Write dialogue as ordinary strings. Each string starts a new box; "\f" forces a box break; "\n" forces a line break.
-const DIALOGUE_SPEAKERS=/^(RJ|Ollie|Aubin|Blake|Brett|Cam|Caleb|Kelsie|Kelly|Kenzie|Tom|Kasey|Kacey|Rob|Attendant|Dani|Nadia|Jamie|Liftie|Ski Patrol|Shopkeeper|Kid|Yurt Mom|Yurt Dad|Bartender|Patroller):\s+/;
+const DIALOGUE_SPEAKERS=/^(RJ|Ollie|Aubin|Blake|Brett|Cam|Caleb|Kelsie|Kelly|Kenzie|Tom|Kasey|Kacey|Rob|Attendant|Dani|Nadia|Jamie|Liftie|Ski Patrol|Shopkeeper|Kid|Yurt Mom|Yurt Dad|Bartender|Patroller|Ticket clerk|Rental guy|Clerk|Bouncer|Student):\s+/;
 let dialogueProbe=null;
 function dialogueMeasure(trial){
  const screenEl=document.querySelector('.screen');if(!screenEl||typeof screenEl.appendChild!=='function'||!screenEl.clientWidth)return null;
