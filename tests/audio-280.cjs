@@ -41,5 +41,15 @@ console.log('83 songs registered');
  const empty=newSession([]);await new Promise(r=>setImmediate(r));assert.equal(empty.api.library().length,83);assert.equal(empty.api.playlist().length,0);assert.equal(empty.api.setAutoIpod(true),false);
  const silent=newSession(ids,{},true);await new Promise(r=>setImmediate(r));const before=made.length;assert.equal(silent.api.setAutoIpod(true),false);silent.api.unlock(true);silent.api.scene('map-cafe');assert.equal(made.length,before);
  const local=path.join(D,'assets/audio/songs/installed.json');if(fs.existsSync(local)){const actual=JSON.parse(fs.readFileSync(local,'utf8'));assert(actual.every(id=>registered.some(t=>t.id===id)&&fs.statSync(path.join(D,'assets/audio/songs',id+'.mp3')).size>10000));console.log(actual.length+' private audio files validated; '+(83-actual.length)+' unavailable')}
+ // Synchronous private install registry also works when the JSON request is unavailable.
+ const registry=registered.map(t=>t.id),oldPrefs={'sundance-audio-ipod-v1':JSON.stringify({playlist:'friend:RJ',favorites:[registry[0]],trackId:registry[0],position:22})};
+ const preloaded={...win,SundanceAudioManifest:box.SundanceAudioManifest,SundanceInstalledSongs:registry,localStorage:{getItem:k=>oldPrefs[k]||null,setItem:(k,v)=>oldPrefs[k]=v},fetch:async()=>{throw Error('offline JSON')}};
+ preloaded.window=preloaded.parent=preloaded.self=preloaded;vm.runInNewContext(read('assets/audio/audio.js'),preloaded);
+ assert.equal(preloaded.SundanceAudio.library().filter(t=>t.available).length,83);
+ assert.deepEqual(Array.from(preloaded.SundanceAudio.playlists(),p=>p.id),['all']);assert.equal(preloaded.SundanceAudio.ipodState().playlist,'all');
+ assert.deepEqual(Array.from(preloaded.SundanceAudio.ipodState().favorites),[]);
+ assert(registered.every(t=>!('friends' in t)&&!('playlists' in t)));
+ if(fs.existsSync(local)){const script={};script.globalThis=script;vm.runInNewContext(read('assets/audio/songs/installed.js'),script);assert.deepEqual(Array.from(script.SundanceInstalledSongs).sort(),JSON.parse(fs.readFileSync(local,'utf8')).sort())}
+ console.log('PASS all 83 private files recognized synchronously; legacy lists and favorites reset.');
  console.log('PASS local file discovery, missing file gate, shuffle resume, explicit pause persistence and call-safe');
 })().catch(e=>{console.error(e);process.exitCode=1});

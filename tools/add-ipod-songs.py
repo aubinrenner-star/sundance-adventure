@@ -18,6 +18,7 @@ for z in sys.argv[1:]:
                 done.add(sid)
 have = {p.stem for p in out.glob('*.mp3') if p.stem in set(names.values()) and p.stat().st_size > 0}
 (out / 'installed.json').write_text(json.dumps(sorted(have)), encoding='utf-8')
+(out / 'installed.js').write_text('globalThis.SundanceInstalledSongs = '+json.dumps(sorted(have))+';\n', encoding='utf-8')
 missing = [n for n, sid in names.items() if sid not in have]
 print(f'Added {len(done)} songs; {len(names) - len(missing)} of {len(names)} are in place.')
 for n in missing:

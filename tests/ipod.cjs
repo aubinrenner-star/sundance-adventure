@@ -24,23 +24,24 @@ let st={trackId:null,paused:true,favorites:[],repeat:'off'},phones=false,complai
 const audio={library:()=>tracks,ipodState:()=>st,playIpod:id=>{calls.push('play '+id);st={...st,trackId:id||'a',paused:false,playing:true,duration:100,position:10};return true},pauseIpod:()=>{st={...st,paused:true,playing:false}},setPlaylist:id=>calls.push('list '+id),setShuffle:()=>{},nextIpod:()=>true,previousIpod:()=>true,seekIpod:n=>calls.push('seek '+n),toggleFavorite:id=>{st.favorites=st.favorites.includes(id)?[]:[id]},tick:()=>{}};
 P.setup({api:()=>audio,headphones:()=>phones,complain:()=>complaints++,volume:v=>v===undefined?vol:(vol=v),close:()=>closed++});
 const pick=label=>{const i=P.rows().findIndex(r=>r.label.startsWith(label));assert.ok(i>=0,label);P.scroll(-99);P.scroll(i);P.input('a')};
-assert.deepEqual(P.rows().map(r=>r.label),['Music','Shuffle Songs','Settings']);
-pick('Music');assert.deepEqual(P.rows().map(r=>r.label),['Playlists','Artists','Albums','All Songs','Friends’ Favorites','My Favorites']);
-pick('All Songs');assert.deepEqual(P.rows().map(r=>r.label),['A','B (preview)'],'whole library shows without headphones');
+assert.deepEqual(P.rows().map(r=>r.label),['All Songs','Shuffle Songs','Settings']);
+pick('All Songs');assert.deepEqual(P.rows().map(r=>r.label),['A','B'],'whole library shows plain titles without headphones');
 pick('A');assert.equal(complaints,1);assert.deepEqual(calls,[],'nothing plays without headphones');
 P.input('play');assert.equal(complaints,2);assert.deepEqual(calls,[]);
-pick('B');assert.equal(complaints,3);phones=true;pick('B');assert.equal(P.state().menu,'store');assert.match(P.html(),/Open song preview/);assert.match(P.html(),/https:\/\/music.apple.com\/us\/search\?term=B%20Two/);assert.deepEqual(calls,[]);const opened=[];globalThis.open=(...args)=>opened.push(args);P.input('a');delete globalThis.open;assert.deepEqual(opened,[['https://music.apple.com/us/search?term=B%20Two','_blank','noopener,noreferrer']]);assert.deepEqual(calls,[]);const hits=[{kind:'song',trackName:'B',artistName:'Not Two',trackViewUrl:'https://music.apple.com/us/song/123'},{kind:'song',trackName:'B',artistName:'Two',trackViewUrl:'https://music.apple.com/us/song/456'}];assert.equal(P.matchStoreTrack(tracks[1],hits),hits[1]);assert.equal(P.matchStoreTrack(tracks[1],[{...hits[1],trackViewUrl:'https://evil.example/song'}]),null);P.input('b');
-phones=true;pick('A');assert.deepEqual(calls,['list all','play a']);assert.equal(P.state().menu,'now');
-P.scroll(1);assert.equal(vol,.55);P.input('a');P.scroll(2);assert.equal(calls.at(-1),'seek 20');P.input('a');P.scroll(1);assert.deepEqual(st.favorites,['a']);P.scroll(1);assert.deepEqual(st.favorites,['a']);P.scroll(-1);assert.deepEqual(st.favorites,[]);
+pick('B');assert.equal(complaints,3);phones=true;
+const opened=[];globalThis.open=(...args)=>opened.push(args);pick('B');delete globalThis.open;
+assert.equal(P.state().menu,'songs');assert.match(P.html(),/recording isn’t available/);assert.ok(!/preview/i.test(P.html()));assert.deepEqual(opened,[]);assert.deepEqual(calls,[]);
+pick('A');assert.deepEqual(calls,['list all','play a']);assert.equal(P.state().menu,'now');
+P.scroll(1);assert.equal(vol,.55);P.input('a');P.scroll(2);assert.equal(calls.at(-1),'seek 20');P.input('a');assert.equal(P.state().nowMode,'volume');assert.deepEqual(st.favorites,[]);
 P.input('play');assert.equal(st.paused,true);
-P.input('b');assert.equal(P.state().menu,'songs');P.input('b');P.input('b');P.input('b');assert.equal(closed,1);
-for(const [menu,name] of [['Playlists','Chill'],['Artists','One'],['Albums','First'],['Friends','RJ']]){P.reset();pick('Music');pick(menu);pick(name);assert.deepEqual(P.rows().map(r=>r.id),['a'],menu)}
+P.input('b');assert.equal(P.state().menu,'songs');P.input('b');P.input('b');assert.equal(closed,1);
+P.reset();assert.ok(!P.rows().some(r=>/playlist|favorite|artist|album/i.test(r.label)));
 /* ---- audio engine: unsupplied files are listed, never playable ---- */
 globalThis.SundanceAudioManifest={scenes:{},effects:{},playlist:[{id:'one',title:'One',artist:'X',album:'Y',friends:['RJ'],src:'tracks/one.mp3'},{id:'two',title:'Two'}]};
 const win={location:{origin:'https://g',href:'https://g/index.html'},localStorage:{getItem:()=>null,setItem(){}},addEventListener(){},setInterval(){},clearInterval(){}};win.parent=win;
 const a=vm.createContext({window:win,URL,URLSearchParams,module:{exports:{}},SundanceAudioManifest:globalThis.SundanceAudioManifest});vm.runInContext(fs.readFileSync(root+'dist/assets/audio/audio.js','utf8'),a);
 const api=win.SundanceAudio;assert.deepEqual([...api.library().map(t=>[t.id,t.available].join())],['one,true','two,false']);assert.equal(api.playlist().length,1);assert.equal(api.playIpod('two'),false);
-assert.ok(api.playlists().some(l=>l.id==='friend:RJ')&&api.playlists().some(l=>l.id==='album:Y'));
+assert.deepEqual(Array.from(api.playlists(),l=>l.id),['all']);assert.equal(api.setPlaylist('friend:RJ'),false);assert.equal(api.toggleFavorite('one'),false);
 /* ---- headphones for sale ---- */
 for(const f of ['index','new-game','sprite-repair-v14']){const s=fs.readFileSync(root+'dist/'+f+'.html','utf8');assert.ok(s.includes('ownsIpod()&&!ownsHeadphones()?[headphonesStoreItem]'),f)}
 console.log('PASS iPod find order and pity, headphone gate, full library menus, click-wheel actions, unsupplied songs never play');
