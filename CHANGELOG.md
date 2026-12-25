@@ -1,4 +1,5 @@
 # Change history
+- Build 311: riding friends glide behind Blake instead of hopping; the Ski Utah class stays on screen after a lift with a big crew; merged the crisp follower artwork (integration Build 306).
 - Build 310: the Ski Utah students glide behind Blake in town and on the slopes instead of shaking and jumping.
 - Build 309: a second open tab can no longer overwrite newer progress; it stops saving and offers to continue from the newer game.
 - Build 308: music returns after switching apps or a phone call, images recompressed without pixel changes (7 MB smaller), clear message when a browser blocks saving, gear directions name the nearest place, integration Build 305 merged.
@@ -247,3 +248,7 @@ New user-approved Load Saved Game / New Game / Options menu. Last active game, n
 - Prevent Cam hike completion from advancing to a descent when quest-state save fails; safe origin and retry preserved.
 - iPod title label cleanup and cache refresh, with all-library UI coverage.
 - Connected deep-mountain quest victory regressions from actual minigame inputs through real host rewards.
+
+## Build 306
+- Native 2x companion walking, gliding and scooching atlas with crisp pixels and stable alignment; preserves every approved character design and Caleb's ski-only profile.
+- Retains Build 305 location-aware gear guidance and Caleb SMO 2.0 detour.

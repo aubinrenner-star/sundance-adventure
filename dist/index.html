@@ -245,8 +245,8 @@ section.lefty{flex-direction:row-reverse}
 </style>
 <div class="font-error" role="status" hidden></div><button type="button" id="otherTab" hidden>Sundance is open in another tab, and that one is newer.<br><br>Tap to continue here from there.</button><style>#turnUpright{display:none}@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){#turnUpright{display:flex;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:#122033;color:#fff;font:700 20px system-ui;text-align:center;padding:24px}}</style><div id="turnUpright">Turn your phone upright to play.</div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 310</small><button id=m>MENU</button><small>///////</small></footer></main>
-<script src="assets/rentals.js?v=303"></script><script src="assets/gear-catalog.js?v=245"></script><link rel="stylesheet" href="assets/photo/photo.css"><script src="assets/photo/scenes.js"></script><script src="assets/photo/compositor.js"></script><script src="assets/photo/album.js"></script><script src="assets/photo/mode.js"></script><script src="assets/audio/manifest.js?v=306"></script><script src="assets/ipod.js?v=306"></script><script src="assets/audio/songs/installed.js?v=306"></script><script src="assets/audio/audio.js?v=308"></script><script src="assets/tom-quest.js?v=303"></script><script src="assets/dialogue-sheet.js?v=308"></script><script src="assets/lift-ride-v35.js?v=284-down"></script><script src="assets/finale-art.js?v=286"></script><script src="assets/finale-scene.js?v=300"></script><script src="assets/trail-routes-v35.js?v=220"></script><script src="assets/mountain-hubs-v50.js?v=272-244"></script><script src="assets/bearclaw-rooms-v85.js?v=152"></script><script src="assets/bearclaw-market-v87.js?v=224"></script><script src="assets/inline-trail-map-v159.js"></script><script src="mogul-review/moguls.js?v=197"></script><script src="assets/caleb-quest.js?v=308"></script><script src="assets/banter.js?v=306"></script><script src="assets/kenzie-quest.js?v=293"></script><script src="assets/kasey-quest.js?v=310"></script><script src="assets/lift-down.js?v=306"></script><script>
+<footer><small>BUILD 311</small><button id=m>MENU</button><small>///////</small></footer></main>
+<script src="assets/rentals.js?v=303"></script><script src="assets/gear-catalog.js?v=245"></script><link rel="stylesheet" href="assets/photo/photo.css"><script src="assets/photo/scenes.js"></script><script src="assets/photo/compositor.js"></script><script src="assets/photo/album.js"></script><script src="assets/photo/mode.js"></script><script src="assets/audio/manifest.js?v=306"></script><script src="assets/ipod.js?v=306"></script><script src="assets/audio/songs/installed.js?v=306"></script><script src="assets/audio/audio.js?v=308"></script><script src="assets/tom-quest.js?v=303"></script><script src="assets/dialogue-sheet.js?v=308"></script><script src="assets/lift-ride-v35.js?v=284-down"></script><script src="assets/finale-art.js?v=286"></script><script src="assets/finale-scene.js?v=300"></script><script src="assets/trail-routes-v35.js?v=220"></script><script src="assets/mountain-hubs-v50.js?v=272-244"></script><script src="assets/bearclaw-rooms-v85.js?v=152"></script><script src="assets/bearclaw-market-v87.js?v=224"></script><script src="assets/inline-trail-map-v159.js"></script><script src="mogul-review/moguls.js?v=197"></script><script src="assets/caleb-quest.js?v=308"></script><script src="assets/banter.js?v=306"></script><script src="assets/kenzie-quest.js?v=293"></script><script src="assets/kasey-quest.js?v=311"></script><script src="assets/lift-down.js?v=306"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
 const colors={k:'#243752',w:'#fffdf1',s:'#edfaff',i:'#b6d8eb',g:'#397371',t:'#70aaa0',r:'#c34438',o:'#ff9760',y:'#ffda80',h:'#994e39'}
@@ -3547,18 +3547,43 @@ function openPhotoAlbum(){if(!photoMode)return false;photoMode.open();render();r
 function nextFinaleCredit(){if(finaleExitArmed){finaleExitArmed=false;previousKey='';return}if(finaleCreditPage+1<finalePageCount()){finaleCreditPage++;if(!rememberFinalePage()){finaleCreditPage--;queueNotice('Could not save ending','Try again.','star')}previousKey=''}else if(photoMode&&photoAlbum.length)photoMode.slideshow(()=>{screen='finale-credits';finishFinaleCredits();render()});else finishFinaleCredits()}
 function finishFinaleCredits(){const old={...foundItems};foundItems.finaleCreditsSeen=true;delete foundItems.finaleCreditPage;delete foundItems.finaleCreditsDeferred;if(!saveProgress()){foundItems=old;queueNotice('Could not save ending','Try again.','star');return}finaleExitArmed=false;close();saveLocation();previousKey=''}
 function openCrewMenu(){const ids=crewIds();say([ids.length?'Riding crew: '+ids.length:'No friends riding with you.'],[...(finaleReady()||foundItems.finaleComplete?[{label:'One More Run',action:finaleOffer}]:Object.keys(CREW_NAMES).some(id=>crewGates[id]())?[{label:'Who’s missing?',action:()=>finaleMissingSay(openCrewMenu)}]:[]),...ids.map(id=>({label:CREW_NAMES[id]+' · Stop riding',action:()=>crewLeave(id,openCrewMenu)})),{label:'Back to menu',action:openMenu}],false,null,openMenu)}
-function crewPositions(ids,list){if(['chair','bunnyLesson','bunnyLong'].includes(area)||patrolTreatment)return [];if(crewTrailArea!==area||crewTrail.length&&Math.hypot(crewTrail[0].x-player.x,crewTrail[0].y-player.y)>60){crewTrail=[];crewTrailArea=area}
- if(!crewTrail.length||Math.hypot(crewTrail[0].x-player.x,crewTrail[0].y-player.y)>2){crewTrail.unshift({x:player.x,y:player.y});if(crewTrail.length>160)crewTrail.pop()}
- const placed=[],min=13;const safe=(p)=>valid(p.x,p.y)&&Math.hypot(p.x-player.x,p.y-player.y)>=min&&placed.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>=min)&&list.every(q=>ids.includes(crewId(q))||Math.hypot(q.x-p.x,q.y-p.y)>10);
- for(const [i,id] of ids.entries()){const want=22*(Math.floor(i/2)+1),sign=i%2?1:-1;let at=crewTrail[0],dist=0;for(let j=1;j<crewTrail.length&&dist<want;j++){const a=crewTrail[j-1],b=crewTrail[j];dist+=Math.hypot(a.x-b.x,a.y-b.y);at=b}
- const candidates=[{x:at.x+sign*9,y:at.y},at];for(let rad=17;rad<=83;rad+=12)for(let j=0;j<12;j++){const a=(j+i*3)*Math.PI/6;candidates.push({x:player.x+Math.cos(a)*rad,y:player.y+Math.sin(a)*rad})}
- const q=candidates.find(safe);if(q)placed.push({type:'crew',who:id,name:CREW_NAMES[id],x:Math.round(q.x),y:Math.round(q.y),home:list.find(e=>e.type!=='kq-friend'&&crewId(e)===id)})}
- return placed;
+let crewSpots={},crewSpotKey='';
+// Friends glide along Blake's own path in a loose, staggered pack and move only when Blake does.
+// The search for open snow (crewArrange) runs on arrival and when the crew changes, never while walking.
+function crewPositions(ids,list){
+ if(['chair','bunnyLesson','bunnyLong'].includes(area)||patrolTreatment)return [];
+ const key=area+':'+ids.join(','),head=crewTrail[0],moved=head?Math.hypot(head.x-player.x,head.y-player.y):0;
+ if(crewSpotKey!==key||crewTrailArea!==area||!head||moved>24){
+  crewSpotKey=key;crewTrailArea=area;const back={u:[0,1],d:[0,-1],l:[1,0],r:[-1,0]}[player.facing]||[0,-1];
+  crewTrail=[0,240].map(d=>({x:player.x+back[0]*d,y:player.y+back[1]*d,d:-d}));crewSpots=crewArrange(ids,list);
+ }else if(moved>.01){
+  crewTrail.unshift({x:player.x,y:player.y,d:head.d+moved});while(crewTrail.length>2&&crewTrail.at(-2).d<crewTrail[0].d-240)crewTrail.pop();
+  const wide=typeof kaseyQuest!=='undefined'&&kaseyQuest?.kids==='escort'?17:8;
+  const at=back=>{const want=crewTrail[0].d-back;for(let k=1;k<crewTrail.length;k++){const a=crewTrail[k],b=crewTrail[k-1];if(a.d<=want){const f=(want-a.d)/((b.d-a.d)||1),l=(b.d-a.d)||1;return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,nx:-(b.y-a.y)/l,ny:(b.x-a.x)/l}}}return {...crewTrail.at(-1),nx:0,ny:0}};
+  const open=p=>valid(p.x,p.y)&&list.every(q=>ids.includes(crewId(q))||Math.hypot(q.x-p.x,q.y-p.y)>10);
+  ids.forEach((id,i)=>{const s=crewSpots[id];if(!s)return;const t=at(20+i*11),side=i%2?-wide:wide;
+   const goal=[{x:t.x+t.nx*side,y:t.y+t.ny*side},{x:t.x,y:t.y}].find(open)||(valid(t.x,t.y)?t:s),dist=Math.hypot(goal.x-s.x,goal.y-s.y),f=dist?Math.min(1,moved*1.6/dist):0;
+   crewSpots[id]={x:s.x+(goal.x-s.x)*f,y:s.y+(goal.y-s.y)*f}});
+ }
+ return ids.filter(id=>crewSpots[id]).map(id=>({type:'crew',who:id,name:CREW_NAMES[id],x:Math.round(crewSpots[id].x*2)/2,y:Math.round(crewSpots[id].y*2)/2,home:list.find(e=>e.type!=='kq-friend'&&crewId(e)===id)}));
+}
+function crewArrange(ids,list){
+ const spots={},placed=[],min=13,safe=p=>valid(p.x,p.y)&&Math.hypot(p.x-player.x,p.y-player.y)>=min&&placed.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>=min)&&list.every(q=>ids.includes(crewId(q))||Math.hypot(q.x-p.x,q.y-p.y)>10);
+ for(const [i,id] of ids.entries()){const sign=i%2?1:-1,candidates=[{x:player.x+sign*9,y:player.y}];
+  for(let rad=17;rad<=83;rad+=12)for(let j=0;j<12;j++){const a=(j+i*3)*Math.PI/6;candidates.push({x:player.x+Math.cos(a)*rad,y:player.y+Math.sin(a)*rad})}
+  const q=candidates.find(safe);if(q){spots[id]={x:Math.round(q.x),y:Math.round(q.y)};placed.push(spots[id])}}
+ return spots;
 }
 function crewEntities(list){const ids=crewIds().filter(id=>!crewScripted(id));if(!ids.length)return list;const followers=crewPositions(ids,list);const shown=new Set(followers.map(e=>e.who));return [...list.filter(e=>!shown.has(crewId(e))),...followers]}
 // Approved original PNG sheets; source rectangles keep all frames registered to the head and feet.
 const FOLLOWER_SIDE = {"cam":{"sheet":"assets/characters/walk/Cam-Brett-motion.png","frames":[[118,38,160,365,80],[433,38,190,365,104],[765,38,179,365,100],[1064,66,268,335,160],[1439,65,239,336,132]]},"brett":{"sheet":"assets/characters/walk/Cam-Brett-motion.png","frames":[[118,471,161,385,80],[423,475,204,381,115],[750,474,198,382,118],[1059,499,276,357,163],[1439,497,246,357,134]]},"rob":{"sheet":"assets/characters/walk/Rob-Tom-motion.png","frames":[[173,23,158,336,81],[522,24,180,331,104],[894,24,179,331,103],[1214,38,259,321,164],[1606,37,237,322,142]]},"tom":{"sheet":"assets/characters/walk/Rob-Tom-motion.png","frames":[[170,422,138,341,69],[522,425,169,334,88],[894,425,168,334,88],[1214,438,259,326,149],[1606,438,238,326,130]]},"kelsie":{"sheet":"assets/characters/walk/Kelsie-Kasey-motion.png","frames":[[86,17,175,352,94],[458,17,198,349,97],[864,17,198,351,104],[1219,24,269,339,158],[1642,25,254,338,132]]},"kasey":{"sheet":"assets/characters/walk/Kelsie-Kasey-motion.png","frames":[[103,403,165,370,84],[459,403,194,367,102],[869,404,181,368,99],[1215,422,275,346,158],[1642,422,255,347,128]]},"kenzie":{"sheet":"assets/characters/walk/Kenzie-Caleb-motion.png","frames":[[137,22,171,352,90],[505,23,195,350,103],[890,23,187,351,102],[1220,29,263,346,159],[1618,29,237,346,138]]},"caleb":{"sheet":"assets/characters/walk/Kenzie-Caleb-motion.png","frames":[[146,424,162,348,81],[506,426,195,346,100],[884,427,183,346,102]]},"aubin":{"sheet":"assets/characters/walk/Aubin-Ollie-motion.png","frames":[[93,27,164,417,82],[433,27,191,410,94],[785,29,166,410,83],[1068,35,270,404,150],[1453,28,228,411,112]]},"ollie":{"sheet":"assets/characters/walk/Aubin-Ollie-motion.png","frames":[[104,564,143,286,76],[440,564,155,286,78],[780,561,150,289,79],[1068,560,262,294,126],[1460,559,232,294,99]]},"rj":{"sheet":"assets/characters/walk/RJ-Caleb-ski-motion.png","frames":[[122,26,152,339,76],[491,28,179,337,93],[883,28,166,337,89],[1225,37,263,334,146],[1617,37,263,334,142]]},"caleb-ski":{"sheet":"assets/characters/walk/RJ-Caleb-ski-motion.png","frames":[[52,429,281,349,136]]}};
-const followerSideArt={},followerMotion=new Map();
+// Native 2x atlas of the approved source frames, pre-rasterized on the actual canvas pixel grid.
+const FOLLOWER_NATIVE_ATLAS='assets/characters/walk/native-motion-2x.png',FOLLOWER_NATIVE_CELL=64;
+const followerSideArt={},followerMotion=new Map(),followerNativeRows=Object.keys(FOLLOWER_SIDE);
+function followerNativeRect(id,index){
+ const def=FOLLOWER_SIDE[id],frame=def.frames[index],size=id==='ollie'?23:id==='rj'?28:30,scale=2*size/def.frames[0][3];
+ return {x:index*FOLLOWER_NATIVE_CELL,y:followerNativeRows.indexOf(id)*FOLLOWER_NATIVE_CELL,w:Math.max(1,Math.round(frame[2]*scale)),h:Math.max(1,Math.round(frame[3]*scale)),anchor:Math.round(frame[4]*scale)}
+}
 let followerMotionArea=null;
 function followerActorId(e){
  if(e.type==='crew')return e.who;
@@ -3587,13 +3612,14 @@ function followerPose(p,now=performance.now()){
 }
 function drawFollowerSide(p,now=performance.now()){
  const pose=followerPose(p,now);if(!pose||typeof Image!=='function')return false;
- const def=FOLLOWER_SIDE[pose.id];let art=followerSideArt[def.sheet];
- if(!art){art=new Image();art.src=def.sheet;followerSideArt[def.sheet]=art}
+ let art=followerSideArt[FOLLOWER_NATIVE_ATLAS];
+ if(!art){art=new Image();art.src=FOLLOWER_NATIVE_ATLAS;followerSideArt[FOLLOWER_NATIVE_ATLAS]=art}
  if(!readyImage(art))return false;
- const [sx,sy,sw,sh,ax]=def.frames[pose.frame],h=pose.id==='ollie'?23:pose.id==='rj'?28:30,scale=h/def.frames[0][3];
- ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- ctx.translate(Math.round(p.x),Math.round(p.y));ctx.scale(pose.side,1);
- ctx.drawImage(art,sx,sy,sw,sh,-ax*scale,-sh*scale,sw*scale,sh*scale);
+ const r=followerNativeRect(pose.id,pose.frame);
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ // Destination aligns with physical 2x canvas pixels even for mirrored stances.
+ ctx.translate(Math.round(p.x*2)/2,Math.round(p.y*2)/2);ctx.scale(pose.side,1);
+ ctx.drawImage(art,r.x,r.y,r.w,r.h,-r.anchor/2,-r.h/2,r.w/2,r.h/2);
  ctx.restore();return true
 }
 function drawCrew(p){if(p.who==='caleb')return drawCaleb(p);if(isMountainHub()||area==='run')drawStandingBoard(p.x,p.y);drawKenzieActor({...p,type:'kq-friend'})}

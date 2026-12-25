@@ -18,6 +18,7 @@
 - Repaired in 308: music did not return after leaving and reopening the game (P1).
 - Repaired in 309: two open tabs could overwrite newer progress (P0, lost progress). `tests/two-tabs-browser.cjs` added.
 - Repaired in 310: Ski Utah students shook and teleported while following Blake (P2). Measured before: 66 jumps in 268 walking frames and 629 facing changes in 502 riding frames. After: no jumps and no shaking in 2,403 riding frames. Suite: 195 of 196 in one run; the two-tab test had a timing flaw under load, was corrected, and then passed 16 of 16.
+- Repaired in 311: riding friends teleported up to 71 px while walking (P2), now glide. With 3 or more friends the Ski Utah class lined up off screen (P2, introduced in 310), now beside Blake. Checked in a browser: Grizzly Bowl with the class exits at Flathead by default; Sunnyside leads to Jake’s or Ray’s; the class follows on lifts and other runs.
 - Automated suite on Build 309: 196 of 196 test files passed in one run.
 ## Coverage
 | System | Result |

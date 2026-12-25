@@ -195,8 +195,8 @@ function kaseyFollowers(occupied=[]){
  // Escort state is persistent; this only changes their visible placement.
  if(!(outside.includes(area)||isMountainHub()||area==='bearclawDeck')){kaseyTrailArea='';kaseyTrail=[];return []}
  if(area==='schoolApproach'&&!kaseyQuest.atRays&&screen==='world'){const old=kaseyQuest;kaseyQuest={...old,atRays:true};if(saveProgress())kaseyUpdate('Return the students to Kelly or Dani.');else kaseyQuest=old}
- // Friends already walking with Blake keep their places; the students line up behind them.
- const ahead=occupied.filter(p=>p.motionId).length,place=n=>(ahead+n)*KASEY_GAP,head=kaseyTrail[0],moved=head?Math.hypot(head.x-player.x,head.y-player.y):0;
+ // Riding crew walk on either side. A quest companion walks right behind Blake, ahead of the students.
+ const ahead=Math.min(2,occupied.filter(p=>p.motionId&&p.type!=='crew').length),place=n=>(ahead+n)*KASEY_GAP,head=kaseyTrail[0],moved=head?Math.hypot(head.x-player.x,head.y-player.y):0;
  if(kaseyTrailArea!==area||!head||moved>24||kaseySpots.length!==4){
   const back={u:[0,1],d:[0,-1],l:[1,0],r:[-1,0]}[player.facing]||[0,-1];kaseyTrailArea=area;
   kaseyTrail=[0,place(5)].map(i=>({x:player.x+back[0]*i,y:player.y+back[1]*i,d:-i,facing:player.facing}));

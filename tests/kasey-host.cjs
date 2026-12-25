@@ -71,3 +71,9 @@ r("enter('landmarks',120,175);close();village()");
 assert.equal(r("lastWorldPeople.filter(p=>p.type==='kq-student').length"),4);
 assert.equal(r('kaseyQuest.kids'),'escort');
 console.log('PASS escort boundary, overlapping crew, inappropriate interior, and return from detour.');
+// The class and a big riding crew: everyone glides, nobody teleports, and the students stay on screen after a lift.
+{const out=r(`(()=>{kaseyQuest={...freshKasey(),stage:1,kids:'escort'};foundItems.crewIds=Object.keys(CREW_NAMES).slice(0,5);const gates={...crewGates};enter('landmarks',120,175);close();village();
+ const crew=crewIds().length,read=()=>lastWorldPeople.filter(p=>p.type==='crew'||p.type==='kq-student').map(p=>({id:p.type+p.who,x:p.x,y:p.y}));let before=read(),most=0,far=0;
+ for(let i=0;i<200;i++){const [dx,dy]=[[1,0],[0,-1],[-1,0],[0,1]][Math.floor(i/40)%4];if(!valid(player.x+dx,player.y+dy))continue;player.x+=dx;player.y+=dy;village();const now=read();for(const p of now){const q=before.find(b=>b.id===p.id);if(q)most=Math.max(most,Math.hypot(p.x-q.x,p.y-q.y))}before=now;far=Math.max(far,...now.filter(p=>p.id.startsWith('kq-student')).map(p=>Math.hypot(p.x-player.x,p.y-player.y)))}
+ return {crew,count:before.length,most,far}})()`);
+assert.ok(out.crew>=1,'crew present');assert.equal(out.count,out.crew+4);assert.ok(out.most<=2.8,'no follower teleports: '+out.most);assert.ok(out.far<=80,'students stay near Blake: '+out.far);console.log('PASS class and crew glide together',JSON.stringify(out))}
