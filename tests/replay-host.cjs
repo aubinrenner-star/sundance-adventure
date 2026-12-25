@@ -54,7 +54,7 @@ console.log('PASS rental counter offers replay only after shift completion, retu
 const names=()=>JSON.parse(r('JSON.stringify(responses.map(q=>q.label))'));
 const want=(label)=>{if(!names().includes(label)&&names().includes('Talk / replay'))r("responses.find(q=>q.label==='Talk / replay').action()");for(let i=0;i<15&&!names().includes(label)&&!names().length;i++)r('select()');assert.ok(names().includes(label),label+' missing: '+names())};
 r("close();enter('handleTow',24,239);ollieWormStage=4;ollieCheckIn()");want('Replay Pizza / French Fries');
-r("close();enter('cafe',120,140);foundItems.aubinCardsGift=true;foundItems.aubinGinWon=true;aubinTalk()");want('Play Gin Rummy');
+r("close();enter('cafe',120,140);foundItems.aubinCardsGift=true;foundItems.aubinGinWon=true;bookState=2;aubinTalk()");want('Play Gin Rummy');
 r("close();rjDeparted=true;rjState=2;talk({type:'rj-mom',name:'RJ',x:126,y:147},true)");want('Replay Dig RJ Out');
 r("close();enter('raySummit',210,117);robTailgateState=3;robTalk()");want('Replay Race Rob');
 assert.equal(r("robWorldEntities([]).filter(e=>e.type==='rob-race').length"),1);

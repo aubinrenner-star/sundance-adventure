@@ -33,6 +33,7 @@ run("gotReady=true;saveFlag('sundance-v10-ready');coins=6;enter('giftInterior',8
 assert.equal(run('nearest()?.group'),'gifts');
 assert.ok(run("giftStockPlacements.some(x=>x[0]==='gift-playing-cards')"));
 assert.ok(fs.existsSync('dist/assets/items/gift-playing-cards.png'));
+run('bookState=2');
 run("select();cursor=browseList().findIndex(it=>it.id==='gift-playing-cards');select()");
 assert.match(run('dialogue[0]'),/Oh, I think Aubin would like these/);
 run('back()');assert.equal(run('screen'),'browse');assert.equal(run('coins'),6);

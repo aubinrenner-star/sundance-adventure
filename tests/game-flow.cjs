@@ -246,7 +246,7 @@ assert.equal(run("sellOffer(starterItems.find(it=>it.id==='jacket'))"),null);
 run("openBrowse('buy');cursor=browseList().findIndex(it=>it.id==='jacket'&&it.buyback);select();select();cursor=0;select()");
 assert.equal(run('coins'),jacketStart);
 assert.equal(run("ownedGear().some(it=>it.id==='jacket')"),true);
-run("const sellAllTest=ownedGear().slice(); for(const it of sellAllTest){if(!commitSell(it)&&!sold[it.id])throw Error(it.id)}");
+run("wouldStrand=()=>false; const sellAllTest=ownedGear().slice(); for(const it of sellAllTest){if(!commitSell(it)&&!sold[it.id])throw Error(it.id)}");
 assert.equal(run('ownedGear().length'),0);
 assert.equal(run('Object.values(equipped).some(Boolean)'),false);
 assert.ok(run("buybackItems().some(it=>it.id==='pants') && !buybackItems().some(it=>it.id==='skis'||it.id==='loanerboots')"));
