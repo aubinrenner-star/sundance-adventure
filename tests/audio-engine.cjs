@@ -119,3 +119,10 @@ console.log('PASS one retry, persisted next track, bounded failures, online reco
  console.log('PASS supplied tiptoe music, eight outfit effects, scene restoration and mute');
  console.log('PASS all 169 supplied audio asset paths, 83 unavailable song metadata entries, real scene assignments, independent music/SFX toggles');
 }
+
+// Returning to the game must bring the music back, however the browser reports it.
+{const h=harness();h.tap();h.A.scene('village');h.run();const on=()=>h.audios.filter(a=>!a.paused&&a.src.includes('village')).length;assert.equal(on(),1);
+ h.document.hidden=true;h.docL.visibilitychange();h.listeners.pagehide();assert.equal(on(),0);
+ h.document.hidden=false;h.docL.visibilitychange();h.listeners.pageshow();assert.equal(on(),1);
+ h.audios.find(a=>!a.paused&&a.src.includes('village')).pause();assert.equal(on(),0);h.tap();assert.equal(on(),1);
+ console.log('PASS music returns after switching apps and after a system pause.')}
