@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sundance camera demo</title>
+<style>
+html,body{margin:0;height:100%;background:#122033;color:#fff;font:14px system-ui}
+body{display:flex;flex-direction:column;height:100dvh}
+nav{display:flex;gap:6px;overflow-x:auto;padding:6px;flex:none}
+button{flex:none;font:600 13px system-ui;padding:8px 10px;border:2px solid #fff;background:#24466b;color:#fff}
+p{margin:0;padding:0 8px 4px;font-size:12px;flex:none}
+iframe{flex:1;border:0;width:100%;min-height:0;background:#000}
+</style></head><body>
+<nav aria-label="Demo places">
+<button data-go="kasey">Flathead + Kasey</button><button data-go="brett">Deck + Brett</button><button data-go="group">Group</button><button data-go="solo">Creekside solo</button><button data-go="album">Album</button><button data-go="finale">Finale</button>
+</nav>
+<p id="note" role="status">Loading the game…</p>
+<iframe id="game" title="Sundance camera demo" allow="web-share; autoplay"></iframe>
+<script>
+'use strict';
+/* The real game in a sandboxed copy: saves stay in memory and the photo database has its own
+   name, so nothing here reads or writes your real Sundance saves. */
+function isolate(){
+ const memory=()=>{const m=new Map();return {get length(){return m.size},key:i=>[...m.keys()][i]??null,getItem:k=>m.has(String(k))?m.get(String(k)):null,setItem:(k,v)=>{m.set(String(k),String(v))},removeItem:k=>{m.delete(String(k))},clear:()=>m.clear()}};
+ for(const name of ['localStorage','sessionStorage'])Object.defineProperty(window,name,{configurable:true,value:memory()});
+ const open=IDBFactory.prototype.open;IDBFactory.prototype.open=function(name,...rest){return open.call(this,'photo-demo-'+name,...rest)};
+ if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
+}
+const OUTFIT="for(const k of ['insulated_jacket','snow_pants','snowboard_boots','ski_helmet','ski_goggles','riding_gloves'])equipped[k]=true;saveGear();";
+const PLACES={
+ kasey:['flatheadLower',160,150,'','Take a selfie or portrait with Kasey under the Flathead lift.'],
+ brett:['bearclawDeck',120,135,'','Brett on the Bearclaw deck. Try Portrait.'],
+ group:['raySummit',200,170,'foundItems.crewIds=Object.keys(CREW_NAMES);for(const k in crewGates)crewGates[k]=()=>true;','Choose Group Photo.'],
+ solo:['schoolApproach',106,312,'foundItems.crewIds=[];','Choose Selfie, then Just Blake if asked.']
+};
+const frame=document.getElementById('game'),note=document.getElementById('note');let ready=false,started=false;
+const run=code=>frame.contentWindow.eval(code);
+function start(){
+ if(started)return;
+ run("titleSplash=false;saveWritesPaused=false;gotReady=true;saveFlag('sundance-v10-ready');purchased['gift-camera']=true;"+OUTFIT);started=true
+}
+function go(id){
+ if(!ready)return;
+ start();run('photoMode.stop()');
+ if(id==='album'){note.textContent='Photos you took in this demo.';run("openPhotoAlbum();previousKey='';render()")}
+ else if(id==='finale'){note.textContent='The last pages of the ending. Press A and your photos follow.';run("foundItems.finaleComplete=true;foundItems.finaleCreditsSeen=false;openFinaleCredits();finaleCreditPage=FinaleScene.PAGES.length-3;previousKey='';render()")}
+ else{const [area,x,y,extra,text]=PLACES[id];note.textContent=text;run(extra+"screen='world';enter('"+area+"',"+x+","+y+");saveProgress();saveLocation();previousKey='';render()");run("takePhoto();previousKey='';render()")}
+ frame.focus()
+}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)};
+(async()=>{
+ try{
+  const res=await fetch('index.html');if(!res.ok)throw Error(res.status);
+  const html=await res.text(),shim='<script>('+isolate+')()<\/script>';
+  frame.onload=()=>{const wait=setInterval(()=>{try{if(!run("typeof takePhoto==='function'&&!document.querySelector('[data-game-font-pending]')"))return}catch{return}clearInterval(wait);ready=true;note.textContent='Pick a place above. Demo photos are kept apart from your game.'},200)};
+  frame.srcdoc=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+shim):html.replace(/^(\s*<!doctype[^>]*>)?/i,m=>m+shim)
+ }catch{note.textContent='Could not load the game. Serve the dist folder over http and open photo-demo.html.'}
+})();
+</script></body></html>

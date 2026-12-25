@@ -9,6 +9,7 @@ root.SundanceAudioManifest={
     'my-song':{file:'tracks/my-song.m4a',title:'',artist:'',category:'music',volume:1,loop:true,
       start:0,end:0,fadeIn:600,fadeOut:600,available:true,approved:false,notes:''}                */
  assets:{
+  "PHOTO-SFX-01":{"file": "sfx/PHOTO-SFX-01_Shutter.wav", "title": "Camera shutter", "artist": "Original", "category": "effect", "loop": false, "volume":0.6, "approved": false},
   "OUTFIT-SFX-01":{"file": "sfx/OUTFIT-SFX-01_Hanger.mp3", "title": "Hanger", "artist": "User supplied", "category": "effect", "loop": false, "approved": false},
   "OUTFIT-SFX-02":{"file": "sfx/OUTFIT-SFX-02_Pull-on.mp3", "title": "Pull on", "artist": "User supplied", "category": "effect", "loop": false, "approved": false},
   "OUTFIT-SFX-03":{"file": "sfx/OUTFIT-SFX-03_Boot-stomp.mp3", "title": "Boot stomp", "artist": "User supplied", "category": "effect", "loop": false, "approved": false},
@@ -413,6 +414,7 @@ root.SundanceAudioManifest={
   "recover":"HEAL-SFX-01",
   "lift-midway":"LIFT-SFX-02",
   "sun-dollar":"SUN-SFX-01",
+  "camera-shutter":"PHOTO-SFX-01",
   "eat":"EAT-SFX-01","sip":"SIP-SFX-01","card":"CARD-SFX-01"
  },
  voiceEffects:['cliff-scream','carve-scream','far-east-scream'],

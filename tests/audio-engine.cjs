@@ -100,7 +100,7 @@ console.log('PASS one retry, persisted next track, bounded failures, online reco
 // Shipped user-supplied files: local-only URLs, settings and real manifest assignments.
 {
  const h=harness({production:true}),A=h.A;
- assert.equal(Object.keys(h.m.assets).length,168);
+ assert.equal(Object.keys(h.m.assets).length,169);
  for(const a of Object.values(h.m.assets))assert.ok(fs.existsSync(path.join(dir,a.file)),a.file);
  assert.equal(A.library().length,83);assert.equal(A.playlist().length,0);
  h.tap();A.scene('village');h.run();assert.ok(h.playing().some(x=>x.includes('Cocoa-Stroll')));
@@ -117,5 +117,5 @@ console.log('PASS one retry, persisted next track, bounded failures, online reco
  for(const id of ['outfit-hanger','outfit-cloth','outfit-boots','outfit-board','outfit-snap','outfit-off','outfit-tada','outfit-caught'])assert.ok(A.effect(id),id);
  A.scene('village');h.run();assert.ok(!h.playing().some(x=>x.includes('OUTFIT-MUSIC')));A.setPreferences({muted:true});h.run();assert.equal(A.effect('outfit-caught'),false);
  console.log('PASS supplied tiptoe music, eight outfit effects, scene restoration and mute');
- console.log('PASS all 168 supplied audio asset paths, 83 unavailable song metadata entries, real scene assignments, independent music/SFX toggles');
+ console.log('PASS all 169 supplied audio asset paths, 83 unavailable song metadata entries, real scene assignments, independent music/SFX toggles');
 }
