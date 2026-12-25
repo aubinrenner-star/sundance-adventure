@@ -229,3 +229,5 @@ Tom’s Jib Saw earned while wearing rented snowboard now clears the stale renta
 
 ### Build 303 release candidate — integrated regression
 Final reverse-order crawl completed: verified real browser Flathead group photo, actual named-save navigation and IndexedDB selfie recovery, crew rollback (3→2→3), four-person uphill chair, all three followers at arrival, and Grizzly Bowl before Kasey’s quest (no premature students/Snake). See QA.md for coverage and limitations. No new gameplay code after the Build 303 fixes.
+
+Final result: 177 / 186 automated suites completed without failure, 9 browser-only suites blocked/skipped for absent local Chromium, no confirmed gameplay assertion failures. Final Build 303 deployed to existing owner-only private integration preview as Site version 121, private runtime commit 0e2fcddf9e2633109572b865088a28baefc06371, 83 supplied tracks retained. All subsequent changes are documentation only; published runtime remains unchanged. Original production and player saves protected.
