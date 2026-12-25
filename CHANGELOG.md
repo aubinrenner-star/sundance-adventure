@@ -211,3 +211,6 @@ Four old demo aliases no longer launch outdated save-clearing scripts. Service-w
 ## Builds 280–281
 - Manual playing-card handoff and character replies, one-time Gin Rummy unlock.
 - iPod shortcuts, opt-in shuffle, minigame cue handover, position/pause persistence, and verified local file installer. Actual recordings remain private.
+
+## Build 282
+Complete privately supplied iPod collection. No gameplay changes; public source retains metadata only.

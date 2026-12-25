@@ -1,4 +1,4 @@
-# Current integration: Build 281 (December 24, 2026)
+# Current integration: Build 282 (December 24, 2026)
 
 Work from the tip of **integration-current**, not the older production main branch. This is the entire playable game distribution, including every runtime sprite and supplied audio asset, tests, tools and development documentation.
 
@@ -27,3 +27,6 @@ Use dist/index.html for the game, dist/finale-preview.html for isolated finale r
 ## Builds 280–281
 - 280: playing-card Bag handoff to Aubin, nonconsuming character replies, save rollback and one-time Gin Rummy unlock. Existing follower behavior retained.
 - 281: opt-in iPod shuffle, menu shortcut and downhill pause player, minigame soundtrack handover, position resume and explicit pause persistence. Public repo contains metadata and installer only. Privately supplied recordings are gitignored; installed.json determines local availability. 58 of 83 files were verified in the private build; no remote recording playback. Audio engine, iPod, master audio, focused local discovery, offline and legacy tests passed. Physical iPhone listening remains open.
+
+## Build 282
+The private preview contains all 83 supplied recordings, individually matched and duration-verified. Public source continues to exclude actual recordings and installed.json. Game logic is unchanged from 281; entry build labels and cache revision were updated. Physical iPhone listening remains unverified.
