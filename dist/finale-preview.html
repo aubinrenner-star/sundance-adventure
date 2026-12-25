@@ -3551,7 +3551,13 @@ function crewPositions(ids,list){if(['chair','bunnyLesson','bunnyLong'].includes
 function crewEntities(list){const ids=crewIds().filter(id=>!crewScripted(id));if(!ids.length)return list;const followers=crewPositions(ids,list);const shown=new Set(followers.map(e=>e.who));return [...list.filter(e=>!shown.has(crewId(e))),...followers]}
 // Approved original PNG sheets; source rectangles keep all frames registered to the head and feet.
 const FOLLOWER_SIDE = {"cam":{"sheet":"assets/characters/walk/Cam-Brett-motion.png","frames":[[118,38,160,365,80],[433,38,190,365,104],[765,38,179,365,100],[1064,66,268,335,160],[1439,65,239,336,132]]},"brett":{"sheet":"assets/characters/walk/Cam-Brett-motion.png","frames":[[118,471,161,385,80],[423,475,204,381,115],[750,474,198,382,118],[1059,499,276,357,163],[1439,497,246,357,134]]},"rob":{"sheet":"assets/characters/walk/Rob-Tom-motion.png","frames":[[173,23,158,336,81],[522,24,180,331,104],[894,24,179,331,103],[1214,38,259,321,164],[1606,37,237,322,142]]},"tom":{"sheet":"assets/characters/walk/Rob-Tom-motion.png","frames":[[170,422,138,341,69],[522,425,169,334,88],[894,425,168,334,88],[1214,438,259,326,149],[1606,438,238,326,130]]},"kelsie":{"sheet":"assets/characters/walk/Kelsie-Kasey-motion.png","frames":[[86,17,175,352,94],[458,17,198,349,97],[864,17,198,351,104],[1219,24,269,339,158],[1642,25,254,338,132]]},"kasey":{"sheet":"assets/characters/walk/Kelsie-Kasey-motion.png","frames":[[103,403,165,370,84],[459,403,194,367,102],[869,404,181,368,99],[1215,422,275,346,158],[1642,422,255,347,128]]},"kenzie":{"sheet":"assets/characters/walk/Kenzie-Caleb-motion.png","frames":[[137,22,171,352,90],[505,23,195,350,103],[890,23,187,351,102],[1220,29,263,346,159],[1618,29,237,346,138]]},"caleb":{"sheet":"assets/characters/walk/Kenzie-Caleb-motion.png","frames":[[146,424,162,348,81],[506,426,195,346,100],[884,427,183,346,102]]},"aubin":{"sheet":"assets/characters/walk/Aubin-Ollie-motion.png","frames":[[93,27,164,417,82],[433,27,191,410,94],[785,29,166,410,83],[1068,35,270,404,150],[1453,28,228,411,112]]},"ollie":{"sheet":"assets/characters/walk/Aubin-Ollie-motion.png","frames":[[104,564,143,286,76],[440,564,155,286,78],[780,561,150,289,79],[1068,560,262,294,126],[1460,559,232,294,99]]},"rj":{"sheet":"assets/characters/walk/RJ-Caleb-ski-motion.png","frames":[[122,26,152,339,76],[491,28,179,337,93],[883,28,166,337,89],[1225,37,263,334,146],[1617,37,263,334,142]]},"caleb-ski":{"sheet":"assets/characters/walk/RJ-Caleb-ski-motion.png","frames":[[52,429,281,349,136]]}};
-const followerSideArt={},followerMotion=new Map();
+// Native 2x atlas of the approved source frames, pre-rasterized on the actual canvas pixel grid.
+const FOLLOWER_NATIVE_ATLAS='assets/characters/walk/native-motion-2x.png',FOLLOWER_NATIVE_CELL=64;
+const followerSideArt={},followerMotion=new Map(),followerNativeRows=Object.keys(FOLLOWER_SIDE);
+function followerNativeRect(id,index){
+ const def=FOLLOWER_SIDE[id],frame=def.frames[index],size=id==='ollie'?23:id==='rj'?28:30,scale=2*size/def.frames[0][3];
+ return {x:index*FOLLOWER_NATIVE_CELL,y:followerNativeRows.indexOf(id)*FOLLOWER_NATIVE_CELL,w:Math.max(1,Math.round(frame[2]*scale)),h:Math.max(1,Math.round(frame[3]*scale)),anchor:Math.round(frame[4]*scale)}
+}
 let followerMotionArea=null;
 function followerActorId(e){
  if(e.type==='crew')return e.who;
@@ -3580,13 +3586,14 @@ function followerPose(p,now=performance.now()){
 }
 function drawFollowerSide(p,now=performance.now()){
  const pose=followerPose(p,now);if(!pose||typeof Image!=='function')return false;
- const def=FOLLOWER_SIDE[pose.id];let art=followerSideArt[def.sheet];
- if(!art){art=new Image();art.src=def.sheet;followerSideArt[def.sheet]=art}
+ let art=followerSideArt[FOLLOWER_NATIVE_ATLAS];
+ if(!art){art=new Image();art.src=FOLLOWER_NATIVE_ATLAS;followerSideArt[FOLLOWER_NATIVE_ATLAS]=art}
  if(!readyImage(art))return false;
- const [sx,sy,sw,sh,ax]=def.frames[pose.frame],h=pose.id==='ollie'?23:pose.id==='rj'?28:30,scale=h/def.frames[0][3];
- ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- ctx.translate(Math.round(p.x),Math.round(p.y));ctx.scale(pose.side,1);
- ctx.drawImage(art,sx,sy,sw,sh,-ax*scale,-sh*scale,sw*scale,sh*scale);
+ const r=followerNativeRect(pose.id,pose.frame);
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ // Destination aligns with physical 2x canvas pixels even for mirrored stances.
+ ctx.translate(Math.round(p.x*2)/2,Math.round(p.y*2)/2);ctx.scale(pose.side,1);
+ ctx.drawImage(art,r.x,r.y,r.w,r.h,-r.anchor/2,-r.h/2,r.w/2,r.h/2);
  ctx.restore();return true
 }
 function drawCrew(p){if(p.who==='caleb')return drawCaleb(p);if(isMountainHub()||area==='run')drawStandingBoard(p.x,p.y);drawKenzieActor({...p,type:'kq-friend'})}

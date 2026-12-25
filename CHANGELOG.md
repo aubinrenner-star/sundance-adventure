@@ -241,3 +241,7 @@ New user-approved Load Saved Game / New Game / Options menu. Last active game, n
 - Prevent Cam hike completion from advancing to a descent when quest-state save fails; safe origin and retry preserved.
 - iPod title label cleanup and cache refresh, with all-library UI coverage.
 - Connected deep-mountain quest victory regressions from actual minigame inputs through real host rewards.
+
+## Build 306
+- Native 2x companion walking, gliding and scooching atlas with crisp pixels and stable alignment; preserves every approved character design and Caleb's ski-only profile.
+- Retains Build 305 location-aware gear guidance and Caleb SMO 2.0 detour.

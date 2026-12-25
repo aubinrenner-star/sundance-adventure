@@ -9,7 +9,18 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  assert.equal(def.frames.length,id==='caleb'?3:id==='caleb-ski'?1:5,id);
  }
  const sandbox={ctx,area:'schoolApproach',player:{facing:'r'},performance:{now:()=>0},Image:function(){},readyImage:im=>!!im,isMountainHub:()=>sandbox.area==='raySummit',handleTowWithOllie:false,calebRide:{phase:'following'},camFollowing:()=>true,brettIsFollowing:()=>true,ollieWalking:()=>true,aubinWalkPosition:()=>({area:sandbox.area})};
- const c=vm.createContext(sandbox);vm.runInContext(code,c);c.ims=ims;vm.runInContext('Object.assign(followerSideArt,ims)',c);
+ const c=vm.createContext(sandbox);vm.runInContext(code,c);
+ const atlasPath='assets/characters/walk/native-motion-2x.png',atlas=await loadImage('dist/'+atlasPath);
+ assert.ok(fs.readFileSync('dist/sw.js','utf8').includes('./'+atlasPath),'native atlas precached');
+ assert.equal(atlas.width,320);assert.equal(atlas.height,Object.keys(map).length*64);
+ const checkCanvas=createCanvas(atlas.width,atlas.height),check=checkCanvas.getContext('2d');check.imageSmoothingEnabled=false;check.drawImage(atlas,0,0);
+ for(const [id,def] of Object.entries(map))for(let frame=0;frame<def.frames.length;frame++){
+  const r=c.followerNativeRect(id,frame);assert.ok(r.w<=64&&r.h<=64&&r.anchor>0&&r.anchor<r.w);
+  const pix=check.getImageData(r.x,r.y,r.w,r.h).data;let opaque=0;
+  for(let j=3;j<pix.length;j+=4){assert.ok(pix[j]===0||pix[j]===255,id+' crisp alpha');if(pix[j]===255)opaque++}
+  assert.ok(opaque>r.w*r.h*.15,id+' has visible complete frame');
+ }
+ c.ims={[atlasPath]:atlas};vm.runInContext('Object.assign(followerSideArt,ims)',c);
  function setArea(area){sandbox.area=area;vm.runInContext('followerMotion.clear();followerMotionArea=null',c)}
  function pose(id,x,t,y=100){return c.followerPose({motionId:id,x,y},t)}
  assert.equal(c.followerActorId({type:'crew',who:'rob'}),'rob');assert.equal(c.followerActorId({type:'cam'}),'cam');assert.equal(c.followerActorId({type:'rj-farewell',leaving:true}),'rj');assert.equal(c.followerActorId({type:'rj-mom'}),null);assert.equal(c.followerActorId({type:'kelly'}),null);assert.equal(c.followerActorId({type:'aubin'}),'aubin');
@@ -37,5 +48,5 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  }
  assert.ok(host.includes('motionId:followerActorId(e)'));assert.match(host,/if\(drawFriendDrink\(p\)\|\|drawFollowerSide\(p\)\)continue;/,'world draws active drinking pose before normal moving follower');
  const png=canvas.toBuffer('image/png');if(process.env.MOTION_QA)fs.writeFileSync(process.env.MOTION_QA,png);
- console.log('PASS all 11 follower motion sets, Caleb ski-only, left/right, walk and snow cycles, stop/teleport/area resets, original PNG bounds/caching and actual 2x raster rendering');
+ console.log('PASS all 11 follower motion sets, Caleb ski-only, left/right, walk and snow cycles, stop/teleport/area resets, original PNG bounds/caching, hard alpha, native 2x atlas rendering');
 })().catch(e=>{console.error(e);process.exitCode=1});
