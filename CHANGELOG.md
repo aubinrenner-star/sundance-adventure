@@ -1,3 +1,9 @@
+## Build 327 — collecting the crew
+- One More Run now needs all eleven friends and family riding with Blake. The banner and Quest Log say to get everybody together, without naming who or where.
+- Whichever quest is last, everyone can be found and invited: Aubin no longer needs a Gin Rummy win first, and RJ cannot go missing if his goodbye was skipped.
+- The kids can wait outside the Owl Bar while Blake gets Aubin. Followers no longer catch the A press meant for someone else.
+- After the finale, the Navajo sign offers the credits and Ride again.
+
 ## Build 326 — finale polish
 - New ride lines and credits; Tom's "We go together" is said once, at the summit. The maroon speaker arrow is gone.
 - Everyone scooches in around Blake with snow-pant swishes, then the shutter and an original Polaroid print sound.

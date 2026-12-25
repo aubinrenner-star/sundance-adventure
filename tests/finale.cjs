@@ -14,11 +14,15 @@ function boot(path='index.html',search='',fail=null){
 }
 let failWrites=false;const p=boot('index.html','',k=>failWrites&&k==='sundance-v10-progress'),r=p.run;
 assert.equal(r('finaleReady()'),false);
-r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;wornPass='pass';saveFlag('sundance-v10-pass');coins=21;equipped.board=true;equipped.boots=true;equipped.bindings=true;equipped.skis=false;equipped.shop_skis=false;camTripCompleted=true;camTrickTaught=true;camTripState='none';robTailgateState=3;calebShift=3;calebRide={trail:'jamies',phase:'completed',finish:null};foundItems.calebHelicopterTaught=true;kenzieQuest={...freshKenzie(),stage:2,asked:[...KENZIE_IDS],date:KENZIE_ANSWER};tomQuest={stage:3,rode:true};kaseyQuest={...freshKasey(),stage:2};kelsieQuest.stage=4;brettQuest.phase='complete';brettQuest.outcome='won';kidsCheck=2;rjState=2;ollieWormStage=4;foundItems.ollieShadowStage=4;foundItems.aubinIdReturned=true;foundItems.crewIds=['rob'];enter('raySummit',210,117);close();saveProgress()");
+r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;wornPass='pass';saveFlag('sundance-v10-pass');coins=21;equipped.board=true;equipped.boots=true;equipped.bindings=true;equipped.skis=false;equipped.shop_skis=false;camTripCompleted=true;camTrickTaught=true;camTripState='none';robTailgateState=3;calebShift=3;calebRide={trail:'jamies',phase:'completed',finish:null};foundItems.calebHelicopterTaught=true;kenzieQuest={...freshKenzie(),stage:2,asked:[...KENZIE_IDS],date:KENZIE_ANSWER};tomQuest={stage:3,rode:true};kaseyQuest={...freshKasey(),stage:2};kelsieQuest.stage=4;brettQuest.phase='complete';brettQuest.outcome='won';kidsCheck=2;bookState=2;ollieChecked=true;rjState=2;rjDeparted=false;rjFarewellLocation={area:'cafe',x:104,y:150};ollieWormStage=4;foundItems.ollieShadowStage=4;foundItems.aubinIdReturned=true;foundItems.crewIds=['rob'];enter('raySummit',210,117);close();saveProgress()");
 assert.equal(r('finaleReady()'),true);
-assert.equal(r('finaleInviteNotice();foundItems.finaleInvited'),true);
+assert.equal(r('finaleInviteNotice();foundItems.finaleInvited'),true);assert.equal(r('rjDeparted'),true,'a missed goodbye never hides RJ from the finale');
 assert.equal(r("knownQuests().find(q=>q.title==='One More Run').status"),'Active');
 r('openCrewMenu()');assert.equal(r("responses.some(q=>q.label==='One More Run')"),true);
+r("foundItems.crewIds=['rob','ollie']");assert.equal(r('finaleGathered()'),false);r('finaleRideOffer()');assert.match(r('dialogue.join(" ")'),/I want everybody here/);assert.equal(r('launchFinale()'),false,'the finale waits for everyone');r('foundItems.crewIds=FINALE_RIDERS.slice()');assert.equal(r('crewIds().length'),11,'all eleven can ride');assert.equal(r('finaleGathered()'),true);
+// Collecting Aubin with the kids already along: they can wait outside instead of leaving the crew.
+r("foundItems.owlIdShown=true;enter('landmarks',156,200);enterOwl()");assert.equal(r('area'),'landmarks');r("responses.find(q=>q.label==='Wait here, guys').action()");assert.match(r('dialogue.join(" ")'),/Wait right here/);r('close();walkIntoOwl()');assert.equal(r('area'),'owlInterior');assert.equal(r('crewIds().length'),11,'the kids stay in the crew');
+r("close();enter('raySummit',184,120)");
 r('finaleRideOffer()');assert.equal(r("responses.some(q=>q.label==='Ride with everyone')"),true);
 assert.equal(r('launchFinale()'),true);
 assert.equal(r('downhillSession.route.id'),'one-more-run');
