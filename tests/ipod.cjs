@@ -44,3 +44,6 @@ assert.ok(api.playlists().some(l=>l.id==='friend:RJ')&&api.playlists().some(l=>l
 /* ---- headphones for sale ---- */
 for(const f of ['index','new-game','sprite-repair-v14']){const s=fs.readFileSync(root+'dist/'+f+'.html','utf8');assert.ok(s.includes('ownsIpod()&&!ownsHeadphones()?[headphonesStoreItem]'),f)}
 console.log('PASS iPod find order and pity, headphone gate, full library menus, click-wheel actions, unsupplied songs never play');
+// A long selected title wraps to two lines, so one fewer row is drawn and none is clipped.
+{const assert=require('node:assert/strict'),pod=require('../dist/assets/ipod.js');const make=title=>Array.from({length:12},(_,i)=>({id:'t'+i,title:title+i,available:false}));
+for(const [title,rows] of [['Short ',6],['A Rather Long Song Title ',5]]){pod.setup({api:()=>({library:()=>make(title),ipodState:()=>({})}),headphones:()=>true,volume:()=>1});pod.reset();for(const k of ['a','d','d','a'])pod.input(k);assert.equal(pod.html().match(/class="ipod-row/g).length,rows,title)}}

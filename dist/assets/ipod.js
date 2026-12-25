@@ -162,8 +162,9 @@ function screenHtml(){
   body=t?'<div class="ipod-note ipod-store-title">'+esc(t.title||t.id)+'<br>'+esc(t.artist||'')+'</div><div class="ipod-note"><a class="ipod-store-link" href="'+esc(storeLink(t))+'" target="_blank" rel="noopener noreferrer">Open song preview ↗</a></div><div class="ipod-note ipod-store-help">A Open in store · B Back</div>':'<div class="ipod-note">Song not found.</div>';
  }else{
   const list=rows();s.cursor=Math.max(0,Math.min(s.cursor,list.length-1));
-  const first=Math.max(0,Math.min(s.cursor-3,list.length-6));
-  body=list.length?list.slice(first,first+6).map((r,i)=>'<div class="ipod-row'+(first+i===s.cursor?' on':'')+(r.off?' off':'')+'"><span>'+esc(r.label)+'</span><em>'+(r.value?esc(r.value):r.more?'&gt;':'')+'</em></div>').join('')
+  // A two-line selected title or a message takes one row's height; never clip the last row.
+  const fit=6-(message?1:0)-((list[s.cursor]?.label||'').length>21?1:0),first=Math.max(0,Math.min(s.cursor-3,list.length-fit));
+  body=list.length?list.slice(first,first+fit).map((r,i)=>'<div class="ipod-row'+(first+i===s.cursor?' on':'')+(r.off?' off':'')+'"><span>'+esc(r.label)+'</span><em>'+(r.value?esc(r.value):r.more?'&gt;':'')+'</em></div>').join('')
    :'<div class="ipod-note">'+(library().length?'Nothing here yet.':'No songs registered yet.')+'</div>';
  }
  return '<div class="ipod-title">'+esc(title)+'</div>'+(message?'<div class="ipod-note">'+esc(message)+'</div>':'')+body;
