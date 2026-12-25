@@ -1,3 +1,7 @@
+## Build 332 — scooch in while they talk
+- On Kasey’s “Get in, everybody. Closer!” the whole crew starts shuffling toward Blake, a little nearer with every line, while the talking goes on. After the last line there is one squeeze, then the shutter and the Polaroid.
+- B still steps back through every line; people stand where they were.
+
 ## Build 331 — everyone brings their gear
 - Rob, Tom, Kasey and Kenzie ride their real snowboards, and Caleb his red skis and poles, on every run, in Pipeline and in the park. Caleb also wears them where he waits on snow. The drawn-on bars are gone.
 - The summit gathering before One More Run uses the same sharp riding art, gear on, facing Blake. The third rider follows behind Blake instead of hiding another rider.
