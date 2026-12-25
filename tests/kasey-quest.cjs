@@ -25,7 +25,7 @@ assert.strictEqual(run('kaseyReward()'),false,'no reward before the findings');
 assert.strictEqual(run('kaseyDrankCoffee()'),false);
 c.area='bearclawInterior';run('kaseyBoughtCoffee()');assert.strictEqual(q().coffee,false);
 assert.strictEqual(run('kaseyDrankCoffee()'),true);assert.strictEqual(run('kaseyDrankCoffee()'),false);
-// Wonder Boy counts only from a finished run that used it.
+// Wonderboy counts only from a finished run that used it.
 assert.strictEqual(run("kaseyRodeRun(['longhollow'])"),false);
 assert.strictEqual(run("kaseyRodeRun(['wonderboy'])"),true);assert.strictEqual(run("kaseyRodeRun(['wonderboy'])"),false);
 c.screen='dialog';run('kaseyUnderwearLook()');finish();assert(q().store);

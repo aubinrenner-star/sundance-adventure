@@ -82,16 +82,16 @@ function kaseyAccept(){
  const reply=(lines,answers,next)=>()=>kaseyAsk(lines,answers.map(label=>[label,next]));
  const kids=reply(['Kasey: Apparently a group of Ski Utah|kids is loose on Grizzly Bowl.','Kasey: They’re just wreaking havoc up there.'],['Where’s their instructor?','That sounds about right.','I’ll go find them.'],close);
  const coffee=reply(['Kasey: Someone told me the coffee|at Bearclaw is actually decaf.'],['That’s unacceptable.','I’ll investigate personally.','That’s a serious allegation.'],kids);
- const wonder=reply(['Kasey: I heard Wonder Boy isn’t|exactly stable right now.','Kasey: Apparently it’s pretty sketchy.'],['Sounds promising.','I’ll check it out.','What could possibly go wrong?'],coffee);
+ const wonder=reply(['Kasey: I heard Wonderboy isn’t|exactly stable right now.','Kasey: Apparently it’s pretty sketchy.'],['Sounds promising.','I’ll check it out.','What could possibly go wrong?'],coffee);
  const store=reply(['Kasey: Apparently the General Store|is selling Sundance underwear now.'],['Finally.','Why?','I’ll investigate.'],wonder);
  kaseyPages(['Kasey: Perfect. Here’s what I’ve heard.'],[],store);
 }
-function kaseyReminders(){const q=kaseyQuest;return [!q.store&&'Kasey: Check the General Store for that underwear.',!q.wonder&&'Kasey: Somebody needs to ride Wonder Boy.',!q.coffee&&'Kasey: Try the coffee at Bearclaw.',q.kids!=='done'&&'Kasey: And those kids up on Grizzly Bowl.'].filter(Boolean)}
+function kaseyReminders(){const q=kaseyQuest;return [!q.store&&'Kasey: Check the General Store for that underwear.',!q.wonder&&'Kasey: Somebody needs to ride Wonderboy.',!q.coffee&&'Kasey: Try the coffee at Bearclaw.',q.kids!=='done'&&'Kasey: And those kids up on Grizzly Bowl.'].filter(Boolean)}
 
 // --- Reporting. Every answer is correct. ---
 const KASEY_REPORTS=[
  ['Kasey: Okay. First things first. Are they actually selling Sundance underwear?',['Yep. It’s real.','Nope. Completely made up.','I bought the whole collection.']],
- ['Kasey: And Wonder Boy? Is it safe?',['Seemed safe to me.','Total death trap.','I barely made it out alive.']],
+ ['Kasey: And Wonderboy? Is it safe?',['Seemed safe to me.','Total death trap.','I barely made it out alive.']],
  ['Kasey: What about the coffee at Bearclaw?|Is it decaf?',['Nope. Definitely caffeinated.','It’s absolutely decaf.','I think I can hear colors now.']],
  ['Kasey: And the Ski Utah kids? Were they really wreaking|havoc on Grizzly Bowl?',['Yep. I had to bring them back.','Didn’t see a single kid.','They’re running the mountain now.']]
 ];
@@ -138,7 +138,7 @@ function kaseyDropOff(who){
  const lines=who==='kelly'?['Kelly: Oh, good. We were wondering where they went.','Blake: Found them terrorizing Grizzly Bowl.','Kelly: All four came back? That’s a school record.']:['Dani: There they are!','Blake: Found them terrorizing Grizzly Bowl.','Dani: Did they behave? Don’t answer that.'];
  kaseyPages(['Blake: Are these yours?',...lines],[],()=>{close();if(kaseyQuest.kids==='escort')kaseyFinding({kids:'done',atRays:false},'Grizzly Bowl investigated.')});
 }
-function kaseyRodeRun(visited){if(kaseyQuest.stage!==1||kaseyQuest.wonder||!Array.isArray(visited)||!visited.includes('wonderboy'))return false;if(!kaseyFinding({wonder:true},'Wonder Boy investigated.'))return false;kaseyRunThought='Blake: Well, I survived.';return true}
+function kaseyRodeRun(visited){if(kaseyQuest.stage!==1||kaseyQuest.wonder||!Array.isArray(visited)||!visited.includes('wonderboy'))return false;if(!kaseyFinding({wonder:true},'Wonderboy investigated.'))return false;kaseyRunThought='Blake: Well, I survived.';return true}
 let kaseyRunThought='';
 function kaseyAfterRun(){const line=kaseyRunThought;kaseyRunThought='';if(line&&screen==='world')say([line])}
 function kaseyBoughtCoffee(){if(kaseyQuest.stage===1&&!kaseyQuest.coffee&&area==='bearclawInterior')kaseySave({cups:Math.min(99,kaseyQuest.cups+1)})}
@@ -212,6 +212,6 @@ function drawKaseyDisplay(){/* Underwear is shown only in its special purchase s
 function kaseyQuestRows(){
  const q=kaseyQuest;if(!q.stage)return [];const done=q.stage===2,n=done?4:kaseyFound();
  const grizzly=q.kids==='done'||q.kids===''?'Investigate Grizzly Bowl.':q.kids==='found'?'Help the Ski Utah students.':q.atRays?'Return the students to Kelly or Dani.':'Escort the students to Ray’s.';
- const checklist=[['Investigate the General Store.',q.store],['Ride Wonder Boy.',q.wonder],['Investigate Bearclaw’s coffee.',q.coffee],[grizzly,q.kids==='done']].map(([label,d])=>({label,done:done||d}));
+ const checklist=[['Investigate the General Store.',q.store],['Ride Wonderboy.',q.wonder],['Investigate Bearclaw’s coffee.',q.coffee],[grizzly,q.kids==='done']].map(([label,d])=>({label,done:done||d}));
  return [{giver:'Kasey',title:KASEY_TITLE,desc:done?'Every rumor investigated.':n===4?'Return to Kasey with your findings.':'Investigate four rumors around Sundance.',requirement:'Rumors investigated: '+n+'/4',reward:'Frontside 180',status:done?'Completed':'Active',checklist,columns:1,hint:''}];
 }
