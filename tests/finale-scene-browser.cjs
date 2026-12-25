@@ -17,6 +17,11 @@ const root=path.join(__dirname,'..','dist'),types={'.html':'text/html','.js':'te
    await page.locator('#a').tap();
   }
   await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>screen+':'+area),'world:schoolApproach');
-  await page.evaluate(()=>openFinaleCredits());await page.locator('#b').tap();assert.equal(await page.evaluate(()=>screen),'world');assert.deepEqual(missing,[]);assert.deepEqual(errors,[]);console.log('finale scenes ok:',count,'pages');
+  // B/Menu arm an explicit exit instead of skipping immediately.
+  await page.evaluate(()=>openFinaleCredits());await page.waitForTimeout(700);
+  await page.locator('#b').tap();assert.equal(await page.evaluate(()=>finaleExitArmed),true);assert.equal(await page.evaluate(()=>screen),'finale-credits');
+  await page.locator('#a').tap();assert.equal(await page.evaluate(()=>finaleExitArmed),false);assert.equal(await page.evaluate(()=>finaleCreditPage),0);
+  await page.locator('#m').tap();await page.locator('#b').tap();assert.equal(await page.evaluate(()=>screen),'world');
+  assert.deepEqual(missing,[]);assert.deepEqual(errors,[]);console.log('finale scenes ok:',count,'pages');
  }finally{await browser.close();server.close()}
 })();

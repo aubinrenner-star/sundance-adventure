@@ -38,10 +38,11 @@ const PAGES=[
 // PLACEHOLDER: path of the new everyone-together group sprite for the last Polaroid (see docs/MILO-finale-art-notes.md).
 // While empty, the last Polaroid shows the assembled crew picture.
 const GROUP_ART='assets/characters/finale/group-photo.png';
-const images={};let cache={},blakeArt=null;
+const images={};let cache={},blakeArt=null,blakeLook='';
 function preload(){for(const [id,src] of Object.entries(ART))if(!images[id]){const im=new Image();im.onload=()=>{cache={};refresh()};im.src=src;images[id]=im}}
 function refresh(){if(typeof screen==='string'&&screen==='finale-credits'){previousKey='';render()}}
 function blake(){
+ const look=JSON.stringify(gearLook(equipped));if(look!==blakeLook){blakeLook=look;blakeArt=null;cache={};FinaleArt.forget('blake@')}
  if(blakeArt)return blakeArt;
  const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext&&c.getContext('2d');if(!x)return null;x.imageSmoothingEnabled=false;
  try{if(!SundanceSprites.blake(x,'snowboard-glide',gearLook(equipped),60,100,80))return null}catch{return null}
@@ -57,7 +58,7 @@ function person(x,id,cx,feet,h){
 }
 function picture(who){
  // Talking scenes fill the whole screen; the photo trims the empty foreground.
- const high=who?180:146,key=who||'-';if(cache[key])return cache[key];
+ blake();const high=who?180:146,key=who||'-';if(cache[key])return cache[key];
  const c=document.createElement('canvas');c.width=200*S;c.height=high*S;const x=c.getContext&&c.getContext('2d');if(!x)return '';
  x.scale(S,S);
  const sky=x.createLinearGradient(0,0,0,100);sky.addColorStop(0,'#372c60');sky.addColorStop(.5,'#b75e7a');sky.addColorStop(1,'#f4b477');x.fillStyle=sky;x.fillRect(0,0,200,180);
@@ -102,7 +103,7 @@ function html(i){
 }
 // The ride's song carries through the photo; the credits theme takes over after it.
 const audio=i=>PAGES[i]?.kind==='talk'||PAGES[i]?.snap?'finale':'credits';
-const hint=i=>i===PAGES.length-1?'A Keep riding · B Return':'A Next · B Return';
+const hint=i=>i===PAGES.length-1?'A Keep riding':'A Next';
 const SUMMIT=['Aubin: I hardly ever ride with you.','Aubin: Today I am. Just for you.','Blake: For real? Best gift ever.','Kenzie: Everybody’s here. Same day.','Brett: Frame it. Immediately.','Kasey: Go on, Tom. You go first.','Tom: Nah. Not today. We go together.'];
 globalThis.FinaleScene={PAGES,html,audio,hint,preload,SUMMIT};
 })();

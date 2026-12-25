@@ -55,7 +55,13 @@ assert.equal(r('bankFinale(downhillSession,'+JSON.stringify(result)+')'),false);
 assert.equal(r('JSON.stringify({coins,health,downhillProgress,crew:crewIds(),runMarks})'),before);
 r('leaveDownhill()');assert.equal(r('area'),'schoolApproach');
 r('openFinaleCredits()');assert.equal(r('screen'),'finale-credits');assert.match(r('finaleCreditHTML()'),/That was a good first day/);assert.equal(r('FinaleScene.PAGES.length'),26);let photo=0,epi=0;for(let i=0;i<26;i++){r('finaleCreditPage='+i);const h=r('finaleCreditHTML()');assert.match(h,/class="fs/);if(h.includes('assets/characters/finale/group-photo.png'))photo++;if(h.includes('fs-epi'))epi++;}assert.equal(photo,2);assert.ok(epi>=5);r('finaleCreditPage=0');assert.equal(run("crewRiders.includes('dottie')"),true);assert.equal(run("crewRiderArt.dottie.src"),'../assets/characters/finale/dottie-sled.png');
-for(let i=0;i<26;i++)r('nextFinaleCredit()');assert.equal(r('screen'),'world');assert.equal(r('foundItems.finaleCreditsSeen'),true);
+// Interrupted ending is checkpointed, with confirmation before an intentional pause.
+r('nextFinaleCredit();nextFinaleCredit();back()');assert.equal(r('finaleExitArmed'),true);assert.equal(r('screen'),'finale-credits');r('select()');assert.equal(r('finaleExitArmed'),false);assert.equal(r('finaleCreditPage'),2);
+const resumed=boot('index.html','').run;resumed("close();finaleInviteNotice()");assert.equal(resumed('screen'),'finale-credits');assert.equal(resumed('finaleCreditPage'),2);
+r('back();back()');assert.equal(r('screen'),'world');assert.equal(r('foundItems.finaleCreditsDeferred'),true);r('finaleInviteNotice()');assert.equal(r('screen'),'world');
+const deferred=boot('index.html','').run;deferred('close();finaleInviteNotice()');assert.equal(deferred('screen'),'world');deferred('openFinaleCredits()');assert.equal(deferred('finaleCreditPage'),2);
+r('openFinaleCredits()');assert.equal(r('finaleCreditPage'),2);failWrites=true;r('nextFinaleCredit()');assert.equal(r('finaleCreditPage'),2);failWrites=false;
+for(let i=0;i<24;i++)r('nextFinaleCredit()');assert.equal(r('screen'),'world');assert.equal(r('foundItems.finaleCreditsSeen'),true);
 assert.equal(r("knownQuests().find(q=>q.title==='One More Run').status"),'Completed');
 const reload=boot('index.html','').run;assert.equal(reload('foundItems.finaleComplete'),true);assert.equal(reload('foundItems.finaleCreditsSeen'),true);assert.equal(reload('area'),'schoolApproach');
 console.log('PASS cinematic module: '+spoken.size+' conversations, 26 pages, approved group photo and sled; finale unlock, opt-in, abort, actual RAF descent, full crew, correct route, zero reward/health change, credits, postgame and reload');

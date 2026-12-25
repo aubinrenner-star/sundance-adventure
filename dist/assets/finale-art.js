@@ -12,5 +12,5 @@ function fit(im,height,key){
  while(ch>h*2){cw/=2;ch/=2;c=step(c,cw,ch,true)}
  const out=step(c,w,h,true);cache.set(id,out);return out;
 }
-globalThis.FinaleArt={fit};
+globalThis.FinaleArt={fit,forget:start=>{for(const k of [...cache.keys()])if(k.startsWith(start))cache.delete(k)}};
 })();

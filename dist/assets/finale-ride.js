@@ -33,7 +33,7 @@ const BEATS=[
 const NAMES={blake:'Blake',aubin:'Aubin',rj:'RJ',ollie:'Ollie',cam:'Cam',brett:'Brett',rob:'Rob',caleb:'Caleb',kelsie:'Kelsie',tom:'Tom',kasey:'Kasey',kenzie:'Kenzie',all:'Everyone'};
 // Everyone rides their own line: [lane from the middle of the run, ahead or behind Blake, style, carve width, carve speed].
 const LINES={
- aubin:[-19,4,'carve',7,.9],cam:[-33,-24,'carve',11,1.5],brett:[27,-17,'flip',8,.8],rob:[-7,-25,'hop',9,1.1],caleb:[36,3,'spin',6,1],
+ aubin:[-19,4,'carve',7,.9],cam:[-33,-17,'carve',11,1.5],brett:[27,-17,'flip',8,.8],rob:[-7,-18,'hop',9,1.1],caleb:[36,3,'spin',6,1],
  kelsie:[9,45,'carve',24,.85],tom:[-31,27,'spin',8,1.2],kasey:[31,31,'hop',7,1.4],kenzie:[-36,49,'carve',9,1.05],
  rj:[24,54,'hop',8,1.7],ollie:[-13,36,'carve',9,.7],dottie:[13,19,'sled',7,.45]
 };
@@ -78,7 +78,7 @@ function riders(sceneY){
   // Blake threads between them: a friend he gets close to eases aside.
   const gap=want-run.x,near=y-run.y;if(Math.abs(near)<20&&Math.abs(gap)<19)want=run.x+(gap<0?-19:19);
   want=clearLine(want,y);
-  const was=drift[id]??want-mid,off=was+(want-mid-was)*Math.min(1,dt*(id==='dottie'?7:5));drift[id]=off;
+  const was=drift[id]??want-mid,step=(want-mid-was)*Math.min(1,dt*5),off=was+Math.max(-48*dt,Math.min(48*dt,step));drift[id]=off;
   const c=project(mid+off,y,sceneY),x=Math.max(11,Math.min(149,c.x));
   let lift=0,flip=1,turn=0;
   // Each on their own clock, so tricks never happen in a row.

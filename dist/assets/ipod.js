@@ -81,7 +81,7 @@ function rows(){
  const st=status();
  if(s.id==='main')return [menu('Music','music'),{label:'Shuffle Songs',run:shuffleSongs},menu('Settings','settings'),
   ...(st.trackId||st.lastTrackId?[menu('Now Playing','now')]:[])];
- if(s.id==='music')return [menu('Playlists','playlists'),menu('Artists','artists'),menu('Albums','albums'),
+ if(s.id==='music')return [menu('Playlists','playlists'),menu('Artists','artists'),...(names(t=>[t.album]).length?[menu('Albums','albums')]:[]),
   menu('All Songs','songs','All Songs','all'),menu('Friends’ Favorites','friends'),menu('My Favorites','songs','My Favorites','favorites')];
  if(s.id==='playlists')return groups('list',names(t=>t.playlists||[]));
  if(s.id==='artists')return groups('artist',names(t=>[t.artist]));
@@ -95,7 +95,7 @@ function rows(){
   {label:'Repeat',value:{all:'Playlist',one:'Song'}[st.repeat]||'Off',run:()=>api().setRepeat?.({off:'all',all:'one',one:'off'}[st.repeat]||'all')},
   {label:'Clicker',value:st.clicker===false?'Off':'On',run:()=>api().setClicker?.(st.clicker===false)},
   {label:'Haptics',value:buzzOn?'On':'Off',run:()=>setBuzz(!buzzOn)},
-  {label:'Stop music',run:()=>api().restIpod?api().restIpod():api().stopIpod?.()}];
+  {label:'Stop music',run:()=>{if(api().restIpod)api().restIpod();else api().stopIpod?.()}}];
  return [];
 }
 function nowTrack(){const st=status();return library().find(t=>t.id===(st.trackId||st.lastTrackId))}
@@ -139,7 +139,7 @@ const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const CSS='#sundance-ipod{position:fixed;left:0;right:0;top:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(20,33,52,.82);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:MonogramExtended,monospace}'+
 '#sundance-ipod[hidden]{display:none}.ipod-body{width:250px;height:420px;flex:none;background:#eef0ee;border:4px solid #243349;border-radius:22px;box-shadow:inset -5px -6px 0 #c5cbcc,inset 4px 4px 0 #fff;display:flex;flex-direction:column;align-items:center;padding-top:14px;box-sizing:border-box}'+
 '.ipod-lcd{width:214px;height:178px;background:#cfe3d3;border:4px solid #243349;border-radius:6px;color:#1d3040;font-size:19px;line-height:1.05;overflow:hidden;box-sizing:border-box}'+
-'.ipod-title{border-bottom:2px solid #1d3040;text-align:center;padding:1px 4px 2px;white-space:nowrap;overflow:hidden}.ipod-row{display:flex;justify-content:space-between;padding:1px 6px;white-space:nowrap;overflow:hidden}.ipod-row span{overflow:hidden;text-overflow:ellipsis}.ipod-row.on{background:#1d3040;color:#dff0e2}.ipod-row.off{opacity:.55}'+
+'.ipod-title{border-bottom:2px solid #1d3040;text-align:center;padding:1px 4px 2px;white-space:nowrap;overflow:hidden}.ipod-row{display:flex;justify-content:space-between;padding:1px 6px;white-space:nowrap;overflow:hidden}.ipod-row span{overflow:hidden;text-overflow:ellipsis}.ipod-row.on{background:#1d3040;color:#dff0e2;white-space:normal}.ipod-row.on span{overflow:visible;overflow-wrap:anywhere}.ipod-row.off{opacity:.55}'+
 '.ipod-store-title{max-height:64px;overflow:hidden;overflow-wrap:anywhere}.ipod-store-link{display:block;background:#1d3040;color:#dff0e2;padding:5px 3px;touch-action:manipulation;text-decoration:underline;font-size:17px}.ipod-store-help{font-size:14px}.ipod-note{padding:3px 8px;text-align:center}.ipod-bar{height:9px;border:2px solid #1d3040;margin:4px 12px}.ipod-bar i{display:block;height:100%;background:#1d3040}'+
 '.ipod-wheel{position:relative;width:188px;height:188px;margin-top:14px;border-radius:50%;background:#d7dcdd;border:4px solid #243349;box-sizing:border-box;box-shadow:inset 3px 3px 0 #f6f8f8,inset -3px -3px 0 #aab3b6;touch-action:none;cursor:pointer}'+
 '.ipod-wheel b{position:absolute;font-weight:400;font-size:21px;color:#243349;pointer-events:none}.ipod-wheel .m{top:9px;left:0;right:0;text-align:center}.ipod-wheel .p{bottom:9px;left:0;right:0;text-align:center}.ipod-wheel .n{right:12px;top:80px}.ipod-wheel .v{left:12px;top:80px}'+
@@ -155,14 +155,15 @@ function screenHtml(){
    (nowMode==='volume'?'<div class="ipod-note">Volume '+Math.round(hooks.volume()*100)+'%</div><div class="ipod-bar"><i style="width:'+Math.round(hooks.volume()*100)+'%"></i></div>':
     nowMode==='rate'?'<div class="ipod-note">'+((st.favorites||[]).includes(t.id)?'★ Favorite':'☆ Turn right to favorite')+'</div>':
     '<div class="ipod-bar"><i style="width:'+Math.round(done*100)+'%"></i></div><div class="ipod-note">Turn to seek</div>')+
-   '<div class="ipod-note">'+(st.interrupted?'Game moment':st.playing?'▶':'❚❚')+' '+time(st.position)+(st.duration>0?' / '+time(st.duration):'')+'</div>';
+   '<div class="ipod-note">'+(st.interrupted?'Game moment':st.playing?'▶':'❚❚')+' '+time(st.position)+(st.duration>0?' &nbsp; -'+time(st.duration-st.position):'')+'</div>'+
+   (st.shuffle||st.repeat!=='off'?'<div class="ipod-note">'+[st.shuffle?'Shuffle':'',st.repeat==='one'?'Repeat song':st.repeat==='all'?'Repeat':''].filter(Boolean).join(' · ')+'</div>':'');
  }else if(s.id==='store'){
   const t=selectedStoreTrack();
   body=t?'<div class="ipod-note ipod-store-title">'+esc(t.title||t.id)+'<br>'+esc(t.artist||'')+'</div><div class="ipod-note"><a class="ipod-store-link" href="'+esc(storeLink(t))+'" target="_blank" rel="noopener noreferrer">Open song preview ↗</a></div><div class="ipod-note ipod-store-help">A Open in store · B Back</div>':'<div class="ipod-note">Song not found.</div>';
  }else{
   const list=rows();s.cursor=Math.max(0,Math.min(s.cursor,list.length-1));
-  const first=Math.max(0,Math.min(s.cursor-3,list.length-7));
-  body=list.length?list.slice(first,first+7).map((r,i)=>'<div class="ipod-row'+(first+i===s.cursor?' on':'')+(r.off?' off':'')+'"><span>'+esc(r.label)+'</span><em>'+(r.value?esc(r.value):r.more?'&gt;':'')+'</em></div>').join('')
+  const first=Math.max(0,Math.min(s.cursor-3,list.length-6));
+  body=list.length?list.slice(first,first+6).map((r,i)=>'<div class="ipod-row'+(first+i===s.cursor?' on':'')+(r.off?' off':'')+'"><span>'+esc(r.label)+'</span><em>'+(r.value?esc(r.value):r.more?'&gt;':'')+'</em></div>').join('')
    :'<div class="ipod-note">'+(library().length?'Nothing here yet.':'No songs registered yet.')+'</div>';
  }
  return '<div class="ipod-title">'+esc(title)+'</div>'+(message?'<div class="ipod-note">'+esc(message)+'</div>':'')+body;
