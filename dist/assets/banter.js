@@ -90,7 +90,7 @@ const BANTER_CHATS={
    {label:'This is my good face.',reply:['Liftie: Oh. Sorry to hear it.']}]}],
  kelly:[
   {id:'sunscreen',say:'Kelly: Did you put sunscreen on?',first:true,once:true,choices:[
-   {label:'I’m good.',reply:['Kelly: “Good” isn’t an SPF number.','Kelly: There’s Pasty Gangster Sauce over there. Put some on.']},
+   {label:'I’m good, thanks!',reply:['Kelly: “Good” isn’t an SPF number.','Kelly: There’s Pasty Gangster Sauce over there. Put some on.']},
    {label:'Forgot.',reply:['Kelly: Shocking.','Kelly: There’s Pasty Gangster Sauce over there. Put some on.']},
    {label:'Do you have any?',reply:['Kelly: There’s Pasty Gangster Sauce over there. Put some on.']}]},
   {id:'gloves',say:'Kelly: Are those the dry gloves?',when:()=>banterWears('gloves'),choices:[
@@ -122,7 +122,7 @@ const BANTER_CHATS={
   {id:'brett-form',lines:['Brett: I watched you ride. Very brave choices.'],choices:[{label:'Good brave?',reply:['Brett: Gorgeous. Unhinged. Ten out of ten.']},{label:'Don’t start.',reply:['Brett: I started when you strapped in, honey.']}]}],
  kasey:[
   {id:'kasey-happy',lines:['Kasey: I’m really happy you’re back up here.'],first:true,once:true,choices:[{label:'Me too.',reply:['Kasey: Good. It feels right with you around.']},{label:'You’re sweet.',reply:['Kasey: Don’t tell anyone. Actually, tell everyone.']}]},
-  {id:'kasey-water',lines:['Kasey: Have you had any water today?'],choices:[{label:'Does snow count?',reply:['Kasey: Sweetie, no. Please go find a cup.']},{label:'I’m good.',reply:['Kasey: Okay. I’m still going to ask later.']}]},
+  {id:'kasey-water',lines:['Kasey: Have you had any water today?'],choices:[{label:'Does snow count?',reply:['Kasey: Sweetie, no. Please go find a cup.']},{label:'I’m good, thanks!',reply:['Kasey: Okay. I’m still going to ask later.']}]},
   {id:'kasey-rough',lines:['Kasey: That looked like it hurt. Are you okay?'],when:banterHurt,first:true,choices:[{label:'I’m okay.',reply:['Kasey: Okay. Take it easy on the next one.']},{label:'Been better.',reply:['Kasey: First aid, then snacks. In that order.']}]}],
  kenzie:[
   {id:'kenzie-butt',lines:['Kenzie: My butt is frozen solid.','Kenzie: I fell getting off the lift. We’re not discussing it.'],choices:[{label:'Discuss it.',reply:['Kenzie: Nope. Boundary.']},{label:'Ouch.',reply:['Kenzie: Thank you. Correct response.']}]},

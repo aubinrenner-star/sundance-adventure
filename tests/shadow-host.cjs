@@ -42,9 +42,13 @@ console.log('PASS separate Ollie run and halfway quest, lift, authenticated midp
 r("close();delete foundItems.ollieTag;foundItems.ollieShadowStage=3;ollieCompanion=true;enter('raySummit',184,120);launchDownhill('','stampede',null,true);d=downhillSession;runMsg({type:'sundance-run-ready'});runMsg({type:'sundance-run-start'});runMsg({type:'sundance-ollie-halfway'})");choose('Keep riding');assert.equal(r('screen'),'downhill');assert.equal(r('d.paused'),false);r('leaveDownhill()');assert.equal(r('foundItems.ollieAtMom'),true);assert.equal(r('ollieCompanion'),false);assert.equal(r('ollieShadowStage()'),0);
 r("close();enter('cafe',85,148);ollieCheckIn()");assert.ok(labels().includes('Shadow Tag'));assert.ok(labels().includes('Come ride with me'));
 console.log('PASS decline halfway, abort run, no run completion, return to Mom and pending tag available.');
-// Any run with Ollie counts: every hub, stage 0/1, snowboard or skis, never only Ray’s Summit.
+// She refuses black and double black, from the sign or a saved start, and the same trail works without her.
+r("close();downhillSession=null;health=5;ollieCompanion=true;ollieWormStage=4;equipped.board=equipped.bindings=equipped.boots=true;enter('redsSummit',184,120)");
+assert.equal(r("launchDownhill('','bishops-bowl',null,true)"),false);assert.equal(r('!!downhillSession'),false);assert.match(r('dialogue[0]'),/^Ollie: /);
+r("close();ollieCompanion=false");assert.equal(r("launchDownhill('','bishops-bowl',null,true)"),true);r('downhillSession=null');
+// Any green or blue run with Ollie counts: every hub, stage 0/1, snowboard or skis, never only Ray’s Summit.
 let anyRuns=0;
-for(const [hub,trail] of [['midway','stampede'],['redsSummit','amys-ridge'],['redsSummit','bishops-bowl'],['flatheadUpper','grizzly-bowl'],['flatheadLower','sunnyside'],['jakesUpper','maverick'],['raySummit','navajo-green']])for(const stage of [0,1])for(const skis of [false,true]){
+for(const [hub,trail] of [['midway','stampede'],['redsSummit','amys-ridge'],['redsSummit','lone-pine'],['flatheadUpper','long-hollow'],['flatheadLower','sunnyside'],['jakesUpper','maverick'],['raySummit','navajo-green']])for(const stage of [0,1])for(const skis of [false,true]){
  r("close();downhillSession=null;health=5;delete foundItems.ollieTag;delete foundItems.ollieAtMom;if("+stage+")foundItems.ollieShadowStage=1;else delete foundItems.ollieShadowStage;ollieCompanion=true;equipped.board="+!skis+";equipped.bindings="+!skis+";equipped.boots="+!skis+";equipped.ski_boots="+skis+";equipped.skis="+skis+";equipped.poles="+skis+";enter("+JSON.stringify(hub)+",184,120)");
  if(!r("launchDownhill('',"+JSON.stringify(trail)+",null,true)&&!!downhillSession"))assert.fail(hub+'/'+trail+' must launch on '+(skis?'skis':'a snowboard'));anyRuns++;
  const where=[hub,trail,stage,skis].join('/');

@@ -21,7 +21,7 @@ const wait=ms=>new Promise(f=>setTimeout(f,ms));
  if(await run('titleSplash')){await press('a');await choose('New Game');assert.equal(await run('screen'),'dress')}
  await run("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');equipped.board=true;equipped.bindings=true;equipped.jacket=true;saveGear();coins=21;saveProgress();close()");
  // Menu order, pause, cursor memory
- await press('m');assert.deepEqual(await run('mainItems'),['Bag','Quest Log','Trick Log','Stats','Map','Save Game','Load Game','Options','Return to Title','Replay Minigames','Riding Crew']);await shot('02-menu');
+ await press('m');assert.deepEqual(await run('mainItems'),['Bag','Quest Log','Trick Log','Stats','Map','Save Game','Load Game','Options','Return to Title','Replay Minigames']);await shot('02-menu');
  const at=await run('[player.x,player.y]');await run("setHeld('hold','d')");await wait(300);await run("release('hold')");assert.deepEqual(await run('[player.x,player.y]'),at,'menu pauses walking');
  await run('cursor=0');
  // Save with D-pad only, two slots, overwrite cancel, delete cancel and confirm
@@ -44,7 +44,7 @@ const wait=ms=>new Promise(f=>setTimeout(f,ms));
  await choose('Options');await shot('06-options');assert.deepEqual(await run('optionItems()'),['Sound','How to play','Back up saves']);
  await run('cursor=1');await press('r');assert.equal(await run('screen'),'options');
  assert.deepEqual(await run('gameOptions'),{textSpeed:'instant',leftHanded:false,autosave:true});
- await load();assert.equal(await run('screen'),'title');if(await run('titleSplash'))await press('a');await choose('Load Saved Game');assert.equal(await run('screen'),'loadSlots');await reloaded(()=>page.locator('[data-title-slot]').filter({hasText:'Last game'}).tap());assert.equal(await run('coins'),21);
+ await load();assert.equal(await run('screen'),'title');if(await run('titleSplash'))await press('a');await choose('Load Game');assert.equal(await run('screen'),'loadSlots');await reloaded(()=>page.locator('[data-title-slot]').filter({hasText:'Last game'}).tap());assert.equal(await run('coins'),21);
  // Dialogue uses original B behavior, instant text, and A advances.
  await run("say(['A long line so the reveal can be seen on screen.'],[],false,()=>{window.done=1;close()});render()");
  await press('a');assert.equal(await run('window.done'),1);

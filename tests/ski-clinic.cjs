@@ -5,8 +5,8 @@ const T=require('../dist/assets/ski-tricks.js'),ids=['spreadeagle','mutegrab','s
 assert.deepEqual(T.LIST.map(t=>t.id),ids);
 for(const page of ['index.html','new-game.html','finale-preview.html','sprite-repair-v14.html']){
  const s=read(page);
- for(const bit of ["add(s,129,86,'rentalStaff','Ski Shop counter');add(s,176,128,'jerry','Jerry')","case 'jerry':jerryTalk();break;",'assets/ski-tricks.js','function launchSkiClinic','Land two at Jerry’s ski clinic in the Ski Shop.'])assert.ok(s.includes(bit),page+' missing '+bit);
- for(const t of T.LIST)assert.ok(s.includes("['"+t.id+"','"+t.name+"',"+t.points+','),page+' trick log points match '+t.id);
+ for(const bit of ["add(s,129,86,'rentalStaff','Ski Shop counter');add(s,176,128,'jerry','Jerry')","case 'jerry':jerryTalk();break;",'assets/ski-tricks.js','function launchSkiClinic'])assert.ok(s.includes(bit),page+' missing '+bit);
+ for(const t of T.LIST)assert.ok(s.includes("['"+t.id+"','"+t.name+"',"+t.points+']'),page+' trick log points match '+t.id);
 }
 // Jerry asks for skis AND ski boots before offering anything.
 const main=read('index.html'),gear=main.slice(main.indexOf('function jerryGear(){'),main.indexOf('function launchSkiClinic'));

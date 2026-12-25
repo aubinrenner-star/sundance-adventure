@@ -101,6 +101,6 @@ run('select()');assert.equal(run('responses[0].label'),'Tell me the challenge.')
 run('responses[0].action()');
 assert.match(run('dialogue[0]'),/beer is on me/);run('select()');assert.match(run('dialogue[0]'),/queen/);run('select()');assert.match(run('dialogue[0]'),/owe me a beer/);run('select()');assert.match(run('dialogue[0]'),/one of my lessons/);assert.equal(run('responses[0].label'),'Deal. Accept challenge.');
 assert.equal(run('downhillProgress.learned.includes("tamedog")'),false);
-run('responses[1].action()');
+run('back()');
 assert.equal(run('screen'),'world');
 console.log('PASS Brett revised greeting, optional explanation and beer/lesson stakes; no unlock before Deal');

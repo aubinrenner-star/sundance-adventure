@@ -40,9 +40,9 @@ test('After a normal AI turn, focus starts on a legal action and stock draws onc
  const n=x.run('state.stock.length');x.key('a');assert.equal(x.run('phase'),'discard');assert.equal(x.run('state.stock.length'),n-1);
  assert.equal(x.run('new Set([...state.hands.flat(),...state.discard,...state.stock]).size'),52);
 });
-test('D-pad still reaches Leave on the player turn',()=>{
- const x=start();x.stage(scattered,22);x.key('l');assert.equal(x.current()?.id,'leave');
- x.key('a');x.key('a');assert.deepEqual(x.messages,['sundance-gin-exit']);
+test('No Leave button to land on; B leaves on the player turn',()=>{
+ const x=start();x.stage(scattered,22);for(let i=0;i<30;i++){x.key('l');assert.notEqual(x.current()?.id,'leave')}
+ x.key('b');x.key('b');assert.deepEqual(x.messages,['sundance-gin-exit']);
 });
 test('Moving the pad during AI does not shift the next active selection',()=>{
  const x=start();for(const k of ['u','l','u','u','d','r','a'])x.key(k);

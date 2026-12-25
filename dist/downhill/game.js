@@ -111,7 +111,7 @@ function show(){
  else if(mode==='set'){text='<section class="panel full"><div class="topline"><span class="title">TRICKS</span><span class="mini">'+state.slots.filter(Boolean).length+'/4 SET</span></div><div class="summary"><div class="caption"><div>BLAKE</div><div class="mini subtle">Goal '+reward.target+' pts</div><div class="mini">Successes: '+state.total+'</div><div class="mini">'+bankHUD()+'</div></div><canvas id="avatar" width="64" height="64"></canvas></div><div class="movebox">'+info(m)+'<div class="moves">'+pickerSlots().map((id,i)=>row(get(id),i,i===index)).join('')+'</div></div><div class="textbar mini">'+slotHint(m)+'</div></section>';hint.textContent=state.learned.length?'↑ ↓ Select · A Change · B Ride':'No tricks yet · Tap to inspect · A / B Ride'}
  else if(mode==='library'){let a=MOVES[libraryIndex];text='<section class="panel full"><div class="topline"><span class="title">LEARNED TRICKS</span><span class="mini">SLOT '+(slot+1)+'</span></div><div class="library-preview"><span>'+a.name+'</span><canvas id="avatar" width="64" height="64"></canvas></div><div class="library-list">'+MOVES.map((m,i)=>row({...m,name:m.name+(unlocked(m)?state.slots.includes(m.id)?' · SET':'':' · LOCKED')},i,i===libraryIndex,unlocked(m)?'':'locked')).join('')+'</div><div class="textbar mini">'+(unlocked(a)?a.desc+' · LV '+level(a.id)+'/3':a.id==='tamedog'&&tamedogLocked?'Complete Brett’s three Terrain Park lines.':a.id==='nosepress'?'Find Nadia at Midway.':a.starter?'Attend Dani’s clinic.':'Learn from a friend.')+'</div></section>';hint.textContent='A Set · B Back'}
  else if(mode==='ride'||mode==='drop'||mode==='park-approach'||mode==='park-gate'){text='<div class="hud">'+rideHUD()+'</div>';hint.textContent=mode==='park-approach'?'Turning toward Terrain Park…':mode==='park-gate'?'Terrain Park entrance':mode==='drop'?'Cliff drop · no trick':run.message||'← → Carve · A Hop · ↑ Brake / Back Hop'}
- else if(mode==='fork'){const remain=forkChoice.limit===null?null:Math.max(0,(forkChoice.limit-(performance.now()-forkChoice.opened))/1000);text='<div class="hud">'+rideHUD()+'</div><section class="panel fork-panel"><div class="fork-title"><span>'+(remain===null&&forkChoice.options.length===1?'CONTINUE TRAIL':'CHOOSE TRAIL')+'</span><span id="forkClock">'+(remain===null?'A':remain.toFixed(1))+'</span></div>'+forkChoice.options.map((o,i)=>'<button type="button" class="fork-option '+(i===index?'current':'')+'" data-fork="'+i+'"><span>▶</span>'+(o.park?'<img alt="Terrain Park ramp" src="downhill/assets/park-kicker.png">':o.hike?'<span class="hike-icon" aria-label="Hike">↑</span>':'<img alt="'+esc(o.difficulty)+'" src="downhill/assets/difficulty-'+esc(o.difficulty)+'.png">')+'<span class="route-label">'+esc(o.label)+'</span><span>'+(o.hike?'↖':({left:'↙',right:'↘',straight:'↓'}[o.direction]||'↓'))+'</span></button>').join('')+'</section>';hint.textContent=remain===null?(forkChoice.options.length===1?'A Continue to '+forkChoice.options[0].label:'A Select / B Continue '+(forkChoice.options.find(o=>o.target===forkChoice.defaultTarget)?.label||'')):'Choose trail quickly · A Select / B Continue'}
+ else if(mode==='fork'){const remain=forkChoice.limit===null?null:Math.max(0,(forkChoice.limit-(performance.now()-forkChoice.opened))/1000);text='<div class="hud">'+rideHUD()+'</div><section class="panel fork-panel"><div class="fork-title"><span>'+(remain===null&&forkChoice.options.length===1?'CONTINUE TRAIL':'CHOOSE TRAIL')+'</span><span id="forkClock">'+(remain===null?'A':remain.toFixed(1))+'</span></div>'+(forkChoice.note?'<div class="fork-note">'+esc(forkChoice.note)+'</div>':'')+forkChoice.options.map((o,i)=>'<button type="button" class="fork-option '+(i===index?'current':'')+'" data-fork="'+i+'"><span>▶</span>'+(o.park?'<img alt="Terrain Park ramp" src="downhill/assets/park-kicker.png">':o.hike?'<span class="hike-icon" aria-label="Hike">↑</span>':'<img alt="'+esc(o.difficulty)+'" src="downhill/assets/difficulty-'+esc(o.difficulty)+'.png">')+'<span class="route-label">'+esc(o.label)+'</span><span>'+(o.hike?'↖':({left:'↙',right:'↘',straight:'↓'}[o.direction]||'↓'))+'</span></button>').join('')+'</section>';hint.textContent=remain===null?(forkChoice.options.length===1?'A Continue to '+forkChoice.options[0].label:'A Select / B Continue '+(forkChoice.options.find(o=>o.target===forkChoice.defaultTarget)?.label||'')):'Choose trail quickly · A Select / B Continue'}
  else if(mode==='demo'){text='<div class="hud"><span>WATCH '+(isSkiMove(clinicMove)?'JERRY':'DANI')+'</span><span>'+get(clinicMove).name+'</span>'+heartHUD()+'</div>';hint.textContent='Watch '+(isSkiMove(clinicMove)?'Jerry':'Dani')+' first…'}
  else if(mode==='air'){text='<div class="hud"><span>'+(jump.feature.art==='snow-stump'?'STUMP JUMP':jump.feature.kind.toUpperCase())+'! CHOOSE TRICK</span><span>'+run.score+' PTS</span>'+heartHUD()+'</div><div class="trick-clock"><span id="clockText">TIME '+(timingLimit(m)/1000).toFixed(1)+'</span><div class="clockbar"><span id="clockFill" style="width:100%"></span></div></div><div class="panel airmenu">'+info(m)+'<div class="moves">'+pickerSlots().map((id,i)=>row(get(id),i,i===index)).join('')+'</div></div>';hint.textContent='Choose a trick · B Skip'}
  else if(mode==='perform'){text='<div class="hud"><span>'+jump.move.name+'</span><span>'+run.score+' PTS</span>'+heartHUD()+'</div>';if(jump.selectionClean){const [from,to]=landingBounds();text+='<div class="trick-clock" style="top:auto;bottom:3%;left:18%;right:18%;width:auto;text-align:center"><span id="tameDogLabel">B in green</span><div class="clockbar" style="position:relative"><i style="position:absolute;height:100%;left:'+(from*100)+'%;width:'+((to-from)*100)+'%;background:#6b9f7c"></i><i id="tameDogNeedle" style="position:absolute;height:100%;width:2px;background:#8a273e;left:0"></i></div></div>';hint.textContent='Time B in the green zone'}else hint.textContent='Too late to select!'}
@@ -360,11 +360,16 @@ function resumeParkEntry(m){
  else if(!m.companionCam){camCompanionEnabled=false;camCompanion=null}
  if(m.visited){run.vx=0;run.speed=22;downhillAudioScene()}pauseRun(false);show();tell('Continuing down Maverick');return true;
 }
+// Set from the parent only while Ollie is riding along: black and double black are refused.
+let ollieLines=null,ollieSaid=0;
+const tooHard=d=>!!ollieLines&&/black/.test(d||'');
+function ollieSays(grade){return grade==='double-black'?ollieLines[ollieLines.length-1]:ollieLines[ollieSaid++%(ollieLines.length-1)]}
 function maybeFork(oldY,newY,now){
  if(mode!=='ride')return false;
  if(segment.physicalFork&&newY>=segment.physicalFork.at&&!run.forks.has(segment.id)){
-  const f=segment.physicalFork,target=run.x<center(f.at)?f.left:f.right;run.forks.add(segment.id);
-  if(travelTo(target)){show();tell('Continuing on '+segment.name);return true}
+  const f=segment.physicalFork,grade=id=>segments.find(q=>q.id===id)?.difficulty;let target=run.x<center(f.at)?f.left:f.right,refusal='';run.forks.add(segment.id);
+  if(tooHard(grade(target))){const other=target===f.left?f.right:f.left;if(!tooHard(grade(other))){refusal=ollieSays(grade(target));target=other}}
+  if(travelTo(target)){show();tell(refusal||'Continuing on '+segment.name);return true}
  }
  if(!segment.fork)return false;
  let f=segment.fork,opts=f.options.filter(o=>!run.visited.has(o.target));
@@ -372,11 +377,14 @@ function maybeFork(oldY,newY,now){
  run.y=f.at;run.forwardHop=null;run.forks.add(segment.id);
  if(opts.length===1&&(finaleRide||!f.confirm))return travelTo(opts[0].target)
  forkChoice={options:opts,opened:now,limit:f.wait||(f.confirm&&opts.length===1)?null:1800,defaultTarget:opts.some(o=>o.target===f.defaultTarget)?f.defaultTarget:(opts.find(o=>o.direction==='straight')||opts[0]).target};
+ const easy=opts.filter(o=>!tooHard(o.difficulty));if(easy.length&&!easy.some(o=>o.target===forkChoice.defaultTarget))forkChoice.defaultTarget=(easy.find(o=>o.direction==='straight')||easy[0]).target;
  index=Math.max(0,opts.findIndex(o=>o.target===forkChoice.defaultTarget));mode='fork';held.clear();padKey=null;padRepeatAt=Infinity;show();return true;
 }
 function chooseFork(i){
  if(mode!=='fork'||!forkChoice)return false;const opt=forkChoice.options[i]||forkChoice.options.find(o=>o.target===forkChoice.defaultTarget);if(!opt)return false;
  if(forkChoice.parkJunction)return chooseParkFork(opt);
+ // She stays put: say so, move the pointer to the easier way and give him all the time he needs.
+ if(tooHard(opt.difficulty)&&forkChoice.options.some(o=>!tooHard(o.difficulty))){forkChoice.note=ollieSays(opt.difficulty);forkChoice.limit=null;index=forkChoice.options.findIndex(o=>o.target===forkChoice.defaultTarget);held.clear();padKey=null;downhillAudio('menu-back');hint.textContent=forkChoice.note;show();return false}
  if(!travelTo(opt.target))return false;
  if(mode==='pipeline'){forkChoice=null;return true}
  mode='ride';index=0;forkChoice=null;held.clear();padKey=null;if(segment.arrivalOnly){finish();return true}show();tell('Continuing on '+segment.name);return true;
@@ -1065,7 +1073,7 @@ function initialize(m){
 addEventListener('message',handlePipeEvent);
 addEventListener('message',handleAvalancheEvent);
 addEventListener('message',event=>{if(event.source!==parent||event.origin!==location.origin)return;let m=event.data;if(!m||typeof m!=='object')return;
- if(m.type==='sundance-run-init'&&m.runId!=null&&!initialized){ollieTag=m.ollieTag===true;initialize(m)}
+ if(m.type==='sundance-run-init'&&m.runId!=null&&!initialized){ollieTag=m.ollieTag===true;ollieLines=Array.isArray(m.ollieLines)&&m.ollieLines.length>1?m.ollieLines.map(x=>String(x).slice(0,90)):null;initialize(m)}
  else if(m.type==='sundance-kasey-joined'&&initialized&&String(m.runId)===runId&&kaseyQuestActive&&kaseyMode==='wait'&&run?.kaseyMet)initKasey('follow');
  else if(m.type==='sundance-kasey-clear'&&initialized&&String(m.runId)===runId){kaseyQuestActive=false;initKasey(null);if(run?.kaseyMet&&paused)pauseRun(false);}
  else if(m.type==='sundance-rj-rescued'&&initialized&&run?.rjOffered&&!rjRescuedThisRun&&segment?.id==='bishop-bowl'){const from=rjPosition();rjEncounterEnabled=false;rjRescuedThisRun=true;rjCompanion={...from,segment:segment.id,popAt:performance.now(),popping:true};renderRJPop(rjCompanion.popAt);}

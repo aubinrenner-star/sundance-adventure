@@ -1,3 +1,6 @@
+## Build 323 — list fixes merged
+- Title menu Resume and delete save, no Riding Crew menu, shorter Quest Log, fun facts, and Ollie refusing black runs, together with Build 322.
+
 ## Build 322 — who hikes, and the whole crew on one run
 - Only Cam hikes Mandan with Blake. Everyone else turns it down in their own words; Blake can go on alone and they return to their usual places.
 - A crew bigger than three spreads down the slope and steers around rocks and jumps instead of stacking up.

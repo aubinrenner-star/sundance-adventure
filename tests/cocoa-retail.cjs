@@ -18,7 +18,7 @@ function reset(){r("food={};cocoaState=0;delete foundItems.cocoaQuestDollar;coin
 buyRetail();mom();item();assert.equal(r("itemActionRows(inventory().find(x=>x.id==='cocoa')).includes('Give to Yurt Mom')"),false);
 r('close()');beginQuest();assert.equal(r('hasCocoaForQuest()'),true);assert.equal(r("contextUseItems('yurtMom').length"),1);assert.equal(r('coins'),17);
 p=boot();r=p.run;assert.equal(r('cocoaState'),1);assert.equal(r('food.cocoa'),1);
-mom();item();r('select()');assert.equal(r('screen'),'choice');r('cursor=1;select()');assert.equal(r('food.cocoa'),1);assert.equal(r('cocoaState'),1);
+mom();item();r('select()');assert.equal(r('screen'),'choice');r('back()');assert.equal(r('food.cocoa'),1);assert.equal(r('cocoaState'),1);
 r('cursor=0;select()');failProgress=true;r('select()');assert.equal(r('food.cocoa'),1);assert.equal(r('cocoaState'),1);assert.equal(r('foundItems.cocoaQuestDollar'),undefined);failProgress=false;
 mom();r("useContextItem('yurtMom','cocoa')");r('select()');assert.equal(r('cocoaState'),3);assert.equal(r('food.cocoa'),undefined);assert.equal(r('sunTotal()'),1);assert.equal(r('coins'),17);
 p=boot();r=p.run;assert.equal(r('cocoaState'),3);assert.equal(r('sunTotal()'),1);mom();assert.equal(r("contextUseItems('yurtMom').length"),0);

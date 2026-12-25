@@ -46,7 +46,8 @@ const status=()=>r("ollieShadowRows().find(q=>q.title==='Do a Run with Ollie').s
 cache.clear();p=boot();r=p.run;
 r(regular+";calebShift=3;enter('jakesUpper',150,184);close();chooseCalebRun('juniors');close();acceptOllieShadow();close()");
 assert.equal(r('calebRide.phase'),'following');assert.equal(r('ollieShadowStage()'),1);
-r("enter('flatheadUpper',320,168);close();launchDownhill('','juniors',null,true)");
+// Ollie now refuses black runs; this case is only about crediting two outings, so her rule is switched off here.
+r("ollieAlong=()=>false;enter('flatheadUpper',320,168);close();launchDownhill('','juniors',null,true)");
 assert.equal(r('downhillSession.companionCaleb'),'juniors');
 assert.equal(r('downhillSession.shadowOllie'),true);
 r("downhillSession.frame.contentWindow.postMessage=m=>{globalThis.lastRunMessage=m};handleDownhillMessage({origin:location.origin,source:downhillSession.frame.contentWindow,data:{type:'sundance-run-ready'}})");

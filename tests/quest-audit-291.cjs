@@ -34,12 +34,12 @@ failProgress=false;assert.equal(r('chooseCalebRun("juniors")'),true);assert.equa
 r("close();enter('terrainParkBase',150,150);brettQuest={...brettQuest,phase:'celebrate',venue:'owl',outcome:'win'};brettTalk();for(let i=0;i<10&&!responses.length&&screen==='dialog';i++)select()");
 assert.ok(r('responses.some(x=>x.label==="Stop riding together")'));
 failProgress=true;assert.equal(r('brettStopRide()'),false);assert.equal(r('brettQuest.phase'),'celebrate');
-failProgress=false;assert.equal(r('brettStopRide()'),true);assert.equal(r('brettQuest.phase'),'return');assert.equal(r('brettTamedogEarned()'),true);assert.ok(r('mainItems.includes("Riding Crew")'));
+failProgress=false;assert.equal(r('brettStopRide()'),true);assert.equal(r('brettQuest.phase'),'return');assert.equal(r('brettTamedogEarned()'),true);assert.equal(r('mainItems.includes("Riding Crew")'),false);
 r("close();brettTalk();for(let i=0;i<10&&!responses.length&&screen==='dialog';i++)select()");assert.ok(r('responses.length>=2'),'Brett can choose venue again');
 r("close();camTripState='lift';foundItems.camDeparted=true;enter('jakesLower',182,193);close();camWorldEntities(entities)");
 assert.equal(r('camTripState'),'summit');
 r("enter('raySummit',318,93);close()");assert.equal(r('camWorldEntities(entities).filter(e=>e.type==="cam").length'),1);
-console.log('PASS quest repair: failed-save K2, once-only lift banner, speaker labels, Caleb & Brett stop/rejoin and rollback, Cam detour, retained Riding Crew menu');
+console.log('PASS quest repair: failed-save K2, once-only lift banner, speaker labels, Caleb & Brett stop/rejoin and rollback, Cam detour, no Riding Crew menu row');
 
 // Reverse QA overlap: the Cam quest offers direct boarding, so the lift lock
 // must apply there too. An unsuccessful write must not start or lose the trip.

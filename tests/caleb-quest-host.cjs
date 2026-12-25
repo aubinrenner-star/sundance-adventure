@@ -30,7 +30,7 @@ msg(result);assert.equal(run('calebShift'),2);assert.equal(run('screen'),'world'
 msg(result);assert.equal(run('calebShift'),2);
 booted=boot();run=booted.run;assert.equal(run('calebShift'),2);
 run("enter('jakesUpper',150,184);close();var rewardSave=localStorage.setItem;localStorage.setItem=()=>{throw Error('quota')};calebTalk()");assert.equal(run('calebShift'),2);assert.equal(run('coins'),20);run('localStorage.setItem=rewardSave;close();calebTalk()');assert.equal(run('calebShift'),3);assert.equal(run('dialogue[0]'),'Thanks, Blake!');assert.equal(run('coins'),23);
-run('select()');assert.equal(run('dialogue[0]'),'Want to ride Jamie’s or Junior’s together?');assert.deepEqual(JSON.parse(run('JSON.stringify(responses.map(r=>r.label))')),["Jamie’s","Junior’s","Maybe later."]);run('cursor=2;select();calebTalk()');assert.equal(run('calebRide'),null);assert.equal(run('dialogue[0]'),'Want to ride Jamie’s or Junior’s together?');assert.equal(run('calebShift'),3);
+run('select()');assert.equal(run('dialogue[0]'),'Want to ride Jamie’s or Junior’s together?');assert.deepEqual(JSON.parse(run('JSON.stringify(responses.map(r=>r.label))')),["Jamie’s","Junior’s"]);run('back();calebTalk()');assert.equal(run('calebRide'),null);assert.equal(run('dialogue[0]'),'Want to ride Jamie’s or Junior’s together?');assert.equal(run('calebShift'),3);
 booted=boot();run=booted.run;assert.equal(run('calebShift'),3);assert.equal(run('coins'),23);console.log('PASS Caleb accept/refuse, shop conversation, host origin/session/range, failed save preserving game, retry, once-only completion, reload, once-only 3 coin shift reward');
 
 // Choice persists; a detour waits, without changing Blake’s normal routes.

@@ -12,19 +12,19 @@ for(const [trail,start] of grades)for(const hp of [1,2,3]){
  r('health='+hp+';firstAidCharges=0;saveProgress();launchDownhill("",'+JSON.stringify(trail)+','+JSON.stringify(start)+')');
  if(hp<=2){
   assert.equal(r('screen'),'choice');assert.match(r('dialogue[0]'),/pretty beat up.*first aid or Ski Patrol/);assert.equal(r('downhillSession'),null);
-  assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(o=>o.label))')),['Ride anyway','Go back','Bag']);
-  r('cursor=1;select()');assert.equal(r('screen'),'world');assert.equal(r('area'),'raySummit');assert.equal(r('health'),hp);
+  assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(o=>o.label))')),['Ride anyway','Bag']);
+  r('back()');assert.equal(r('screen'),'world');assert.equal(r('area'),'raySummit');assert.equal(r('health'),hp);
   r('launchDownhill("",'+JSON.stringify(trail)+','+JSON.stringify(start)+');cursor=0;select()');
  }
  assert.equal(r('screen'),'downhill');assert.ok(r('downhillSession'));assert.equal(r('health'),hp);
  r('leaveDownhill()');
 }
 // Open the real Bag even with no first aid; B returns to the same warning.
-r('health=2;firstAidCharges=0;saveProgress();launchDownhill("","beyond-edge");cursor=2;select()');assert.equal(r('screen'),'bag');assert.equal(r('bagCategory'),3);assert.equal(r('health'),2);assert.equal(r('downhillSession'),null);r('back()');assert.equal(r('screen'),'choice');r('cursor=1;select()');assert.equal(r('screen'),'world');
-r('health=2;firstAidCharges=2;saveProgress();launchDownhill("","beyond-edge");cursor=2;select()');
+r('health=2;firstAidCharges=0;saveProgress();launchDownhill("","beyond-edge");cursor=1;select()');assert.equal(r('screen'),'bag');assert.equal(r('bagCategory'),3);assert.equal(r('health'),2);assert.equal(r('downhillSession'),null);r('back()');assert.equal(r('screen'),'choice');r('back()');assert.equal(r('screen'),'world');
+r('health=2;firstAidCharges=2;saveProgress();launchDownhill("","beyond-edge");cursor=1;select()');
 assert.equal(r('screen'),'bag');assert.equal(r('health'),2);assert.equal(r('firstAidCharges'),2);assert.equal(r('bagItems()[cursor].id'),r('FIRST_AID_ID'));r('select()');assert.equal(r('screen'),'item');assert.equal(r('health'),2);r('select()');assert.equal(r('screen'),'dialog');assert.equal(r('health'),5);assert.equal(r('firstAidCharges'),1);assert.equal(r('downhillSession'),null);
 assert.equal(JSON.parse(cache.get('sundance-v10-progress')).health,5);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).firstAidCharges,1);
-r('select();back();back()');assert.equal(r('screen'),'choice');assert.equal(r('dialogue[0]'),'Ready to ride?');assert.equal(r('downhillSession'),null);r('cursor=1;select()');assert.equal(r('screen'),'world');
+r('select();back();back()');assert.equal(r('screen'),'choice');assert.equal(r('dialogue[0]'),'Ready to ride?');assert.equal(r('downhillSession'),null);r('back()');assert.equal(r('screen'),'world');
 p=boot();r=p.run;assert.equal(r('health'),5);assert.equal(r('firstAidCharges'),1);assert.equal(r('restoreLocation()'),true);assert.equal(r('area'),'raySummit');assert.equal(r('downhillSession'),null);
 r('health=2;launchDownhill("","navajo-blue")');assert.equal(r('screen'),'downhill','blue route should not warn');r('leaveDownhill()');
 r('health=2;enter("mandanHikeBase",100,90);launchDownhill("","boot-hill")');assert.equal(r('screen'),'downhill','hike continuation is not a station start');r('leaveDownhill()');

@@ -14,7 +14,7 @@ async function shoot(type='landscape'){mode.take();tap(type);if(type==='object')
 (async()=>{
  await shoot('object');assert.equal(rows.length,1);assert.equal(rows[0].mode,'object');assert.equal(rows[0].caption,'Lift');assert.equal(sfx,1);assert.equal(stored.size,1);
  mode.input('b');assert.equal(screen,'world');fail=true;await shoot();assert.equal(rows.length,1);assert.equal(stored.size,1);assert(!mode.html().includes('>Album</button>'));
- mode.input('b');assert.equal(mode.stage,'discard');tap('keep');assert.equal(mode.stage,'print');fail=false;tap('retry');await wait('print');assert.equal(rows.length,2);mode.input('b');
+ mode.input('b');assert.equal(mode.stage,'discard');mode.input('b');assert.equal(mode.stage,'print');fail=false;tap('retry');await wait('print');assert.equal(rows.length,2);mode.input('b');
  changed=true;await shoot();assert.equal(rows.length,2);assert.equal(stored.size,2);assert.match(mode.html(),/save changed/);mode.input('b');tap('leave');assert.equal(screen,'world');
  let finished=0;mode.slideshow(()=>finished++);await wait('showend');tap('finish');assert.equal(finished,1);assert.equal(screen,'world');
  console.log('PASS photo touch selection/shutter, detail caption/mode, failed-save retry and discard, cross-save blocker, montage')

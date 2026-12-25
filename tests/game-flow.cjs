@@ -82,7 +82,7 @@ walkTo('kelly');assert.equal(run('coins'),3);assert.equal(run('reportDone'),true
 walkTo('kelly');run('select();close()');assert.equal(run('pantsLearned'),true);
 walkTo('lockerYurt');walkTo('locker');run('select()');assert.equal(run('pantsOwned'),false);run("close();lockerUnlocked=true;lockerTake('pants');lockerTake('skis');lockerTake('photo');close()");assert.equal(run('pantsOwned'),true);assert.equal(run('equipped.pants'),false);
 run("openWardrobe();cursor=dressItems().findIndex(i=>i.id==='pants');select();select();back()");assert.equal(run('equipped.pants'),true);assert.equal(run('equipped.blackpants'),false);
-walkTo('otherLocker');run('select()');assert.equal(run('foundItems.yurtDollar'),true);assert.equal(run('coins'),3);walkTo('exit');walkTo('yurt');walkTo('roster');run('close()');walkTo('warmKid');assert.equal(run('responses.length'),2);run('select()');assert.match(run('dialogue[0]'),/marshmallows/);run('select()');walkTo('warmKid');run('cursor=1;select()');assert.match(run('dialogue[0]'),/squishy/);run('select()');walkTo('warmKid');run('back()');assert.equal(run('cocoaState'),0);walkTo('yurtMom');run('cursor=1;select();select()');assert.equal(run('cocoaState'),0);
+walkTo('otherLocker');run('select()');assert.equal(run('foundItems.yurtDollar'),true);assert.equal(run('coins'),3);walkTo('exit');walkTo('yurt');walkTo('roster');run('close()');walkTo('warmKid');assert.equal(run('responses.length'),2);run('select()');assert.match(run('dialogue[0]'),/marshmallows/);run('select()');walkTo('warmKid');run('cursor=1;select()');assert.match(run('dialogue[0]'),/squishy/);run('select()');walkTo('warmKid');run('back()');assert.equal(run('cocoaState'),0);walkTo('yurtMom');run('back();select()');assert.equal(run('cocoaState'),0);
 walkTo('exit');walkTo('kelly');if(/Loaner skis/.test(run('dialogue[0]')))run('select()');if(run("screen==='choice'"))run('select()');assert.match(run('dialogue[0]'),/grab a student/);assert.equal(run('lessonKnown'),true);assert.equal(run('lessonCleared'),true);run('close()');
 function walkToPoint(x,y){let path=run(`(()=>{let start=[Math.round(player.x),Math.round(player.y)],q=[start],seen=new Map([[start.join(','),null]]),end=null;for(let i=0;i<q.length;i++){let [x,y]=q[i];if(Math.abs(x-${x})<=2&&Math.abs(y-${y})<=2){end=[x,y];break}for(let [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)&&!(area==='schoolApproach'&&dx<0&&entities.some(e=>['yurt','lockerYurt'].includes(e.type)&&Math.abs(x-e.x)<=6&&Math.abs(y-e.y)<=8))){seen.set(k,[x,y]);q.push([a,b])}}}if(!end)return null;let out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse()})()`);assert.ok(path,'reachable '+x+','+y);for(let [x,y] of path)run('move('+x+'-player.x,'+y+'-player.y,Math.hypot('+x+'-player.x,'+y+'-player.y))')}
 walkToPoint(121,73);assert.equal(run("nearest().sport"),'ski');run('select()');assert.match(run('dialogue[0]'),/try snowboarding/);run('close()');
@@ -144,7 +144,7 @@ run("screen='bag';bagCategory=categories.indexOf('Items');cursor=bagItems().find
 travel('left','schoolApproach');walkTo('yurt');walkTo('warmKid');assert.match(run('dialogue[0]'),/found it/);run('select()');walkTo('yurtMom');assert.equal(run('responses[0].label'),'Talk');assert.equal(run('responses[1].label'),'Use item');run('select()');assert.match(run('dialogue[0]'),/hand it here/);run('select()');
 run("screen='bag';bagCategory=categories.indexOf('Items');cursor=bagItems().findIndex(i=>i.id==='cocoa');select();select();back()");assert.equal(run('cocoaState'),1);assert.equal(run('screen'),'item');run('select();select();select()');assert.equal(run('cocoaState'),3);assert.equal(run('sunTotal()'),cocoaSunBefore+1);assert.equal(run('foundItems.cocoaQuestDollar'),true);assert.equal(run('coins'),finalCoins-3);
 walkTo('warmKid');assert.match(run('dialogue[0]'),/marshmallows/);run('select()');walkTo('yurtMom');for(let j=0;j<6;j++){assert.equal(run('screen'),'choice');assert.equal(run('dialogue[0]'),run('dialogueText("yurtMomOffer.story.line.'+(j+1)+'")'));assert.deepEqual(Array.from(run('responses.map(x=>x.label)')),['Uh-huh.','Sure.']);assert.equal(run('cocoaStory'),false);run('cursor='+(j%2)+';select()')}assert.equal(run('cocoaStory'),true);walkTo('yurtMom');assert.match(run('dialogue[0]'),/Stay warm/);run('select()');assert.equal(run('coins'),finalCoins-3);
-run('openMenu();newGameFromMenu(false)');assert.equal(run('cursor'),0);assert.match(run('responses[0].label'),/keep playing/);run('select();back();saveLocation()');
+run('openMenu();newGameFromMenu(false)');assert.equal(run('cursor'),0);assert.equal(run('responses.map(o=>o.label).join()'),'Start new game');run('back();back();saveLocation()');
 let resumedContext=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});vm.runInContext(source,resumedContext);const resume=s=>vm.runInContext(s,resumedContext);
 assert.equal(resume('screen'),'world');assert.equal(resume('area'),'yurt');assert.equal(resume('player.x'),run('player.x'));assert.equal(resume('coins'),finalCoins-3);assert.equal(resume('pantsOwned'),true);assert.equal(resume('cocoaState'),3);assert.equal(resume('sunTotal()'),cocoaSunBefore+1);assert.equal(resume('lessonDone'),true);
 console.log('PASS cocoa quest, no duplicate payouts, contextual item use, both kid replies, story, restart default, normal reload.');
@@ -352,7 +352,7 @@ run("select();select();select()");
 assert.equal(run("wornPass"),"pass");
 assert.equal(JSON.parse(cache.get('sundance-v10-progress')).wornPass,'pass');
 assert.equal(run('responses[0].label'),'Show pass');
-run("cursor=1;select()");assert.equal(run('screen'),'world');
+run("back()");assert.equal(run('screen'),'world');
 run("select();cursor=0;select()");assert.match(run('dialogue[0]'),/good/i);
 run("select()");assert.ok(run("responses.some(r=>r.label==='Board lift')"));
 run("cursor=responses.findIndex(r=>r.label==='Board lift');select()");assert.equal(run('area'),'chair');
@@ -587,7 +587,7 @@ assert.equal(run('health'),5);assert.equal(run('area'),'schoolApproach','future 
 assert.equal(run('valid(player.x,player.y)'),true);
 assert.equal(run('acceptCamAid()'),false);assert.equal(run('camAidCharges'),3);
 const pickAid=()=>run("cursor=responses.findIndex(r=>r.label==='Yeah, probably a good idea.')");
-const stop=()=>{run("close();camTripState='lift';warnTrailRisk(()=>{},()=>close())");for(let i=0;i<20&&run('dialogueMore()');i++)run('select()')};
+const stop=()=>{run("close();camTripState='lift';foundItems.camDeparted=true;warnTrailRisk(()=>{},()=>close())");for(let i=0;i<20&&run('dialogueMore()');i++)run('select()')};
 for(let i=0;i<3;i++){
  run("close();applyRunHealth(1)");stop();assert.ok(pickAid()>=0);run('select()');
  assert.equal(run('health'),3);assert.equal(run('camAidCharges'),2-i);
@@ -671,7 +671,7 @@ run("cursor=mainItems.indexOf('Trick Log');select();renderOverlay()");
 assert.match(overlay.innerHTML,/TRICK LOG.*Learned 2.*Locked 13.*Best.*Ollie.*Nose Press/);
 assert.doesNotMatch(overlay.innerHTML,/Frontside 180|Tame Dog/);
 run("change('r');renderOverlay()");
-assert.match(overlay.innerHTML,/TRICK LOG.*Frontside 180.*Investigate rumors for Kasey.*Tame Dog.*Brett/);
+assert.match(overlay.innerHTML,/TRICK LOG.*Frontside 180.*Not learned yet.*Tame Dog/);
 assert.doesNotMatch(overlay.innerHTML,/<strong>Ollie<\/strong>/);
 run("back();close();player.x=summitDoor.x;player.y=summitDoor.y+8;move(0,-1,4);render()");
 assert.equal(run('area'),'raySummit');assert.equal(run('screen'),'world','patrol door heals without an interior or dialogue');

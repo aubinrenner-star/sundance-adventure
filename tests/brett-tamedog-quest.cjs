@@ -45,7 +45,7 @@ for(const accept of [false,true]){
  p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-maverick-park',runId:id,segmentId:'rollers',gate:true});assert.equal(r('downhillSession.parkOffered'),undefined);
  p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-maverick-park',runId:id,segmentId:'maverick-upper'});assert.equal(r('downhillSession.parkOffered'),undefined);
  p.msg('handleDownhillMessage',downhillFrame,{type:'sundance-maverick-park',runId:id,segmentId:'maverick-upper',gate:true});assert.equal(r('downhillSession.paused'),true);assert.equal(downhillFrame.hidden,false);assert.equal(r('dialogue[0]'),'Land a perfect Tame Dog on easy, medium, and hard.');assert.equal(r('area'),'jakesUpper');assert.equal(r('parkSession'),null);
- if(!accept){r('cursor=1;select()');assert.equal(r('screen'),'downhill');assert.equal(downhillFrame.hidden,false);assert.equal(events.at(-1).m.type,'sundance-maverick-park-resume');}
+ if(!accept){r('back()');assert.equal(r('screen'),'downhill');assert.equal(downhillFrame.hidden,false);assert.equal(events.at(-1).m.type,'sundance-maverick-park-resume');}
  else{
   r('cursor=0;select()');assert.equal(r('screen'),'terrain-park');assert.equal(r('area'),'jakesUpper');assert.equal(r('parkSession.practice'),true);assert.equal(r('downhillSession.parkSuspended'),true);
   d=launchPark();line(d,1,'green',true,1);assert.equal(r('brettQuest.wins.join(",")'),'green');
@@ -60,7 +60,7 @@ r("downhillProgress.learned=['ollie','tamedog'];downhillProgress.slots=['ollie',
 assert.equal(r('trickView'),0);assert.equal(r('count()'),2);assert.match(r('trickLogHTML()'),/Learned 2/);assert.match(r('trickLogHTML()'),/Locked 13/);assert.doesNotMatch(r('trickLogHTML()'),/Nose Press/);
 r("change('d')");assert.equal(r('cursor'),1);r("change('r')");assert.equal(r('trickView'),1);assert.equal(r('cursor'),0);assert.equal(r('count()'),13);assert.doesNotMatch(r('trickLogHTML()'),/Tame Dog/);assert.match(r('trickLogHTML()'),/Nose Press/);
 r("change('l')");assert.equal(r('count()'),2);r("back();cursor=mainItems.indexOf('Trick Log');select()");assert.equal(r('trickView'),0);
-r("downhillProgress.learned=[]");assert.equal(r('count()'),0);assert.match(r('trickLogHTML()'),/No learned tricks yet/);
+r("downhillProgress.learned=[]");assert.equal(r('count()'),0);assert.match(r('trickLogHTML()'),/No tricks learned yet/);
 console.log('PASS Learned/Locked tabs, real D-pad filtering, empty group, correct count, default learned and no mixed rows.');
 // Explicit advanced legacy Brett phase must not disappear from the active quest list.
 for(const phase of ['celebrate','lessonDone','oweBeer']){

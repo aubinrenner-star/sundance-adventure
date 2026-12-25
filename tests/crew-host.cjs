@@ -46,7 +46,7 @@ if(r("!!downhillSession")){
  assert.equal(r("crewMessages.find(m=>m.type==='sundance-run-init').crew.length"),8);
 }else throw Error('could not launch actual downhill');
 r("saveProgress()");const q=boot(),rr=q.run;assert.equal(rr('crewIds().length'),8);
-rr("gotReady=true;close();openMenu();cursor=mainItems.indexOf('Riding Crew');select()");assert.ok(rr("responses.some(x=>x.label==='Cam · Stop riding')"));rr("responses.find(x=>x.label==='Cam · Stop riding').action()");assert.equal(rr("crewIds().includes('cam')"),false);
+rr("gotReady=true;close();openMenu();openCrewMenu()");assert.ok(rr("responses.some(x=>x.label==='Cam · Stop riding')"));rr("responses.find(x=>x.label==='Cam · Stop riding').action()");assert.equal(rr("crewIds().includes('cam')"),false);
 assert.equal(rr('crewIds().length'),7);
 const fail=boot('index.html','',k=>k==='sundance-v10-progress');assert.equal(fail.run("crewSet([])"),false);assert.equal(fail.run("crewIds().length"),7);
 rr("foundItems.crewIds=['rob','rob','invalid',null,'caleb'];");assert.equal(rr("crewIds().join(',')"),'rob,caleb');
