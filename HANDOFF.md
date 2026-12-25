@@ -30,3 +30,7 @@ Use dist/index.html for the game, dist/finale-preview.html for isolated finale r
 
 ## Build 282
 The private preview contains all 83 supplied recordings, individually matched and duration-verified. Public source continues to exclude actual recordings and installed.json. Game logic is unchanged from 281; entry build labels and cache revision were updated. Physical iPhone listening remains unverified.
+
+
+## Build 283 — Finale group photo and Dottie's sled
+The approved 13-character group portrait appears on the first credits page. Dottie has a finale-only sled sprite; the existing route, requirements, completion and save schema are unchanged. Finale RAF, legacy saves, offline precache and audio regressions passed. The private preview preserves all 83 local audio files; no commercial recordings are included in this repository. Physical iPhone testing remains open.

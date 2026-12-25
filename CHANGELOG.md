@@ -214,3 +214,7 @@ Four old demo aliases no longer launch outdated save-clearing scripts. Service-w
 
 ## Build 282
 Complete privately supplied iPod collection. No gameplay changes; public source retains metadata only.
+
+
+## Build 283 — Finale group photo and Dottie's sled
+The approved 13-character group portrait appears on the first credits page. Dottie has a finale-only sled sprite; the existing route, requirements, completion and save schema are unchanged. Finale RAF, legacy saves, offline precache and audio regressions passed. The private preview preserves all 83 local audio files; no commercial recordings are included in this repository. Physical iPhone testing remains open.

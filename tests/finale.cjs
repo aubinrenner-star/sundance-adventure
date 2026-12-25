@@ -23,7 +23,7 @@ r('finaleRideOffer()');assert.equal(r("responses.some(q=>q.label==='Ride with ev
 assert.equal(r('launchFinale()'),true);
 assert.equal(r('downhillSession.route.id'),'one-more-run');
 assert.equal(r("downhillSession.route.segments.every(x=>!x.hazards.length&&!x.features.length&&!x.coins.length)"),true);
-assert.equal(r('FINALE_CREW.length'),11);
+assert.equal(r('FINALE_CREW.length'),12);
 const route=JSON.parse(r('JSON.stringify(downhillSession.route)'));
 const crew=JSON.parse(r('JSON.stringify(FINALE_CREW)'));
 r('leaveDownhill()');assert.equal(r('area'),'raySummit');assert.equal(r('!!foundItems.finaleComplete'),false);
@@ -33,16 +33,16 @@ assert.equal(r("bankFinale(downhillSession,{routeId:'one-more-run',stats:{termin
 const before=r('JSON.stringify({coins,health,downhillProgress,crew:crewIds(),runMarks})');
 const listeners={},events=[],sounds=[],no=()=>{},g=new Proxy({}, {get:(o,k)=>o[k]||no,set:(o,k,v)=>(o[k]=v,true)}),els=new Map();
 const el=id=>{if(!els.has(id))els.set(id,{style:{},getContext:()=>g,querySelectorAll:()=>[],querySelector:()=>null,classList:{add:no,remove:no,toggle:no}});return els.get(id)};
-const origin='https://game.test',parent={postMessage:(m,o)=>{assert.equal(o,origin);events.push(JSON.parse(JSON.stringify(m)))}};let t=1000;
-const child=vm.createContext({document:{getElementById:el,querySelectorAll:()=>[],querySelector:()=>null},SundanceSprites:{blake:no},Image:class{},parent,window:{SundanceAudio:{effect:id=>sounds.push(id),scene:id=>sounds.push(id)}},location:{origin},addEventListener:(k,h)=>listeners[k]=h,requestAnimationFrame:no,performance:{now:()=>t},console});
+const drawn=[];g.drawImage=(im,...args)=>{if(im?.src?.includes('dottie-sled'))drawn.push(args)};const origin='https://game.test',parent={postMessage:(m,o)=>{assert.equal(o,origin);events.push(JSON.parse(JSON.stringify(m)))}};let t=1000;
+const child=vm.createContext({document:{getElementById:el,querySelectorAll:()=>[],querySelector:()=>null},SundanceSprites:{blake:no},Image:class{constructor(){this.complete=true;this.naturalWidth=34;this.naturalHeight=41}},parent,window:{SundanceAudio:{effect:id=>sounds.push(id),scene:id=>sounds.push(id)}},location:{origin},addEventListener:(k,h)=>listeners[k]=h,requestAnimationFrame:no,performance:{now:()=>t},console});
 vm.runInContext(fs.readFileSync('dist/downhill/game.js','utf8'),child);
 const run=s=>vm.runInContext(s,child);const runId=r('downhillSession.id');
 listeners.message({origin,source:parent,data:{type:'sundance-run-init',runId,route,crew,finale:true,health:4,equipment:{},progress:{}}});
 assert.match(el('ui').innerHTML,/No scores. No rush/);
-assert.equal(run('crewRiders.length'),11);
+assert.equal(run('crewRiders.length'),12);
 run("press('a')");
 for(let i=0;i<7500&&run('mode')!=='finish';i++){t+=50;if(run('mode')==='fork')run("press('a')");run('loop('+t+')')}
-assert.equal(run('mode'),'finish');assert.equal(run('health'),4);assert.equal(run('run.coins'),0);assert.equal(run('run.penalties'),0);
+assert.ok(drawn.length>0,'the sled is actually drawn in the finale RAF loop');assert.ok(drawn.every(a=>a[3]===13),'baby remains proportionally smaller');assert.equal(run('mode'),'finish');assert.equal(run('health'),4);assert.equal(run('run.coins'),0);assert.equal(run('run.penalties'),0);
 const result=events.find(e=>e.type==='sundance-run-complete').result;
 assert.deepEqual(result.stats.visited,['navajo-green-arrival','outlaw-upper-jakes','outlaw-shared','stampede-merge','stampede-main','lower-stampede','rays-run']);
 assert.equal(result.coins,0);assert.equal(result.score,0);assert.equal(result.sunEligible,false);
@@ -52,7 +52,7 @@ assert.equal(r('bankFinale(downhillSession,'+JSON.stringify(result)+')'),true);
 assert.equal(r('bankFinale(downhillSession,'+JSON.stringify(result)+')'),false);
 assert.equal(r('JSON.stringify({coins,health,downhillProgress,crew:crewIds(),runMarks})'),before);
 r('leaveDownhill()');assert.equal(r('area'),'schoolApproach');
-r('openFinaleCredits()');assert.equal(r('screen'),'finale-credits');assert.match(r('finaleCreditHTML()'),/For Blake/);
+r('openFinaleCredits()');assert.equal(r('screen'),'finale-credits');assert.match(r('finaleCreditHTML()'),/For Blake/);assert.match(r('finaleCreditHTML()'),/assets\/characters\/finale\/group-photo\.png/);assert.equal(run("crewRiders.includes('dottie')"),true);assert.equal(run("crewRiderArt.dottie.src"),'../assets/characters/finale/dottie-sled.png');
 for(let i=0;i<5;i++)r('nextFinaleCredit()');assert.equal(r('screen'),'world');assert.equal(r('foundItems.finaleCreditsSeen'),true);
 assert.equal(r("knownQuests().find(q=>q.title==='One More Run').status"),'Completed');
 const reload=boot('index.html','').run;assert.equal(reload('foundItems.finaleComplete'),true);assert.equal(reload('foundItems.finaleCreditsSeen'),true);assert.equal(reload('area'),'schoolApproach');
