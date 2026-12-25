@@ -34,7 +34,7 @@ assert.ok(!run('foundItems.aubinIdQuest'));
 run("openGiftBrowse('gifts');cursor=browseList().findIndex(it=>it.id==='gift-playing-cards');select();select();select();select();select();close();saveLocation()");
 resume();assert.ok(run("coins===0 && purchased['gift-playing-cards'] && foundItems['aubin-id']"));
 console.log('PASS early ID before quest, denied pickup and retry, unique inventory, exact six-coin purchase and reload');
-run("enter('cafe',104,151);select()");
+run("kidsCheck=2;rjState=2;rjDeparted=true;ollieWormStage=4;foundItems.ollieShadowStage=4;foundItems.kidsSentOff=true;foundItems.ollieSentOff=true;enter('cafe',104,151);select()");
 assert.equal(run('responses[0].label'),'Return her ID');
 run('select();select()');deny('select()');assert.ok(run("foundItems['aubin-id'] && !foundItems.aubinIdReturned"));
 run('close();select()');choose('Return her ID');run('select();select()');

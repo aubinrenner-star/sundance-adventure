@@ -15,7 +15,7 @@ r("close();pickAubinId();openGiftBrowse('gifts')");
 assert.equal(r("browseList().find(x=>x.id==='gift-playing-cards').price"),6);
 r("purchase(browseList().find(x=>x.id==='gift-playing-cards'),null)");
 assert.equal(r('coins'),4);assert.equal(r("inventory().some(i=>i.id==='gift-playing-cards')"),true);
-r("close();enter('cafe',104,137);startAubinId();aubinTalk()");
+r("close();enter('cafe',104,137);startAubinId();kidsCheck=2;rjState=2;rjDeparted=true;ollieWormStage=4;foundItems.ollieShadowStage=4;foundItems.kidsSentOff=true;foundItems.ollieSentOff=true;aubinTalk()");
 assert.equal(r("responses[0].label"),'Return her ID');
 r("select()");assert.equal(r('screen'),'bag');r("select();select()");assert.equal(r("knownQuests().find(q=>q.title==='Find Aubin’s ID').status"),'Completed');
 assert.equal(r("inventory().some(i=>i.id==='aubin-id')"),false);
@@ -67,7 +67,7 @@ normal("close();enter('cafe',104,137);aubinTalk();for(let i=0;i<20&&!(screen==='
 assert.ok(normal("area==='cafe' && foundItems.aubinIdReturned && !foundItems.aubinOwlVisit"));
 normal=boot().run;
 const upTo=label=>{for(let i=0;i<30&&!(normal('responses.some(x=>x.label==='+JSON.stringify(label)+')')&&!normal('dialogueMore()'));i++)normal('select()');normal('responses.find(x=>x.label==='+JSON.stringify(label)+').action()')};
-normal("enter('cafe',104,137);aubinTalk()");upTo('Go to Owl Bar');upTo('Let’s go!');
+normal("kidsCheck=2;rjState=2;rjDeparted=true;ollieWormStage=4;foundItems.ollieShadowStage=4;foundItems.kidsSentOff=true;foundItems.ollieSentOff=true;enter('cafe',104,137);aubinTalk()");upTo('Go to Owl Bar');upTo('Let’s go!');
 normal("close();enter('owlInterior',150,124);playSeconds+=999;aubinTalk()");upTo('Have a drink');
 assert.ok(normal("area==='owlInterior' && foundItems.aubinOwlCheers"));
 normal("close();aubinTalk();responses.find(x=>x.label==='Give playing cards').action();select()");
@@ -113,7 +113,7 @@ assert.equal(k('screen'),'world');assert.ok(k('ollieCompanion && !foundItems.oll
 // Aubin progresses independently through all three map segments, with a unique
 // sprite at her current location, not one at her old Creekside table and one at the pub.
 cache.clear();k=boot().run;
-k("gotReady=true;foundItems.aubinIdReturned=true;enter('cafe',104,137);aubinInvite();select();saveProgress()");
+k("kidsCheck=2;rjState=2;rjDeparted=true;ollieWormStage=4;foundItems.ollieShadowStage=4;foundItems.kidsSentOff=true;foundItems.ollieSentOff=true;gotReady=true;foundItems.aubinIdReturned=true;enter('cafe',104,137);aubinInvite();select();saveProgress()");
 assert.ok(k('foundItems.aubinOwlVisit'));
 const seen=new Set();
 for(let t=0;t<40;t++){
@@ -137,3 +137,19 @@ r("close();aubinOriginalTalk()");assert.equal(r('dialogue[0]'),'Aubin: Thanks ag
 r("close();hasPass=false;staffSent=false;boothMet=true;dayPassDay=-1;Object.assign(equipped,{jacket:true,blackpants:true});ticket()");assert.equal(r('dialogue[0]'),'Ticket clerk: Back again. What’ll it be?');
 r("close();staffSent=true;reportDone=true;ticket()");assert.equal(r('dialogue[0]'),'Ticket clerk: Finish up with Kelly for your Season Pass.');
 console.log('PASS no stale RJ question, repeat Aubin and ticket dialogue');
+
+// Aubin never leaves for the bar until both kids are found, back with her and reported in; then they head to Uncle Caleb.
+cache.clear();k=boot().run;
+const setKids=(rj,back,checked,stage,report)=>k("close();rjState="+rj+";rjDeparted="+back+";ollieWormStage=4;ollieChecked="+checked+";foundItems.ollieShadowStage="+stage+";kidsCheck="+report);
+const barOffered=()=>{k("close();aubinTalk()");return k("responses.some(q=>q.label==='Go to Owl Bar')")};
+k("gotReady=true;bookState=2;foundItems.aubinIdQuest=foundItems.aubinIdReturned=foundItems.beerMoney=true;enter('cafe',104,137);saveProgress()");
+for(const [why,...st] of [['nobody found',0,false,false,1,0],['quest accepted only',0,false,false,1,1],['RJ still buried',1,false,true,4,1],['RJ not back yet',2,false,true,4,2],['Ollie still out',2,true,true,1,2],['kids back but not reported',2,true,true,4,1]]){
+ setKids(...st);k("close();aubinInvite()");assert.ok(!k('foundItems.aubinOwlVisit'),why);assert.ok(k("dialogue.some(x=>x.includes('both kids'))"),why);assert.equal(barOffered(),false,why);
+}
+setKids(2,true,true,4,1);k("close();aubinOriginalTalk()");assert.equal(k('kidsCheck'),2);const heard=[];
+for(let i=0;i<12&&!k("responses.some(q=>q.label==='Let’s go!')&&screen==='choice'");i++){heard.push(k('dialogue.join(" ")'));k('select()')}
+assert.ok(heard.some(x=>/find Uncle Caleb/.test(x)),'kids leave for Caleb first');assert.ok(k("foundItems.kidsSentOff&&foundItems.ollieSentOff&&!foundItems.aubinOwlVisit"),'both kids left before Aubin does');
+k("responses.find(q=>q.label==='Let’s go!').action()");assert.ok(k('foundItems.aubinOwlVisit'));
+k("enter('jakesUpper',150,170);close()");assert.deepEqual(JSON.parse(k("JSON.stringify(ollieWorldEntities([]).map(e=>e.name))")),['Ollie']);assert.ok(k("ollieShadowRows()[0].desc.includes('Uncle Caleb')"));
+k("foundItems.ollieTag=1;ollieCheckIn()");assert.ok(k("responses.some(q=>q.label==='Shadow Tag')"),'pending Shadow Tag follows Ollie to Jake’s');
+console.log('PASS Aubin waits for both kids, who leave for Uncle Caleb before the Owl Bar.');
