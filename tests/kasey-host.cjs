@@ -42,3 +42,5 @@ for(const outcome of ['rescued','quit']){
 }
 p=boot();r=p.run;assert.equal(r('kaseyQuest.stage'),2);assert.equal(r("downhillProgress.learned.filter(x=>x==='front180').length"),1);
 console.log('PASS full host Kasey: original encounter + Targhee, outfit, store, Bearclaw cash/coffee rollback, valid Wonder Boy finish rollback, authenticated Grizzly game handshake and score rejection, escort/reload/drop-off, one-time trick and persistence.');
+// Blake leads the class upright on his own board or skis; he never lies on his side.
+{const src=fs.readFileSync('dist/ski-utah/game.js','utf8'),turn=src.match(/g\.rotate\(\((\{[^}]*\})\)\[p\.dir\]\|\|0\)/);assert.ok(turn);for(const v of Object.values(Function('return '+turn[1])()))assert.ok(Math.abs(v)<.5,'Blake stays upright in Ski Utah')}
