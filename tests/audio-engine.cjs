@@ -61,10 +61,10 @@ console.log('PASS iPod override, position resume, paused state, one-shot cue, ra
 A.stopAll();A.scene('village');A.playIpod('a');const end=()=>{h.run();h.audios.filter(a=>!a.paused&&a.src.includes('song')).at(-1).fire('ended');h.run()};
 assert.equal(A.setRepeat('one'),true);end();assert.equal(A.ipodState().trackId,'a');
 A.setRepeat('all');end();end();end();assert.equal(A.ipodState().trackId,'a');
-A.setRepeat('off');A.setPlaylist('list:Chill');A.playIpod('a');end();assert.equal(A.ipodState().trackId,'c');end();assert.equal(A.ipodState().trackId,null);eq(h.playing(),['village']);
+A.setRepeat('off');assert.equal(A.setPlaylist('list:Chill'),false);A.playIpod('a');end();assert.equal(A.ipodState().trackId,'b');end();assert.equal(A.ipodState().trackId,'c');end();assert.equal(A.ipodState().trackId,null);eq(h.playing(),['village']);
 A.setPlaylist('all');A.setShuffle(true);A.playIpod('a');const seen=new Set(['a']);A.setRepeat('all');for(let i=0;i<2;i++){A.nextIpod();seen.add(A.ipodState().trackId)}assert.equal(seen.size,3,'shuffle visits each song once');
-A.toggleFavorite('b');assert.ok(A.playlists().some(l=>l.id==='favorites'&&l.tracks[0]==='b'));A.setPlaylist('favorites');A.toggleFavorite('b');assert.equal(A.ipodState().playlist,'all');
-console.log('PASS repeat one/all/off, playlists, shuffle, favorites');
+assert.equal(A.toggleFavorite('b'),false);assert.deepEqual(Array.from(A.playlists(),l=>l.id),['all']);assert.equal(A.setPlaylist('favorites'),false);assert.equal(A.ipodState().playlist,'all');
+console.log('PASS repeat one/all/off, single library, shuffle, rejection of old categories');
 // persistence
 A.setShuffle(false);A.playIpod('b');h.run();h.audios.filter(a=>!a.paused&&a.src.includes('song2')).at(-1).currentTime=17;h.document.hidden=true;h.docL.visibilitychange();eq(h.playing(),[]);
 let h2=harness({storage:h.storage});assert.equal(h2.A.ipodState().trackId,null,'reload never starts playback');assert.equal(h2.A.ipodState().lastTrackId,'b');h2.tap();h2.A.playIpod();h2.run();assert.equal(h2.audios.at(-1).currentTime,17);assert.equal(h2.A.ipodState().repeat,'all');

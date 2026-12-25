@@ -47,7 +47,7 @@ const silent=()=>forcedCall||prefs.muted||prefs.masterVolume<=0||!(prefs.musicOn
 const voiceSet=new Set(),fading=new Set(),ambient=new Map(),buffers=new Map(),positions=new Map(),finished=new Set(),turns=new Map(),pool=[],events=[];
 let host={},child={},listenerAt=null,order=null;
 const saved=readJSON(IPOD_KEY)||{};
-const box={trackId:word(saved.trackId)?saved.trackId:null,position:Number.isFinite(saved.position)?Math.max(0,saved.position):0,shuffle:!!saved.shuffle,auto:!!saved.auto,rest:!!saved.rest,repeat:['off','all','one'].includes(saved.repeat)?saved.repeat:'off',playlist:typeof saved.playlist==='string'?saved.playlist:'all',clicker:saved.clicker!==false,favorites:list(saved.favorites).filter(word)};
+const box={trackId:word(saved.trackId)?saved.trackId:null,position:Number.isFinite(saved.position)?Math.max(0,saved.position):0,shuffle:!!saved.shuffle,auto:!!saved.auto,rest:!!saved.rest,repeat:['off','all','one'].includes(saved.repeat)?saved.repeat:'off',playlist:'all',clicker:saved.clicker!==false};
 const note=(what,detail)=>{events.push({what,detail});if(events.length>60)events.shift()};
 /* ---------- asset registry ---------- */
 function source(v){
@@ -137,9 +137,9 @@ function tryPlay(m,allowed){
  catch{m.pending=false;m.playing=false}
 }
 /* ---------- iPod library ---------- */
-const installed=new Set();
+const installed=new Set(list(win.SundanceInstalledSongs).filter(word));
 // Only the private, locally supplied recordings listed by the installer are playable.
-function loadInstalledSongs(){if(embedded||typeof win.fetch!=='function'||!base)return;try{Promise.resolve(win.fetch(new URL('songs/installed.json',base).href,{cache:'no-cache',credentials:'same-origin'})).then(r=>r.ok?r.json():[]).then(ids=>{if(Array.isArray(ids))for(const id of ids)if(word(id))installed.add(id);order=null;updateMusic()}).catch(()=>{})}catch{}}
+function loadInstalledSongs(){if(embedded||typeof win.fetch!=='function'||!base||installed.size>=(manifest.playlist||[]).length)return;try{Promise.resolve(win.fetch(new URL('songs/installed.json',base).href,{cache:'no-store',credentials:'same-origin'})).then(r=>r.ok?r.json():[]).then(ids=>{if(Array.isArray(ids))for(const id of ids)if(word(id))installed.add(id);order=null;updateMusic()}).catch(()=>{})}catch{}}
 const strikes=new Map();let misses=0,blockedByFailures=false;
 function playlist(){
  return library().filter(t=>t.available).map(({available,retry,...t})=>t)
@@ -150,21 +150,12 @@ function library(){
  for(const t of Array.isArray(manifest.playlist)?manifest.playlist:[]){
   if(!t||typeof t.id!=='string'||!t.id||seen.has(t.id))continue;
   const a=own(assets,t.asset)?assets[t.asset]:null,file=t.src??a?.file??(installed.has(t.id)&&t.localFile==='songs/'+t.id+'.mp3'?t.localFile:null),url=source(file);
-  seen.add(t.id);p.push({id:t.id,title:t.title||a?.title||t.id,artist:t.artist||a?.artist||'',album:t.album||a?.album||'',src:file||'',playlists:list(t.playlists),friends:list(t.friends),volume:Number.isFinite(t.volume)?t.volume:Number.isFinite(a?.volume)?a.volume:1,available:!!url&&!failed.has(url)&&a?.available!==false,retry:!!url&&failed.has(url)&&a?.available!==false})
+  seen.add(t.id);p.push({id:t.id,title:t.title||a?.title||t.id,artist:t.artist||a?.artist||'',album:t.album||a?.album||'',src:file||'',volume:Number.isFinite(t.volume)?t.volume:Number.isFinite(a?.volume)?a.volume:1,available:!!url&&!failed.has(url)&&a?.available!==false,retry:!!url&&failed.has(url)&&a?.available!==false})
  }return p
 }
 const playable=()=>playlist().filter(t=>!failed.has(source(t.src)));
-function playlists(){
- const p=playlist(),out=[{id:'all',name:'All Songs',tracks:p.map(t=>t.id)}];
- const add=(id,name,ids)=>{if(ids.length)out.push({id,name,tracks:ids})};
- add('favorites','Favorites',box.favorites.filter(id=>p.some(t=>t.id===id)));
- for(const name of new Set([...list(manifest.playlists),...p.flatMap(t=>t.playlists)]))add('list:'+name,name,p.filter(t=>t.playlists.includes(name)).map(t=>t.id));
- for(const name of new Set(p.map(t=>t.artist).filter(Boolean)))add('artist:'+name,'Artist: '+name,p.filter(t=>t.artist===name).map(t=>t.id));
- for(const name of new Set(p.map(t=>t.album).filter(Boolean)))add('album:'+name,'Album: '+name,p.filter(t=>t.album===name).map(t=>t.id));
- for(const name of new Set(p.flatMap(t=>t.friends||[])))add('friend:'+name,name+'’s favorites',p.filter(t=>t.friends.includes(name)).map(t=>t.id));
- return out
-}
-function currentList(){return playlists().find(l=>l.id===box.playlist)||playlists()[0]}
+function playlists(){return [{id:'all',name:'All Songs',tracks:playlist().map(t=>t.id)}]}
+function currentList(){return playlists()[0]}
 function queue(){
  const ids=currentList().tracks.filter(id=>playable().some(t=>t.id===id));
  if(!box.shuffle)return ids;
@@ -392,12 +383,9 @@ const nextIpod=()=>step(1);
 function previousIpod(){if(embedded)return false;if(music?.kind==='ipod'&&music.audio.currentTime>3){music.audio.currentTime=0;return true}return step(-1)}
 function setShuffle(on){if(embedded)return false;box.shuffle=!!on;order=null;saveBox();return box.shuffle}
 function setRepeat(mode){if(embedded||!['off','all','one'].includes(mode))return false;box.repeat=mode;saveBox();return true}
-function setPlaylist(id){if(embedded||!playlists().some(l=>l.id===id))return false;box.playlist=id;order=null;saveBox();return true}
-function toggleFavorite(id){
- if(embedded||!playlist().some(t=>t.id===id))return false;const i=box.favorites.indexOf(id);
- if(i<0)box.favorites.push(id);else box.favorites.splice(i,1);
- if(!playlists().some(l=>l.id===box.playlist))box.playlist='all';order=null;saveBox();return i<0
-}
+function setPlaylist(id){if(embedded||id!=='all')return false;box.playlist='all';order=null;saveBox();return true}
+function toggleFavorite(){return false} // No favorites or separate playlists in this player.
+
 function seekIpod(seconds){
  if(embedded||!ipod||!Number.isFinite(seconds))return false;
  const live=music?.kind==='ipod'?music.audio:null,end=live&&Number.isFinite(live.duration)?live.duration:Infinity,at=Math.max(0,Math.min(end-.5,seconds));
@@ -418,7 +406,7 @@ function tick(){
 function ipodState(){
  if(embedded){try{return win.parent.SundanceAudio.ipodState()}catch{}}
  const live=music?.kind==='ipod'?music.audio:null,time=n=>Number.isFinite(n)?n:0;
- return {auto:!!box.auto,trackId:ipod?.id||null,lastTrackId:box.trackId,paused:!ipod||ipod.paused,playing:!!ipod&&!ipod.paused&&!!live&&!!music.playing,interrupted:!!ipod&&!!music&&music.kind!=='ipod',position:live?time(live.currentTime):time(ipod?ipod.at:box.position),duration:live?time(live.duration):0,shuffle:box.shuffle,repeat:box.repeat,clicker:box.clicker,playlist:currentList().id,playlistName:currentList().name,favorites:[...box.favorites]}
+ return {auto:!!box.auto,trackId:ipod?.id||null,lastTrackId:box.trackId,paused:!ipod||ipod.paused,playing:!!ipod&&!ipod.paused&&!!live&&!!music.playing,interrupted:!!ipod&&!!music&&music.kind!=='ipod',position:live?time(live.currentTime):time(ipod?ipod.at:box.position),duration:live?time(live.duration):0,shuffle:box.shuffle,repeat:box.repeat,clicker:box.clicker,playlist:currentList().id,playlistName:currentList().name,favorites:[]}
 }
 function status(){return {scene:sceneId,embedded,unlocked,hidden,muted:prefs.muted||forcedCall,callMode:forcedCall,silent:silent(),context:context(),activeTrack:music?{id:music.id,kind:music.kind,rule:music.rule||null,playing:music.playing,loop:!!music.loop}:null,fading:fading.size,ambience:[...ambient.keys()],activeEffects:voiceSet.size,missing:[...failed],events:events.slice(),ipod:ipodState()}}
 function shutdownAudio(){

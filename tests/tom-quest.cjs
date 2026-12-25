@@ -37,6 +37,13 @@ function targhee(){for(let i=0;i<200&&r('!!kenziePending');i++){if(r("['dialog',
 for(let i=0;i<6&&!/Hey, man/.test(r('dialogue[0]'));i++)r('select()');assert.match(r('dialogue[0]'),/Hey, man/);targhee();assert.ok(r("responses.some(q=>q.label==='Ask about Targhee')"));
 console.log('PASS Targhee menu passes through to Tom');
 cache.clear();p=boot();r=p.run;r("gotReady=true;enter('raySummit',212,152);tomQuest={stage:2,rode:false};foundItems[ipodID]=true;saveProgress();close()");
+// The direct mountain quest entry cannot bypass the normal riding equipment guard.
+r("hasPass=true;equipped.board=false;equipped.jib_saw=false;equipped.all_mountain_snowboard=false;equipped.splitboard=false;equipped.skis=false;equipped.shop_skis=false;equipped.boots=true;equipped.bindings=true");
+assert.equal(r("tomStartRace()"),false,'Tom should not start a riding game with no board or skis');
+assert.equal(r('rjSession'),null);assert.equal(r('tomQuest.rode'),false);assert.match(r('dialogue[0]'),/snowboard/i);
+r("close();equipped.board=true;hasPass=false;dayPassDay=0");
+assert.equal(r("tomStartRace()"),false,'Tom should respect the mountain pass gate');
+r("close();hasPass=true;wornPass='pass';equipped.board=true;equipped.boots=true;equipped.bindings=true;saveGear()");
 assert.equal(r("tomStartRace()"),true);let frame=r("rjSession.frame"),session=r("rjSession.session");
 p.msg('handleRJMessage',frame,{type:'sundance-rj-ready'});
 p.msg('handleRJMessage',frame,{type:'sundance-rj-complete',session,outcome:'quit'});

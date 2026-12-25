@@ -68,7 +68,7 @@ function wearAll(r,equipped,slotOf){
 function reconcile(r,equipped){if(!r)return;r.worn=r.worn.filter(id=>equipped[id]);const pair=boardPair(r.pieces);if(pair&&pair.some(id=>r.worn.includes(id))&&!pair.every(id=>r.worn.includes(id)))for(const id of pair){if(r.worn.includes(id))equipped[id]=false;r.worn=r.worn.filter(x=>x!==id)}}
 function finish(r,equipped,ownedIds,slotOf){
  for(const id of r.worn)equipped[id]=false;
- const filled=slot=>Object.keys(equipped).some(id=>equipped[id]&&slotOf(id)===slot);
+ const filled=slot=>slot==='Bindings'&&equipped.jib_saw||Object.keys(equipped).some(id=>equipped[id]&&slotOf(id)===slot);
  for(const id of r.before)if(ownedIds.includes(id)&&!filled(slotOf(id)))equipped[id]=true;
  // Never leave a slot bare if he owns something for it (the thing he wore before may have been sold).
  for(const slot of new Set(r.pieces.map(id=>SLOT[id])))if(slot!=='Poles'&&slot!=='Helmet'&&!filled(slot)){const spare=ownedIds.find(id=>slotOf(id)===slot&&!['skis','shop_skis','loanerboots','ski_boots'].includes(id));if(spare)equipped[spare]=true}

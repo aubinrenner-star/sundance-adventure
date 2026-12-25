@@ -21,6 +21,11 @@ assert.equal(r('finaleInviteNotice();foundItems.finaleInvited'),true);
 assert.equal(r("knownQuests().find(q=>q.title==='One More Run').status"),'Active');
 r('openCrewMenu()');assert.equal(r("responses.some(q=>q.label==='One More Run')"),true);
 r('finaleRideOffer()');assert.equal(r("responses.some(q=>q.label==='Ride with everyone')"),true);
+const guests=JSON.parse(r("JSON.stringify(finaleSummitGuests(130,45,[{type:'crew',who:'rob',x:195,y:100}]).filter(x=>x.type==='finale-guest'))"));
+assert.ok(guests.length>=8,'clear visible room for the summit speakers');assert.equal(new Set(guests.map(g=>g.who)).size,guests.length);
+assert.ok(guests.every(g=>r("valid("+g.x+","+g.y+")")));for(let i=0;i<guests.length;i++)for(let j=i+1;j<guests.length;j++)assert.ok(Math.abs(guests[i].x-guests[j].x)>=18||Math.abs(guests[i].y-guests[j].y)>=26);
+r('close()');assert.equal(r('finaleSummitGuests(130,45,[])'),null);r('finaleRideOffer()');
+
 assert.equal(r('launchFinale()'),true);
 assert.equal(r('downhillSession.route.id'),'one-more-run');
 assert.equal(r("downhillSession.route.segments.every(x=>!x.hazards.length&&!x.features.length&&!x.coins.length)"),true);

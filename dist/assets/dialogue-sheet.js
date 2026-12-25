@@ -283,7 +283,7 @@ const sundanceDialogueRows=Object.freeze({
   "shopTalk.reply.3": "Leave",
   "purchase.line.1": "No sale. You’re short on coins, or that one’s already gone.",
   "confirmBrowse.part.1": " It will be unequipped.",
-  "confirmBrowse.part.2": " You may need loaner equipment to ride.",
+  "confirmBrowse.part.2": " You may need to buy or rent gear to ride.",
   "confirmBrowse.line.1": "Sell {1} for {2} coins?{3}{4}",
   "confirmBrowse.reply.1": "Sell",
   "confirmBrowse.reply.2": "Cancel",

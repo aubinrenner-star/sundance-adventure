@@ -40,11 +40,11 @@ const wait=ms=>new Promise(f=>setTimeout(f,ms));
  await press('m');await choose('Load Game');await shot('05-load');await run('cursor=0');await press('a');await reloaded(()=>choose('Load save'));
  assert.equal(await run('coins'),21);assert.equal(await run('equipped.jacket'),true);assert.equal(await run('screen'),'world');
  // Title and options: retained sound, help, backup and defaults; no retired controls.
- await press('m');await choose('Return to Title');assert.equal(await run('screen'),'title');await shot('01-title');
+ await press('m');await choose('Return to Title');assert.equal(await run('screen'),'title');await shot('01-title');if(await run('titleSplash'))await press('a');
  await choose('Options');await shot('06-options');assert.deepEqual(await run('optionItems()'),['Sound','How to play','Back up saves']);
  await run('cursor=1');await press('r');assert.equal(await run('screen'),'options');
  assert.deepEqual(await run('gameOptions'),{textSpeed:'instant',leftHanded:false,autosave:true});
- await load();assert.equal(await run('screen'),'title');await reloaded(()=>choose('Continue'));assert.equal(await run('coins'),21);
+ await load();assert.equal(await run('screen'),'title');if(await run('titleSplash'))await press('a');await choose('Load Saved Game');assert.equal(await run('screen'),'loadSlots');await reloaded(()=>page.locator('[data-title-slot]').filter({hasText:'Last game'}).tap());assert.equal(await run('coins'),21);
  // Dialogue uses original B behavior, instant text, and A advances.
  await run("say(['A long line so the reveal can be seen on screen.'],[],false,()=>{window.done=1;close()});render()");
  await press('a');assert.equal(await run('window.done'),1);

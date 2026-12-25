@@ -76,21 +76,26 @@ function tomRideOffer(lines){tomAsk(lines,[['Lead the way.',tomStartRace],['What
 // --- The existing five-level game, opened over the world. ---
 let tomSequence=0;
 function tomStartRace(){
- if(tomQuest.stage!==2||rjSession||!tomSave({rode:true}))return false;
+ if(tomQuest.stage!==2||rjSession||health<=0||!ridingCheck('Tom')||!tomSave({rode:true}))return false;
  clear();close();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Tom Goes First';frame.src='tom-goes-first/index.html?embedded=1&v=222';frame.setAttribute?.('aria-label',frame.title);
  rjSession={frame,run:null,session:'tom-'+Date.now()+'-'+(++tomSequence),ready:false,tom:true,won:false};screen='rj-rescue';overlay.hidden=true;document.querySelector('.screen').append(frame);render();return true;
 }
 // Saved the moment the K2 finale ends, so closing the app on the last panel loses nothing.
 function tomWin(){
  if(tomQuest.stage!==2)return false;
- const before={replay:foundItems.tomReplay,quest:tomQuest,purchased:{...purchased},sold:{...sold},basis:{...basis},equipped:{...equipped}};
+ const before={replay:foundItems.tomReplay,quest:tomQuest,purchased:{...purchased},sold:{...sold},basis:{...basis},equipped:{...equipped},rental:rental?JSON.parse(JSON.stringify(rental)):null};
  tomQuest={stage:3,rode:true};foundItems.tomReplay=true;
  const skiing=equipped.skis||equipped.shop_skis;
  purchased.jib_saw=true;basis.jib_saw=0;delete sold.jib_saw;
  // Preserve the original K2 gear; the finale is narrative, not confiscation.
- if(!skiing)equipped.bindings=false;
- if(!skiing){for(const it of allGear)if(it.slot==='Board')equipped[it.id]=false;equipped.jib_saw=true}
- if(!saveProgress()||!saveGear()){tomQuest=before.quest;if(before.replay===undefined)delete foundItems.tomReplay;else foundItems.tomReplay=before.replay;purchased=before.purchased;sold=before.sold;basis=before.basis;Object.assign(equipped,before.equipped);saveProgress();saveGear();return false}
+ if(!skiing){
+  // The earned Jib Saw has its own attached bindings. Remove the rental
+  // pair atomically while keeping rental boots/helmet until they are returned.
+  if(rental&&globalThis.SundanceRentals)for(const id of [...rental.worn])if(['Board','Bindings'].includes(SundanceRentals.SLOT[id]))SundanceRentals.unwear(rental,equipped,id);
+  for(const it of allGear)if(['Board','Bindings'].includes(it.slot))equipped[it.id]=false;
+  equipped.jib_saw=true;globalThis.SundanceGear?.sync(equipped);
+ }
+ if(!saveProgress()||!saveGear()){tomQuest=before.quest;if(before.replay===undefined)delete foundItems.tomReplay;else foundItems.tomReplay=before.replay;purchased=before.purchased;sold=before.sold;basis=before.basis;rental=before.rental;Object.assign(equipped,before.equipped);saveProgress();saveGear();return false}
  ding('quest-complete');queueNotice('New Gear: Rossignol Jib Saw',skiing?'Bindings included · In your Bag':'Bindings included · Equipped','jib_saw');queueNotice('Quest Completed: '+TOM_TITLE,'Rossignol Jib Saw','lost-found/ipod-classic');
  return true;
 }
