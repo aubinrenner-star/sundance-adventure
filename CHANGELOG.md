@@ -1,3 +1,7 @@
+## Build 315 — Aubin riding companion
+- Unlocks after her completed book, ID, kid handoff, Owl arrival and Gin quest. Invite/dismiss via shared crew, persistent across lifts, runs and saves. Original finale gate unchanged. New bench-aligned rear chair sprite, existing walk/scooch and board-glide artwork.
+- Ten focused regression suites passed.
+
 # Change history
 - Build 313: seat the Ski Utah class together on a following chair during their escort, align their hips to the bench, and inset Blake’s outer seat. Retains Claude’s Build 312 steady companions and smooth trail joins.
 - Build 312: Ollie, Cam, Brett, Kelsie and Caleb walk at a steady pace behind Blake; Blake and riding companions no longer snap sideways where trail sections join.

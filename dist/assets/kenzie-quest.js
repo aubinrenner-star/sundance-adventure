@@ -231,7 +231,7 @@ function kenzieWorldEntities(list){
  return out;
 }
 const kenzieArt={};
-if(typeof Image!=='undefined')for(const [id,file] of Object.entries({kenzie:'kenzie-standing.png',tom:'tom-standing.png',kasey:'kasey-standing.png',caleb:'caleb-standing.png',brett:'brett.png',cam:'cam.png',rob:'rob-standing.png',kelsie:'kelsie-standing.png'})){kenzieArt[id]=new Image();kenzieArt[id].src='assets/characters/standing/'+file}
+if(typeof Image!=='undefined')for(const [id,file] of Object.entries({aubin:'aubin-standing-native.png',kenzie:'kenzie-standing.png',tom:'tom-standing.png',kasey:'kasey-standing.png',caleb:'caleb-standing.png',brett:'brett.png',cam:'cam.png',rob:'rob-standing.png',kelsie:'kelsie-standing.png'})){kenzieArt[id]=new Image();kenzieArt[id].src='assets/characters/standing/'+file}
 function drawKenzieActor(p){const id=p.type==='kenzie'?'kenzie':p.who,art=kenzieArt[id];if(!readyImage(art))return;const h=30,w=Math.round(h*art.naturalWidth/art.naturalHeight);ctx.imageSmoothingEnabled=false;ctx.drawImage(art,Math.round(p.x-w/2),Math.round(p.y-h),w,h)}
 
 // --- Calendar ---
