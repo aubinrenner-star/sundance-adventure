@@ -1,5 +1,6 @@
 # Change history
 - Build 309: a second open tab can no longer overwrite newer progress; it stops saving and offers to continue from the newer game.
+- Build310 candidate (topic branch, not on main or the live sites): Ski Utah is endless and speeds up every five coins; any finished game completes the Grizzly Bowl round-up; each new best pays one Sun Dollar (also in replays); Blake stands upright. Includes per-minigame songs and sound effects (not yet judged by ear). Affected Node tests pass; full sweep has no new failures against Build 309. Checked in desktop Chromium only, not on a physical iPhone.
 - Build 308: music returns after switching apps or a phone call, images recompressed without pixel changes (7 MB smaller), clear message when a browser blocks saving, gear directions name the nearest place, integration Build 305 merged.
 - Build 307: offline setup downloads six files at a time, retries, and resumes instead of failing as a whole.
 - Build 306, public release: both Navajo signs offer the finale, Gin asks before a scored match is dropped, clearer snowcat controls, centered dot in the game font, Home Screen advice, public build script.
