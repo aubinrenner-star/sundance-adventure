@@ -920,9 +920,21 @@ function initKasey(state){kaseyMode=kaseyQuestActive&&['wait','follow'].includes
 const kaseyWaitY=()=>kaseyMode==='wait'&&segment?.id==='grizzly-bowl-after-junction'?segment.length*.48:null;
 function updateKasey(dt){
  if(kaseyMode!=='follow'||!run||!segment||!['ride','air','perform','fork','cliff-fall'].includes(mode))return;
- // Each student repeats Blake's line a little later.
- const t=run.kaseyTrail||(run.kaseyTrail=[]),last=t[0];if(!last||last.segment!==segment.id||run.y-last.y>=1){t.unshift({segment:segment.id,y:run.y,x:run.x});if(t.length>160)t.pop()}
- kaseyKids=[1,2,3,4].map(n=>{const y=run.y-15*n,p=t.find(q=>q.segment===segment.id&&q.y<=y),x=p?p.x:center(Math.max(0,y))+(n%2?7:-7),old=kaseyKids[n-1];return {n,x:Math.max(25,Math.min(137,x)),y,dir:old&&x-old.x>.4?'right':old&&old.x-x>.4?'left':'down'}});
+ // Each student glides down Blake's own line, a fixed distance behind him.
+ const t=run.kaseyTrail||(run.kaseyTrail=[]);
+ // A new section restarts its distance at the top: carry the line across so the students stay behind Blake.
+ const crossed=run.kaseySegment!==segment.id&&t.length>0;
+ if(run.kaseySegment!==segment.id){const last=t[0];if(last)for(const q of t){if(q===last)continue;q.y+=run.y-last.y;q.x+=run.x-last.x}if(last){last.y=run.y;last.x=run.x}run.kaseySegment=segment.id}
+ while(t.length&&t[0].y>=run.y)t.shift();
+ t.unshift({x:run.x,y:run.y});while(t.length>2&&t.at(-2).y<run.y-80)t.pop();
+ const at=y=>{for(let i=1;i<t.length;i++)if(t[i].y<=y){const a=t[i],b=t[i-1];return a.x+(b.x-a.x)*(y-a.y)/((b.y-a.y)||1)}return t.at(-1).x};
+ kaseyKids=[1,2,3,4].map(n=>{const y=run.y-12*n,turn=at(y+6)-at(y-6),was=kaseyKids[n-1]?.dir||'down';
+  // Turn on a real carve and straighten only once it ends, so they never flicker between poses.
+  const dir=turn>3?'right':turn<-3?'left':Math.abs(turn)<1||was==='right'&&turn<0||was==='left'&&turn>0?'down':was;
+  // Sections bend differently. Ease out the difference instead of hopping sideways at the join.
+  const old=kaseyKids[n-1],line=Math.max(25,Math.min(137,at(y))),x=old&&!crossed?old.line+Math.max(-2.5,Math.min(2.5,line-old.line)):line,side=project(x,y,run.y).x-project(run.x,run.y,run.y).x;
+  const ease=crossed&&old?old.side-side:(old?.ease||0)*.95;
+  return {n,x:x+ease,line:x,y,dir,ease:Math.abs(ease)<.3?0:ease,side:side+ease}});
 }
 function drawKasey(sceneY){
  if(!run||!segment)return;const wait=kaseyWaitY();let kids=[];
