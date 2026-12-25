@@ -86,6 +86,9 @@ Testing status: engine behaviour is tested with generated tones in Node and desk
 | map-handleTow | MAP-MUSIC-09 (tracks/map-handle-tow.mp3) | awaiting approval |
 | map-schoolApproach | VILLAGE-MUSIC-02 (tracks/VILLAGE-MUSIC-02_Boot-Path.mp3) | awaiting approval |
 | map-ticketApproach | MAP-MUSIC-22 (tracks/map-ticket-booth.mp3) | awaiting approval |
+| run-one-more-run | TITLE-MUSIC-02 (tracks/TITLE-MUSIC-02_Sundance-Morning.mp3) | awaiting approval |
+| finale | TITLE-MUSIC-02 (tracks/TITLE-MUSIC-02_Sundance-Morning.mp3) | awaiting approval |
+| credits | TITLE-MUSIC-01 (tracks/TITLE-MUSIC-01_First-Chair.mp3) | awaiting approval |
 | title | TITLE-MUSIC-01 (tracks/TITLE-MUSIC-01_First-Chair.mp3) | awaiting approval |
 | village | VILLAGE-MUSIC-01 (tracks/VILLAGE-MUSIC-01_Cocoa-Stroll.mp3) | awaiting approval |
 | deli | SHOP-MUSIC-01 (tracks/SHOP-MUSIC-01_Gear-Counter.mp3) | awaiting approval |
@@ -227,6 +230,8 @@ Testing status: engine behaviour is tested with generated tones in Node and desk
 | wind | effects | WIND-SFX-01 (sfx/WIND-SFX-01_Wind.mp3) | awaiting approval |
 | fire-crackle | effects | CRKL-SFX-01 (sfx/CRKL-SFX-01_Fire-Crackle.mp3) | awaiting approval |
 | cliff-scream | voice | FUN-SFX-04 (sfx/FUN-SFX-04_Falling-scream-slide.mp3) | awaiting approval |
+| far-east-scream | voice | CARVE-VOICE-01 (sfx/CARVE-VOICE-01_Aubin-cliff.mp3) | implemented and assigned |
+| powder-landing | effects | SNOW-SFX-04 (sfx/SNOW-SFX-04_Powder-poof.mp3) | awaiting approval |
 | carve-scream | voice | CARVE-VOICE-01 (sfx/CARVE-VOICE-01_Aubin-cliff.mp3) | implemented and assigned |
 | carve-bonk | effects | CRASH-SFX-02 (sfx/CRASH-SFX-02_Tree-bonk.mp3) | awaiting approval |
 | door-open | effects | DOOR-SFX-01 (sfx/DOOR-SFX-01_Lodge-door.mp3) | awaiting approval |
@@ -242,6 +247,7 @@ Testing status: engine behaviour is tested with generated tones in Node and desk
 | recover | effects | HEAL-SFX-01 (sfx/HEAL-SFX-01_Health-Heal.mp3) | awaiting approval |
 | lift-midway | effects | LIFT-SFX-02 (sfx/LIFT-SFX-02_Lift-Arrive.mp3) | awaiting approval |
 | sun-dollar | effects | SUN-SFX-01 (sfx/SUN-SFX-01_Sun-Dollar.mp3) | awaiting approval |
+| camera-shutter | effects | PHOTO-SFX-01 (sfx/PHOTO-SFX-01_Shutter.wav) | awaiting approval |
 | eat | effects | EAT-SFX-01 (sfx/EAT-SFX-01_Bite.mp3) | awaiting approval |
 | sip | effects | SIP-SFX-01 (sfx/SIP-SFX-01_Sip.mp3) | awaiting approval |
 | card | effects | CARD-SFX-01 (sfx/CARD-SFX-01_Card.mp3) | awaiting approval |
@@ -250,86 +256,86 @@ Testing status: engine behaviour is tested with generated tones in Node and desk
 
 | ID | Asset or file | Playlists |
 |---|---|---|
-| TOM-MUSIC-01 | undefined | Tom's Picks |
-| TOM-MUSIC-02 | undefined | Tom's Picks |
-| TOM-MUSIC-03 | undefined | Tom's Picks |
-| TOM-MUSIC-04 | undefined | Tom's Picks |
-| TOM-MUSIC-05 | undefined | Tom's Picks |
-| TOM-MUSIC-07 | undefined | Tom's Picks |
-| TOM-MUSIC-08 | undefined | Tom's Picks |
-| TOM-MUSIC-09 | undefined | Tom's Picks |
-| TOM-MUSIC-10 | undefined | Tom's Picks |
-| KENZIE-MUSIC-01 | undefined | Kenzie's Picks |
-| KENZIE-MUSIC-02 | undefined | Kenzie's Picks |
-| BRETT-MUSIC-01 | undefined | Brett's Picks |
-| BRETT-MUSIC-02 | undefined | Brett's Picks |
-| BRETT-MUSIC-03 | undefined | Brett's Picks |
-| BRETT-MUSIC-04 | undefined | Brett's Picks |
-| BRETT-MUSIC-05 | undefined | Brett's Picks |
-| KELSIE-MUSIC-01 | undefined | Kelsie's Picks |
-| KELSIE-MUSIC-02 | undefined | Kelsie's Picks |
-| KELSIE-MUSIC-03 | undefined | Kelsie's Picks |
-| CLASSIC-MUSIC-01 | undefined | Snowboard Film Classics |
-| CLASSIC-MUSIC-02 | undefined | Snowboard Film Classics |
-| CLASSIC-MUSIC-03 | undefined | Snowboard Film Classics |
-| CLASSIC-MUSIC-04 | undefined | Snowboard Film Classics |
-| SIMILAR-MUSIC-01 | undefined | Related Picks |
-| SIMILAR-MUSIC-02 | undefined | Related Picks |
-| SIMILAR-MUSIC-03 | undefined | Related Picks |
-| SIMILAR-MUSIC-04 | undefined | Related Picks |
-| SIMILAR-MUSIC-05 | undefined | Related Picks |
-| SIMILAR-MUSIC-06 | undefined | Related Picks |
-| SIMILAR-MUSIC-07 | undefined | Related Picks |
-| SIMILAR-MUSIC-08 | undefined | Related Picks |
-| SIMILAR-MUSIC-09 | undefined | Related Picks |
-| SIMILAR-MUSIC-10 | undefined | Related Picks |
-| SIMILAR-MUSIC-11 | undefined | Related Picks |
-| SIMILAR-MUSIC-12 | undefined | Related Picks |
-| SIMILAR-MUSIC-13 | undefined | Related Picks |
-| SIMILAR-MUSIC-14 | undefined | Related Picks |
-| SIMILAR-MUSIC-15 | undefined | Related Picks |
-| SIMILAR-MUSIC-16 | undefined | Related Picks |
-| SIMILAR-MUSIC-17 | undefined | Related Picks |
-| SIMILAR-MUSIC-18 | undefined | Related Picks |
-| SIMILAR-MUSIC-19 | undefined | Related Picks |
-| SIMILAR-MUSIC-20 | undefined | Related Picks |
-| SIMILAR-MUSIC-21 | undefined | Related Picks |
-| SIMILAR-MUSIC-22 | undefined | Related Picks |
-| SIMILAR-MUSIC-23 | undefined | Related Picks |
-| SIMILAR-MUSIC-24 | undefined | Related Picks |
-| SIMILAR-MUSIC-25 | undefined | Related Picks |
-| SIMILAR-MUSIC-26 | undefined | Related Picks |
-| SIMILAR-MUSIC-27 | undefined | Related Picks |
-| SIMILAR-MUSIC-28 | undefined | Related Picks |
-| SIMILAR-MUSIC-29 | undefined | Related Picks |
-| SIMILAR-MUSIC-30 | undefined | Related Picks |
-| SIMILAR-MUSIC-31 | undefined | Related Picks |
-| SIMILAR-MUSIC-32 | undefined | Related Picks |
-| SIMILAR-MUSIC-33 | undefined | Related Picks |
-| SIMILAR-MUSIC-34 | undefined | Related Picks |
-| SIMILAR-MUSIC-35 | undefined | Related Picks |
-| SIMILAR-MUSIC-36 | undefined | Related Picks |
-| SIMILAR-MUSIC-37 | undefined | Related Picks |
-| SIMILAR-MUSIC-38 | undefined | Related Picks |
-| SIMILAR-MUSIC-39 | undefined | Related Picks |
-| SIMILAR-MUSIC-40 | undefined | Related Picks |
-| SIMILAR-MUSIC-41 | undefined | Related Picks |
-| SIMILAR-MUSIC-42 | undefined | Related Picks |
-| SIMILAR-MUSIC-43 | undefined | Related Picks |
-| SIMILAR-MUSIC-44 | undefined | Related Picks |
-| SIMILAR-MUSIC-45 | undefined | Related Picks |
-| SIMILAR-MUSIC-46 | undefined | Related Picks |
-| SIMILAR-MUSIC-47 | undefined | Related Picks |
-| SIMILAR-MUSIC-49 | undefined | Related Picks |
-| SIMILAR-MUSIC-50 | undefined | Related Picks |
-| SIMILAR-MUSIC-51 | undefined | Related Picks |
-| SIMILAR-MUSIC-52 | undefined | Related Picks |
-| SIMILAR-MUSIC-53 | undefined | Related Picks |
-| SIMILAR-MUSIC-54 | undefined | Related Picks |
-| SIMILAR-MUSIC-55 | undefined | Related Picks |
-| SIMILAR-MUSIC-56 | undefined | Related Picks |
-| SIMILAR-MUSIC-57 | undefined | Related Picks |
-| SIMILAR-MUSIC-58 | undefined | Related Picks |
-| SIMILAR-MUSIC-59 | undefined | Related Picks |
-| SIMILAR-MUSIC-60 | undefined | Related Picks |
-| SIMILAR-MUSIC-61 | undefined | Related Picks |
+| SIMILAR-MUSIC-52 | undefined |  |
+| SIMILAR-MUSIC-56 | undefined |  |
+| SIMILAR-MUSIC-30 | undefined |  |
+| TOM-MUSIC-09 | undefined |  |
+| SIMILAR-MUSIC-24 | undefined |  |
+| CLASSIC-MUSIC-03 | undefined |  |
+| SIMILAR-MUSIC-23 | undefined |  |
+| SIMILAR-MUSIC-34 | undefined |  |
+| SIMILAR-MUSIC-58 | undefined |  |
+| KELSIE-MUSIC-01 | undefined |  |
+| SIMILAR-MUSIC-36 | undefined |  |
+| BRETT-MUSIC-05 | undefined |  |
+| SIMILAR-MUSIC-10 | undefined |  |
+| SIMILAR-MUSIC-16 | undefined |  |
+| SIMILAR-MUSIC-51 | undefined |  |
+| TOM-MUSIC-05 | undefined |  |
+| SIMILAR-MUSIC-27 | undefined |  |
+| SIMILAR-MUSIC-31 | undefined |  |
+| SIMILAR-MUSIC-49 | undefined |  |
+| SIMILAR-MUSIC-60 | undefined |  |
+| SIMILAR-MUSIC-50 | undefined |  |
+| SIMILAR-MUSIC-26 | undefined |  |
+| SIMILAR-MUSIC-59 | undefined |  |
+| CLASSIC-MUSIC-04 | undefined |  |
+| BRETT-MUSIC-03 | undefined |  |
+| SIMILAR-MUSIC-57 | undefined |  |
+| SIMILAR-MUSIC-18 | undefined |  |
+| SIMILAR-MUSIC-09 | undefined |  |
+| CLASSIC-MUSIC-02 | undefined |  |
+| SIMILAR-MUSIC-02 | undefined |  |
+| SIMILAR-MUSIC-05 | undefined |  |
+| TOM-MUSIC-03 | undefined |  |
+| TOM-MUSIC-10 | undefined |  |
+| SIMILAR-MUSIC-06 | undefined |  |
+| SIMILAR-MUSIC-13 | undefined |  |
+| SIMILAR-MUSIC-61 | undefined |  |
+| SIMILAR-MUSIC-55 | undefined |  |
+| SIMILAR-MUSIC-17 | undefined |  |
+| SIMILAR-MUSIC-46 | undefined |  |
+| SIMILAR-MUSIC-11 | undefined |  |
+| SIMILAR-MUSIC-19 | undefined |  |
+| CLASSIC-MUSIC-01 | undefined |  |
+| SIMILAR-MUSIC-28 | undefined |  |
+| SIMILAR-MUSIC-33 | undefined |  |
+| KENZIE-MUSIC-02 | undefined |  |
+| SIMILAR-MUSIC-04 | undefined |  |
+| TOM-MUSIC-02 | undefined |  |
+| SIMILAR-MUSIC-40 | undefined |  |
+| SIMILAR-MUSIC-53 | undefined |  |
+| SIMILAR-MUSIC-14 | undefined |  |
+| BRETT-MUSIC-02 | undefined |  |
+| SIMILAR-MUSIC-21 | undefined |  |
+| SIMILAR-MUSIC-15 | undefined |  |
+| SIMILAR-MUSIC-39 | undefined |  |
+| SIMILAR-MUSIC-37 | undefined |  |
+| TOM-MUSIC-04 | undefined |  |
+| SIMILAR-MUSIC-07 | undefined |  |
+| TOM-MUSIC-01 | undefined |  |
+| SIMILAR-MUSIC-22 | undefined |  |
+| SIMILAR-MUSIC-08 | undefined |  |
+| BRETT-MUSIC-01 | undefined |  |
+| SIMILAR-MUSIC-47 | undefined |  |
+| SIMILAR-MUSIC-45 | undefined |  |
+| BRETT-MUSIC-04 | undefined |  |
+| SIMILAR-MUSIC-41 | undefined |  |
+| SIMILAR-MUSIC-43 | undefined |  |
+| SIMILAR-MUSIC-44 | undefined |  |
+| SIMILAR-MUSIC-12 | undefined |  |
+| SIMILAR-MUSIC-20 | undefined |  |
+| SIMILAR-MUSIC-03 | undefined |  |
+| KELSIE-MUSIC-02 | undefined |  |
+| SIMILAR-MUSIC-42 | undefined |  |
+| SIMILAR-MUSIC-32 | undefined |  |
+| SIMILAR-MUSIC-01 | undefined |  |
+| SIMILAR-MUSIC-38 | undefined |  |
+| SIMILAR-MUSIC-54 | undefined |  |
+| SIMILAR-MUSIC-25 | undefined |  |
+| SIMILAR-MUSIC-35 | undefined |  |
+| KELSIE-MUSIC-03 | undefined |  |
+| TOM-MUSIC-07 | undefined |  |
+| SIMILAR-MUSIC-29 | undefined |  |
+| KENZIE-MUSIC-01 | undefined |  |
+| TOM-MUSIC-08 | undefined |  |
