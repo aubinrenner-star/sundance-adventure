@@ -117,7 +117,7 @@ const KENZIE_DIALOGUE_KEYS={
   "Good luck with that.": "kenzie.quest.084",
   "We’re planning Targhee.": "kenzie.quest.085",
   "Talk about something else.": "kenzie.quest.086",
-  "Bye.": "kenzie.quest.087",
+  "See ya!": "kenzie.quest.087",
   "That’s the date.": "kenzie.quest.088",
   "Let me think.": "kenzie.quest.089",
   "Just saying hi.": "kenzie.quest.090",

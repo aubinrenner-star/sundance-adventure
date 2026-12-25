@@ -60,7 +60,7 @@ r("downhillProgress.learned=['ollie','tamedog'];downhillProgress.slots=['ollie',
 assert.equal(r('trickView'),0);assert.equal(r('count()'),2);assert.match(r('trickLogHTML()'),/Learned 2/);assert.match(r('trickLogHTML()'),/Locked 10/);assert.doesNotMatch(r('trickLogHTML()'),/Nose Press/);
 r("change('d')");assert.equal(r('cursor'),1);r("change('r')");assert.equal(r('trickView'),1);assert.equal(r('cursor'),0);assert.equal(r('count()'),10);assert.doesNotMatch(r('trickLogHTML()'),/Tame Dog/);assert.match(r('trickLogHTML()'),/Nose Press/);
 r("change('l')");assert.equal(r('count()'),2);r("back();cursor=mainItems.indexOf('Trick Log');select()");assert.equal(r('trickView'),0);
-r("downhillProgress.learned=[]");assert.equal(r('count()'),0);assert.match(r('trickLogHTML()'),/No learned tricks yet/);
+r("downhillProgress.learned=[]");assert.equal(r('count()'),0);assert.match(r('trickLogHTML()'),/No tricks learned yet/);
 console.log('PASS Learned/Locked tabs, real D-pad filtering, empty group, correct count, default learned and no mixed rows.');
 // Explicit advanced legacy Brett phase must not disappear from the active quest list.
 for(const phase of ['celebrate','lessonDone','oweBeer']){

@@ -15,7 +15,7 @@ function boot(path='index.html',search='',fail=null){
 
 let p=boot(),r=p.run;
 r("gotReady=true;saveFlag('sundance-v10-ready');coins=21;equipped.jacket=true;equipped.blackpants=true;saveGear();enter('ticketApproach',64,350);close()");
-assert.deepEqual(JSON.parse(r("JSON.stringify(mainItems)")),['Bag','Quest Log','Trick Log','Stats','Map','Save Game','Load Game','Options','Return to Title','Replay Minigames','Riding Crew']);
+assert.deepEqual(JSON.parse(r("JSON.stringify(mainItems)")),['Bag','Quest Log','Trick Log','Stats','Map','Save Game','Load Game','Options','Return to Title','Replay Minigames']);
 function choose(label){if(r('screen')==='title'&&r('titleSplash'))r('select()');const i=r(`(screen==='menu'?mainItems:screen==='title'?titleItems():screen==='options'?optionItems():responses.map(q=>q.label)).indexOf(${JSON.stringify(label)})`);assert.ok(i>=0,label+' missing');r('cursor='+i+';select()')}
 
 r('openMenu()');r('openMenu()');choose('Save Game');assert.equal(r('namedSaveName'),'Save 1');r('select()');assert.equal(r('namedSlots()[0].name'),'Save 1');
@@ -37,6 +37,6 @@ assert.equal(r(`restoreBackup(${JSON.stringify(backup)})`),false);assert.equal(c
 console.log('PASS menu, actual host status, saved cursor, named save/overwrite/delete confirmation, distinct autosave preserves quest updates, options persist, safe in-game load, additive backup/duplicate/malformed protection');
 
 r("close();openMenu();cursor=mainItems.indexOf('Stats');select()");assert.equal(r('screen'),'stats');
-r("downhillProgress.best=123;localStorage.setItem('liftie-best','42');change('r')");assert.equal(r('statsTab'),1);assert.match(r('statsHTML()'),/Best downhill run/);assert.match(r('statsHTML()'),/123/);assert.match(r('statsHTML()'),/Lift Operator/);assert.match(r('statsHTML()'),/42/);
+r("downhillProgress.best=123;localStorage.setItem('liftie-best','42');change('r')");assert.equal(r('statsTab'),1);assert.match(r('statsHTML()'),/Best downhill run/);assert.match(r('statsHTML()'),/123/);assert.doesNotMatch(r('statsHTML()'),/Lift Operator/);
 r("change('r')");assert.equal(r('statsTab'),2);assert.match(r('statsHTML()'),/Tricks/);r("change('r')");assert.equal(r('statsTab'),3);assert.match(r('statsHTML()'),/Gear and boosts/);r("back()");assert.equal(r('screen'),'menu');
 console.log('PASS native Stats tab navigation, real records, riding boosts and B-back');

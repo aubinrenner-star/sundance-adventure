@@ -126,7 +126,7 @@ function kaseyNormalTalk(e){close();kaseyPassThrough=true;try{talk(e)}finally{ka
 function kaseyIntercept(e){
  if(e.type==='kasey'){kaseyTalk();return true}
  if(kaseyPassThrough||kaseyQuest.stage!==1)return false;
- const menu=(label,action)=>{say([e.name+': Hey, Blake.'],[{label,action},{label:e.type==='dani'?'Can you teach me a trick?':'Let’s talk about lessons.',action:()=>kaseyNormalTalk(e)},{label:'See you on the hill!',action:close}],false,null,close);return true};
+ const menu=(label,action)=>{say([e.name+': Hey, Blake.'],[{label,action},{label:e.type==='dani'?'Ask about the clinic':'Let’s talk about lessons.',action:()=>kaseyNormalTalk(e)},{label:'See you on the hill!',action:close}],false,null,close);return true};
 
  if((e.type==='kelly'||e.type==='dani')&&kaseyQuest.kids==='escort')return menu('Are these yours?',()=>kaseyDropOff(e.type));
  return false;
@@ -233,7 +233,7 @@ function drawKaseyDisplay(){/* Underwear is shown only in its special purchase s
 
 function kaseyQuestRows(){
  const q=kaseyQuest;if(!q.stage)return [];const done=q.stage===2,n=done?4:kaseyFound();
- const grizzly=q.kids==='done'||q.kids===''?'Investigate Grizzly Bowl.':q.kids==='found'?'Help the Ski Utah students.':q.atRays?'Return the students to Kelly or Dani.':'Escort the students to Ray’s.';
- const checklist=[['Investigate the General Store.',q.store],['Ride Wonderboy.',q.wonder],['Investigate Bearclaw’s coffee.',q.coffee],[grizzly,q.kids==='done']].map(([label,d])=>({label,done:done||d}));
- return [{giver:'Kasey',title:KASEY_TITLE,desc:done?'Every rumor investigated.':n===4?'Return to Kasey with your findings.':'Investigate four rumors around Sundance.',requirement:'Rumors investigated: '+n+'/4',reward:'Frontside 180',status:done?'Completed':'Active',checklist,columns:1,hint:''}];
+ const grizzly=q.kids==='done'||q.kids===''?'The Grizzly rumor':q.kids==='found'?'Help the students':'Get the students back';
+ const checklist=[['The store rumor',q.store],['The Wonderboy rumor',q.wonder],['The coffee rumor',q.coffee],[grizzly,q.kids==='done']].map(([label,d])=>({label,done:done||d}));
+ return [{giver:'Kasey',title:KASEY_TITLE,desc:done?'Every rumor investigated.':n===4?'Report back to Kasey.':'Look into the rumors going around.',requirement:'Rumors investigated: '+n+'/4',reward:'Frontside 180',status:done?'Completed':'Active',checklist,columns:1,hint:''}];
 }

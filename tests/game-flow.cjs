@@ -587,7 +587,7 @@ assert.equal(run('health'),5);assert.equal(run('area'),'schoolApproach','future 
 assert.equal(run('valid(player.x,player.y)'),true);
 assert.equal(run('acceptCamAid()'),false);assert.equal(run('camAidCharges'),3);
 const pickAid=()=>run("cursor=responses.findIndex(r=>r.label==='Yeah, probably a good idea.')");
-const stop=()=>{run("close();camTripState='lift';warnTrailRisk(()=>{},()=>close())");for(let i=0;i<20&&run('dialogueMore()');i++)run('select()')};
+const stop=()=>{run("close();camTripState='lift';foundItems.camDeparted=true;warnTrailRisk(()=>{},()=>close())");for(let i=0;i<20&&run('dialogueMore()');i++)run('select()')};
 for(let i=0;i<3;i++){
  run("close();applyRunHealth(1)");stop();assert.ok(pickAid()>=0);run('select()');
  assert.equal(run('health'),3);assert.equal(run('camAidCharges'),2-i);
@@ -671,7 +671,7 @@ run("cursor=mainItems.indexOf('Trick Log');select();renderOverlay()");
 assert.match(overlay.innerHTML,/TRICK LOG.*Learned 2.*Locked 10.*Best.*Ollie.*Nose Press/);
 assert.doesNotMatch(overlay.innerHTML,/Frontside 180|Tame Dog/);
 run("change('r');renderOverlay()");
-assert.match(overlay.innerHTML,/TRICK LOG.*Frontside 180.*Investigate rumors for Kasey.*Tame Dog.*Brett/);
+assert.match(overlay.innerHTML,/TRICK LOG.*Frontside 180.*Not learned yet.*Tame Dog/);
 assert.doesNotMatch(overlay.innerHTML,/<strong>Ollie<\/strong>/);
 run("back();close();player.x=summitDoor.x;player.y=summitDoor.y+8;move(0,-1,4);render()");
 assert.equal(run('area'),'raySummit');assert.equal(run('screen'),'world','patrol door heals without an interior or dialogue');
