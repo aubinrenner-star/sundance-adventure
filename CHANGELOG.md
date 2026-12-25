@@ -1,3 +1,7 @@
+## Build 321 — Aubin quest order and safe gear resale
+- Return Aubin’s book before her ID, Owl Bar invitation, card gift and Gin Rummy. Existing quest rewards and owned items remain saved.
+- Selling or trading the only complete owned riding setup is blocked; old rental returns clearly show the fine.
+
 ## Build 320 — Jerry ski clinic and ski riding
 - Blake has a one-foot snowboard kick-push and coast cycle in mountain hubs, retaining equipped gear.
 - Three approved ski tricks: Spread Eagle, Mute Grab, and Ski 360. Meet Jerry in the Ski Shop, equip skis and ski boots, and successfully land twice to learn each. Native approved art and fast 360. Separate ski/board trick progression; Pipeline and terrain park skier support and native rear artwork. Preserves existing quests and finale.

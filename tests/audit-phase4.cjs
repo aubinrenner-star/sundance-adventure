@@ -20,6 +20,7 @@ p.run("var originalRender=render;render=()=>{render=originalRender;throw Error('
 assert.throws(()=>p.step(17),/one-frame test failure/);
 assert.equal(p.scheduled(),1,'frame scheduled before rendering');
 p.step(17);assert.equal(p.scheduled(),1,'single next frame survives failure');
+p.run("bookState=2");
 assert.equal(p.run("startGin()"),true);p.step(4200);
 p.run("setHeld('phase4-menu','m')");
 assert.equal(p.run("ginSession===null&&screen==='world'"),true,'unloaded Gin exits back to host');
