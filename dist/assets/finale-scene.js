@@ -105,5 +105,11 @@ function html(i){
 const audio=i=>PAGES[i]?.kind==='talk'||PAGES[i]?.snap?'finale':'credits';
 const hint=i=>i===PAGES.length-1?'A Keep riding':'A Next';
 const SUMMIT=['Aubin: I hardly ever ride with you.','Aubin: Today I am. Just for you.','Blake: For real? Best gift ever.','Kenzie: Everybody’s here. Same day.','Brett: Frame it. Immediately.','Kasey: Go on, Tom. You go first.','Tom: Nah. Not today. We go together.'];
-globalThis.FinaleScene={PAGES,html,audio,hint,preload,SUMMIT};
+// The same approved standing art is used for the summit gathering on the world tile map.
+function drawWorldGuest(ctx,id,x,y,h){
+ const im=images[id];if(!im||!im.complete||!(im.naturalWidth||im.width))return false;
+ const c=FinaleArt.fit(im,h,'summit-'+id);if(!c)return false;
+ ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height));return true
+}
+globalThis.FinaleScene={PAGES,html,audio,hint,preload,SUMMIT,drawWorldGuest};
 })();
