@@ -1,3 +1,7 @@
+## Build 317 — optional child companions
+- Post-quest Ollie and RJ invitations and dismissal use the persistent crew system. Reuse original motion and mounted artwork, preserve family quests, protect child safety, and retain finale requirements.
+- Build 316 broad regression audit and additional stress tests documented.
+
 ## Build 316 — ski carry on Mandan
 - Equipped skis and ski boots allow Carry skis, with a separate pair of skis drawn under each rear walking frame. Reuses established carry record timing and route exits; snowboard and splitboard unchanged.
 
