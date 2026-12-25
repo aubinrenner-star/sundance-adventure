@@ -65,7 +65,7 @@ fresh();run("area='giftInterior';browseMode='gift';giftBrowseGroup=null;screen='
 assert.ok(run("!giftMenu().some(x=>isUnderwear(x.id))&&!giftStockPlacements.some(x=>isUnderwear(x[0]))"));
 assert.ok(run("!buyAvailable(giftGoodsById['gift-boxers'])"));run("giftBrowseGroup='underwear-special'");assert.equal(run('giftMenu().length'),0);
 run("kaseyQuest={stage:1,store:true};giftBrowseGroup='underwear-special'");assert.equal(run('giftMenu().length'),2);
-for(const id of ['gift-boxers','gift-panties']){run("browseMode='gift';giftBrowseGroup='underwear-special';purchase(giftMenu().find(x=>x.id==='"+id+"'),null)");assert.ok(run("inventory().some(x=>x.id==='"+id+"'&&x.slot==='Underwear')"));assert.ok(run("itemIcon('"+id+"').includes('sundance-underwear-approved.png')"))}
+for(const id of ['gift-boxers','gift-panties']){run("browseMode='gift';giftBrowseGroup='underwear-special';purchase(giftMenu().find(x=>x.id==='"+id+"'),null)");assert.ok(run("inventory().some(x=>x.id==='"+id+"'&&x.slot==='Underwear')"));assert.ok(run("itemIcon('"+id+"').includes('assets/items/approved-icons/" + id + ".png')"))}
 run("screen='item';selected='gift-boxers';cursor=0;select()");assert.ok(run("equipped['gift-boxers']&&equipped.pants"));assert.equal(run("itemActionRows(inventory().find(x=>x.id==='gift-boxers'))[0]"),'Unequip');
 run("screen='item';selected='gift-panties';cursor=0;select()");assert.ok(run("equipped['gift-panties']&&!equipped['gift-boxers']&&equipped.pants"));let underwearReload=reload();assert.ok(underwearReload("equipped['gift-panties']&&equipped.pants"));
 run("area='rayBase';screen='item';selected='gift-panties';cursor=0;select()");assert.ok(run("equipped['gift-panties']"));
@@ -74,6 +74,6 @@ assert.ok(run("commitSell(inventory().find(x=>x.id==='gift-panties'))"));assert.
 log('underwear: actual Bag equip, mutually exclusive, independent of pants, indoors only, save/reload, sell and patrol rules');
 for(const [id,box] of Object.entries(JSON.parse(run('JSON.stringify(gearApprovedCrops)')))){
  const [file,x,y,w,h]=box;const png=fs.readFileSync('dist/assets/items/'+file);assert.equal(png.readUInt32BE(16),1536);assert.equal(png.readUInt32BE(20),1024);assert.ok(x>=0&&y>=0&&x+w<=1536&&y+h<=1024);
- const small=run('itemIcon('+JSON.stringify(id)+')'),large=run('itemIcon('+JSON.stringify(id)+',true)');assert.ok(small.includes(file)&&small.includes([x,y,w,h].join(' ')));assert.ok(large.includes('large'));assert.ok(!run('itemIcon('+JSON.stringify('rental:'+id)+')').includes(file),'rentals keep own art');
+ const small=run('itemIcon('+JSON.stringify(id)+')'),large=run('itemIcon('+JSON.stringify(id)+',true)');const isolated='assets/items/approved-icons/'+id+'.png';assert.ok(small.includes(isolated)&&!small.includes(file));assert.ok(fs.existsSync('dist/'+isolated));assert.ok(large.includes('large')&&large.includes(isolated));assert.ok(!run('itemIcon('+JSON.stringify('rental:'+id)+')').includes(isolated),'rentals keep own art');
 }
-assert.equal(run('Object.keys(gearApprovedCrops).length'),28);log('All 28 native gear icons target exact original transparent sheets in shop, Bag and previews');
+assert.equal(run('Object.keys(gearApprovedCrops).length'),28);log('All 28 native gear icons use isolated single-item PNGs in shop and Bag');

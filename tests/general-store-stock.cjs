@@ -41,7 +41,7 @@ p=boot();r=p.run;assert.equal(r("equipped['gift-hoodie-navy']"),true);const hood
 r("close();enter('giftInterior',175,80);coins=20;select()");
 if(r('screen')==='dialog'){for(let i=0;i<4&&r('screen')==='dialog';i++)r('select()')}assert.ok(r("responses.some(x=>x.label==='View store items')"));
 r("responses.find(x=>x.label==='View store items').action();cursor=browseList().findIndex(it=>it.id==='gift-long-sleeve');select();renderOverlay()");
-assert.match(r('itemIcon("gift-long-sleeve",true)'),/long-sleeve-detail/);assert.equal(r('screen'),'browseDetail');
+assert.match(r('itemIcon("gift-long-sleeve",true)'),/long-sleeve-detail/);assert.match(r('itemIcon("gift-long-sleeve")'),/gift-long-sleeve-bag.png/);assert.equal(r('screen'),'browseDetail');
 r("select();var shirtConfirm=responses[0].action;select();shirtConfirm()");
 assert.equal(r('coins'),14);assert.equal(r('screen'),'dialog');assert.match(r('dialogue.join(" ")'),/Purchased.*Sundance Long Sleeve.*added to your Bag/i);
 assert.equal(r("inventory().filter(x=>x.id==='gift-long-sleeve').length"),1);

@@ -34,3 +34,7 @@ The private preview contains all 83 supplied recordings, individually matched an
 
 ## Build 283 — Finale group photo and Dottie's sled
 The approved 13-character group portrait appears on the first credits page. Dottie has a finale-only sled sprite; the existing route, requirements, completion and save schema are unchanged. Finale RAF, legacy saves, offline precache and audio regressions passed. The private preview preserves all 83 local audio files; no commercial recordings are included in this repository. Physical iPhone testing remains open.
+
+
+## Build 284 — cinematic finale and legible icons
+Approved 26-page finale and 26 on-run dialogue beats, sunset, authentic on-snowboard/ski sprite crops, Dottie sled, group Polaroid and approved epilogue integrated. 36 separate gear/souvenir/underwear icon PNGs prevent adjacent-sheet bleed; 36px Bag icons, improved breakfast and white sleeve icons, stronger mogul contrast. Finale and save/legacy/offline/audio/shop regression checks passed; browser preview checked the ending and starting ride. All 83 user-supplied private audio files preserved; no commercial music in public Git. Save recovery and skier escape patches pending separate integration.
