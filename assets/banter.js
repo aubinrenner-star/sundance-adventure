@@ -191,7 +191,7 @@ const CREW_VOICE=Object.freeze({
  aubin:{join:'Finally! Let’s go.',leave:'See you later, babe.',up:'You having fun?'},
  tom:{join:'All right! I’m going first.',leave:'Peace out. Save me a run.',up:'What’s up? Is it my turn to go first? It is.'},
  kasey:{join:'Yay! I was hoping you’d ask.',leave:'That was so fun. Stay warm, okay?',up:'Hey, you. You doing okay?'},
- kenzie:{join:'Fine, but I’m not carrying your poles.',leave:'Go on. Make good choices without me.',up:'What’s up? If it’s snacks, I brought my own.'},
+ kenzie:{join:'Yes! I love riding with you. Let’s go!',leave:'Go on. Make good choices without me.',up:'What’s up? If it’s snacks, I brought my own.'},
  caleb:{join:'Yes! I’ve been waiting all day.',leave:'One more later. You basically promised.',up:'What’s up? One more run?'},
  rob:{join:'Dude. Absolutely. Drinks after.',leave:'Later, man. I’ll save you a stool.',up:'What’s up, dude? Thirsty already?'},
  brett:{join:'Ooh, a ride-along. Try to keep up, queen.',leave:'Okay, bye, gorgeous. Miss me loudly.',up:'Yes, babe? I’m listening. And looking fabulous.'},

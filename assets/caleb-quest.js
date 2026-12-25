@@ -21,7 +21,10 @@ let calebFollower=null;
 function sanitizeCalebRide(v){if(!v||!Object.hasOwn(CALEB_TRAILS,v.trail)||!['following','waiting','completed'].includes(v.phase))return null;const f=v.finish;return {trail:v.trail,phase:v.phase,finish:f&&typeof f.area==='string'&&Number.isFinite(f.x)&&Number.isFinite(f.y)?{area:f.area,x:f.x,y:f.y}:null};}
 function calebRideSave(next){const old=calebRide;calebRide=next;if(saveProgress())return true;calebRide=old;return false}
 function calebWait(){if(calebRide?.phase!=='following')return true;if(!calebRideSave({...calebRide,phase:'waiting'}))return false;calebFollower=null;return true}
-function calebEntered(name){if(calebRide?.phase==='following'&&['cafe','rentals','smoInterior','yurt','lockerYurt','bearclawInterior','bearclawDeck','deliInterior','owlInterior','giftInterior','handleTow','bunnyLesson','bunnyLong','mandan','mandanHikeBase'].includes(name))calebWait();}
+function calebEntered(name){
+ // Ride done and Helicopter taught: he heads back to his spot at Jake's, where the kids go to find him.
+ if(calebRide?.phase==='completed'&&calebRide.finish&&foundItems.calebHelicopterTaught&&name!==calebRide.finish.area)calebRide={...calebRide,finish:null};
+ if(calebRide?.phase==='following'&&['cafe','rentals','smoInterior','yurt','lockerYurt','bearclawInterior','bearclawDeck','deliInterior','owlInterior','giftInterior','handleTow','bunnyLesson','bunnyLong','mandan','mandanHikeBase'].includes(name))calebWait();}
 function calebTargetReachable(route,start,trail){const seen=new Set(),nodes=route?.segments||[],walk=id=>{if(!id||seen.has(id))return false;seen.add(id);const s=nodes.find(x=>x.id===id);if(!s)return false;if(s.id===trail)return true;return [s.next,...(s.fork?.options||[]).map(o=>o.target),s.physicalFork?.left,s.physicalFork?.right].some(walk)};return walk(start||route?.startSegment)}
 function calebRunTarget(route,clinic,sport){return !clinic&&sport==='snowboard'&&calebRide&&['following','waiting'].includes(calebRide.phase)&&calebTargetReachable(route,route.startSegment,calebRide.trail)?calebRide.trail:null}
 function calebRunStart(d){if(!d.clinic&&!d.companionCaleb&&calebRide?.phase==='following')calebWait()}
@@ -36,7 +39,7 @@ function calebOpenSpot(anchor,list){
 function calebActor(x,y){return {type:'caleb',name:'Caleb',x,y}}
 function calebWorldEntities(list){
  if(!calebRide)return area===CALEB_SPOT.area?[...list,calebActor(CALEB_SPOT.x,CALEB_SPOT.y)]:list;
- if(calebRide.phase==='completed'){const f=calebRide.finish&&scenes[calebRide.finish.area]?calebRide.finish:CALEB_SPOT;if(f.area!==area)return list;const spot=calebOpenSpot(f,list);return [...list,calebActor(spot.x,spot.y)]}
+ if(calebRide.phase==='completed'){const f=calebRide.finish&&scenes[calebRide.finish.area]?calebRide.finish:CALEB_SPOT;if(f.area!==area)return list;if(f===CALEB_SPOT)return [...list,calebActor(f.x,f.y)];const spot=calebOpenSpot(f,list);return [...list,calebActor(spot.x,spot.y)]}
  if(calebRide.phase==='waiting'){if(calebRide.trail==='juniors'&&area==='flatheadUpper')return [...list,calebActor(320,168)];if(calebRide.trail==='jamies'&&area==='redsSummit'){const p=[{x:72,y:120},{x:68,y:128},{x:82,y:114}].find(p=>valid(p.x,p.y));if(p)return [...list,calebActor(p.x,p.y)]}return list;}
  if(area==='chair'||!scenes[area])return list;
  if(!calebFollower||calebFollower.area!==area||Math.hypot(calebFollower.x-player.x,calebFollower.y-player.y)>38){const off=player.facing==='u'?[0,17]:player.facing==='d'?[0,-17]:player.facing==='l'?[17,0]:[-17,0];const q=[{x:player.x+off[0],y:player.y+off[1]},{x:player.x-17,y:player.y},{x:player.x+17,y:player.y}].find(p=>valid(p.x,p.y))||{x:player.x,y:player.y};calebFollower={...calebActor(q.x,q.y),area}}
@@ -46,11 +49,12 @@ function calebWorldEntities(list){
 // Ski Utah students hanging out around Caleb. Scenery only: no talk, no collision.
 const calebStudents=typeof Image!=='undefined'?[['ski-kid1',-34,-5],['ski-kid2',30,-7],['ski-kid3',-19,-27],['ski-kid4',-3,-33]].map(([n,dx,dy])=>{const img=new Image();img.src='assets/world/'+n+'.png';return{img,dx,dy}}):[];
 function drawCalebStudents(p){for(const k of calebStudents){if(!readyImage(k.img))continue;const h=21,w=Math.round(h*k.img.naturalWidth/k.img.naturalHeight);ctx.imageSmoothingEnabled=false;ctx.drawImage(k.img,Math.round(p.x+k.dx-w/2),Math.round(p.y+k.dy-h),w,h)}}
-function drawCaleb(p){if(!readyImage(calebArt))return;if(area===CALEB_SPOT.area&&calebShift<3&&!calebRide)drawCalebStudents(p);const h=30,w=Math.round(h*calebArt.naturalWidth/calebArt.naturalHeight);ctx.imageSmoothingEnabled=false;const x=Math.round(p.x),y=Math.round(p.y);
- // Skis under his boots and a pole in each hand.
- ctx.fillStyle='#172c45';ctx.fillRect(x-9,y-3,7,5);ctx.fillRect(x+2,y-3,7,5);ctx.fillStyle='#2f7fb5';ctx.fillRect(x-8,y-2,5,3);ctx.fillRect(x+3,y-2,5,3);
- ctx.drawImage(calebArt,Math.round(p.x-w/2),Math.round(p.y-h),w,h);
- ctx.fillStyle='#172c45';for(const px of [x-11,x+10]){ctx.fillRect(px,y-14,1,15);ctx.fillRect(px-1,y-15,3,2);ctx.fillRect(px-1,y-1,3,1)}}
+function drawCaleb(p){if(!readyImage(calebArt))return;if(area===CALEB_SPOT.area&&calebShift<3&&!calebRide)drawCalebStudents(p);ctx.imageSmoothingEnabled=false;
+ // On snow he stands on his own red skis with both poles, the same art he uses when he follows Blake.
+ const ski=followerSideArt[FOLLOWER_NATIVE_ATLAS]||(followerSideArt[FOLLOWER_NATIVE_ATLAS]=Object.assign(new Image(),{src:FOLLOWER_NATIVE_ATLAS}));
+ const snow=area===CALEB_SPOT.area||followerOnSnow('caleb');
+ if(snow&&readyImage(ski)){const r=followerNativeRect('caleb-ski',0);ctx.drawImage(ski,r.x,r.y,r.w,r.h,Math.round(p.x*2)/2-r.anchor/2,Math.round(p.y*2)/2-r.h/2,r.w/2,r.h/2);return}
+ const h=30,w=Math.round(h*calebArt.naturalWidth/calebArt.naturalHeight);ctx.drawImage(calebArt,Math.round(p.x-w/2),Math.round(p.y-h),w,h)}
 
 // One page per click; choices only on the last page. B leaves at any point.
 function calebPages(lines,choices,done=close){const page=i=>{const last=i===lines.length-1;say([lines[i]],last?choices:[],false,last?(choices.length?null:done):()=>page(i+1),close)};page(0)}

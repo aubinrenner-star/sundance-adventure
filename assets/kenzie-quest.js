@@ -197,6 +197,8 @@ function kenzieIntercept(e){
   const again=kenzieQuest.asked.includes(id);
   return kenzieAfter(e,'Ask '+f.name+' about Targhee'+(again?' again':'')+'?',again?'Ask about Targhee again':'Ask about Targhee',()=>kenzieAsk(id));
  }
+ // Once every quest is done Blake is gathering the crew: go straight to the invite, with no leftover trip talk.
+ if(e.type!=='kq-friend'&&(foundItems.finaleComplete||typeof finaleReady==='function'&&finaleReady()))return false;
  // Each friend reacts to the finished plan once, then goes back to their own dialogue.
  if(kenzieQuest.stage===2){
   if(!kenzieQuest.heard.includes(id)){if(kenzieSave({...kenzieQuest,heard:[...kenzieQuest.heard,id]}))kenziePages([f.name+': '+f.after],[],()=>kenzieNormalTalk(e));return true}
@@ -231,7 +233,7 @@ function kenzieWorldEntities(list){
  return out;
 }
 const kenzieArt={};
-if(typeof Image!=='undefined')for(const [id,file] of Object.entries({ollie:'Ollie-Standing-No-Skis.png',rj:'RJ-Standing-No-Skis.png',aubin:'aubin-standing-native.png',kenzie:'kenzie-standing.png',tom:'tom-standing.png',kasey:'kasey-standing.png',caleb:'caleb-standing.png',brett:'brett.png',cam:'cam.png',rob:'rob-standing.png',kelsie:'kelsie-standing.png'})){kenzieArt[id]=new Image();kenzieArt[id].src='assets/characters/standing/'+file}
+if(typeof Image!=='undefined')for(const [id,file] of Object.entries({ollie:'ollie-happy-native.png',rj:'RJ-Standing-No-Skis.png',aubin:'aubin-standing-native.png',kenzie:'kenzie-standing.png',tom:'tom-standing.png',kasey:'kasey-standing.png',caleb:'caleb-standing.png',brett:'brett.png',cam:'cam.png',rob:'rob-standing.png',kelsie:'kelsie-standing.png'})){kenzieArt[id]=new Image();kenzieArt[id].src='assets/characters/standing/'+file}
 function drawKenzieActor(p){const id=p.type==='kenzie'?'kenzie':p.who,art=kenzieArt[id];if(!readyImage(art))return;const h=id==='ollie'?23:id==='rj'?28:30,w=Math.round(h*art.naturalWidth/art.naturalHeight);ctx.imageSmoothingEnabled=false;ctx.drawImage(art,Math.round(p.x-w/2),Math.round(p.y-h),w,h)}
 
 // --- Calendar ---
