@@ -20,6 +20,18 @@ const source=fs.readFileSync('dist/assets/lift-ride-v35.js','utf8');
  if(process.env.CHAIR_QA)fs.writeFileSync(process.env.CHAIR_QA+'-crew.png',canvas.toBuffer('image/png'));
  const k=draw({id:'kelsie',png:'assets/characters/standing/kelsie-seated.png'},[]);
  assert.equal(k.length,1);assert.ok(k[0][0].endsWith('women-seated-rear.png'));assert.ok(!calls.some(c=>c[0].endsWith('kelsie-seated.png')));
+ // Active Ski Utah class: all four students sit together on the following chair,
+ // even when Blake has three other friends on his chair.
+ calls.length=0;C.options={phase:'approach',elapsed:4000,duration:10000,companions:['cam','rob','tom','kelsie'],studentPassengers:['student-1','student-2','student-3','student-4','student-1']};vm.runInContext('SundanceLiftRide.draw(ctx,options)',C);
+ const classSeats=calls.filter(c=>c[0].endsWith('student-seated-rear-native.png'));
+ assert.equal(classSeats.length,4);assert.deepEqual(classSeats.map(c=>c[1]),[0,40,80,120]);assert.ok(classSeats.every(c=>c[7]<=17&&c[8]===22&&c[6]===classSeats[0][6]));
+ assert.ok(classSeats.slice(1).every((c,i)=>c[5]-classSeats[i][5]>=15),'no overlapping students');
+ assert.ok(fs.readFileSync('dist/sw.js','utf8').includes('student-seated-rear-native.png'));
+ if(process.env.CHAIR_QA)fs.writeFileSync(process.env.CHAIR_QA+'-class.png',canvas.toBuffer('image/png'));
+ calls.length=0;C.options={phase:'approach',elapsed:4000,duration:10000,companions:['cam','rob','tom']};vm.runInContext('SundanceLiftRide.draw(ctx,options)',C);assert.equal(calls.filter(c=>c[0].endsWith('student-seated-rear-native.png')).length,0);
+ calls.length=0;C.options={phase:'approach',elapsed:4000,duration:10000,companions:['aubin','rob','cam','aubin']};vm.runInContext('SundanceLiftRide.draw(ctx,options)',C);
+ const aubin=calls.filter(c=>c[0].endsWith('aubin-seated-rear-native.png'));assert.equal(aubin.length,1);assert.deepEqual(aubin[0].slice(1,5),[0,0,36,52]);assert.ok(aubin[0][7]<=16);assert.ok(fs.readFileSync('dist/sw.js','utf8').includes('aubin-seated-rear-native.png'));
+ if(process.env.CHAIR_QA)fs.writeFileSync(process.env.CHAIR_QA+'-aubin.png',canvas.toBuffer('image/png'));
  for(const f of ['children','men','women'])assert.ok(fs.readFileSync('dist/sw.js','utf8').includes(f+'-seated-rear.png'));
- console.log('PASS exact rear artwork for kids and all eight crew, old save descriptor ignores front art, deduplicated quad groups, child sizes, offline assets and native 2x scene.');
+ console.log('PASS exact rear artwork for kids and all eight crew, old save descriptor ignores front art, deduplicated quad groups, child sizes, class seats, offline assets and native 2x scene.');
 })().catch(e=>{console.error(e);process.exitCode=1})

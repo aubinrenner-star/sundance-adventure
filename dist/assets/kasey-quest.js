@@ -159,7 +159,7 @@ function kaseyFoundKids(d,m){
 }
 function kaseyStartSnake(d){
  if(!d||d!==downhillSession||rjSession||!d.kaseyOffered||!d.paused||!(kaseyQuest?.stage>=1)||!['found','done'].includes(kaseyQuest.kids))return false;
- clear();d.frame.hidden=true;overlay.classList.remove('downhill-choice');const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Ski Utah: round up the students';frame.src='ski-utah/index.html?embedded=1&v=220';frame.setAttribute?.('aria-label',frame.title);
+ clear();d.frame.hidden=true;overlay.classList.remove('downhill-choice');const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Ski Utah: round up the students';frame.src='ski-utah/index.html?embedded=1&v=310';frame.setAttribute?.('aria-label',frame.title);
  rjSession={frame,run:d,session:'ski-utah-'+Date.now()+'-'+(++kaseySessionSequence),ready:false,snake:true};screen='rj-rescue';overlay.hidden=true;document.querySelector('.screen').append(frame);render();return true;
 }
 function kaseyFinishSnake(r,outcome){

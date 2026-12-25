@@ -40,7 +40,7 @@ function calebWorldEntities(list){
  if(calebRide.phase==='waiting'){if(calebRide.trail==='juniors'&&area==='flatheadUpper')return [...list,calebActor(320,168)];if(calebRide.trail==='jamies'&&area==='redsSummit'){const p=[{x:72,y:120},{x:68,y:128},{x:82,y:114}].find(p=>valid(p.x,p.y));if(p)return [...list,calebActor(p.x,p.y)]}return list;}
  if(area==='chair'||!scenes[area])return list;
  if(!calebFollower||calebFollower.area!==area||Math.hypot(calebFollower.x-player.x,calebFollower.y-player.y)>38){const off=player.facing==='u'?[0,17]:player.facing==='d'?[0,-17]:player.facing==='l'?[17,0]:[-17,0];const q=[{x:player.x+off[0],y:player.y+off[1]},{x:player.x-17,y:player.y},{x:player.x+17,y:player.y}].find(p=>valid(p.x,p.y))||{x:player.x,y:player.y};calebFollower={...calebActor(q.x,q.y),area}}
- else if(Math.hypot(calebFollower.x-player.x,calebFollower.y-player.y)>17){const x=calebFollower.x+(player.x-calebFollower.x)*.17,y=calebFollower.y+(player.y-calebFollower.y)*.17;if(valid(x,y)){calebFollower.x=x;calebFollower.y=y}}
+ else leashBehind(calebFollower,17);
  return [...list,calebFollower];
 }
 // Ski Utah students hanging out around Caleb. Scenery only: no talk, no collision.

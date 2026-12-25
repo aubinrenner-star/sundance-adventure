@@ -1,7 +1,21 @@
+## Build 317 — optional child companions
+- Post-quest Ollie and RJ invitations and dismissal use the persistent crew system. Reuse original motion and mounted artwork, preserve family quests, protect child safety, and retain finale requirements.
+- Build 316 broad regression audit and additional stress tests documented.
+
+## Build 316 — ski carry on Mandan
+- Equipped skis and ski boots allow Carry skis, with a separate pair of skis drawn under each rear walking frame. Reuses established carry record timing and route exits; snowboard and splitboard unchanged.
+
+## Build 315 — Aubin riding companion
+- Unlocks after her completed book, ID, kid handoff, Owl arrival and Gin quest. Invite/dismiss via shared crew, persistent across lifts, runs and saves. Original finale gate unchanged. New bench-aligned rear chair sprite, existing walk/scooch and board-glide artwork.
+- Ten focused regression suites passed.
+
 # Change history
+- Build 313: seat the Ski Utah class together on a following chair during their escort, align their hips to the bench, and inset Blake’s outer seat. Retains Claude’s Build 312 steady companions and smooth trail joins.
+- Build 312: Ollie, Cam, Brett, Kelsie and Caleb walk at a steady pace behind Blake; Blake and riding companions no longer snap sideways where trail sections join.
 - Build 311: riding friends glide behind Blake instead of hopping; the Ski Utah class stays on screen after a lift with a big crew; merged the crisp follower artwork (integration Build 306).
 - Build 310: the Ski Utah students glide behind Blake in town and on the slopes instead of shaking and jumping.
 - Build 309: a second open tab can no longer overwrite newer progress; it stops saving and offers to continue from the newer game.
+- Build314 (merged to GitHub main; live site not republished): Ski Utah is endless and speeds up every five coins; any finished game completes the Grizzly Bowl round-up; each new best pays one Sun Dollar (also in replays); Blake stands upright. Includes per-minigame songs and sound effects (not yet judged by ear). Affected Node tests pass; full sweep has no new failures against Build 309; merged with main through Build 313. Checked in desktop Chromium only, not on a physical iPhone.
 - Build 308: music returns after switching apps or a phone call, images recompressed without pixel changes (7 MB smaller), clear message when a browser blocks saving, gear directions name the nearest place, integration Build 305 merged.
 - Build 307: offline setup downloads six files at a time, retries, and resumes instead of failing as a whole.
 - Build 306, public release: both Navajo signs offer the finale, Gin asks before a scored match is dropped, clearer snowcat controls, centered dot in the game font, Home Screen advice, public build script.

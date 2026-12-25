@@ -295,7 +295,8 @@ function startBuffer(v){
 }
 function effect(id){
  if(!own(effects,id))return false;if(embedded)return relay('effect',id);
- const voice=list(manifest.voiceEffects).includes(id),a=pick('fx:'+id,effects[id]);
+ const own_=manifest.sceneEffects?.[sceneId]?.[id];
+ const voice=list(manifest.voiceEffects).includes(id),a=(own_&&pick('fx:'+own_,own_))||pick('fx:'+id,effects[id]);
  if(silent()||!a||!unlocked||hidden||prefs.muted||!prefs.sfxOn)return false;
  const v={id,src:a.src,volume:a.volume,start:a.start,voice};if(voiceLevel(v)<=0)return false;
  if(voiceSet.size>=MAX_VOICES)removeVoice(voiceSet.values().next().value);
