@@ -44,3 +44,19 @@ p=boot();r=p.run;assert.equal(r('kaseyQuest.kids'),'escort');r("enter('schoolApp
 r("enter('flatheadLower',153,146);close();kaseyTalk()");first();assert.equal(r('kaseyQuest.stage'),2);assert.equal(r("downhillProgress.learned.filter(x=>x==='front180').length"),1);assert.equal(r('kaseyReward()'),false);
 p=boot();r=p.run;assert.equal(r('kaseyQuest.stage'),2);assert.equal(r("downhillProgress.learned.filter(x=>x==='front180').length"),1);
 console.log('PASS full host Kasey: original encounter + Targhee, outfit, store, Bearclaw cash/coffee rollback, valid Wonder Boy finish rollback, authenticated Grizzly game handshake and score rejection, escort/reload/drop-off, one-time trick and persistence.');
+
+// Section 2 reverse QA: four students and other quest companions must remain on valid snow;
+// they wait outside the Owl Bar and come back when Blake returns.
+r("kaseyQuest={...freshKasey(),stage:1,kids:'escort'};close();enter('flatheadLower',12,25);player.facing='d';close()");
+assert.equal(r('kaseyFollowers().length'),4);
+assert.equal(r('kaseyFollowers().every(p=>valid(p.x,p.y))'),true,'students never spawn outside the map');
+r("robTailgateState=3;foundItems.crewIds=['rob'];enter('schoolApproach',240,180);close();village()");
+assert.equal(r("lastWorldPeople.filter(p=>p.type==='kq-student').length"),4);
+assert.equal(r("lastWorldPeople.filter(p=>p.type==='kq-student').every(p=>lastWorldPeople.filter(q=>q.type==='crew').every(q=>Math.hypot(q.x-p.x,q.y-p.y)>=11))"),true,'students must not overlap another follower');
+r("enter('owlInterior',128,178);close();village()");
+assert.equal(r("lastWorldPeople.filter(p=>p.type==='kq-student').length"),0,'students wait outside a bar');
+assert.equal(r('kaseyQuest.kids'),'escort');
+r("enter('landmarks',120,175);close();village()");
+assert.equal(r("lastWorldPeople.filter(p=>p.type==='kq-student').length"),4);
+assert.equal(r('kaseyQuest.kids'),'escort');
+console.log('PASS escort boundary, overlapping crew, inappropriate interior, and return from detour.');

@@ -181,8 +181,11 @@ if(typeof Image!=='undefined'){
 // The escort trails Blake's own path, so it turns where he turns and can't snag on scenery.
 let kaseyTrail=[],kaseyTrailArea='',kaseySessionSequence=0;
 const KASEY_GAP=13;
-function kaseyFollowers(){
- if(kaseyQuest?.stage!==1||kaseyQuest.kids!=='escort'||area==='chair')return [];
+function kaseyFollowers(occupied=[]){
+ if(kaseyQuest?.stage!==1||kaseyQuest.kids!=='escort')return [];
+ // The students wait outside while Blake enters shops, the bar or staff rooms.
+ // Escort state is persistent; this only changes their visible placement.
+ if(!(outside.includes(area)||isMountainHub()||area==='bearclawDeck')){kaseyTrailArea='';kaseyTrail=[];return []}
  if(area==='schoolApproach'&&!kaseyQuest.atRays&&screen==='world'){const old=kaseyQuest;kaseyQuest={...old,atRays:true};if(saveProgress())kaseyUpdate('Return the students to Kelly or Dani.');else kaseyQuest=old}
  const head=kaseyTrail[0];
  if(kaseyTrailArea!==area||!head||Math.hypot(head.x-player.x,head.y-player.y)>24){
@@ -193,7 +196,19 @@ function kaseyFollowers(){
   for(let i=1;i<=steps;i++)kaseyTrail.unshift({x:head.x+(player.x-head.x)*i/steps,y:head.y+(player.y-head.y)*i/steps,facing:player.facing});
   kaseyTrail.length=Math.min(kaseyTrail.length,4*KASEY_GAP+1);
  }
- return [1,2,3,4].map(n=>{const p=kaseyTrail[Math.min(kaseyTrail.length-1,n*KASEY_GAP)];return {type:'kq-student',npc:true,who:n,x:Math.round(p.x),y:Math.round(p.y),facing:p.facing,walk:0}});
+ const placed=[],separation=11;
+ const safe=p=>valid(p.x,p.y)&&Math.hypot(p.x-player.x,p.y-player.y)>=separation&&[...occupied,...placed].every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=separation);
+ for(let n=1;n<=4;n++){
+  const p=kaseyTrail[Math.min(kaseyTrail.length-1,n*KASEY_GAP)],candidates=[];
+  const add=(x,y)=>candidates.push({x:Math.round(x),y:Math.round(y)});
+  add(p.x,p.y);
+  // On arrival or a sharp turn the line may extend past a wall or map edge.
+  // Find a nearby valid snow tile rather than rendering a student through scenery.
+  for(const base of [p,player])for(let rad=13;rad<=72;rad+=13)for(let i=0;i<12;i++){const angle=(i+n*3)*Math.PI/6;add(base.x+Math.cos(angle)*rad,base.y+Math.sin(angle)*rad)}
+  const spot=candidates.find(safe);
+  if(spot)placed.push({type:'kq-student',npc:true,who:n,...spot,facing:p.facing,walk:0});
+ }
+ return placed;
 }
 function drawKaseyActor(p){
  const student=p.type==='kq-student',art=kaseyArt[student?p.who+({u:'up',d:'down',l:'left',r:'right'}[p.facing]||'down'):'kasey'];

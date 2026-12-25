@@ -217,3 +217,6 @@ Save recovery, new Load Saved Game menu, actual chairlift descents, finale readi
 
 ## Build 300 — reverse QA candidate
 Finale dialogue gathering now shows the approved crew on the summit instead of invisible speakers. First reverse QA section completed in a disposable preview; see QA.md for gameplay evidence, regression and remaining coverage. Private published preview stays Build 299 pending integrated verification. Next audit: deep mountain multi-quest/companion and minigame interactions, working backward toward mid-game.
+
+## Build 301 — reverse QA candidate
+Kasey student escort placement avoids map boundaries and other companions, waits outside interiors, retains the escort until Kelly/Dani return. Cam can no longer bypass a locked Ray’s lift via quest dialogue, and a failed trip save prevents boarding and preserves quest state. Real browser Grizzly alternate route, failed Snake/retry/return, escort detour/drop-off, Cam lift and Mandan rest/leave, Kenzie wrong/right date verified. See QA.md. Preserve published 299 until final integrated regression and restoration of all 83 private user-provided recordings.

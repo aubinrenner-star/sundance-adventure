@@ -3,7 +3,7 @@ const assert=require('node:assert'),fs=require('node:fs'),vm=require('node:vm'),
 const src=fs.readFileSync(path.join(__dirname,'..','dist','assets','kasey-quest.js'),'utf8');
 const notices=[],said=[],sent=[];
 const c={console,JSON,Date,Number,Object,Array,Set,Math,
- screen:'world',area:'flatheadLower',cursor:0,saves:true,health:5,previousKey:'',rjSession:null,downhillSession:null,
+ screen:'world',area:'flatheadLower',outside:['schoolApproach','landmarks'],isMountainHub:()=>c.area==='flatheadLower',valid:()=>true,cursor:0,saves:true,health:5,previousKey:'',rjSession:null,downhillSession:null,
  player:{x:300,y:200,facing:'d'},scenes:{},downhillProgress:{learned:['ollie'],slots:['ollie',null,null,null]},
  overlay:{classList:{add(){},remove(){}}},
  saveProgress:()=>c.saves,queueNotice:(t,d)=>notices.push(t+' | '+d),ding:()=>{},clear:()=>{},render:()=>{},

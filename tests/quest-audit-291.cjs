@@ -40,3 +40,22 @@ r("close();camTripState='lift';foundItems.camDeparted=true;enter('jakesLower',18
 assert.equal(r('camTripState'),'summit');
 r("enter('raySummit',318,93);close()");assert.equal(r('camWorldEntities(entities).filter(e=>e.type==="cam").length'),1);
 console.log('PASS quest repair: failed-save K2, once-only lift banner, speaker labels, Caleb & Brett stop/rejoin and rollback, Cam detour, retained Riding Crew menu');
+
+// Reverse QA overlap: the Cam quest offers direct boarding, so the lift lock
+// must apply there too. An unsuccessful write must not start or lose the trip.
+r("close();enter('schoolApproach',326,104);wornPass='pass';hasPass=true;purchased.splitboard=true;purchased.avalanche_pack_kit=true;equipped.board=false;equipped.splitboard=true;equipped.boots=true;equipped.bindings=true;equipped.jacket=true;equipped.blackpants=true;saveGear();camTripState='lift';delete foundItems.camDeparted;foundItems.liftOps={stage:1,lift:'rays'};saveProgress();camMeetTalk()");
+assert.ok(r('responses.length>0'));
+r('responses[0].action()');
+assert.equal(r('area'),'schoolApproach','Cam cannot bypass the operator lock');
+assert.equal(r('camTripState'),'lift');
+assert.ok(r('responses.some(q=>q.label==="Run the lift")'));
+r("foundItems.liftOps={stage:2,lift:'rays'};close();camMeetTalk()");
+failProgress=true;r('responses[0].action()');
+assert.equal(r('area'),'schoolApproach','failed storage write must not start chair');
+assert.equal(r('camTripState'),'lift');
+assert.equal(r('foundItems.camDeparted'),undefined);
+failProgress=false;r("close();camMeetTalk();responses[0].action()");
+assert.equal(r('area'),'chair');
+assert.equal(r('camTripState'),'riding');
+assert.equal(r('chairCompanion.id'),'cam');
+console.log('PASS Cam direct boarding respects lift operator lock and trip-save rollback.');
