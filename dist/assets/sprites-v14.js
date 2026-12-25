@@ -34,7 +34,7 @@ const SundanceSprites = (() => {
    const c=composite(key,eq);if(!c)return false;const a=poses[key].anchor;
    g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(anchorX-a[0]*size/64),Math.round(anchorY-a[1]*drawHeight/64),size,drawHeight);return true
  }
- const kickCache=new Map(),kickAtlas=load('assets/characters/walk/blake-kick-v2.png');
+ const kickCache=new Map(),kickAtlas=load('assets/characters/walk/blake-kick-v4.png');
  // Real push keyframes: planted front boot, bent knee, whole rear leg pushes, then recovers.
  // The approved pose is fixed; the equipped gear colors and exact board/binding art are composited on top.
  function kick(g,eq,x,y,elapsed,facing,size=32){
@@ -52,23 +52,22 @@ const SundanceSprites = (() => {
     const pix=v.getImageData(0,0,72,72),d=pix.data;
     const swatch=n=>{if(!n||!ready(layers[n]))return null;const a=document.createElement('canvas');a.width=a.height=64;const z=a.getContext('2d');z.drawImage(paint(n),...poses['e-idle'].rect,0,0,64,64);const p=z.getImageData(0,0,64,64).data,count=new Map();for(let i=0;i<p.length;i+=4){if(p[i+3]<128||Math.max(p[i],p[i+1],p[i+2])<38)continue;const k=[p[i],p[i+1],p[i+2]].join(',');count.set(k,(count.get(k)||0)+1)}return [...count].sort((a,b)=>b[1]-a[1])[0]?.[0].split(',').map(Number)||null};
     const jacket=torso==='ski-swap-jacket'?null:swatch(torso)||[236,174,117],pants=legs==='staff-issued-reds'?null:swatch(legs)||[239,177,125],shoe=boots==='rental-retirees'?null:swatch(boots),mitten=hands==='lost-and-founds-gloves'?null:swatch(hands);
-    const waist=[44,43,42,42][phase],neck=[24,28,31,28][phase],tail=[23,30,27,23][phase];
+    const waist=[39,39,38,39][phase],neck=[21,21,25,21][phase];
     for(let py=0;py<72;py++)for(let px=0;px<72;px++){
      const i=(py*72+px)*4;if(d[i+3]<128){d[i+3]=0;continue}d[i+3]=255;
      const r=d[i],gg=d[i+1],b=d[i+2],lo=Math.min(r,gg,b),hi=Math.max(r,gg,b),cyan=gg>r+20&&b>r+20;
-     // Remove only the original teal board from the keyframe, preserving the grounded free boot.
-     if(py>=57&&((cyan&&px>=tail)||(px>=tail&&py>=62)||(py>=58&&(px<tail+4||px>56)&&px>=tail))){d[i+3]=0;continue}
+     // The body-only atlas already excludes the board, preserving the complete free boot.
      if((head||eyes)&&py<neck-1){d[i+3]=0;continue}
      let color=null,base=0;
      if(jacket&&py>=neck-1&&py<waist&&(b>r*.9&&b>gg*1.08||cyan)&&hi>50){color=jacket;base=150}
      if(pants&&py>=waist-2&&py<58&&r>gg*1.45&&r>b*1.4&&r>65){color=pants;base=210;if(!legs&&py<waist+5){color=underwearId(eq)==='gift-panties'?[175,65,100]:[55,74,118]}}
-     if(shoe&&py>=49&&py<62&&hi-lo<30&&hi>46&&hi<220){color=shoe;base=110}
-     if(mitten&&py>=32&&py<=waist&&hi-lo<22&&hi>40&&hi<155){color=mitten;base=85}
+     if(shoe&&py>=48&&py<65&&hi-lo<30&&hi>46&&hi<220){color=shoe;base=110}
+     if(mitten&&py>=27&&py<=waist&&hi-lo<22&&hi>40&&hi<155){color=mitten;base=85}
      if(color){const f=Math.max(.62,Math.min(1.24,hi/base));for(let z=0;z<3;z++)d[i+z]=Math.min(255,Math.round(color[z]*f))}
     }
     v.putImageData(pix,0,0);q.drawImage(body,0,0);
     // Preserve the actual outfit compositor's side-profile headwear; it follows the forward lean.
-    if(head||eyes){const face=composite('e-idle',eq);if(face){const hx=[27,29,32,30][phase],hy=[1,5,8,5][phase];q.drawImage(face,19,0,28,24,hx,hy,26,24)}}
+    if(head||eyes){const face=composite('e-idle',eq);if(face){const hx=[29,31,36,32][phase],hy=[0,0,4,0][phase];q.drawImage(face,19,0,28,24,hx,hy,26,24)}}
     if(kickCache.size>=96)kickCache.delete(kickCache.keys().next().value);kickCache.set(key,c);
    }
    g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(x),Math.round(y));if(facing==='l')g.scale(-1,1);

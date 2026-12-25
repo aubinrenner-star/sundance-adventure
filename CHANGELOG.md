@@ -1,3 +1,8 @@
+## Build 330 — Midway post and fresh kick-push preview
+- Replace the Midway direction marker with the approved shared post: Stampede points right, Outlaw Trail left. Preserve both route interactions and every other sign.
+- Fresh crisp Blake kick keyframes, neutral face and whole rear leg push; the body-only atlas preserves the actual equipped board and binding layers.
+- Retain the concurrent Build 329 ending art and dialogue updates.
+
 ## Build 329 — sharp ending
 - Everyone in the ending is drawn at whole-number pixel scale, so no sprite is stretched or smoothed. Everyone faces forward, with cleaned-up front sprites for Aubin and RJ (the originals are unchanged). Cam’s beacon lines are gone from the ride and credits.
 - Ending and One More Run dialogue uses the game's own box with the name tag.
