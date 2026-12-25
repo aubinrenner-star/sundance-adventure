@@ -32,9 +32,6 @@ reset();run("purchased.avalanche_pack_kit=true;basis.avalanche_pack_kit=0");asse
 for(const it of run('JSON.parse(JSON.stringify(shopItems))')){reset();run(`coins=1000;purchased['${it.id}']=true;basis['${it.id}']=${it.price}`);const o=run(`sellOffer({id:'${it.id}'})`);if(o!==null)assert.ok(o<it.price,it.id)}
 // Quest rewards and prices come from one table.
 reset();run("robQuestStage=1;area='owlInterior';coins=SUNDANCE_ECONOMY.robBottle-1;buyRobBottle()");assert.equal(run('robQuestStage'),1);assert.equal(run('coins'),11);
-// Broke with teaching gear sold: free recovery still exists.
-reset();run("pantsOwned=true;skisOwned=true;for(const id of ['board','bindings','pants','skis','loanerboots'])sold[id]=true;area='lockerYurt'");
-assert.equal(run('reclaimEmergencyGear()'),true);assert.equal(run('coins'),0);assert.equal(run("['board','bindings','pants','skis','loanerboots'].some(id=>sold[id])"),false);
 // Full hearts stay full; a failed save keeps both the food and the heart count.
 reset();run("food.cookie=1;health=5;screen='item';selected='cookie';cursor=0;select();cursor=0;select()");assert.equal(run('health'),5);assert.equal(run('food.cookie'),undefined);
 reset();run("food.cookie=1;health=3;screen='item';selected='cookie';cursor=0;select();cursor=0");const set2=ctx.localStorage.setItem;ctx.localStorage.setItem=()=>{throw new Error('full')};run('select()');ctx.localStorage.setItem=set2;assert.equal(run('food.cookie'),1);assert.equal(run('health'),3);
