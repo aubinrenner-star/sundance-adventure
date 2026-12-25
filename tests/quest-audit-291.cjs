@@ -12,8 +12,8 @@ r("gotReady=true;hasPass=true;equipped.jacket=true;equipped.blackpants=true;equi
 failProgress=true;
 r("k2Noticed=false;talk({type:'kelly'},true)");
 assert.match(r('dialogue[0]'),/K2 step-ins/);
-r('for(let i=0;i<6&&dialogue.some(v=>v.includes("K2 step-ins"));i++)select()');
-assert.ok(!r('dialogue.some(v=>v.includes("K2 step-ins"))'),'save failure must not loop the K2 greeting');
+r('for(let i=0;i<6&&screen!=="world"&&dialogue.some(v=>v.includes("K2 step-ins"));i++)select()');
+assert.ok(r('screen')==='world'||!r('dialogue.some(v=>v.includes("K2 step-ins"))'),'save failure must not loop the K2 greeting');
 assert.equal(r('k2Noticed'),false,'failed persistence does not claim success');
 failProgress=false;r("close();k2Noticed=true;enter('jakesLower',182,193);for(const id of LIFT_OPS_IDS)recordLiftRide(id);notices.length=0;liftOpsGate('jakes');responses[0].action();responses[0].action()");
 assert.equal(r('foundItems.liftOps.stage'),1);

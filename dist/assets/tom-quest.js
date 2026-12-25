@@ -110,7 +110,7 @@ function tomFinishRace(r,outcome){
 // Tom's parting gift. Talking to him again covers saves that finished before this, or a closed app.
 function tomIndyLesson(){
  if(tomQuest.stage!==3||foundItems.tomIndyTaught){close();return}
- tomPages(['Tom: One more thing, man.','Tom: You earned this one.|The Indy grab.','Tom: Pop off the jump, tuck your knees,|and grab between your feet.','Tom: Then let go before you land.|That part’s important.','Blake: Noted.'],[],tomTeachIndy);
+ tomPages(['Tom: One more thing, man.','Tom: You earned this one.|The Indy grab.'],[],tomTeachIndy);
 }
 function tomTeachIndy(){
  if(tomQuest.stage!==3||foundItems.tomIndyTaught){close();return false}

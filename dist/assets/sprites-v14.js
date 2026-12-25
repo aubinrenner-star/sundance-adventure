@@ -15,6 +15,8 @@ const SundanceSprites = (() => {
  function visible(key,eq){
    const kind=mode(key), active=new Map();
    for(const [id,n] of Object.entries(names)){const rule=layerRules[n];if(eq[id]&&rule.drawIn.includes(kind))active.set(rule.slot,n)}
+   // Loaner and rental skis come with poles: nobody skis without them.
+   if(kind==='ski'&&active.has('skis')&&!active.has('poles'))active.set('poles','ski-poles');
    return slotOrder.map(slot=>slot==='base'?'base':active.get(slot)).filter(Boolean)
  }
  function underwearId(eq){return eq?.['gift-panties']?'gift-panties':eq?.['gift-boxers']?'gift-boxers':''}
@@ -33,6 +35,33 @@ const SundanceSprites = (() => {
  function blake(g,key,eq,anchorX,anchorY,size=32,drawHeight=size){
    const c=composite(key,eq);if(!c)return false;const a=poses[key].anchor;
    g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(anchorX-a[0]*size/64),Math.round(anchorY-a[1]*drawHeight/64),size,drawHeight);return true
+ }
+ // Standing or gliding on skis where Blake moves freely, in the direction he faces. Same art scale as every other pose.
+ const skiCache=new Map();
+ function ski(g,eq,x,y,elapsed,facing,size=32){
+   if(facing!=='l'&&facing!=='r'&&facing!=='u')return blake(g,'ski-glide',eq,x,y,size);
+   const phase=elapsed>0?Math.floor(elapsed*1000/220)%2:0,side=facing!=='u',list=visible('ski-glide',eq),skis=list.find(n=>layerRules[n]?.slot==='skis');
+   const body=composite(side?'e-idle':'n-idle',eq);if(!skis||!body||!ready(layers[skis]))return blake(g,'ski-glide',eq,x,y,size);
+   const key=[phase,side,...visible('e-idle',eq),underwearId(eq),skis,globalThis.SundanceRentals?.lookKey()||''].join('|');
+   let c=skiCache.get(key);if(!c){
+    c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d');q.imageSmoothingEnabled=false;
+    const art=globalThis.SundanceRentals?.paint(Object.keys(names).find(id=>names[id]===skis),layers[skis])||layers[skis];
+    const t=document.createElement('canvas');t.width=t.height=64;const z=t.getContext('2d');z.drawImage(art,...poses['ski-glide'].rect,0,0,64,64);
+    const p=z.getImageData(0,0,64,64).data,tones=new Map();for(let i=0;i<p.length;i+=4){if(p[i+3]<128||Math.max(p[i],p[i+1],p[i+2])<70)continue;const k=[p[i],p[i+1],p[i+2]].join(',');tones.set(k,(tones.get(k)||0)+1)}
+    const [main='80,130,190',trim='235,225,190']=[...tones].sort((a,b)=>b[1]-a[1]).map(v=>v[0]);
+    const px=(color,x,y,w=1,h=1)=>{q.fillStyle=color;q.fillRect(x,y,w,h)},ink='#26212c',steel='#aeb6bb';
+    const pole=(x0,y0,x1,y1)=>{const n=y1-y0;for(let i=0;i<=n;i++){const a=Math.round(x0+(x1-x0)*i/n);px(ink,a-1,y0+i,3);}for(let i=0;i<n;i++)px(steel,Math.round(x0+(x1-x0)*i/n),y0+i);px(ink,x1-2,y1-2,5)};
+    if(side){
+     const long=(x0,y0,color)=>{px(ink,x0,y0,46,4);px(ink,x0+43,y0-2,5,4);px('rgb('+color+')',x0+1,y0+1,44,2);px('rgb('+color+')',x0+44,y0-1,3,2)};
+     long(6,54,trim);pole(36,35,phase?33:25,57);q.drawImage(body,0,-1);long(9,57,main);pole(40,36,phase?30:37,59)
+    }else{
+     q.drawImage(t,0,50,64,14,0,50,64,14);q.drawImage(body,0,-2);
+     pole(20,38,phase?14:16,57);pole(44,38,phase?50:48,57)
+    }
+    if(skiCache.size>=64)skiCache.delete(skiCache.keys().next().value);skiCache.set(key,c)
+   }
+   g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(x),Math.round(y));if(facing==='l')g.scale(-1,1);
+   g.drawImage(c,-size/2,-57*size/64,size,size);g.restore();return true
  }
  const kickCache=new Map(),kickAtlas=load('assets/characters/walk/blake-kick-v4.png');
  // Real push keyframes: planted front boot, bent knee, whole rear leg pushes, then recovers.
@@ -88,5 +117,5 @@ const SundanceSprites = (() => {
  }
  function npc(g,name,x,y,w,h){const c=npcCell(name,w*2,h*2);if(!c)return false;g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(x),Math.round(y),w,h);return true}
  function student(g,sport,n,motion,x,y,size=32){const im=students[sport+'-student-'+n+'-'+motion];if(!ready(im)||im.naturalWidth!==64||im.naturalHeight!==64)return false;g.imageSmoothingEnabled=false;g.drawImage(im,Math.round(x-size/2),Math.round(y-55*size/64),size,size);return true}
- return {blake,kick,npc,student,composite,npcCell,visible,names,poses,npcBounds,layerRules,slotOrder,ready:()=>[...Object.values(layers),...Object.values(students),...Object.values(npcs)].every(ready)};
+ return {blake,kick,ski,npc,student,composite,npcCell,visible,names,poses,npcBounds,layerRules,slotOrder,ready:()=>[...Object.values(layers),...Object.values(students),...Object.values(npcs)].every(ready)};
 })();
