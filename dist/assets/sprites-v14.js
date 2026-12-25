@@ -34,6 +34,32 @@ const SundanceSprites = (() => {
    const c=composite(key,eq);if(!c)return false;const a=poses[key].anchor;
    g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(anchorX-a[0]*size/64),Math.round(anchorY-a[1]*drawHeight/64),size,drawHeight);return true
  }
+ const kickCache=new Map();
+ function kick(g,eq,x,y,elapsed,facing,size=32){
+   const moving=elapsed>0,phase=moving?Math.floor(elapsed*1000/145)%4:0;
+   // The board and front boot stay together while the free boot reaches back,
+   // pushes against the snow, then recovers. Sample the existing gear layers
+   // rather than using a flattened costume or a downhill carve pose.
+   const boardList=visible('snowboard-glide',eq),board=boardList.find(n=>layerRules[n]?.slot==='board'),binding=boardList.find(n=>layerRules[n]?.slot==='bindings');
+   if(!board||!binding||!ready(layers[board])||!ready(layers[binding]))return false;
+   const body=composite('e-step-a',eq);if(!body)return false;
+   const key=[phase,...visible('e-step-a',eq),underwearId(eq),board,binding,globalThis.SundanceRentals?.lookKey()||''].join('|');
+   let c=kickCache.get(key);if(!c){c=document.createElement('canvas');c.width=80;c.height=64;const q=c.getContext('2d');q.imageSmoothingEnabled=false;
+   const frame=poses['snowboard-glide'],paint=n=>globalThis.SundanceRentals?.paint(Object.keys(names).find(id=>names[id]===n),layers[n])||layers[n];
+   const bx=24,by=1;
+   q.drawImage(paint(board),...frame.rect,bx,by,64,64);
+   // Render one binding beneath the fixed front boot; the unused rear
+   // binding remains on the board. Front and back feet never change the board anchor.
+   q.drawImage(paint(binding),...frame.rect,bx,by,64,64);
+   q.drawImage(body,0,0,64,42,8,0,64,42);
+   q.drawImage(body,32,42,32,22,40,39,32,22);
+   const reach=[0,-4,-9,-4][phase],drop=[-4,0,5,0][phase];
+   const dy=row=>Math.round(drop*Math.min(1,(row-42)/10));
+   for(let row=42;row<64;row++){const f=Math.min(1,(row-42)/10),top=row+dy(row),height=Math.max(1,1+dy(row+1)-dy(row));q.drawImage(body,0,row,32,1,8+Math.round(reach*f),top,32,height)}
+   if(kickCache.size>=96)kickCache.delete(kickCache.keys().next().value);kickCache.set(key,c);}
+   g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(x),Math.round(y));if(facing==='l')g.scale(-1,1);
+   g.drawImage(c,-40*size/64,-57*size/64,80*size/64,size);g.restore();return true
+ }
  // Normalize source sprites at the *physical* 2x scene resolution, maintaining
  // aspect ratio and stable bottom-center anchors. Ignore transparent RGB and
  // remove low-alpha halos from the handful of non-binary originals.
@@ -49,5 +75,5 @@ const SundanceSprites = (() => {
  }
  function npc(g,name,x,y,w,h){const c=npcCell(name,w*2,h*2);if(!c)return false;g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(x),Math.round(y),w,h);return true}
  function student(g,sport,n,motion,x,y,size=32){const im=students[sport+'-student-'+n+'-'+motion];if(!ready(im)||im.naturalWidth!==64||im.naturalHeight!==64)return false;g.imageSmoothingEnabled=false;g.drawImage(im,Math.round(x-size/2),Math.round(y-55*size/64),size,size);return true}
- return {blake,npc,student,composite,npcCell,visible,names,poses,npcBounds,layerRules,slotOrder,ready:()=>[...Object.values(layers),...Object.values(students),...Object.values(npcs)].every(ready)};
+ return {blake,kick,npc,student,composite,npcCell,visible,names,poses,npcBounds,layerRules,slotOrder,ready:()=>[...Object.values(layers),...Object.values(students),...Object.values(npcs)].every(ready)};
 })();

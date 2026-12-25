@@ -668,7 +668,7 @@ run("applyRunHealth(2);render()");assert.equal(run("document.querySelector('.hea
 walkTo('summitPatroller');assert.equal(run('dialogue[0]'),'You’re beat up. Head inside.');assert.equal(run('responses[0].label'),'Will do.');run('select()');assert.equal(run('patrolChatterStage'),0);
 run("openMenu();renderOverlay()");assert.match(overlay.innerHTML,/Health: 2 of 5/);assert.equal((overlay.innerHTML.match(/health-heart filled/g)||[]).length,2);
 run("cursor=mainItems.indexOf('Trick Log');select();renderOverlay()");
-assert.match(overlay.innerHTML,/TRICK LOG.*Learned 2.*Locked 10.*Best.*Ollie.*Nose Press/);
+assert.match(overlay.innerHTML,/TRICK LOG.*Learned 2.*Locked 13.*Best.*Ollie.*Nose Press/);
 assert.doesNotMatch(overlay.innerHTML,/Frontside 180|Tame Dog/);
 run("change('r');renderOverlay()");
 assert.match(overlay.innerHTML,/TRICK LOG.*Frontside 180.*Investigate rumors for Kasey.*Tame Dog.*Brett/);

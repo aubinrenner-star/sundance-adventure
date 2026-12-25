@@ -1,14 +1,19 @@
-## Build 320 — who hikes, and the whole crew on one run
+## Build 321 — who hikes, and the whole crew on one run
 - Only Cam hikes Mandan with Blake. Everyone else turns it down in their own words; Blake can go on alone and they return to their usual places.
 - A crew bigger than three spreads down the slope and steers around rocks and jumps instead of stacking up.
 
+## Build 320 — Jerry ski clinic and ski riding
+- Blake has a one-foot snowboard kick-push and coast cycle in mountain hubs, retaining equipped gear.
+- Three approved ski tricks: Spread Eagle, Mute Grab, and Ski 360. Meet Jerry in the Ski Shop, equip skis and ski boots, and successfully land twice to learn each. Native approved art and fast 360. Separate ski/board trick progression; Pipeline and terrain park skier support and native rear artwork. Preserves existing quests and finale.
+
 ## Build 319 — friends ride beside Blake
 - Friends on a run slide beside Blake instead of being hidden behind him.
-- The game no longer lists who is missing before the finale or hints where they are. Blake finds them himself.
+- No missing-person hints before the finale.
 
 ## Build 318 — contrarian crawl fixes, merged with Builds 314 to 317
 - The hike menu says skis must be carried or swapped for a splitboard. The hike base offers Roundup as a way down.
 - The final run works on skis and checks gear before the crew gathers.
+- With three or fewer people missing, the finale says where to find them.
 - Leave closes a replayed minigame instead of stopping on a dead end (thirteen games). Kelly has a line for no pass.
 - Ollie only talks about hot chocolate in the café.
 - Ski Utah replay: B Leave on the results records the score and leaves.

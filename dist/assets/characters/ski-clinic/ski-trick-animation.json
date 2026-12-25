@@ -1,0 +1,323 @@
+{
+  "scale": 2,
+  "cellSize": [
+    80,
+    72
+  ],
+  "anchor": [
+    40,
+    68
+  ],
+  "characters": {
+    "jerry": {
+      "front-spread": {
+        "rect": [
+          0,
+          0,
+          80,
+          72
+        ],
+        "bounds": [
+          14,
+          22,
+          53,
+          46
+        ]
+      },
+      "front-mute": {
+        "rect": [
+          80,
+          0,
+          80,
+          72
+        ],
+        "bounds": [
+          22,
+          23,
+          37,
+          45
+        ]
+      },
+      "rear-neutral": {
+        "rect": [
+          160,
+          0,
+          80,
+          72
+        ],
+        "bounds": [
+          25,
+          22,
+          30,
+          46
+        ]
+      },
+      "right": {
+        "rect": [
+          240,
+          0,
+          80,
+          72
+        ],
+        "bounds": [
+          24,
+          23,
+          33,
+          45
+        ]
+      },
+      "front-neutral": {
+        "rect": [
+          320,
+          0,
+          80,
+          72
+        ],
+        "bounds": [
+          24,
+          22,
+          32,
+          46
+        ]
+      },
+      "left": {
+        "rect": [
+          400,
+          0,
+          80,
+          72
+        ],
+        "bounds": [
+          23,
+          23,
+          34,
+          45
+        ]
+      },
+      "rear-crouch": {
+        "rect": [
+          480,
+          0,
+          80,
+          72
+        ],
+        "bounds": [
+          25,
+          22,
+          30,
+          46
+        ]
+      },
+      "rear-spread": {
+        "rect": [
+          560,
+          0,
+          80,
+          72
+        ],
+        "bounds": [
+          12,
+          23,
+          57,
+          45
+        ]
+      },
+      "rear-mute": {
+        "rect": [
+          640,
+          0,
+          80,
+          72
+        ],
+        "bounds": [
+          21,
+          23,
+          39,
+          45
+        ]
+      }
+    },
+    "blake": {
+      "front-spread": {
+        "rect": [
+          0,
+          72,
+          80,
+          72
+        ],
+        "bounds": [
+          13,
+          22,
+          54,
+          46
+        ]
+      },
+      "front-mute": {
+        "rect": [
+          80,
+          72,
+          80,
+          72
+        ],
+        "bounds": [
+          21,
+          23,
+          39,
+          45
+        ]
+      },
+      "rear-neutral": {
+        "rect": [
+          160,
+          72,
+          80,
+          72
+        ],
+        "bounds": [
+          25,
+          22,
+          30,
+          46
+        ]
+      },
+      "right": {
+        "rect": [
+          240,
+          72,
+          80,
+          72
+        ],
+        "bounds": [
+          24,
+          23,
+          33,
+          45
+        ]
+      },
+      "front-neutral": {
+        "rect": [
+          320,
+          72,
+          80,
+          72
+        ],
+        "bounds": [
+          24,
+          22,
+          32,
+          46
+        ]
+      },
+      "left": {
+        "rect": [
+          400,
+          72,
+          80,
+          72
+        ],
+        "bounds": [
+          23,
+          23,
+          34,
+          45
+        ]
+      },
+      "rear-crouch": {
+        "rect": [
+          480,
+          72,
+          80,
+          72
+        ],
+        "bounds": [
+          25,
+          22,
+          30,
+          46
+        ]
+      },
+      "rear-spread": {
+        "rect": [
+          560,
+          72,
+          80,
+          72
+        ],
+        "bounds": [
+          12,
+          22,
+          57,
+          46
+        ]
+      },
+      "rear-mute": {
+        "rect": [
+          640,
+          72,
+          80,
+          72
+        ],
+        "bounds": [
+          21,
+          22,
+          39,
+          46
+        ]
+      }
+    }
+  },
+  "animation": {
+    "spreadEagle": {
+      "front": [
+        "front-neutral",
+        "front-spread",
+        "front-neutral"
+      ],
+      "rear": [
+        "rear-crouch",
+        "rear-spread",
+        "rear-crouch",
+        "rear-neutral"
+      ]
+    },
+    "muteGrab": {
+      "front": [
+        "front-neutral",
+        "front-mute",
+        "front-neutral"
+      ],
+      "rear": [
+        "rear-crouch",
+        "rear-mute",
+        "rear-crouch",
+        "rear-neutral"
+      ]
+    },
+    "ski360": {
+      "front": [
+        "front-neutral",
+        "left",
+        "rear-neutral",
+        "right",
+        "front-neutral"
+      ],
+      "rear": [
+        "rear-neutral",
+        "right",
+        "front-neutral",
+        "left",
+        "rear-neutral"
+      ],
+      "durationMs": 600,
+      "frameMs": [
+        80,
+        130,
+        130,
+        130,
+        130
+      ]
+    },
+    "durationMs": 960,
+    "note": "Frames hold at apex, movement uses the same jump arc for front clinic and rear Terrain Park. The atlas is native physical 2x. Outfit layer integration is separate."
+  }
+}
