@@ -12,7 +12,7 @@ const route=JSON.parse(r('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35["bishops-bowl
 
 function setup(companionKelsie,extra={}){r('initialized=false;exitSent=false;paused=false;run=null;pipeSession=null;mode="set"');send(parent,{type:'sundance-run-init',runId:'kelsie-run',route,health:5,pipelineEnabled:true,companionKelsie,progress:{},...extra});r('start()')}
 setup(false);assert.equal(r('camCompanion'),null);
-setup(true);assert.ok(r('camCompanion'));assert.equal(r('kelsieRiding'),true);r('travelTo("bishop-bowl");run.y=110;run.x=80;run.speed=32;updateCamCompanion(5);drawCam(run.y)');assert.ok(draws.at(-1)[0].includes('kelsie-glide.png'));
+setup(true);assert.ok(r('camCompanion'));assert.equal(r('kelsieRiding'),true);r('travelTo("bishop-bowl");run.y=110;run.x=80;run.speed=32;updateCamCompanion(5);drawCam(run.y)');assert.ok(draws.at(-1)[0].includes('kelsie-ride.png'));
 // Crossing into the next section keeps Blake's line and the companion's place beside Blake.
 {const [blake,mate]=JSON.parse(r(`(()=>{const next=segment.next||segment.fork?.options?.[0]?.target||segments.find(q=>!run.visited.has(q.id)).id;run.y=segment.length;run.x=center(run.y)+15;updateCamCompanion(5);const side=()=>project(camCompanion.x,camCompanion.y,run.y).x-project(run.x,run.y,run.y).x,off=run.x-center(run.y),was=side();travelTo(next);return JSON.stringify([Math.abs(run.x-center(0)-off),Math.abs(side()-was)])})()`));assert.ok(blake<.01,'Blake is not pulled to the middle: '+blake);assert.ok(mate<=1.5,'companion does not jump: '+mate)}
 r('travelTo("pipeline-upper")');send(iframe.contentWindow,{type:'sundance-pipeline-ready'});assert.equal(nested.at(-1).companionKelsie,true);assert.equal(nested.at(-1).companionCam,false);assert.equal(nested.at(-1).companionBrett,false);
@@ -21,7 +21,7 @@ setup(true,{clinicMove:'ollie'});assert.equal(r('camCompanion'),null);setup(true
 const pc={},pn=new Map(),pm=[],cp={postMessage:m=>pm.push(m)},w={parent:cp,addEventListener:(k,h)=>pc[k]=h};const pe=id=>{if(!pn.has(id))pn.set(id,{getContext:()=>g,classList:{add(){},remove(){},toggle(){}}});return pn.get(id)};
 const ctx=vm.createContext({Pipeline:P,window:w,location:{origin,search:'?embedded=1'},URLSearchParams,document:{getElementById:pe,querySelectorAll:()=>[]},Image:ImageMock,localStorage:{getItem(){throw Error('forbidden')},setItem(){throw Error('forbidden')}},performance:{now:()=>0},requestAnimationFrame(){}});
 vm.runInContext(fs.readFileSync('dist/pipeline/game.js','utf8'),ctx);const q=s=>vm.runInContext(s,ctx),ps=(data,source=cp,o=origin)=>pc.message({data,source,origin:o});
-ps({type:'sundance-pipeline-init',companionKelsie:true,health:5,learned:[]});q('state.phase="ride";state.time=3');assert.equal(q('drawCamPipeline()'),true);assert.ok(draws.at(-1)[0].endsWith('kelsie-glide.png'));q('state.phase="finish"');assert.equal(q('drawCamPipeline()'),false);
+ps({type:'sundance-pipeline-init',companionKelsie:true,health:5,learned:[]});q('state.phase="ride";state.time=3');assert.equal(q('drawCamPipeline()'),true);assert.ok(draws.at(-1)[0].endsWith('kelsie-ride.png'));q('state.phase="finish"');assert.equal(q('drawCamPipeline()'),false);
 console.log('PASS Kelsie downhill art, Pipeline identity and render, post-Pipeline continuity, no clinic participation or duplicate Brett');
 
 const taskRoute=JSON.parse(r('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35["amys-ridge"])'));

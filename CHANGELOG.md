@@ -1,3 +1,15 @@
+## Build 331 — everyone brings their gear
+- Rob, Tom, Kasey and Kenzie ride their real snowboards, and Caleb his red skis and poles, on every run, in Pipeline and in the park. Caleb also wears them where he waits on snow. The drawn-on bars are gone.
+- The summit gathering before One More Run uses the same sharp riding art, gear on, facing Blake. The third rider follows behind Blake instead of hiding another rider.
+- Navajo is an ordinary trail with no extra choices until the whole crew is with Blake; then it is One More Run.
+- Kelsie rides her own board art on runs, in Pipeline and in the park, not the old low-detail one.
+- Ollie smiles clearly in Creekside, and finishing her outing is always enough to invite her along.
+- Once every quest is done, friends go straight to the invite. Leftover Targhee reactions (such as Aubin’s babysitter line) no longer appear while Blake gathers the crew.
+- After the race Rob goes home to his tailgate in the village lot. Caleb goes home to Jake’s Upper once the ride and Helicopter are done, so the kids really are with Uncle Caleb, and nobody stands on top of him.
+- Kenzie’s ride-along line is kinder.
+- The finale preview lets you collect everyone (Aubin and Ollie included), and no longer replays Tom’s Indy lesson, which belongs to the end of his quest.
+- The finale preview reads the player's own learned tricks (never writes the save).
+
 ## Build 330 — Midway post and fresh kick-push preview
 - Replace the Midway direction marker with the approved shared post: Stampede points right, Outlaw Trail left. Preserve both route interactions and every other sign.
 - Fresh crisp Blake kick keyframes, neutral face and whole rear leg push; the body-only atlas preserves the actual equipped board and binding layers.

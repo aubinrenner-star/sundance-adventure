@@ -32,7 +32,7 @@ assert.ok(followers.length>=3);assert.ok(followers.every(x=>x.valid));assert.equ
 r('village()');assert.ok(r('followerMotion.size')>=3);assert.ok(r("followerMotion.has('cam')"));
 for(const a of followers)for(const b of followers)if(a!==b)assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=11);
 assert.equal(r("crewRunIds({clinic:'ollie'}).length"),0);
-r("close();enter('raySummit',210,117);kenzieQuest.heard=[...KENZIE_IDS];");
+r("close();robQuestStage=3;robDeparted=true;enter('ticketApproach',262,331);kenzieQuest.heard=[...KENZIE_IDS];");
 const crewRob="("+areaList+").find(e=>e.type==='crew'&&e.who==='rob')";
 assert.equal(r("!!"+crewRob),true);assert.equal(r("("+areaList+").filter(e=>crewId(e)==='rob').length"),1);
 r("talk("+crewRob+",true)");choose('Talk / replay');assert.ok(choices().includes('Replay Race Rob'));r('close()');

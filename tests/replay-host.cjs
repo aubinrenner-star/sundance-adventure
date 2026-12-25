@@ -56,8 +56,8 @@ const want=(label)=>{if(!names().includes(label)&&names().includes('Talk / repla
 r("close();enter('handleTow',24,239);ollieWormStage=4;ollieCheckIn()");want('Replay Pizza / French Fries');
 r("close();enter('cafe',120,140);foundItems.aubinCardsGift=true;foundItems.aubinGinWon=true;bookState=2;aubinTalk()");want('Play Gin Rummy');
 r("close();rjDeparted=true;rjState=2;talk({type:'rj-mom',name:'RJ',x:126,y:147},true)");want('Replay Dig RJ Out');
-r("close();enter('raySummit',210,117);robTailgateState=3;robTalk()");want('Replay Race Rob');
-assert.equal(r("robWorldEntities([]).filter(e=>e.type==='rob-race').length"),1);
+r("close();robQuestStage=3;robDeparted=true;robTailgateState=3;enter('ticketApproach',262,331);robTalk()");want('Replay Race Rob');
+assert.equal(r("robWorldEntities([]).filter(e=>e.type==='rob-parking').length"),1);r("close();enter('raySummit',210,117)");assert.equal(r('robWorldEntities([]).length'),0,'Rob is home at his tailgate after the race');
 // A migrated complete Tom save receives Indy before the crew menu. Follow the actual NPC dialogue, then replay from his real location.
 r("close();enter('schoolApproach',352,112);tomQuest={stage:3,rode:true};delete foundItems.tomIndyTaught;talk({type:'tom',name:'Tom',x:361,y:112},true)");
 for(let i=0;i<15&&r("screen==='dialog'");i++)r('select()');
