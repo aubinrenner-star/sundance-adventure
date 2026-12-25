@@ -1,4 +1,4 @@
-# Trail length audit (Build 334) — report only
+# Trail length audit (Build 336) — report only
 
 Nothing in the trail data changed. Game lengths come from the live route data in `dist/assets/trail-routes-v35.js`. "Map" is the length of the same run as already traced from the printed 2017–18 resort map (`MAP_SHAPES`), in tracing pixels. That map is a tilted painting, so read the ratios as relative, not as a survey. The typical run in the game is about 3.5 game units per map pixel (middle half: 2.7 to 5.0).
 
