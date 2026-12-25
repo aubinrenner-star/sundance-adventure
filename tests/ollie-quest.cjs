@@ -27,5 +27,5 @@ r('close();openNamedSaves();saveNamedSlot("Ollie-test")');let saved=JSON.parse(J
 p=boot();r=p.run;assert.equal(r('ollieWormStage'),4);assert.equal(r('ollieCompanion'),true);
 r("close();launchDownhill('','stampede')");let downhill=frames.at(-1);p.msg('handleDownhillMessage',downhill,{type:'sundance-run-ready'});assert.equal(events.at(-1).m.companionOllie,true);
 // One high-scoring completed session independently meets the threshold.
-r("leaveDownhill();ollieWormStage=2;delete foundItems.ollieShadowStage;ollieRounds=0;ollieBest=0;ollieCompanion=false;saveProgress()");ride=launchRide();complete(ride,'complete',150);assert.equal(r('ollieWormStage'),3);assert.equal(r('ollieRounds'),1);
+r("leaveDownhill();delete foundItems.ollieAtMom;ollieWormStage=2;delete foundItems.ollieShadowStage;ollieRounds=0;ollieBest=0;ollieCompanion=false;saveProgress()");ride=launchRide();complete(ride,'complete',150);assert.equal(r('ollieWormStage'),3);assert.equal(r('ollieRounds'),1);
 console.log('PASS Ollie check-in independent, affordable one-time Wormie, both quest completion conditions, authenticated child and invalid/quit/repeated score rejection, reachability, fire animation, companion invitation/dismissal, named save and reload, downhill init');

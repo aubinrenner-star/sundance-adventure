@@ -42,3 +42,19 @@ console.log('PASS separate Ollie run and halfway quest, lift, authenticated midp
 r("close();delete foundItems.ollieTag;foundItems.ollieShadowStage=3;ollieCompanion=true;enter('raySummit',184,120);launchDownhill('','stampede',null,true);d=downhillSession;runMsg({type:'sundance-run-ready'});runMsg({type:'sundance-run-start'});runMsg({type:'sundance-ollie-halfway'})");choose('Keep riding');assert.equal(r('screen'),'downhill');assert.equal(r('d.paused'),false);r('leaveDownhill()');assert.equal(r('foundItems.ollieAtMom'),true);assert.equal(r('ollieCompanion'),false);assert.equal(r('ollieShadowStage()'),0);
 r("close();enter('cafe',85,148);ollieCheckIn()");assert.ok(labels().includes('Shadow Tag'));assert.ok(labels().includes('Come ride with me'));
 console.log('PASS decline halfway, abort run, no run completion, return to Mom and pending tag available.');
+// Any run with Ollie counts: every hub, stage 0/1, snowboard or skis, never only Ray’s Summit.
+let anyRuns=0;
+for(const [hub,trail] of [['midway','stampede'],['redsSummit','amys-ridge'],['redsSummit','bishops-bowl'],['flatheadUpper','grizzly-bowl'],['flatheadLower','sunnyside'],['jakesUpper','maverick'],['raySummit','navajo-green']])for(const stage of [0,1])for(const skis of [false,true]){
+ r("close();downhillSession=null;health=5;delete foundItems.ollieTag;delete foundItems.ollieAtMom;if("+stage+")foundItems.ollieShadowStage=1;else delete foundItems.ollieShadowStage;ollieCompanion=true;equipped.board="+!skis+";equipped.bindings="+!skis+";equipped.boots="+!skis+";equipped.ski_boots="+skis+";equipped.skis="+skis+";equipped.poles="+skis+";enter("+JSON.stringify(hub)+",184,120)");
+ if(!r("launchDownhill('',"+JSON.stringify(trail)+",null,true)&&!!downhillSession")){assert.ok(skis,hub+'/'+trail+' must launch on a snowboard');continue}anyRuns++;
+ const where=[hub,trail,stage,skis].join('/');
+ r("d=downhillSession;runMsg({type:'sundance-run-ready'});runMsg({type:'sundance-run-start'});runMsg({type:'sundance-ollie-halfway'})");assert.equal(r('foundItems.ollieTag'),1,where+' offers Shadow Tag');choose('Keep riding');
+ r("d.paid=true;d.finishLocation={...rayFinishLocation};leaveDownhill()");assert.equal(r('ollieShadowStage()'),4,where+' completes');assert.equal(r('ollieCompanion'),false);
+ assert.equal(r("ollieShadowRows().find(q=>q.title==='Do a Run with Ollie').status"),'Completed');
+}
+assert.ok(anyRuns>=16,'runs exercised: '+anyRuns);
+// Quitting any run sends Ollie to Mom at Creekside; collecting her there resumes the quest.
+r("close();downhillSession=null;equipped.skis=equipped.poles=equipped.ski_boots=false;equipped.boots=equipped.board=equipped.bindings=true;delete foundItems.ollieTag;foundItems.ollieShadowStage=1;ollieCompanion=true;enter('midway',184,120);launchDownhill('','stampede',null,true);d=downhillSession;runMsg({type:'sundance-run-ready'});runMsg({type:'sundance-run-start'});leaveDownhill()");assert.equal(r('ollieCompanion'),false);assert.equal(r('foundItems.ollieAtMom'),true);assert.match(r('dialogue[0]'),/find Mom/);
+assert.equal(boot().run('foundItems.ollieAtMom'),true,'saved');r("close();enter('cafe',85,148);close();ollieCheckIn()");choose('Come ride with me');assert.equal(r('ollieCompanion'),true);assert.equal(r('ollieShadowStage()'),1);assert.equal(r('ollieRunCounts()'),true);
+r("close();foundItems.ollieShadowStage=1;ollieCompanion=false");assert.equal(r('ollieRunCounts()'),false,'a run without Ollie never counts');
+console.log('PASS '+anyRuns+' runs with Ollie from every hub complete the quest and offer Shadow Tag.');
