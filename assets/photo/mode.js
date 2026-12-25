@@ -175,8 +175,8 @@ function create(host){
 
  /* ---------- finale slideshow ---------- */
  const SLIDE_MS=4500;
- async function slideshow(done){
-  begin('showload',{done});const mine=token,slides=[];
+ async function slideshow(done,before){
+  begin('showload',{done,before});const mine=token,slides=[];
   await document.fonts?.load?.('16px MonogramExtended').catch(()=>{});
   for(const r of rows()){const b=await store.get(r.id).catch(()=>null);if(!b)continue;if(!urls.has(r.id))urls.set(r.id,URL.createObjectURL(b));
    const im=await shotFor(r.id).catch(()=>null);if(im)slides.push({...r,print:C.print(im,r).toDataURL()})}
@@ -189,6 +189,12 @@ function create(host){
   if(st.stage!=='show')return;
   const i=st.i+d;if(i>=st.slides.length)return go('showend');
   st.i=Math.max(0,i);bump();autoplay()
+ }
+ // B walks back through the photos, then returns to the page the slideshow came from.
+ function showBack(){
+  if(st.stage==='showend'){go('show',{i:st.slides.length-1});return autoplay()}
+  if(st.stage==='show'&&st.i>0)return step(-1);
+  const before=st.before;if(!before)return finishShow();end();before();
  }
  function finishShow(){const done=st?.done;end();done?.()}
 
@@ -255,7 +261,7 @@ function create(host){
    case 'view':if(st.zoom){st.zoom=false;return bump()}go('album',{ready:false});return loadAlbum();
    case 'delete':case 'caption':return view(st.id);
    case 'saveall':case 'export':go('album',{ready:false});return loadAlbum();
-   case 'show':case 'showend':case 'showload':return finishShow();
+   case 'show':case 'showend':case 'showload':return showBack();
    /* raise, flash and develop: the shutter has fired, so there is nothing to cancel */
   }
  }
@@ -303,7 +309,7 @@ function create(host){
    case 'delete':return panel('DELETE PHOTO?','<p>'+esc(st.meta.place)+' · '+esc(C.subjectLine(st.meta))+'</p><p>It can’t be undone.</p>'+list());
    case 'saveall':return panel('SAVE ALL',list());
    case 'export':return panel('EXPORT ALBUM',list());
-   case 'show':{const r=st.slides[st.i];return '<div class="photo-stage photo-show" data-photo-key="a"><div class="photo-slide'+(st.i%2?' tilt':'')+'" data-slide="'+st.i+'"><img class="photo-crisp" src="'+r.print+'" alt="'+esc(r.place+': '+C.subjectLine(r))+'"></div><div class="photo-showbar">'+(st.i+1)+' / '+st.slides.length+' · A Next · B Skip</div></div>'}
+   case 'show':{const r=st.slides[st.i];return '<div class="photo-stage photo-show" data-photo-key="a"><div class="photo-slide'+(st.i%2?' tilt':'')+'" data-slide="'+st.i+'"><img class="photo-crisp" src="'+r.print+'" alt="'+esc(r.place+': '+C.subjectLine(r))+'"></div><div class="photo-showbar">'+(st.i+1)+' / '+st.slides.length+' · A Next · B Back</div></div>'}
    case 'showend':return '<div class="photo-stage photo-show"><div class="photo-slide"><b>ONE MORE RUN</b><small>'+rows().length+' of your own photos</small></div><div class="photo-row">'+options().map((o,i)=>button(o,i)).join('')+'</div></div>';
   }
   return ''
@@ -321,7 +327,7 @@ function create(host){
   get active(){return !!st},get stage(){return st?.stage||''},
   signature:()=>st?version:0,
   count:()=>options().length,
-  hint:()=>!st?'':st.stage==='aim'?'A Shutter · B Cancel':st.stage==='show'?'← → Photos · A Next · B Skip':st.stage==='print'?'← → Choose · A OK · B Back to play':'D-pad Choose · A OK · B Back',
+  hint:()=>!st?'':st.stage==='aim'?'A Shutter · B Cancel':st.stage==='show'?'A Next · B Back · MENU Skip':st.stage==='print'?'← → Choose · A OK · B Back to play':'D-pad Choose · A OK · B Back',
   mounted(overlay){
    crisp(overlay);
    const form=overlay.querySelector('.photo-caption');

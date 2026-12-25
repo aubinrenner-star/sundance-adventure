@@ -248,6 +248,7 @@ Testing status: engine behaviour is tested with generated tones in Node and desk
 | lift-midway | effects | LIFT-SFX-02 (sfx/LIFT-SFX-02_Lift-Arrive.mp3) | awaiting approval |
 | sun-dollar | effects | SUN-SFX-01 (sfx/SUN-SFX-01_Sun-Dollar.mp3) | awaiting approval |
 | camera-shutter | effects | PHOTO-SFX-01 (sfx/PHOTO-SFX-01_Shutter.wav) | awaiting approval |
+| polaroid-print | effects | PHOTO-SFX-02 (sfx/PHOTO-SFX-02_Print.mp3) | awaiting approval |
 | eat | effects | EAT-SFX-01 (sfx/EAT-SFX-01_Bite.mp3) | awaiting approval |
 | sip | effects | SIP-SFX-01 (sfx/SIP-SFX-01_Sip.mp3) | awaiting approval |
 | card | effects | CARD-SFX-01 (sfx/CARD-SFX-01_Card.mp3) | awaiting approval |
