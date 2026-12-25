@@ -38,3 +38,7 @@ The approved 13-character group portrait appears on the first credits page. Dott
 
 ## Build 284 — cinematic finale and legible icons
 Approved 26-page finale and 26 on-run dialogue beats, sunset, authentic on-snowboard/ski sprite crops, Dottie sled, group Polaroid and approved epilogue integrated. 36 separate gear/souvenir/underwear icon PNGs prevent adjacent-sheet bleed; 36px Bag icons, improved breakfast and white sleeve icons, stronger mogul contrast. Finale and save/legacy/offline/audio/shop regression checks passed; browser preview checked the ending and starting ride. All 83 user-supplied private audio files preserved; no commercial music in public Git. Save recovery and skier escape patches pending separate integration.
+
+
+## Build 285 — recovery and navigation
+User-approved Load Saved Game / New Game / Options title menu; active save, named saves, both autosaves and recovery backups accessible. Transactional malformed-save recovery, quota rollback, wall escape. Animated downhill lift rides (Ray's summit and Midway, Red's, Jake's, Flathead + Red's base return), no invented walking routes or skier teleport. Who's Missing finale readiness checklist. Approved Polaroid icon/name; full camera functionality still pending. Bounded iPod error retry, online recovery, explicit stop and repeat-off rest; current music and private 83 recordings unchanged. Browser verified actual QA save load, tests title-paths, save-recovery, lift-down, finale-cinematic, audio-engine, audio-280, legacy/offline and shop pass. No commercial audio in GitHub.

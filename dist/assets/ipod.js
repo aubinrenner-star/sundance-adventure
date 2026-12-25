@@ -51,7 +51,7 @@ function offerStore(track){
 function selectedStoreTrack(){return library().find(t=>t.id===top().arg)}
 function play(track,list){
  if(!ready())return;
- if(track.available===false){offerStore(track);return}
+ if(track.available===false&&!track.retry){offerStore(track);return}
  api().setPlaylist?.(list);
  if(api().playIpod?.(track.id)){stack=stack.filter(s=>s.id!=='now');push('now','Now Playing');nowMode='volume'}else message=NO_FILE;
 }
@@ -87,15 +87,15 @@ function rows(){
  if(s.id==='artists')return groups('artist',names(t=>[t.artist]));
  if(s.id==='albums')return groups('album',names(t=>[t.album]));
  if(s.id==='friends')return groups('friend',names(t=>t.friends||[]));
- if(s.id==='songs')return songsIn(s.arg).map(t=>({id:t.id,more:t.available===false,
-  label:(st.trackId===t.id&&st.playing?'♫ ':'')+((st.favorites||[]).includes(t.id)?'★ ':'')+(t.title||t.id)+(t.available===false?' (preview)':''),
+ if(s.id==='songs')return songsIn(s.arg).map(t=>({id:t.id,more:t.available===false&&!t.retry,
+  label:(st.trackId===t.id&&st.playing?'♫ ':'')+((st.favorites||[]).includes(t.id)?'★ ':'')+(t.title||t.id)+(t.retry?' (retry)':t.available===false?' (preview)':''),
   run:()=>play(t,s.arg)}));
  if(s.id==='settings')return [
   {label:'Shuffle',value:st.shuffle?'On':'Off',run:()=>api().setShuffle?.(!st.shuffle)},
   {label:'Repeat',value:{all:'Playlist',one:'Song'}[st.repeat]||'Off',run:()=>api().setRepeat?.({off:'all',all:'one',one:'off'}[st.repeat]||'all')},
   {label:'Clicker',value:st.clicker===false?'Off':'On',run:()=>api().setClicker?.(st.clicker===false)},
   {label:'Haptics',value:buzzOn?'On':'Off',run:()=>setBuzz(!buzzOn)},
-  {label:'Stop music',run:()=>api().stopIpod?.()}];
+  {label:'Stop music',run:()=>api().restIpod?api().restIpod():api().stopIpod?.()}];
  return [];
 }
 function nowTrack(){const st=status();return library().find(t=>t.id===(st.trackId||st.lastTrackId))}

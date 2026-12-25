@@ -83,6 +83,13 @@ A.scene('downhill');h.run();eq(h.playing(),['run']);A.playIpod('a');h.run();eq(h
 for(let i=0;i<30;i++){A.scene(i%2?'village':'downhill');h.run()}assert.equal(h.audios.length,made,'elements are reused, not created');
 A.setPreferences({ipodVolume:.25});h.run();assert.ok(h.gains.some(g=>Math.abs(g.gain.value-.25)<1e-9),'volume goes through Web Audio');
 console.log('PASS simulated iPhone element reuse and gain volume');
+// Three consecutive failures are bounded; installed tracks can retry without opening an external preview.
+h=harness({edit:m=>{for(const [i,id] of ['a','b','c'].entries())m.assets['song'+(i+1)].file='songs/'+id+'.mp3'}});A=h.A;h.tap();A.scene('village');A.setAutoIpod(true);A.setShuffle(false);A.setRepeat('all');A.playIpod('a');h.run();
+const bad=id=>{const m=h.audios.find(a=>!a.paused&&a.src.endsWith('/songs/'+id+'.mp3'));assert.ok(m,'active '+id);m.fire('error');h.run()};
+bad('a');assert.equal(A.ipodState().trackId,'a');bad('a');assert.equal(A.ipodState().trackId,'b');assert.equal(A.ipodState().lastTrackId,'b');assert.ok(A.library().find(t=>t.id==='a').retry);
+bad('b');bad('b');assert.equal(A.ipodState().trackId,'c');bad('c');bad('c');assert.equal(A.ipodState().trackId,null);assert.equal(A.autoIpod(),false);
+h.listeners.online();assert.ok(A.library().every(t=>t.available));assert.ok(A.playIpod('c'));h.run();A.setRepeat('off');h.audios.find(a=>!a.paused&&a.src.endsWith('/songs/c.mp3')).fire('ended');h.run();assert.equal(A.ipodState().trackId,null);assert.equal(A.autoIpod(),false);h.listeners.online();assert.equal(A.autoIpod(),false);assert.ok(A.playIpod('a'));
+console.log('PASS one retry, persisted next track, bounded failures, online recovery, and repeat-off rest');
 // Offline byte ranges in the service worker
 (async()=>{const sw=fs.readFileSync(path.join(dir,'../../sw.js'),'utf8');const fn=sw.slice(sw.indexOf('async function ranged'),sw.indexOf('async function offline'));
  const ranged=new Function('Response',fn+'return ranged')(Response),req=r=>({headers:new Headers(r?{range:r}:{})}),hit=()=>new Response(new Uint8Array([0,1,2,3,4,5]));

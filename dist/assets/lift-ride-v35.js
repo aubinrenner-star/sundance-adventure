@@ -87,6 +87,11 @@ const SundanceLiftRide = (() => {
     // Ground motion is continuous and the station freezes in the same place
     // on the last approach frame and first continuation frame.
     const t = clamp(elapsed / duration);
+    // Riding down is the uphill travel played backwards.
+    if (phase === 'rays-down') return elapsed < duration/2
+      ? phasePose('descend', elapsed*2, duration) : phasePose('descend-continue', elapsed*2-duration, duration);
+    if (phase === 'midway-down') return phasePose('descend-continue', elapsed, duration);
+    if (/^(reds|jakes|flathead)-down$/.test(phase)) return phasePose(phase.replace('-down','-up'), duration-Math.min(duration,elapsed), duration);
     // Named new lifts preserve the same open-frame rear seat. Start with the
     // lower terminal moving past the rider,
     // then approach the matching summit terminal. Arrival matches last frame.
@@ -368,8 +373,8 @@ const SundanceLiftRide = (() => {
     terrain(ctx, pose.worldMs, options.pathDrawer);
     decoratedPine(ctx,phase,elapsed,duration);
     // Skiers continue gliding downhill even while the landscape reverses.
-    const descending=phase.startsWith('descend')||phase.startsWith('return')||phase==='from-reds';
-    const skierMs=phase==='from-reds' ? (6*duration-pose.worldMs) : descending ? (4*duration-pose.worldMs) : pose.worldMs;
+    const descending=phase.startsWith('descend')||phase.startsWith('return')||phase==='from-reds'||phase.endsWith('-down');
+    const skierMs=pose.liftKind&&phase.endsWith('-down') ? (20*duration-pose.worldMs) : phase==='from-reds' ? (6*duration-pose.worldMs) : descending ? (4*duration-pose.worldMs) : pose.worldMs;
     students(ctx,skierMs,options.spriteRenderer);
     rect(ctx, '#243752', 79, 0, 2, 144);
     rect(ctx, '#69858e', 80, 0, 1, 144);
