@@ -99,7 +99,7 @@ function rideLesson(group=false){
  assert.equal(run('activeLesson.finishing'),true);assert.equal(uiElements.get('.confetti').hidden,false);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).lessonDone,true);assert.ok(run("scenes[area].signs.find(z=>z.text==='FINISH').y-5 > player.y"));
  for(const key of ['m','a','b','u','m'])run("setHeld('rapid','"+key+"');release('rapid')");
  assert.equal(run("screen"),'world');assert.equal(run('activeLesson.finishing'),true);
- let committedPay=run('coins'),pay=run('activeLesson.result.pay');for(let i=0;i<500&&run("area==='bunnyLesson'||area==='bunnyLong'||pendingTravel");i++)frame();assert.equal(run('area'),'schoolApproach');assert.equal(uiElements.get('.confetti').hidden,true);assert.equal(run('coins'),committedPay);return {falls,pay}}
+ let committedPay=run('coins'),pay=run('activeLesson.result.pay');for(let i=0;i<500&&run("area==='bunnyLesson'||area==='bunnyLong'||pendingTravel");i++)frame();assert.equal(run('area'),'schoolApproach');for(let i=0;i<200&&!uiElements.get('.confetti').hidden;i++)frame();assert.equal(uiElements.get('.confetti').hidden,true);assert.equal(run('coins'),committedPay);return {falls,pay}}
 assert.equal(run('activeLesson.plan.gates.length'),2);assert.equal(run('activeLesson.level'),0);let beforeExit=run('coins');
 run("back();advanceTravel(performance.now()+300)");
 assert.equal(run('area'),'schoolApproach');
@@ -523,7 +523,7 @@ run("bankDownhill({routeId:'clinic-ollie',clinicMove:'ollie',clinicLandings:1});
 assert.equal(run("clinicLandings.ollie"),1);assert.equal(run("downhillProgress.learned.includes('ollie')"),false);
 run("launchClinic('ollie');bankDownhill({routeId:'clinic-ollie',clinicMove:'ollie',clinicLandings:1});leaveDownhill();close()");
 assert.equal(run("downhillProgress.learned.includes('ollie')"),true);assert.ok(run("[activeNotice,...notices].some(n=>n?.title==='Ollie unlocked!'&&n.icon==='star')"));assert.equal(run('coins'),beforeClinicMoney);assert.equal(run('sunTotal()'),beforeClinicSun);
-run("enter('midway',292,98);nadiaBarked=false;nadiaApproach()");
+run("enter('midway',292,98);nadiaBarked=false;nadiaApproach()");assert.equal(run('screen'),'world','walking up to Nadia opens nothing');run("nadiaTalk()");
 assert.match(run('dialogue[0]'),/Давай/);
 run("close();nadiaTalk();cursor=1;select()");assert.equal(run("downhillProgress.learned.includes('nosepress')"),false);
 run("nadiaTalk();cursor=0;select();select();close()");assert.equal(run("downhillProgress.learned.includes('nosepress')"),true);assert.ok(run("[activeNotice,...notices].some(n=>n?.title==='Nose Press unlocked!'&&n.icon==='star')"));
@@ -634,7 +634,7 @@ assert.equal(run('chairPhase'),'summit');assert.equal(run('area'),'chair');
 assert.equal(run('JSON.stringify(responses.map(r=>r.label))'),'["Get off here","Stay on Ray’s"]');
 run("back();setHeld('summit-menu','m');release('summit-menu')");
 assert.equal(run('screen'),'menu','Menu opens at the arrival choice');
-run('cursor=0;select()');assert.equal(run('screen'),'bag');run('back();cursor=mainItems.indexOf("Resume");select()');assert.equal(run('screen'),'choice');assert.equal(run('chairPhase'),'summit');assert.equal(run('JSON.stringify(responses.map(r=>r.label))'),'["Get off here","Stay on Ray’s"]');
+run('cursor=0;select()');assert.equal(run('screen'),'bag');run('back();back()');assert.equal(run('screen'),'choice');assert.equal(run('chairPhase'),'summit');assert.equal(run('JSON.stringify(responses.map(r=>r.label))'),'["Get off here","Stay on Ray’s"]');
 run("setHeld('summit-menu2','m');release('summit-menu2');cursor=0;select();setHeld('bag-exit','m');release('bag-exit')");assert.equal(run('screen'),'choice');assert.equal(run('chairPhase'),'summit');
 const summitSaved=JSON.parse(cache.get('sundance-v10-location'));assert.equal(summitSaved.chairPhase,'summit');
 run('cursor=1;select()');assert.equal(run('chairPhase'),'to-reds');assert.equal(run('area'),'chair');

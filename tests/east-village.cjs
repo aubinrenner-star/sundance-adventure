@@ -39,7 +39,7 @@ walk(340,196);
 
 walk(400,200);r('move(1,0,16)');assert.equal(r('area'),'handleTow');assert.equal(r('valid(player.x,player.y)'),true);
 walk(20,239);r('move(-1,0,16)');assert.equal(r('area'),'schoolApproach');assert.equal(r('player.x'),392);
-walk(400,200);r('move(1,0,16)');assert.equal(r('area'),'handleTow');walk(96,240);r('move(0,1,16)');assert.equal(r('area'),'landmarks');assert.equal(r('player.x'),416);assert.equal(r('valid(player.x,player.y)'),true);walk(416,27);r('move(0,-1,12)');assert.equal(r('area'),'handleTow');assert.equal(r('player.y'),238);walk(20,239);r('move(-1,0,16)');assert.equal(r('area'),'schoolApproach');
+walk(400,200);r('move(1,0,16)');assert.equal(r('area'),'handleTow');walk(96,240);r('move(0,1,16)');assert.equal(r('area'),'handleTow','no East Village connection');walk(20,239);r('move(-1,0,16)');assert.equal(r('area'),'schoolApproach');
 walk(391,369);r('move(0,1,16)');assert.equal(r('area'),'landmarks');assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('scenes.landmarks.w'),480);
 for(const [x,y] of [[170,225],[250,310]])assert.equal(r('valid('+x+','+y+')'),true,'bridge walkable');
 assert.equal(r('valid(200,225)'),false,'river blocked');

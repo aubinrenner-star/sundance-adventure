@@ -55,6 +55,7 @@
   const LINES = { checkpoint: 'Checkpoint!', crack: 'CRACK! JUMP!', bounce: 'BOING!' };
 
   const sfx = (id) => window.SundanceAudio?.effect(id);
+  window.SundanceAudio?.scene('tom-goes-first');
   const SOUNDS = { jump: 'jump', double: 'trick-select', kick: 'jump', bounce: 'jump', land: 'land', crack: 'brake', checkpoint: 'game-round', lose: 'game-fail', win: 'game-success' };
   let session, run, mode, practice = false, levelIndex = 0, line = '', lineT = 0, acc = 0, last = 0, markup = '';
 

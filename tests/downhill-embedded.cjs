@@ -424,3 +424,16 @@ for(const button of ['a','b']){
  run('press('+JSON.stringify(button)+')');assert.equal(run('mode'),'ride');assert.equal(run('state.learned.length'),0);
 }
 console.log('PASS untouched first-time rider A and B start descent without opening locked trick library');
+// The Shadow Tag prompt is distance-based across a multi-segment route, not a summit trigger.
+run('initialized=false;exitSent=false;run=null;mode="set";paused=false;held.clear()');
+msg({type:'sundance-run-init',runId:'ollie-halfway',route:fixture,progress:trained,equipment:{},health:5,ollieTag:true});
+run('start();run.y=96;maybeFork(90,96,1000);chooseFork(0)');
+assert.equal(run('segment.id'),'left');
+const total=run('run.ollieRidden+ollieRunAhead(segment)');
+const half=Math.ceil(total/2)-run('run.ollieRidden');
+assert.ok(half>0);
+run('run.y='+String(half-1));assert.equal(run('maybeOllieHalfway()'),false);
+run('run.y='+String(half));assert.equal(run('maybeOllieHalfway()'),true);
+assert.equal(run('maybeOllieHalfway()'),false);
+assert.equal(events.filter(e=>e.type==='sundance-ollie-halfway'&&e.runId==='ollie-halfway').length,1);
+console.log('PASS once-only cross-segment halfway Shadow Tag trigger');

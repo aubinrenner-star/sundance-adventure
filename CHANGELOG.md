@@ -1,4 +1,6 @@
 # Change history
+- Build 273: simplified title and menu, safe load/recovery, Ollie outing and halfway Shadow Tag, route/shop/quest and Creekside corrections.
+- Build 272: missing minigame music hooks and offline asset precache.
 - Build 271: new animated title and playtest/audio/visual repairs; preserve original B behavior.
 - Build 270: migrated trick reward priorities for Tom and Kelsie.
 - Build 183: Carve Runner review uses canonical Game Boy frame, snow textures and actual game sprites; draft hazard pixels for art approval.

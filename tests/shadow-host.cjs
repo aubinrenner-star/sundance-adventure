@@ -12,33 +12,33 @@ function boot(path='index.html',search='',fail=null){
  vm.runInContext(code,ctx);
  return {run:s=>vm.runInContext(s,ctx),frame:()=>{time+=50;vm.runInContext('tick('+time+')',ctx)},overlay};
 }
+
 const p=boot(),r=p.run;
 const labels=()=>JSON.parse(r('JSON.stringify(responses.map(q=>q.label))'));
 function choose(label){for(let i=0;i<15&&!labels().includes(label)&&!labels().length;i++)r('select()');assert.ok(labels().includes(label),label+': '+labels());r('responses.find(q=>q.label==='+JSON.stringify(label)+').action()')}
 r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;equipped.board=true;equipped.bindings=true;equipped.boots=true;equipped.jacket=true;equipped.blackpants=true;saveGear();enter('handleTow',138,215);close();ollieWormStage=3");
 assert.equal(r("acceptOllieShadow()"),false);
-r("ollieWormStage=4;ollieCheckIn()");choose('No, maybe later');assert.equal(r('ollieShadowStage()'),0);
-r('ollieCheckIn()');choose('Yes, okay');assert.equal(r('ollieShadowStage()'),1);assert.equal(r('ollieCompanion'),true);
+r("ollieWormStage=4;ollieCheckIn()");choose('No, maybe later');assert.equal(r('ollieShadowStage()'),0);assert.equal(r('foundItems.ollieAtMom'),true);
+r("close();enter('cafe',85,148);close();ollieCheckIn()");choose('Come ride with me');assert.equal(r('ollieShadowStage()'),1);assert.equal(r('ollieCompanion'),true);
 r("close();enter('schoolApproach',344,105);wornPass='pass';equipped.pass=true;startRun('ray')");
 assert.equal(r('area'),'chair');assert.equal(r('chairCompanion.id'),'ollie');
-r("chairDisembark('raySummit',summitSpawn.x,summitSpawn.y)");
-assert.equal(r('ollieShadowStage()'),2);assert.ok(labels().includes('Yes, okay'));
+r("chairDisembark('raySummit',summitSpawn.x,summitSpawn.y)");assert.equal(r('ollieShadowStage()'),3);assert.equal(r('foundItems.ollieTag'),undefined);
+assert.ok(r("ollieShadowRows().some(q=>q.title==='Do a Run with Ollie'&&q.status==='Active')"));assert.ok(!r("ollieShadowRows().some(q=>q.title==='Shadow Tag')"));
+r("close();launchDownhill('','stampede',null,true);var d=downhillSession;function runMsg(m,source=d.frame.contentWindow,origin=location.origin){handleDownhillMessage({source,origin,data:{runId:d.id,...m}})};runMsg({type:'sundance-run-ready'});runMsg({type:'sundance-run-start'})");assert.equal(r('d.shadowOllie'),true);
+r("runMsg({type:'sundance-ollie-halfway'},{});runMsg({type:'sundance-ollie-halfway',runId:'wrong'})");assert.equal(r('foundItems.ollieTag'),undefined);
+r("runMsg({type:'sundance-ollie-halfway'})");assert.equal(r('foundItems.ollieTag'),1);assert.equal(r('d.paused'),true);assert.equal(r('d.frame.hidden'),true);
 choose('Yes, okay');assert.equal(r('replaySession.id'),'shadow-tag');assert.equal(r('replaySession.shadowQuest'),true);
 r("let tagMessages=[];replaySession.frame.contentWindow={postMessage:m=>tagMessages.push(m)};function tag(m,source=replaySession?.frame.contentWindow,origin=location.origin){return handleReplayMessage({source,origin,data:m})};tag({type:'shadowtag:ready'});");
 assert.equal(r('tagMessages[0].quest'),true);
-r("let res={type:'shadowtag:result',game:'shadow-tag',version:1,session:replaySession.shadowSession,status:'win',rounds:1,roundsWon:1};tag(res,{},location.origin)");assert.equal(r('ollieShadowStage()'),2);
-r("tag({...res,session:'fake'});tag({...res,roundsWon:0})");assert.equal(r('ollieShadowStage()'),2);
-r("tag({...res,status:'quit',roundsWon:0})");assert.equal(r('area'),'raySummit');assert.equal(r('ollieShadowStage()'),2);assert.equal(r('replaySession'),null);
-choose('Yes, okay');r("tag({type:'shadowtag:ready'});tag({...res,session:replaySession.shadowSession,status:'loss',roundsWon:0})");assert.equal(r('ollieShadowStage()'),4);assert.equal(r('area'),'schoolApproach');assert.equal(r('ollieCompanion'),false);
-r("close();enter('cafe',85,148);close();");assert.equal(r("ollieWorldEntities([]).filter(e=>e.type==='ollie-kid').length"),1);r('ollieCheckIn()');assert.ok(labels().includes('Play Pizza'));assert.ok(labels().includes('Shadow Tag'));
-choose('Shadow Tag');assert.equal(r('replaySession.shadowQuest'),false);r('leaveReplay()');assert.equal(r('area'),'cafe');assert.ok(labels().includes('Play Pizza'));
-choose('Play Pizza');assert.equal(r('replaySession.id'),'ollie-simon');r('leaveReplay()');
-assert.equal(r("replayGames().some(g=>g.id==='shadow-tag')"),true);
-r("saveProgress()");assert.equal(boot().run('ollieShadowStage()'),4);
-console.log('PASS Burn the Worm gate, accept/decline, real Ray’s chair with Ollie, summit handoff, authenticated result, quit retry, loss completes, Creekside replays and persistence.');
-// Ordinary descent path uses actual run session and terminal completion; no artificial reward.
-r("close();foundItems.ollieShadowStage=2;ollieCompanion=true;enter('raySummit',184,120);ollieShadowOffer()");choose('No, let’s just ride');assert.equal(r('ollieShadowStage()'),3);
-r("close();launchDownhill('','stampede',null,true)");assert.equal(r('downhillSession.shadowOllie'),true);
-r("downhillSession.paid=true;downhillSession.finishLocation={...rayFinishLocation};leaveDownhill()");
-assert.equal(r('ollieShadowStage()'),4);assert.equal(r('ollieCompanion'),false);assert.equal(r('area'),'schoolApproach');
-console.log('PASS normal descent completes on successful terminal only; special game not required.');
+r("let res={type:'shadowtag:result',game:'shadow-tag',version:1,session:replaySession.shadowSession,status:'win',rounds:1,roundsWon:1};tag(res,{});tag({...res,session:'fake'});tag({...res,roundsWon:0})");assert.equal(r('foundItems.ollieTag'),1);
+r("tag({...res,status:'quit',roundsWon:0})");assert.equal(r('screen'),'downhill');assert.equal(r('downhillSession===d'),true);assert.equal(r('d.paused'),false);assert.equal(r('foundItems.ollieTag'),1);assert.equal(r('replaySession'),null);
+r("runMsg({type:'sundance-ollie-halfway'})");assert.equal(r('screen'),'downhill','once only per run');
+r("d.paid=true;d.finishLocation={...rayFinishLocation};leaveDownhill()");assert.equal(r('ollieShadowStage()'),4);assert.equal(r('ollieCompanion'),false);assert.equal(r('area'),'schoolApproach');
+r("close();enter('cafe',85,148);close();ollieCheckIn()");assert.ok(labels().includes('Play Pizza'));assert.ok(labels().includes('Shadow Tag'));choose('Shadow Tag');assert.equal(r('replaySession.shadowQuest'),true);
+r("tag({type:'shadowtag:ready'});tag({...res,session:replaySession.shadowSession,status:'loss',roundsWon:0})");assert.equal(r('foundItems.ollieTag'),2);assert.equal(r('area'),'cafe');assert.equal(r('ollieShadowStage()'),4);
+choose('Shadow Tag');assert.equal(r('replaySession.shadowQuest'),false);r('leaveReplay()');assert.equal(r('area'),'cafe');choose('Play Pizza');r('leaveReplay()');
+assert.equal(r("replayGames().some(g=>g.id==='shadow-tag')"),true);r('saveProgress()');assert.equal(boot().run('foundItems.ollieTag'),2);
+console.log('PASS separate Ollie run and halfway quest, lift, authenticated midpoint, forged/stale result rejection, quit resumes the same run, later Creekside retry, separate quest completion and replay persistence.');
+r("close();delete foundItems.ollieTag;foundItems.ollieShadowStage=3;ollieCompanion=true;enter('raySummit',184,120);launchDownhill('','stampede',null,true);d=downhillSession;runMsg({type:'sundance-run-ready'});runMsg({type:'sundance-run-start'});runMsg({type:'sundance-ollie-halfway'})");choose('Keep riding');assert.equal(r('screen'),'downhill');assert.equal(r('d.paused'),false);r('leaveDownhill()');assert.equal(r('foundItems.ollieAtMom'),true);assert.equal(r('ollieCompanion'),false);assert.equal(r('ollieShadowStage()'),0);
+r("close();enter('cafe',85,148);ollieCheckIn()");assert.ok(labels().includes('Shadow Tag'));assert.ok(labels().includes('Come ride with me'));
+console.log('PASS decline halfway, abort run, no run completion, return to Mom and pending tag available.');

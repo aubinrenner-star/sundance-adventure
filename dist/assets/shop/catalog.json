@@ -705,7 +705,7 @@
       "name": "Worm",
       "displayLabel": "Worm",
       "equipmentSlot": null,
-      "description": "Keeps Ollie’s ski tips together · unlocks Handle Tow practice",
+      "description": "A stretchy connector that keeps little skiers’ tips together.",
       "buyCoins": 3,
       "sellable": false,
       "sellAtFullPriceBasis": null,

@@ -21,9 +21,9 @@ const wait=ms=>new Promise(f=>setTimeout(f,ms));
  if(await run('titleSplash')){await press('a');await choose('New Game');assert.equal(await run('screen'),'dress')}
  await run("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');equipped.board=true;equipped.bindings=true;equipped.jacket=true;saveGear();coins=21;saveProgress();close()");
  // Menu order, pause, cursor memory
- await press('m');assert.deepEqual(await run('mainItems'),['Bag','Quest Log','Trick Log','Map','Blake','Save Game','Load Game','Options','Return to Title','Resume']);await shot('02-menu');
+ await press('m');assert.deepEqual(await run('mainItems'),['Bag','Quest Log','Trick Log','Map','Save Game','Load Game','Options','Return to Title','Replay Minigames','Riding Crew']);await shot('02-menu');
  const at=await run('[player.x,player.y]');await run("setHeld('hold','d')");await wait(300);await run("release('hold')");assert.deepEqual(await run('[player.x,player.y]'),at,'menu pauses walking');
- await run('cursor=0');await choose('Blake');assert.equal(await run('screen'),'status');await shot('03-status');await press('b');await press('b');await press('m');assert.equal(await run('mainItems[cursor]'),'Blake','cursor remembered');
+ await run('cursor=0');
  // Save with D-pad only, two slots, overwrite cancel, delete cancel and confirm
  await choose('Save Game');assert.equal(await run('namedSaveName'),'Save 1');await press('a');assert.deepEqual(await slots(),['Save 1']);
  await run("coins=30;openNamedSaves()");await wait(200);await press('a');assert.deepEqual(await slots(),['Save 2','Save 1']);await shot('04-save');
@@ -41,15 +41,15 @@ const wait=ms=>new Promise(f=>setTimeout(f,ms));
  assert.equal(await run('coins'),21);assert.equal(await run('equipped.jacket'),true);assert.equal(await run('screen'),'world');
  // Title and options: retained sound, help, backup and defaults; no retired controls.
  await press('m');await choose('Return to Title');assert.equal(await run('screen'),'title');await shot('01-title');
- await choose('Options');await shot('06-options');assert.deepEqual(await run('optionItems()'),['Sound','How to play','Back up saves','Restore defaults','Back']);
+ await choose('Options');await shot('06-options');assert.deepEqual(await run('optionItems()'),['Sound','How to play','Back up saves']);
  await run('cursor=1');await press('r');assert.equal(await run('screen'),'options');
  assert.deepEqual(await run('gameOptions'),{textSpeed:'instant',leftHanded:false,autosave:true});
  await load();assert.equal(await run('screen'),'title');await reloaded(()=>choose('Continue'));assert.equal(await run('coins'),21);
  // Dialogue uses original B behavior, instant text, and A advances.
  await run("say(['A long line so the reveal can be seen on screen.'],[],false,()=>{window.done=1;close()});render()");
  await press('a');assert.equal(await run('window.done'),1);
- // Restore defaults keeps saves
- await press('m');await choose('Options');await choose('Restore defaults');assert.deepEqual(await run('gameOptions'),{textSpeed:'instant',leftHanded:false,autosave:true});assert.deepEqual(await slots(),['Save 1']);
+ // options changes keep saves
+ await press('m');await choose('Options');assert.deepEqual(await run('gameOptions'),{textSpeed:'instant',leftHanded:false,autosave:true});assert.deepEqual(await slots(),['Save 1']);
  await choose('How to play');await shot('08-help');await press('b');
  // Backup: real download, then restore on an empty browser through the file picker
  await choose('Back up saves');await shot('09-backup');

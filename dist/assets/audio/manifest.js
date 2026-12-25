@@ -257,6 +257,8 @@ root.SundanceAudioManifest={
   "avalanche":"GAME-MUSIC-01",
   "carve-painter":"GAME-MUSIC-02",
   "tom-tree":[],
+  "tom-goes-first":"GAME-MUSIC-02",
+  "shadow-tag":"GAME-MUSIC-09",
   "carve-runner":"GAME-MUSIC-03",
   "powder-pinball":"GAME-MUSIC-09",
  },

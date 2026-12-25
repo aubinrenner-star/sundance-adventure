@@ -2116,3 +2116,6 @@ function drawMountainHub(id){
   }
  }
 }
+
+// Flathead Upper shows no lift terminal.
+SUNDANCE_HUBS.flatheadUpper.art=SUNDANCE_HUBS.flatheadUpper.art.filter(a=>a.file!=='mountain-v50/open_return.png');

@@ -87,6 +87,7 @@ function brain(dt) {
   return [dx * pace, dy * pace, jump];
 }
 let tagHeard = { mode: 'title', it: 1 };
+window.SundanceAudio?.scene('shadow-tag');
 function tagSound() {
   const A = window.SundanceAudio;
   if (A) {
