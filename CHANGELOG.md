@@ -1,6 +1,10 @@
-## Build 321 — who hikes, and the whole crew on one run
+## Build 322 — who hikes, and the whole crew on one run
 - Only Cam hikes Mandan with Blake. Everyone else turns it down in their own words; Blake can go on alone and they return to their usual places.
 - A crew bigger than three spreads down the slope and steers around rocks and jumps instead of stacking up.
+
+## Build 321 — Aubin quest order and safe gear resale
+- Return Aubin’s book before her ID, Owl Bar invitation, card gift and Gin Rummy. Existing quest rewards and owned items remain saved.
+- Selling or trading the only complete owned riding setup is blocked; old rental returns clearly show the fine.
 
 ## Build 320 — Jerry ski clinic and ski riding
 - Blake has a one-foot snowboard kick-push and coast cycle in mountain hubs, retaining equipped gear.

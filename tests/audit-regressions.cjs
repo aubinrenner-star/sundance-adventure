@@ -34,6 +34,7 @@ cache.clear();
 const shop=boot().run;
 shop("gotReady=true;saveFlag('sundance-v10-ready');coins=30;equipped.board=true;saveGear();enter('rentals',128,128);saveProgress()");
 function inspect(mode,id){
+ shop('wouldStrand=()=>false'); // this test sells every piece; the last-ride guard has its own test
  shop("openBrowse('"+mode+"');cursor=browseList().findIndex(x=>x.id==='"+id+"')");
  assert.ok(shop('cursor')>=0,id);
  shop('select();select()');

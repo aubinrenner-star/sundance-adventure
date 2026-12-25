@@ -6,7 +6,7 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
  const c=vm.createContext({document:doc,localStorage:{getItem:k=>cache.get(k)||null,setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k),get length(){return cache.size},key:i=>[...cache.keys()][i]},requestAnimationFrame:noop,navigator:{},performance:{now:()=>1000},location:{origin,search:'',pathname:'/index.html'},console});vm.runInContext(source,c);return {run:s=>vm.runInContext(s,c),msg:(fn,frame,data,o=origin)=>{c.evt={source:frame?.contentWindow,origin:o,data};vm.runInContext(fn+'(evt)',c)}}}
 const G=require('../dist/gin-rummy/engine.js');
 let p=boot(),r=p.run;
-r("gotReady=true;coins=10;enter('giftInterior',119,111);close()");
+r("gotReady=true;bookState=2;coins=10;enter('giftInterior',119,111);close()");
 assert.equal(r('valid(119,111)'),true);
 assert.equal(r('nearest()?.type'),'aubinIdPickup');
 r("select()");assert.equal(r("inventory().filter(i=>i.id==='aubin-id').length"),1);
@@ -61,7 +61,7 @@ assert.ok(normal('bookState===2 && !foundItems.book && foundItems.aubinIdQuest &
 normal("select();close();aubinTalk()");
 assert.notEqual(normal("dialogue[0]"),normal('dialogueText("bookOffer.line.4")'));
 normal=boot().run;
-normal("enter('giftInterior',119,111);close();select();close();openGiftBrowse('gifts');cursor=browseList().findIndex(i=>i.id==='gift-playing-cards');select();select();select();select();select()");
+normal("gotReady=true;bookState=2;enter('giftInterior',119,111);close();select();close();openGiftBrowse('gifts');cursor=browseList().findIndex(i=>i.id==='gift-playing-cards');select();select();select();select();select()");
 assert.ok(normal("foundItems['aubin-id'] && purchased['gift-playing-cards'] && coins===5"));
 normal("close();enter('cafe',104,137);aubinTalk();for(let i=0;i<20&&!(screen==='choice'&&!dialogueMore());i++)select();select();select();select();for(let i=0;i<20&&(!responses.length||dialogueMore());i++)select();cursor=1;select()");
 assert.ok(normal("area==='cafe' && foundItems.aubinIdReturned && !foundItems.aubinOwlVisit"));
@@ -113,7 +113,7 @@ assert.equal(k('screen'),'world');assert.ok(k('ollieCompanion && !foundItems.oll
 // Aubin progresses independently through all three map segments, with a unique
 // sprite at her current location, not one at her old Creekside table and one at the pub.
 cache.clear();k=boot().run;
-k("gotReady=true;foundItems.aubinIdReturned=true;kidsCheck=2;rjState=2;ollieChecked=true;foundItems.kidsSentOff=true;foundItems.ollieCalebHandoff=true;enter('cafe',104,137);aubinInvite();select();saveProgress()");
+k("gotReady=true;bookState=2;foundItems.aubinIdReturned=true;kidsCheck=2;rjState=2;ollieChecked=true;foundItems.kidsSentOff=true;foundItems.ollieCalebHandoff=true;enter('cafe',104,137);aubinInvite();select();saveProgress()");
 assert.ok(k('foundItems.aubinOwlVisit'));
 const seen=new Set();
 for(let t=0;t<40;t++){
@@ -153,7 +153,7 @@ assert.equal(k("kidsLeaving.kids.map(x=>x.name).join()"),'Ollie,RJ');
 k("responses.find(x=>x.label==='Let’s go!').action()");assert.ok(k('aubinHasDeparted()'));
 k=boot().run;assert.ok(k('aubinHasDeparted()'));k("playSeconds=foundItems.aubinWalkAt+999;enter('owlInterior',150,124)");assert.equal(k("aubinEntities(entities).filter(x=>x.type==='aubin').length"),1);
 cache.clear();k=boot().run;
-k("gotReady=true;enter('cafe',104,137);kidsCheck=2;rjState=2;rjDeparted=true;ollieChecked=true;foundItems.aubinIdReturned=true;ollieWormStage=1;aubinInvite()");
+k("gotReady=true;enter('cafe',104,137);bookState=2;kidsCheck=2;rjState=2;rjDeparted=true;ollieChecked=true;foundItems.aubinIdReturned=true;ollieWormStage=1;aubinInvite()");
 assert.match(k('dialogue[0]'),/Handle Tow/);
 for(let i=0;i<30&&!k("responses.some(x=>x.label==='Let’s go!')");i++)k('select()');
 assert.ok(k('foundItems.ollieCalebHandoff&&foundItems.kidsSentOff&&!foundItems.ollieSentOff'));
