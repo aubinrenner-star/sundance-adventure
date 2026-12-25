@@ -916,7 +916,22 @@ function crewLane(i,lane,c){
  else if(Math.abs(blake-lane)>gap+4)r.side=0;else if(r.side)want=blake+r.side*gap;
  const now=performance.now(),dt=Math.max(0,Math.min(.1,(now-r.t)/1000));r.t=now;r.x+=(want-r.x)*(1-Math.exp(-dt*7));return r.x
 }
-function drawCrewRiders(sceneY){if(!run||!segment||!['ride','air','perform','fork','drop','cliff-fall'].includes(mode))return;if(finaleRide&&typeof FinaleRide!=='undefined'){FinaleRide.riders(sceneY);return}if(finaleRide){const formation=[[-33,-23],[0,-23],[33,-23],[-39,7],[39,7],[-33,38],[0,38],[33,38],[-33,69],[0,69],[33,69],[20,20]];for(let i=crewRiders.length-1;i>=0;i--){const id=crewRiders[i],[offset,d]=formation[i],y=run.y+d,c=project(center(Math.max(0,y)),y,sceneY),cx=Math.max(43,Math.min(117,c.x)),x=cx+offset+2*Math.sin(run.elapsed*1.6+i);drawCrewSprite(id,x,c.y,id==='dottie'?13:['rj','ollie'].includes(id)?15:18)}return}for(let i=crewRiders.length-1;i>=0;i--){const id=crewRiders[i],row=Math.floor(i/3),y=run.y-6-row*12,c=center(Math.max(0,y)),side=[-29,29,0][i%3],x=Math.max(20,Math.min(140,c+crewLane(i,side,c)+4*Math.sin(run.elapsed*1.7+i*1.9))),p=hopCliff(project(x,y,sceneY),y);drawCrewSprite(id,p.x,p.y,Math.max(10,(['rj','ollie'].includes(id)?19:25)-row*2))}}
+// A crew bigger than three spreads down the slope ahead of Blake: [lane, distance ahead].
+const CREW_AHEAD=[[-34,26],[33,30],[-11,42],[13,50],[-33,58],[35,64],[-8,74],[19,82]];
+function crewAhead(sceneY,place){
+ for(let i=crewRiders.length-1;i>=3;i--){
+  const id=crewRiders[i],[lane,d]=CREW_AHEAD[(i-3)%CREW_AHEAD.length],y=run.y+d,c=center(Math.max(0,y)),kid=['rj','ollie'].includes(id);
+  const all=run.crewSpread||(run.crewSpread={}),r=all[i]||(all[i]={x:lane,t:performance.now()});
+  // They steer around rocks, trees and jumps, so nobody covers one Blake needs to see.
+  let want=lane+5*Math.sin(run.elapsed*1.2+i*1.7);
+  for(const h of HAZARDS)if(h.y>y-26&&h.y<y+30&&Math.abs(h.x-c-want)<h.r+12)want=h.x-c+(h.x-c>want||h.x-c>22?-1:1)*(h.r+12);
+  for(const f of FEATURES)if(f.y>y-20&&f.y<y+34){const q=center(f.y)+(f.offset||0)-c,room=(f.width||20)/2+9;if(Math.abs(q-want)<room)want=q+(q>want||q>16?-1:1)*room}
+  want=Math.max(-40,Math.min(40,want));
+  const now=performance.now(),dt=Math.max(0,Math.min(.1,(now-r.t)/1000));r.t=now;r.x+=(want-r.x)*(1-Math.exp(-dt*4));
+  const p=place(project(Math.max(20,Math.min(140,c+r.x)),y,sceneY),y);if(p.y<170)drawCrewSprite(id,p.x,p.y,kid?18:24)
+ }
+}
+function drawCrewRiders(sceneY){if(!run||!segment||!['ride','air','perform','fork','drop','cliff-fall'].includes(mode))return;if(finaleRide&&typeof FinaleRide!=='undefined'){FinaleRide.riders(sceneY);return}if(finaleRide){const formation=[[-33,-23],[0,-23],[33,-23],[-39,7],[39,7],[-33,38],[0,38],[33,38],[-33,69],[0,69],[33,69],[20,20]];for(let i=crewRiders.length-1;i>=0;i--){const id=crewRiders[i],[offset,d]=formation[i],y=run.y+d,c=project(center(Math.max(0,y)),y,sceneY),cx=Math.max(43,Math.min(117,c.x)),x=cx+offset+2*Math.sin(run.elapsed*1.6+i);drawCrewSprite(id,x,c.y,id==='dottie'?13:['rj','ollie'].includes(id)?15:18)}return}crewAhead(sceneY,hopCliff);for(let i=Math.min(3,crewRiders.length)-1;i>=0;i--){const id=crewRiders[i],row=0,y=run.y-6,c=center(Math.max(0,y)),side=[-29,29,0][i%3],x=Math.max(20,Math.min(140,c+crewLane(i,side,c)+4*Math.sin(run.elapsed*1.7+i*1.9))),p=hopCliff(project(x,y,sceneY),y);drawCrewSprite(id,p.x,p.y,Math.max(10,(['rj','ollie'].includes(id)?19:25)-row*2))}}
 function drawCam(sceneY){
  drawCrewRiders(sceneY);
  drawCalebRider(sceneY);

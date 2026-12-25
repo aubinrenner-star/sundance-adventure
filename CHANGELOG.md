@@ -1,3 +1,7 @@
+## Build 320 — who hikes, and the whole crew on one run
+- Only Cam hikes Mandan with Blake. Everyone else turns it down in their own words; Blake can go on alone and they return to their usual places.
+- A crew bigger than three spreads down the slope and steers around rocks and jumps instead of stacking up.
+
 ## Build 319 — friends ride beside Blake
 - Friends on a run slide beside Blake instead of being hidden behind him.
 - The game no longer lists who is missing before the finale or hints where they are. Blake finds them himself.
