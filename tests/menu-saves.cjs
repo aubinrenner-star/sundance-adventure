@@ -68,7 +68,7 @@ const wait=ms=>new Promise(f=>setTimeout(f,ms));
  assert.equal(await run("saveNamedSlot('Full')"),false);assert.match(await run('savesNotice'),/Could not save/);assert.equal(await run('writeAutosave()'),false);
  await run('Storage.prototype.setItem=window.__real;close()');
  // New game keeps manual saves
- await press('m');await choose('Return to Title');await choose('New Game');await reloaded(()=>choose('Start new game'));assert.equal(await run('coins'),0);assert.equal(await run('screen'),'dress');assert.deepEqual(await slots(),['Old']);
+ await press('m');await choose('Return to Title');if(await run('titleSplash'))await press('a');await choose('New Game');await reloaded(()=>choose('Start new game'));assert.equal(await run('coins'),0);assert.equal(await run('screen'),'dress');assert.deepEqual(await slots(),['Old']);
  assert.deepEqual(errors,[]);
  console.log('PASS menu, status, options, save slots, autosave, load, backup/restore, old save, storage failure, new game');
  await browser.close();server.close();
