@@ -178,8 +178,8 @@ function create(host){
  async function slideshow(done,before){
   begin('showload',{done,before});const mine=token,slides=[];
   await document.fonts?.load?.('16px MonogramExtended').catch(()=>{});
-  for(const r of rows()){const b=await store.get(r.id).catch(()=>null);if(!b)continue;if(!urls.has(r.id))urls.set(r.id,URL.createObjectURL(b));
-   const im=await shotFor(r.id).catch(()=>null);if(im)slides.push({...r,print:C.print(im,r).toDataURL()})}
+  for(const r of rows()){if(mine!==token||!st)return;try{const b=await store.get(r.id);if(mine!==token||!st)return;if(!b)continue;if(!urls.has(r.id))urls.set(r.id,URL.createObjectURL(b));
+   const im=await shotFor(r.id);if(mine!==token||!st)return;if(im)slides.push({...r,print:C.print(im,r).toDataURL()})}catch{/* An unreadable optional photo must not strand the ending. */}}
   if(mine!==token||!st)return;
   if(!slides.length)return finishShow();
   go('show',{slides,i:0});autoplay()

@@ -1,3 +1,10 @@
+## Build 328 — Finale polish regression audit
+- Preserve all Build 326 dialogue and credit wording, approved Polaroids, crew signature tricks and huddle SFX timing, plus the latest Build 327 crew-gathering flow.
+- Backward/late redraws do not re-flash or restart a photo animation; remove the redundant speech marker from the arrival scene as well.
+- Keep the longer family credits compact at small screen widths; do not truncate the dedication.
+- Skip unreadable player-album photos gracefully and guard in-flight loading when returning to the ending.
+- Added deterministic timing, navigation and album recovery regressions. Managed Chrome preview: all 27 ending pages rendered, family credit rows fit, B back and slideshow return worked; no in-game errors. Physical iPhone listening remains open.
+
 ## Build 327 — collecting the crew
 - One More Run now needs all eleven friends and family riding with Blake. The banner and Quest Log say to get everybody together, without naming who or where.
 - Whichever quest is last, everyone can be found and invited: Aubin no longer needs a Gin Rummy win first, and RJ cannot go missing if his goodbye was skipped.
