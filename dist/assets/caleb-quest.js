@@ -46,11 +46,12 @@ function calebWorldEntities(list){
 // Ski Utah students hanging out around Caleb. Scenery only: no talk, no collision.
 const calebStudents=typeof Image!=='undefined'?[['ski-kid1',-34,-5],['ski-kid2',30,-7],['ski-kid3',-19,-27],['ski-kid4',-3,-33]].map(([n,dx,dy])=>{const img=new Image();img.src='assets/world/'+n+'.png';return{img,dx,dy}}):[];
 function drawCalebStudents(p){for(const k of calebStudents){if(!readyImage(k.img))continue;const h=21,w=Math.round(h*k.img.naturalWidth/k.img.naturalHeight);ctx.imageSmoothingEnabled=false;ctx.drawImage(k.img,Math.round(p.x+k.dx-w/2),Math.round(p.y+k.dy-h),w,h)}}
-function drawCaleb(p){if(!readyImage(calebArt))return;if(area===CALEB_SPOT.area&&calebShift<3&&!calebRide)drawCalebStudents(p);const h=30,w=Math.round(h*calebArt.naturalWidth/calebArt.naturalHeight);ctx.imageSmoothingEnabled=false;const x=Math.round(p.x),y=Math.round(p.y);
- // Skis under his boots and a pole in each hand.
- ctx.fillStyle='#172c45';ctx.fillRect(x-9,y-3,7,5);ctx.fillRect(x+2,y-3,7,5);ctx.fillStyle='#2f7fb5';ctx.fillRect(x-8,y-2,5,3);ctx.fillRect(x+3,y-2,5,3);
- ctx.drawImage(calebArt,Math.round(p.x-w/2),Math.round(p.y-h),w,h);
- ctx.fillStyle='#172c45';for(const px of [x-11,x+10]){ctx.fillRect(px,y-14,1,15);ctx.fillRect(px-1,y-15,3,2);ctx.fillRect(px-1,y-1,3,1)}}
+function drawCaleb(p){if(!readyImage(calebArt))return;if(area===CALEB_SPOT.area&&calebShift<3&&!calebRide)drawCalebStudents(p);ctx.imageSmoothingEnabled=false;
+ // On snow he stands on his own red skis with both poles, the same art he uses when he follows Blake.
+ const ski=followerSideArt[FOLLOWER_NATIVE_ATLAS]||(followerSideArt[FOLLOWER_NATIVE_ATLAS]=Object.assign(new Image(),{src:FOLLOWER_NATIVE_ATLAS}));
+ const snow=area===CALEB_SPOT.area||followerOnSnow('caleb');
+ if(snow&&readyImage(ski)){const r=followerNativeRect('caleb-ski',0);ctx.drawImage(ski,r.x,r.y,r.w,r.h,Math.round(p.x*2)/2-r.anchor/2,Math.round(p.y*2)/2-r.h/2,r.w/2,r.h/2);return}
+ const h=30,w=Math.round(h*calebArt.naturalWidth/calebArt.naturalHeight);ctx.drawImage(calebArt,Math.round(p.x-w/2),Math.round(p.y-h),w,h)}
 
 // One page per click; choices only on the last page. B leaves at any point.
 function calebPages(lines,choices,done=close){const page=i=>{const last=i===lines.length-1;say([lines[i]],last?choices:[],false,last?(choices.length?null:done):()=>page(i+1),close)};page(0)}
