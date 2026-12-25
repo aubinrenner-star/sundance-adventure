@@ -20,8 +20,6 @@ r("responses.find(o=>o.label==='Ride Roundup down').action()");assert.equal(r('d
 // Returned skis come off and cannot be ridden.
 r("close();enter('rentals',104,120);returnOldRentals()");assert.equal(r('!!equipped.skis'),false);assert.equal(r('!!hasSkis()'),false);assert.ok(r('missingGear().length')>0);
 r("enter('flatheadUpper',192,144);launchDownhill('','juniors',null,true)");assert.equal(r('downhillSession'),null);
-// The finale names where the last few people are.
-assert.ok(JSON.parse(r('JSON.stringify(finaleWhereToLook())')).includes('Tom was last seen at Ray’s Summit.'));
 // Choosing Leave inside a replayed minigame closes it. Quest rounds ignore the message.
 r("close();screen='world';replaySession={id:'ollie-simon',frame:{contentWindow:{}},panel:{remove(){}},returnTo:close};screen='replay'");
 r("handleReplayMessage({source:{},origin:location.origin,data:{type:'sundance-replay-leave'}})");assert.equal(r('!!replaySession'),true,'only the open game may close itself');

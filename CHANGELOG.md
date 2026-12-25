@@ -1,7 +1,10 @@
+## Build 319 — friends ride beside Blake
+- Friends on a run slide beside Blake instead of being hidden behind him.
+- The game no longer lists who is missing before the finale or hints where they are. Blake finds them himself.
+
 ## Build 318 — contrarian crawl fixes, merged with Builds 314 to 317
 - The hike menu says skis must be carried or swapped for a splitboard. The hike base offers Roundup as a way down.
 - The final run works on skis and checks gear before the crew gathers.
-- With three or fewer people missing, the finale says where to find them.
 - Leave closes a replayed minigame instead of stopping on a dead end (thirteen games). Kelly has a line for no pass.
 - Ollie only talks about hot chocolate in the café.
 - Ski Utah replay: B Leave on the results records the score and leaves.
