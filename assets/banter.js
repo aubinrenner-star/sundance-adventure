@@ -206,6 +206,20 @@ const CREW_PAIRS=Object.freeze([
  ['kasey','kelsie',['Kasey: Pretty day, isn’t it?','Kelsie: It’s bright. I’m squinting. It’s a whole thing.']],
  ['cam','caleb',['Cam: So, these new splitboard bindings.','Caleb: Is this the short version?','Cam: There isn’t one.']]
 ]);
+// Only Cam hikes Mandan. Everyone else turns it down.
+const HIKE_NO=Object.freeze({
+ ollie:'Dad, my legs are too little.',
+ rj:'No way! That’s so far up.',
+ aubin:'Nope. I love you, but nope.',
+ tom:'I go first on the way down. Not up.',
+ kasey:'I’m not up for it. Be safe, okay?',
+ kenzie:'Walk uphill? On purpose? No.',
+ caleb:'Dude. Way too hard.',
+ rob:'One does not simply walk up Mandan.',
+ brett:'Hike? In this outfit? No, queen.',
+ kelsie:'I can’t. My boot’s already killing me.'
+});
+function crewHikeNo(id){return CREW_NAMES[id]+': '+banterWord('banter.hike.'+id,HIKE_NO[id])}
 function crewLine(id,kind){return CREW_NAMES[id]+': '+banterWord('banter.crew.'+id+'.'+kind,CREW_VOICE[id][kind])}
 // First check-in is the friend's own line; after that it takes turns with any group exchange.
 function crewTalkLines(id,ids){
