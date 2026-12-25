@@ -45,10 +45,10 @@ const CAPTION_ROOT='assets/characters/finale/captions/';
 const CREW_PHOTO='assets/characters/finale/sundance-crew-forever.png';
 const OVERLOOK_PHOTO='assets/characters/finale/sundance-forever.png';
 const images={};let cache={},blakeArt=null,blakeLook='';
-function preload(){for(const [id,src] of Object.entries(ART))if(!images[id]){const im=new Image();im.onload=()=>{cache={};refresh()};im.src=src;images[id]=im}}
+function preload(){for(const [id,src] of Object.entries(ART))if(!images[id]){const im=new Image();im.onload=()=>{cache={};people={};refresh()};im.src=src;images[id]=im}}
 function refresh(){if(typeof screen==='string'&&screen==='finale-credits'){previousKey='';render()}}
 function blake(){
- const look=JSON.stringify(gearLook(equipped));if(look!==blakeLook){blakeLook=look;blakeArt=null;cache={};FinaleArt.forget('blake@')}
+ const look=JSON.stringify(gearLook(equipped));if(look!==blakeLook){blakeLook=look;blakeArt=null;cache={};people={};FinaleArt.forget('blake@')}
  if(blakeArt)return blakeArt;
  const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext&&c.getContext('2d');if(!x)return null;x.imageSmoothingEnabled=false;
  try{if(!SundanceSprites.blake(x,'s-idle',gearLook(equipped),60,100,64))return null}catch{return null}
@@ -75,26 +75,38 @@ function backdrop(x){
  ridge([[0,70],[42,52],[88,70],[132,50],[176,66],[200,58]],'#4f4a78');
  ridge([[0,82],[50,74],[108,79],[158,72],[200,80]],'#c3bbdc');
 }
-// The scooch: everyone shuffles in toward Blake, then the shutter fires and the Polaroid drops.
-// Times are measured from the page turn, so a redraw picks up where the huddle was.
-const HUDDLE=1500,HUDDLE_SOUNDS=[[80,'split-stride'],[480,'split-stride'],[880,'split-stride'],[960,'outfit-cloth'],[HUDDLE,'camera-shutter'],[HUDDLE+220,'polaroid-print']];
+// The scooch starts on Kasey's line and carries on under the talking: a shuffle closer with every line,
+// all the way in by the last one. The photo page is then just one squeeze, the shutter and the Polaroid.
+// Times are measured from the page turn, so a redraw picks up where everyone was.
+const HUDDLE=700,STEP=900,HUDDLE_SOUNDS=[[60,'split-stride'],[320,'outfit-cloth'],[HUDDLE,'camera-shutter'],[HUDDLE+220,'polaroid-print']],STEP_SOUNDS=[[80,'split-stride'],[480,'split-stride']];
+const SNAP=PAGES.findIndex(p=>p.snap),CLOSER=PAGES.findIndex(p=>p.who==='kasey'&&/Closer/.test(p.line));
+const closeness=i=>i<CLOSER?0:i>=SNAP?1:(i-CLOSER+1)/(SNAP-CLOSER);
+const moving=i=>i>=CLOSER&&i<SNAP;
 let enteredAt=null,enteredPage=-1,forward=false,timers=[];
 function turn(page,dir,sound){
  timers.forEach(id=>clearTimeout(id));timers=[];enteredAt=performance.now();enteredPage=page;forward=dir>0;
- if(!PAGES[page]?.snap||!forward)return 0;
- if(typeof setTimeout==='function')timers=HUDDLE_SOUNDS.map(([ms,id])=>setTimeout(()=>sound?.(id),ms));
- return HUDDLE+700;
+ const snap=!!PAGES[page]?.snap;if(!forward||!snap&&!moving(page))return 0;
+ if(typeof setTimeout==='function')timers=(snap?HUDDLE_SOUNDS:STEP_SOUNDS).map(([ms,id])=>setTimeout(()=>sound?.(id),ms));
+ return snap?HUDDLE+700:0;
 }
-function huddle(gone){
+// One person as their own picture, shadow included, so they can walk. Whoever is talking hops up a little.
+let people={};
+function person(id,z,hop){
+ const key=[id,z.w,hop].join();if(people[key])return people[key];
+ const a=figure(id,z.art);if(!a)return null;const up=4*z.art,c=document.createElement('canvas');c.width=a.width;c.height=a.height+up+2*z.art;const x=c.getContext&&c.getContext('2d');if(!x)return null;
+ const wide=Math.round(a.width*.4);x.imageSmoothingEnabled=false;x.fillStyle='rgba(60,50,100,.35)';x.fillRect(Math.round(a.width/2)-wide,a.height+up-z.art,wide*2,3*z.art);x.drawImage(a,0,hop?0:up);
+ return people[key]={url:c.toDataURL(),w:c.width,h:a.height+up};
+}
+function crowd(who,from,to,gone,ms,squeeze){
  blake();const z=size(),c=document.createElement('canvas');c.width=z.w;c.height=z.h;const x=c.getContext&&c.getContext('2d');if(!x)return '';
  x.scale(z.unit,z.unit);backdrop(x);let bg='';try{bg=c.toDataURL()}catch{}
- const people=Object.keys(SPOT).sort((a,b)=>SPOT[a][1]-SPOT[b][1]).map((id,k)=>{
-  const a=figure(id,z.art);if(!a)return '';
-  const [cx,feet]=SPOT[id],dx=(SPOT.blake[0]-cx)*.32,lean=id==='blake'?0:Math.sign(dx)*Math.min(9,Math.abs(dx)*.35);
-  return '<img decoding="sync" alt="" src="'+a.toDataURL()+'" style="left:'+Math.round(cx*z.unit-a.width/2)/z.css+'px;top:'+Math.round(feet*z.unit-a.height)/z.css+'px;width:'+a.width/z.css+'px;--dx:'+(dx/2).toFixed(2)+'cqw;--lean:'+lean.toFixed(1)+'deg;animation-delay:'+(k%3*40-gone)+'ms">';
+ return '<img decoding="sync" class="fs-scene" alt="Everyone scooches in around Blake" src="'+bg+'">'+Object.keys(SPOT).sort((a,b)=>SPOT[a][1]-SPOT[b][1]).map((id,k)=>{
+  const a=person(id,z,who==='all'||who===id);if(!a)return '';
+  const [cx,feet]=SPOT[id],dx=(SPOT.blake[0]-10-cx)*.34,dy=feet<80?13:0,at=v=>[(dx*v/2).toFixed(2)+'cqw',(dy*v/2).toFixed(2)+'cqw'],[x0,y0]=at(from),[x1,y1]=at(to),lean=squeeze&&id!=='blake'?Math.sign(dx)*Math.min(7,Math.abs(dx)*.3):0;
+  return '<img decoding="sync" class="fs-person" alt="" src="'+a.url+'" style="left:'+Math.round(cx*z.unit-a.w/2)/z.css+'px;top:'+Math.round(feet*z.unit-a.h)/z.css+'px;width:'+a.w/z.css+'px;--x0:'+x0+';--y0:'+y0+';--x1:'+x1+';--y1:'+y1+';--lean:'+lean.toFixed(1)+'deg;transform:translate('+x1+','+y1+') rotate('+lean.toFixed(1)+'deg);'+(gone<ms+90?'animation:fs-scooch '+ms+'ms ease-in-out '+(k%3*40-gone)+'ms both':'')+'">';
  }).join('');
- return '<div class="fs-huddle" style="animation-delay:'+(HUDDLE-gone)+'ms"><img decoding="sync" class="fs-scene" alt="Everyone scooches in around Blake" src="'+bg+'">'+people+'</div>';
 }
+const huddle=gone=>'<div class="fs-huddle" style="animation-delay:'+(HUDDLE-gone)+'ms">'+crowd('',1,1.12,gone,HUDDLE-120,true)+'</div>';
 function picture(who){
  blake();const z=size(),key=[who,z.w,z.h].join();if(cache[key])return cache[key];
  const c=document.createElement('canvas');c.width=z.w;c.height=z.h;const x=c.getContext&&c.getContext('2d');if(!x)return '';
@@ -115,20 +127,21 @@ const snow='<div class="fs-snow">'+Array.from({length:26},(_,i)=>'<i style="left
 const CSS='<style>.fs{position:absolute;inset:0;overflow:hidden;background:#231d40;color:#fff4df;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:MonogramExtended,monospace;font-weight:400;line-height:1}'+
 '.fs .panel.dialogue{text-align:left;color:#243752}.fs img.fs-scene{image-rendering:pixelated;width:100%;height:100%;object-fit:cover;object-position:top;position:absolute;inset:0}'+
 '.fs-polaroid{width:86%;background:#fbf7ec;padding:3.5% 3.5% 0;box-shadow:0 6px 18px #0008;transform:rotate(-3deg);animation:fs-drop .9s ease-out;z-index:1}.fs-polaroid>img{display:block;width:100%}.fs-polaroid.fs-group>img{background:linear-gradient(#665787,#f4b477 62%,#b9b6d4 62%);image-rendering:pixelated;min-height:0;aspect-ratio:200/146;object-fit:contain}.fs-polaroid p{margin:0;padding:6px 0 9px;color:#33405a;font-size:clamp(17px,6.8cqw,28px)}.fs-polaroid .fs-caption{display:block;height:clamp(19px,8cqw,34px);width:auto;max-width:96%;object-fit:contain;margin:0 auto}'+
-'.fs-huddle{position:absolute;inset:0;overflow:hidden;z-index:2;animation:fs-hide 1ms linear forwards}.fs-huddle img:not(.fs-scene){position:absolute;height:auto;transform-origin:50% 100%;image-rendering:pixelated;animation:fs-scooch 1.3s ease-in-out both}'+
+'.fs-huddle{position:absolute;inset:0;overflow:hidden;z-index:2;animation:fs-hide 1ms linear forwards}.fs img.fs-person{position:absolute;height:auto;transform-origin:50% 100%;image-rendering:pixelated}'+
 '.fs-polaroid.fs-small{width:76%}.fs-flash{position:absolute;inset:0;background:#fff;pointer-events:none;animation:fs-flash .9s ease-out forwards;z-index:3}'+
 '.fs h3{margin:0 0 6px;font-weight:400;color:#ffc48f;letter-spacing:.06em;font-size:clamp(19px,8cqw,32px)}'+
 '.fs-rows{width:94%;display:grid;gap:3px}.fs-row{display:grid;grid-template-columns:14cqw 1fr;align-items:center;gap:7px;text-align:left;font-size:clamp(14px,5.3cqw,22px);animation:fs-rise .7s ease-out backwards}.fs-row b{display:block;font-weight:400;color:#ffe2a8}.fs-face{display:flex;align-items:center;justify-content:center;min-height:16cqw}.fs-face img{image-rendering:pixelated;flex:none}.fs-family{gap:2px}.fs-family .fs-row{font-size:clamp(13px,4.85cqw,20px);line-height:1.04}.fs-family .fs-face{min-height:14cqw}'+
 '.fs p.fs-big{margin:5px 8px;font-size:clamp(18px,7.4cqw,30px)}.fs-epi p{margin:8px 10px;font-size:clamp(17px,6.6cqw,27px);animation:fs-rise 1.6s ease-out backwards}.fs-epi p+p{animation-delay:1.1s}'+
 '.fs-snow{position:absolute;inset:0;pointer-events:none;z-index:0}.fs>h3,.fs>p,.fs-rows,.fs-epi{position:relative;z-index:1}.fs-snow i{position:absolute;top:-4px;width:3px;height:3px;background:#fff9;animation:fs-fall linear infinite}'+
-'@keyframes fs-hide{from,to{opacity:0}}@keyframes fs-scooch{0%{transform:none}14%{transform:translate(calc(var(--dx)*.17),-.9cqw)}28%,34%{transform:translate(calc(var(--dx)*.34),0)}46%{transform:translate(calc(var(--dx)*.5),-.9cqw) rotate(calc(var(--lean)*.4))}60%,66%{transform:translate(calc(var(--dx)*.67),0) rotate(calc(var(--lean)*.5))}80%{transform:translate(calc(var(--dx)*.85),-.9cqw) rotate(var(--lean))}100%{transform:translate(var(--dx),0) rotate(var(--lean))}}'+
+'@keyframes fs-hide{from,to{opacity:0}}@keyframes fs-scooch{0%{transform:translate(calc(var(--x0) + (var(--x1) - var(--x0))*0),calc(var(--y0) + (var(--y1) - var(--y0))*0)) rotate(calc(var(--lean)*0))}25%{transform:translate(calc(var(--x0) + (var(--x1) - var(--x0))*.25),calc(var(--y0) + (var(--y1) - var(--y0))*.25 - .9cqw)) rotate(calc(var(--lean)*.2))}48%{transform:translate(calc(var(--x0) + (var(--x1) - var(--x0))*.5),calc(var(--y0) + (var(--y1) - var(--y0))*.5)) rotate(calc(var(--lean)*.5))}73%{transform:translate(calc(var(--x0) + (var(--x1) - var(--x0))*.75),calc(var(--y0) + (var(--y1) - var(--y0))*.75 - .9cqw)) rotate(calc(var(--lean)*.8))}100%{transform:translate(calc(var(--x0) + (var(--x1) - var(--x0))*1),calc(var(--y0) + (var(--y1) - var(--y0))*1)) rotate(calc(var(--lean)*1))}}'+
 '@keyframes fs-fall{to{transform:translate(14px,105cqw)}}@keyframes fs-rise{from{opacity:0;transform:translateY(8px)}}@keyframes fs-drop{from{opacity:0;transform:translateY(-30px) rotate(6deg)}}@keyframes fs-flash{from{opacity:1}to{opacity:0}}'+
 '@media(prefers-reduced-motion:reduce){.fs *{animation:none!important}.fs-flash,.fs-snow,.fs-huddle{display:none}}</style>';
 function html(i){
  preload();const p=PAGES[Math.max(0,Math.min(PAGES.length-1,i))];
  let body='';const gone=enteredAt===null||enteredPage!==i||!forward?Infinity:Math.max(0,performance.now()-enteredAt),delay=p.snap?HUDDLE:0,flash=gone<delay+900&&!p.last,drop=gone<delay+900,offset=Math.round(delay-gone);
  const photoStyle=drop?' style="animation-delay:'+offset+'ms;animation-fill-mode:both"':' style="animation:none"';
- if(p.kind==='talk')body='<img class="fs-scene" alt="The whole crew at Ray’s Base" src="'+picture(p.who)+'">'+dialogueBox(NAMES[p.who],p.line);
+ if(p.kind==='talk'&&moving(i))body=crowd(p.who,closeness(i-1),closeness(i),Math.round(Math.min(gone,1e6)),STEP,false)+dialogueBox(NAMES[p.who],p.line);
+ else if(p.kind==='talk')body='<img class="fs-scene" alt="The whole crew at Ray’s Base" src="'+picture(p.who)+'">'+dialogueBox(NAMES[p.who],p.line);
  else if(p.kind==='photo')body=(p.snap&&gone<HUDDLE?huddle(Math.round(gone)):'')+(flash?'<div class="fs-flash" style="opacity:0;animation-delay:'+offset+'ms"></div>':'')+'<div class="fs-polaroid'+(p.last?' fs-small':'')+((p.group||p.snap||p.crew||p.family||p.overlook)?' fs-group':'')+'"'+photoStyle+'><img alt="'+(p.crew?'Blake and the Sundance staff in red pants':p.family?'Blake, Aubin and the kids playing in the snow':p.overlook?'Blake looking out from Bearclaw at sunset':'Everyone at Sundance')+'" src="'+(p.crew?CREW_PHOTO:p.family?FAMILY_PHOTO:p.overlook?OVERLOOK_PHOTO:GROUP_ART)+'"><p>'+(p.captionArt?'<img class="fs-caption" src="'+CAPTION_ROOT+p.captionArt+'.png" alt="'+p.caption+'">':p.caption)+'</p></div>'+(p.last?'<p class="fs-big">THE END?</p><p style="margin:0;font-size:clamp(16px,5.8cqw,23px)">The mountain is still yours.</p>':'');
  else if(p.kind==='epilogue')body='<div class="fs-epi">'+p.lines.map(l=>'<p>'+l+'</p>').join('')+'</div>';
  else body='<h3>'+p.title+'</h3>'+(p.sub?p.sub.split('|').map(s=>'<p class="fs-big">'+s+'</p>').join(''):'')+(p.rows.length?'<div class="fs-rows'+(p.title==='FAMILY'?' fs-family':'')+'">'+p.rows.map(([id,name,line],k)=>'<div class="fs-row" style="animation-delay:'+(k*.35)+'s">'+face(id,p.title==='FAMILY')+'<span><b>'+name+'</b>'+line+'</span></div>').join('')+'</div>':'');
