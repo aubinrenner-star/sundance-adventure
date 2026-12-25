@@ -173,7 +173,7 @@ const sundanceDialogueRows=Object.freeze({
   "inspectSunDollar.reply.1": "Add to Bag",
   "inspectSunDollar.reply.2": "Leave",
   "ridingCheck.line.1": "Hold up. You still need your {1}.",
-  "ridingCheck.line.2": "Swap gear at the Locker Yurt or the ski shop.",
+  "ridingCheck.line.2": "Check your Bag.",
   "ridingCheck.line.3": "Get a lift pass at the ticket office, or your staff pass at Ski School.",
   "startRun.line.1": "Ray’s Lift • Riding uphill.",
   "startRun.line.2": "A Skip ride",
