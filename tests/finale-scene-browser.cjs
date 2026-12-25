@@ -10,7 +10,7 @@ const root=path.join(__dirname,'..','dist'),types={'.html':'text/html','.js':'te
   await page.locator('#a').tap();await page.waitForTimeout(300);
   await page.evaluate(()=>{close();photoAlbum=[];foundItems.finaleComplete=true;enter('schoolApproach',344,105);openFinaleCredits()});
   const count=await page.evaluate(()=>FinaleScene.PAGES.length);
-  for(let i=0;i<count;i++){await page.waitForTimeout(700);
+  for(let i=0;i<count;i++){await page.waitForTimeout(i&&await page.evaluate(()=>!!FinaleScene.PAGES[finaleCreditPage].snap)?2300:700);
    assert.equal(await page.evaluate(()=>screen+':'+finaleCreditPage),'finale-credits:'+i);
    assert.equal(await page.locator('.fs').count(),1,'page '+i+' renders');
    assert.equal(await page.locator('.fs img').evaluateAll(a=>a.every(im=>im.complete&&im.naturalWidth>0)),true,'page '+i+' art');
@@ -22,6 +22,15 @@ const root=path.join(__dirname,'..','dist'),types={'.html':'text/html','.js':'te
   await page.locator('#b').tap();assert.equal(await page.evaluate(()=>finaleExitArmed),true);assert.equal(await page.evaluate(()=>screen),'finale-credits');
   await page.locator('#a').tap();assert.equal(await page.evaluate(()=>finaleExitArmed),false);assert.equal(await page.evaluate(()=>finaleCreditPage),0);
   await page.locator('#m').tap();await page.locator('#b').tap();assert.equal(await page.evaluate(()=>screen),'world');
+  // Scooch, shutter, print in order; B mid-huddle cancels the rest; B out of the player's own photos returns to the ending card.
+  const snap=await page.evaluate(()=>{window.heard=[];const old=audioFx;audioFx=id=>{heard.push(id);return old(id)};openFinaleCredits();finaleCreditPage=FinaleScene.PAGES.findIndex(q=>q.snap)-1;finaleTurned=0;previousKey='';return finaleCreditPage+1});
+  await page.locator('#a').tap();await page.waitForTimeout(400);assert.equal(await page.locator('.fs-huddle').count(),1);await page.waitForTimeout(1900);
+  assert.deepEqual(await page.evaluate(()=>heard),['split-stride','split-stride','split-stride','outfit-cloth','camera-shutter','polaroid-print']);
+  await page.locator('#b').tap();assert.equal(await page.evaluate(()=>finaleCreditPage),snap-1);await page.waitForTimeout(650);await page.locator('#a').tap();await page.waitForTimeout(250);await page.locator('#b').tap();
+  await page.evaluate(()=>{heard.length=0});await page.waitForTimeout(1900);assert.deepEqual(await page.evaluate(()=>heard),[]);assert.equal(await page.evaluate(()=>finaleCreditPage),snap-1);
+  await page.evaluate(async()=>{await seedPreviewPhotos();finaleCreditPage=FinaleScene.PAGES.length-1;finaleTurned=0;finaleHold=0;previousKey=''});await page.locator('#a').tap();
+  await page.waitForFunction(()=>screen==='photo'&&photoMode.stage==='show');await page.locator('#a').tap();await page.locator('#b').tap();assert.equal(await page.evaluate(()=>photoMode.stage),'show');
+  await page.locator('#b').tap();assert.equal(await page.evaluate(()=>screen+':'+finaleCreditPage),'finale-credits:'+(count-1));assert.equal(await page.locator('.fs').count(),1);
   assert.deepEqual(missing,[]);assert.deepEqual(errors,[]);console.log('finale scenes ok:',count,'pages');
  }finally{await browser.close();server.close()}
 })();

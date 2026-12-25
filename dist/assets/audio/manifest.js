@@ -32,6 +32,7 @@ root.SundanceAudioManifest={
       start:0,end:0,fadeIn:600,fadeOut:600,available:true,approved:false,notes:''}                */
  assets:{
   "PHOTO-SFX-01":{"file": "sfx/PHOTO-SFX-01_Shutter.wav", "title": "Camera shutter", "artist": "Original", "category": "effect", "loop": false, "volume":0.6, "approved": false},
+  "PHOTO-SFX-02":{"file": "sfx/PHOTO-SFX-02_Print.mp3", "title": "Polaroid print", "artist": "Original", "category": "effect", "loop": false, "volume":0.6, "approved": false},
  /* minigame-audio:start */
   "MINI-MUSIC-rental-shift":{"file": "mini/music/rental-shift.mp3", "title": "Sizes and Stacks", "artist": "Original", "category": "music", "loop": true, "approved": false},
   "MINI-MUSIC-ollie-simon":{"file": "mini/music/ollie-simon.mp3", "title": "Pizza, Then Fries", "artist": "Original", "category": "music", "loop": true, "approved": false},
@@ -610,6 +611,7 @@ root.SundanceAudioManifest={
   "lift-midway":"LIFT-SFX-02",
   "sun-dollar":"SUN-SFX-01",
   "camera-shutter":"PHOTO-SFX-01",
+  "polaroid-print":"PHOTO-SFX-02",
   "eat":"EAT-SFX-01","sip":"SIP-SFX-01","card":"CARD-SFX-01"
  },
  voiceEffects:['cliff-scream','carve-scream','far-east-scream'],

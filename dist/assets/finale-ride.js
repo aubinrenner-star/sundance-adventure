@@ -5,10 +5,10 @@
 const BEATS=[
  [.015,'aubin','I’m really here. Riding with you.'],
  [.05,'cam','Beacons on. Nobody rides alone. Ever.'],
- [.085,'brett','Look at us, queen. Historical sites.'],
+ [.085,'brett','Look at us, queen.'],
  [.12,'rob','Second breakfast tomorrow. All of us.'],
  [.155,'caleb','Rule one, dude. Never split the party.'],
- [.19,'kelsie','Nobody sideslipped it. It’s perfect.'],
+ [.19,'kelsie','Who has schoochleg?'],
  [.225,'kasey','It feels right with all of us here.'],
  [.26,'rj','Dad! Can we live here forever?'],
  [.295,'blake','Yeah, bud. We can live here.'],
@@ -17,17 +17,17 @@ const BEATS=[
  [.41,'tom','Every season after, too.'],
  [.455,'brett','Nobody gets a real job. Deal?'],
  [.49,'cam','Deal. I’ll check the snow every morning.'],
- [.525,'caleb','I’ll run rentals till I’m ninety.'],
+ [.525,'caleb','I’ll teach lessons till I’m 90.'],
  [.56,'rob','I’ll finally perfect the Balrog.'],
- [.595,'kelsie','I’ll groom it. You stay off it.'],
+ [.595,'kelsie','Remember to steer with your front foot!'],
  [.63,'kasey','I’ll make sure you all drink water.'],
- [.665,'kenzie','I’ll save us opening day.'],
+ [.665,'kenzie','I love you guys!'],
  [.70,'ollie','Is forever a really long time?'],
  [.735,'aubin','The longest. You’re stuck with us.'],
- [.78,'kasey','Go on, Tom. You go first.'],
- [.815,'tom','Nah. We go together.'],
- [.855,'aubin','Stay right here beside me, Blake.'],
- [.89,'blake','Where else would I ever go?'],
+ [.78,'kasey','So who’s bunking with who tonight?'],
+ [.815,'tom','Me, Kels, and Blake share a bed tonight.'],
+ [.855,'aubin','So, this snowboarding thing. Any tips?'],
+ [.89,'blake','Yeah. Stay right here beside me.'],
  [.93,'all','BEST FRIENDS FOREVER!']
 ];
 const NAMES={blake:'Blake',aubin:'Aubin',rj:'RJ',ollie:'Ollie',cam:'Cam',brett:'Brett',rob:'Rob',caleb:'Caleb',kelsie:'Kelsie',tom:'Tom',kasey:'Kasey',kenzie:'Kenzie',all:'Everyone'};
@@ -117,7 +117,6 @@ function riders(sceneY){
   g.fillStyle='rgba(255,255,255,.85)';
   for(let k=1;k<4;k++)g.fillRect(Math.round(r.x+Math.sin(t*(r.style==='sled'?3:9)+r.phase+k)*(r.style==='sled'?2:4)),Math.round(r.y+2-k*4),k<3?2:1,1);
   rider(r.id,r.x,r.y,h,r);
-  if(talking===r.id){g.fillStyle='#79273e';const mx=Math.round(r.x),my=Math.round(r.y-r.lift-h-8);g.fillRect(mx-2,my,5,2);g.fillRect(mx-1,my+2,3,2);g.fillRect(mx,my+4,1,1)}
  }
 }
 function panel(){

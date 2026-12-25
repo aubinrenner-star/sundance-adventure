@@ -1,3 +1,9 @@
+## Build 326 — finale polish
+- New ride lines and credits; Tom's "We go together" is said once, at the summit. The maroon speaker arrow is gone.
+- Everyone scooches in around Blake with snow-pant swishes, then the shutter and an original Polaroid print sound.
+- B steps back through the ending pages, Polaroids and the player's own photo slideshow. Only the first page offers to leave.
+- New last card: Merry Christmas Blake, 2026.
+
 ## Build 325 — Finale signature tricks, kick push and avalanche pack
 - The eight Sundance crew friends each perform their own approved trick, with native frames and staggered timings, during One More Run. No additional riders.
 - Blake’s real one-foot kick pushes and recovers with a forward lean; equipped gear remains visible.
