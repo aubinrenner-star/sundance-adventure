@@ -1,4 +1,5 @@
 # Change history
+- Build 312: Ollie, Cam, Brett, Kelsie and Caleb walk at a steady pace behind Blake; Blake and riding companions no longer snap sideways where trail sections join.
 - Build 311: riding friends glide behind Blake instead of hopping; the Ski Utah class stays on screen after a lift with a big crew; merged the crisp follower artwork (integration Build 306).
 - Build 310: the Ski Utah students glide behind Blake in town and on the slopes instead of shaking and jumping.
 - Build 309: a second open tab can no longer overwrite newer progress; it stops saving and offers to continue from the newer game.

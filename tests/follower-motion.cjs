@@ -50,3 +50,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  const png=canvas.toBuffer('image/png');if(process.env.MOTION_QA)fs.writeFileSync(process.env.MOTION_QA,png);
  console.log('PASS all 11 follower motion sets, Caleb ski-only, left/right, walk and snow cycles, stop/teleport/area resets, original PNG bounds/caching, hard alpha, native 2x atlas rendering');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+// Quest companions walk on a steady leash: never faster than Blake, never frozen once the leash is taut, however often it is asked.
+{const src=fs.readFileSync('dist/index.html','utf8'),i=src.indexOf('function leashBehind('),fn=src.slice(i,src.indexOf('function ollieWalking('));
+ const c={player:{x:0,y:0},valid:()=>true,Math};vm.createContext(c);vm.runInContext(fn,c);const f={x:-15,y:0};
+ for(let k=0;k<50;k++){const x=f.x;c.player.x+=1;c.f=f;vm.runInContext('leashBehind(f,15);leashBehind(f,15)',c);assert.ok(Math.abs(f.x-x-1)<1e-9)}
+ c.valid=(x,y)=>y<=0;c.player.y=20;c.player.x+=10;const x=f.x;vm.runInContext('leashBehind(f,15)',c);assert.ok(f.y<=0&&f.x>x,'slides along a wall');console.log('PASS quest companions keep a steady pace.')}
