@@ -9,7 +9,7 @@ const MOUNTAIN=['Timp is almost 11,750 feet. Second tallest in the Wasatch.',
 const HISTORY=['This used to be Timp Haven. The Stewarts got it going back in 1944.',
  'A contest picked the name Timp Haven. The winner got a season pass. Not bad.',
  'Redford bought the place in the late sixties and named it after the Sundance Kid.',
- 'The real Sundance Kid got his name from a town in Wyoming, after stealing a horse there.',
+ 'The real Sundance Kid got his name from a town in Wyoming.',
  'They filmed some of Jeremiah Johnson around here.'];
 const LIFTS=['The Navajo lift has been here since 1969.','Arrowhead came along in ’85.','Bishop’s Bowl is supposed to be Redford’s favorite run.'];
 const OWL=['This bar came all the way from Thermopolis, Wyoming.',
