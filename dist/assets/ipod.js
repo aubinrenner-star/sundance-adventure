@@ -4,6 +4,8 @@
 'use strict';
 const WHEEL_STEP=24; // degrees of thumb travel per menu step
 const NO_FILE='This recording isn’t available.';
+const stripLegacyLabel=value=>String(value??'').replace(/\s*(?:[\[(]\s*(?:load\s+)?preview\s*[\])]\s*|(?:\s|[-–—:])+(?:load\s+)?preview\s*)$/i,'').trim().replace(/^(?:load\s+)?preview$/i,'');
+const trackTitle=t=>stripLegacyLabel(t.title)||t.id;
 const time=n=>{n=Math.max(0,Math.floor(n||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
 let hooks=null,stack=[{id:'main',cursor:0}],nowMode='volume',message='';
 
@@ -50,7 +52,7 @@ function rows(){
  const st=status();
  if(s.id==='main')return [menu('All Songs','songs','All Songs','all'),{label:'Shuffle Songs',run:shuffleSongs},menu('Settings','settings'),
   ...(st.trackId||st.lastTrackId?[menu('Now Playing','now')]:[])];
- if(s.id==='songs')return library().map(t=>({id:t.id,label:(st.trackId===t.id&&st.playing?'♫ ':'')+(t.title||t.id),run:()=>play(t,'all')}));
+ if(s.id==='songs')return library().map(t=>({id:t.id,label:(st.trackId===t.id&&st.playing?'♫ ':'')+trackTitle(t),run:()=>play(t,'all')}));
  if(s.id==='settings')return [
   {label:'Shuffle',value:st.shuffle?'On':'Off',run:()=>api().setShuffle?.(!st.shuffle)},
   {label:'Repeat',value:{all:'All Songs',one:'Song'}[st.repeat]||'Off',run:()=>api().setRepeat?.({off:'all',all:'one',one:'off'}[st.repeat]||'all')},
@@ -110,7 +112,7 @@ function screenHtml(){
  if(s.id==='now'){
   const st=status(),t=nowTrack(),done=st.duration>0?Math.min(1,st.position/st.duration):0;
   if(!t)body='<div class="ipod-note">Nothing playing</div>';
-  else body='<div class="ipod-note">'+esc(t.title||t.id)+'<br>'+esc(t.artist||'')+(t.album?'<br>'+esc(t.album):'')+'</div>'+
+  else body='<div class="ipod-note">'+esc(trackTitle(t))+'<br>'+esc(stripLegacyLabel(t.artist))+(stripLegacyLabel(t.album)?'<br>'+esc(stripLegacyLabel(t.album)):'')+'</div>'+
    (nowMode==='volume'?'<div class="ipod-note">Volume '+Math.round(hooks.volume()*100)+'%</div><div class="ipod-bar"><i style="width:'+Math.round(hooks.volume()*100)+'%"></i></div>':
     '<div class="ipod-bar"><i style="width:'+Math.round(done*100)+'%"></i></div><div class="ipod-note">Turn to seek</div>')+
    '<div class="ipod-note">'+(st.interrupted?'Game moment':st.playing?'▶':'❚❚')+' '+time(st.position)+(st.duration>0?' &nbsp; -'+time(st.duration-st.position):'')+'</div>'+
