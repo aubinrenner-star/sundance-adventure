@@ -51,3 +51,5 @@ p.msg('handleRJMessage',frame,won);assert.equal(r("inventory().filter(i=>i.id===
 p.msg('handleRJMessage',frame,{type:'sundance-rj-complete',session,outcome:'rescued'});assert.equal(r('area'),'schoolApproach');assert.equal(r("Math.hypot(player.x-TOM_BASE.tom.x,player.y-TOM_BASE.tom.y)<24"),true);
 assert.equal(r("replayGames().some(g=>g.id==='tom-goes-first')"),true);
 console.log('PASS actual embedded Tom host: decline/quit, reject foreign/wrong/short result, reward+replay after five levels only, one-time reward, both at base.');
+// Tom lends his iPod for the day; he does not give it away.
+{const src=require('node:fs').readFileSync('dist/assets/tom-quest.js','utf8');require('node:assert/strict').match(src,/You can borrow it today/);require('node:assert/strict').match(src,/give it back later/);require('node:assert/strict').doesNotMatch(src,/iPod is yours|gave you the iPod/)}

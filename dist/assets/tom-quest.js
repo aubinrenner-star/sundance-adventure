@@ -1,6 +1,6 @@
 'use strict';
 // Tom's quest, "Lost iPod", leading into the five-level Tom Goes First. State (tomQuest) lives in the main save.
-// stage 0 not accepted · 1 find the iPod · 2 returned and gifted, ride with Tom · 3 complete.
+// stage 0 not accepted · 1 find the iPod · 2 returned and lent back for the day, ride with Tom · 3 complete.
 const TOM_TITLE='Lost iPod';
 const TOM_BASE=Object.freeze({area:'schoolApproach',tom:{x:361,y:112},blake:{x:352,y:112}});
 const freshTom=()=>({stage:0,rode:false});
@@ -52,8 +52,8 @@ function tomAccept(quiet){
 function tomReturn(){
  if(tomQuest.stage!==1||!ownsIpod()||!tomSave({stage:2}))return;
  const next=()=>tomRideOffer(['Tom: Let’s do a run together.','Tom: I’ll go first.']);
- const gift=()=>{queueNotice('Quest Updated: '+TOM_TITLE,'Ride with Tom. The iPod is yours.','lost-found/ipod-classic');next()};
- tomPages(['Tom: Thanks, man.','Tom: You know what? I’m actually|almost done for the day.','Tom: Do you want to hang on to it|so you can have some tunes|or something?'],[{label:'Seriously? Thanks.',action:gift},{label:'Nice. Appreciate it.',action:gift}]);
+ const gift=()=>{queueNotice('Quest Updated: '+TOM_TITLE,'Tom lent you his iPod for today.','lost-found/ipod-classic');next()};
+ tomPages(['Tom: Thanks, man.','Tom: You know what? I’m actually|almost done for the day.','Tom: You can borrow it today|so you’ve got tunes for your runs.','Tom: Just give it back later.'],[{label:'Seriously? Thanks.',action:gift},{label:'Nice. Appreciate it.',action:gift}]);
 }
 function tomRideOffer(lines){tomAsk(lines,[['Lead the way.',tomStartRace],['What could possibly go wrong?',tomStartRace],['Give me a minute.',()=>tomPages(['Tom: Sure. I’m not going anywhere.|Except first.'])]])}
 
@@ -112,5 +112,5 @@ function drawTomBoard(p){if(readyImage(tomBoardArt)){ctx.imageSmoothingEnabled=f
 function tomQuestRows(){
  const q=tomQuest;if(!q.stage)return [];const done=q.stage===3,has=q.stage>=2||ownsIpod();
  const checklist=[['Find Tom’s iPod.',has],['Return the iPod to Tom.',q.stage>=2],['Ride with Tom.',q.rode],['Complete Tom Goes First.',done]].map(([label,d])=>({label,done:!!(done||d)}));
- return [{giver:'Tom',title:TOM_TITLE,desc:done?'Tom gave you the iPod and a Jib Saw.':q.stage===2?'The iPod is yours. Ride with Tom.':has?'Return the iPod to Tom.':'Find Tom’s missing iPod.',requirement:done?'Five levels survived':q.stage===2?'Ride with Tom':'Pipeline or Terrain Park',reward:'Rossignol Jib Saw · Indy Grab',status:done?'Completed':'Active',checklist,columns:1,hint:''}];
+ return [{giver:'Tom',title:TOM_TITLE,desc:done?'Tom lent you his iPod and gave you a Jib Saw.':q.stage===2?'Tom lent you his iPod for today. Ride with Tom.':has?'Return the iPod to Tom.':'Find Tom’s missing iPod.',requirement:done?'Five levels survived':q.stage===2?'Ride with Tom':'Pipeline or Terrain Park',reward:'Rossignol Jib Saw · Indy Grab',status:done?'Completed':'Active',checklist,columns:1,hint:''}];
 }

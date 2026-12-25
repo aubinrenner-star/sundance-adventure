@@ -61,7 +61,7 @@ function calebTalk(){
  if(calebShift===1)return calebPages([CALEB_LINES.tell],[]);
  if(calebShift===2){const reward=SUNDANCE_ECONOMY.calebShiftReward;const before=coins;coins+=reward;if(!calebSave(3)){coins=before;return}ding('quest-complete');queueNotice('Quest Completed: Cover Caleb’s Shift','+'+reward+' coins','coin');return calebPages(CALEB_LINES.thanks,calebRunChoices())}
  if(calebRide?.phase==='completed'){if(foundItems.calebHelicopterTaught)return calebPages([calebRewardLine('greet','Nice run, Blake!'),calebRewardLine('after','How’s that Helicopter coming along?')],[]);return calebPages([calebRewardLine('greet','Nice run, Blake!'),calebRewardLine('offer','Let me teach you a trick.'),calebRewardLine('lesson','It’s a Helicopter. Arms out, one full spin.')],[{label:calebRewardLine('accept','Show me.'),action:teachCalebHelicopter},{label:calebRewardLine('later','Maybe later.'),action:close}]);}
- if(calebRide)return calebPages([calebRide.phase==='waiting'?'I’ll wait at '+CALEB_TRAILS[calebRide.trail].name+'.':'Let’s ride '+CALEB_TRAILS[calebRide.trail].name+'.'],[]);
+ if(calebRide)return calebPages(['Caleb: '+(calebRide.phase==='waiting'?'There you are! ':'')+'Let’s ride '+CALEB_TRAILS[calebRide.trail].name+'.'],[]);
  if(typeof banterChat==='function'&&banterChat('caleb',calebTalk))return;
  calebPages([CALEB_LINES.thanks[1]],calebRunChoices());
 }
