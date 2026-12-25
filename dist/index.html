@@ -910,7 +910,7 @@ function mixCoffee(){if(sneakBlocked())return;const back=()=>{screen='item';curs
 function enterOwl(){if(area!=='landmarks')return false;if(!foundItems.owlIdShown){owlBouncerTalk();return false}enter('owlInterior',128,178);owlCounterLatch=false;return true}
 function leaveOwl(){if(area!=='owlInterior')return false;const door=scenes.landmarks.entities.find(e=>e.type==='owl');enter('landmarks',door.x,door.y+13);player.facing='d';saveLocation();return true}
 let owlCounterLatch=false;
-function nearOwlCounter(){return area==='owlInterior'&&player.x>=105&&player.x<=235&&player.y<=103&&player.y>=83}
+function nearOwlCounter(){return area==='owlInterior'&&player.facing!=='d'&&player.x>=105&&player.x<=235&&player.y<=103&&player.y>=83}
 function enterDeli(){if(area!=='landmarks')return false;deliCounterLatch=false;enter('deliInterior',128,165);return true}
 function leaveDeli(){if(area!=='deliInterior')return false;const door=scenes.landmarks.entities.find(e=>e.type==='deli');enter('landmarks',door.x,door.y+13);player.facing='d';saveLocation();return true}
 let deliCounterLatch=false;
@@ -3393,7 +3393,7 @@ function talk(e,skipOutfit=false){if(e?.leaving)return;
  case 'board':boardOptions();break;
  }
 }
-const AUBIN_ROUTE=[['cafe',[[104,137],[104,156],[128,208]]],['schoolApproach',[[103,308],[271,344],[391,368]]],['landmarks',[[20,305],[172,229],[184,193],[156,189]]]],AUBIN_SPEED=28,AUBIN_BAR=Object.freeze({x:150,y:110});
+const AUBIN_ROUTE=[['cafe',[[104,137],[104,156],[128,208]]],['schoolApproach',[[103,308],[271,344],[391,368]]],['landmarks',[[20,305],[172,229],[184,193],[156,189]]]],AUBIN_SPEED=28,AUBIN_BAR=Object.freeze({x:135,y:110});
 // Time-based, so she keeps going while Blake is elsewhere. null once she has arrived.
 function aubinWalkPosition(){const start=foundItems.aubinWalkAt;if(!Number.isFinite(start))return null;let d=Math.max(0,playSeconds-start)*AUBIN_SPEED;for(const[place,points]of AUBIN_ROUTE)for(let i=1;i<points.length;i++){const[ax,ay]=points[i-1],[bx,by]=points[i],len=Math.hypot(bx-ax,by-ay);if(d<len)return{area:place,x:Math.round(ax+(bx-ax)*d/len),y:Math.round(ay+(by-ay)*d/len)};d-=len}return null}
 function aubinEntities(list){let out=list.filter(e=>e.type!=='aubinIdPickup'||!foundItems['aubin-id']&&!foundItems.aubinIdReturned);if(!foundItems.aubinOwlVisit)return out;out=out.filter(e=>e.type!=='aubin');const walk=aubinWalkPosition();if(walk?walk.area===area:area==='owlInterior')out=[...out,{type:'aubin',name:'Aubin',x:walk?walk.x:AUBIN_BAR.x,y:walk?walk.y:AUBIN_BAR.y}];return out}

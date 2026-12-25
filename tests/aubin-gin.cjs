@@ -153,3 +153,6 @@ k("responses.find(q=>q.label==='Let’s go!').action()");assert.ok(k('foundItems
 k("enter('jakesUpper',150,170);close()");assert.deepEqual(JSON.parse(k("JSON.stringify(ollieWorldEntities([]).map(e=>e.name))")),['Ollie']);assert.ok(k("ollieShadowRows()[0].desc.includes('Uncle Caleb')"));
 k("foundItems.ollieTag=1;ollieCheckIn()");assert.ok(k("responses.some(q=>q.label==='Shadow Tag')"),'pending Shadow Tag follows Ollie to Jake’s');
 console.log('PASS Aubin waits for both kids, who leave for Uncle Caleb before the Owl Bar.');
+// At the Owl Bar Aubin sits in her chair, and walking up from the bar side talks to her, not the bartender.
+cache.clear();k=boot().run;k("gotReady=true;foundItems.aubinIdReturned=true;foundItems.aubinOwlVisit=true;playSeconds=9999;foundItems.aubinWalkAt=0;enter('owlInterior',134,101);close();player.facing='d'");
+assert.equal(k('nearest()?.type'),'aubin');k("player.facing='u'");assert.equal(k('nearest()?.type'),'owlStaff');assert.ok(k('AUBIN_BAR.x<140'));
