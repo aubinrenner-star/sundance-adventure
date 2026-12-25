@@ -34,44 +34,50 @@ const SundanceSprites = (() => {
    const c=composite(key,eq);if(!c)return false;const a=poses[key].anchor;
    g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(anchorX-a[0]*size/64),Math.round(anchorY-a[1]*drawHeight/64),size,drawHeight);return true
  }
- const kickCache=new Map(),kickAtlas=load('assets/characters/walk/blake-kick-v4.png');
- // Real push keyframes: planted front boot, bent knee, whole rear leg pushes, then recovers.
- // The approved pose is fixed; the equipped gear colors and exact board/binding art are composited on top.
- function kick(g,eq,x,y,elapsed,facing,size=32){
-   const phase=elapsed>0?Math.floor(elapsed*1000/145)%4:0;
-   const riding=visible('snowboard-glide',eq),walking=visible('e-idle',eq),piece=(list,slot)=>list.find(n=>layerRules[n]?.slot===slot);
-   const board=piece(riding,'board'),binding=piece(riding,'bindings'),torso=piece(walking,'torso'),legs=piece(walking,'legs'),head=piece(walking,'helmet'),eyes=piece(walking,'goggles'),boots=piece(walking,'boots'),hands=piece(walking,'hands');
-   if(!board||!binding||!ready(layers[board])||!ready(layers[binding])||!ready(kickAtlas))return false;
-   const key=[phase,...walking,underwearId(eq),board,binding,globalThis.SundanceRentals?.lookKey()||''].join('|');
+ const kickCache=new Map(),kickAtlas=load('assets/characters/walk/blake-crew-motion.png');
+ // Approved side profile, two walking strides, push and glide. All gear is taken from the active outfit.
+ function crewMotion(g,eq,x,y,phase,facing,size=32,riding=false){
+   if(!['l','r'].includes(facing)||!ready(kickAtlas))return false;
+   const walk=visible('e-idle',eq),ride=visible('snowboard-glide',eq),piece=(list,slot)=>list.find(n=>layerRules[n]?.slot===slot);
+   const board=piece(ride,'board'),binding=piece(ride,'bindings'),torso=piece(walk,'torso'),legs=piece(walk,'legs'),head=piece(walk,'helmet'),eyes=piece(walk,'goggles'),boots=piece(walk,'boots'),hands=piece(walk,'hands');
+   // For partly dressed outfits, use the proper existing layered art rather than bake in clothing.
+   if(!torso||!legs||!boots||walk.some(n=>!ready(layers[n]))||riding&&(!board||!binding||!ready(layers[board])||!ready(layers[binding])))return false;
+   const variant=globalThis.SundanceRentals?.lookKey()||'',key=[phase,...walk,underwearId(eq),riding?board:'',riding?binding:'',variant].join('|');
    let c=kickCache.get(key);if(!c){
     c=document.createElement('canvas');c.width=c.height=72;const q=c.getContext('2d');q.imageSmoothingEnabled=false;
-    const frame=poses['snowboard-glide'],paint=n=>globalThis.SundanceRentals?.paint(Object.keys(names).find(id=>names[id]===n),layers[n])||layers[n];
-    // A fixed-length actual equipped board and both bindings remain in the same place in every frame.
-    q.drawImage(paint(board),...frame.rect,13,7,64,64);q.drawImage(paint(binding),...frame.rect,7,7,64,64);
+    const frame=poses['snowboard-glide'],side=poses['e-idle'],paint=n=>globalThis.SundanceRentals?.paint(Object.keys(names).find(id=>names[id]===n),layers[n])||layers[n];
+    if(riding){q.drawImage(paint(board),...frame.rect,4,8,64,64);q.drawImage(paint(binding),...frame.rect,4,8,64,64)}
     const body=document.createElement('canvas');body.width=body.height=72;const v=body.getContext('2d');v.imageSmoothingEnabled=false;v.drawImage(kickAtlas,phase*72,0,72,72,0,0,72,72);
     const pix=v.getImageData(0,0,72,72),d=pix.data;
-    const swatch=n=>{if(!n||!ready(layers[n]))return null;const a=document.createElement('canvas');a.width=a.height=64;const z=a.getContext('2d');z.drawImage(paint(n),...poses['e-idle'].rect,0,0,64,64);const p=z.getImageData(0,0,64,64).data,count=new Map();for(let i=0;i<p.length;i+=4){if(p[i+3]<128||Math.max(p[i],p[i+1],p[i+2])<38)continue;const k=[p[i],p[i+1],p[i+2]].join(',');count.set(k,(count.get(k)||0)+1)}return [...count].sort((a,b)=>b[1]-a[1])[0]?.[0].split(',').map(Number)||null};
-    const jacket=torso==='ski-swap-jacket'?null:swatch(torso)||[236,174,117],pants=legs==='staff-issued-reds'?null:swatch(legs)||[239,177,125],shoe=boots==='rental-retirees'?null:swatch(boots),mitten=hands==='lost-and-founds-gloves'?null:swatch(hands);
-    const waist=[39,39,38,39][phase],neck=[21,21,25,21][phase];
+    // Use the actual rendered outfit's color palette, including rental/brand variants.
+    const palette=n=>{if(!n||!ready(layers[n]))return [];const a=document.createElement('canvas');a.width=a.height=64;const z=a.getContext('2d');z.drawImage(paint(n),...side.rect,0,0,64,64);const p=z.getImageData(0,0,64,64).data,count=new Map();for(let i=0;i<p.length;i+=4){if(p[i+3]<128||Math.max(p[i],p[i+1],p[i+2])<40)continue;const k=[p[i],p[i+1],p[i+2]].join(',');count.set(k,(count.get(k)||0)+1)}return [...count].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k])=>k.split(',').map(Number))};
+    const jacket=palette(torso),pants=palette(legs),shoe=palette(boots),mitten=hands?palette(hands):[[226,169,119]],waist=[44,44,44,45,45][phase],neck=[28,28,28,30,30][phase];
+    const standard=torso==='ski-swap-jacket'&&!variant.includes('jacket:')&&!variant.includes('jacket_'),red=legs==='staff-issued-reds'&&!variant.includes('pants:'),choose=(colors,index=0)=>colors[index]||colors[0];
     for(let py=0;py<72;py++)for(let px=0;px<72;px++){
      const i=(py*72+px)*4;if(d[i+3]<128){d[i+3]=0;continue}d[i+3]=255;
-     const r=d[i],gg=d[i+1],b=d[i+2],lo=Math.min(r,gg,b),hi=Math.max(r,gg,b),cyan=gg>r+20&&b>r+20;
-     // The body-only atlas already excludes the board, preserving the complete free boot.
-     if((head||eyes)&&py<neck-1){d[i+3]=0;continue}
+     const r=d[i],gg=d[i+1],b=d[i+2],lo=Math.min(r,gg,b),hi=Math.max(r,gg,b),cyan=gg>r+20&&b>r+20,magenta=b>gg*1.18&&r>gg*1.2;
      let color=null,base=0;
-     if(jacket&&py>=neck-1&&py<waist&&(b>r*.9&&b>gg*1.08||cyan)&&hi>50){color=jacket;base=150}
-     if(pants&&py>=waist-2&&py<58&&r>gg*1.45&&r>b*1.4&&r>65){color=pants;base=210;if(!legs&&py<waist+5){color=underwearId(eq)==='gift-panties'?[175,65,100]:[55,74,118]}}
-     if(shoe&&py>=48&&py<65&&hi-lo<30&&hi>46&&hi<220){color=shoe;base=110}
-     if(mitten&&py>=27&&py<=waist&&hi-lo<22&&hi>40&&hi<155){color=mitten;base=85}
-     if(color){const f=Math.max(.62,Math.min(1.24,hi/base));for(let z=0;z<3;z++)d[i+z]=Math.min(255,Math.round(color[z]*f))}
+     if(!standard&&py>=neck-2&&py<waist+1&&(magenta||cyan)&&hi>50){color=choose(jacket,cyan?1:magenta&&r>160?2:0);base=150}
+     if(!red&&py>=waist-2&&py<58&&r>gg*1.45&&r>b*1.4&&r>65){color=choose(pants);base=220}
+     if(py>=waist+6&&hi-lo<35&&hi>45){color=choose(shoe,hi>190?2:0);base=hi>190?230:110}
+     if(py>=neck+5&&py<=waist+2&&b>=r&&gg>=r&&hi-lo<55&&hi>40&&hi<135){color=choose(mitten);base=87}
+     if(color){const f=Math.max(.72,Math.min(1.20,hi/base));for(let z=0;z<3;z++)d[i+z]=Math.min(255,Math.round(color[z]*f))}
     }
     v.putImageData(pix,0,0);q.drawImage(body,0,0);
-    // Preserve the actual outfit compositor's side-profile headwear; it follows the forward lean.
-    if(head||eyes){const face=composite('e-idle',eq);if(face){const hx=[29,31,36,32][phase],hy=[0,0,4,0][phase];q.drawImage(face,19,0,28,24,hx,hy,26,24)}}
-    if(kickCache.size>=96)kickCache.delete(kickCache.keys().next().value);kickCache.set(key,c);
+    // Use actual helmet and goggle layers without replacing the new face.
+    const hx=[22,23,24,20,23][phase],hy=[3,3,3,6,5][phase];
+    if(head)q.drawImage(paint(head),side.rect[0]+18,side.rect[1],30,20,hx,hy,30,20);
+    if(eyes)q.drawImage(paint(eyes),side.rect[0]+18,side.rect[1],30,24,hx,hy+5,30,24);
+    if(kickCache.size>=160)kickCache.delete(kickCache.keys().next().value);kickCache.set(key,c);
    }
-   g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(x),Math.round(y));if(facing==='l')g.scale(-1,1);
-   g.drawImage(c,-36*size/64,-64*size/64,72*size/64,72*size/64);g.restore();return true
+   g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(x*2)/2,Math.round(y*2)/2);if(facing==='l')g.scale(-1,1);
+   g.drawImage(c,-36*size/64,-63*size/64,72*size/64,72*size/64);g.restore();return true
+ }
+ function sideWalk(g,eq,x,y,step,facing,size=32){return crewMotion(g,eq,x,y,step===1?1:step===2?2:0,facing,size,false)}
+ function kick(g,eq,x,y,elapsed,facing,size=32){
+   if(!['l','r'].includes(facing))return false;
+   const phase=elapsed>0&&Math.floor(elapsed*1000)%700<230?3:4;
+   return crewMotion(g,eq,x,y,phase,facing,size,true)
  }
  // Normalize source sprites at the *physical* 2x scene resolution, maintaining
  // aspect ratio and stable bottom-center anchors. Ignore transparent RGB and
@@ -88,5 +94,5 @@ const SundanceSprites = (() => {
  }
  function npc(g,name,x,y,w,h){const c=npcCell(name,w*2,h*2);if(!c)return false;g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(x),Math.round(y),w,h);return true}
  function student(g,sport,n,motion,x,y,size=32){const im=students[sport+'-student-'+n+'-'+motion];if(!ready(im)||im.naturalWidth!==64||im.naturalHeight!==64)return false;g.imageSmoothingEnabled=false;g.drawImage(im,Math.round(x-size/2),Math.round(y-55*size/64),size,size);return true}
- return {blake,kick,npc,student,composite,npcCell,visible,names,poses,npcBounds,layerRules,slotOrder,ready:()=>[...Object.values(layers),...Object.values(students),...Object.values(npcs)].every(ready)};
+ return {blake,kick,sideWalk,npc,student,composite,npcCell,visible,names,poses,npcBounds,layerRules,slotOrder,ready:()=>[...Object.values(layers),...Object.values(students),...Object.values(npcs)].every(ready)};
 })();
