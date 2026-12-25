@@ -113,7 +113,7 @@ function riders(sceneY){
   return {id,x,y:c.y,lift,flip,turn,phase,style,performing};
  }).sort((a,b)=>a.y-b.y);
  for(const r of list){
-  const h=r.id==='dottie'?13:['rj','ollie'].includes(r.id)?17:r.id==='aubin'?23:21;
+  const h=r.id==='dottie'?17:['rj','ollie'].includes(r.id)?17:r.id==='aubin'?23:21;
   g.fillStyle='rgba(255,255,255,.85)';
   for(let k=1;k<4;k++)g.fillRect(Math.round(r.x+Math.sin(t*(r.style==='sled'?3:9)+r.phase+k)*(r.style==='sled'?2:4)),Math.round(r.y+2-k*4),k<3?2:1,1);
   rider(r.id,r.x,r.y,h,r);
@@ -145,7 +145,7 @@ const art={};
 function preload(){for(const [id,src] of Object.entries(RIDE_ART))if(!art[id]){art[id]=new Image();art[id].src=src}for(const m of SIGNATURES)if(!signatureArt[m.id]){const im=new Image();im.src='assets/characters/finale/tricks/'+m.id+'.png';signatureArt[m.id]=im}}
 function rider(id,x,y,h,move){
  const im=art[id];if(!im?.complete||!im.naturalWidth)return;
- const c=FinaleArt.fit(im,h*4);if(!c)return;
+ const c=FinaleArt.fit(im,h*4,undefined,id==='dottie');if(!c)return;
  const px=Math.round(x*4)/4,py=Math.round(y*4)/4,w=c.width/4,lift=move?.lift||0;
  g.fillStyle='rgba(60,60,110,.2)';g.fillRect(px-h*.3,py+.5,Math.max(h*.6,id==='dottie'?16:0),2);
  const sig=move?.performing, sheet=signatureArt[id];

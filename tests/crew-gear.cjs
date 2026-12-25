@@ -8,9 +8,12 @@ for(const f of ['downhill/game.js','pipeline/game.js','terrain-park/park.js']){
 }
 const page=read('index.html');
 assert.ok(!/Navajo normally/.test(page),'no "Ride Navajo normally" choice');
-const sign=page.slice(page.indexOf('function showSummitTrail(t){'),page.indexOf('\n}',page.indexOf('function showSummitTrail(t){'))+2);
+const part=n=>page.slice(page.indexOf('function '+n+'('),page.indexOf('\n}',page.indexOf('function '+n+'('))+2),sign=part('showSummitTrail'),trail=part('mountainTrail');
 const ran=(ready,crew)=>{const out=[];new Function('t','clear','finaleReady','FINALE_RIDERS','crewIds','finaleOffer','mountainWalk','mountainTrail',sign+';showSummitTrail(t)')({id:'navajo-green'},()=>{},()=>ready,['a','b'],()=>crew,()=>out.push('finale'),()=>out.push('walk'),()=>out.push('trail'));return out.join()};
-assert.equal(ran(false,['a','b']),'trail');assert.equal(ran(true,['a']),'trail');assert.equal(ran(true,['a','b']),'finale');
+assert.equal(ran(false,['a','b']),'trail');assert.equal(ran(true,['a','b']),'trail','Navajo is always an ordinary trail');
+const bear=(ready,crew,area='redsSummit',route='bear-claw')=>{const out=[];new Function('e','area','finaleReady','FINALE_RIDERS','crewIds','finaleOffer','SUNDANCE_TRAIL_ROUTES_V35','localTrailReplayOptions','close','say','runLabel','launchDownhill',trail+';mountainTrail(e)')({route},area,()=>ready,['a','b'],()=>crew,()=>out.push('finale'),{'bear-claw':{},'amys-ridge':{}},()=>[],()=>{},()=>out.push('trail'),()=>'',()=>{});return out.join()};
+assert.equal(bear(false,['a','b']),'trail');assert.equal(bear(true,['a']),'trail');assert.equal(bear(true,['a','b']),'finale');assert.equal(bear(true,['a','b'],'redsSummit','amys-ridge'),'trail');
+assert.match(part('drawSummitRider'),/followerNativeArt\(\)/,'the gathering loads its own gear art');
 const kenzie=read('assets/kenzie-quest.js'),intercept=kenzie.slice(kenzie.indexOf('function kenzieIntercept(e){'),kenzie.indexOf('\n}',kenzie.indexOf('function kenzieIntercept(e){'))+2);
 const trip=ready=>{const said=[];const r=new Function('foundItems','finaleReady','kenzieQuest','said',"let kenziePassThrough=false,kenziePending=null;const KENZIE_FRIENDS={aubin:{name:'Aubin',after:'Great.'}},kenzieFriendOf=()=>'aubin',kenzieSave=()=>true,kenziePages=l=>said.push(...l),kenzieNormalTalk=()=>{};"+intercept+";return kenzieIntercept({type:'aubin'})")({},()=>ready,{stage:2,heard:[],asked:[]},said);return [r,said.length]};
 assert.deepEqual(trip(false),[true,1]);assert.deepEqual(trip(true),[false,0]);

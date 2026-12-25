@@ -18,11 +18,13 @@ r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;wornPass='pass';sav
 assert.equal(r('finaleReady()'),true);
 assert.equal(r('finaleInviteNotice();foundItems.finaleInvited'),true);assert.equal(r('rjDeparted'),true,'a missed goodbye never hides RJ from the finale');
 assert.equal(r("knownQuests().find(q=>q.title==='One More Run').status"),'Active');
+r("close();kidsCheck=1;ollieChecked=false;enter('cafe',85,160);talk({type:'ollie-kid',x:85,y:148},true)");assert.equal(r('responses[0].label'),'Invite to ride','Ollie can be invited on the first talk');assert.equal(r('ollieChecked'),true,'and that talk is the check-in');r('close();kidsCheck=2;saveProgress()');
 r('openCrewMenu()');assert.equal(r("responses.some(q=>q.label==='One More Run')"),true);
 r("foundItems.crewIds=['rob','ollie']");assert.equal(r('finaleGathered()'),false);r('finaleRideOffer()');assert.match(r('dialogue.join(" ")'),/I want everybody here/);assert.equal(r('launchFinale()'),false,'the finale waits for everyone');r('foundItems.crewIds=FINALE_RIDERS.slice()');assert.equal(r('crewIds().length'),11,'all eleven can ride');assert.equal(r('finaleGathered()'),true);
 // Collecting Aubin with the kids already along: they can wait outside instead of leaving the crew.
 r("foundItems.owlIdShown=true;enter('landmarks',156,200);enterOwl()");assert.equal(r('area'),'landmarks');r("responses.find(q=>q.label==='Wait here, guys').action()");assert.match(r('dialogue.join(" ")'),/Wait right here/);r('close();walkIntoOwl()');assert.equal(r('area'),'owlInterior');assert.equal(r('crewIds().length'),11,'the kids stay in the crew');
 r("close();enter('raySummit',184,120)");
+r("close();enter('raySummit',210,117);finaleRideOffer()");assert.match(r('dialogue.join(" ")'),/Everybody meet at Bearclaw/);assert.equal(r('launchFinale()'),false);r("showSummitTrail(summitTrails.find(t=>t.id==='navajo-green'))");assert.match(r('dialogue.join(" ")'),/Navajo/);r("close();enter('redsSummit',205,150);mountainTrail({route:'bear-claw'})");assert.match(r('dialogue.join(" ")'),/One more run/);
 r('finaleRideOffer()');assert.equal(r("responses.some(q=>q.label==='Ride with everyone')"),true);
 assert.equal(r('launchFinale()'),true);
 assert.equal(r('downhillSession.route.id'),'one-more-run');
@@ -30,7 +32,7 @@ assert.equal(r("downhillSession.route.segments.every(x=>!x.hazards.length&&!x.fe
 assert.equal(r('FINALE_CREW.length'),12);
 const route=JSON.parse(r('JSON.stringify(downhillSession.route)'));
 const crew=JSON.parse(r('JSON.stringify(FINALE_CREW)'));
-r('leaveDownhill()');assert.equal(r('area'),'raySummit');assert.equal(r('!!foundItems.finaleComplete'),false);
+r('leaveDownhill()');assert.equal(r('area'),'redsSummit');assert.equal(r('!!foundItems.finaleComplete'),false);
 r('launchFinale();downhillSession.ready=true;beginDownhillGear(downhillSession)');
 assert.equal(r("bankFinale(downhillSession,{routeId:'stampede',stats:{terminalId:'rays-run'}})"),false);
 assert.equal(r("bankFinale(downhillSession,{routeId:'one-more-run',stats:{terminalId:'stampede-upper'}})"),false);
@@ -48,7 +50,7 @@ run("press('a')");
 for(let i=0;i<7500&&run('mode')!=='finish';i++){t+=50;if(run('mode')==='fork')run("press('a')");run('loop('+t+')')}
 assert.ok(drawn.length>0,'the sled is actually drawn in the finale RAF loop');assert.ok(drawn.every(a=>a[3]===13),'baby remains proportionally smaller');assert.equal(run('mode'),'finish');assert.equal(run('health'),4);assert.equal(run('run.coins'),0);assert.equal(run('run.penalties'),0);
 const result=events.find(e=>e.type==='sundance-run-complete').result;
-assert.deepEqual(result.stats.visited,['navajo-green-arrival','outlaw-upper-jakes','outlaw-shared','stampede-merge','stampede-main','lower-stampede','rays-run']);
+assert.deepEqual(result.stats.visited,['bear-claw-upper','bear-claw-top','bear-claw-shared','bear-claw-snow-junction','bear-claw-middle','bear-claw-before-split','bear-claw-split','bear-claw-inner','bear-claw-inner-lower','bear-claw-rejoin','last-chance','roundup-east-return','roundup-upper','roundup-merge','stampede-after-roundup','stampede-main','lower-stampede','rays-run']);
 assert.equal(result.coins,0);assert.equal(result.score,0);assert.equal(result.sunEligible,false);
 assert.ok(sounds.includes('run-one-more-run'));
 failWrites=true;assert.equal(r('bankFinale(downhillSession,'+JSON.stringify(result)+')'),false);assert.equal(r('!!foundItems.finaleComplete'),false);assert.equal(r('downhillSession.paid'),false);failWrites=false;

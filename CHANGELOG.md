@@ -1,3 +1,9 @@
+## Build 333 — the last run starts at Bearclaw
+- Everybody meets at Bearclaw (Red’s Summit). One More Run is Bear Claw all the way down to Ray’s Base, about two minutes at a slightly quicker cruise. Navajo is always an ordinary trail.
+- At the gathering everyone always has their board or skis, and Dottie is no longer hidden behind the name tag.
+- Dottie is drawn at her proper size, on her sled, at the gathering and on the last run.
+- Ollie offers “Invite to ride” the first time Blake talks to her, and that hello counts as checking in on her.
+
 ## Build 332 — scooch in while they talk
 - On Kasey’s “Get in, everybody. Closer!” the whole crew starts shuffling toward Blake, a little nearer with every line, while the talking goes on. After the last line there is one squeeze, then the shutter and the Polaroid.
 - B still steps back through every line; people stand where they were.
