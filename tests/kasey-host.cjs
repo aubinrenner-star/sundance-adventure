@@ -31,5 +31,14 @@ p.msg('handleRJMessage',snake,{type:'sundance-rj-complete',session,outcome:'resc
 r("bankDownhill({routeId:downhillSession.route.id,score:20,coins:0,sunEligible:false,stats:{terminalId:'rays-run',visited:['grizzly-bowl-after-junction','rays-run']}});leaveDownhill();close();enter('schoolApproach',240,180);saveLocation()");assert.equal(r('kaseyFollowers().length'),4);
 p=boot();r=p.run;assert.equal(r('kaseyQuest.kids'),'escort');r("enter('schoolApproach',240,180);close();kaseyFollowers();kaseyIntercept({type:'dani',name:'Dani'})");click('Are these yours?');first();assert.equal(r('kaseyQuest.kids'),'done');assert.equal(r('kaseyFollowers().length'),0);
 r("enter('flatheadLower',153,146);close();kaseyTalk()");first();assert.equal(r('kaseyQuest.stage'),2);assert.equal(r("downhillProgress.learned.filter(x=>x==='front180').length"),1);assert.equal(r('kaseyReward()'),false);
+// Grizzly Bowl after the drop-off: the game plays again, the run continues, and nobody needs returning twice.
+for(const outcome of ['rescued','quit']){
+ r("downhillSession=null;hasPass=true;wornPass='pass';close();enter('redsSummit',200,120);health=5;launchDownhill('','grizzly-bowl',null,true);beginDownhillGear(downhillSession)");frame=frames.at(-1);runId=r('downhillSession.id');
+ p.msg('handleDownhillMessage',frame,{type:'sundance-run-ready',runId});assert.equal(events.at(-1).m.kaseyMode,'wait');const before=r('JSON.stringify([kaseyQuest,coins])'),joined=events.filter(o=>o.m.type==='sundance-kasey-joined').length;
+ p.msg('handleDownhillMessage',frame,{type:'sundance-kasey-kids',runId,segmentId:'grizzly-bowl-after-junction'});first();assert.ok(r('rjSession.snake'),'minigame plays again');
+ snake=frames.at(-1);p.msg('handleRJMessage',snake,{type:'sundance-rj-ready'});p.msg('handleRJMessage',snake,{type:'sundance-rj-complete',session:r('rjSession.session'),outcome,catches:outcome==='quit'?0:4});
+ assert.equal(r('screen'),'downhill','run continues');assert.ok(r('!rjSession&&!downhillSession.paused'));assert.equal(r('JSON.stringify([kaseyQuest,coins])'),before);assert.equal(events.filter(o=>o.m.type==='sundance-kasey-joined').length,joined);assert.equal(r('kaseyFollowers().length'),0);
+ p.msg('handleDownhillMessage',frame,{type:'sundance-kasey-kids',runId,segmentId:'grizzly-bowl-after-junction'});assert.equal(r('screen'),'downhill','once per run');r('leaveDownhill();close();downhillSession=null');
+}
 p=boot();r=p.run;assert.equal(r('kaseyQuest.stage'),2);assert.equal(r("downhillProgress.learned.filter(x=>x==='front180').length"),1);
 console.log('PASS full host Kasey: original encounter + Targhee, outfit, store, Bearclaw cash/coffee rollback, valid Wonder Boy finish rollback, authenticated Grizzly game handshake and score rejection, escort/reload/drop-off, one-time trick and persistence.');

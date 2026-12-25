@@ -127,7 +127,7 @@ function kaseyIntercept(e){
  if(e.type==='kasey'){kaseyTalk();return true}
  if(e.type==='kq-underwear'){kaseyUnderwearLook();return true}
  if(kaseyPassThrough||kaseyQuest.stage!==1)return false;
- const menu=(label,action)=>{say([e.name+': Hey, Blake.'],[{label,action},{label:'Something else.',action:()=>kaseyNormalTalk(e)},{label:'Bye.',action:close}],false,null,close);return true};
+ const menu=(label,action)=>{say([e.name+': Hey, Blake.'],[{label,action},{label:e.type==='dani'?'Can you teach me a trick?':'Let’s talk about lessons.',action:()=>kaseyNormalTalk(e)},{label:'See you on the hill!',action:close}],false,null,close);return true};
 
  if((e.type==='kelly'||e.type==='dani')&&kaseyQuest.kids==='escort')return menu('Are these yours?',()=>kaseyDropOff(e.type));
  return false;
@@ -149,13 +149,14 @@ function kaseyDrankCoffee(){
 }
 
 // --- Grizzly Bowl: the run pauses, then the existing Snake game opens over it. ---
-const kaseyRunState=()=>kaseyQuest.kids==='escort'?'follow':kaseyQuest.stage===1&&kaseyQuest.kids!=='done'?'wait':null;
+// After the drop-off the class still turns up on Grizzly Bowl: play again, then ride on. No second escort.
+const kaseyRunState=()=>kaseyQuest.kids==='escort'?'follow':kaseyQuest.stage>=1?'wait':null;
 function kaseyFoundKids(d,m){
  if(!d||d!==downhillSession||d.paid||d.clinic||d.kaseyOffered||health<=0||kaseyRunState()!=='wait'||m.segmentId!=='grizzly-bowl-after-junction'||(d.route&&!d.route.segments?.some(s=>s.id===m.segmentId)))return false;
- d.kaseyOffered=true;const first=kaseyQuest.kids==='';
+ d.kaseyOffered=true;const first=kaseyQuest.kids==='',again=kaseyQuest.kids==='done';
  if(first){const old=kaseyQuest;kaseyQuest={...old,kids:'found'};if(!saveProgress()){kaseyQuest=old;d.kaseyOffered=false;sendRun({type:'sundance-run-pause',paused:false});return false}kaseyUpdate('Help the Ski Utah students.')}
  clear();d.paused=true;sendRun({type:'sundance-run-pause',paused:true});overlay.classList.add('downhill-choice');previousKey='';
- const play=()=>kaseyStartSnake(d),lines=first?['Blake: Uh… where’s your instructor?','Student: We don’t know.','Blake: Of course you don’t.','Blake: Alright. Everybody follow me.']:['Student: You came back!','Blake: Alright. Everybody follow me.|For real this time.'];
+ const play=()=>kaseyStartSnake(d),lines=again?['Blake: You guys again?','Student: One more game!']:first?['Blake: Uh… where’s your instructor?','Student: We don’t know.','Blake: Of course you don’t.','Blake: Alright. Everybody follow me.']:['Student: You came back!','Blake: Alright. Everybody follow me.|For real this time.'];
  kaseyPages(lines,[],play,play);render();return true;
 }
 function kaseyStartSnake(d){
@@ -165,6 +166,7 @@ function kaseyStartSnake(d){
 }
 function kaseyFinishSnake(r,outcome){
  const d=r.run,resume=()=>resumeRJRun(d);
+ if(kaseyQuest.kids==='done')return resume();
  if(outcome==='rescued'&&kaseyQuest.stage===1&&kaseyQuest.kids==='found'){
   if(!kaseySave({kids:'escort'}))return resume();
   kaseyUpdate('Escort the students to Ray’s.');sendRun({type:'sundance-kasey-joined'});return resume();

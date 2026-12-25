@@ -26,3 +26,5 @@ for(let i=0;i<n;i++){run('screen="questDetail";questSelected='+i+';previousKey="
 for(const [t,w] of [['I want to ride the lift!','Ollie'],['Perfect. I’ll head down.','Rob'],['Want to take a run?','Caleb'],['Let’s get out of here!','Cam']])assert.equal(run('voiceOf('+JSON.stringify(t)+')'),w);
 assert.equal(run('coinCount(1)'),'1 coin');assert.equal(run('coinCount(2)'),'2 coins');
 console.log('PASS '+n+' quest details, banner A press, held direction, name tabs, coin wording');
+// The curt "Bye" and vague "Something else." are gone from every menu.
+for(const f of ['dist/index.html','dist/assets/kasey-quest.js','dist/assets/dialogue-sheet.js'])assert.doesNotMatch(fs.readFileSync(f,'utf8'),/['"](Bye\.?|Something else\.)['"]\s*[,}]/,f);

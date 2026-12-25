@@ -1,5 +1,4 @@
 /* Lift downloads follow existing lift lines. No inferred walking trails. */
-const SKI_TRAILS=Object.freeze(['navajo','navajo-green','navajo-blue','sunnyside','sunnyside-reds','outlaw-upper']);
 const DOWN_RIDES=Object.freeze({
  raySummit:{phase:'rays-down',to:'schoolApproach',x:164,y:140,ask:'Ride Ray’s down to the base?'},
  midway:{phase:'midway-down',to:'schoolApproach',x:52,y:84,ask:'Ride Ray’s down to the base?'},

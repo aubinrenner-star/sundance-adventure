@@ -46,13 +46,13 @@ console.log('PASS decline halfway, abort run, no run completion, return to Mom a
 let anyRuns=0;
 for(const [hub,trail] of [['midway','stampede'],['redsSummit','amys-ridge'],['redsSummit','bishops-bowl'],['flatheadUpper','grizzly-bowl'],['flatheadLower','sunnyside'],['jakesUpper','maverick'],['raySummit','navajo-green']])for(const stage of [0,1])for(const skis of [false,true]){
  r("close();downhillSession=null;health=5;delete foundItems.ollieTag;delete foundItems.ollieAtMom;if("+stage+")foundItems.ollieShadowStage=1;else delete foundItems.ollieShadowStage;ollieCompanion=true;equipped.board="+!skis+";equipped.bindings="+!skis+";equipped.boots="+!skis+";equipped.ski_boots="+skis+";equipped.skis="+skis+";equipped.poles="+skis+";enter("+JSON.stringify(hub)+",184,120)");
- if(!r("launchDownhill('',"+JSON.stringify(trail)+",null,true)&&!!downhillSession")){assert.ok(skis,hub+'/'+trail+' must launch on a snowboard');continue}anyRuns++;
+ if(!r("launchDownhill('',"+JSON.stringify(trail)+",null,true)&&!!downhillSession"))assert.fail(hub+'/'+trail+' must launch on '+(skis?'skis':'a snowboard'));anyRuns++;
  const where=[hub,trail,stage,skis].join('/');
  r("d=downhillSession;runMsg({type:'sundance-run-ready'});runMsg({type:'sundance-run-start'});runMsg({type:'sundance-ollie-halfway'})");assert.equal(r('foundItems.ollieTag'),1,where+' offers Shadow Tag');choose('Keep riding');
  r("d.paid=true;d.finishLocation={...rayFinishLocation};leaveDownhill()");assert.equal(r('ollieShadowStage()'),4,where+' completes');assert.equal(r('ollieCompanion'),false);
  assert.equal(r("ollieShadowRows().find(q=>q.title==='Do a Run with Ollie').status"),'Completed');
 }
-assert.ok(anyRuns>=16,'runs exercised: '+anyRuns);
+assert.ok(anyRuns===28,'runs exercised: '+anyRuns);
 // Quitting any run sends Ollie to Mom at Creekside; collecting her there resumes the quest.
 r("close();downhillSession=null;equipped.skis=equipped.poles=equipped.ski_boots=false;equipped.boots=equipped.board=equipped.bindings=true;delete foundItems.ollieTag;foundItems.ollieShadowStage=1;ollieCompanion=true;enter('midway',184,120);launchDownhill('','stampede',null,true);d=downhillSession;runMsg({type:'sundance-run-ready'});runMsg({type:'sundance-run-start'});leaveDownhill()");assert.equal(r('ollieCompanion'),false);assert.equal(r('foundItems.ollieAtMom'),true);assert.match(r('dialogue[0]'),/find Mom/);
 assert.equal(boot().run('foundItems.ollieAtMom'),true,'saved');r("close();enter('cafe',85,148);close();ollieCheckIn()");choose('Come ride with me');assert.equal(r('ollieCompanion'),true);assert.equal(r('ollieShadowStage()'),1);assert.equal(r('ollieRunCounts()'),true);

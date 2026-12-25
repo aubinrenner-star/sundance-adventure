@@ -86,7 +86,7 @@ const sundanceDialogueRows=Object.freeze({
   "kenzie.quest.084": "Good luck with that.",
   "kenzie.quest.085": "We’re planning Targhee.",
   "kenzie.quest.086": "Talk about something else.",
-  "kenzie.quest.087": "Bye.",
+  "kenzie.quest.087": "Catch you later!",
   "kenzie.quest.088": "That’s the date.",
   "kenzie.quest.089": "Let me think.",
   "kenzie.quest.090": "Just saying hi.",
