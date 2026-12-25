@@ -244,8 +244,8 @@ section.lefty{flex-direction:row-reverse}
 </style>
 <div class="font-error" role="status" hidden></div><style>#turnUpright{display:none}@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){#turnUpright{display:flex;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:#122033;color:#fff;font:700 20px system-ui;text-align:center;padding:24px}}</style><div id="turnUpright">Turn your phone upright to play.</div><main data-game-font-pending aria-busy="true"><header>▲ SUNDANCE <small>● SNOW CLUB</small></header><figure><div class="screen"><canvas id="gameCanvas" width=320 height=288 aria-label="Sundance game screen"></canvas><div class="signs" aria-hidden="true"></div><div class="overlay" hidden></div><div class="pickup-toast" role="status" aria-live="polite" hidden></div><div class="lesson-hud" hidden></div><div class="health-hud" role="img" aria-label="Health: 5 of 5 hearts" hidden></div><div class="confetti" hidden></div><div class="travel-shade" aria-hidden="true"></div></div><aside aria-live="polite"></aside></figure>
 <section><nav aria-label="Directional pad"><b></b><button id=u aria-label=Up>▲</button><b></b><button id=l aria-label=Left>◀</button><i aria-hidden="true">●</i><button id=r aria-label=Right>▶</button><b></b><button id=d aria-label=Down>▼</button></nav><article><button id=b>B</button><button id=a>A</button></article></section>
-<footer><small>BUILD 290</small><button id=m>MENU</button><small>///////</small></footer></main>
-<script src="assets/rentals.js?v=245"></script><script src="assets/gear-catalog.js?v=245"></script><link rel="stylesheet" href="assets/photo/photo.css"><script src="assets/photo/scenes.js"></script><script src="assets/photo/compositor.js"></script><script src="assets/photo/album.js"></script><script src="assets/photo/mode.js"></script><script src="assets/audio/manifest.js?v=281"></script><script src="assets/ipod.js?v=286"></script><script src="assets/audio/audio.js?v=285"></script><script src="assets/tom-quest.js?v=242"></script><script src="assets/dialogue-sheet.js?v=244"></script><script src="assets/lift-ride-v35.js?v=284-down"></script><script src="assets/finale-art.js?v=286"></script><script src="assets/finale-scene.js?v=286"></script><script src="assets/trail-routes-v35.js?v=220"></script><script src="assets/mountain-hubs-v50.js?v=272-244"></script><script src="assets/bearclaw-rooms-v85.js?v=152"></script><script src="assets/bearclaw-market-v87.js?v=224"></script><script src="assets/inline-trail-map-v159.js"></script><script src="mogul-review/moguls.js?v=197"></script><script src="assets/caleb-quest.js?v=242"></script><script src="assets/banter.js?v=242"></script><script src="assets/kenzie-quest.js?v=242"></script><script src="assets/kasey-quest.js?v=242"></script><script src="assets/lift-down.js?v=284-down"></script><script>
+<footer><small>BUILD 291</small><button id=m>MENU</button><small>///////</small></footer></main>
+<script src="assets/rentals.js?v=245"></script><script src="assets/gear-catalog.js?v=245"></script><link rel="stylesheet" href="assets/photo/photo.css"><script src="assets/photo/scenes.js"></script><script src="assets/photo/compositor.js"></script><script src="assets/photo/album.js"></script><script src="assets/photo/mode.js"></script><script src="assets/audio/manifest.js?v=281"></script><script src="assets/ipod.js?v=286"></script><script src="assets/audio/audio.js?v=285"></script><script src="assets/tom-quest.js?v=242"></script><script src="assets/dialogue-sheet.js?v=244"></script><script src="assets/lift-ride-v35.js?v=284-down"></script><script src="assets/finale-art.js?v=286"></script><script src="assets/finale-scene.js?v=286"></script><script src="assets/trail-routes-v35.js?v=220"></script><script src="assets/mountain-hubs-v50.js?v=272-244"></script><script src="assets/bearclaw-rooms-v85.js?v=152"></script><script src="assets/bearclaw-market-v87.js?v=224"></script><script src="assets/inline-trail-map-v159.js"></script><script src="mogul-review/moguls.js?v=197"></script><script src="assets/caleb-quest.js?v=291"></script><script src="assets/banter.js?v=291"></script><script src="assets/kenzie-quest.js?v=242"></script><script src="assets/kasey-quest.js?v=242"></script><script src="assets/lift-down.js?v=284-down"></script><script>
 let gameFontsReady=false;
 const ctx=document.querySelector('canvas').getContext('2d'),hint=document.querySelector('aside')
 const colors={k:'#243752',w:'#fffdf1',s:'#edfaff',i:'#b6d8eb',g:'#397371',t:'#70aaa0',r:'#c34438',o:'#ff9760',y:'#ffda80',h:'#994e39'}
@@ -2047,7 +2047,7 @@ function liftOpsGate(id){
  const q=foundItems.liftOps;
  if(q?.stage===1){if(q.lift!==id)return false;say(['The liftie isn’t back yet.','Somebody has to run this lift.'],[{label:'Run the lift',action:startLiftOps},{label:'Later',action:close}]);return true}
  if(!LIFT_OPS_IDS.every(k=>foundItems['rode_'+k]))return false;
- const accept=line=>{const old=foundItems.liftOps;foundItems.liftOps={stage:1,lift:id};if(!saveProgress()){if(old===undefined)delete foundItems.liftOps;else foundItems.liftOps=old;say(['Could not save the shift. Try again.']);return}say([line,'I’m going to go report them. Run the lift till I get back!'],[],false,startLiftOps,()=>liftOpsGate(id))};
+ const accept=line=>{const old=foundItems.liftOps;foundItems.liftOps={stage:1,lift:id};if(!saveProgress()){if(old===undefined)delete foundItems.liftOps;else foundItems.liftOps=old;say(['Could not save the shift. Try again.']);return}queueNotice('New Quest: Run the lift','Cover for the liftie','star');say([line,'I’m going to go report them. Run the lift till I get back!'],[],false,startLiftOps,()=>liftOpsGate(id))};
  const ask=()=>say(['The Sundance ski school workers keep making weird combos.','They’re loading the lifts all kinds of strange ways.','I’m going to report them. Can you run the lift?'],[{label:'Give them a break.',action:()=>accept('Liftie: Nope. Somebody’s hearing about this.')},{label:'Yeah, alright.',action:()=>accept('Liftie: Thanks. Don’t let it get weirder.')}]);
  say(['Liftie: Your ski school people are driving me nuts.'],[{label:'What’d they do now?',action:ask},{label:'Sounds about right.',action:ask}]);return true;
 }
@@ -3044,7 +3044,7 @@ function camGoWait(){if(camTripState!=='lift'&&camTripState!=='riding')return fa
 let camTrail=null;
 function camFollowerEntity(){if(camTrail&&camTrail.area===area&&valid(camTrail.x,camTrail.y)&&Math.hypot(camTrail.x-player.x,camTrail.y-player.y)<=44){if(Math.hypot(camTrail.x-player.x,camTrail.y-player.y)>15){const nx=camTrail.x+(player.x-camTrail.x)*.18,ny=camTrail.y+(player.y-camTrail.y)*.18;if(valid(nx,ny)){camTrail.x=nx;camTrail.y=ny}}return camTrail}
  const off=player.facing==='u'?[0,15]:player.facing==='d'?[0,-15]:player.facing==='l'?[15,0]:[-15,0],spot=[off,[-15,0],[15,0],[0,15],[0,-15],[-12,-12],[-12,12],[12,-12],[12,12],[0,0]].find(([x,y])=>valid(player.x+x,player.y+y))||[0,0];return camTrail={area,type:'cam',name:'Cam',x:player.x+spot[0],y:player.y+spot[1]}}
-function camWorldEntities(list){if(camTripState==='none')return list;const own=list.filter(e=>e.type!=='cam');if(camFollowing()&&(outside.includes(area)||isMountainHub())){if(foundItems.camDeparted&&['schoolApproach','ticketApproach','landmarks'].includes(area)&&screen==='world')camGoWait();else return [...own,camFollowerEntity()]}if(camTripState==='summit'&&area==='raySummit')return [...own,{x:318,y:93,type:'cam',name:'Cam'}];if(camTripState==='descending'&&area===camDescentLocation?.area)return [...own,{x:camDescentLocation.x+14,y:camDescentLocation.y+10,type:'cam',name:'Cam'}];return own}
+function camWorldEntities(list){if(camTripState==='none')return list;const own=list.filter(e=>e.type!=='cam');if(camFollowing()&&(outside.includes(area)||isMountainHub())){if(((foundItems.camDeparted&&['schoolApproach','ticketApproach','landmarks'].includes(area))||['jakesLower','jakesUpper','terrainParkBase'].includes(area))&&screen==='world')camGoWait();else return [...own,camFollowerEntity()]}if(camTripState==='summit'&&area==='raySummit')return [...own,{x:318,y:93,type:'cam',name:'Cam'}];if(camTripState==='descending'&&area===camDescentLocation?.area)return [...own,{x:camDescentLocation.x+14,y:camDescentLocation.y+10,type:'cam',name:'Cam'}];return own}
 // Closing the game during the ride down reloads at the junction: offer that same run again.
 function camRideDown(){
  const at=camDescentLocation;if(!at)return [];const junction=Object.values(mandanJunctions).flat().find(j=>j.route&&j.area===at.area&&j.x===at.x&&j.y===at.y);
@@ -3206,7 +3206,7 @@ function finishBrettBeer(){
 }
 function brettCounterOptions(){return brettAtVenue()||brettQuest.phase==='oweBeer'&&area==='bearclawInterior'?[{label:brettText(brettAtVenue()?'brett.tamedog.drink':'brett.tamedog.buy'),action:brettBeerMenu}]:[]}
 function brettBeerMenu(){
- if(brettAtVenue()){brettPages(['brett.tamedog.celebrateHere'],[{label:brettText('brett.tamedog.drink'),action:finishBrettBeer},{label:brettText('brett.tamedog.keep'),action:close}]);return true}
+ if(brettAtVenue()){brettPages(['brett.tamedog.celebrateHere'],[{label:brettText('brett.tamedog.drink'),action:finishBrettBeer},{label:brettText('brett.tamedog.keep'),action:close},{label:'Stop riding together',action:brettStopRide}]);return true}
  if(brettQuest.phase==='oweBeer'&&area==='bearclawInterior'){brettPages(['brett.tamedog.owes'],[{label:brettText('brett.tamedog.buy'),action:finishBrettBeer},{label:brettText('brett.tamedog.later'),action:close}]);return true}
  return false
 }
@@ -3218,12 +3218,13 @@ function learnBrettAfterBeer(){
  if(!saveProgress()){brettQuest=before.quest;downhillProgress=before.progress;say(['Could not save the trick. Try again.']);return false}
  ding('trick-learned');queueNotice('Tame Dog unlocked!','','star');brettPages(['brett.tamedog.taughtAfterBeer']);return true
 }
+function brettStopRide(){if(brettQuest.phase!=='celebrate')return false;const before={...brettQuest};Object.assign(brettQuest,{phase:'return',venue:null,outcome:'win'});if(!saveProgress()){brettQuest=before;say(['Could not save. Try again.'],[],false,close,close);return false}brettFollower=null;say([crewLine('brett','leave')],[],false,close,close);return true}
 function brettTalk(){
  const p=brettQuest.phase;
  if(brettBeerMenu())return;
  if(p==='complete'&&!brettBeerTeachEligible()&&typeof banterChat==='function'&&banterChat('brett',brettTalk))return;
  if(p==='complete'){if(brettBeerTeachEligible()&&area==='bearclawDeck'){brettPages(['brett.tamedog.teachAfterBeer'],[{label:'Ask about Tame Dog',said:brettText('brett.tamedog.learnAfterBeer'),action:learnBrettAfterBeer},...localReplayOptions(['terrain-park'],brettTalk),{label:brettText('brett.tamedog.notYetAfterBeer'),action:close}]);return}brettPages(['brett.tamedog.after'],localReplayOptions(['terrain-park'],brettTalk));return}
- if(p==='celebrate'){brettPages(['brett.tamedog.follow']);return}
+ if(p==='celebrate'){brettPages(['brett.tamedog.follow'],[{label:'Keep riding',action:close},{label:'Stop riding together',action:brettStopRide}]);return}
  if(p==='return'&&atBrettPark()){brettPages(['brett.tamedog.success'],Object.keys(brettVenueArea).map(k=>({label:brettText('brett.tamedog.'+k),action:()=>chooseBrettVenue(k)})));return}
  if(p==='active'&&area==='bearclawDeck'&&brettQuest.deckDeparturePending){brettPages(['brett.tamedog.meet']);return}
  if(p==='active'&&atBrettPark()&&!brettQuest.attempted){brettPages(['brett.tamedog.ready'],[{label:brettText('brett.tamedog.start'),action:brettStartPractice},{label:brettText('brett.tamedog.later'),action:atBrettParkGate()?()=>resumeMaverickPark():close}]);return}
@@ -3317,10 +3318,10 @@ function outfitReaction(e){
  const c=outfitClothingState();outfitSayPages(dialogueText(c.pants&&!c.jacket?'outfit.jacketOnly':'outfit.'+key),()=>talk(e,true));return true
 }
 const K2_PEOPLE={ticket:'Attendant',kelly:'Kelly',npc:'Kelly',tom:'Tom',kasey:'Kasey',kenzie:'Kenzie',cam:'Cam',dani:'Dani',nadia:'Nadia',caleb:'Caleb',brett:'Brett'};
-function talk(e,skipOutfit=false){if(e?.leaving)return;
+function talk(e,skipOutfit=false,skipK2=false){if(e?.leaving)return;
  if(e.type==='owlBouncer'){owlBouncerTalk();return}
  if(!skipOutfit&&outfitReaction(e))return;
- if(equipped.bindings&&!k2Noticed&&K2_PEOPLE[e.type]){k2Noticed=true;if(!saveProgress())k2Noticed=false;const go=()=>{close();talk(e,true)};say([K2_PEOPLE[e.type]+': **K2 step-ins**!','Blake: Yeah, they’re the future—step in and go.'],[],false,go,go);return}
+ if(!skipK2&&equipped.bindings&&!k2Noticed&&K2_PEOPLE[e.type]){k2Noticed=true;if(!saveProgress())k2Noticed=false;const go=()=>{close();talk(e,true,true)};say([K2_PEOPLE[e.type]+': **K2 step-ins**!','Blake: Yeah, they’re the future—step in and go.'],[],false,go,go);return}
  if(crewInvite(e))return;
  if(typeof kenzieIntercept==='function'&&kenzieIntercept(e))return;
  if(typeof kaseyIntercept==='function'&&kaseyIntercept(e))return;
@@ -3673,6 +3674,7 @@ function chairDisembark(areaName,x,y){
  enter(areaName,x,y);player.facing='u';saveLocation();if(shadowTop&&ollieShadowStage()===3)say(['Ollie: Race you down!'],[],false,close,close);
 }
 function summonChair(phase){
+ if(area!=='chair'&&camFollowing()&&/^jakes/.test(phase))camGoWait();
  if(area!=='chair'&&camFollowing()){
   const old={state:camTripState,departed:foundItems.camDeparted,passenger:chairCompanion};
   if(!camTripGear()){say([camText('cam.trip.gearMissing')]);return false}
