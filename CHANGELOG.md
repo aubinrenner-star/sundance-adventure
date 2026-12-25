@@ -1,4 +1,5 @@
 # Change history
+- Build 306, public release: both Navajo signs offer the finale, Gin asks before a scored match is dropped, clearer snowcat controls, centered dot in the game font, Home Screen advice, public build script.
 - Build 305 candidate (not deployed): release audit merge. Ollie run credit, skis on every trail, Grizzly replay, readable shop text, Brett challenge setup, gear-swap directions, repaired browser tests. See docs/RELEASE-AUDIT-305.md.
 - Build 274: scripted Far East ridge cliff tumble, powder and safe continuation; supplied audio and new Ollie halfway prompt compatibility.
 - Build 273: simplified title and menu interactions with safe recovery; Ollie outing and halfway Shadow Tag as separate quests; route, shop, quest feedback and Creekside door repairs.

@@ -42,7 +42,7 @@ test('After a normal AI turn, focus starts on a legal action and stock draws onc
 });
 test('D-pad still reaches Leave on the player turn',()=>{
  const x=start();x.stage(scattered,22);x.key('l');assert.equal(x.current()?.id,'leave');
- x.key('a');assert.deepEqual(x.messages,['sundance-gin-exit']);
+ x.key('a');x.key('a');assert.deepEqual(x.messages,['sundance-gin-exit']);
 });
 test('Moving the pad during AI does not shift the next active selection',()=>{
  const x=start();for(const k of ['u','l','u','u','d','r','a'])x.key(k);
@@ -132,4 +132,7 @@ test('Display unsorted run and set in sequence without reordering the dealt hand
  verify();assert.equal(x.run('state.hands[0].join()'),hand.join());
  x.key('a');verify();assert.equal(x.run('state.hands[0].join()'),hand.concat(13).join());
  x.key('a');verify();assert.equal(x.run('state.hands[0].join()'),hand.concat(13).join());
+});
+test('Leaving a scored match asks once before the score is lost',()=>{
+ const x=start();x.stage(scattered,22);x.run('score[0]=40');x.key('b');assert.deepEqual(x.messages,[]);x.key('b');assert.equal(x.messages.length,1);
 });

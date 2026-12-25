@@ -238,3 +238,6 @@ Caleb controlled child rental sort also cleared eight rows, then exercised real 
 
 ## Build 305 — release audit candidate
 Branch claude/release-audit-298 merges Build 304 with the forward playthrough audit. Not deployed. Findings, coverage, decisions and iPhone checklist: docs/RELEASE-AUDIT-305.md.
+
+## Build 306 — public release
+main holds the source; gh-pages holds the website made by scripts/build-public.sh. Private song files are in neither.

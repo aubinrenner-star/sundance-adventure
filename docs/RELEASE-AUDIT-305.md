@@ -52,13 +52,7 @@
 Builds 299–304 (merged) also repaired the empty summit gathering, student placement, Cam boarding and save rollback, rented gear versus the Jib Saw, and race gear checks.
 
 ## Open items
-No known release blockers. Known P3 issues:
-- Leaving a Gin match part-way loses the score without asking.
-- Snowcat keeps showing "A Start" while playing.
-- The dot separator looks like an apostrophe in the game font.
-- The Navajo sign for the finale is the green one; the blue one starts an ordinary run.
-- `sprite-gallery`, review and prototype pages ship in `dist`.
-- `songs/installed.js` and `installed.json` are absent from the public repository, so a public copy logs 404s and has no iPod songs.
+No known release blockers. Build 306 repaired the remaining P3 items: Gin exit warning, snowcat hint, dot separator, both Navajo finale signs, review pages and missing song list in the public site. The public iPod plays the original soundtrack; the 83 recordings stay private.
 
 ## Decisions for Aubin
 1. **Sign-in.** The site asks for a ChatGPT login. Confirm Blake can get in.

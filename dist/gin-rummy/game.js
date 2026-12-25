@@ -24,7 +24,8 @@ function buttons(){if(phase==='ai')return [];
 }
 function focusMark(){const b=buttons();focus=Math.min(focus,Math.max(0,b.length-1));document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));b[focus]?.classList.add('focus')}
 function key(k){if(phase==='ai'&&k!=='b'&&k!=='m')return;if(['l','u'].includes(k))focus--;else if(['r','d'].includes(k))focus++;else if(k==='a')buttons()[focus]?.click();else if(k==='b'||k==='m')leave();const n=buttons().length;if(n)focus=(focus+n)%n;focusMark()}
-function leave(){clearTimeout(aiTimer);if(parent!==window)parent.postMessage(score[1]>=100?{type:'sundance-gin-exit',lost:true}:{type:'sundance-gin-exit'},location.origin);else location.href='../'}
+let leaveAsked='';
+function leave(){const at=score.join()+phase+round+state.stock.length;if(score.some(n=>n>0)&&score.every(n=>n<100)&&leaveAsked!==at){leaveAsked=at;$('message').textContent='Leave this match? Score resets. Leave again to quit.';return}clearTimeout(aiTimer);if(parent!==window)parent.postMessage(score[1]>=100?{type:'sundance-gin-exit',lost:true}:{type:'sundance-gin-exit'},location.origin);else location.href='../'}
 $('stock').onclick=()=>draw(false);$('discard').onclick=()=>draw(true);$('leave').onclick=leave;
 window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;if(e.data?.type==='sundance-gin-key')key(e.data.key);else if(e.data?.type==='sundance-gin-result-ack'&&phase==='end'&&score[0]>=100&&score[1]<100){winSaveFailed=e.data.saved!==true;msg=winSaveFailed?'Match won! Could not save. Retry save.':'Blake wins the match!';focus=0;render()}});document.addEventListener('keydown',e=>{const k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',Enter:'a',Escape:'b',z:'a',x:'b',m:'m'}[e.key];if(k){e.preventDefault();if(k==='a'&&e.repeat)return;key(k)}});newRound();
 if(document.documentElement?.dataset)document.documentElement.dataset.ginReady='1';
