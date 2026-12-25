@@ -1,0 +1,84 @@
+{
+  "coordinateSpace": {
+    "width": 256,
+    "height": 256,
+    "origin": "top left",
+    "rectOrder": [
+      "x",
+      "y",
+      "width",
+      "height"
+    ]
+  },
+  "regions": [
+    {
+      "id": "flathead-upper-bowls",
+      "label": "Flathead & Upper Bowls",
+      "hitRect": [
+        68,
+        30,
+        77,
+        70
+      ],
+      "zoomRect": [
+        64,
+        25,
+        97,
+        81
+      ]
+    },
+    {
+      "id": "reds-bearclaw",
+      "label": "Red’s & Bearclaw",
+      "hitRect": [
+        145,
+        30,
+        80,
+        70
+      ],
+      "zoomRect": [
+        140,
+        23,
+        92,
+        84
+      ]
+    },
+    {
+      "id": "mid-mountain",
+      "label": "Mid-Mountain",
+      "hitRect": [
+        59,
+        100,
+        161,
+        61
+      ],
+      "zoomRect": [
+        59,
+        89,
+        161,
+        88
+      ]
+    },
+    {
+      "id": "rays-base",
+      "label": "Ray’s Base",
+      "hitRect": [
+        27,
+        161,
+        120,
+        64
+      ],
+      "zoomRect": [
+        27,
+        155,
+        120,
+        73
+      ]
+    }
+  ],
+  "controls": {
+    "overview": "Tap a region or select with D-pad and press A",
+    "detail": "Tap or use D-pad and A to select a run from the list; B returns to overview",
+    "close": "B from overview returns to the board menu or Bag"
+  }
+}

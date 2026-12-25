@@ -1,0 +1,18 @@
+{
+  "anchor": [
+    86,
+    108
+  ],
+  "defaults": {
+    "body": null,
+    "jacket": "jacket",
+    "pants": "pants",
+    "gloves": "gloves",
+    "boots": "boots",
+    "bindings": "bindings",
+    "board": "board",
+    "helmet": null,
+    "goggles": null
+  },
+  "approvalStatus": "Approved by Aubin Dec 22 2026"
+}

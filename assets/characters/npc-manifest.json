@@ -1,0 +1,240 @@
+{
+  "aubin": {
+    "image": "assets/world/aubin.png",
+    "bounds": [
+      131,
+      39,
+      1046,
+      1416
+    ],
+    "size": [
+      1086,
+      1448
+    ],
+    "anchor": "bottom center"
+  },
+  "warmKid": {
+    "image": "assets/world/warmKid.png",
+    "bounds": [
+      8,
+      8,
+      174,
+      355
+    ],
+    "size": [
+      182,
+      363
+    ],
+    "anchor": "bottom center"
+  },
+  "ski-kid2": {
+    "image": "assets/world/ski-kid2.png",
+    "bounds": [
+      8,
+      8,
+      233,
+      305
+    ],
+    "size": [
+      241,
+      313
+    ],
+    "anchor": "bottom center"
+  },
+  "snowboard-kid4": {
+    "image": "assets/world/snowboard-kid4.png",
+    "bounds": [
+      8,
+      8,
+      224,
+      319
+    ],
+    "size": [
+      232,
+      327
+    ],
+    "anchor": "bottom center"
+  },
+  "ski-kid4": {
+    "image": "assets/world/ski-kid4.png",
+    "bounds": [
+      8,
+      8,
+      233,
+      302
+    ],
+    "size": [
+      241,
+      310
+    ],
+    "anchor": "bottom center"
+  },
+  "snowboard-kid5": {
+    "image": "assets/world/snowboard-kid5.png",
+    "bounds": [
+      0,
+      0,
+      16,
+      17
+    ],
+    "size": [
+      16,
+      17
+    ],
+    "anchor": "bottom center"
+  },
+  "cafeStaff": {
+    "image": "assets/world/cafeStaff.png",
+    "bounds": [
+      0,
+      0,
+      347,
+      470
+    ],
+    "size": [
+      348,
+      702
+    ],
+    "anchor": "bottom center"
+  },
+  "kelly": {
+    "image": "assets/world/kelly.png",
+    "bounds": [
+      8,
+      8,
+      232,
+      404
+    ],
+    "size": [
+      240,
+      412
+    ],
+    "anchor": "bottom center"
+  },
+  "warmKidMug": {
+    "image": "assets/world/warmKidMug.png",
+    "bounds": [
+      8,
+      8,
+      181,
+      355
+    ],
+    "size": [
+      189,
+      363
+    ],
+    "anchor": "bottom center"
+  },
+  "snowboard-kid3": {
+    "image": "assets/world/snowboard-kid3.png",
+    "bounds": [
+      8,
+      8,
+      223,
+      320
+    ],
+    "size": [
+      231,
+      328
+    ],
+    "anchor": "bottom center"
+  },
+  "snowboard-kid1": {
+    "image": "assets/world/snowboard-kid1.png",
+    "bounds": [
+      8,
+      8,
+      225,
+      316
+    ],
+    "size": [
+      233,
+      324
+    ],
+    "anchor": "bottom center"
+  },
+  "yurtMom": {
+    "image": "assets/world/yurtMom.png",
+    "bounds": [
+      8,
+      8,
+      221,
+      414
+    ],
+    "size": [
+      229,
+      422
+    ],
+    "anchor": "bottom center"
+  },
+  "ski-kid3": {
+    "image": "assets/world/ski-kid3.png",
+    "bounds": [
+      8,
+      8,
+      232,
+      302
+    ],
+    "size": [
+      240,
+      310
+    ],
+    "anchor": "bottom center"
+  },
+  "snowboard-kid2": {
+    "image": "assets/world/snowboard-kid2.png",
+    "bounds": [
+      8,
+      8,
+      224,
+      322
+    ],
+    "size": [
+      232,
+      330
+    ],
+    "anchor": "bottom center"
+  },
+  "ski-kid1": {
+    "image": "assets/world/ski-kid1.png",
+    "bounds": [
+      8,
+      8,
+      230,
+      300
+    ],
+    "size": [
+      238,
+      308
+    ],
+    "anchor": "bottom center"
+  },
+  "ski-kid5": {
+    "image": "assets/world/ski-kid5.png",
+    "bounds": [
+      0,
+      0,
+      16,
+      17
+    ],
+    "size": [
+      16,
+      17
+    ],
+    "anchor": "bottom center"
+  },
+  "cam": {
+    "image": "assets/world/cam.png",
+    "bounds": [
+      0,
+      0,
+      286,
+      362
+    ],
+    "size": [
+      286,
+      362
+    ],
+    "anchor": "bottom center"
+  }
+}

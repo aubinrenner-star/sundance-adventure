@@ -1,0 +1,44 @@
+@font-face{font-family:Mono;src:url('assets/monogram.ttf') format('truetype')}
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overscroll-behavior:none;overflow:hidden}
+body{position:fixed;inset:0;margin:0;display:grid;place-items:center;background:#a9c4ca;color:#233749;font:bold 14px monospace;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+/* The shell is sized by one unit, --u (1% of its width), so it keeps its shape at any size. */
+main{--u:min(1vw,.6dvh,4.48px);width:calc(var(--u)*100);background:#f2e9cf;border-radius:6% 6% 16% 6%;box-shadow:inset 0 -8px #c6bda9,0 14px 0 #809fa8;padding-bottom:calc(var(--u)*4)}
+header,footer,section{display:flex;align-items:center;justify-content:space-between}
+header{margin:0 6%;height:calc(var(--u)*10);letter-spacing:.08em;font:900 italic calc(var(--u)*5) Arial}
+small{font:bold calc(var(--u)*2.8) monospace;letter-spacing:.12em}
+figure{margin:0 4%;background:#233749;padding:calc(var(--u)*4.6);border-radius:calc(var(--u)*4) calc(var(--u)*4) calc(var(--u)*9) calc(var(--u)*4);box-shadow:0 3px white}
+.screen{position:relative;overflow:hidden;box-shadow:0 0 0 4px #142434;container-type:inline-size}
+.screen>canvas{display:block;width:100%;image-rendering:pixelated;aspect-ratio:160/144;background:#d8e8ec}
+aside{color:#fff3d7;text-align:center;margin:calc(var(--u)*3) 0 0;font:calc(var(--u)*5)/1 Mono,monospace;height:1.2em;white-space:nowrap}
+section{margin:calc(var(--u)*4) calc(var(--u)*6) calc(var(--u)*3)}
+nav{display:grid;grid-template-columns:repeat(3,calc(var(--u)*12));grid-auto-rows:calc(var(--u)*12);filter:drop-shadow(0 calc(var(--u)*1.3) #111e2b)}
+button,i{border:none;background:#25262a;color:#a2a4a5;font:bold calc(var(--u)*4) monospace;border-radius:calc(var(--u)*1);padding:0;cursor:pointer}
+i{border-radius:0;display:grid;place-items:center;font-style:normal}
+.ab{display:flex;gap:calc(var(--u)*4);transform:rotate(-22deg)}
+.ab button{background:#79273e;color:#fff2cf;border-radius:50%;width:calc(var(--u)*18);height:calc(var(--u)*18);box-shadow:calc(var(--u)*-1) calc(var(--u)*1.3) #481725,inset 0 calc(var(--u)*1) #a94960;font:900 calc(var(--u)*7) Arial}
+.ab button span{display:block;transform:rotate(22deg);pointer-events:none}
+.on{filter:brightness(.72);translate:0 calc(var(--u)*1)}
+footer{margin:0 8%;height:calc(var(--u)*10);padding-bottom:calc(var(--u)*2)}
+footer button{height:calc(var(--u)*8);width:calc(var(--u)*24);border-radius:calc(var(--u)*5);font:400 calc(var(--u)*5.5)/1 Mono,monospace;background:#607581;color:white;box-shadow:0 3px #354855}
+.blank{visibility:hidden}
+#ui{position:absolute;inset:0;display:grid;place-items:center;font:6.6cqw/1 Mono,monospace;color:#253747}
+.panel{background:#fffdf1;border:4px double #233749;width:93%;padding:2.6cqw;display:grid;gap:1.8cqw;box-shadow:0 3px #192a39}
+.panel h1{font:inherit;font-size:8.6cqw;margin:0;border-bottom:1px solid;padding-bottom:1.2cqw}
+.panel p{margin:0}.panel em{font-style:normal;font-size:5.8cqw;color:#526777}
+.panel button{border-radius:0;background:#e2eee1;color:#233749;font:6.8cqw/1 Mono,monospace;text-align:left;padding:1.3cqw;min-height:10cqw;border:1px solid #80958a}
+.panel.tight{grid-template-columns:1fr 1fr;gap:1.1cqw}.panel.tight h1,.panel.tight p{grid-column:1/-1}.panel.tight h1{font-size:7cqw}.panel.tight button{min-height:8.6cqw;font-size:6cqw}
+.panel button.selected{background:#b6d6ac}
+[hidden]{display:none!important}
+/* Landscape phones: same shell parts, controls either side of the screen. */
+@media (orientation:landscape) and (max-height:560px){
+ main{--u:min(.5vw,.96dvh);width:auto;display:grid;grid-template-columns:calc(var(--u)*44) auto calc(var(--u)*44);align-items:center;column-gap:calc(var(--u)*3);padding:calc(var(--u)*2) calc(var(--u)*3);border-radius:18px 18px 36px 18px}
+ header{display:none}
+ section{display:contents}
+ nav{grid-column:1;grid-row:1;justify-self:center;grid-template-columns:repeat(3,calc(var(--u)*14));grid-auto-rows:calc(var(--u)*14)}
+ figure{grid-column:2;grid-row:1/3;width:calc(var(--u)*92);margin:0;padding:calc(var(--u)*3)}
+ .ab{grid-column:3;grid-row:1;justify-self:center}
+ .ab button{width:calc(var(--u)*19);height:calc(var(--u)*19)}
+ footer{grid-column:3;grid-row:2;justify-content:center;margin:0}
+ footer small{display:none}
+}

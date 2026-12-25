@@ -1,0 +1,194 @@
+{
+  "Brett": {
+    "standing": "assets/characters/standing/brett.png",
+    "riding": "assets/world/bearclaw-v85/brett.png",
+    "size": [
+      495,
+      859
+    ],
+    "visibleBounds": [
+      0,
+      0,
+      495,
+      859
+    ],
+    "use": "Bearclaw deck",
+    "anchor": "bottom center"
+  },
+  "Cam": {
+    "standing": "assets/characters/standing/cam.png",
+    "riding": "assets/world/cam.png",
+    "size": [
+      493,
+      859
+    ],
+    "visibleBounds": [
+      0,
+      0,
+      493,
+      859
+    ],
+    "use": "Fire pit",
+    "anchor": "bottom center"
+  },
+  "Ollie": {
+    "standing": "assets/characters/standing/Ollie-Standing-No-Skis.png",
+    "riding": "assets/characters/Ollie-Standing-on-Skis.png",
+    "size": [
+      48,
+      78
+    ],
+    "visibleBounds": [
+      2,
+      2,
+      46,
+      76
+    ],
+    "use": "Handle Tow base and walking follower",
+    "anchor": "bottom center"
+  },
+  "RJ": {
+    "standing": "assets/characters/standing/RJ-Standing-No-Skis.png",
+    "riding": "rj-rescue/assets/rj-rescued.png",
+    "size": [
+      35,
+      57
+    ],
+    "visibleBounds": [
+      2,
+      2,
+      33,
+      55
+    ],
+    "use": "Rescue pop; downhill follower retains skis",
+    "anchor": "bottom center"
+  },
+  "Nadia": {
+    "standing": "assets/characters/standing/Nadia-Side-Standing-No-Skis.png",
+    "riding": "assets/world/nadia-side.png",
+    "size": [
+      27,
+      62
+    ],
+    "visibleBounds": [
+      2,
+      2,
+      25,
+      60
+    ],
+    "use": "World side pose",
+    "anchor": "bottom center"
+  },
+  "Nadia\u2019s student": {
+    "standing": "assets/characters/standing/Nadia-Student-Side-Standing-No-Skis.png",
+    "riding": "assets/world/nadia-student-side.png",
+    "size": [
+      21,
+      42
+    ],
+    "visibleBounds": [
+      2,
+      2,
+      19,
+      40
+    ],
+    "use": "World side pose",
+    "anchor": "bottom center"
+  },
+  "Tom": {
+    "standing": "assets/characters/standing/tom-standing.png",
+    "riding": "Approved individual riding PNG in Drive",
+    "size": [
+      228,
+      373
+    ],
+    "visibleBounds": [
+      8,
+      8,
+      220,
+      365
+    ],
+    "use": "Future world encounters",
+    "anchor": "bottom center"
+  },
+  "Caleb": {
+    "standing": "assets/characters/standing/caleb-standing.png",
+    "riding": "Approved individual riding PNG in Drive",
+    "size": [
+      242,
+      361
+    ],
+    "visibleBounds": [
+      8,
+      8,
+      234,
+      353
+    ],
+    "use": "Future world encounters",
+    "anchor": "bottom center"
+  },
+  "Kelsie": {
+    "standing": "assets/characters/standing/kelsie-standing.png",
+    "riding": "Approved individual riding PNG in Drive",
+    "size": [
+      227,
+      373
+    ],
+    "visibleBounds": [
+      8,
+      8,
+      219,
+      365
+    ],
+    "use": "Future world encounters",
+    "anchor": "bottom center"
+  },
+  "Kasey": {
+    "standing": "assets/characters/standing/kasey-standing.png",
+    "riding": "Approved individual riding PNG in Drive",
+    "size": [
+      234,
+      406
+    ],
+    "visibleBounds": [
+      8,
+      8,
+      226,
+      398
+    ],
+    "use": "Future world encounters",
+    "anchor": "bottom center"
+  },
+  "Kenzie": {
+    "standing": "assets/characters/standing/kenzie-standing.png",
+    "riding": "Approved individual riding PNG in Drive",
+    "size": [
+      228,
+      366
+    ],
+    "visibleBounds": [
+      8,
+      8,
+      220,
+      358
+    ],
+    "use": "Future world encounters",
+    "anchor": "bottom center"
+  },
+  "Rob": {
+    "standing": "assets/characters/standing/rob-standing.png",
+    "riding": "Approved individual riding PNG in Drive",
+    "size": [
+      230,
+      364
+    ],
+    "visibleBounds": [
+      8,
+      8,
+      222,
+      356
+    ],
+    "use": "Future world encounters",
+    "anchor": "bottom center"
+  }
+}

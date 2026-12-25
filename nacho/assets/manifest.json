@@ -1,0 +1,348 @@
+{
+  "purpose": "Artwork only; no gameplay integration.",
+  "version": 3,
+  "frameScale": "native pixels, nearest-neighbor only",
+  "stackRule": "Stack visually like V1: the next ingredient top rises roughly 9 native pixels above the previous layer top; use true alpha bounds and move vertically down until at least 9 opaque pixels overlap the actual prior ingredient silhouette. Preserve bottom-center anchors and \u00b15px horizontal offsets. This avoids visible gaps with all ingredients, including cheese contacting chips.",
+  "tests": {
+    "orderedPairsAndBasket": 90,
+    "minOpaqueOverlap": 35,
+    "reviewRecipes": [
+      {
+        "toppings": [],
+        "contacts": []
+      },
+      {
+        "toppings": [
+          "cheese"
+        ],
+        "contacts": [
+          [
+            "cheese",
+            133,
+            90
+          ]
+        ]
+      },
+      {
+        "toppings": [
+          "cheese",
+          "black-beans",
+          "tomato-salsa"
+        ],
+        "contacts": [
+          [
+            "cheese",
+            133,
+            90
+          ],
+          [
+            "black-beans",
+            123,
+            190
+          ],
+          [
+            "tomato-salsa",
+            115,
+            205
+          ]
+        ]
+      },
+      {
+        "toppings": [
+          "black-olive",
+          "guacamole-dollop",
+          "jalapeno-slice"
+        ],
+        "contacts": [
+          [
+            "black-olive",
+            132,
+            71
+          ],
+          [
+            "guacamole-dollop",
+            126,
+            174
+          ],
+          [
+            "jalapeno-slice",
+            114,
+            55
+          ]
+        ]
+      },
+      {
+        "toppings": [
+          "cheese",
+          "black-beans",
+          "tomato-salsa",
+          "jalapeno-slice",
+          "black-olive",
+          "sour-cream-dollop",
+          "guacamole-dollop",
+          "shredded-chicken",
+          "single-tortilla-chip"
+        ],
+        "contacts": [
+          [
+            "cheese",
+            133,
+            90
+          ],
+          [
+            "black-beans",
+            123,
+            190
+          ],
+          [
+            "tomato-salsa",
+            115,
+            205
+          ],
+          [
+            "jalapeno-slice",
+            105,
+            84
+          ],
+          [
+            "black-olive",
+            96,
+            81
+          ],
+          [
+            "sour-cream-dollop",
+            90,
+            194
+          ],
+          [
+            "guacamole-dollop",
+            81,
+            191
+          ],
+          [
+            "shredded-chicken",
+            70,
+            114
+          ],
+          [
+            "single-tortilla-chip",
+            62,
+            101
+          ]
+        ]
+      }
+    ]
+  },
+  "frames": [
+    {
+      "filename": "basket-with-tortilla-chips.png",
+      "size": [
+        52,
+        34
+      ],
+      "anchor": [
+        26,
+        33
+      ],
+      "alphaBounds": [
+        1,
+        0,
+        52,
+        34
+      ],
+      "stackBottomAnchor": [
+        26,
+        33
+      ]
+    },
+    {
+      "filename": "cheese.png",
+      "size": [
+        36,
+        23
+      ],
+      "anchor": [
+        18,
+        22
+      ],
+      "alphaBounds": [
+        2,
+        2,
+        35,
+        22
+      ],
+      "stackBottomAnchor": [
+        18,
+        21
+      ]
+    },
+    {
+      "filename": "black-beans.png",
+      "size": [
+        37,
+        24
+      ],
+      "anchor": [
+        18,
+        23
+      ],
+      "alphaBounds": [
+        1,
+        3,
+        36,
+        23
+      ],
+      "stackBottomAnchor": [
+        18,
+        22
+      ]
+    },
+    {
+      "filename": "tomato-salsa.png",
+      "size": [
+        38,
+        25
+      ],
+      "anchor": [
+        19,
+        24
+      ],
+      "alphaBounds": [
+        2,
+        2,
+        35,
+        25
+      ],
+      "stackBottomAnchor": [
+        19,
+        24
+      ]
+    },
+    {
+      "filename": "jalapeno-slice.png",
+      "size": [
+        38,
+        26
+      ],
+      "anchor": [
+        19,
+        25
+      ],
+      "alphaBounds": [
+        5,
+        3,
+        33,
+        22
+      ],
+      "stackBottomAnchor": [
+        19,
+        21
+      ]
+    },
+    {
+      "filename": "black-olive.png",
+      "size": [
+        38,
+        26
+      ],
+      "anchor": [
+        19,
+        25
+      ],
+      "alphaBounds": [
+        5,
+        3,
+        33,
+        22
+      ],
+      "stackBottomAnchor": [
+        19,
+        21
+      ]
+    },
+    {
+      "filename": "sour-cream-dollop.png",
+      "size": [
+        36,
+        24
+      ],
+      "anchor": [
+        18,
+        23
+      ],
+      "alphaBounds": [
+        2,
+        0,
+        34,
+        23
+      ],
+      "stackBottomAnchor": [
+        18,
+        22
+      ]
+    },
+    {
+      "filename": "guacamole-dollop.png",
+      "size": [
+        36,
+        24
+      ],
+      "anchor": [
+        18,
+        23
+      ],
+      "alphaBounds": [
+        2,
+        0,
+        34,
+        23
+      ],
+      "stackBottomAnchor": [
+        18,
+        22
+      ]
+    },
+    {
+      "filename": "shredded-chicken.png",
+      "size": [
+        40,
+        26
+      ],
+      "anchor": [
+        20,
+        25
+      ],
+      "alphaBounds": [
+        2,
+        2,
+        39,
+        24
+      ],
+      "stackBottomAnchor": [
+        20,
+        23
+      ]
+    },
+    {
+      "filename": "single-tortilla-chip.png",
+      "size": [
+        24,
+        22
+      ],
+      "anchor": [
+        12,
+        21
+      ],
+      "alphaBounds": [
+        2,
+        1,
+        23,
+        21
+      ],
+      "stackBottomAnchor": [
+        12,
+        20
+      ]
+    }
+  ]
+}

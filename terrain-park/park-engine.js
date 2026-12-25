@@ -1,0 +1,121 @@
+(function(root){
+'use strict';
+const LINES=[
+ {id:'green',name:'Easy Line',desc:'Wide boxes & little jumps',length:625,window:1.45,balance:.68,landWindow:.20,features:[[95,80,'box',31],[205,45,'jump',32],[330,115,'box',25],[445,80,'jump',26],[555,80,'rail',22]]},
+ {id:'blue',name:'Progression Line',desc:'Rails, boxes & bigger air',length:740,window:1.25,balance:1.18,landWindow:.17,features:[[95,47,'rail',21],[205,110,'jump',23],[325,80,'box',23],[440,49,'rail',20],[555,111,'jump',23],[675,80,'box',21]]},
+ {id:'black',name:'Expert Line',desc:'Narrow rails & quick landings',length:820,window:1.1,balance:1.4,landWindow:.145,features:[[95,110,'rail',18],[205,40,'jump',20],[315,82,'rail',17],[425,116,'box',19],[535,50,'jump',19],[645,108,'rail',17],[755,80,'jump',20]]}
+].map(l=>({...l,features:l.features.map(([y,x,type,width],index)=>({id:index,y,x,type,width,variant:type==='rail'?(l.id==='green'?'red-rail':l.id==='blue'?(index===0?'a-frame':'rainbow-rail'):(index===0?'zigzag-rail':index===2?'a-frame':'rainbow-rail')):type==='box'?(l.id==='green'?'wide-box':'raised-box'):l.id==='black'&&index===6?'quarter-pipe':'kicker'})),coins:[{id:0,y:48,x:80},{id:1,y:Math.round(l.length*.48),x:40},{id:2,y:l.length-38,x:110}]}));
+const TRICKS=[{id:'ollie',name:'Ollie',score:42,type:'air',difficulty:1},{id:'nollie',name:'Nollie',score:48,type:'air',difficulty:1},{id:'nosepress',name:'Nose Press',score:46,type:'press',difficulty:1},{id:'tailpress',name:'Tail Press',score:46,type:'press',difficulty:1},{id:'tripod',name:'Tripod',score:75,type:'ground',difficulty:2,pose:'tripod'},{id:'penguinslide',name:'Penguin Slide',score:60,type:'air',difficulty:2,pose:'penguinslide'},{id:'tamedog',name:'Tame Dog',score:125,type:'air',difficulty:3,pose:'tamedog-pop'},{id:'back360',name:'Backside 360',score:115,type:'air',difficulty:3,pose:'back360'},{id:'spin2160',name:'2160 Grab',score:180,type:'air',difficulty:4,pose:'spin2160'},{id:'indy',name:'Indy Grab',score:65,type:'air',difficulty:2,pose:'indy'},{id:'front180',name:'Frontside 180',score:80,type:'air',difficulty:2,pose:'front180'},{id:'helicopter',name:'Helicopter',score:95,type:'air',difficulty:2,pose:'helicopter'}];const JUMP=TRICKS.filter(t=>t.type==='air');const BASIC={id:'fifty-fifty',name:'Slide',score:20,type:'slide',pose:'slide',difficulty:1};const MOVE_LIST=[...TRICKS,BASIC];
+// Existing approved trick pose IDs only. The park prototype does not unlock
+// tricks or spend/award any currency in Blake's main adventure.
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+function create(seed=Date.now(),learned=TRICKS.filter(t=>!['tamedog','penguinslide','tripod','back360','spin2160','front180','helicopter','indy'].includes(t.id)).map(t=>t.id)){const available=TRICKS.filter(t=>learned.includes(t.id));return{seed:seed>>>0||1,lastPickers:{},available,mode:'select',line:0,index:0,slots:[],resumeMode:null,menuIndex:0,instructionIndex:0,resultIndex:0,exitReason:null,held:new Set(),best:{},recordCoins:0,run:null}};
+const LAND_MS={ollie:528,nollie:494,nosepress:508,tailpress:508,tripod:373,penguinslide:432,tamedog:237,back360:257,spin2160:180,indy:470,front180:360,helicopter:305,'fifty-fifty':528};
+function configureScoring(s,p={}){s.mastery={...(p.landings||{})};s.gear={trick:p.equipment?.all_mountain_snowboard?1.1:1,airScore:p.equipment?.snowboard_boots?1.05:1,landing:p.equipment?.snowboard_bindings?100:0}}
+function baseValue(s,m){return m.score+(m.id==='fifty-fifty'?0:15*Math.min(2,Math.floor((Number(s.mastery?.[m.id])||0)/3)))}
+function slotCount(s){return Math.min(4,s.available.length)}
+function prepare(s){s.mode='prepare';s.slots=[...new Set([...(s.slots||[]),...(s.preferredSlots||[]),...s.available.map(t=>t.id)].filter(id=>s.available.some(t=>t.id===id)))].slice(0,4);s.index=0;s.held.clear()}
+function orderedSlots(s){return [...s.slots].sort((a,b)=>baseValue(s,TRICKS.find(t=>t.id===a))-baseValue(s,TRICKS.find(t=>t.id===b))).concat(Array(Math.max(0,4-s.slots.length)).fill(null))}
+function openLibrary(s){const id=orderedSlots(s)[s.index];s.editingSlot=id?s.slots.indexOf(id):s.slots.length;s.index=Math.max(0,TRICKS.findIndex(t=>t.id===id));s.mode='library';s.held.clear()}
+function equip(s){const id=TRICKS[s.index]?.id;if(!s.available.some(t=>t.id===id))return false;const other=s.slots.indexOf(id),at=s.editingSlot;if(at<s.slots.length){if(other>=0)[s.slots[at],s.slots[other]]=[s.slots[other],s.slots[at]];else s.slots[at]=id}else if(other<0&&s.slots.length<4)s.slots.push(id);s.mode='prepare';s.index=Math.max(0,orderedSlots(s).indexOf(id));s.held.clear();return true}
+function start(s){if(s.slots.length!==slotCount(s)){prepare(s);return false}const l=LINES[s.line];s.run={x:80,y:0,vx:0,speed:s.line===2?27:20,top:s.line===2?27:20,time:0,rideTime:0,score:0,combo:0,bestCombo:0,passes:0,falls:0,missed:0,used:new Set(),completed:new Set(),missedFeatures:new Set(),upHeldAt:null,hop:null,flatHop:0,takeoffArmed:false,slideUntil:0,launchY:0,launchDistance:0,health:s.initialHealth??5,perfectTamedog:null,rescueElapsed:0,entryX:80,coinPassed:new Set(),coins:new Set(),variety:new Set(),tricks:{},basePoints:Object.fromEntries(MOVE_LIST.map(m=>[m.id,baseValue(s,m)])),feature:null,pickerOrder:null,pickerSpeed:23,stage:0,balance:0,unstable:0,move:null,message:'',messageTime:0,flash:0,result:null};s.mode='ride';s.held.clear()}
+function bigAirFeature(s,f){return s.line===2&&f?.type==='jump'&&f.width>=20}
+function pool(s,f){const type=f?.type==='jump'?'air':'press';const list=s.slots.map(id=>TRICKS.find(t=>t.id===id)).filter(t=>t&&(t.type===type||type==='air'&&t.type==='ground')&&(t.id!=='spin2160'||bigAirFeature(s,f)));return type==='press'?[...list,BASIC]:list}
+function rng(s){let x=s.seed;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0;return s.seed/4294967296}
+function shuffled(s,f){const kind=f.type==='jump'?'air':'press',ids=pool(s,f).map(t=>t.id);if(ids.length<=1)return ids;const prior=s.lastPickers[kind]||ids,previous=prior.length===ids.length&&prior.every(id=>ids.includes(id))?prior:ids;let order;for(let attempt=0;attempt<32;attempt++){order=[...ids];for(let i=order.length-1;i>0;i--){let j=Math.floor(rng(s)*(i+1));[order[i],order[j]]=[order[j],order[i]]}if(order.every((id,i)=>id!==previous[i]))break}if(order.some((id,i)=>id===previous[i]))order=[...previous.slice(1),previous[0]];s.lastPickers[kind]=[...order];return order}
+function choices(s){return s.run?.pickerOrder?s.run.pickerOrder.map(id=>MOVE_LIST.find(t=>t.id===id)):pool(s,s.run?.feature)}
+// t, native art x, native art y, physical height. Front-to-back board contact points.
+const RAIL_TRACKS={
+ 'zigzag-rail':[[0,20,57,4],[.20,24,47,4],[.36,29,43,4],[.53,41,36,4],[.70,30,27,4],[1,39,11,4]],
+ 'rainbow-rail':[[0,15,54,3],[.20,20,39,8],[.43,27,25,14],[.65,35,13,17],[.82,42,13,12],[1,46,19,3]],
+ 'a-frame':[[0,16,56,3],[.24,25,46,9],[.48,30,36,14],[.70,35,23,14],[.84,42,17,14],[1,46,19,3]],
+ 'red-rail':[[0,26,55,4],[.33,30,40,4],[.66,34,25,4],[1,38,12,4]],
+ 'wide-box':[[0,36,51,3],[1,36,12,3]],'raised-box':[[0,36,46,7],[1,36,7,7]]};
+const balanceDuration=f=>2+(f?.type==='rail'?.2:0);
+function railProfile(f,t){const points=RAIL_TRACKS[f?.variant]||RAIL_TRACKS['wide-box'];t=clamp(t,0,1);let a=points[0],b=points[points.length-1];for(let i=1;i<points.length;i++)if(t<=points[i][0]){a=points[i-1];b=points[i];break}const k=(t-a[0])/(b[0]-a[0]),lerp=i=>a[i]+(b[i]-a[i])*k;return {u:lerp(1)/72,v:lerp(2)/72,x:f.x+(lerp(1)/72-.5)*37,height:lerp(3)}}
+// Each future trick can declare its own challenge level, independent of trail rating.
+function moveDifficulty(s){return clamp(Math.round(Number(s.run?.move?.difficulty)||1),1,4)}
+function challengeScale(s){return [1,.83,.65,.50][moveDifficulty(s)-1]}
+function landingWindow(s){const i=s.line,first=s.run?.feature?.id===0||s.run?.feature?.id===1;
+ const base=i===0?(first?{duration:1.6,from:.38,to:.99}:{duration:1.4,from:.43,to:.99}):{duration:1.25,from:.58+i*.035,to:.98-i*.025};
+ const m=s.run?.move;if(m?.id==='spin2160')base.duration=Math.max(base.duration,2.5);if(!m||(i===0&&first&&moveDifficulty(s)===1))return base;const center=(base.from+base.to)/2,master=Math.min(2,Math.floor((Number(s.mastery?.[m.id])||0)/3)),factor=[1,.82,.68][i],parkEase=m.id==='tamedog'?1.6:1.15;
+ const width=(LAND_MS[m.id]||375)*factor*parkEase+master*.015*base.duration*1000+(s.gear?.landing||0),half=Math.min((base.to-base.from),width/(base.duration*1000))/2;
+ return{duration:base.duration,from:center-half,to:center+half}}
+function balanceWindow(s){const half=(s.line===0?.30:.25)*challengeScale(s);return{from:.5-half,to:.5+half}}
+function selectLineAgain(s){s.mode='select';s.run=null;s.resumeMode=null;s.exitReason=null;s.held.clear()}
+function leavePark(s,reason){s.mode='exited';s.exitReason=reason;s.run=null;s.resumeMode=null;s.held.clear()}
+function openMenu(s){if(s.run)s.run.upHeldAt=null;if(s.mode==='instructions'){s.mode='menu'}else if(s.mode==='menu'){s.mode=s.resumeMode;s.resumeMode=null}else if(['ride','trick','takeoff','balance','land','prepare','library'].includes(s.mode)){s.resumeMode=s.mode;s.mode='menu';s.menuIndex=0}s.held.clear()}
+function chooseLine(s,n){s.line=clamp(n,0,LINES.length-1);s.index=s.line}
+function endFeature(s,success){const r=s.run,f=r.feature;if(!f)return;
+ if(success){
+  if(r.move?.id==='penguinslide')r.slideUntil=r.time+.9;
+  const id=r.move?.id||f.type,base=(r.basePoints?.[id]??baseValue(s,r.move))*(s.gear?.trick||1)*(r.move.type==='air'?(s.gear?.airScore||1):1)*[1,1.12,1.25][s.line],featureBonus=f.type==='rail'?8:f.type==='box'?2:0;
+  const repeated=r.tricks[id]||0,comboBonus=Math.min(30,r.combo*6),varietyBonus=r.variety.has(id)?0:8,risk=Math.round(Math.max(0,r.speed-34)/5);
+  const earned=Math.max(1,Math.round(base*(repeated===0?1:repeated===1?.8:.5))+featureBonus+comboBonus+varietyBonus+Math.min(8,risk));
+  r.score+=earned;r.passes++;r.completed.add(f.id);r.missedFeatures.delete(f.id);r.missed=r.missedFeatures.size;r.combo++;r.bestCombo=Math.max(r.bestCombo,r.combo);r.variety.add(id);r.tricks[id]=repeated+1;r.message='Nice! +'+earned;
+ }else{r.score=Math.max(0,r.score-15);r.falls++;r.health=Math.max(0,r.health-1);r.combo=0;r.speed=15;r.flash=0.7;r.message='OOF! −15 pts'}
+ r.messageTime=1.4;r.y=Math.max(r.y,f.y+10);r.vx=0;r.feature=null;r.move=null;r.pickerOrder=null;r.stage=0;r.takeoffArmed=false;s.mode=r.health===0?'rescue':'ride';if(r.health===0){r.speed=0;r.rescueElapsed=0} s.held.clear();
+}
+function missed(s,f){const r=s.run;r.missedFeatures.add(f.id);r.missed=r.missedFeatures.size;r.combo=0;r.feature=null;r.move=null;r.pickerOrder=null;r.takeoffArmed=false;r.stage=0;r.message='Missed feature';r.messageTime=1;s.mode='ride';s.held.delete('up');s.held.delete('down')}
+function cancelPicker(s){const r=s.run;if(s.mode!=='trick'||!r.feature)return false;r.used.add(r.feature.id);missed(s,r.feature);return true}
+function readyApproach(s,f){const r=s.run;r.feature=f;r.stage=0;r.balance=0;r.unstable=0;r.move=null;r.takeoffArmed=false;r.pickerOrder=null}
+function openApproach(s,f){const r=s.run;r.feature=f;r.stage=0;r.move=null;r.takeoffArmed=true;r.flatHop=0;r.upHeldAt=null;r.launchY=r.y;r.launchDistance=Math.max(1,f.y-4-r.y);const grace=[1.6,1.02,.75][s.line],maxAir=s.line===0?1.95:99;r.pickerSpeed=Math.min(Math.max(23,r.speed,r.launchDistance/maxAir),Math.max(.1,r.launchDistance/grace));r.speed=r.pickerSpeed;s.held.delete('up');s.held.delete('down');s.index=0;s.mode='trick';r.pickerOrder=shuffled(s,f)}
+function beginLanding(s){s.mode='land';s.run.stage=0;s.held.clear()}
+function select(s,id){if(s.mode!=='trick')return false;const m=choices(s)[id];if(!m)return false;s.run.move=m;s.run.pickerSpeed=Math.max(s.line===2?42:32,s.run.pickerSpeed);s.mode='ride';s.held.delete('up');s.held.delete('down');return true}
+function contactFeature(s,f,aligned){const r=s.run;r.used.add(f.id);if(!aligned||r.flash>0||!pool(s,f).length){missed(s,f);return;}if(r.feature?.id!==f.id||!r.move||!r.takeoffArmed){r.feature=f;endFeature(s,false);return;}r.entryX=r.x;r.flatHop=0;r.takeoffArmed=false;r.y=f.y-4;r.vx=0;r.upHeldAt=null;s.held.clear();r.stage=0;if(f.type==='jump')beginLanding(s);else s.mode='takeoff';}
+function approachSeconds(s){const r=s.run;return r?.feature?Math.max(0,(r.feature.y-4-r.y)/Math.max(.1,r.takeoffArmed?r.pickerSpeed:r.speed)):0}
+function approachLift(r,line=0){return r?.takeoffArmed&&r.feature?(line===2?6:8)*Math.sin(Math.PI*.5*clamp((r.y-r.launchY)/Math.max(1,r.launchDistance),0,1)):0}
+// The rendered kicker spans the contact point; travel up its surface first,
+// then travel beyond the lip before the landing window opens.
+const JUMP_LIP=.18;
+function jumpFlightY(f,progress,line=0){const t=clamp(progress,0,1);return t<=JUMP_LIP?f.y-4+12*t/JUMP_LIP:f.y+8+(line===2?35:25)*(t-JUMP_LIP)/(1-JUMP_LIP)}
+function spinProgress(s){const w=landingWindow(s),t=clamp(s.run.stage/w.duration,0,1);return clamp((t-JUMP_LIP)/Math.max(.001,w.from-JUMP_LIP),0,1)}
+function land(s){if(s.mode!=='land')return false;const {duration,from,to}=landingWindow(s),r=s.run,t=r.stage/duration;const good=t>=from&&t<=to,perfect=good&&r.move?.id==='tamedog'&&r.feature?.type==='jump'&&Math.abs(t-(from+to)/2)<=(to-from)/6;if(perfect&&r.perfectTamedog===null)r.perfectTamedog=r.feature.id;endFeature(s,good);if(perfect)r.message='Perfect Tame Dog!';return good}
+function finish(s){if(s.mode!=='ride'||!s.run||s.run.health<=0||s.run.y<LINES[s.line].length)return;let r=s.run,l=LINES[s.line],bonus=Math.round(clamp((l.length/38+8-r.rideTime)*3,0,45)),total=r.score+bonus;
+ const prior=s.best[l.id]||0,record=total>prior&&(prior>0||total>(s.legacyBest?.[l.id]||0));if(record)s.recordCoins++;r.result={difficulty:l.id,perfectTamedog:r.perfectTamedog!==null,featureId:r.perfectTamedog,tricks:{...r.tricks},health:r.health,total,featureScore:r.score,speedBonus:bonus,time:r.time,top:Math.round(r.top),passes:r.passes,missed:r.missed,falls:r.falls,coins:r.coins.size,variety:r.variety.size,combo:r.bestCombo,best:Math.max(prior,total),record};s.best[l.id]=r.result.best;s.mastery=s.mastery||{};for(const [id,count] of Object.entries(r.tricks))if(id!=='fifty-fifty')s.mastery[id]=(Number(s.mastery[id])||0)+count;s.mode='results';s.resultIndex=0;s.held.clear()
+}
+function press(s,k){
+ if(s.mode==='select'){if(k==='up'||k==='left')chooseLine(s,(s.line+2)%3);if(k==='down'||k==='right')chooseLine(s,(s.line+1)%3);if(k==='a')prepare(s);return}
+ if(s.mode==='menu'){if(k==='up'||k==='down')s.menuIndex=(s.menuIndex+(k==='up'?3:1))%4;if(k==='b')openMenu(s);if(k==='a'){if(s.menuIndex===0)openMenu(s);else if(s.menuIndex===1){s.mode='instructions';s.instructionIndex=0;s.held.clear()}else if(s.menuIndex===2)selectLineAgain(s);else leavePark(s,'leave')}return}
+ if(s.mode==='instructions'){if(k==='up'||k==='left')s.instructionIndex=(s.instructionIndex+2)%3;if(k==='down'||k==='right')s.instructionIndex=(s.instructionIndex+1)%3;if(k==='a'){if(s.instructionIndex===2){s.mode='menu';s.held.clear()}else s.instructionIndex++}if(k==='b'){s.mode='menu';s.held.clear()}return}
+ if(s.mode==='prepare'){if(['up','left','down','right'].includes(k))s.index=(s.index+(['up','left'].includes(k)?3:1))%4;if(k==='a')openLibrary(s);if(k==='b')start(s);return}
+ if(s.mode==='library'){if(['up','left','down','right'].includes(k))s.index=(s.index+(['up','left'].includes(k)?TRICKS.length-1:1))%TRICKS.length;if(k==='a')equip(s);if(k==='b'){s.index=Math.max(0,orderedSlots(s).indexOf(s.slots[s.editingSlot]||null));s.mode='prepare';s.held.clear()}return}
+ if(s.mode==='rescued'){if(k==='a'||k==='b'){s.mode='select';s.run=null;s.held.clear()}return}
+ if(s.mode==='rescue')return;
+ if(s.mode==='results'){if(k==='up'||k==='down')s.resultIndex=1-s.resultIndex;if(k==='a'){if(s.resultIndex===0)leavePark(s,'continue');else selectLineAgain(s)}if(k==='b')selectLineAgain(s);return}
+ if(s.mode==='exited'){if(k==='a'||k==='b')selectLineAgain(s);return}
+ if(s.mode==='trick'){if(k==='up')s.index=(s.index+choices(s).length-1)%choices(s).length;if(k==='down')s.index=(s.index+1)%choices(s).length;if(k==='a')select(s,s.index);return}
+ if(s.mode==='land'){if(k==='b')land(s);return}
+ if(k==='b'&&s.run?.move&&s.run.feature&&(['takeoff','balance'].includes(s.mode)||(s.mode==='ride'&&s.run.takeoffArmed))){s.run.used.add(s.run.feature.id);endFeature(s,false);return}
+ if(s.mode==='ride'&&k==='a'&&s.run&&!s.run.hop&&!s.run.flash&&s.run.time>=s.run.slideUntil){const r=s.run;if(r.feature){if(!r.takeoffArmed)openApproach(s,r.feature);return}const f=LINES[s.line].features.find(f=>!r.used.has(f.id)&&f.y-4>r.y);if(f&&pool(s,f).length&&f.y-4-r.y<=[48,54,44][s.line]){openApproach(s,f);return}if(r.flatHop<=0)r.flatHop=.38;return}
+ // B is reserved for landings during play; MENU opens the pause menu.
+}
+function input(s,k,down){if(down){if(s.held.has(k))return;s.held.add(k);if(k==='up'&&s.mode==='ride'&&s.run&&!s.run.hop&&!s.run.takeoffArmed)s.run.upHeldAt=s.run.time;press(s,k)}else{const active=s.held.has(k);s.held.delete(k);if(k==='up'&&s.run){const r=s.run,at=r.upHeldAt;r.upHeldAt=null;if(active&&s.mode==='ride'&&!r.hop&&!r.takeoffArmed&&r.flash<=0&&at!==null&&r.time-at<=.22&&r.y>0){for(const c of LINES[s.line].coins)if(c.y<=r.y)r.coinPassed.add(c.id);r.speed=0;r.vx=0;r.flatHop=0;r.takeoffArmed=false;r.hop={from:r.y,to:Math.max(0,r.y-24),elapsed:0,duration:.34};r.message='Hop uphill!';r.messageTime=.6}}}}
+const TAKEOFF_DURATION=.32;
+function takeoffDuration(s){return s.line===2?.22:TAKEOFF_DURATION}
+function tick(s,dt){if(!s.run||!['ride','trick','takeoff','balance','land','rescue'].includes(s.mode))return;dt=clamp(dt,0,.05);let r=s.run,l=LINES[s.line];if(s.mode==='rescue'){r.rescueElapsed+=dt;if(r.rescueElapsed>=6.2){s.mode='rescued';r.health=5;r.flash=0;s.held.clear()}return}r.time+=dt;r.messageTime=Math.max(0,r.messageTime-dt);r.flash=Math.max(0,r.flash-dt);r.flatHop=Math.max(0,r.flatHop-dt);
+ if(s.mode==='ride'||s.mode==='trick'){
+  r.rideTime+=dt;
+  if(r.hop){const h=r.hop;h.elapsed+=dt;r.y=h.from+(h.to-h.from)*Math.min(1,h.elapsed/h.duration);r.speed=0;if(h.elapsed>=h.duration){for(const f of l.features)if(!r.completed.has(f.id)&&r.y<f.y-4&&h.from>=f.y-4)r.used.delete(f.id);r.hop=null;if(r.feature&&!r.completed.has(r.feature.id)){r.feature=null;r.move=null;r.pickerOrder=null;r.takeoffArmed=false}}return}
+  // Picker keeps the rider moving; vertical input navigates instead of changing speed.
+  if(s.mode==='ride'&&!r.feature&&!r.hop&&r.flash===0&&r.speed>8){const f=l.features.find(f=>!r.used.has(f.id)&&f.y-4>r.y);if(f&&pool(s,f).length&&f.y-4-r.y<=(s.line===0?44:Math.min(88,Math.max(23,r.speed)*(l.window+.35))))readyApproach(s,f)}
+  const oldY=r.y,oldX=r.x,picking=s.mode==='trick',airborne=r.takeoffArmed,fast=!airborne&&s.held.has('down'),brake=!airborne&&s.held.has('up'),target=r.flash>0?15:airborne?r.pickerSpeed:brake?0:fast?(s.line===2?63:54):(s.line===2?31:23);
+  r.speed+=clamp(target-r.speed,-90*dt,52*dt);r.top=Math.max(r.top,r.speed);
+  const dir=Number(s.held.has('right'))-Number(s.held.has('left')),vx=dir*(brake?51:75);r.vx+=clamp(vx-r.vx,-280*dt,280*dt);
+  r.x=clamp(r.x+r.vx*dt,20,140);r.y+=r.speed*dt;
+  for(const c of l.coins){if(!r.coinPassed.has(c.id)&&oldY<c.y&&r.y>=c.y){r.coinPassed.add(c.id);const t=(c.y-oldY)/(r.y-oldY);if(Math.abs(oldX+(r.x-oldX)*t-c.x)<=9){r.coins.add(c.id);r.message='+1 practice coin';r.messageTime=1}}}
+  for(const f of l.features){if(r.used.has(f.id)||oldY>=f.y-4||r.y<f.y-4)continue;r.used.add(f.id);const frac=clamp((f.y-4-oldY)/(r.y-oldY),0,1),x=oldX+(r.x-oldX)*frac;
+   contactFeature(s,f,Math.abs(x-f.x)<=f.width);return;
+  }
+  if(r.y>=l.length)finish(s);
+ }else if(s.mode==='takeoff'){r.stage+=dt;const k=clamp(r.stage/takeoffDuration(s),0,1);r.y=r.feature.y-4+k*3;r.x=r.entryX+(railProfile(r.feature,0).x-r.entryX)*k;if(k>=1){s.mode='balance';r.stage=0;s.held.clear()}}else if(s.mode==='balance'){
+  r.stage+=dt;const phase=Math.min(1,r.stage/balanceDuration(r.feature));r.y=r.feature.y-1+phase*16;r.x=railProfile(r.feature,phase).x;const dir=Number(s.held.has('right'))-Number(s.held.has('left')),drift=((r.feature.id%2?1:-1)*(r.feature.type==='rail'?.73:.45)+Math.sin(r.stage*4.7+r.feature.id*1.7)*.52)*l.balance*(r.move?.id===BASIC.id ? .50 : 1)*(1+.23*(moveDifficulty(s)-1));
+  r.balance=clamp(r.balance+(drift+dir*1.45)*dt,-1.4,1.4);
+  const safe=(s.line===0?1.13:.92)*challengeScale(s);r.unstable=Math.abs(r.balance)>safe?r.unstable+dt:Math.max(0,r.unstable-dt*2.5);
+  if(r.unstable>(s.line===0?.4:.27)*Math.max(.65,challengeScale(s))){endFeature(s,false);return}
+  if(r.stage>=balanceDuration(r.feature)){if(Math.abs(r.balance)>(s.line===0?1.0:.85)*challengeScale(s))endFeature(s,false);else beginLanding(s)}
+ }else if(s.mode==='land'){r.stage+=dt;const progress=clamp(r.stage/landingWindow(s).duration,0,1);if(r.feature.type==='jump')r.y=jumpFlightY(r.feature,progress,s.line);else r.y=r.feature.y+15+progress*14;if(r.stage>landingWindow(s).duration)endFeature(s,false)}
+}
+const api={LINES,TRICKS,JUMP,BASIC,LAND_MS,configureScoring,baseValue,create,slotCount,prepare,orderedSlots,openLibrary,equip,start,choices,landingWindow,balanceWindow,moveDifficulty,openMenu,chooseLine,tick,input,press,select,land,finish,clamp,approachSeconds,railProfile,balanceDuration,TAKEOFF_DURATION,takeoffDuration,approachLift,bigAirFeature,JUMP_LIP,jumpFlightY,spinProgress};
+if(typeof module!=='undefined')module.exports=api;else root.ParkEngine=api;
+})(typeof window!=='undefined'?window:globalThis);

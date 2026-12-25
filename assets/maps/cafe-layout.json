@@ -1,0 +1,214 @@
+{
+  "status": "design draft",
+  "grid": {
+    "width": 16,
+    "height": 15,
+    "tileSize": 16,
+    "indexBase": 1
+  },
+  "solids": [
+    {
+      "kind": "counter",
+      "xywh": [
+        8,
+        4,
+        6,
+        1
+      ]
+    },
+    {
+      "kind": "staff_only",
+      "xywh": [
+        8,
+        3,
+        6,
+        1
+      ]
+    },
+    {
+      "kind": "stair_side_wall",
+      "xywh": [
+        15,
+        8,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "table_a",
+      "xywh": [
+        2,
+        5,
+        3,
+        1
+      ]
+    },
+    {
+      "kind": "benches_a",
+      "tiles": [
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          6
+        ]
+      ]
+    },
+    {
+      "kind": "table_b",
+      "xywh": [
+        2,
+        10,
+        3,
+        1
+      ]
+    },
+    {
+      "kind": "benches_b",
+      "tiles": [
+        [
+          2,
+          9
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          3,
+          9
+        ],
+        [
+          3,
+          12
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          4,
+          12
+        ]
+      ]
+    },
+    {
+      "kind": "table_c",
+      "xywh": [
+        6,
+        8,
+        2,
+        1
+      ]
+    },
+    {
+      "kind": "benches_c",
+      "tiles": [
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          9
+        ]
+      ]
+    },
+    {
+      "kind": "table_d",
+      "xywh": [
+        10,
+        11,
+        3,
+        1
+      ]
+    },
+    {
+      "kind": "benches_d",
+      "tiles": [
+        [
+          10,
+          10
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          11,
+          10
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          10
+        ],
+        [
+          12,
+          12
+        ]
+      ]
+    }
+  ],
+  "interactions": {
+    "spawn": [
+      8,
+      14
+    ],
+    "outsideExit": [
+      [
+        8,
+        15
+      ],
+      [
+        9,
+        15
+      ]
+    ],
+    "orderCounter": {
+      "stand": [
+        10,
+        5
+      ],
+      "face": "N",
+      "button": "A"
+    },
+    "skiShopDown": {
+      "enter": [
+        14,
+        10
+      ],
+      "destination": "creekside_ski_shop"
+    },
+    "doorRules": "Exterior door returns to the same village entrance; going downstairs stays inside Creekside."
+  }
+}

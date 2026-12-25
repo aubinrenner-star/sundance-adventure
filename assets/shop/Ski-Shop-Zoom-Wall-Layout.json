@@ -1,0 +1,461 @@
+{
+  "canvas": [
+    682,
+    983
+  ],
+  "origin": "top left of blank wall PNG",
+  "wall": "Ski-Shop-Blank-Zoom-Wall.png",
+  "note": "Separate zoom layout; do not use for physical room. Render pegs, items, tags and labels from live stock and catalog. Use nearest-neighbor scaling for sprite art. No permanent text or fixtures baked into wall.",
+  "slots": [
+    {
+      "skuSprite": "Ski-Helmet.png",
+      "displaySprite": "Ski-Helmet.png",
+      "artBox": [
+        64,
+        48,
+        85,
+        92
+      ],
+      "pegCenter": [
+        106,
+        42
+      ],
+      "tagBox": [
+        141,
+        102,
+        78,
+        44
+      ],
+      "labelBox": [
+        16,
+        150,
+        180,
+        52
+      ],
+      "labelCenter": [
+        106,
+        176
+      ]
+    },
+    {
+      "skuSprite": "Ski-Goggles.png",
+      "displaySprite": "Ski-Goggles-Wall.png",
+      "artBox": [
+        288,
+        79,
+        76,
+        30
+      ],
+      "pegCenter": [
+        326,
+        70
+      ],
+      "tagBox": [
+        365,
+        102,
+        78,
+        44
+      ],
+      "labelBox": [
+        236,
+        150,
+        180,
+        52
+      ],
+      "labelCenter": [
+        326,
+        176
+      ]
+    },
+    {
+      "skuSprite": "Upgraded-Gloves.png",
+      "displaySprite": "Upgraded-Gloves.png",
+      "artBox": [
+        498,
+        58,
+        92,
+        72
+      ],
+      "pegCenter": [
+        544,
+        52
+      ],
+      "tagBox": [
+        583,
+        102,
+        78,
+        44
+      ],
+      "labelBox": [
+        454,
+        150,
+        180,
+        70
+      ],
+      "labelCenter": [
+        544,
+        176
+      ]
+    },
+    {
+      "skuSprite": "Snowboard-Bindings.png",
+      "displaySprite": "Snowboard-Bindings.png",
+      "artBox": [
+        60,
+        243,
+        92,
+        74
+      ],
+      "pegCenter": [
+        106,
+        237
+      ],
+      "tagBox": [
+        145,
+        288,
+        78,
+        44
+      ],
+      "labelBox": [
+        16,
+        336,
+        180,
+        52
+      ],
+      "labelCenter": [
+        106,
+        362
+      ]
+    },
+    {
+      "skuSprite": "Pocket-Wax.png",
+      "displaySprite": "Pocket-Wax.png",
+      "artBox": [
+        282,
+        234,
+        89,
+        92
+      ],
+      "pegCenter": [
+        326,
+        228
+      ],
+      "tagBox": [
+        363,
+        288,
+        78,
+        44
+      ],
+      "labelBox": [
+        236,
+        336,
+        180,
+        52
+      ],
+      "labelCenter": [
+        326,
+        362
+      ]
+    },
+    {
+      "skuSprite": "Insulated-Jacket.png",
+      "displaySprite": "Insulated-Jacket.png",
+      "artBox": [
+        498,
+        235,
+        92,
+        89
+      ],
+      "pegCenter": [
+        544,
+        229
+      ],
+      "tagBox": [
+        583,
+        288,
+        78,
+        44
+      ],
+      "labelBox": [
+        454,
+        336,
+        180,
+        52
+      ],
+      "labelCenter": [
+        544,
+        362
+      ]
+    },
+    {
+      "skuSprite": "Snow-Pants.png",
+      "displaySprite": "Snow-Pants-Wall.png",
+      "artBox": [
+        61,
+        431,
+        44,
+        70
+      ],
+      "pegCenter": [
+        83,
+        414
+      ],
+      "tagBox": [
+        105,
+        474,
+        78,
+        44
+      ],
+      "labelBox": [
+        8,
+        522,
+        151,
+        52
+      ],
+      "labelCenter": [
+        83,
+        548
+      ]
+    },
+    {
+      "skuSprite": "Avalanche-Pack-Kit.png",
+      "displaySprite": "Avalanche-Pack-Kit.png",
+      "artBox": [
+        210,
+        420,
+        74,
+        92
+      ],
+      "pegCenter": [
+        247,
+        414
+      ],
+      "tagBox": [
+        277,
+        474,
+        78,
+        44
+      ],
+      "labelBox": [
+        172,
+        522,
+        151,
+        70
+      ],
+      "labelCenter": [
+        247,
+        548
+      ]
+    },
+    {
+      "skuSprite": "Ski-Boots.png",
+      "displaySprite": "Ski-Boots.png",
+      "artBox": [
+        365,
+        431,
+        92,
+        69
+      ],
+      "pegCenter": [
+        411,
+        425
+      ],
+      "tagBox": [
+        450,
+        474,
+        78,
+        44
+      ],
+      "labelBox": [
+        336,
+        522,
+        151,
+        52
+      ],
+      "labelCenter": [
+        411,
+        548
+      ]
+    },
+    {
+      "skuSprite": "Snowboard-Boots.png",
+      "displaySprite": "Snowboard-Boots.png",
+      "artBox": [
+        529,
+        423,
+        92,
+        85
+      ],
+      "pegCenter": [
+        575,
+        417
+      ],
+      "tagBox": [
+        595,
+        474,
+        78,
+        44
+      ],
+      "labelBox": [
+        500,
+        522,
+        151,
+        70
+      ],
+      "labelCenter": [
+        575,
+        548
+      ]
+    },
+    {
+      "skuSprite": "Skis.png",
+      "displaySprite": "Skis-Rack-Upright.png",
+      "artBox": [
+        62,
+        626,
+        42,
+        177
+      ],
+      "pegCenter": [
+        83,
+        620
+      ],
+      "tagBox": [
+        105,
+        772,
+        78,
+        44
+      ],
+      "labelBox": [
+        8,
+        820,
+        151,
+        52
+      ],
+      "labelCenter": [
+        83,
+        846
+      ]
+    },
+    {
+      "skuSprite": "Ski-Poles.png",
+      "displaySprite": "Ski-Poles-Rack-Upright.png",
+      "artBox": [
+        223,
+        632,
+        48,
+        165
+      ],
+      "pegCenter": [
+        247,
+        626
+      ],
+      "tagBox": [
+        269,
+        772,
+        78,
+        44
+      ],
+      "labelBox": [
+        172,
+        820,
+        151,
+        52
+      ],
+      "labelCenter": [
+        247,
+        846
+      ]
+    },
+    {
+      "skuSprite": "All-Mountain-Snowboard.png",
+      "displaySprite": "All-Mountain-Snowboard-Rack-Upright.png",
+      "artBox": [
+        387,
+        623,
+        48,
+        183
+      ],
+      "pegCenter": [
+        411,
+        617
+      ],
+      "tagBox": [
+        433,
+        772,
+        78,
+        44
+      ],
+      "labelBox": [
+        336,
+        820,
+        151,
+        70
+      ],
+      "labelCenter": [
+        411,
+        846
+      ]
+    },
+    {
+      "skuSprite": "Splitboard.png",
+      "displaySprite": "Splitboard-Rack-Upright.png",
+      "artBox": [
+        548,
+        628,
+        54,
+        174
+      ],
+      "pegCenter": [
+        575,
+        622
+      ],
+      "tagBox": [
+        595,
+        772,
+        78,
+        44
+      ],
+      "labelBox": [
+        500,
+        820,
+        151,
+        70
+      ],
+      "labelCenter": [
+        575,
+        846
+      ]
+    },
+    {
+      "skuSprite": "wormie.png",
+      "displaySprite": "wormie.png",
+      "artBox": [
+        65,
+        895,
+        64,
+        64
+      ],
+      "pegCenter": [
+        97,
+        894
+      ],
+      "tagBox": [
+        150,
+        905,
+        78,
+        44
+      ],
+      "labelBox": [
+        245,
+        900,
+        170,
+        52
+      ],
+      "labelCenter": [
+        330,
+        926
+      ]
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+'use strict';
+// Kasey's quest, "Rumor Has It". State (kaseyQuest) lives in the main save.
+// stage 0 not accepted · 1 investigating · 2 complete (Frontside 180 taught).
+// kids: '' not found · 'found' · 'escort' (following Blake) · 'done' (returned to Kelly or Dani).
+const KASEY_TITLE='Rumor Has It';
+// Kasey uses the existing permanent Flathead Lower friend spot.
+const freshKasey=()=>({offered:false,stage:0,store:false,wonder:false,coffee:false,cups:0,kids:'',atRays:false,reports:0,after:0});
+function sanitizeKasey(v){
+ const q=freshKasey();if(!v||typeof v!=='object')return q;
+ q.stage=[1,2].includes(v.stage)?v.stage:0;q.offered=!!v.offered||q.stage>0;
+ if(q.stage===1){q.store=!!v.store;q.wonder=!!v.wonder;q.coffee=!!v.coffee;q.cups=Number.isInteger(v.cups)&&v.cups>0?Math.min(99,v.cups):0;q.kids=['found','escort','done'].includes(v.kids)?v.kids:'';q.atRays=q.kids==='escort'&&!!v.atRays;q.reports=Number.isInteger(v.reports)?Math.min(4,Math.max(0,v.reports)):0}
+ if(q.stage===2)Object.assign(q,{store:true,wonder:true,coffee:true,kids:'done',reports:4,after:v.after===1?1:0});
+ return q;
+}
+const kaseyFound=(q=kaseyQuest)=>[q.store,q.wonder,q.coffee,q.kids==='done'].filter(Boolean).length;
+function kaseySave(changes){const old=kaseyQuest;kaseyQuest={...old,...changes};if(saveProgress())return true;kaseyQuest=old;say(['Could not save. Try again.'],[],false,close,close);return false}
+const kaseyUpdate=detail=>queueNotice('Quest Updated: '+KASEY_TITLE,detail,'magnifier');
+// Marks one investigation done, exactly once.
+function kaseyFinding(changes,detail){
+ if(kaseyQuest.stage!==1||!kaseySave(changes))return false;
+ kaseyUpdate(detail);if(kaseyFound()===4)kaseyUpdate('Return to Kasey with your findings.');return true;
+}
+
+// Dialogue pages hold about two lines; longer speech becomes more pages under the same name.
+// '|' marks a chosen page break.
+function kaseySplit(line,max=62){
+ const m=/^([A-Za-z]+): /.exec(line),name=m?m[0]:'',parts=line.slice(name.length).split('|');
+ if(parts.length>1)return parts.flatMap(p=>kaseySplit(name+p,max));
+ let text=parts[0];const out=[];
+ while(name.length+text.length>max){
+  const room=max-name.length,head=text.slice(0,room+1);let cut=-1;
+  for(const mark of head.matchAll(/[.!?…] /g))if(mark.index>12)cut=mark.index+mark[0].length-1;
+  if(cut<0)cut=head.lastIndexOf(' ');if(cut<1)break;
+  out.push(name+text.slice(0,cut));text=text.slice(cut+1);
+ }
+ out.push(name+text);return out;
+}
+function kaseyPages(lines,choices=[],done=close,cancel=close){
+ const all=lines.flatMap(l=>kaseySplit(l));
+ const page=i=>{const last=i===all.length-1;say([all[i]],last?choices:[],false,last?(choices.length?null:done):()=>page(i+1),cancel)};page(0);
+}
+// A line with Blake's replies: each answer is a label and what follows it.
+const kaseyAsk=(lines,answers)=>kaseyPages(lines,answers.map(([label,after])=>({label,action:after})));
+const kaseyReply=(answer,next)=>()=>answer?kaseyPages([answer],[],next):next();
+
+// --- Kasey ---
+function kaseyTalk(){
+ const q=kaseyQuest;
+ if(q.stage===2){
+  if(typeof banterChat==='function'&&banterChat('kasey',kaseyTalk))return;
+  if(!kaseySave({after:q.after?0:1}))return;
+  const opts=(typeof localReplayOptions==='function'?localReplayOptions(['ski-utah']):[]);return q.after?kaseyPages(['Kasey: Let me know if you hear anything else.','Blake: I thought you weren’t a gossip.','Kasey: I’m not.'],opts):kaseyPages(['Kasey: Just so we’re clear, none of this was gossip.','Kasey: It was investigative journalism.'],opts);
+ }
+ if(q.stage===1){
+  if(kaseyFound()===4)return q.reports>=4?kaseyThanks():kaseyReport();
+  return kaseyAsk(['Kasey: Well? Any findings?'],[['Still investigating.',()=>kaseyPages(['Kasey: Take your time.|Accuracy matters in journalism.'])],['What was I checking?',()=>kaseyPages(kaseyReminders())]]);
+ }
+ if(q.offered)return kaseyAsk(['Kasey: Change your mind?|I’ve still got four things to check.'],kaseyAnswers());
+ const small=kaseyReply,then=kaseyRumorsOpen;
+ kaseyAsk(['Kasey: Hey! How are you doing?'],[
+  ['Good to be back.',small('Kasey: It’s good to have you back!',then)],
+  ['What a crazy year.',small('Kasey: Tell me about it. Snow fixes most of it.',then)],
+  ['Ready to ride.',small('Kasey: Love that. Same.',then)]]);
+}
+function kaseyRumorsOpen(){
+ const then=()=>kaseyPages(['Kasey: Yeah! Haven’t you heard?'],[],kaseyGossipCam);
+ kaseyAsk(['Kasey: I can’t believe it’s already the first day.','Kasey: I’ve already heard so many rumors.'],[['Rumors?',then],['It’s literally the first day.',kaseyReply('Kasey: Exactly. And people are already talking.',then)],['What have you heard?',then]]);
+}
+// Introductory gossip from the friend group. Two more jokes are waiting on approval.
+function kaseyGossipCam(){const n=kaseyGossipBrett;kaseyAsk(['Kasey: Apparently Cam is a level nine black belt.'],[['That explains a lot.',kaseyReply('Kasey: Doesn’t it?',n)],['Level nine?',kaseyReply('Kasey: I didn’t know they went that high either.',n)],['What else?',kaseyReply('Kasey: Oh, there’s so much else.',n)]])}
+function kaseyGossipBrett(){const n=kaseyGossipTom;kaseyAsk(['Kasey: And Brett finally met the Wizard. Apparently it’s going well.'],[['Good for Brett.',kaseyReply('Kasey: Really good for him.',n)],['What wizard?',kaseyReply('Kasey: THE Wizard, Blake.',n)],['Tell me more.',kaseyReply('Kasey: I’d love to. He’s not talking.',n)]])}
+function kaseyGossipTom(){const n=kaseyOffer;kaseyAsk(['Kasey: I’m not a gossip, but…|I also heard Tom actually|prefers to go second.'],[['Absolutely no way.',kaseyReply('Kasey: I’m only telling you what I heard.',n)],['I refuse to believe that.',kaseyReply('Kasey: That’s what I said. Then I thought about it.',n)],['How do you know this?',kaseyReply('Kasey: I never reveal a source.|It was three people.',n)]])}
+function kaseyOffer(){
+ if(!kaseyQuest.offered&&!kaseySave({offered:true}))return;
+ const then=()=>kaseyAsk(['Kasey: It’s not gossip if you’re fact-checking.','Kasey: Think you could help me|find out if they’re true?'],kaseyAnswers());
+ kaseyAsk(['Kasey: Anyway, there are four things|I’ve heard that I actually|want to look into.','Kasey: I’ve been doing a little|investigating around the mountain.'],[['Investigating?',then],['You mean gossiping?',then],['What do you need?',then]]);
+}
+function kaseyAnswers(){return [['Yeah, sure.',kaseyAccept],['I’m not into gossip.',()=>kaseyPages(['Kasey: Neither am I.|I’ll be right here if you change your mind.'])],['Maybe later.',()=>kaseyPages(['Kasey: Sure. The rumors aren’t going anywhere.'])]].map(a=>a)}
+function kaseyAccept(){
+ if(kaseyQuest.stage!==0||!kaseySave({offered:true,stage:1}))return;
+ queueNotice('New Quest: '+KASEY_TITLE,'Investigate four rumors around Sundance.','magnifier');
+ const reply=(lines,answers,next)=>()=>kaseyAsk(lines,answers.map(label=>[label,next]));
+ const kids=reply(['Kasey: Apparently a group of Ski Utah|kids is loose on Grizzly Bowl.','Kasey: They’re just wreaking havoc up there.'],['Where’s their instructor?','That sounds about right.','I’ll go find them.'],close);
+ const coffee=reply(['Kasey: Someone told me the coffee|at Bearclaw is actually decaf.'],['That’s unacceptable.','I’ll investigate personally.','That’s a serious allegation.'],kids);
+ const wonder=reply(['Kasey: I heard Wonderboy isn’t|exactly stable right now.','Kasey: Apparently it’s pretty sketchy.'],['Sounds promising.','I’ll check it out.','What could possibly go wrong?'],coffee);
+ const store=reply(['Kasey: Apparently the General Store|is selling Sundance underwear now.'],['Finally.','Why?','I’ll investigate.'],wonder);
+ kaseyPages(['Kasey: Perfect. Here’s what I’ve heard.'],[],store);
+}
+function kaseyReminders(){const q=kaseyQuest;return [!q.store&&'Kasey: Check the General Store for that underwear.',!q.wonder&&'Kasey: Somebody needs to ride Wonderboy.',!q.coffee&&'Kasey: Try the coffee at Bearclaw.',q.kids!=='done'&&'Kasey: And those kids up on Grizzly Bowl.'].filter(Boolean)}
+
+// --- Reporting. Every answer is correct. ---
+const KASEY_REPORTS=[
+ ['Kasey: Okay. First things first. Are they actually selling Sundance underwear?',['Yep. It’s real.','Nope. Completely made up.','I bought the whole collection.']],
+ ['Kasey: And Wonderboy? Is it safe?',['Seemed safe to me.','Total death trap.','I barely made it out alive.']],
+ ['Kasey: What about the coffee at Bearclaw?|Is it decaf?',['Nope. Definitely caffeinated.','It’s absolutely decaf.','I think I can hear colors now.']],
+ ['Kasey: And the Ski Utah kids? Were they really wreaking|havoc on Grizzly Bowl?',['Yep. I had to bring them back.','Didn’t see a single kid.','They’re running the mountain now.']]
+];
+function kaseyReport(){
+ const i=kaseyQuest.reports;if(i>=4)return kaseyFinalWord();
+ const [question,labels]=KASEY_REPORTS[i];
+ kaseyAsk([question],labels.map(label=>[label,()=>{if(kaseyQuest.reports!==i||!kaseySave({reports:i+1}))return;kaseyPages(['Kasey: I knew it!'],[],kaseyReport)}]));
+}
+function kaseyFinalWord(){
+ kaseyAsk(['Kasey: Unbelievable. All of it.'],[
+  ['You knew all of those?',kaseyReply('Kasey: I had a feeling. Four feelings.',kaseyThanks)],
+  ['Glad I could help.',kaseyReply('Kasey: You’re a natural.',kaseyThanks)],
+  ['You’re definitely not a gossip.',kaseyReply('Kasey: Thank you. Somebody gets it.',kaseyThanks)]]);
+}
+function kaseyThanks(){
+ kaseyAsk(['Kasey: Seriously, thanks for|investigating all of that for me.','Kasey: I’ve been practicing a trick|from one of Dani’s clinics.','Kasey: Here. You should give it a spin.'],['Let’s see it.','What trick?','Nice.'].map(label=>[label,()=>kaseyPages(['Kasey: The 180. Half a spin, and ride it out.'],[],kaseyReward)]));
+}
+function kaseyReward(){
+ if(kaseyQuest.stage!==1||kaseyFound()!==4)return false;
+ const before=JSON.parse(JSON.stringify(downhillProgress)),old=kaseyQuest,had=downhillProgress.learned.includes('front180');
+ if(!had){downhillProgress.learned.push('front180');const i=downhillProgress.slots.indexOf(null);if(i>=0)downhillProgress.slots[i]='front180'}
+ kaseyQuest=sanitizeKasey({stage:2});
+ if(!saveProgress()){kaseyQuest=old;downhillProgress=before;say(['Could not save. Try again.'],[],false,close,close);return false}
+ close();queueNotice('Quest Completed: '+KASEY_TITLE,'Four rumors investigated.','magnifier');
+ if(!had){ding('trick-learned');queueNotice('New Trick: Frontside 180',downhillProgress.slots.includes('front180')?'Added to your trick slots':'Equip it in the Trick Log','star')}
+ return true;
+}
+
+// --- Investigations and drop-off. Existing conversations stay one choice away. ---
+let kaseyPassThrough=false;
+function kaseyNormalTalk(e){close();kaseyPassThrough=true;try{talk(e)}finally{kaseyPassThrough=false}}
+function kaseyIntercept(e){
+ if(e.type==='kasey'){kaseyTalk();return true}
+ if(kaseyPassThrough||kaseyQuest.stage!==1)return false;
+ const menu=(label,action)=>{say([e.name+': Hey, Blake.'],[{label,action},{label:e.type==='dani'?'Can you teach me a trick?':'Let’s talk about lessons.',action:()=>kaseyNormalTalk(e)},{label:'See you on the hill!',action:close}],false,null,close);return true};
+
+ if((e.type==='kelly'||e.type==='dani')&&kaseyQuest.kids==='escort')return menu('Are these yours?',()=>kaseyDropOff(e.type));
+ return false;
+}
+function kaseyClerk(){if(area!=='giftInterior'||kaseyQuest?.stage!==1||kaseyQuest.store)return close();if(typeof underwearScene!=='undefined')underwearScene=true;kaseyPages(['Blake: I heard you guys are selling|Sundance underwear now.','Clerk: How did you find out about that?','Clerk: Hold on…','Clerk: Want to buy some and try them on for me?','Blake: What the…'],[],()=>{close();if(kaseyFinding({store:true},'General Store investigated.')&&typeof openGiftBrowse==='function')openGiftBrowse('underwear-special')})}
+function kaseyDropOff(who){
+ const lines=who==='kelly'?['Kelly: Oh, good. We were wondering where they went.','Blake: Found them terrorizing Grizzly Bowl.','Kelly: All four came back? That’s a school record.']:['Dani: There they are!','Blake: Found them terrorizing Grizzly Bowl.','Dani: Did they behave? Don’t answer that.'];
+ kaseyPages(['Blake: Are these yours?',...lines],[],()=>{close();if(kaseyQuest.kids==='escort')kaseyFinding({kids:'done',atRays:false},'Grizzly Bowl investigated.')});
+}
+function kaseyRodeRun(visited){if(kaseyQuest.stage!==1||kaseyQuest.wonder||!Array.isArray(visited)||!visited.includes('wonderboy'))return false;if(!kaseyFinding({wonder:true},'Wonderboy investigated.'))return false;kaseyRunThought='Blake: Well, I survived.';return true}
+let kaseyRunThought='';
+function kaseyAfterRun(){const line=kaseyRunThought;kaseyRunThought='';if(line&&screen==='world')say([line])}
+function kaseyBoughtCoffee(){if(kaseyQuest.stage===1&&!kaseyQuest.coffee&&area==='bearclawInterior')kaseySave({cups:Math.min(99,kaseyQuest.cups+1)})}
+function kaseyDrankCoffee(){
+ if(kaseyQuest.stage!==1||kaseyQuest.coffee||!kaseyQuest.cups)return false;
+ if(!kaseyFinding({coffee:true,cups:0},'Bearclaw coffee investigated.'))return false;
+ kaseyPages(['Blake: Yep. That’s definitely not decaf.'],[],()=>{screen='bag';cursor=0});return true;
+}
+
+// --- Grizzly Bowl: the run pauses, then the existing Snake game opens over it. ---
+// Only after Kasey's quest is accepted. After the drop-off the class still turns up: play again, then ride on, no second escort.
+const kaseyRunState=()=>!(kaseyQuest?.stage>=1)?null:kaseyQuest.kids==='escort'?'follow':'wait';
+function kaseyFoundKids(d,m){
+ if(!d||d!==downhillSession||d.paid||d.clinic||d.kaseyOffered||health<=0||kaseyRunState()!=='wait'||m.segmentId!=='grizzly-bowl-after-junction'||(d.route&&!d.route.segments?.some(s=>s.id===m.segmentId)))return false;
+ d.kaseyOffered=true;const first=kaseyQuest.kids==='',again=kaseyQuest.kids==='done';
+ if(first){const old=kaseyQuest;kaseyQuest={...old,kids:'found'};if(!saveProgress()){kaseyQuest=old;d.kaseyOffered=false;sendRun({type:'sundance-run-pause',paused:false});return false}kaseyUpdate('Help the Ski Utah students.')}
+ clear();d.paused=true;sendRun({type:'sundance-run-pause',paused:true});overlay.classList.add('downhill-choice');previousKey='';
+ const play=()=>kaseyStartSnake(d),lines=again?['Blake: You guys again?','Student: One more game!']:first?['Blake: Uh… where’s your instructor?','Student: We don’t know.','Blake: Of course you don’t.','Blake: Alright. Everybody follow me.']:['Student: You came back!','Blake: Alright. Everybody follow me.|For real this time.'];
+ kaseyPages(lines,[],play,play);render();return true;
+}
+function kaseyStartSnake(d){
+ if(!d||d!==downhillSession||rjSession||!d.kaseyOffered||!d.paused||!(kaseyQuest?.stage>=1)||!['found','done'].includes(kaseyQuest.kids))return false;
+ clear();d.frame.hidden=true;overlay.classList.remove('downhill-choice');const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Ski Utah: round up the students';frame.src='ski-utah/index.html?embedded=1&v=220';frame.setAttribute?.('aria-label',frame.title);
+ rjSession={frame,run:d,session:'ski-utah-'+Date.now()+'-'+(++kaseySessionSequence),ready:false,snake:true};screen='rj-rescue';overlay.hidden=true;document.querySelector('.screen').append(frame);render();return true;
+}
+function kaseyFinishSnake(r,outcome){
+ const d=r.run,resume=()=>resumeRJRun(d);
+ if(kaseyQuest.kids==='done')return resume();
+ if(outcome==='rescued'&&kaseyQuest.stage===1&&kaseyQuest.kids==='found'){
+  if(!kaseySave({kids:'escort'}))return resume();
+  kaseyUpdate('Escort the students to Ray’s.');sendRun({type:'sundance-kasey-joined',runId:d.id});return resume();
+ }
+ kaseyPages(['Student: We’ll… wait here.'],[],resume,resume);render();return true;
+}
+
+// --- People and merchandise placed by this quest. ---
+function kaseyWorldEntities(list){return list} // The secret shop scene is initiated at the counter only.
+const kaseyArt={};
+if(typeof Image!=='undefined'){
+ const load=(id,src)=>{kaseyArt[id]=new Image();kaseyArt[id].src=src};
+ load('kasey','assets/characters/standing/kasey-standing.png');load('display','assets/items/underwear_display.png');
+ for(let i=1;i<=4;i++)for(const dir of ['up','down','left','right'])load(i+dir,'ski-utah/assets/student-'+i+'-'+dir+'.png');
+}
+// The escort trails Blake's own path, so it turns where he turns and can't snag on scenery.
+let kaseyTrail=[],kaseyTrailArea='',kaseySessionSequence=0;
+const KASEY_GAP=13;
+function kaseyFollowers(occupied=[]){
+ if(kaseyQuest?.stage!==1||kaseyQuest.kids!=='escort')return [];
+ // The students wait outside while Blake enters shops, the bar or staff rooms.
+ // Escort state is persistent; this only changes their visible placement.
+ if(!(outside.includes(area)||isMountainHub()||area==='bearclawDeck')){kaseyTrailArea='';kaseyTrail=[];return []}
+ if(area==='schoolApproach'&&!kaseyQuest.atRays&&screen==='world'){const old=kaseyQuest;kaseyQuest={...old,atRays:true};if(saveProgress())kaseyUpdate('Return the students to Kelly or Dani.');else kaseyQuest=old}
+ const head=kaseyTrail[0];
+ if(kaseyTrailArea!==area||!head||Math.hypot(head.x-player.x,head.y-player.y)>24){
+  const back={u:[0,1],d:[0,-1],l:[1,0],r:[-1,0]}[player.facing]||[0,-1];kaseyTrailArea=area;
+  kaseyTrail=Array.from({length:4*KASEY_GAP+1},(_,i)=>({x:player.x+back[0]*i,y:player.y+back[1]*i,facing:player.facing}));
+ }else if(Math.hypot(head.x-player.x,head.y-player.y)>=1){
+  const steps=Math.ceil(Math.hypot(head.x-player.x,head.y-player.y));
+  for(let i=1;i<=steps;i++)kaseyTrail.unshift({x:head.x+(player.x-head.x)*i/steps,y:head.y+(player.y-head.y)*i/steps,facing:player.facing});
+  kaseyTrail.length=Math.min(kaseyTrail.length,4*KASEY_GAP+1);
+ }
+ const placed=[],separation=11;
+ const safe=p=>valid(p.x,p.y)&&Math.hypot(p.x-player.x,p.y-player.y)>=separation&&[...occupied,...placed].every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=separation);
+ for(let n=1;n<=4;n++){
+  const p=kaseyTrail[Math.min(kaseyTrail.length-1,n*KASEY_GAP)],candidates=[];
+  const add=(x,y)=>candidates.push({x:Math.round(x),y:Math.round(y)});
+  add(p.x,p.y);
+  // On arrival or a sharp turn the line may extend past a wall or map edge.
+  // Find a nearby valid snow tile rather than rendering a student through scenery.
+  for(const base of [p,player])for(let rad=13;rad<=72;rad+=13)for(let i=0;i<12;i++){const angle=(i+n*3)*Math.PI/6;add(base.x+Math.cos(angle)*rad,base.y+Math.sin(angle)*rad)}
+  const spot=candidates.find(safe);
+  if(spot)placed.push({type:'kq-student',npc:true,who:n,...spot,facing:p.facing,walk:0});
+ }
+ return placed;
+}
+function drawKaseyActor(p){
+ const student=p.type==='kq-student',art=kaseyArt[student?p.who+({u:'up',d:'down',l:'left',r:'right'}[p.facing]||'down'):'kasey'];
+ if(!readyImage(art))return;const h=student?23:30,w=Math.round(h*art.naturalWidth/art.naturalHeight);ctx.imageSmoothingEnabled=false;ctx.drawImage(art,Math.round(p.x-w/2),Math.round(p.y-h+(student?2:0)),w,h);
+}
+function drawKaseyDisplay(){/* Underwear is shown only in its special purchase scene, never on ordinary shelves. */}
+
+function kaseyQuestRows(){
+ const q=kaseyQuest;if(!q.stage)return [];const done=q.stage===2,n=done?4:kaseyFound();
+ const grizzly=q.kids==='done'||q.kids===''?'Investigate Grizzly Bowl.':q.kids==='found'?'Help the Ski Utah students.':q.atRays?'Return the students to Kelly or Dani.':'Escort the students to Ray’s.';
+ const checklist=[['Investigate the General Store.',q.store],['Ride Wonderboy.',q.wonder],['Investigate Bearclaw’s coffee.',q.coffee],[grizzly,q.kids==='done']].map(([label,d])=>({label,done:done||d}));
+ return [{giver:'Kasey',title:KASEY_TITLE,desc:done?'Every rumor investigated.':n===4?'Return to Kasey with your findings.':'Investigate four rumors around Sundance.',requirement:'Rumors investigated: '+n+'/4',reward:'Frontside 180',status:done?'Completed':'Active',checklist,columns:1,hint:''}];
+}
