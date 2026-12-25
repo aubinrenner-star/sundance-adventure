@@ -14,6 +14,8 @@
 - Automated suite on Build 305: 190 of 190 test files passed.
 - Automated suite on Build 306: all 191 test files passed (three needed their expected image path updated, then passed on rerun).
 - Build 307 changed only the offline setup (`dist/sw.js`): every test that touches it passes, and the live site was checked after publishing.
+- Automated suite on Build 308: all 195 test files passed (one needed two sprite copies made byte-identical again, then passed on rerun). A random masher ran inside all 17 replay minigames and 12 trails with no errors.
+- Repaired in 308: music did not return after leaving and reopening the game (P1).
 ## Coverage
 | System | Result |
 |---|---|
