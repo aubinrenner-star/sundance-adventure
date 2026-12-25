@@ -13,6 +13,7 @@
 
 - Automated suite on Build 305: 190 of 190 test files passed.
 - Automated suite on Build 306: all 191 test files passed (three needed their expected image path updated, then passed on rerun).
+- Build 307 changed only the offline setup (`dist/sw.js`): every test that touches it passes, and the live site was checked after publishing.
 ## Coverage
 | System | Result |
 |---|---|

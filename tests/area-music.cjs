@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('fs'),path=require('path');const w={};
 new Function('window','globalThis',fs.readFileSync('dist/assets/audio/manifest.js','utf8'))(w,w);
-const m=w.SundanceAudioManifest,cache=JSON.parse(fs.readFileSync('dist/sw.js','utf8').match(/c\.addAll\((\[.*?\])\)/)[1]);
+const m=w.SundanceAudioManifest,cache=JSON.parse(fs.readFileSync('dist/sw.js','utf8').match(/const FILES=(\[.*?\]);/)[1]);
 assert.ok(Object.keys(m.assets).length>=139);
 for(const a of Object.values(m.assets)){assert.ok(fs.existsSync(path.join('dist/assets/audio',a.file)),a.file);assert.ok(cache.includes('./assets/audio/'+a.file),a.file);}
 for(const v of [...Object.values(m.effects),...Object.values(m.scenes)].flat())if(v)assert.ok(m.assets[v],v);

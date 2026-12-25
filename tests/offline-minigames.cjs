@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const src=fs.readFileSync('dist/sw.js','utf8'),entries=JSON.parse(src.match(/c\.addAll\((\[.*?\])\)/)[1]);
+const src=fs.readFileSync('dist/sw.js','utf8'),entries=JSON.parse(src.match(/const FILES=(\[.*?\]);/)[1]);
 const origin='https://game.test',handlers={};
 const cached=new Set(entries.map(p=>new URL(p,origin+'/').pathname));
 const ctx={self:{location:{origin},registration:{scope:origin+'/'},addEventListener:(k,f)=>handlers[k]=f},URL,Response:{error:()=>({error:true}),redirect:(url,status)=>({url,status})},fetch:()=>Promise.reject(Error('offline')),caches:{match:async q=>{const path=new URL(typeof q==='string'?q:q.url).pathname;return cached.has(path)?{path}:undefined}},Promise};
