@@ -1,4 +1,4 @@
-globalThis.SundanceAudio?.scene('mandan');
+const leaveReplayGame=()=>{if(typeof location==='undefined'||typeof window==='undefined'||window.parent===window||!/[?&]replay=1(?:&|$)/.test(location.search||''))return false;window.parent.postMessage({type:'sundance-replay-leave'},location.origin);return true};globalThis.SundanceAudio?.scene('mandan');
 (()=>{
  const {config,expected,start,advanceLeg,update,tap,rest}=MandanRhythm,canvas=document.getElementById('screen'),g=canvas.getContext('2d');
  g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
@@ -15,7 +15,7 @@ globalThis.SundanceAudio?.scene('mandan');
  let approach=new URLSearchParams(location.search).get('approach')==='summit'?'summit':'roundup',startLeg=0,leg=0,arrival=routes[approach][0],celebration=0,legStart=null,exitChoice='',lastReached=-1;
  const ridgeSigns={};for(const name of ['Boot-Hill','Marmot-Gulch','Roundup','Ray-Summit']){const im=new Image();im.src=name==='Ray-Summit'?'../assets/world/lift-v35/rays-summit-sign.png':'../assets/world/mountain-v50/Draft-'+name+'-56x28.png';ridgeSigns[name]=im}
  const boardLayers={};
- for(const k of ['carry-yard-sale-special','carry-all-mountain-snowboard','carry-splitboard','tour-splitboard'])for(const p of ['idle','step-a','step-b']){let im=new Image();im.src='../mandan-hike/assets/'+k+'-'+p+'.png';boardLayers[k+'-'+p]=im;}
+ for(const k of ['carry-yard-sale-special','carry-all-mountain-snowboard','carry-splitboard','carry-skis','carry-shop-skis','tour-splitboard'])for(const p of ['idle','step-a','step-b']){let im=new Image();im.src='../mandan-hike/assets/'+k+'-'+p+'.png';boardLayers[k+'-'+p]=im;}
  const warningSign=new Image();warningSign.src='assets/mandan-warning-sign.png';
  const imgs={};for(const m of ['carry','tour'])for(const p of ['idle','step-a','step-b']){let i=new Image();i.src='assets/preview-'+m+'-'+p+'.png';imgs[m+'-'+p]=i}
  let pausedFrom='play',pausedChoice=0,state='choose',s=start(),choice=0,owned=new URLSearchParams(location.search).get('splitboard')!=='0',menuMessage='',last=performance.now(),scroll=0,visualProgress=0;
@@ -108,7 +108,7 @@ globalThis.SundanceAudio?.scene('mandan');
   else if(s.score>bestScore()){s.record=true;demoRecords={...demoRecords,[s.mode]:{score:s.score,time:s.t},coins:coinCount()+1};try{localStorage.setItem(recordKey,JSON.stringify(demoRecords))}catch{}}
   menu()
  }
- function stopHike(){if(pausedFrom==='done'&&embedded){state='leaving';send('sundance-hike-complete',{stop:true,turnback:false})}else showChoose()}
+ function stopHike(){if(pausedFrom==='done'&&embedded){state='leaving';send('sundance-hike-complete',{stop:true,turnback:false})}else if(!leaveReplayGame())showChoose()}
  function resumePause(){state=pausedFrom;choice=pausedChoice;if(state==='play'||state==='celebrate'){overlay.hidden=true;setHint(state==='celebrate'?arrival.label+' reached · A Continue':'Match ↑ ↓ ← → A B · MENU Rest')}else menu()}
  function press(k){
   if(state==='loading'||state==='leaving')return;
@@ -119,11 +119,11 @@ globalThis.SundanceAudio?.scene('mandan');
    else if(k==='a'){if(choice===0)showResult('ride');else nextLeg()}return
   }
   if(state==='done'){
-   if(k==='b'){if(embedded){state='leaving';send('sundance-hike-complete',{stop:true,turnback:false})}else{state='exited';menu()}return}
+   if(k==='b'){if(embedded){state='leaving';send('sundance-hike-complete',{stop:true,turnback:false})}else if(!leaveReplayGame()){state='exited';menu()}return}
    if(exitChoice==='terminal'&&(k==='up'||k==='down')){choice=1-choice;menu();return}
    if(k==='a'){const turnback=exitChoice==='terminal'&&choice===1;if(embedded)send('sundance-hike-complete',{stop:exitChoice==='stop',turnback});
     else if(turnback){approach=approach==='roundup'?'summit':'roundup';startLeg=0;begin(s.mode)}
-    else{state='exited';menu()}}return}
+    else if(!leaveReplayGame()){state='exited';menu()}}return}
   if(state==='exited'){if(k==='a'||k==='menu')showChoose();return}
   if(k==='menu'){
    if(state==='play'){state='pause';choice=0;menu()}
@@ -157,7 +157,7 @@ globalThis.SundanceAudio?.scene('mandan');
     if(companionCam)for(const pose of ['idle','step-a','step-b']){const im=new Image();im.src='assets/cam-tour-'+pose+'.png';camFrames[pose]=im}
     approach=m.approach==='summit'?'summit':'roundup';startLeg=m.startLeg===2?2:0;
     mainBest=Number.isInteger(m.best)?m.best:0;mainCoins=Number.isInteger(m.coins)?m.coins:0;
-    boardArt=['yard-sale-special','all-mountain-snowboard','splitboard'].includes(m.board)?m.board:'yard-sale-special';
+    boardArt=['yard-sale-special','all-mountain-snowboard','splitboard','skis','shop-skis'].includes(m.board)?m.board:'yard-sale-special';
     for(const pose of ['idle','step-a','step-b']){const url=m.frames?.[pose];if(typeof url==='string'&&url.startsWith('data:image/png')){const im=new Image();im.src=url;avatarFrames[pose]=im}}
     begin(m.mode);
    }else if(m.type==='sundance-hike-record'&&(['celebrate','done'].includes(state)||state==='pause'&&pausedFrom==='done')){if(Number.isInteger(m.best))mainBest=m.best;if(Number.isInteger(m.coins))mainCoins=m.coins;s.record=m.coin===1;if(state==='done')menu()}else if(m.type==='sundance-hike-key'&&m.down===true)press(m.key);

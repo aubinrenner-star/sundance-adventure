@@ -1,4 +1,5 @@
 # Change history
+- Build 314: Blake can’t hike Mandan on skis; he carries them up (stand-in art, see docs/MILO-CARRIED-SKIS.md) or uses a splitboard. The hike base offers Roundup as a way down. The final run works on skis and checks gear before the crew gathers. With three or fewer people missing, the finale says where to find them. Kelly has a line for no pass. Leave now really leaves in thirteen replayed minigames.
 - Build 313: seat the Ski Utah class together on a following chair during their escort, align their hips to the bench, and inset Blake’s outer seat. Retains Claude’s Build 312 steady companions and smooth trail joins.
 - Build 312: Ollie, Cam, Brett, Kelsie and Caleb walk at a steady pace behind Blake; Blake and riding companions no longer snap sideways where trail sections join.
 - Build 311: riding friends glide behind Blake instead of hopping; the Ski Utah class stays on screen after a lift with a big crew; merged the crisp follower artwork (integration Build 306).

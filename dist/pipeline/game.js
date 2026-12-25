@@ -1,4 +1,4 @@
-'use strict';
+'use strict';const leaveReplayGame=()=>{if(typeof location==='undefined'||typeof window==='undefined'||window.parent===window||!/[?&]replay=1(?:&|$)/.test(location.search||''))return false;window.parent.postMessage({type:'sundance-replay-leave'},location.origin);return true};
 const pipeAudio=(id)=>{try{window.SundanceAudio?.effect?.(id)}catch{}};
 const pipeAudioScene=()=>{try{window.SundanceAudio?.scene?.('pipeline')}catch{}};
 const P=Pipeline,$=id=>document.getElementById(id),canvas=$('screen'),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
@@ -179,7 +179,7 @@ function drawMenu(){
  o.innerHTML='<div class="panel"><h1>MENU</h1>'+options.map((label,i)=>'<div class="pick-row '+(menuCursor===i?'current':'')+'">'+(menuCursor===i?'▶ ':'　')+label+'</div>').join('')+'<p class="secondary">A select · B back</p></div>';
 
 }
-function menuAction(i){if(i===0){closeMenu();return}reset();if(i===1)prepare()}
+function menuAction(i){if(i===0){closeMenu();return}if(i===3&&leaveReplayGame())return;reset();if(i===1)prepare()}
 function closeMenu(){menuOpen=false;shown='';state.held.clear();last=performance.now();updatePanel()}
 function toggleMenu(){if(embedded)return;if(['rescue','rescued','exited'].includes(state.phase))return;if(menuOpen){closeMenu();return}if(state.phase==='intro'){updatePanel();return}menuOpen=true;menuCursor=0;state.held.clear();drawMenu()}
 function controlRaw(k,down){

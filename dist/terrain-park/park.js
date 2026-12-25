@@ -1,4 +1,4 @@
-'use strict';
+'use strict';const leaveReplayGame=()=>{if(typeof location==='undefined'||typeof window==='undefined'||window.parent===window||!/[?&]replay=1(?:&|$)/.test(location.search||''))return false;window.parent.postMessage({type:'sundance-replay-leave'},location.origin);return true};
 const parkAudio=(id)=>{try{window.SundanceAudio?.effect?.(id)}catch{}};
 const parkAudioScene=()=>{try{window.SundanceAudio?.scene?.('park')}catch{}};
 const P=ParkEngine,$=id=>document.getElementById(id),g=$('park').getContext('2d'),ui=$('ui'),hint=$('hint');g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
@@ -230,7 +230,7 @@ function renderUI(){if(embeddedPark&&!parkRunId){ui.innerHTML='<div class="panel
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',z:'a',x:'b',a:'a',b:'b',Enter:'a',Escape:'b'};
 const physicalHeld=new Map();
 function mapRideKey(k){return !topView&&s.mode==='ride'?(k==='up'?'down':k==='down'?'up':k):k}
-function physicalPress(source,k){if(embeddedPark&&(!parkRunId||parkExitSent))return;if(physicalHeld.has(source))return;const logical=mapRideKey(k),already=[...physicalHeld.values()].includes(logical);physicalHeld.set(source,logical);if(!already){if(logical==='b'&&s.mode==='prepare'&&!tryStart())return;P.input(s,logical,true)}}
+function physicalPress(source,k){if(embeddedPark&&(!parkRunId||parkExitSent))return;if(physicalHeld.has(source))return;const logical=mapRideKey(k),already=[...physicalHeld.values()].includes(logical);physicalHeld.set(source,logical);if(!already){if(logical==='b'&&s.mode==='prepare'&&!tryStart())return;P.input(s,logical,true);if(s.mode==='exited')leaveReplayGame()}}
 function physicalRelease(source,cancel=false){const logical=physicalHeld.get(source);if(logical===undefined)return;physicalHeld.delete(source);if([...physicalHeld.values()].includes(logical))return;if(cancel){s.held.delete(logical);if(logical==='up'&&s.run)s.run.upHeldAt=null}else P.input(s,logical,false)}
 function clearPhysical(){physicalHeld.clear();s.held.clear();if(s.run)s.run.upHeldAt=null;document.querySelectorAll('.on').forEach(b=>b.classList.remove('on'))}
 const slideInstalled=globalThis.SundanceSlidePad?.install((id,b,k)=>physicalPress('slide:'+id,k),(id,b,k,cancel)=>physicalRelease('slide:'+id,cancel));
