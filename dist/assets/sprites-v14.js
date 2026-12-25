@@ -34,31 +34,45 @@ const SundanceSprites = (() => {
    const c=composite(key,eq);if(!c)return false;const a=poses[key].anchor;
    g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(anchorX-a[0]*size/64),Math.round(anchorY-a[1]*drawHeight/64),size,drawHeight);return true
  }
- const kickCache=new Map();
+ const kickCache=new Map(),kickAtlas=load('assets/characters/walk/blake-kick-v2.png');
+ // Real push keyframes: planted front boot, bent knee, whole rear leg pushes, then recovers.
+ // The approved pose is fixed; the equipped gear colors and exact board/binding art are composited on top.
  function kick(g,eq,x,y,elapsed,facing,size=32){
-   const moving=elapsed>0,phase=moving?Math.floor(elapsed*1000/145)%4:0;
-   // The board and front boot stay together while the free boot reaches back,
-   // pushes against the snow, then recovers. Sample the existing gear layers
-   // rather than using a flattened costume or a downhill carve pose.
-   const boardList=visible('snowboard-glide',eq),board=boardList.find(n=>layerRules[n]?.slot==='board'),binding=boardList.find(n=>layerRules[n]?.slot==='bindings');
-   if(!board||!binding||!ready(layers[board])||!ready(layers[binding]))return false;
-   const body=composite('e-step-a',eq);if(!body)return false;
-   const key=[phase,...visible('e-step-a',eq),underwearId(eq),board,binding,globalThis.SundanceRentals?.lookKey()||''].join('|');
-   let c=kickCache.get(key);if(!c){c=document.createElement('canvas');c.width=80;c.height=64;const q=c.getContext('2d');q.imageSmoothingEnabled=false;
-   const frame=poses['snowboard-glide'],paint=n=>globalThis.SundanceRentals?.paint(Object.keys(names).find(id=>names[id]===n),layers[n])||layers[n];
-   const bx=24,by=1;
-   q.drawImage(paint(board),...frame.rect,bx,by,64,64);
-   // Render one binding beneath the fixed front boot; the unused rear
-   // binding remains on the board. Front and back feet never change the board anchor.
-   q.drawImage(paint(binding),...frame.rect,bx,by,64,64);
-   q.drawImage(body,0,0,64,42,8,0,64,42);
-   q.drawImage(body,32,42,32,22,40,39,32,22);
-   const reach=[0,-4,-9,-4][phase],drop=[-4,0,5,0][phase];
-   const dy=row=>Math.round(drop*Math.min(1,(row-42)/10));
-   for(let row=42;row<64;row++){const f=Math.min(1,(row-42)/10),top=row+dy(row),height=Math.max(1,1+dy(row+1)-dy(row));q.drawImage(body,0,row,32,1,8+Math.round(reach*f),top,32,height)}
-   if(kickCache.size>=96)kickCache.delete(kickCache.keys().next().value);kickCache.set(key,c);}
+   const phase=elapsed>0?Math.floor(elapsed*1000/145)%4:0;
+   const riding=visible('snowboard-glide',eq),walking=visible('e-idle',eq),piece=(list,slot)=>list.find(n=>layerRules[n]?.slot===slot);
+   const board=piece(riding,'board'),binding=piece(riding,'bindings'),torso=piece(walking,'torso'),legs=piece(walking,'legs'),head=piece(walking,'helmet'),eyes=piece(walking,'goggles'),boots=piece(walking,'boots'),hands=piece(walking,'hands');
+   if(!board||!binding||!ready(layers[board])||!ready(layers[binding])||!ready(kickAtlas))return false;
+   const key=[phase,...walking,underwearId(eq),board,binding,globalThis.SundanceRentals?.lookKey()||''].join('|');
+   let c=kickCache.get(key);if(!c){
+    c=document.createElement('canvas');c.width=c.height=72;const q=c.getContext('2d');q.imageSmoothingEnabled=false;
+    const frame=poses['snowboard-glide'],paint=n=>globalThis.SundanceRentals?.paint(Object.keys(names).find(id=>names[id]===n),layers[n])||layers[n];
+    // A fixed-length actual equipped board and both bindings remain in the same place in every frame.
+    q.drawImage(paint(board),...frame.rect,13,7,64,64);q.drawImage(paint(binding),...frame.rect,7,7,64,64);
+    const body=document.createElement('canvas');body.width=body.height=72;const v=body.getContext('2d');v.imageSmoothingEnabled=false;v.drawImage(kickAtlas,phase*72,0,72,72,0,0,72,72);
+    const pix=v.getImageData(0,0,72,72),d=pix.data;
+    const swatch=n=>{if(!n||!ready(layers[n]))return null;const a=document.createElement('canvas');a.width=a.height=64;const z=a.getContext('2d');z.drawImage(paint(n),...poses['e-idle'].rect,0,0,64,64);const p=z.getImageData(0,0,64,64).data,count=new Map();for(let i=0;i<p.length;i+=4){if(p[i+3]<128||Math.max(p[i],p[i+1],p[i+2])<38)continue;const k=[p[i],p[i+1],p[i+2]].join(',');count.set(k,(count.get(k)||0)+1)}return [...count].sort((a,b)=>b[1]-a[1])[0]?.[0].split(',').map(Number)||null};
+    const jacket=torso==='ski-swap-jacket'?null:swatch(torso)||[236,174,117],pants=legs==='staff-issued-reds'?null:swatch(legs)||[239,177,125],shoe=boots==='rental-retirees'?null:swatch(boots),mitten=hands==='lost-and-founds-gloves'?null:swatch(hands);
+    const waist=[44,43,42,42][phase],neck=[24,28,31,28][phase],tail=[23,30,27,23][phase];
+    for(let py=0;py<72;py++)for(let px=0;px<72;px++){
+     const i=(py*72+px)*4;if(d[i+3]<128){d[i+3]=0;continue}d[i+3]=255;
+     const r=d[i],gg=d[i+1],b=d[i+2],lo=Math.min(r,gg,b),hi=Math.max(r,gg,b),cyan=gg>r+20&&b>r+20;
+     // Remove only the original teal board from the keyframe, preserving the grounded free boot.
+     if(py>=57&&((cyan&&px>=tail)||(px>=tail&&py>=62)||(py>=58&&(px<tail+4||px>56)&&px>=tail))){d[i+3]=0;continue}
+     if((head||eyes)&&py<neck-1){d[i+3]=0;continue}
+     let color=null,base=0;
+     if(jacket&&py>=neck-1&&py<waist&&(b>r*.9&&b>gg*1.08||cyan)&&hi>50){color=jacket;base=150}
+     if(pants&&py>=waist-2&&py<58&&r>gg*1.45&&r>b*1.4&&r>65){color=pants;base=210;if(!legs&&py<waist+5){color=underwearId(eq)==='gift-panties'?[175,65,100]:[55,74,118]}}
+     if(shoe&&py>=49&&py<62&&hi-lo<30&&hi>46&&hi<220){color=shoe;base=110}
+     if(mitten&&py>=32&&py<=waist&&hi-lo<22&&hi>40&&hi<155){color=mitten;base=85}
+     if(color){const f=Math.max(.62,Math.min(1.24,hi/base));for(let z=0;z<3;z++)d[i+z]=Math.min(255,Math.round(color[z]*f))}
+    }
+    v.putImageData(pix,0,0);q.drawImage(body,0,0);
+    // Preserve the actual outfit compositor's side-profile headwear; it follows the forward lean.
+    if(head||eyes){const face=composite('e-idle',eq);if(face){const hx=[27,29,32,30][phase],hy=[1,5,8,5][phase];q.drawImage(face,19,0,28,24,hx,hy,26,24)}}
+    if(kickCache.size>=96)kickCache.delete(kickCache.keys().next().value);kickCache.set(key,c);
+   }
    g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(x),Math.round(y));if(facing==='l')g.scale(-1,1);
-   g.drawImage(c,-40*size/64,-57*size/64,80*size/64,size);g.restore();return true
+   g.drawImage(c,-36*size/64,-64*size/64,72*size/64,72*size/64);g.restore();return true
  }
  // Normalize source sprites at the *physical* 2x scene resolution, maintaining
  // aspect ratio and stable bottom-center anchors. Ignore transparent RGB and

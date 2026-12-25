@@ -12,7 +12,7 @@ const COINS=Array.from({length:24},(_,i)=>{
 const LAND_MS={ollie:528,nollie:494,nosepress:508,tailpress:508,tripod:373,penguinslide:432,tamedog:237,back360:257,spin2160:180,indy:470,front180:360,helicopter:305};
 function configureScoring(s,p={}){
  s.basePoints=Object.fromEntries([...TRICKS,...SKI].map(t=>[t.id,Number.isFinite(p.basePoints?.[t.id])?p.basePoints[t.id]:t.points+15*Math.min(2,Math.floor((Number(p.landings?.[t.id])||0)/3))]));
- s.initialLandCounts={...(p.landCounts||{})};s.mastery={...(p.landings||{})};s.gear={trick:Number(p.gear?.trick)||1,airScore:Number(p.gear?.airScore)||1,landing:Math.max(0,Number(p.gear?.landing)||0)};
+ s.initialLandCounts={...(p.landCounts||{})};s.mastery={...(p.landings||{})};s.packSave=p.gear?.pack===true;s.packUsed=false;s.gear={trick:Number(p.gear?.trick)||1,airScore:Number(p.gear?.airScore)||1,landing:Math.max(0,Number(p.gear?.landing)||0)};
 }
 function coreValue(s,id,count=0){const t=find(id);if(!t)return 0;const n=(s.initialLandCounts?.[id]||0)+count,bonus=(s.gear?.trick||1)*(['nosepress','tailpress','tripod','penguinslide'].includes(id)?1:s.gear?.airScore||1);return Math.round((s.basePoints?.[id]??t.points)*(bonus*1.25)*(n===0?1:n===1?.8:.5))}
 function landingMs(s,id,q){return (LAND_MS[id]||find(id)?.land||375)*(.90-.22*momentum(s).p)+Math.min(2,Math.floor((Number(s.mastery?.[id])||0)/3))*.015*q.duration*1000+(s.gear?.landing||0)}
@@ -52,7 +52,7 @@ function chooseTrick(s,q,id){if(id==='tamedog'&&s.tamedogLocked||id==='spin2160'
 }
 function tameDogSpin(q){const t=clamp((q.t-q.chosenAt)/Math.max(.001,q.rollEnd-q.chosenAt),0,1),roll=360*t*t*(3-2*t);const pose=roll<25?'downhill':roll<105?'pop':roll<248?'invert':'land';const baked={downhill:0,pop:50,invert:180,land:360}[pose];return{pose,roll,angle:(roll-baked)*Math.PI/180,t}}
 
-function fall(s,reason){if(s.phase!=='ride'||s.crash>0)return false;s.falls++;s.health=Math.max(0,s.health-1);s.crash=.85;s.air=null;s.v=0;s.x*=.60;s.speed=26;s.combo=0;s.flow=0;s.lastWall=0;s.edgeTime=0;feedback(s,'OOF!');cue(s,reason+' · Try again!');if(s.health===0){s.phase='rescue';s.crash=0;s.held.clear();s.rescue={reason,x:s.x,distance:s.distance,time:s.time};cue(s,'Ski Patrol is on the way…')}return true}
+function fall(s,reason){if(s.phase!=='ride'||s.crash>0)return false;s.falls++;const saved=s.packSave&&s.health<=1;if(saved){s.packSave=false;s.packUsed=true}else s.health=Math.max(0,s.health-1);s.crash=.85;s.air=null;s.v=0;s.x*=.60;s.speed=26;s.combo=0;s.flow=0;s.lastWall=0;s.edgeTime=0;feedback(s,'OOF!');cue(s,saved?'Avalanche pack saved your last heart!':reason+' · Try again!');if(s.health===0){s.phase='rescue';s.crash=0;s.held.clear();s.rescue={reason,x:s.x,distance:s.distance,time:s.time};cue(s,'Ski Patrol is on the way…')}return true}
 function launch(s,force=false){let wall=Math.sign(s.x);if(!s.armed||!wall||s.air||s.crash>0||s.speed<30||Math.abs(s.x)<.70)return false;
  const m=momentum(s),p=m.p,peak=clamp(.7+(s.speed-30)*.035,.7,2.5+.8*p);
  const eligible=s.slots.filter(id=>id!=='spin2160'||peak>=1.2);

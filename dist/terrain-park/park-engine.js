@@ -11,7 +11,7 @@ const TRICKS=[{id:'ollie',name:'Ollie',score:42,type:'air',difficulty:1},{id:'no
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 function create(seed=Date.now(),learned=TRICKS.filter(t=>!['tamedog','penguinslide','tripod','back360','spin2160','front180','helicopter','indy'].includes(t.id)).map(t=>t.id)){const available=TRICKS.filter(t=>learned.includes(t.id));return{seed:seed>>>0||1,lastPickers:{},available,mode:'select',line:0,index:0,slots:[],resumeMode:null,menuIndex:0,instructionIndex:0,resultIndex:0,exitReason:null,held:new Set(),best:{},recordCoins:0,run:null}};
 const LAND_MS={ollie:528,nollie:494,nosepress:508,tailpress:508,tripod:373,penguinslide:432,tamedog:237,back360:257,spin2160:180,indy:470,front180:360,helicopter:305,'fifty-fifty':528};
-function configureScoring(s,p={}){s.mastery={...(p.landings||{})};s.gear={trick:p.equipment?.all_mountain_snowboard?1.1:1,airScore:p.equipment?.snowboard_boots?1.05:1,landing:p.equipment?.snowboard_bindings?100:0}}
+function configureScoring(s,p={}){if('pack' in p){s.packSave=p.pack===true;s.packUsed=false}s.mastery={...(p.landings||{})};s.gear={trick:p.equipment?.all_mountain_snowboard?1.1:1,airScore:p.equipment?.snowboard_boots?1.05:1,landing:p.equipment?.snowboard_bindings?100:0}}
 function baseValue(s,m){return m.score+(m.id==='fifty-fifty'?0:15*Math.min(2,Math.floor((Number(s.mastery?.[m.id])||0)/3)))}
 function slotCount(s){return Math.min(4,s.available.length)}
 function prepare(s){if(s.ollieLines&&LINES[s.line]?.id==='black'){s.ollieNote=s.ollieLines[(s.ollieSaid=(s.ollieSaid||0)+1)%(s.ollieLines.length-1)];s.line=s.index=1;return}s.ollieNote='';s.mode='prepare';s.slots=[...new Set([...(s.slots||[]),...(s.preferredSlots||[]),...s.available.map(t=>t.id)].filter(id=>s.available.some(t=>t.id===id)))].slice(0,4);s.index=0;s.held.clear()}
@@ -53,7 +53,7 @@ function endFeature(s,success){const r=s.run,f=r.feature;if(!f)return;
   const repeated=r.tricks[id]||0,comboBonus=Math.min(30,r.combo*6),varietyBonus=r.variety.has(id)?0:8,risk=Math.round(Math.max(0,r.speed-34)/5);
   const earned=Math.max(1,Math.round(base*(repeated===0?1:repeated===1?.8:.5))+featureBonus+comboBonus+varietyBonus+Math.min(8,risk));
   r.score+=earned;r.passes++;r.completed.add(f.id);r.missedFeatures.delete(f.id);r.missed=r.missedFeatures.size;r.combo++;r.bestCombo=Math.max(r.bestCombo,r.combo);r.variety.add(id);r.tricks[id]=repeated+1;r.message='Nice! +'+earned;
- }else{r.score=Math.max(0,r.score-15);r.falls++;r.health=Math.max(0,r.health-1);r.combo=0;r.speed=15;r.flash=0.7;r.message='OOF! −15 pts'}
+ }else{r.score=Math.max(0,r.score-15);r.falls++;const saved=s.packSave&&r.health<=1;if(saved){s.packSave=false;s.packUsed=true}else r.health=Math.max(0,r.health-1);r.combo=0;r.speed=15;r.flash=0.7;r.message=saved?'Avalanche pack saved your last heart!':'OOF! −15 pts'}
  r.messageTime=1.4;r.y=Math.max(r.y,f.y+10);r.vx=0;r.feature=null;r.move=null;r.pickerOrder=null;r.stage=0;r.takeoffArmed=false;s.mode=r.health===0?'rescue':'ride';if(r.health===0){r.speed=0;r.rescueElapsed=0} s.held.clear();
 }
 function missed(s,f){const r=s.run;r.missedFeatures.add(f.id);r.missed=r.missedFeatures.size;r.combo=0;r.feature=null;r.move=null;r.pickerOrder=null;r.takeoffArmed=false;r.stage=0;r.message='Missed feature';r.messageTime=1;s.mode='ride';s.held.delete('up');s.held.delete('down')}

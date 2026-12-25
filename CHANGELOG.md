@@ -1,3 +1,8 @@
+## Build 325 — Finale signature tricks, kick push and avalanche pack
+- The eight Sundance crew friends each perform their own approved trick, with native frames and staggered timings, during One More Run. No additional riders.
+- Blake’s real one-foot kick pushes and recovers with a forward lean; equipped gear remains visible.
+- The equipped avalanche pack prevents one last-heart crash per run, including Pipeline and Terrain Park; shared consumption events prevent a second rescue when switching areas. 2160 Grab gets extra height and airtime.
+
 ## Build 324 — Scripted finale keepsakes
 - Best friends forever, Together forever (family sled and snowball portrait), Red pants crew forever, and Sundance forever (Bearclaw overlook), with handwritten captions. Player camera album is unchanged.
 

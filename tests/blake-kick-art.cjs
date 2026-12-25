@@ -2,6 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 (async()=>{
  const source=fs.readFileSync('dist/assets/sprites-v14.js','utf8'),files=fs.readdirSync('dist/assets/characters/layers-crew-v27'),images={};
  for(const name of files)images['assets/characters/layers-crew-v27/'+name]=await loadImage('dist/assets/characters/layers-crew-v27/'+name);
+ images['assets/characters/walk/blake-kick-v2.png']=await loadImage('dist/assets/characters/walk/blake-kick-v2.png');
  class LocalImage{set src(v){this.native=images[v];this.complete=!!this.native;this.naturalWidth=this.native?.width||0;this.naturalHeight=this.native?.height||0}}
  function canvas(w,h){const c=createCanvas(w,h),g=c.getContext('2d'),draw=g.drawImage.bind(g);g.drawImage=(im,...args)=>draw(im?.native||im,...args);return c}
  const ctx={Image:LocalImage,document:{createElement:()=>canvas(64,64)},console};vm.createContext(ctx);vm.runInContext(source+'\nglobalThis.S=SundanceSprites;',ctx);

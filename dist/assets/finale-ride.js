@@ -59,6 +59,29 @@ function sky(){
  return {bg:mix(a.bg,b.bg,f),edge:mix(a.edge,b.edge,f),snow:mix(a.snow,b.snow,f),tint:a.tint.map((v,k)=>v*(1-f)+b.tint[k]*f),p};
 }
 function speaker(){return shown>=0&&run&&run.elapsed-shownAt<4?BEATS[shown][1]:null}
+// Signature performances are purely visual and queued once, in readable succession.
+const SIGNATURES=[
+ {id:'rob',name:'Backside 360',at:.075,seconds:1.15,frames:[0,1,2,3,0],air:10},
+ {id:'cam',name:'Penguin Slide',at:.15,seconds:1.9,frames:[0,1,2,2,2,3,0],air:0},
+ {id:'kelsie',name:'Tripod',at:.225,seconds:1.7,frames:[0,1,2,2,3,0],air:0},
+ {id:'brett',name:'Tame Dog',at:.30,seconds:1.25,frames:[0,1,2,2,3,0],air:12},
+ {id:'caleb',name:'Helicopter',at:.38,seconds:1.15,frames:[0,1,2,3,0],air:11},
+ {id:'kenzie',name:'2160 Grab',at:.46,seconds:3.2,frames:Array.from({length:24},(_,i)=>i%4),air:18},
+ {id:'kasey',name:'Frontside 180',at:.55,seconds:1.15,frames:[0,1,2,3,3],air:9},
+ {id:'tom',name:'Indy Grab',at:.64,seconds:1.45,frames:[0,1,2,2,3,0],air:12}
+];
+const signatureArt={};let signatureIndex=0,signatureActive=null,signatureDone=[],signatureNextAt=0;
+function advanceSignature(t,p){
+ if(signatureActive&&t>=signatureActive.started+signatureActive.move.seconds){signatureDone.push(signatureActive.move.id);signatureActive=null;signatureNextAt=t+.45}
+ if(!signatureActive&&signatureIndex<SIGNATURES.length&&t>=signatureNextAt){
+  const move=SIGNATURES[signatureIndex];
+  if(p>=move.at&&crewRiders.includes(move.id)){signatureActive={move,started:t};signatureIndex++}
+ }
+ if(!signatureActive)return null;
+ const {move,started}=signatureActive,q=Math.max(0,Math.min(.999,(t-started)/move.seconds));
+ return {id:move.id,q,frame:move.frames[Math.floor(q*move.frames.length)],lift:Math.sin(Math.PI*q)*move.air};
+}
+function signatureHistory(){return [...signatureDone,...(signatureActive?[signatureActive.move.id]:[])]}
 let drift={},last=0;
 // Where rocks and trees are just below a rider, pick the closest clear line instead.
 function clearLine(x,y){
@@ -70,11 +93,11 @@ function clearLine(x,y){
  return x;
 }
 function riders(sceneY){
- const t=run.elapsed,talking=speaker(),forever=talking==='all',dt=Math.max(0,Math.min(.1,t-last));last=t;
+ const t=run.elapsed,talking=speaker(),forever=talking==='all',signature=advanceSignature(t,progress()),dt=Math.max(0,Math.min(.1,t-last));last=t;
  const list=[...new Set(crewRiders)].map((id,i)=>{
   const [lane,ahead,style,wide,speed]=LINES[id]||[(i%3-1)*34,(i%4)*18-20,'carve',8,1],phase=i*2.3;
-  const sway=Math.sin(t*speed+phase),y=run.y+ahead+Math.sin(t*(.23+i%4*.06)+phase)*5,mid=center(Math.max(0,y));
-  let want=mid+lane+sway*wide;
+  const performing=signature?.id===id?signature:null,sway=Math.sin(t*speed+phase),y=run.y+(performing?8:ahead)+Math.sin(t*(.23+i%4*.06)+phase)*5,mid=center(Math.max(0,y));
+  let want=mid+(performing?(lane<0?-38:38):lane)+sway*(performing?2:wide);
   // Blake threads between them: a friend he gets close to eases aside.
   const gap=want-run.x,near=y-run.y;if(Math.abs(near)<20&&Math.abs(gap)<19)want=run.x+(gap<0?-19:19);
   want=clearLine(want,y);
@@ -83,10 +106,11 @@ function riders(sceneY){
   let lift=0,flip=1,turn=0;
   // Each on their own clock, so tricks never happen in a row.
   const every=3.1+(i*7%5)*.45,q=((t+i*1.37)%every)/.8;
-  if(q<1&&style!=='sled'&&style!=='carve'){const arc=Math.sin(Math.PI*q);lift=arc*(style==='hop'?7:11);if(style==='spin')flip=Math.cos(q*Math.PI*2);if(style==='flip')turn=q*Math.PI*2}
+  if(q<1&&!SIGNATURES.some(m=>m.id===id)&&style!=='sled'&&style!=='carve'){const arc=Math.sin(Math.PI*q);lift=arc*(style==='hop'?7:11);if(style==='spin')flip=Math.cos(q*Math.PI*2);if(style==='flip')turn=q*Math.PI*2}
   if(style==='carve')turn=Math.cos(t*speed+phase)*.2;
   if(forever&&style!=='sled')lift=Math.max(lift,Math.abs(Math.sin(t*5.3+phase))*6);
-  return {id,x,y:c.y,lift,flip,turn,phase,style};
+  if(performing){lift=performing.lift;flip=1;turn=0}
+  return {id,x,y:c.y,lift,flip,turn,phase,style,performing};
  }).sort((a,b)=>a.y-b.y);
  for(const r of list){
   const h=r.id==='dottie'?13:['rj','ollie'].includes(r.id)?17:r.id==='aubin'?23:21;
@@ -119,20 +143,22 @@ function frame(){
 // The ride uses each friend's full-size art (the small glide frames break up), drawn at four pixels per point.
 const RIDE_ART={"aubin":"assets/characters/finale/aubin-ride.png","cam":"assets/characters/finale/cam-ride.png","brett":"assets/characters/finale/brett-ride.png","rob":"assets/characters/finale/rob-ride.png","tom":"assets/characters/finale/tom-ride.png","kelsie":"assets/characters/finale/kelsie-ride.png","kasey":"assets/characters/finale/kasey-ride.png","kenzie":"assets/characters/finale/kenzie-ride.png","rj":"assets/characters/finale/rj-ride.png","caleb":"assets/characters/finale/caleb-ride.png","dottie":"assets/characters/finale/dottie-sled.png","ollie":"assets/characters/Ollie-Ski-Glide.png"};
 const art={};
-function preload(){for(const [id,src] of Object.entries(RIDE_ART))if(!art[id]){art[id]=new Image();art[id].src=src}}
+function preload(){for(const [id,src] of Object.entries(RIDE_ART))if(!art[id]){art[id]=new Image();art[id].src=src}for(const m of SIGNATURES)if(!signatureArt[m.id]){const im=new Image();im.src='assets/characters/finale/tricks/'+m.id+'.png';signatureArt[m.id]=im}}
 function rider(id,x,y,h,move){
  const im=art[id];if(!im?.complete||!im.naturalWidth)return;
  const c=FinaleArt.fit(im,h*4);if(!c)return;
  const px=Math.round(x*4)/4,py=Math.round(y*4)/4,w=c.width/4,lift=move?.lift||0;
  g.fillStyle='rgba(60,60,110,.2)';g.fillRect(px-h*.3,py+.5,Math.max(h*.6,id==='dottie'?16:0),2);
+ const sig=move?.performing, sheet=signatureArt[id];
+ if(sig&&sheet?.complete&&sheet.naturalWidth){const scale=h/84;g.imageSmoothingEnabled=false;g.drawImage(sheet,sig.frame*144,0,144,112,px-72*scale,py-lift-104*scale,144*scale,112*scale);return}
  g.save();g.translate(px,py-lift-h/2);g.rotate(move?.turn||0);const f=move?.flip??1;g.scale(Math.sign(f||1)*Math.max(.15,Math.abs(f)),1);g.translate(-px,-(py-h/2));
  // Approved sprite art includes the actual board, skis or sled.
  g.imageSmoothingEnabled=false;g.drawImage(c,px-w/2,py-c.height/4,w,c.height/4);
  g.restore();
 }
 function reset(){
- preload();drift={};last=0;shown=-1;shownAt=-1e9;if(box)box.hidden=true;
+ preload();drift={};last=0;signatureIndex=0;signatureActive=null;signatureDone=[];signatureNextAt=0;shown=-1;shownAt=-1e9;if(box)box.hidden=true;
  const el=g.canvas;if(el&&el.width!==640){el.width=640;el.height=576;g.setTransform(4,0,0,4,0,0);g.imageSmoothingEnabled=false}
 }
-globalThis.FinaleRide={BEATS,reset,sky,riders,frame,progress,RIDE_ART};
+globalThis.FinaleRide={BEATS,reset,sky,riders,frame,progress,RIDE_ART,SIGNATURES,signatureHistory};
 })();
