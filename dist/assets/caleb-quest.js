@@ -44,7 +44,7 @@ function calebWorldEntities(list){
  return [...list,calebFollower];
 }
 // Ski Utah students hanging out around Caleb. Scenery only: no talk, no collision.
-const calebStudents=typeof Image!=='undefined'?[['ski-kid1',-34,-5],['ski-kid2',30,-7],['ski-kid3',-19,-27],['ski-kid4',17,-29]].map(([n,dx,dy])=>{const img=new Image();img.src='assets/world/'+n+'.png';return{img,dx,dy}}):[];
+const calebStudents=typeof Image!=='undefined'?[['ski-kid1',-34,-5],['ski-kid2',30,-7],['ski-kid3',-19,-27],['ski-kid4',-3,-33]].map(([n,dx,dy])=>{const img=new Image();img.src='assets/world/'+n+'.png';return{img,dx,dy}}):[];
 function drawCalebStudents(p){for(const k of calebStudents){if(!readyImage(k.img))continue;const h=21,w=Math.round(h*k.img.naturalWidth/k.img.naturalHeight);ctx.imageSmoothingEnabled=false;ctx.drawImage(k.img,Math.round(p.x+k.dx-w/2),Math.round(p.y+k.dy-h),w,h)}}
 function drawCaleb(p){if(!readyImage(calebArt))return;if(area===CALEB_SPOT.area&&calebShift<3&&!calebRide)drawCalebStudents(p);const h=30,w=Math.round(h*calebArt.naturalWidth/calebArt.naturalHeight);ctx.imageSmoothingEnabled=false;const x=Math.round(p.x),y=Math.round(p.y);
  // Skis under his boots and a pole in each hand.
@@ -68,7 +68,7 @@ function calebTalk(){
 function calebRewardLine(key,fallback){const id='caleb.helicopter.'+key;return typeof sundanceDialogueRows!=='undefined'&&typeof sundanceDialogueRows[id]==='string'?dialogueText(id):fallback}
 function teachCalebHelicopter(){if(calebShift!==3||calebRide?.phase!=='completed'||foundItems.calebHelicopterTaught)return false;const old=JSON.parse(JSON.stringify(downhillProgress));foundItems.calebHelicopterTaught=true;normalizeDownhillSlots();if(!saveProgress()){downhillProgress=old;delete foundItems.calebHelicopterTaught;say(['Could not save. Talk to Caleb to try again.']);return false}ding('quest-complete');queueNotice('Quest Completed: Ride with Caleb','Helicopter learned','star');ding('trick-learned');queueNotice('New Trick: Helicopter','Trick Log · Equip in one of four slots','star');calebPages([calebRewardLine('taught','Caleb: Arms out. Give it a spin!')],[]);return true}
 function calebRunChoices(){return [{label:'Jamie’s',action:()=>chooseCalebRun('jamies')},{label:'Junior’s',action:()=>chooseCalebRun('juniors')},{label:'Maybe later.',action:close}]}
-function chooseCalebRun(trail){if(calebShift!==3||calebRide||!Object.hasOwn(CALEB_TRAILS,trail))return false;if(!calebRideSave({trail,phase:'following',finish:null})){say(['Could not save. Try again.']);return false}calebFollower=null;ding('quest-new');queueNotice('New Quest: Ride with Caleb',CALEB_TRAILS[trail].name,'star');calebPages(['Let’s go!',CALEB_TRAILS[trail].directions],[]);return true}
+function chooseCalebRun(trail){if(calebShift!==3||calebRide||!Object.hasOwn(CALEB_TRAILS,trail))return false;if(!calebRideSave({trail,phase:'following',finish:null})){say(['Could not save. Try again.']);return false}calebFollower=null;ding('quest-new');queueNotice('New Quest: Ride with Caleb',CALEB_TRAILS[trail].name,'star');calebPages(['Caleb: Let’s go!','Caleb: '+CALEB_TRAILS[trail].directions],[]);return true}
 function calebOffer(){say([CALEB_LINES.really],[],false,()=>say([CALEB_LINES.tell],[{label:CALEB_LINES.deal,action:calebAccept}],false,null,close),close)}
 function calebAccept(){if(calebShift!==0||!calebSave(1))return;ding('quest-new');queueNotice('New Quest: Cover Caleb’s Shift','From Caleb','star');close()}
 

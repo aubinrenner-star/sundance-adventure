@@ -2048,8 +2048,8 @@ function liftOpsGate(id){
  const q=foundItems.liftOps;
  if(q?.stage===1){if(q.lift!==id)return false;say(['The liftie isn’t back yet.','Somebody has to run this lift.'],[{label:'Run the lift',action:startLiftOps},{label:'Later',action:close}]);return true}
  if(!LIFT_OPS_IDS.every(k=>foundItems['rode_'+k]))return false;
- const accept=line=>{const old=foundItems.liftOps;foundItems.liftOps={stage:1,lift:id};if(!saveProgress()){if(old===undefined)delete foundItems.liftOps;else foundItems.liftOps=old;say(['Could not save the shift. Try again.']);return}say([line,'I’m going to go report them. Run the lift till I get back!'],[],false,startLiftOps,()=>liftOpsGate(id))};
- const ask=()=>say(['The Sundance ski school workers keep making weird combos.','They’re loading the lifts all kinds of strange ways.','I’m going to report them. Can you run the lift?'],[{label:'Give them a break.',action:()=>accept('Liftie: Nope. Somebody’s hearing about this.')},{label:'Yeah, alright.',action:()=>accept('Liftie: Thanks. Don’t let it get weirder.')}]);
+ const accept=line=>{const old=foundItems.liftOps;foundItems.liftOps={stage:1,lift:id};if(!saveProgress()){if(old===undefined)delete foundItems.liftOps;else foundItems.liftOps=old;say(['Could not save the shift. Try again.']);return}say([line,'Liftie: I’m going to go report them. Run the lift till I get back!'],[],false,startLiftOps,()=>liftOpsGate(id))};
+ const ask=()=>say(['Liftie: The Sundance ski school workers keep making weird combos.','Liftie: They’re loading the lifts all kinds of strange ways.','Liftie: I’m going to report them. Can you run the lift?'],[{label:'Give them a break.',action:()=>accept('Liftie: Nope. Somebody’s hearing about this.')},{label:'Yeah, alright.',action:()=>accept('Liftie: Thanks. Don’t let it get weirder.')}]);
  say(['Liftie: Your ski school people are driving me nuts.'],[{label:'What’d they do now?',action:ask},{label:'Sounds about right.',action:ask}]);return true;
 }
 function currentLiftOpsId(){return area==='schoolApproach'?'rays':area==='jakesLower'?'jakes':area==='redsBase'?'reds':area==='flatheadLower'?'flathead':null}
