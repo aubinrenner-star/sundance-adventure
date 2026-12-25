@@ -71,6 +71,10 @@ failWrites=true;r('finaleCreditPage=5');B();assert.equal(r('finaleCreditPage'),5
 assert.match(r('finaleCreditPage=26;finaleCreditHTML()'),/MERRY CHRISTMAS BLAKE[\s\S]*2026/);r('finaleCreditPage=0');
 const together=r('FinaleScene.SUMMIT.join()+FinaleScene.PAGES.map(q=>q.line||"").join()')+run('FinaleRide.BEATS.map(q=>q[2]).join()');
 assert.equal(together.match(/We go together/g).length,1,'Tom says it once');assert.equal(together.match(/You go first/g).length,1);assert.doesNotMatch(together,/Historical sites|beside me, Blake/);
+for(const line of ['Look at us, queen.','Who has schoochleg?','Remember to steer with your front foot!','I’ll teach lessons till I’m 90.','I love you guys!','Me, Kels, and Blake share a bed tonight.','Any tips?'])assert.ok(together.includes(line),'approved dialogue: '+line);
+const credits=r('FinaleScene.PAGES.flatMap(q=>q.rows||[]).map(q=>q[2]).join("|")');
+for(const line of ['Slayed the slopes.','Mad about the snow, happy about the friends.','Lightens up the whole mountain.','The glue that keeps everyone together.','Finally finished 1984, had too many tequila sunrises, and was ready to take a crack at snowboarding.','Quickly outpaced Blake on skis. A total speed demon.','No pizza, only French fries.','Always found the untouched snow.'])assert.ok(credits.includes(line),'approved credit: '+line);
+
 // Interrupted ending is checkpointed, with confirmation before an intentional pause.
 r('nextFinaleCredit();nextFinaleCredit();leaveFinaleCredits()');assert.equal(r('finaleExitArmed'),true);assert.equal(r('screen'),'finale-credits');r('select()');assert.equal(r('finaleExitArmed'),false);assert.equal(r('finaleCreditPage'),2);
 const resumed=boot('index.html','').run;resumed("close();finaleInviteNotice()");assert.equal(resumed('screen'),'finale-credits');assert.equal(resumed('finaleCreditPage'),2);

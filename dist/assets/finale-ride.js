@@ -4,7 +4,7 @@
 // [progress 0-1, speaker id, line]. Every callback comes from that person's own quest or everyday lines.
 const BEATS=[
  [.015,'aubin','I’m really here. Riding with you.'],
- [.05,'cam','Beacons on. Nobody rides alone. Ever.'],
+ [.05,'cam','Nobody rides alone. Ever.'],
  [.085,'brett','Look at us, queen.'],
  [.12,'rob','Second breakfast tomorrow. All of us.'],
  [.155,'caleb','Rule one, dude. Never split the party.'],

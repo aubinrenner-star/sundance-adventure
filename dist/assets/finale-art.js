@@ -12,14 +12,13 @@ function fit(im,height,key){
  while(ch>h*2){cw/=2;ch/=2;c=step(c,cw,ch,true)}
  const out=step(c,w,h,true);cache.set(id,out);return out;
 }
-// Screen art for the ending: every pixel is a whole number of phone pixels, so nothing blurs.
-// Small sprites grow in whole steps; large drawings come down once and keep hard edges.
-function crisp(im,scale,tall,flip,key){
+// Screen art for the ending: every art pixel is a whole number of phone pixels, so nothing blurs.
+// Half-clear fringe pixels are dropped to keep the outline hard.
+function crisp(im,scale,key){
  const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;if(!iw||!ih||im.complete===false)return null;
- const id=(key||im.src)+'@crisp'+[scale,tall||0,flip?1:0];if(cache.has(id))return cache.get(id);
- const big=tall?fit(im,tall*scale,key):step(im,iw*scale,ih*scale,false),out=canvas(big.width,big.height),x=out.getContext('2d');x.imageSmoothingEnabled=false;
- if(flip){x.translate(big.width,0);x.scale(-1,1)}x.drawImage(big,0,0);
- try{const p=x.getImageData(0,0,out.width,out.height),d=p.data;for(let i=0;i<d.length;i+=4)if(d[i+3]<128)d[i+3]=0;else d[i+3]=255;x.putImageData(p,0,0)}catch{}
+ const id=(key||im.src)+'@crisp'+scale;if(cache.has(id))return cache.get(id);
+ const out=step(im,iw*scale,ih*scale,false),x=out.getContext('2d');
+ try{const p=x.getImageData(0,0,out.width,out.height),d=p.data;for(let i=3;i<d.length;i+=4)d[i]=d[i]<128?0:255;x.putImageData(p,0,0)}catch{}
  cache.set(id,out);return out;
 }
 globalThis.FinaleArt={fit,crisp,forget:start=>{for(const k of [...cache.keys()])if(k.startsWith(start))cache.delete(k)}};
