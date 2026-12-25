@@ -35,7 +35,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
   ctx.save();ctx.translate(x+30,y-75);ctx.scale(2,2);setArea('raySummit');assert.equal(c.drawFollowerSide({motionId:id,x:15,y:34},0),true);ctx.restore();
   ctx.fillStyle='#203147';ctx.font='14px sans-serif';ctx.fillText(id,x-30,y+15);
  }
- assert.ok(host.includes('motionId:followerActorId(e)'));assert.ok(host.includes('if(drawFollowerSide(p))continue;'));
+ assert.ok(host.includes('motionId:followerActorId(e)'));assert.match(host,/if\(drawFriendDrink\(p\)\|\|drawFollowerSide\(p\)\)continue;/,'world draws active drinking pose before normal moving follower');
  const png=canvas.toBuffer('image/png');if(process.env.MOTION_QA)fs.writeFileSync(process.env.MOTION_QA,png);
  console.log('PASS all 11 follower motion sets, Caleb ski-only, left/right, walk and snow cycles, stop/teleport/area resets, original PNG bounds/caching and actual 2x raster rendering');
 })().catch(e=>{console.error(e);process.exitCode=1});

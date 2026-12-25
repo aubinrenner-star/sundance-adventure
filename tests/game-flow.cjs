@@ -10,6 +10,9 @@ const run=s=>vm.runInContext(s,ctx);
 function event(x,y){return {pointerId:1,pointerType:'touch',clientX:x,clientY:y,preventDefault:noop}}
 function frame(){now+=16;run('tick('+now+')')}
 assert.equal(run('screen'),'dress');assert.equal(run('inventory().length'),8);assert.equal(run('Object.values(equipped).some(Boolean)'),false);assert.equal(run('hasBrochure'),false);
+run('renderOverlay()');assert.match(overlay.innerHTML,/role="button" aria-label="Hit the Slopes" class="dress-done">　Hit the Slopes/);
+run('cursor=dressItems().length;renderOverlay()');assert.match(overlay.innerHTML,/class="dress-done selected">▶ Hit the Slopes/);
+run('cursor=0;renderOverlay()');
 run("select();select()");assert.equal(run('equipped.jacket'),true);
 run("cursor=dressItems().findIndex(i=>i.id==='blackpants');select()");assert.equal(run('dressPick'),0);run("select()");assert.equal(run('equipped.blackpants'),true);assert.equal(run('equipped.pants'),false);
 for(const id of ["gloves","board","boots","bindings"])run("cursor=dressItems().findIndex(i=>i.id==="+JSON.stringify(id)+");select();select()");run("back()");assert.equal(run('screen'),'world');assert.equal(run('area'),'ticketApproach');assert.equal(run('player.x'),64);
