@@ -1,4 +1,5 @@
 # Change history
+- Build 309: a second open tab can no longer overwrite newer progress; it stops saving and offers to continue from the newer game.
 - Build 308: music returns after switching apps or a phone call, images recompressed without pixel changes (7 MB smaller), clear message when a browser blocks saving, gear directions name the nearest place, integration Build 305 merged.
 - Build 307: offline setup downloads six files at a time, retries, and resumes instead of failing as a whole.
 - Build 306, public release: both Navajo signs offer the finale, Gin asks before a scored match is dropped, clearer snowcat controls, centered dot in the game font, Home Screen advice, public build script.
