@@ -1,9 +1,13 @@
-## Build 317 — contrarian crawl fixes, merged with Builds 314 to 316
+## Build 318 — contrarian crawl fixes, merged with Builds 314 to 317
 - The hike menu says skis must be carried or swapped for a splitboard. The hike base offers Roundup as a way down.
 - The final run works on skis and checks gear before the crew gathers.
 - With three or fewer people missing, the finale says where to find them.
 - Leave closes a replayed minigame instead of stopping on a dead end (thirteen games). Kelly has a line for no pass.
+- Ollie only talks about hot chocolate in the café.
 - Ski Utah replay: B Leave on the results records the score and leaves.
+## Build 317 — optional child companions
+- Post-quest Ollie and RJ invitations and dismissal use the persistent crew system. Reuse original motion and mounted artwork, preserve family quests, protect child safety, and retain finale requirements.
+- Build 316 broad regression audit and additional stress tests documented.
 
 ## Build 316 — ski carry on Mandan
 - Equipped skis and ski boots allow Carry skis, with a separate pair of skis drawn under each rear walking frame. Reuses established carry record timing and route exits; snowboard and splitboard unchanged.

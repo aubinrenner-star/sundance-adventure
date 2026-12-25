@@ -52,7 +52,7 @@ r('leaveReplay()');assert.equal(r('area'),'rentals');assert.equal(r('screen'),'c
 console.log('PASS rental counter offers replay only after shift completion, returns to counter, no repeat reward.');
 // Validate the actual in-world menu choices, including preserving original actions.
 const names=()=>JSON.parse(r('JSON.stringify(responses.map(q=>q.label))'));
-const want=(label)=>{for(let i=0;i<15&&!names().includes(label)&&!names().length;i++)r('select()');assert.ok(names().includes(label),label+' missing: '+names())};
+const want=(label)=>{if(!names().includes(label)&&names().includes('Talk / replay'))r("responses.find(q=>q.label==='Talk / replay').action()");for(let i=0;i<15&&!names().includes(label)&&!names().length;i++)r('select()');assert.ok(names().includes(label),label+' missing: '+names())};
 r("close();enter('handleTow',24,239);ollieWormStage=4;ollieCheckIn()");want('Replay Pizza / French Fries');
 r("close();enter('cafe',120,140);foundItems.aubinCardsGift=true;foundItems.aubinGinWon=true;aubinTalk()");want('Play Gin Rummy');
 r("close();rjDeparted=true;rjState=2;talk({type:'rj-mom',name:'RJ',x:126,y:147},true)");want('Replay Dig RJ Out');

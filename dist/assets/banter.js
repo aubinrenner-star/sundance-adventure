@@ -186,6 +186,8 @@ function banterChat(pool,next){
 
 // Riding crew: each friend joins, leaves and checks in like themselves.
 const CREW_VOICE=Object.freeze({
+ ollie:{join:'Yay! Let’s ride!',leave:'Bye, Dad! I’m getting cocoa.',up:'Can we do another run?'},
+ rj:{join:'Okay, Dad! Let’s go.',leave:'See you later!',up:'What run are we doing next?'},
  aubin:{join:'Finally! Let’s go.',leave:'See you later, babe.',up:'You having fun?'},
  tom:{join:'All right! I’m going first.',leave:'Peace out. Save me a run.',up:'What’s up? Is it my turn to go first? It is.'},
  kasey:{join:'Yay! I was hoping you’d ask.',leave:'That was so fun. Stay warm, okay?',up:'Hey, you. You doing okay?'},
