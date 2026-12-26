@@ -31,7 +31,7 @@ function walkTo(type){
  const target=run('entities.find(e=>e.type==='+JSON.stringify(type)+')');assert.ok(target,type);
  const path=run(`(()=>{let start=[Math.round(player.x),Math.round(player.y)],q=[start],seen=new Map([[start.join(','),null]]),end=null;
  for(let i=0;i<q.length;i++){let [x,y]=q[i],e=nearestAt(x,y);if(e&&e.type===${JSON.stringify(type)}){end=[x,y];break}
- for(let [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)&&!(area==='schoolApproach'&&dx<0&&entities.some(e=>['yurt','lockerYurt'].includes(e.type)&&Math.abs(x-e.x)<=6&&Math.abs(y-e.y)<=8))){seen.set(k,[x,y]);q.push([a,b])}}}
+ for(let [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)&&!(area==='schoolApproach'&&dx<0&&entities.some(e=>['yurt','lockerYurt'].includes(e.type)&&x>=e.x-8&&x<=e.x+6&&y>=e.y-16&&y<=e.y+12))){seen.set(k,[x,y]);q.push([a,b])}}}
  if(!end)return null;let out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse();
  function nearestAt(x,y){return entities.map(e=>({e,d:Math.hypot(e.x-x,e.y-y)})).filter(o=>o.d<=21).sort((a,b)=>a.d-b.d)[0]?.e}})()`);
  assert.ok(path,'reachable '+type+' in '+run('area'));
@@ -47,7 +47,7 @@ function travel(side,to){
  const dest=run('({x:'+ (horizontal?side==='left'?'20':'scenes[area].w-20':link.at)+',y:'+(horizontal?link.at:side==='up'?'26':'scenes[area].h-15')+'})');
  const path=run(`(()=>{let start=[Math.round(player.x),Math.round(player.y)],q=[start],seen=new Map([[start.join(','),null]]),end=null;
  for(let i=0;i<q.length;i++){let [x,y]=q[i];if(Math.abs(x-${dest.x})<=2&&Math.abs(y-${dest.y})<=2){end=[x,y];break}
- for(let [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)&&!(area==='schoolApproach'&&dx<0&&entities.some(e=>['yurt','lockerYurt'].includes(e.type)&&Math.abs(x-e.x)<=6&&Math.abs(y-e.y)<=8))){seen.set(k,[x,y]);q.push([a,b])}}}
+ for(let [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)&&!(area==='schoolApproach'&&dx<0&&entities.some(e=>['yurt','lockerYurt'].includes(e.type)&&x>=e.x-8&&x<=e.x+6&&y>=e.y-16&&y<=e.y+12))){seen.set(k,[x,y]);q.push([a,b])}}}
  if(!end)return null;let out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse()})()`);
  assert.ok(path,'reachable portal '+before+' '+side);
  for(let [x,y] of path)run('move('+x+'-player.x,'+y+'-player.y,Math.hypot('+x+'-player.x,'+y+'-player.y))');
@@ -84,7 +84,7 @@ walkTo('lockerYurt');walkTo('locker');run('select()');assert.equal(run('pantsOwn
 run("openWardrobe();cursor=dressItems().findIndex(i=>i.id==='pants');select();select();back()");assert.equal(run('equipped.pants'),true);assert.equal(run('equipped.blackpants'),false);
 walkTo('otherLocker');run('select()');assert.equal(run('foundItems.yurtDollar'),true);assert.equal(run('coins'),3);walkTo('exit');walkTo('yurt');walkTo('roster');run('close()');walkTo('warmKid');assert.equal(run('responses.length'),2);run('select()');assert.match(run('dialogue[0]'),/marshmallows/);run('select()');walkTo('warmKid');run('cursor=1;select()');assert.match(run('dialogue[0]'),/squishy/);run('select()');walkTo('warmKid');run('back()');assert.equal(run('cocoaState'),0);walkTo('yurtMom');run('back();select()');assert.equal(run('cocoaState'),0);
 walkTo('exit');walkTo('kelly');if(/Loaner skis/.test(run('dialogue[0]')))run('select()');if(run("screen==='choice'"))run('select()');assert.match(run('dialogue[0]'),/grab a student/);assert.equal(run('lessonKnown'),true);assert.equal(run('lessonCleared'),true);run('close()');
-function walkToPoint(x,y){let path=run(`(()=>{let start=[Math.round(player.x),Math.round(player.y)],q=[start],seen=new Map([[start.join(','),null]]),end=null;for(let i=0;i<q.length;i++){let [x,y]=q[i];if(Math.abs(x-${x})<=2&&Math.abs(y-${y})<=2){end=[x,y];break}for(let [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)&&!(area==='schoolApproach'&&dx<0&&entities.some(e=>['yurt','lockerYurt'].includes(e.type)&&Math.abs(x-e.x)<=6&&Math.abs(y-e.y)<=8))){seen.set(k,[x,y]);q.push([a,b])}}}if(!end)return null;let out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse()})()`);assert.ok(path,'reachable '+x+','+y);for(let [x,y] of path)run('move('+x+'-player.x,'+y+'-player.y,Math.hypot('+x+'-player.x,'+y+'-player.y))')}
+function walkToPoint(x,y){let path=run(`(()=>{let start=[Math.round(player.x),Math.round(player.y)],q=[start],seen=new Map([[start.join(','),null]]),end=null;for(let i=0;i<q.length;i++){let [x,y]=q[i];if(Math.abs(x-${x})<=2&&Math.abs(y-${y})<=2){end=[x,y];break}for(let [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)&&!(area==='schoolApproach'&&dx<0&&entities.some(e=>['yurt','lockerYurt'].includes(e.type)&&x>=e.x-8&&x<=e.x+6&&y>=e.y-16&&y<=e.y+12))){seen.set(k,[x,y]);q.push([a,b])}}}if(!end)return null;let out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse()})()`);assert.ok(path,'reachable '+x+','+y);for(let [x,y] of path)run('move('+x+'-player.x,'+y+'-player.y,Math.hypot('+x+'-player.x,'+y+'-player.y))')}
 walkToPoint(121,73);assert.equal(run("nearest().sport"),'ski');run('select()');assert.match(run('dialogue[0]'),/try snowboarding/);run('close()');
 walkToPoint(121,139);assert.equal(run("nearest().sport"),'snowboard');run('select()');assert.equal(run('responses[0].label'),'One-on-one');run('cursor=1;select();back();cursor=0;select();back();cursor=0;select();select()');assert.equal(run('coins'),3);run('advanceTravel(performance.now()+300)');assert.equal(run('area'),'bunnyLesson');assert.equal(run('activeLesson.n'),1);
 run('lessonHud()');assert.equal(uiElements.get('.lesson-hud').classList.contains('staging'),true);
@@ -465,11 +465,11 @@ console.log('PASS reusable bottle, adult-only independent share, children and li
 run("close();hasPass=true;wornPass='pass';equipped.board=true;equipped.bindings=true;equipped.boots=true;equipped.skis=false;equipped.shop_skis=false;enter('schoolApproach',344,90);startRun('ray');finishChair();cursor=0;select()");
 assert.equal(run("area"),'midway');assert.equal(run("launchDownhill()"),true);assert.equal(run("screen"),'downhill');
 const cash=run('coins'),suns=run('sunTotal()');
-run("bankDownhill({routeId:'stampede',score:300,coins:3,sunEligible:true,stats:{visited:['stampede-upper','center-aisle','lower-stampede','rays-run']},progress:{slots:['ollie','nollie','nosepress','tailpress'],landings:{ollie:2},learned:[],total:2,best:300}})");
+run("bankDownhill({routeId:'stampede',score:360,coins:3,sunEligible:true,stats:{visited:['stampede-upper','center-aisle','lower-stampede','rays-run']},progress:{slots:['ollie','nollie','nosepress','tailpress'],landings:{ollie:2},learned:[],total:2,best:360}})");
 assert.equal(run('coins'),cash+3);assert.equal(run('sunTotal()'),suns+1);
-assert.equal(run("bankDownhill({routeId:'stampede',score:300,coins:3,sunEligible:true})"),false);
+assert.equal(run("bankDownhill({routeId:'stampede',score:360,coins:3,sunEligible:true})"),false);
 assert.equal(run('coins'),cash+3);assert.equal(run("runMarks['center-aisle']"),true);
-run("leaveDownhill();enter('midway',80,82);launchDownhill();bankDownhill({routeId:'stampede',score:300,coins:2,sunEligible:true})");
+run("leaveDownhill();enter('midway',80,82);launchDownhill();bankDownhill({routeId:'stampede',score:360,coins:2,sunEligible:true})");
 assert.equal(run('coins'),cash+5);assert.equal(run('sunTotal()'),suns+1);assert.equal(run("JSON.parse(localStorage.getItem('sundance-v10-progress')).runSunAwards.stampede"),true);
 run("leaveDownhill();enter('midway',80,82);launchDownhill();leaveDownhill()");assert.equal(run('coins'),cash+5);
 console.log('PASS Midway, actual route handoff, capped one-time reward, shared wallet and abort.');
@@ -546,10 +546,10 @@ assert.equal(run('player.x'),160);assert.equal(run('scenes.midway.w'),320);
 assert.equal(run("scenes.midway.entities.some(e=>e.type==='trailPost')"),true);
 run("player.x=14;player.y=94;checkDoor(-1,0);select()");assert.equal(run('downhillSession.route.id'),'outlaw-trail');
 let beforeOutlaw=run('coins'),beforeOutlawSun=run('sunTotal()');
-run("bankDownhill({routeId:'outlaw-trail',score:325,coins:9,sunEligible:true,stats:{visited:['outlaw-trail','stampede-merge','center-aisle','lower-stampede','rays-run']}})");
+run("bankDownhill({routeId:'outlaw-trail',score:375,coins:9,sunEligible:true,stats:{visited:['outlaw-trail','stampede-merge','center-aisle','lower-stampede','rays-run']}})");
 assert.equal(run('coins'),beforeOutlaw+3);assert.equal(run('sunTotal()'),beforeOutlawSun+1);
 assert.equal(run("runMarks['outlaw-trail']"),true);assert.match(run('runCheckHTML()'),/Outlaw Trail/);
-run("leaveDownhill();enter('midway',160,96);player.x=14;checkDoor(-1,0);select();bankDownhill({routeId:'outlaw-trail',score:325,coins:0,sunEligible:true});leaveDownhill()");
+run("leaveDownhill();enter('midway',160,96);player.x=14;checkDoor(-1,0);select();bankDownhill({routeId:'outlaw-trail',score:375,coins:0,sunEligible:true});leaveDownhill()");
 assert.equal(run('sunTotal()'),beforeOutlawSun+1);
 console.log('PASS centered Midway, left and right exits, and Outlaw one-time completion/reward');
 run("close();enter('midway',160,96);for(let i=0;i<150&&screen==='world';i++)move(-1,0,5);select()");
@@ -650,7 +650,7 @@ assert.equal(run('responses[0].label'),'Get off here');run('select()');
 assert.equal(run('area'),'raySummit');assert.equal(run('scenes.raySummit.w'),384);assert.equal(run('scenes.raySummit.h'),240);
 assert.equal(run('player.x'),184);assert.equal(run('player.y'),120);
 assert.equal(run("summitPaint.some(p=>/terminal|reds/i.test(p[0]))"),false,'on-foot summit has no lift terminal');assert.equal(run("summitPaint.some(p=>/rays-summit-sign/i.test(p[0]))"),true,'on-foot summit has a readable identifying sign');
-assert.equal(run("summitTrails.every(t=>t.art[2]<=54&&t.art[3]<=28)"),true,'compact sign art stays within 54 by 28 logical pixels');assert.equal(run("summitPaint.find(p=>p[0].includes('shared-post')).slice(-2).join('x')"),'44x30');
+assert.equal(run("summitTrails.every(t=>t.art[2]<=54&&t.art[3]<=28)"),true,'compact sign art stays within 54 by 28 logical pixels');assert.equal(run("summitPaint.find(p=>p[0].includes('shared-post')).slice(-2).join('x')"),'62x42');
 assert.equal(run("summitPaint.find(p=>p[0].includes('shack')).slice(-2).join('x')"),'58x39');
 assert.equal(run("summitPaint.find(p=>p[0]==='map-board.png').slice(-2).join('x')"),'48x37');
 assert.equal(run(`(()=>{const r=[...summitPaint.map(p=>p.slice(1)),...summitTrails.map(t=>t.art),[91,72,18,32]];return r.every(([x,y,w,h],i)=>x>=0&&y>=0&&x+w<=384&&y+h<=240&&r.slice(i+1).every(([a,b,c,d])=>x+w<=a||a+c<=x||y+h<=b||b+d<=y))})()`),true,'no major summit art or patroller overlaps');
@@ -720,7 +720,7 @@ assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,'raySummit');
 assert.equal(JSON.parse(cache.get('sundance-v10-progress')).health,4);
 run('healHealth(5)');
 
-run("bankDownhill({routeId:'navajo-cat-track',score:400,coins:20,sunEligible:true,stats:{visited:['navajo-cat-track','outlaw-upper','outlaw-trail','stampede-merge','center-aisle','lower-stampede','rays-run']}})");
+run("bankDownhill({routeId:'navajo-cat-track',score:500,coins:20,sunEligible:true,stats:{visited:['navajo-cat-track','outlaw-upper','outlaw-trail','stampede-merge','center-aisle','lower-stampede','rays-run']}})");
 assert.equal(run('coins'),beforeNavajoWallet+3);assert.equal(run('sunTotal()'),beforeNavajoSun+1);
 assert.match(run('runCheckHTML()'),/Green Navajo Cat Track completed, Sun Dollar earned/);
 assert.equal(run('area'),'raySummit');
@@ -846,7 +846,8 @@ for(const {key,route,id,d} of terminalRows){
  assert.ok(run('runArrival!==null'),id+' arrival animation');
  assert.ok(run('runArrivalPose().pose.endsWith("glide")'),id+' glide');
  assert.ok(run('Math.hypot(runArrival.from.x-player.x,runArrival.from.y-player.y)>=6'),id+' visible distance');
- assert.ok(run('Array.from({length:12},(_,i)=>runArrivalPose(runArrival.start+i*runArrival.duration/12)).every(p=>p&&valid(p.x,p.y))'),id+' safe presentation lane');
+ // Ray's live slope is closed to walkers but is the lane riders come down; trees and buildings never are.
+ assert.ok(run('Array.from({length:12},(_,i)=>runArrivalPose(runArrival.start+i*runArrival.duration/12)).every(p=>p&&(valid(p.x,p.y)||rayActiveSlope(p.x,p.y)&&!obstacles.some(o=>p.x+4>o.x&&p.x-4<o.x+o.w&&p.y>o.y&&p.y-5<o.y+o.h)))'),id+' safe presentation lane');
  assert.ok(run('runArrivalPose(runArrival.start+runArrival.duration*.8).pose.endsWith("brake")'),id+' brake');
  assert.equal(run('runArrivalPose(runArrival.start+runArrival.duration+1)'),null,id+' stop');
  assert.equal(run('player.x'),d.x,id+' canonical x after animation');

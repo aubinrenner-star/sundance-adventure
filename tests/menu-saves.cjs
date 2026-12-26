@@ -29,8 +29,8 @@ const wait=ms=>new Promise(f=>setTimeout(f,ms));
  await run("coins=30;openNamedSaves()");await wait(200);await press('a');assert.deepEqual(await slots(),['Save 2','Save 1']);await shot('04-save');
  await run("coins=99");await press('d');await press('d');await press('a');await choose('Overwrite');assert.equal(await run('screen'),'choice');await choose('Keep old save');
  assert.equal(await run("namedSlots().find(x=>x.name==='Save 1').coins"),21);
- await run('cursor=1');await press('a');await choose('Delete save');await choose('Keep it');assert.equal((await slots()).length,2);
- await run('cursor=1');await press('a');await choose('Delete save');await choose('Delete it');assert.deepEqual(await slots(),['Save 1']);
+ await run('cursor=1');await press('a');await choose('Delete save');await choose('Cancel');assert.equal((await slots()).length,2);
+ await run('cursor=1');await press('a');await choose('Delete save');await choose('Delete');assert.deepEqual(await slots(),['Save 1']);
  // Autosave has its own slot and never touches manual saves
  const manual=await run('localStorage.getItem(namedSaveKey)');
  await run("close();coins=55");await wait(2600);assert.equal(await run('readAutosave().coins'),55);await run('coins=56');await wait(2600);

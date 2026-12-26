@@ -107,7 +107,7 @@ function kaseyFinalWord(){
   ['You’re definitely not a gossip.',kaseyReply('Kasey: Thank you. Somebody gets it.',kaseyThanks)]]);
 }
 function kaseyThanks(){
- kaseyAsk(['Kasey: Seriously, thanks for|investigating all of that for me.','Kasey: I’ve been practicing a trick|from one of Dani’s clinics.','Kasey: Here. You should give it a spin.'],['Let’s see it.','What trick?','Nice.'].map(label=>[label,()=>kaseyPages(['Kasey: The 180. Half a spin, and ride it out.'],[],kaseyReward)]));
+ kaseyAsk(['Kasey: Seriously, thanks for|investigating all of that for me.','Kasey: I’ve been practicing a trick|from one of Dani’s clinics.','Kasey: Here. You should give it a spin.'],['Let’s see it.','What trick?','Nice.'].map(label=>[label,()=>kaseyPages(['Kasey: The Frontside 180. It’s yours.'],[],kaseyReward)]));
 }
 function kaseyReward(){
  if(kaseyQuest.stage!==1||kaseyFound()!==4)return false;
