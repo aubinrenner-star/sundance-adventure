@@ -14,7 +14,7 @@ function tomCollectIpod(){
  const before=foundItems[ipodID],wasSold=sold[ipodID];foundItems[ipodID]=true;delete sold[ipodID];
  if(!saveProgress()){if(before===undefined)delete foundItems[ipodID];else foundItems[ipodID]=before;if(wasSold)sold[ipodID]=wasSold;return false}
  audioFx('ipod-found');queueNotice('Found: iPod Classic','Added to Bag','lost-found/ipod-classic');
- if(tomQuest.stage===1)queueNotice('Quest Updated: '+TOM_TITLE,'Return the iPod to Tom.','lost-found/ipod-classic');
+ if(tomQuest.stage===1)queueNotice('Quest Updated: '+TOM_TITLE,'','lost-found/ipod-classic');
  if(typeof downhillSession!=='undefined'&&downhillSession)sendRun({type:'sundance-run-ipod-gone'});
  return true;
 }
@@ -52,7 +52,7 @@ function tomAccept(quiet){
 function tomReturn(){
  if(tomQuest.stage!==1||!ownsIpod()||!tomSave({stage:2}))return;
  const next=()=>tomRideOffer(['Tom: Let’s do a run together.','Tom: I’ll go first.']);
- const loan=()=>{queueNotice('Quest Updated: '+TOM_TITLE,'Borrowed iPod · Ride with Tom.','lost-found/ipod-classic');next()};
+ const loan=()=>{queueNotice('Quest Updated: '+TOM_TITLE,'Borrowed iPod','lost-found/ipod-classic');next()};
  tomPages(['Tom: Thanks, man.','Tom: You can borrow it today|for your runs.','Tom: Give it back whenever|you’re done.'],[{label:'Seriously? Thanks.',action:loan},{label:'Nice. Appreciate it.',action:loan}]);
 }
 function nearTomLoan(){const e=nearest();return !!e&&(e.type==='tom'||(e.type==='crew'&&e.who==='tom'))}
@@ -122,7 +122,6 @@ function tomTeachIndy(){
 // --- Tom in the world ---
 function tomWorldEntities(list){
  if(tomQuest.stage!==3)return list;
- if(typeof KENZIE_FRIENDS!=='undefined')KENZIE_FRIENDS.tom.where='Bottom of Ray’s Lift';
  const out=list.filter(e=>e.type!=='tom');
  if(area===TOM_BASE.area)out.push({type:'tom',name:'Tom',x:TOM_BASE.tom.x,y:TOM_BASE.tom.y});
  return out;
@@ -133,5 +132,5 @@ function drawTomBoard(p){if(readyImage(tomBoardArt)){ctx.imageSmoothingEnabled=f
 function tomQuestRows(){
  const q=tomQuest;if(!q.stage)return [];const done=q.stage===3,has=q.stage>=2||ownsIpod();
  const checklist=[['Find Tom’s iPod.',has],['Return the iPod to Tom.',q.stage>=2],['Ride with Tom.',q.rode],['Keep up with Tom.',done]].map(([label,d])=>({label,done:!!(done||d)}));
- return [{giver:'Tom',title:TOM_TITLE,desc:done?'You rode with Tom and earned a Jib Saw.':q.stage===2?(ownsIpod()?'Borrowed iPod. Ride with Tom.':'Ride with Tom.'):has?'Return the iPod to Tom.':'Help Tom find his iPod.',requirement:done?'Five levels survived':'',reward:'Rossignol Jib Saw · Indy Grab',status:done?'Completed':'Active',checklist,columns:1,hint:''}];
+ return [{giver:'Tom',title:TOM_TITLE,desc:done?'You rode with Tom and earned a Jib Saw.':q.stage===2?(ownsIpod()?'Borrowed iPod. Ride with Tom.':'Ride with Tom.'):has?'Return the iPod to Tom.':'Help Tom find his iPod.',requirement:done?'Five levels survived':'',reward:done?'Rossignol Jib Saw · Indy Grab':'',status:done?'Completed':'Active',checklist,columns:1,hint:''}];
 }
