@@ -52,7 +52,7 @@ assert.ok(!fs.readFileSync('dist/downhill/game.js','utf8').includes('localStorag
 assert.ok(fs.readFileSync('dist/downhill/index.html','utf8').includes('width="320" height="288"'));
 console.log('PASS parent bridge, origin guard, timed fork/timeout, signed merge, preservation/deduplication, six-move anti-spam scoring, one-time Sun Dollar, native canvas');
 // Real parent-authored 2017–18 graph: both verified branches rejoin and
-// contain enough varied starter feature opportunities for the 300-point goal.
+// contain enough varied starter feature opportunities for the 360-point goal.
 if(fs.existsSync('dist/assets/trail-routes-v35.js')){
  vm.runInContext(fs.readFileSync('dist/assets/trail-routes-v35.js','utf8'),c);
  let historical=JSON.parse(run('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35.stampede)'));
@@ -61,7 +61,7 @@ if(fs.existsSync('dist/assets/trail-routes-v35.js')){
   msg({type:'sundance-run-init',runId:'stampede'+branch,route:historical,progress:trained});
   run('start()');
   const first=run('segment.id');assert.equal(first,'stampede-upper');
-  // Execute all six opportunities, rotating choices; simulate segment traversals.
+  // Execute every opportunity, rotating choices; simulate segment traversals.
   let count=0;
   while(run("mode==='ride'")){
    let len=run('FEATURES.length');
@@ -74,11 +74,11 @@ if(fs.existsSync('dist/assets/trail-routes-v35.js')){
     if(run('forkChoice.options.length')===1){assert.equal(run('forkChoice.limit'),null);run('press("a")')}else{run('chooseFork('+branch+')');assert.equal(run('segment.id'),branch===0?'stampede-main':'center-aisle')}
    }else if(run('segment.next!==null'))run('travelTo(segment.next)');else run('run.elapsed=29;finish()');
   }
-  assert.equal(count,6);assert.equal(run('mode'),'finish');assert.ok(run('run.score>=300'));assert.equal(run('run.sunEarned'),1);
+  assert.equal(count,branch===0?9:8);assert.equal(run('mode'),'finish');assert.ok(run('run.score>=360'));assert.equal(run('run.sunEarned'),1);
   assert.equal(run('run.visited.has("lower-stampede")'),true);
   assert.equal(run('run.visited.has("rays-run")'),true);
  }
- console.log('PASS verified Stampede graph (both forks), six starter feature opportunities and reachable balanced score');
+ console.log('PASS verified Stampede graph (both forks), nine or eight starter feature opportunities and reachable balanced score');
 }
 
 // Each picker selection must display its own action asset, regardless of held
@@ -154,7 +154,7 @@ for(let branch=0;branch<2;branch++){
   }else if(run('segment.next!==null'))run('travelTo(segment.next)');
   else run('run.elapsed=29;finish()');
  }
- assert.equal(n,7);assert.ok(run('run.score>=325'));assert.equal(run('run.sunEarned'),1);
+ assert.equal(n,branch===0?10:9);assert.ok(run('run.score>=375'));assert.equal(run('run.sunEarned'),1);
  assert.equal(run('run.visited.has("outlaw-trail")'),true);
  assert.equal(run('run.visited.has("lower-stampede")'),true);
  assert.equal(run('run.visited.has("rays-run")'),true);
@@ -251,9 +251,9 @@ for(let branch=0;branch<2;branch++){
   else run('run.elapsed=58;finish()');
  }
  const result=events.find(e=>e.type==='sundance-run-complete'&&e.runId===id).result;
- assert.equal(n,9);assert.ok(result.score>=375);assert.equal(result.coins,3);assert.equal(result.sunEligible,true);
+ assert.equal(n,branch===0?15:14);assert.ok(result.score>=475);assert.equal(result.coins,3);assert.equal(result.sunEligible,true);
  assert.deepEqual(result.stats.visited,['navajo-cat-track','outlaw-upper','outlaw-trail','stampede-merge',branch===0?'stampede-main':'center-aisle','lower-stampede','rays-run']);assert.equal(events.filter(e=>e.type==='sundance-run-complete'&&e.runId===id).length,1);
- console.log('PASS Navajo full branch '+branch+' route 9 trick opportunities, fair score '+result.score+', shared coin cap 3');
+ console.log('PASS Navajo full branch '+branch+' route '+n+' trick opportunities, fair score '+result.score+', shared coin cap 3');
 }
 navajoRun('navajo-no-repeat','snowboard',{'navajo-cat-track':true});run('start();run.trickScore=500;finish()');assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='navajo-no-repeat').result.sunEligible,false);
 navajoRun('navajo-ski','ski');assert.match(el('ui').innerHTML,/SKI DESCENT/);run('press("a")');assert.equal(run('mode'),'ride');assert.equal(run('sport'),'ski');

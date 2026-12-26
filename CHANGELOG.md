@@ -1,3 +1,7 @@
+## Build 340 — the longer trails are full
+- Stampede, Lower Stampede, Ray's Run and upper Outlaw have more jumps, rocks, trees and coins, so there are no long empty stretches. The end of Montoya, the middle of Amy's Ridge and lower Bear Claw have more obstacles too.
+- Sun Dollar goals follow the extra jumps: Stampede 360, Outlaw 375, Navajo 475.
+
 ## Build 339 — polish pass and trail lengths
 - The step-ins remark comes once, from the first person who talks to Blake wearing them, after their hello. The liftie mentions Blake's jacket once.
 - Friends hand over tricks without explaining them. Locked tricks only say “Explore to unlock tricks.” Blake says he needs his wallet. Last year's rentals have the skis icon.

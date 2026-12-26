@@ -16,7 +16,7 @@
 | DiamondBack | 530 | 890 | 1.8 | 3.1 |
 | Vertigo | 320 | 460 | 2.2 | 3.1 |
 
-The three gates, trees and graves on lower Outlaw were laid out again for the shorter run. Stampede, Outlaw and Navajo have their speed bonus scaled to the new distances. Stampede keeps its six trick spots, Midway Outlaw its seven (one moved down to the Stampede connector) and their Sun Dollar goals. The goal from Jake's Upper went from 190 to 260, because that run now has more jumps. Sunnyside from Red's now matches its own lower half; its goal went from 280 to 340, and DiamondBack's from 205 to 270.
+The three gates, trees and graves on lower Outlaw were laid out again for the shorter run. Stampede, Outlaw and Navajo have their speed bonus scaled to the new distances. In Build 340 the lengthened hand-drawn runs were filled to match other green runs, about 1.3 to 1.4 jumps and obstacles per 100. The middle of Amy's Ridge and lower Bear Claw, lengthened in an earlier build, got the obstacles their added jumps had crowded out. Blue runs still have more obstacles than green. By the main Stampede branch, Stampede has 9 trick spots (goal 360), Midway Outlaw 10 (375) and Navajo 15 (475); each goal is about 91% of a clean run with the four starter tricks. The goal from Jake's Upper went from 190 to 260, because that run now has more jumps. Sunnyside from Red's now matches its own lower half; its goal went from 280 to 340, and DiamondBack's from 205 to 270.
 
 ## Still out of line, not changed
 
