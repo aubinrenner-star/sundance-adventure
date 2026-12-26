@@ -101,10 +101,12 @@ $('menu').onclick=()=>toggle();
 
 // Audio observes committed gameplay events only; empty slots do nothing.
 globalThis.SundanceAudio?.scene('ollie-simon');
-let audioPrevious=null,audioPhase='',audioCounters={},audioCue='';
+let audioMissed=false,audioPrevious=null,audioPhase='',audioCounters={},audioCue='';
 function observeArcadeAudio(){
  const current=state,phase=state.phase,counters={"score": "score"},transitions={"finish": "game-success"};
  if(audioPrevious!==current){audioPrevious=current;audioPhase=phase;audioCounters=Object.fromEntries(Object.keys(counters).map(k=>[k,Number(current[k])||0]));audioCue='';return}
+ if(audioPhase==='intro'&&phase!=='intro'&&phase!=='exited')globalThis.SundanceAudio?.effect('game-start');
+ {const missed=current.phase==='feedback'&&!!current.reason&&current.results?.at(-1)?.correct<current.results?.at(-1)?.length;if(missed&&!audioMissed)globalThis.SundanceAudio?.effect('game-fail');audioMissed=missed}
  for(const [key,event] of Object.entries(counters)){const n=Number(current[key])||0;if(n>audioCounters[key])globalThis.SundanceAudio?.effect(event);audioCounters[key]=n}
  if(phase!==audioPhase&&transitions[phase]&&current.score>=E.GOAL)globalThis.SundanceAudio?.effect(transitions[phase]);audioPhase=phase;globalThis.SundanceAudio?.state?.(phase);
  if(phase==='show'&&current.cue){const key=current.round+':'+current.index;if(audioCue!==key){audioCue=key;globalThis.SundanceAudio?.effect(current.cue==='a'?'pace-pizza':'pace-fries')}}

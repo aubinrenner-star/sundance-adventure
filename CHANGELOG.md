@@ -1,3 +1,6 @@
+## Build 337 — sound polish and Build 336 onboarding fixes
+- Minigames now play their own start, win, loss and button sounds where those were composed but never triggered; Race Rob wipeout and boost; Snowcat cut line and finished area; dialogue murmur on spoken finale pages.
+- The Far East scream (and the Carve Runner one) now loads as the run starts, so a slow connection no longer drops it the first time.
 ## Build 335 — approved crew-style Blake movement and proportioned Midway directions
 - Use the approved five side poses with consistently small eyes; real gear palettes, bindings and board, native pixel rendering, mirrored stride, and front-facing up/down wiggle. Ski and partially dressed layers retain their original correct fallbacks.
 - Reduce the Midway Stampede/Outlaw sign to normal trail-sign size without moving the interaction or changing either route.

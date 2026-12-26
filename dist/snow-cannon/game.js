@@ -88,8 +88,9 @@ let audioPrevious=null,audioPhase='',audioCounters={},audioCue='';
 function observeArcadeAudio(){
  const current=state,phase=state.phase,counters={"shotCount": "cannon", "cleared": "score", "wavesCleared": "game-success"},transitions={"finish": "run-complete"};
  if(audioPrevious!==current){audioPrevious=current;audioPhase=phase;audioCounters=Object.fromEntries(Object.keys(counters).map(k=>[k,Number(current[k])||0]));audioCue='';return}
+ if(audioPhase==='intro'&&phase!=='intro'&&phase!=='exited')globalThis.SundanceAudio?.effect('game-start');
  for(const [key,event] of Object.entries(counters)){const n=Number(current[key])||0;if(n>audioCounters[key])globalThis.SundanceAudio?.effect(event);audioCounters[key]=n}
- if(phase!==audioPhase&&transitions[phase])globalThis.SundanceAudio?.effect(transitions[phase]);audioPhase=phase;globalThis.SundanceAudio?.state?.(phase);
+ if(phase!==audioPhase&&transitions[phase])globalThis.SundanceAudio?.effect(current.message==='PATCHES REACHED THE BASE'?'game-fail':transitions[phase]);audioPhase=phase;globalThis.SundanceAudio?.state?.(phase);
 }
 function frame(t){let dt=Math.min(60,Math.max(0,t-last));last=t;if(!menuOpen)S.tick(state,dt);if(QUEST)questCleared=Math.max(questCleared,state.wavesCleared);observeArcadeAudio();if(savedWave!==state.checkpoint.wave)saveCheckpoint();updatePanel();render();requestAnimationFrame(frame)}updatePanel();requestAnimationFrame(frame);
 

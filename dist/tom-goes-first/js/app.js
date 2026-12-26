@@ -121,7 +121,7 @@
     else if (cmd === 'quit') { if(leaveReplayGame())return; session.quit(); setMode('closed'); if (embedded) hostDone('quit'); }
     else if (cmd === 'again') { if (embedded && session.done && session.result.success) hostDone('rescued'); else newSession(); }
   }
-  function setMode(m) { mode = m; releaseAll(); acc = 0; show(); }
+  function setMode(m) { if (m === 'play' && mode !== 'pause') sfx('game-start'); mode = m; releaseAll(); acc = 0; show(); }
 
   const btn = (cmd, label, i) => `<button data-cmd="${cmd}" class="${i ? '' : 'selected'}">${label}</button>`;
   function panel(title, lines, buttons, extra = '') {

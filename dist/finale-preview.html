@@ -1817,7 +1817,7 @@ function statusHTML(){
  if(downhillProgress.best)rows.push(['Best run score',downhillProgress.best]);if(nachoRecord.best)rows.push(['Best nachos',nachoRecord.best]);
  return full(heading('BLAKE')+'<div class="status-screen"><canvas class="dress-avatar" width="64" height="64" aria-label="Blake’s current outfit"></canvas><div class="status-rows">'+rows.map(([k,v])=>'<div><span>'+htmlEscape(k)+'</span><b>'+htmlEscape(String(v))+'</b></div>').join('')+'</div></div><div class="bottom secondary">B Back</div>')
 }
-let murmurPage='';
+let murmurPage='',finaleMurmur=-1;
 function revealDialogue(){
  const pageBox=overlay.querySelector('.dialogue p');if((screen==='dialog'||screen==='choice')&&pageBox){const id=(dialogue.page||0)+'\n'+pageBox.textContent;if(id!==murmurPage){murmurPage=id;audioFx('murmur-'+'abc'[id.length%3])}}else murmurPage='';
  const speed=TEXT_SPEEDS[gameOptions.textSpeed];if(!speed||(screen!=='dialog'&&screen!=='choice')||typeof document.createTreeWalker!=='function'){revealUntil=0;revealedText='';return}
@@ -2214,7 +2214,8 @@ function audioObserve(a){
 function updateWorldAudio(){
  const a=audioApi();if(!a)return;if(replaySession){currentAudioScene='';a.setContext?.({area:'',activity:'minigame',zone:'',talking:'',with:[]});a.listener?.('',0,0);return}
  audioObserve(a);
- if(screen==='finale-credits'||screen==='photo'&&photoMode.stage.startsWith('show')){const id=typeof FinaleScene!=='undefined'?FinaleScene.audio(finaleCreditPage):'credits';if(currentAudioScene!==id){currentAudioScene=id;a.scene?.(id)}return}
+ if(screen!=='finale-credits')finaleMurmur=-1;
+ if(screen==='finale-credits'||screen==='photo'&&photoMode.stage.startsWith('show')){const id=typeof FinaleScene!=='undefined'?FinaleScene.audio(finaleCreditPage):'credits';if(currentAudioScene!==id){currentAudioScene=id;a.scene?.(id)}if(screen==='finale-credits'&&typeof FinaleScene!=='undefined'){const talk=FinaleScene.PAGES[finaleCreditPage]?.kind==='talk'?finaleCreditPage:-1;if(talk>=0&&talk!==finaleMurmur)audioFx('murmur-'+'abc'[talk%3]);finaleMurmur=talk}return}
  if(a.ipodState?.()?.trackId&&(screen==='title'||screen==='loadSlots'||screen==='recoverSlots'||!ownsIpod()||!ownsHeadphones()))a.stopIpod?.();
  else if(screen!=='title'&&screen!=='loadSlots'&&screen!=='recoverSlots'&&ownsIpod()&&ownsHeadphones())a.autoIpod?.();
  // Embedded experiences own their soundtrack (including their pause dialogs).
