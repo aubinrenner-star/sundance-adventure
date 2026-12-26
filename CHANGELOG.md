@@ -2,7 +2,7 @@
 - One trick picker everywhere: each arrow holds one learned trick, can be swapped, and does exactly that in the air on regular runs, Terrain Park and Pipeline. Tricks a feature cannot take stay listed in gray. Terrain Park uses A for the basic Slide without replacing a direction. The fourth row no longer falls off the Pipeline or Terrain Park panel.
 - Trail forks: ← takes the top trail and → the bottom one at once (↓ the middle of three). No countdown, default or confirmation. Steering held into a fork chooses nothing. A trail with only one way on rides straight through.
 - Hold B to go faster: walking, scooching, downhill, Terrain Park, Pipeline, Tom Goes First, Avalanche and the Ski Patrol chase. B still lands tricks, cancels and goes back; A preserves the Ski Patrol brake.
-- MENU on a run offers Skip to Bottom, after a warning. That run's points, coins and finds are given up; earlier rewards stay and nothing is completed by skipping.
+- MENU on a run offers Skip to Bottom, after a warning. Costs 2 ordinary coins; that run's points, coins and finds are given up; earlier rewards stay and nothing is completed by skipping.
 - Named saves can be renamed.
 - Nollie is now Frontside 180. Anyone who had learned Nollie keeps the trick, its landings and its arrow.
 - Details, test results and open choices: docs/BUILD-346-CONTROLS.md.

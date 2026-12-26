@@ -1055,7 +1055,7 @@ let wornPass='',checkingPass=false,chairStarted=null,chairPhase='approach',chair
 const BOOT_HILL_STAGES=['Boot Hill','Roundup','Stampede','Lower Stampede','Ray’s Run'];let parkSession=null,parkSequence=0,parkBest={green:0,blue:0,black:0},parkLegacyBest={},parkScoreProfile=2,brettFollower=null;let rjSession=null,rjSequence=0,hikeSession=null,hikeRecords={carry:0,tour:0},chaseSession=null,downhillSession=null,downhillSeq=0,downhillHint='',downhillProgress={version:8,slots:[null,null,null,null],landings:{},learned:[],total:0,best:0},runSunAwards={},clinicLandings={},nadiaDeparted=false;
 let waxArmed=false,bindingTuneArmed=false,outfitWarnings=[];let outfitPatrolEscort=false;let studentReturnAt={ski:0,snowboard:0},baileysUsed=false,baileysUntil=0,owlDrinkWindowUntil=0,npcDizzyUntil={};
 // ECONOMY: edit amounts here. See docs/ECONOMY-HANDOFF.md.
-const SUNDANCE_ECONOMY=Object.freeze({checkIn:1,bookReward:5,kidsReward:2,dayPass:100,buddyPass:50,cocoaTin:3,robBottle:12,brettBeer:5,patrolFine:5,rjRescue:2,burnTheWorm:2,aubinBeer:5,snackHearts:1,repeatRunCap:2,miniGameCap:6,miniGameWindowMs:600000,benchWax:1,benchBindings:0,calebShiftReward:3});
+const SUNDANCE_ECONOMY=Object.freeze({checkIn:1,bookReward:5,kidsReward:2,dayPass:100,buddyPass:50,cocoaTin:3,robBottle:12,brettBeer:5,patrolFine:5,rjRescue:2,burnTheWorm:2,aubinBeer:5,snackHearts:1,repeatRunCap:2,skipRunCost:2,miniGameCap:6,miniGameWindowMs:600000,benchWax:1,benchBindings:0,calebShiftReward:3});
 // Bag snacks: eating uses one and restores a heart (first aid still fills all hearts).
 const SNACK_VERBS=Object.freeze({cookie:'Eat',granola_bar:'Eat',deli_sucker:'Eat',deli_sandwich:'Eat',deli_pastry:'Eat',deli_coffee:'Drink',hotdog:'Eat',chili:'Eat',burrito:'Eat',nachos:'Eat',hotcocoa:'Drink'});
 const BAILEYS_DURATION_MS=45000,studentFirstDelay=30000,studentNextDelay=10000;
@@ -2761,14 +2761,16 @@ function runExit(d){
 const canSkipRun=d=>!!d&&d.started&&!d.paid&&!d.clinic&&!d.finale;
 // Skipping ends the ride without a result: no score, coins, finds, trail marks or quest credit from it.
 function skipRun(){
- const d=downhillSession;if(health<=0||!canSkipRun(d))return false;
- const exit=runExit(d),before=d.undo?.length?{found:{...foundItems},sold:{...sold}}:null;
- if(before){for(const undo of d.undo.reverse())undo();if(!saveProgress()){foundItems=before.found;sold=before.sold;d.undo.reverse();queueNotice('Could not skip this run','Free up storage and try again','coin');return false}}
+ const d=downhillSession,cost=SUNDANCE_ECONOMY.skipRunCost;if(health<=0||!canSkipRun(d))return false;
+ if(coins<cost){queueNotice('Not enough coins to skip','Keep riding or return to the entrance','coin');return false}
+ const exit=runExit(d),before={coins,found:{...foundItems},sold:{...sold}};
+ for(const undo of [...(d.undo||[])].reverse())undo();coins-=cost;
+ if(!saveProgress()){coins=before.coins;foundItems=before.found;sold=before.sold;queueNotice('Could not skip this run','Free up storage and try again','coin');return false}
  d.skipped=true;d.abortLocation={area:exit.spot.area,x:exit.spot.x,y:exit.spot.y,facing:exit.spot.facing||'d'};
  if(d.companionCam)cancelCamTrip(false);if(d.companionKelsie)exitKelsieOuting(undefined,false);
  hikeReunite(exit.spot.area);leaveDownhill();if(screen==='world')beginRunArrival(d.sport,exit.id);render();return true;
 }
-function confirmSkipRun(resume){say(['Skip to the bottom? You’ll lose this run’s points, coins and finds.'],[{label:'Keep riding',action:resume},{label:'Skip to Bottom',action:skipRun}],false,null,resume);render()}
+function confirmSkipRun(resume){const cost=SUNDANCE_ECONOMY.skipRunCost;if(coins<cost){say(['You need '+cost+' coins to skip to the bottom.'],[{label:'Keep riding',action:resume},{label:'Return to trail entrance',action:leaveDownhill}],false,null,resume);render();return}say(['Skip to the bottom for '+cost+' coins? You’ll also lose this run’s points, coins and finds.'],[{label:'Keep riding',action:resume},{label:'Skip to Bottom',action:skipRun}],false,null,resume);render()}
 function toggleDownhillPause(){
  const d=downhillSession;if(!d||health<=0)return;clear();
  if(d.paid){leaveDownhill();return}

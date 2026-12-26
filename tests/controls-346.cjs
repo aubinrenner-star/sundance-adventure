@@ -24,13 +24,13 @@ pick('Skip to Bottom');assert.deepEqual(labels(),['Keep riding','Skip to Bottom'
 pick('Keep riding');assert.equal(r('screen'),'downhill');assert.equal(r('downhillSession.paused'),false);assert.ok(r(`foundItems['${lost}']`));
 r('toggleDownhillPause()');pick('Skip to Bottom');
 // A failed write must leave the run and the find exactly as they were.
-failProgress=true;pick('Skip to Bottom');failProgress=false;assert.equal(r('!!downhillSession'),true);assert.ok(r(`foundItems['${lost}']`));
+failProgress=true;pick('Skip to Bottom');failProgress=false;assert.equal(r('!!downhillSession'),true);assert.equal(r('coins'),before.coins);assert.ok(r(`foundItems['${lost}']`));
 pick('Skip to Bottom');
 assert.equal(r('downhillSession'),null);assert.equal(r('screen'),'world');assert.equal(r('area'),'schoolApproach');
 const after=()=>J('({coins,runMarks,runSunAwards,landings:downhillProgress.landings,best:downhillProgress.best,foundItems,kaseyQuest,calebRide,kelsieOuting})');
-assert.deepEqual(after(),before,'nothing earned, nothing lost');reload();assert.deepEqual(after().foundItems,before.foundItems);assert.equal(r('coins'),before.coins);
+assert.deepEqual(after(),{...before,coins:before.coins-2},'only the announced skip fee deducted');reload();assert.deepEqual(after().foundItems,before.foundItems);assert.equal(r('coins'),before.coins-2);
 // A late result from the closed run pays nothing.
-p.msg('handleDownhillMessage',frames.at(-1),{type:'sundance-run-complete',runId:'x',result:{routeId:'stampede',score:9999,coins:5}});assert.equal(r('coins'),before.coins);
+p.msg('handleDownhillMessage',frames.at(-1),{type:'sundance-run-complete',runId:'x',result:{routeId:'stampede',score:9999,coins:5}});assert.equal(r('coins'),before.coins-2);
 // Tom’s iPod picked up on this run goes back too.
 r("tomQuest={...tomQuest,stage:1};saveProgress()");launch('bishops-bowl','redsSummit',200,120);
 if(r('tomIpodOut()')){say({type:'sundance-run-ipod'});assert.equal(r('ownsIpod()'),true);r('toggleDownhillPause()');pick('Skip to Bottom');pick('Skip to Bottom');assert.equal(r('ownsIpod()'),false);assert.equal(r('tomIpodOut()'),true,'still there to find')}else assert.fail('iPod should be out');
@@ -47,6 +47,11 @@ assert.equal(r('camTripState'),'none');assert.equal(r('camTripCompleted'),false)
 // Not offered before the start, in clinics or in the finale; refused with no health or once paid.
 for(const d of ['null','{started:false}','{started:true,clinic:"ollie"}','{started:true,finale:true}','{started:true,paid:true}'])assert.equal(r('canSkipRun('+d+')'),false,d);
 r("close();enter('midway',224,96)");launch('stampede');r('health=0');assert.equal(r('skipRun()'),false);r('health=5;downhillSession.started=true');r('toggleDownhillPause();responses.at(-1).action()');assert.equal(r('downhillSession'),null);
+// No free skip when broke; both normal riding and the entrance remain available.
+r("coins=1;close();enter('midway',224,96)");launch('stampede');
+r('toggleDownhillPause()');pick('Skip to Bottom');assert.match(r('dialogue.join(" ")'),/need 2 coins/);
+assert.deepEqual(labels(),['Keep riding','Return to trail entrance']);assert.equal(r('skipRun()'),false);assert.equal(r('coins'),1);pick('Keep riding');
+r('coins=2;toggleDownhillPause()');pick('Skip to Bottom');failProgress=true;pick('Skip to Bottom');failProgress=false;assert.equal(r('coins'),2);assert.ok(r('downhillSession'));pick('Skip to Bottom');assert.equal(r('coins'),0);assert.equal(r('downhillSession'),null);reload();assert.equal(r('coins'),0);
 console.log('PASS skip run: confirmed, forfeits coins/points/finds/iPod only from this run, keeps earlier rewards, no quest credit, '+exits+' exits valid');
 
 // --- Save-slot names

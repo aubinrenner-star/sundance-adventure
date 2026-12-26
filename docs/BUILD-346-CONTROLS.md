@@ -11,7 +11,7 @@ Branch `controls-fixes`, from Build 345 (`a1cc7a1`). Not merged, not deployed. B
 | Trail forks | The approved prototype. ← top, → bottom, immediate. Ollie still refuses trails that are too hard, and Blake can pick again. The Terrain Park and Mandan Hike junctions work the same way. |
 | Held steering | Entering a fork releases held keys, and presses in the first quarter second are ignored. |
 | B boost | Same speed as ↓ on snow. Brake wins if both are held. 1.6× on foot and scooching. |
-| Skip to Bottom | MENU during a run, with a warning. Works inside Pipeline and Avalanche too. |
+| Skip to Bottom | MENU during a run, with a warning: costs 2 ordinary coins in addition to forfeiting this run's loot. Insufficient funds still permit normal riding or return to the entrance; a failed save charges nothing. Works inside Pipeline and Avalanche too. |
 | Save names | Naming a new save already worked. Existing named saves now have Rename; the saved game inside is not touched. |
 | Nollie → Frontside 180 | Learned trick, landings, arrow and half-finished clinic carry over. The old clinic record is kept, so Build 345 can still open the save. |
 
