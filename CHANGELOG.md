@@ -1,3 +1,7 @@
+## Build 340 — explore freely and pause safely
+- Preserve the Build 338–339 quest and single-location repairs; remove the exact wallet location and overly specific gear directions, but retain clear requirements and fair clues.
+- Exits say A Exit and Jerry says A Talk; switching away from a running downhill or terrain park pauses it, and returning leaves Resume available.
+
 ## Build 339 — everybody has one place, and no more hints
 - RJ can’t vanish: if the run that rescued him is quit or ends with Ski Patrol, he says goodbye where they land and goes to Mom.
 - No more second Rob, Brett, Cam, Caleb or Kelsie while Kenzie’s trip is being planned. Each friend answers wherever they really are.

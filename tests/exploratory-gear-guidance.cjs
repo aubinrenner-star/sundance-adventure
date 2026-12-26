@@ -9,7 +9,7 @@ vm.runInContext(source,ctx);
 const run=s=>vm.runInContext(s,ctx);
 
 run("gotReady=true;hasPass=true;wornPass='pass';equipped.board=true;equipped.bindings=true;equipped.boots=false;equipped.snowboard_boots=false;equipped.skis=false");
-for (const [area, expected] of [['jakesLower', /SMO 2\.0/],['schoolApproach', /locker or ski shop/],['raySummit', /locker or ski shop/],['handleTow', /locker or ski shop/],['smoInterior', /Check your Bag/],['lockerYurt', /Check your Bag/]]){
+for (const [area, expected] of [['jakesLower', /designated gear areas/],['schoolApproach', /designated gear areas/],['raySummit', /designated gear areas/],['handleTow', /designated gear areas/],['smoInterior', /Check your Bag/],['lockerYurt', /Check your Bag/]]){
  run("area="+JSON.stringify(area)+";close()");
  assert.equal(run('ridingCheck()'),false);
  assert.ok(run('dialogue.some(v=>v.includes("snowboard boots"))'));
@@ -21,7 +21,7 @@ run("area='jakesLower';close()");
 assert.equal(run("ridingCheck('Rob')"),false);
 assert.ok(run('dialogue.some(v=>v.startsWith("Rob: Get your snowboard boots ready first."))'));
 assert.ok(run('dialogue.includes(ridingGearHelp())'));
-assert.match(run("gearBlockLines(ownedGear().find(g=>g.id==='boots'))[0]"),/Locker Yurt or the ski shop/);
+assert.match(run("gearBlockLines(ownedGear().find(g=>g.id==='boots'))[0]"),/Can’t swap gear here/);
 run("area='smoInterior';close()");
 assert.equal(run("gearBlockLines(ownedGear().find(g=>g.id==='boots'))"),null);
 run("equipped.boots=true;close()");
@@ -32,4 +32,4 @@ assert.ok(!run('dialogue.includes(ridingGearHelp())'));
 run("area='handleTow';equipped.boots=false;close()");
 assert.equal(run('handleTowGear()'),false);
 assert.ok(run('dialogue.includes(ridingGearHelp())'));
-console.log('PASS missing gear warning directs Jake’s visitors to SMO 2.0, elsewhere to approved changing locations; indoor Bag advice, original restrictions, valid pass, and Handle Tow remain intact.');
+console.log('PASS missing gear warnings explain restrictions without naming the exact location; indoor Bag advice, original restrictions, valid pass, and Handle Tow remain intact.');

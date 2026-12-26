@@ -2,8 +2,8 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 const source=fs.readFileSync('dist/assets/dialogue-sheet.js','utf8')+'\n'+fs.readFileSync('dist/assets/trail-routes-v35.js','utf8')+'\n'+fs.readFileSync('dist/assets/mountain-hubs-v50.js','utf8')+'\n'+fs.readFileSync('dist/assets/bearclaw-rooms-v85.js','utf8')+'\n'+fs.readFileSync('dist/assets/bearclaw-market-v87.js','utf8')+'\n'+fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
 let now=0;const noop=()=>{};const c2d=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});
 function elem(){const classes=new Set();return {style:{},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>{if(on===undefined)on=!classes.has(k);if(on)classes.add(k);else classes.delete(k);return on}},getContext:()=>c2d,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true}}
-let nav=elem(),overlay=elem(),cache=new Map(),uiElements=new Map();
-const document={querySelector:k=>k==='nav'?nav:k==='.overlay'?overlay:(uiElements.has(k)?uiElements.get(k):(uiElements.set(k,elem()),uiElements.get(k))),querySelectorAll:()=>[],createElement:elem,getElementById:elem,addEventListener:noop};
+let nav=elem(),overlay=elem(),cache=new Map(),uiElements=new Map(),visibilityHandlers=[];
+const document={querySelector:k=>k==='nav'?nav:k==='.overlay'?overlay:(uiElements.has(k)?uiElements.get(k):(uiElements.set(k,elem()),uiElements.get(k))),querySelectorAll:()=>[],createElement:elem,getElementById:elem,addEventListener:(k,fn)=>{if(k==='visibilitychange')visibilityHandlers.push(fn)}};
 let ctx=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
 vm.runInContext(source,ctx);
 const run=s=>vm.runInContext(s,ctx);
@@ -129,7 +129,7 @@ assert.equal(run('links.schoolApproach.up'),undefined);run("enter('rayBase',24,1
 walkTo('lift');assert.doesNotMatch(run('dialogue.join(" ")'),/bike helmet/i);run('back()');run("toggleGear(starterItems[6])");walkTo('lift');assert.match(run('dialogue[0]'),/snowboard/);run('close();toggleGear(starterItems[6])');
 run("screen='bag';bagCategory=2;cursor=1;select();select();back();back();close()");assert.equal(run('equipped.helmet'),true);
 walkTo('lift');assert.match(run('dialogue.join(" ")'),/Is that a bike helmet/);run('back()');walkTo('lift');assert.doesNotMatch(run('dialogue.join(" ")'),/bike helmet/i);run('back()');
-run("screen='bag';bagCategory=3;cursor=bagItems().findIndex(x=>x.id==='bindings');select();select()");assert.equal(run('equipped.bindings'),true);assert.match(run('dialogue[0]'),/Locker Yurt or the ski shop/);run("close();enter('lockerYurt',118,62);toggleGear(ownedGear().find(it=>it.id==='bindings'));enter('rayBase',24,132);close()");assert.equal(run('equipped.bindings'),false);
+run("screen='bag';bagCategory=3;cursor=bagItems().findIndex(x=>x.id==='bindings');select();select()");assert.equal(run('equipped.bindings'),true);assert.match(run('dialogue[0]'),/Can’t swap gear here/);run("close();enter('lockerYurt',118,62);toggleGear(ownedGear().find(it=>it.id==='bindings'));enter('rayBase',24,132);close()");assert.equal(run('equipped.bindings'),false);
 walkTo('lift');assert.match(run('dialogue.join(" ")'),/bindings/);run('close()');walkTo('practice');assert.match(run('dialogue.join(" ")'),/bindings/);run('close()');
 run("toggleGear(starterItems[8])");walkTo('practice');run('select();close()');assert.equal(run('area'),'run');walkTo('finish');assert.match(run('dialogue[0]'),/Practice lap complete/);run('close()');
 walkTo('lift');let liftLocation=mapFromBag();assert.notEqual(liftLocation,baseMarker);run('back();close()');walkTo('lift');run('select();close()');assert.equal(run('area'),'chair');let chairMarker=mapFromBag();assert.notEqual(chairMarker,liftLocation);run('back();close();select()');assert.equal(run('chairPhase'),'midway');assert.equal(run('responses[0].label'),'Get off here');run('select()');assert.equal(run('area'),'midway');let midwayMarker=mapFromBag();assert.notEqual(midwayMarker,chairMarker);run('back();close();exitBuilding();close()');
@@ -899,3 +899,11 @@ assert.ok(run("commitSell(inventory().find(it=>it.id==='mitten'))"));assert.equa
 run("var reacquire={started:true,route:{segments:[{id:'rays-run'}]},lostFind:{itemId:'mitten',segmentIds:['rays-run'],roll:.4}};collectLostFind(reacquire,{itemId:'mitten',segmentId:'rays-run'})");
 assert.equal(run("lostFindCount('mitten')"),1);assert.equal(run("!!sold.mitten"),false);
 console.log('PASS every eligible descent, item variety, all-holding repeat stacks, sale one at a time, reacquire sold common item and deduplicated actual pickup');
+
+// Exercise the real visibility handler, not just the presence of its source.
+run("enter('raySummit',184,120);close();launchDownhill('','stampede');downhillSession.frame.contentWindow={postMessage:()=>{}};downhillSession.started=true;downhillSession.paid=false;screen='downhill'");
+document.hidden=true;visibilityHandlers[0]();assert.equal(run('downhillSession.paused'),true);assert.equal(run('responses[0].label'),'Resume');
+visibilityHandlers[0]();assert.equal(run('downhillSession.paused'),true);
+document.hidden=false;visibilityHandlers[0]();assert.equal(run('downhillSession.paused'),true);
+run('cursor=0;while(dialogueMore())select();select()');assert.equal(run('screen'),'downhill');assert.equal(run('downhillSession.paused'),false);
+console.log('PASS actual downhill visibility pause, repeated background event, foreground stays paused, Resume restores the run');
