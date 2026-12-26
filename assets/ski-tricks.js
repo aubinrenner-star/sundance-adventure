@@ -8,7 +8,7 @@ const LIST=Object.freeze([
  {id:'ski360',name:'Ski 360',points:100,window:1.3,land:340,desc:'One full spin.'}
 ].map(Object.freeze));
 const dir='assets/characters/ski-clinic/';
-const ART=Object.freeze({jerry:dir+'jerry-standing.png',jerrySki:dir+'jerry-ski.png',atlas:dir+'ski-trick-atlas.png',headGear:dir+'park-head-gear.png',...Object.fromEntries(['rear-ski-glide','rear-ski-spread-eagle','rear-ski-mute-grab','rear-ski360-right','rear-ski360-front','rear-ski360-left'].map(n=>[n,dir+n+'.png']))});
+const ART=Object.freeze({jerry:dir+'jerry-standing.png',jerrySki:dir+'jerry-ski.png',atlas:dir+'ski-trick-atlas.png',jerryAtlas:dir+'jerry-trick-atlas.png',headGear:dir+'park-head-gear.png',...Object.fromEntries(['rear-ski-glide','rear-ski-spread-eagle','rear-ski-mute-grab','rear-ski360-right','rear-ski360-front','rear-ski360-left'].map(n=>[n,dir+n+'.png']))});
 const ATLAS={"jerry":{"front-spread":[0,0,80,72],"front-mute":[80,0,80,72],"rear-neutral":[160,0,80,72],"right":[240,0,80,72],"front-neutral":[320,0,80,72],"left":[400,0,80,72],"rear-crouch":[480,0,80,72],"rear-spread":[560,0,80,72],"rear-mute":[640,0,80,72]},"blake":{"front-spread":[0,72,80,72],"front-mute":[80,72,80,72],"rear-neutral":[160,72,80,72],"right":[240,72,80,72],"front-neutral":[320,72,80,72],"left":[400,72,80,72],"rear-crouch":[480,72,80,72],"rear-spread":[560,72,80,72],"rear-mute":[640,72,80,72]}};
 const ANIM={"spreadEagle":{"front":["front-neutral","front-spread","front-neutral"],"rear":["rear-crouch","rear-spread","rear-crouch","rear-neutral"]},"muteGrab":{"front":["front-neutral","front-mute","front-neutral"],"rear":["rear-crouch","rear-mute","rear-crouch","rear-neutral"]},"ski360":{"front":["front-neutral","left","rear-neutral","right","front-neutral"],"rear":["rear-neutral","right","front-neutral","left","rear-neutral"],"durationMs":600,"frameMs":[80,130,130,130,130]},"durationMs":960,"note":"Frames hold at apex, movement uses the same jump arc for front clinic and rear Terrain Park. The atlas is native physical 2x. Outfit layer integration is separate."};
 const HEAD_GEAR={"ski-helmet":{"s":[0,0,29,18],"n":[32,0,29,18],"e":[64,0,26,18],"w":[96,0,26,18]},"bike-helmet":{"s":[0,20,29,14],"n":[32,20,29,14],"e":[64,20,26,14],"w":[96,20,26,14]},"ski-goggles":{"s":[0,40,24,7],"n":[32,40,22,2],"e":[64,40,22,7],"w":[96,40,22,7]},"fog-machines-goggles":{"s":[0,60,24,7],"n":[32,60,22,2],"e":[64,60,22,7],"w":[96,60,22,7]}};
@@ -59,8 +59,62 @@ function drawParkHeadgear(g,pose,eq,xx,yy,scale){
  for(const [key,dy,mul] of [[helmet,-3,1.12],[goggle,Math.max(12,(y1-y0)*.60),.93]]){if(!key)continue;const r=HEAD_GEAR[key][dir],w=(x1-x0)*mul,h=w*r[3]/r[2];
   g.drawImage(im,...r,Math.round(xx+(center-w/2)*scale),Math.round(yy+(y0+dy)*scale),Math.round(w*scale),Math.round(h*scale))}
 }
+/* Blake's trick poses are built from his own layered riding sprite, so face, outfit, size and pixel
+ * grid never change between riding and a trick. Cells are 96x84 with the skis' base at (48,75). */
+const CELL=Object.freeze({w:96,h:84,x:48,y:75});
+const dressed=new Map();
+function dressedPose(pose,eq){
+ const S=typeof SundanceSprites!=='undefined'?SundanceSprites:root.SundanceSprites;
+ if(!eq||!S?.composite||!S.ski||typeof document==='undefined')return null;
+ const base=S.composite('ski-glide',eq);if(!base)return null;
+ const sig=pose+'|'+S.visible('ski-glide',eq).join(',')+'|'+(root.SundanceRentals?.lookKey?.()||'');if(dressed.has(sig))return dressed.get(sig);
+ const c=document.createElement('canvas');c.width=CELL.w;c.height=CELL.h;const g=c.getContext('2d');if(!g?.getImageData)return null;g.imageSmoothingEnabled=false;
+ const view={'front-neutral':'d',left:'l',right:'r','rear-neutral':'u'}[pose];
+ try{
+  if(view){if(!S.ski(g,eq,CELL.x,CELL.y,0,view,64))return null}
+  else{
+   // Everything but the poles comes from the real sprite; limbs are moved, not redrawn.
+   const plain=document.createElement('canvas');plain.width=plain.height=64;const q=plain.getContext('2d');q.drawImage(base,0,0);
+   const px=q.getImageData(0,0,64,64).data,at=(x,y)=>{const i=(y*64+x)*4;return px[i+3]>127?[px[i],px[i+1],px[i+2]]:null};
+   const common=(x0,y0,x1,y1,fallback)=>{const n=new Map();for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const v=at(x,y);if(!v||Math.max(...v)<62)continue;const k=v.join(',');n.set(k,(n.get(k)||0)+1)}const best=[...n].sort((a,b)=>b[1]-a[1])[0];return 'rgb('+(best?best[0]:fallback)+')'};
+   const ink='#26212c',steel='#aeb6bb',ski=common(21,54,31,61,'80,140,200'),sleeve=common(19,26,24,32,'150,80,190'),hand=common(15,32,21,37,'70,90,105');
+   const dot=(color,x,y,w,h=w)=>{g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),w,h)};
+   const line=(x0,y0,x1,y1,size,color,edge=1)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(const pass of edge?[1,0]:[0])for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n-size/2,y=y0+(y1-y0)*i/n-size/2;dot(pass?ink:color,x-pass*edge,y-pass*edge,size+2*pass*edge)}};
+   const pole=(x0,y0,x1,y1)=>{line(x0,y0,x1,y1,1,steel);dot(ink,x1-2,y1-1,5,2)};
+   const X=CELL.x-32,Y=CELL.y-57;
+   // Copy a block of the sprite; slant moves each lower row further out, keeping whole pixels.
+   const block=(sx,sy,w,h,dx,dy,slant=0,flip=false)=>{for(let i=0;i<h;i++){const shift=Math.round(i*slant);g.drawImage(plain,sx,sy+i,w,1,X+sx+dx+shift,Y+sy+dy+(flip?h-1-i:i),w,1)}};
+   if(pose==='front-spread'){
+    const lift=-4;
+    for(const s of [-1,1]){const hip=X+32+s*6,foot=X+32+s*20;// skis splay wide, tips out
+     line(foot-s*9,Y+61+lift,foot+s*9,Y+45+lift,3,ski)}
+    block(20,41,12,13,0,lift,-1.05);block(32,41,12,13,0,lift,1.05);
+    pole(X+14,Y+17,X+3,Y+32);pole(X+50,Y+17,X+61,Y+32);
+    block(12,25,12,13,1,-10,0,true);block(40,25,12,13,-1,-10,0,true);
+    block(24,4,16,38,0,lift);block(12,0,40,26,0,lift)
+   }else if(pose==='front-mute'){
+    const lift=-3;
+    pole(X+14,Y+19,X+2,Y+31);block(12,25,12,13,1,-8,0,true);
+    block(20,40,24,11,0,lift-1);
+    line(X+17,Y+42,X+47,Y+58,3,ski);line(X+47,Y+42,X+17,Y+58,3,ski);
+    block(24,4,16,37,0,lift);
+    line(X+41,Y+27,X+45,Y+34,4,sleeve);line(X+45,Y+34,X+43,Y+42,4,sleeve);line(X+43,Y+43,X+44,Y+44,4,hand);
+    block(12,0,40,26,0,lift)
+   }else return null
+  }
+ }catch{return null}
+ if(dressed.size>=96)dressed.delete(dressed.keys().next().value);dressed.set(sig,c);return c;
+}
 // Stable anchor for native 2x clinic atlas and separately approved rear park poses.
-function drawPose(g,pose,x,y,w,{actor='blake',view='front',eq}={}){
+function drawPose(g,pose,x,y,w,{actor='blake',view='front',eq,cells}={}){
+ if(view!=='park'){
+  // One art pixel per screen pixel wherever w is the size the everyday sprite is drawn at.
+  const jerry=actor==='jerry',col=Object.keys(ATLAS.jerry).indexOf(pose),im=jerry?art('jerryAtlas'):dressedPose(pose,eq)||cells?.['trick-'+pose];
+  if(im&&(im.naturalWidth||im.width)&&(!jerry||col>=0)){const k=w/64;g.imageSmoothingEnabled=false;
+   if(jerry)g.drawImage(im,col*100,0,100,90,Math.round(x-50*k),Math.round(y-85*k),100*k,90*k);
+   else g.drawImage(im,Math.round(x-CELL.x*k),Math.round(y-CELL.y*k),CELL.w*k,CELL.h*k);
+   return true}
+ }
  const park=view==='park',source=art(park?pose:'atlas'),rect=park?[0,0,112,120]:ATLAS[actor]?.[pose];
  if(!source||!rect)return false;
  const scale=park?w/112:w/64,ax=park?56:40,ay=park?110:68,tw=Math.round(rect[2]*scale),th=Math.round(rect[3]*scale);
@@ -79,11 +133,6 @@ function draw(g,id,img,x,y,w,progress=0,options={}){
  if(!img)return false;
  g.imageSmoothingEnabled=false;g.drawImage(img,Math.round(x-w/2),Math.round(y-w*57/64),w,w);return true;
 }
-function tag(g,text,x,y){
- if(!g.fillText)return;
- g.save();g.font='8px Snow, monospace';g.textAlign='center';g.textBaseline='bottom';g.lineWidth=3;g.strokeStyle='#fffdf1';g.fillStyle='#24384d';
- g.strokeText?.(text,Math.round(x),Math.round(y));g.fillText(text,Math.round(x),Math.round(y));g.restore();
-}
 /* The dressed skier as PNGs, for the minigames that do not load the atlas. */
 function frames(eq){
  const out={};
@@ -92,6 +141,8 @@ function frames(eq){
  for(const motion of ['glide','brake','turn-left','turn-right']){
   try{const c=document.createElement('canvas');c.width=64;c.height=64;const g=c.getContext('2d');g.imageSmoothingEnabled=false;if(S.blake(g,'ski-'+motion,eq,32,57,64))out[motion]=c.toDataURL()}catch{}
  }
+ // Trick poses in the same outfit, so the half-pipe and park match the mountain.
+ for(const pose of ['front-neutral','left','right','rear-neutral','front-spread','front-mute']){const c=dressedPose(pose,eq);try{if(c)out['trick-'+pose]=c.toDataURL()}catch{}}
  return out;
 }
 function load(sent){
@@ -99,7 +150,7 @@ function load(sent){
  for(const [k,src] of Object.entries(sent||{}))if(typeof src==='string'&&src.startsWith('data:image/png')){const im=new Image();im.src=src;out[k]=im}
  return out;
 }
-const api=Object.freeze({LIST,ART,get,is,known,art,draw,drawPose,poseFor,tag,frames,load});
+const api=Object.freeze({LIST,ART,get,is,known,art,draw,drawPose,poseFor,frames,load});
 root.SundanceSkiTricks=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
