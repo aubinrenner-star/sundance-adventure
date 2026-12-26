@@ -187,6 +187,7 @@ const sundanceDialogueRows=Object.freeze({
   "teach.line.3": "Kelly: You need to be in uniform to teach.",
   "teach.line.4": "Kelly: Yep, you’re good. Go grab a student.",
   "teach.line.5": "Kelly: Go grab a student.",
+  "teach.locker": "Blake: My reds should be in my locker, over in the Locker Yurt.",
   "instructorGreeting.line.1": "Kelly: Check in at the ticket booth first.",
   "instructorGreeting.line.2": "Kelly: Nice work, Blake. Your pass is all set. If you want another lesson, go grab a student.",
   "instructorGreeting.reply.1": "I’ll teach another",
