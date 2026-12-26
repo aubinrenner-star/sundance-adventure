@@ -334,7 +334,7 @@ stumpSetup('stump-bypass');run('run.x=center(170)+32;checkFeature(160,167,1000)'
 // Cliff crossing is safe without a trick, and only actual post-cliff ground can offer Kelsie's work.
 for(const which of ['skip','no move','failed','landed','bypass']){
  stumpSetup('stump-'+which);run('kelsieTasks=["snow-stake"]');
- if(which==='no move')run('state.slots=[null,null,null,null]');
+ if(which==='no move')run('state.learned=[];state.slots=[null,null,null,null]');
  run('run.x=center(170)'+(which==='bypass'?'+32':'')+';checkFeature(160,167,1000)');
  assert.equal(run('maybeKelsieTask(1050)'),false);
  if(which==='skip'){run('skipFeature()');assert.equal(run('mode'),'drop')}

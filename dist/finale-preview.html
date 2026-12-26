@@ -4197,7 +4197,7 @@ function offerKelsieOuting(){if(!KELSIE_TRIPOD_READY){say(['Thanks for fixing th
  // The new finale is offered only after its playable integration is installed.
  // Keep pre-existing active outings intact; do not launch a new generic outing.
  const next=()=>{if(typeof offerKelsieLooseBoot==='function')offerKelsieLooseBoot();else close()};
- if(already){say(['Thanks for fixing the snow. That means a lot.'],[...localReplayOptions(['snow-cannon','snowcat-territory','carve-runner'],offerKelsieOuting),{label:'Talk about riding',action:next},{label:'Maybe later.',action:close}],false,null,close);return}
+ if(already){say(['Thanks for fixing the snow. That means a lot.'],[...localReplayOptions(['snow-cannon','snowcat-territory','carve-runner'],offerKelsieOuting),{label:'Race Loose Boot',action:startKelsieLooseBoot},{label:'Maybe later.',action:close}],false,null,close);return}
  say(['Thanks for fixing the snow. That means a lot.'],[],false,()=>say(['I’ll teach you a Tripod!'],[],false,next,next),next)
 }
 // Loose Boot: Kelsie's post-quest run. No quest log entry; the first finish pays once, later runs are for fun.
