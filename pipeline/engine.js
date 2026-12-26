@@ -56,7 +56,7 @@ function fall(s,reason){if(s.phase!=='ride'||s.crash>0)return false;s.falls++;co
 function launch(s,force=false){let wall=Math.sign(s.x);if(!s.armed||!wall||s.air||s.crash>0||s.speed<30||Math.abs(s.x)<.70)return false;
  const m=momentum(s),p=m.p,peak=clamp(.7+(s.speed-30)*.035,.7,2.5+.8*p);
  const eligible=s.slots.filter(id=>id!=='spin2160'||peak>=1.2);
- s.air={wall,t:0,duration:2.12+Math.min(.24,(s.speed-30)/150)-.70*p,pickUntil:.57-.015*p,landFrom:.66-.10*p,landTo:.99-.11*p,peak,trick:null,noTrick:eligible.length===0,land:null,cursor:0,pick:eligible.length>0,order:eligible.length?shufflePicker(s,eligible):[]};s.x=wall*.94;s.v=0;s.armed=false;s.edgeTime=0;cue(s,eligible.length?'Pick a trick · D-pad + A':'B in green to land');return true
+ s.air={wall,t:0,duration:2.12+Math.min(.24,(s.speed-30)/150)-.70*p,pickUntil:.57-.015*p,landFrom:.66-.10*p,landTo:.99-.11*p,peak,trick:null,noTrick:eligible.length===0,land:null,cursor:0,pick:eligible.length>0,order:eligible.length?shufflePicker(s,eligible):[]};s.x=wall*.94;s.v=0;s.armed=false;s.edgeTime=0;cue(s,eligible.length?'D-pad picks a trick':'B in green to land');return true
 }
 function currentHeight(s){let q=s.air;if(!q)return 0;if(q.trick==='tripod'&&Number.isFinite(q.chosenHeight))return q.chosenHeight*Math.max(0,1-(q.t-q.chosenAt)/.18);const progress=['tamedog','back360','spin2160','front180','helicopter'].includes(q.trick)&&Number.isFinite(q.chosenProgress)?q.chosenProgress+(1-q.chosenProgress)*clamp((q.t-q.chosenAt)/Math.max(.001,q.duration-q.chosenAt),0,1):q.t/q.duration;return Math.sin(Math.PI*clamp(progress,0,1))*q.peak}
 function collect(s,prev){if(s.crash>0)return;let h=currentHeight(s);for(let c of COINS){if(s.coins.has(c.id)||c.d<prev-7||c.d>s.distance+7)continue;if(Math.abs(c.x-s.x)>.18)continue;if(c.h===0?h>.27:!s.air||Math.abs(c.h-h)>.42)continue;s.coins.add(c.id)}}
@@ -88,14 +88,15 @@ function tick(s,dt){if(s.phase!=='ride')return;dt=clamp(dt,0,.06);let prev=s.dis
  }
  if(s.phase==='ride'&&s.distance>=LENGTH&&!s.air){s.distance=LENGTH;s.phase='finish';s.held.clear()}
 }
+const trickDirections=['up','left','right','down'];
 function input(s,k,down){if(!down){s.held.delete(k);return}if(s.held.has(k))return;s.held.add(k);
  if(s.phase!=='ride'||s.crash>0)return;
  if(s.air){let q=s.air,p=q.t/q.duration;
-   if(q.pick&&['up','down','left','right'].includes(k)){q.cursor=(q.cursor+(['up','left'].includes(k)?q.order.length-1:1))%q.order.length}
+   if(q.pick&&trickDirections.includes(k)){const i=trickDirections.indexOf(k);s.held.delete(k);if(i<q.order.length){q.cursor=i;if(chooseTrick(s,q,q.order[i])){s.held.delete(k);cue(s,'B in the green zone to land')}}}
    else if(k==='a'&&q.pick){if(chooseTrick(s,q,q.order[q.cursor]))cue(s,'B in the green zone to land')}
-   else if(k==='b'&&q.pick){cue(s,'Pick with A, then land with B')}
+   else if(k==='b'&&q.pick){cue(s,'Pick a direction, then time B')}
    else if(k==='b'&&(q.trick||q.noTrick)&&!q.pick&&q.land!=='perfect'){if(p>=(q.landFrom??.66)&&p<=(q.landTo??.99)){q.land='perfect';cue(s,'Landing locked!')}else{q.land='bad';resolveBrett(s,q,false);s.missed++;fall(s,p<(q.landFrom??.66)?'Too early':'Too late')}}
  }else if(k==='a'){cue(s,'Carve into either wall to jump automatically')}
 }
-const api={LENGTH,TRICKS,SKI,find,COINS,LAND_MS,configureScoring,coreValue,landingMs,momentum,create,start,tick,input,currentHeight,configureBrett,takeBrettOutcome,tameDogSpin};if(typeof module!=='undefined')module.exports=api;else root.Pipeline=api;
+const api={trickDirections,LENGTH,TRICKS,SKI,find,COINS,LAND_MS,configureScoring,coreValue,landingMs,momentum,create,start,tick,input,currentHeight,configureBrett,takeBrettOutcome,tameDogSpin};if(typeof module!=='undefined')module.exports=api;else root.Pipeline=api;
 })(typeof window==='undefined'?globalThis:window);

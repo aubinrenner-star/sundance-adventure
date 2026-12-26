@@ -74,6 +74,7 @@ function land(s){if(s.mode!=='land')return false;const {duration,from,to}=landin
 function finish(s){if(s.mode!=='ride'||!s.run||s.run.health<=0||s.run.y<LINES[s.line].length)return;let r=s.run,l=LINES[s.line],bonus=Math.round(clamp((l.length/38+8-r.rideTime)*3,0,45)),total=r.score+bonus;
  const prior=s.best[l.id]||0,record=total>prior&&(prior>0||total>(s.legacyBest?.[l.id]||0));if(record)s.recordCoins++;r.result={difficulty:l.id,perfectTamedog:r.perfectTamedog!==null,featureId:r.perfectTamedog,tricks:{...r.tricks},health:r.health,total,featureScore:r.score,speedBonus:bonus,time:r.time,top:Math.round(r.top),passes:r.passes,missed:r.missed,falls:r.falls,coins:r.coins.size,variety:r.variety.size,combo:r.bestCombo,best:Math.max(prior,total),record};s.best[l.id]=r.result.best;s.mastery=s.mastery||{};for(const [id,count] of Object.entries(r.tricks))if(id!=='fifty-fifty')s.mastery[id]=(Number(s.mastery[id])||0)+count;s.mode='results';s.resultIndex=0;s.held.clear()
 }
+const trickDirections=['up','left','right','down'];
 function press(s,k){
  if(s.mode==='select'){if(k==='up'||k==='left')chooseLine(s,(s.line+2)%3);if(k==='down'||k==='right')chooseLine(s,(s.line+1)%3);if(k==='a')prepare(s);return}
  if(s.mode==='menu'){if(k==='up'||k==='down')s.menuIndex=(s.menuIndex+(k==='up'?3:1))%4;if(k==='b')openMenu(s);if(k==='a'){if(s.menuIndex===0)openMenu(s);else if(s.menuIndex===1){s.mode='instructions';s.instructionIndex=0;s.held.clear()}else if(s.menuIndex===2)selectLineAgain(s);else leavePark(s,'leave')}return}
@@ -84,7 +85,7 @@ function press(s,k){
  if(s.mode==='rescue')return;
  if(s.mode==='results'){if(k==='up'||k==='down')s.resultIndex=1-s.resultIndex;if(k==='a'){if(s.resultIndex===0)leavePark(s,'continue');else selectLineAgain(s)}if(k==='b')selectLineAgain(s);return}
  if(s.mode==='exited'){if(k==='a'||k==='b')selectLineAgain(s);return}
- if(s.mode==='trick'){if(k==='up')s.index=(s.index+choices(s).length-1)%choices(s).length;if(k==='down')s.index=(s.index+1)%choices(s).length;if(k==='a')select(s,s.index);return}
+ if(s.mode==='trick'){if(trickDirections.includes(k)){const i=trickDirections.indexOf(k);s.held.delete(k);if(i<choices(s).length){s.index=i;s.held.delete(k);select(s,i)}}else if(k==='a')select(s,s.index);return}
  if(s.mode==='land'){if(k==='b')land(s);return}
  if(k==='b'&&s.run?.move&&s.run.feature&&(['takeoff','balance'].includes(s.mode)||(s.mode==='ride'&&s.run.takeoffArmed))){s.run.used.add(s.run.feature.id);endFeature(s,false);return}
  if(s.mode==='ride'&&k==='a'&&s.run&&!s.run.hop&&!s.run.flash&&s.run.time>=s.run.slideUntil){const r=s.run;if(r.feature){if(!r.takeoffArmed)openApproach(s,r.feature);return}const f=LINES[s.line].features.find(f=>!r.used.has(f.id)&&f.y-4>r.y);if(f&&pool(s,f).length&&f.y-4-r.y<=[48,54,44][s.line]){openApproach(s,f);return}if(r.flatHop<=0)r.flatHop=.38;return}
@@ -116,6 +117,6 @@ function tick(s,dt){if(!s.run||!['ride','trick','takeoff','balance','land','resc
   if(r.stage>=balanceDuration(r.feature)){if(Math.abs(r.balance)>(s.line===0?1.0:.85)*challengeScale(s))endFeature(s,false);else beginLanding(s)}
  }else if(s.mode==='land'){r.stage+=dt;const progress=clamp(r.stage/landingWindow(s).duration,0,1);if(r.feature.type==='jump')r.y=jumpFlightY(r.feature,progress,s.line);else r.y=r.feature.y+15+progress*14;if(r.stage>landingWindow(s).duration)endFeature(s,false)}
 }
-const api={LINES,SKI,find,TRICKS,JUMP,BASIC,LAND_MS,configureScoring,baseValue,create,slotCount,prepare,orderedSlots,openLibrary,equip,start,choices,landingWindow,balanceWindow,moveDifficulty,openMenu,chooseLine,tick,input,press,select,land,finish,clamp,approachSeconds,railProfile,balanceDuration,TAKEOFF_DURATION,takeoffDuration,approachLift,bigAirFeature,JUMP_LIP,jumpFlightY,spinProgress};
+const api={trickDirections,LINES,SKI,find,TRICKS,JUMP,BASIC,LAND_MS,configureScoring,baseValue,create,slotCount,prepare,orderedSlots,openLibrary,equip,start,choices,landingWindow,balanceWindow,moveDifficulty,openMenu,chooseLine,tick,input,press,select,land,finish,clamp,approachSeconds,railProfile,balanceDuration,TAKEOFF_DURATION,takeoffDuration,approachLift,bigAirFeature,JUMP_LIP,jumpFlightY,spinProgress};
 if(typeof module!=='undefined')module.exports=api;else root.ParkEngine=api;
 })(typeof window!=='undefined'?window:globalThis);
