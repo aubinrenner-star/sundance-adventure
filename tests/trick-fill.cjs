@@ -15,6 +15,11 @@ for(const f of [{kind:'bump'},{kind:'jump'},{kind:'cliff'},{kind:'rail'},{kind:'
  assert.deepEqual(p.slice(0,kept.length).sort(),kept.sort(),'equipped tricks keep the first arrows');}
 assert.ok(!picks({kind:'bump'}).includes('helicopter'));assert.ok(!picks({kind:'jump',art:'snow-stump'}).some(id=>['tripod','penguinslide'].includes(id)));
 run('state.learned=["ollie","indy"];state.slots=["ollie","indy",null,null]');assert.deepEqual(picks({kind:'jump'}),['ollie','indy'],'nothing invented beyond what is learned');
+// If every equipped move is ineligible, a learned reserve still opens the actual feature.
+run('state.learned=["ollie","spin2160","back360","tamedog","helicopter"];state.slots=["spin2160","back360","tamedog","helicopter"];start();show=()=>{}');
+assert.equal(run('enterFeature({id:"reserve-bump",kind:"bump",y:100,offset:0,width:20})'),true);
+assert.deepEqual(JSON.parse(run('JSON.stringify(pickerSlots())')),['ollie']);
+assert.equal(run('mode'), 'air');
 // Pipeline
 const box={module:{exports:{}},Math,Date};vm.runInNewContext(fs.readFileSync('dist/pipeline/engine.js','utf8').replace('const api={','const api={launch,'),box);
 const P=box.module.exports,all=['ollie','nollie','indy','spin2160','tamedog'];

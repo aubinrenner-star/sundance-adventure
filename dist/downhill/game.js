@@ -53,6 +53,7 @@ const tier=id=>['','BEGINNER','PRACTICED','MASTERED'][level(id)], points=m=>m.id
 // Repetition loses value within a run; diverse tricks remain more rewarding.
 function trickValue(m){const bonus=gearStats.trick*(['PRESS','SLIDE'].includes(m.type)?1:gearStats.airScore)*(mode==='pipeline'?1.25:difficultyPoints());if(!run||!['ride','air','perform','finish','pipeline'].includes(mode))return Math.round(points(m)*bonus);const base=run.basePoints[m.id]??points(m),n=run.landCounts[m.id]||0;return Math.round(base*bonus*(n===0?1:n===1?.8:.5))}
 function canUseMove(id,feature){return !!id&&id!=='spin2160'&&(!['back360','helicopter'].includes(id)||['jump','cliff'].includes(feature?.kind))&&(!['penguinslide','tripod'].includes(id)||(['bump','jump'].includes(feature?.kind)&&feature?.art!=='snow-stump'))&&(id!=='tamedog'||(!tamedogLocked&&['jump','cliff'].includes(feature?.kind)))}
+function featureHasMove(f){return rideIds().some(id=>canUseMove(id,f))||sport!=='ski'&&state.learned.some(id=>MOVES.some(m=>m.id===id)&&canUseMove(id,f))}
 function pickerSlots(){if(mode==='air'&&clinicMove)return [clinicMove];let ids=mode==='air'?rideIds().filter(id=>canUseMove(id,jump?.feature)):[...rideIds()];const list=ids.sort((a,b)=>a===null?1:b===null?-1:(mode==='air'?trickValue(get(a))-trickValue(get(b)):points(get(a))-points(get(b)))||MOVES.indexOf(get(a))-MOVES.indexOf(get(b)));return mode==='air'&&sport!=='ski'?[...list,...spareTricks(list)]:list}
 // An equipped trick this feature cannot take would leave its arrow blank, so another learned one stands in after the equipped ones.
 function spareTricks(list){return state.learned.filter(id=>!rideIds().includes(id)&&MOVES.some(m=>m.id===id)&&canUseMove(id,jump?.feature)).sort((a,b)=>trickValue(get(a))-trickValue(get(b))).slice(0,Math.max(0,4-list.length))}
@@ -399,7 +400,7 @@ function start(){if(finaleRide&&typeof FinaleRide!=='undefined')FinaleRide.reset
 function updateScore(){run.varietyScore=varietyBonus();run.score=Math.max(0,run.trickScore+run.gateScore+run.varietyScore-run.penalties)}
 function wipeout(kind){if(finaleRide)return false;if(!run||run.crash>0||mode==='rescue'||run.paid)return false;run.forwardHop=null;downhillAudio('crash');const soft=sport==='ski'&&kind==='mogul'?.6:1,loss=Math.round(CRASH_PENALTIES[kind]*gearStats.penalty*soft);run.penalties+=loss;run.falls++;run.speed=Math.min(12,run.speed*.25);run.vx=0;run.crash=Math.round((kind==='mogul'?650:1100)*gearStats.recovery*soft);updateScore();tell('Wipeout! -'+loss+' pts');if(!clinicMove){if(packReady&&health<=1){usePack();tell('Avalanche pack saved your last heart!')}else health=Math.max(0,health-1);send('sundance:health',{health});if(health===0)startRescue()}return true;}
 function tell(s){run.message=s;run.msgUntil=performance.now()+2000;hint.textContent=s}
-function enterFeature(f,now=performance.now()){if(mode!=='ride'||run.crash>0||run.used.has(keyFor(f.id||f.y))||(!clinicMove&&!rideIds().some(id=>canUseMove(id,f))))return false;run.used.add(keyFor(f.id||f.y));run.forwardHop=null;downhillAudio('jump');run.upHeldAt=null;jump={feature:f,opened:now,peak:peakHeight(f,run.speed)};mode=clinicMove?'demo':'air';index=0;run.vx=0;padRepeatAt=Infinity;held.clear();if(clinicMove)jump.demoStarted=now;show();return true}
+function enterFeature(f,now=performance.now()){if(mode!=='ride'||run.crash>0||run.used.has(keyFor(f.id||f.y))||(!clinicMove&&!featureHasMove(f)))return false;run.used.add(keyFor(f.id||f.y));run.forwardHop=null;downhillAudio('jump');run.upHeldAt=null;jump={feature:f,opened:now,peak:peakHeight(f,run.speed)};mode=clinicMove?'demo':'air';index=0;run.vx=0;padRepeatAt=Infinity;held.clear();if(clinicMove)jump.demoStarted=now;show();return true}
 const stumpEnd=f=>f.y+38;
 function settleStump(f){const old=run.y;run.y=Math.max(run.y,stumpEnd(f));run.x=Math.max(18,Math.min(142,run.x+center(run.y)-center(old)));run.vx=0}
 function beginStumpDrop(f){run.used.add(keyFor(f.id||f.y));run.forwardHop=null;run.stumpDrop={feature:f,from:run.y,to:stumpEnd(f),elapsed:0,duration:.72,peak:peakHeight(f,run.speed)};run.upHeldAt=null;run.vx=0;jump=null;mode='drop';held.clear();show();return true}
@@ -409,7 +410,7 @@ function checkFeature(oldY,newY,now=performance.now(),oldX=run.x){
   if(run.used.has(keyFor(f.id||f.y))||!(oldY<f.y-5&&newY>=f.y-5))continue;
   const across=Math.abs(oldX+(run.x-oldX)*Math.max(0,Math.min(1,(f.y-5-oldY)/Math.max(.001,newY-oldY)))-(center(f.y)+f.offset))<=f.width;
   if(across&&(sport!=='ski'||clinicMove||rideIds().length)&&run.crash<=0){
-   if(clinicMove||rideIds().some(id=>canUseMove(id,f))){run.y=f.y-5;return enterFeature(f,now)}
+   if(clinicMove||featureHasMove(f)){run.y=f.y-5;return enterFeature(f,now)}
    if(f.art==='snow-stump'){run.y=f.y-5;return beginStumpDrop(f)}
   }
   run.used.add(keyFor(f.id||f.y));

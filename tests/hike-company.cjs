@@ -31,6 +31,13 @@ pick('Meet at the bottom');assert.equal(r('crewIds().length'),0);assert.equal(r(
 assert.deepEqual(crew(['cam','rj']),['cam','rj']);r('mandanHikeMenu()');pick('Hike with Cam');assert.deepEqual(JSON.parse(r('JSON.stringify(crewIds())')),['cam']);
 pick('Carry board');r("let sent=[];hikeSession.frame.contentWindow={postMessage:m=>sent.push(m)};handleHikeMessage({source:hikeSession.frame.contentWindow,origin:location.origin,data:{type:'sundance-hike-ready'}})");
 assert.equal(r("sent.find(m=>m.type==='sundance-hike-start').companionCam"),true);assert.equal(r('hikeSession.companionCam'),false);assert.equal(r('camTripState'),'none');
+// A lone completed Cam gets the same choice as a larger crew.
+assert.deepEqual(crew(['cam']),['cam']);r('mandanHikeMenu()');assert.deepEqual(labels(),['Hike with Cam','Meet at the bottom','Stay together']);pick('Hike with Cam');assert.ok(labels().includes('Carry board'),'does not ask again');
+assert.deepEqual(crew(['cam']),['cam']);r('mandanHikeMenu()');pick('Meet at the bottom');assert.deepEqual(JSON.parse(r('JSON.stringify(hikeWaiting())')),['cam']);
+assert.equal(r("crewEntities([{type:'cam',name:'Cam',x:96,y:88}]).length"),0,'waiting Cam does not appear at his old spot');
+assert.equal(r("hikeReunite('mandanHikeBase')"),false,'an intermediate hike fork is not the bottom');
+assert.equal(r("crewLeave('cam')"),true);assert.deepEqual(JSON.parse(r('JSON.stringify(hikeWaiting())')),[],'dismissed waiting friends do not become stuck');
+assert.equal(r("crewJoin('cam')"),true);assert.deepEqual(JSON.parse(r('JSON.stringify(crewIds())')),['cam'],'can invite again');
 // Alone, with no splitboard and no avalanche gear, Marmot Gulch is open and never counts for Cam's quest.
 r("hikeSession=null;camTripCompleted=false;camTrickTaught=false;purchased.splitboard=false;purchased.avalanche_pack_kit=false;camPackClaimed=false");crew([]);
 r('mandanHikeMenu()');pick('Carry board');assert.equal(r('screen'),'hike');
