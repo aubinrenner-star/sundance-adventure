@@ -1,3 +1,6 @@
+## Build 342 — direct directional trick selection
+- Regular downhill, Pipeline and Terrain Park label their in-air tricks ↑, ←, →, ↓. A fresh directional press selects the corresponding eligible trick immediately; B still times the landing. Loadout menus, jump entry and normal steering are unchanged.
+
 ## Build 341 — the longer trails are full
 - Stampede, Lower Stampede, Ray's Run and upper Outlaw have more jumps, rocks, trees and coins, so there are no long empty stretches. The end of Montoya, the middle of Amy's Ridge and lower Bear Claw have more obstacles too.
 - Sun Dollar goals follow the extra jumps: Stampede 360, Outlaw 375, Navajo 475.

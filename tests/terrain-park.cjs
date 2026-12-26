@@ -31,7 +31,7 @@ const ptr={pointerId:2,preventDefault(){}};el('down').pointerdown(ptr);el('down'
 press('down');assert.ok(run('s.run.hop'),'rear tap physical Down hops uphill');run('s.run.hop=null;s.held.clear();s.run.speed=23;s.run.y=0');events.keydown(evUp);for(let i=0;i<10;i++)run('P.tick(s,.05)');events.keyup(evUp);assert.ok(run('s.run.speed')>23,'rear hold Up accelerates downhill');
 const oldView=fs.readFileSync('dist/terrain-park/park.js','utf8');assert.ok(oldView.includes("!topView&&s.mode==='ride'"));console.log('PASS rear-only direction swap, press-time mapping, cancellation and focus cleanup; engine/top-view direction unchanged');
 
-const approach=fresh();approach.run.x=80;approach.run.y=61;approach.run.speed=23;P.tick(approach,.05);assert.equal(approach.mode,'ride');tap(approach,'a');assert.equal(approach.mode,'trick');const y0=approach.run.y;const seconds=P.approachSeconds(approach);for(let i=0;i<8;i++)P.tick(approach,.05);assert.ok(approach.run.y>y0);assert.ok(P.approachSeconds(approach)<seconds);const row0=approach.index;P.input(approach,'right',true);P.tick(approach,.05);P.input(approach,'right',false);assert.equal(approach.index,row0);P.select(approach,0);assert.equal(approach.mode,'ride');assert.ok(approach.run.y<91);approach.run.x=80;approach.run.vx=0;contact(approach);assert.equal(approach.mode,'balance');
+const approach=fresh();approach.run.x=80;approach.run.y=61;approach.run.speed=23;P.tick(approach,.05);assert.equal(approach.mode,'ride');tap(approach,'a');assert.equal(approach.mode,'trick');const y0=approach.run.y;const seconds=P.approachSeconds(approach);for(let i=0;i<8;i++)P.tick(approach,.05);assert.ok(approach.run.y>y0);assert.ok(P.approachSeconds(approach)<seconds);const chosen=P.choices(approach)[2].id;P.input(approach,'right',true);P.tick(approach,.05);P.input(approach,'right',false);assert.equal(approach.run.move.id,chosen);assert.equal(approach.index,2);assert.equal(approach.mode,'ride');assert.ok(approach.run.y<91);approach.run.x=80;approach.run.vx=0;contact(approach);assert.equal(approach.mode,'balance');
 const unchosen=fresh();unchosen.run.x=80;unchosen.run.y=48;for(let i=0;i<100&&unchosen.run.falls===0;i++)P.tick(unchosen,.05);assert.equal(unchosen.run.falls,1);
 const misaligned=fresh();misaligned.run.x=20;misaligned.run.y=48;for(let i=0;i<100&&!misaligned.run.missed;i++)P.tick(misaligned,.05);assert.equal(misaligned.run.missed,1);assert.equal(misaligned.run.falls,0);console.log('PASS rolling approach picker, live steering, confirmation before actual contact, unchosen wipeout, graceful alignment miss');
 assert.equal(P.BASIC.name,'Slide');const zig={x:80,type:'rail',variant:'zigzag-rail'},arc={x:80,type:'rail',variant:'rainbow-rail'},frame={x:80,type:'rail',variant:'a-frame'},flat={x:80,type:'box',variant:'wide-box'};
@@ -92,7 +92,7 @@ for(let line=0;line<3;line++){
  const td=P.create(45,['ollie','nosepress','tailpress','tripod']);P.chooseLine(td,line);P.prepare(td);td.slots=['ollie','nosepress','tailpress','tripod'];P.start(td);
  const first=P.LINES[line].features[0];td.run.x=first.x;td.run.y=first.y-35;td.run.speed=34;P.tick(td,.05);tap(td,'a');assert.equal(td.mode,'trick');assert.ok(!P.choices(td).some(t=>t.id==='tripod'));td.mode='ride';td.run.feature=null;td.run.pickerOrder=null;td.run.takeoffArmed=false;td.run.used.add(first.id);
  const f=P.LINES[line].features.find(f=>f.type==='jump');td.run.x=f.x;td.run.y=f.y-35;td.run.speed=34;P.tick(td,.05);tap(td,'a');assert.equal(td.mode,'trick');
- while(P.choices(td)[td.index].id!=='tripod')tap(td,'down');tap(td,'a');contact(td);assert.equal(td.mode,'land');assert.equal(td.run.move.type,'ground');
+ tap(td,P.trickDirections[P.choices(td).findIndex(t=>t.id==='tripod')]);contact(td);assert.equal(td.mode,'land');assert.equal(td.run.move.type,'ground');
  const w=P.landingWindow(td);while(td.run.stage/w.duration<(w.from+w.to)/2)P.tick(td,.01);tap(td,'b');
  assert.equal(td.run.tricks.tripod,1);assert.ok(td.run.score>=Math.round(75*[1,1.12,1.25][line])+8&&td.run.score<=Math.round(75*[1,1.12,1.25][line])+16);assert.equal(td.run.health,5);
 }
@@ -115,3 +115,13 @@ events.visibilitychange();assert.equal(run('s.mode'),'menu');
 run('document.hidden=false');events.visibilitychange();assert.equal(run('s.mode'),'menu');
 run('P.openMenu(s)');assert.equal(run('s.mode'),'ride');
 console.log('PASS terrain park visibility pauses once and stays paused until Resume');
+
+for(const [i,key] of ['up','left','right','down'].entries()){
+ const q=P.create(91+i,['ollie','nollie','indy','back360']);P.chooseLine(q,0);P.prepare(q);P.start(q);
+ const f=P.LINES[0].features.find(x=>x.type==='jump');q.run.x=f.x;q.run.y=f.y-30;q.run.speed=23;P.tick(q,.05);tap(q,'a');
+ assert.equal(q.mode,'trick');assert.equal(P.choices(q).length,4);const expected=P.choices(q)[i].id;
+ tap(q,key);assert.equal(q.mode,'ride');assert.equal(q.run.move.id,expected);
+ for(let j=0;j<150&&q.mode==='ride';j++)P.tick(q,.025);
+ assert.equal(q.mode,'land');const w=P.landingWindow(q);q.run.stage=w.duration*(w.from+w.to)/2;tap(q,'b');assert.equal(q.run.tricks[expected],1);assert.equal(q.run.health,5);
+}
+console.log('PASS park jump entry remains A; all four directions select immediately, and B lands each.');

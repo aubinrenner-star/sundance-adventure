@@ -437,3 +437,16 @@ run('run.y='+String(half));assert.equal(run('maybeOllieHalfway()'),true);
 assert.equal(run('maybeOllieHalfway()'),false);
 assert.equal(events.filter(e=>e.type==='sundance-ollie-halfway'&&e.runId==='ollie-halfway').length,1);
 console.log('PASS once-only cross-segment halfway Shadow Tag trigger');
+
+// All four picker arrows use the actual embedded D-pad message path.
+for(const [i,key] of ['up','left','right','down'].entries()){
+ setup(); t=1000;
+ run('enterFeature({id:"direction-test",kind:"jump",y:40},1000)');
+ assert.equal(run('mode'),'air');assert.equal(run('pickerSlots().length'),4);
+ assert.match(el('ui').innerHTML,new RegExp('<span>'+['↑','←','→','↓'][i]+'</span>'));
+ const expected=run('pickerSlots()['+i+']');
+ msg({type:'sundance-run-key',runId:'r2',key,down:true});msg({type:'sundance-run-key',runId:'r2',key,down:false});
+ assert.equal(run('mode'),'perform');assert.equal(run('jump.move.id'),expected);assert.equal(run('run.attempts'),1);
+ assert.equal(run('jump.landed'),false);
+}
+console.log('PASS all four labelled directions commit immediately via embedded downhill controls; no A press or automatic landing.');

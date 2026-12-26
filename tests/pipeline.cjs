@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),P=require('../dist/pipeline/engine.js'),fs=require('node:fs'),vm=require('node:vm');
 const loadout=P.TRICKS.filter(t=>!['tamedog','penguinslide','tripod','back360','spin2160','front180','helicopter','indy'].includes(t.id)).map(t=>t.id), tick=(s,d)=>{for(let t=0;t<d;t+=.01)P.tick(s,.01)},tap=(s,k)=>{P.input(s,k,true);P.input(s,k,false)};
 function carve(s,wall){let key=wall<0?'left':'right';P.input(s,key,true);let i=0;while(!s.air){P.tick(s,.01);assert.ok(++i<500,'automatic lip launch')}P.input(s,key,false);assert.equal(s.air.wall,wall);assert.equal(s.air.pick,true)}
-function land(s,choice=0){let q=s.air;const i=q.order.indexOf(loadout[choice]);assert.ok(i>=0);for(let j=0;j<i;j++)tap(s,'down');tap(s,'a');assert.equal(q.trick,loadout[choice]);assert.equal(q.pick,false);tick(s,q.duration*(q.landFrom+q.landTo)/2);tap(s,'b');assert.equal(q.land,'perfect');tick(s,q.duration*.5);assert.equal(s.air,null);assert.equal(s.crash,0)}
+function land(s,choice=0){let q=s.air;const i=q.order.indexOf(loadout[choice]);assert.ok(i>=0);tap(s,P.trickDirections[i]);assert.equal(q.trick,loadout[choice]);assert.equal(q.pick,false);tick(s,q.duration*(q.landFrom+q.landTo)/2);tap(s,'b');assert.equal(q.land,'perfect');tick(s,q.duration*.5);assert.equal(s.air,null);assert.equal(s.crash,0)}
 assert.equal(P.LENGTH,4660);assert.equal(P.COINS.length,24);assert.equal(P.COINS.filter(c=>c.h===0).length,16);assert.equal(P.COINS.filter(c=>c.h>0).length,8);assert.ok(P.COINS.every((c,i)=>!i||c.d-P.COINS[i-1].d>=190));assert.ok(P.COINS.every(c=>c.d<P.LENGTH));
 let s=P.create([],10);P.start(s);assert.equal(s.phase,'intro','loadout required');s.slots=[...loadout];P.start(s);assert.equal(s.phase,'ride');
 carve(s,-1);const firstOrder=[...s.air.order];assert.deepEqual([...firstOrder].sort(),[...loadout].sort());land(s,0);assert.equal(s.feedback,'NICE!');assert.ok(s.feedbackTime>0);carve(s,1);assert.ok(s.air.order.every((id,i)=>id!==firstOrder[i]));assert.deepEqual([...s.air.order].sort(),[...loadout].sort());land(s,1);carve(s,-1);land(s,2);assert.equal(s.landed,3);assert.equal(s.bestCombo,3);assert.equal(s.variety.size,3);assert.equal(s.coreScore,Math.round(42*1.25)+Math.round(48*1.25)+Math.round(46*1.25));assert.ok(s.score>s.coreScore&&s.styleScore<=3*(20+18+6));assert.ok(s.peak>1);
@@ -25,11 +25,11 @@ let vmctx=vm.createContext({Pipeline:P,document:{getElementById:el,querySelector
 vm.runInContext(fs.readFileSync('dist/pipeline/game.js','utf8'),vmctx);let r=s=>vm.runInContext(s,vmctx);
 function press(k){const e={pointerId:1,preventDefault(){}};el(k).pointerdown(e);el(k).pointerup(e)}
 assert.match(el('overlay').innerHTML,/Prepare tricks/);assert.doesNotMatch(el('overlay').innerHTML,/Prepare tricks \(A\)/);press('a');assert.match(el('overlay').innerHTML,/TRICKS/);assert.match(el('overlay').innerHTML,/4\/4 SET/);assert.match(el('overlay').innerHTML,/A Change · B Ride/);assert.deepEqual(JSON.parse(r('JSON.stringify(preparedSlots)')),loadout);press('a');assert.match(el('overlay').innerHTML,/LEARNED TRICKS/);press('down');press('a');assert.equal(r('state.phase'),'prepare');assert.equal(r('preparedSlots[0]'),'nollie');press('b');assert.equal(r('state.slots.length'),4);assert.equal(r('state.phase'),'ride');
-const e={pointerId:1,preventDefault(){}};el('left').pointerdown(e);for(let i=1;i<35;i++)raf(i*40);el('left').pointerup(e);assert.ok(r('state.air'));assert.match(el('overlay').innerHTML,/airmenu/);const expected=r('state.air.order[1]');press('down');press('a');assert.equal(r('state.air.trick'),expected);assert.ok(draws>100);
+const e={pointerId:1,preventDefault(){}};el('left').pointerdown(e);for(let i=1;i<35;i++)raf(i*40);el('left').pointerup(e);assert.ok(r('state.air'));assert.match(el('overlay').innerHTML,/airmenu/);const expected=r('state.air.order[1]');assert.match(el('overlay').innerHTML,/<span>←<\/span>/);press('left');assert.equal(r('state.air.trick'),expected);assert.ok(draws>100);
 el('m').onclick();assert.equal(r('menuOpen'),true);const d=r('state.distance');raf(1440);assert.equal(r('state.distance'),d);press('b');assert.equal(r('menuOpen'),false);
 r('state.score=777;state.phase="finish"');raf(1480);assert.match(el('overlay').innerHTML,/RUN COMPLETE/);assert.equal(store.get('pipeline-demo-best-v4'),'777');assert.match(el('overlay').innerHTML,/TOTAL \/ BEST/);assert.doesNotMatch(el('overlay').innerHTML,/PEAK AIR/);press('a');assert.equal(r('state.phase'),'finish');assert.match(el('overlay').innerHTML,/PEAK AIR/);assert.match(el('overlay').innerHTML,/Records:/);press('a');assert.equal(r('state.phase'),'prepare');assert.equal(r('state.score'),0);
 assert.match(fs.readFileSync('dist/pipeline/index.html','utf8'),/<footer><small>PIPELINE<\/small><button id="m">MENU<\/button><small>\/{7}<\/small><\/footer>/);assert.doesNotMatch(fs.readFileSync('dist/pipeline/game.js','utf8'),/\$\('start'\)\.onclick/);
-console.log('PASS physical D-pad/A loadout and trick selection, menu pause, results/best/replay, original console footer.');
+console.log('PASS physical D-pad loadout and direct trick selection, menu pause, results/best/replay, original console footer.');
 
 // Fast but continuous lateral movement: no teleport across the pipe, and
 // both alternating wall approaches take substantially less time.
@@ -65,13 +65,21 @@ function neutralWall(){const s=P.create([],123);s.slotCount=0;P.start(s);P.input
 let neutral=neutralWall();while(neutral.air&&neutral.air.t/neutral.air.duration<neutral.air.landFrom+.03)P.tick(neutral,.02);P.input(neutral,'b',true);P.input(neutral,'b',false);while(neutral.air)P.tick(neutral,.02);assert.equal(neutral.health,5);assert.equal(neutral.falls,0);assert.equal(neutral.score,0);assert.equal(neutral.landed,0);assert.equal(Object.keys(neutral.landCounts).length,0);neutral=neutralWall();while(neutral.air)P.tick(neutral,.02);assert.equal(neutral.health,4);assert.equal(neutral.falls,1);assert.equal(neutral.score,0);console.log('PASS neutral B landing with no learned moves; missed still crashes');
 // The learned Tripod is a snowy-lip plant, not an air-height bonus.
 const td=P.create(['ollie','nosepress','tailpress','tripod'],123);P.start(td);carve(td,1);
-while(td.air.order[td.air.cursor]!=='tripod')tap(td,'down');tap(td,'a');assert.equal(td.air.trick,'tripod');
+tap(td,P.trickDirections[td.air.order.indexOf('tripod')]);assert.equal(td.air.trick,'tripod');
 tick(td,.25);assert.equal(P.currentHeight(td),0);assert.ok((td.air.landTo-td.air.landFrom)*td.air.duration<.4);
 while(td.air.t/td.air.duration<(td.air.landFrom+td.air.landTo)/2)P.tick(td,.01);
 tap(td,'b');assert.equal(td.air.land,'perfect');while(td.air)P.tick(td,.01);
 assert.equal(td.landCounts.tripod,1);assert.equal(td.score,100);assert.equal(td.falls,0);
-const tf=P.create(['ollie','nosepress','tailpress','tripod'],123);P.start(tf);carve(tf,-1);while(tf.air.order[tf.air.cursor]!=='tripod')tap(tf,'down');tap(tf,'a');while(tf.air)P.tick(tf,.01);assert.equal(tf.falls,1);assert.equal(tf.landCounts.tripod,undefined);
+const tf=P.create(['ollie','nosepress','tailpress','tripod'],123);P.start(tf);carve(tf,-1);tap(tf,P.trickDirections[tf.air.order.indexOf('tripod')]);while(tf.air)P.tick(tf,.01);assert.equal(tf.falls,1);assert.equal(tf.landCounts.tripod,undefined);
 console.log('PASS actual Pipeline D-pad Tripod selection, grounded snowy lip, 75 base × black grade +6 variety without aerial points, timed B and missed landing');
 
 const tripDraw=[];ctx.drawImage=im=>tripDraw.push(im.src);
-r('state=P.create(["ollie","nosepress","tailpress","tripod"],123);P.start(state);state.speed=40;state.x=.82;P.input(state,"right",true);P.tick(state,.01);P.input(state,"right",false);while(state.air.order[state.air.cursor]!=="tripod"){P.input(state,"down",true);P.input(state,"down",false)}P.input(state,"a",true);P.input(state,"a",false);for(let i=0;i<5;i++)P.tick(state,.05);render()');assert.ok(tripDraw.includes('../downhill/assets/tripod.png'));console.log('PASS Pipeline actual renderer uses original Tripod bitmap rather than placeholder pose');
+r('state=P.create(["ollie","nosepress","tailpress","tripod"],123);P.start(state);state.speed=40;state.x=.82;P.input(state,"right",true);P.tick(state,.01);P.input(state,"right",false);let key=P.trickDirections[state.air.order.indexOf("tripod")];P.input(state,key,true);P.input(state,key,false);for(let i=0;i<5;i++)P.tick(state,.05);render()');assert.ok(tripDraw.includes('../downhill/assets/tripod.png'));console.log('PASS Pipeline actual renderer uses original Tripod bitmap rather than placeholder pose');
+
+for(const [i,key] of ['up','left','right','down'].entries()){
+ const s=P.create(loadout,33+i);P.start(s);carve(s,-1);
+ const expected=s.air.order[i];tap(s,key);assert.equal(s.air.trick,expected);assert.equal(s.air.pick,false);assert.equal(s.air.land,null);
+ tick(s,s.air.duration*(s.air.landFrom+s.air.landTo)/2);tap(s,'b');assert.equal(s.air.land,'perfect');tick(s,s.air.duration);assert.equal(s.landCounts[expected],1);
+}
+const one=P.create(['ollie'],33);one.slotCount=1;P.start(one);carve(one,-1);tap(one,'down');assert.equal(one.air.pick,true);tap(one,'up');assert.equal(one.air.trick,'ollie');
+console.log('PASS Pipeline four direct directions, successful timed B for each, unassigned direction ignored.');

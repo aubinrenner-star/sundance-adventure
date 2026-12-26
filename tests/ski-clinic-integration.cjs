@@ -66,11 +66,11 @@ for(const id of ids){
  const s=P.create(1,[]);s.ski=true;s.available=P.SKI.slice();P.chooseLine(s,0);P.prepare(s);P.start(s);
  const f=P.LINES[0].features.find(f=>f.type==='jump');
  s.run.x=f.x;s.run.y=f.y-25;s.run.speed=23;P.tick(s,.05);P.press(s,'a');assert.equal(s.mode,'trick');
- const i=P.choices(s).findIndex(m=>m.id===id);assert.ok(i>=0);P.select(s,i);
+ const i=P.choices(s).findIndex(m=>m.id===id);assert.ok(i>=0);P.press(s,P.trickDirections[i]);
  for(let n=0;n<120&&s.mode==='ride';n++)P.tick(s,.025);
  assert.equal(s.mode,'land',id);const w=P.landingWindow(s);s.run.stage=w.duration*(w.from+w.to)/2;assert.ok(P.land(s));assert.equal(s.run.tricks[id],1);assert.equal(s.run.health,5);
  const q=Pipe.create(ids,123);q.slotCount=ids.length;Pipe.start(q);Pipe.input(q,'right',true);for(let n=0;n<120&&!q.air;n++)Pipe.tick(q,.02);Pipe.input(q,'right',false);assert.ok(q.air);const tap=k=>{Pipe.input(q,k,true);Pipe.input(q,k,false)};
- for(let n=0;n<ids.length&&q.air.order[q.air.cursor]!==id;n++)tap('down');tap('a');assert.equal(q.air.trick,id);
+ tap(Pipe.trickDirections[q.air.order.indexOf(id)]);assert.equal(q.air.trick,id);
  while(q.air&&q.air.t/q.air.duration<(q.air.landFrom+q.air.landTo)/2)Pipe.tick(q,.01);tap('b');assert.equal(q.air.land,'perfect');for(let n=0;n<300&&q.air;n++)Pipe.tick(q,.01);assert.equal(q.landCounts[id],1);assert.equal(q.health,5);
 }
 console.log('PASS all three ski tricks land through actual park and Pipeline physics');
