@@ -1,4 +1,4 @@
-// Build 337 polish pass: K2 comment, liftie jacket, trick handovers, wallet line, quest icon.
+// Build 338 polish pass: K2 comment, liftie jacket, trick handovers, wallet line, quest icon.
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const head=fs.readFileSync('tests/kenzie-quest-host.cjs','utf8').split('let p=boot(),r=p.run;')[0].replace("'kenzie-quest']","'kenzie-quest','tom-quest','kasey-quest']");
 eval(head.replace(/const assert=[^\n]*\n/,'')+`

@@ -1,4 +1,4 @@
-## Build 337 — polish pass and trail lengths
+## Build 338 — polish pass and trail lengths
 - The step-ins remark comes once, from the first person who talks to Blake wearing them, after their hello. The liftie mentions Blake's jacket once.
 - Friends hand over tricks without explaining them. Locked tricks only say “Explore to unlock tricks.” Blake says he needs his wallet. Last year's rentals have the skis icon.
 - Blake stays on his skis at Midway, always with poles. Riders glide down the end of Ray's Run into the base like at the other lifts.
@@ -7,8 +7,12 @@
 - Ski tricks use Blake's own sharp sprite and outfit, facing forward, at the size he skis. Jerry matches him and has no floating name.
 - Ray's Summit has a new Navajo / Blacks / East signpost. Clinic Complete is a compact card.
 - Load Game: left slides a save over to a red Delete button. The question that follows starts on Cancel. The other “Delete save” choices ask the same question.
-- Trail lengths follow the printed map better: Outlaw is long above Midway and short below it, Montoya is close to Beyond the Edge, and Stampede and Ray's Run last longer. Every run was compared: docs/BUILD-337-TRAIL-AUDIT.md.
+- Trail lengths follow the printed map better: Outlaw is long above Midway and short below it, Montoya is close to Beyond the Edge, and Stampede and Ray's Run last longer. Every run was compared: docs/BUILD-338-TRAIL-AUDIT.md.
 
+
+## Build 337 — sound polish and Build 336 onboarding fixes
+- Minigames now play their own start, win, loss and button sounds where those were composed but never triggered; Race Rob wipeout and boost; Snowcat cut line and finished area; dialogue murmur on spoken finale pages.
+- The Far East scream (and the Carve Runner one) now loads as the run starts, so a slow connection no longer drops it the first time.
 ## Build 335 — approved crew-style Blake movement and proportioned Midway directions
 - Use the approved five side poses with consistently small eyes; real gear palettes, bindings and board, native pixel rendering, mirrored stride, and front-facing up/down wiggle. Ski and partially dressed layers retain their original correct fallbacks.
 - Reduce the Midway Stampede/Outlaw sign to normal trail-sign size without moving the interaction or changing either route.

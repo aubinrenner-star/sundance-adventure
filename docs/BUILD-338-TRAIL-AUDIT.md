@@ -1,4 +1,4 @@
-# Trail length audit (Build 337)
+# Trail length audit (Build 338)
 
 "Game" is the run length in the live route data. "Map" is the length of the same line traced from the printed 2017–18 map. That map is a tilted painting, so ratios are relative, not a survey. The typical named run is about 3.1; roughly 2.4 to 4.5 is normal. Several parts of one run are added together, including alternative branches. Short connectors with no traced line are left out, so Long Hollow and Cassidy's Traverse are longer in the game than shown.
 

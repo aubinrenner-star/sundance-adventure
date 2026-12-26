@@ -184,7 +184,7 @@ function touchEnd(e){let active=false;for(const t of e.changedTouches){const id=
 document.addEventListener('touchend',touchEnd,{passive:false});document.addEventListener('touchcancel',touchEnd,{passive:false});
 document.getElementById('menu').onclick=()=>{if(s.phase==='result')select('title');else{E.pause(s);render()}};
 let avHeard={phase:s.phase,hearts:s.hearts,hop:false};
-function avSound(){const A=window.SundanceAudio;if(A){if(s.phase!==avHeard.phase){if(s.phase==='rescue')A.effect('patrol-rescue');else if(s.phase==='between')A.effect('game-round');else if(s.phase==='result'&&s.result&&s.result.won)A.effect('game-success')}
+function avSound(){const A=window.SundanceAudio;if(A){if(s.phase!==avHeard.phase){if(s.phase==='rescue')A.effect('patrol-rescue');else if(s.phase==='between')A.effect('game-round');else if(s.phase==='result'&&s.result)A.effect(s.result.won?'game-success':'game-fail')}
  if(s.hearts<avHeard.hearts)A.effect('health-loss');if(s.hop&&!avHeard.hop)A.effect('jump')}avHeard={phase:s.phase,hearts:s.hearts,hop:!!s.hop}}
 window.SundanceAudio?.scene('avalanche');
 function frame(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;

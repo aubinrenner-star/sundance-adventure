@@ -321,12 +321,17 @@ function unlock(tapped=nav.userActivation?.isActive===true){
   if(graph()&&ac.state!=='running')try{ac.resume()?.catch?.(()=>{})}catch{}
   if(tapped&&!primed&&typeof win.Audio==='function'){primed=true;for(let i=pool.length;i<4;i++){try{const a=new win.Audio(SILENCE);a.play()?.then?.(()=>{if(silent()||!a._owner)pause(a)},()=>{const n=pool.indexOf(a);if(n>=0)pool.splice(n,1);primed=false});pool.push(a)}catch{}}}
  }
- updateMusic();return true
+ updateMusic();preloadVoices(sceneId);return true
 }
 function scene(id,force=false){
  if(!own(scenes,id))return false;
  if(embedded){if(sceneId===id&&!force)return true;sceneId=id;sentPhase='';sentWith='';return relay('scene',id)}
- if(sceneId!==id){sceneId=id;child={};note('scene',id);updateMusic()}else if(!music||!music.playing)updateMusic();return true
+ if(sceneId!==id){sceneId=id;child={};note('scene',id);updateMusic()}else if(!music||!music.playing)updateMusic();preloadVoices(id);return true
+}
+/* A one-off scream dropped for loading late is never heard again, so fetch it as the run begins. */
+function preloadVoices(id){
+ if(!/^(downhill|carve-runner|run-)/.test(id)||!unlocked||hidden||prefs.muted||!prefs.sfxOn||prefs.masterVolume<=0||prefs.voiceVolume<=0||typeof win.fetch!=='function'||!graph())return;
+ for(const fx of list(manifest.voiceEffects))for(const ref of list(effects[fx])){const a=asset(ref);if(a&&!a.src.startsWith('blob:'))loadBuffer(a.src)}
 }
 /* The master game describes what is happening: {area, activity, with:[..], talking, quest:[..]} */
 let hostKey='';
