@@ -1,4 +1,4 @@
-// Build 336 in a real browser: ski trick art on Stampede, the clinic card, the summit signpost and deleting a save.
+// Build 337 in a real browser: ski trick art on Stampede, the clinic card, the summit signpost and deleting a save.
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../dist'),types={'.html':'text/html','.js':'text/javascript','.png':'image/png','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.ttf':'font/ttf'};

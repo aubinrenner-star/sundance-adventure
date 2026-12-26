@@ -1,4 +1,4 @@
-## Build 336 — polish pass
+## Build 337 — polish pass and trail lengths
 - The step-ins remark comes once, from the first person who talks to Blake wearing them, after their hello. The liftie mentions Blake's jacket once.
 - Friends hand over tricks without explaining them. Locked tricks only say “Explore to unlock tricks.” Blake says he needs his wallet. Last year's rentals have the skis icon.
 - Blake stays on his skis at Midway, always with poles. Riders glide down the end of Ray's Run into the base like at the other lifts.
@@ -7,7 +7,7 @@
 - Ski tricks use Blake's own sharp sprite and outfit, facing forward, at the size he skis. Jerry matches him and has no floating name.
 - Ray's Summit has a new Navajo / Blacks / East signpost. Clinic Complete is a compact card.
 - Load Game: left slides a save over to a red Delete button. The question that follows starts on Cancel. The other “Delete save” choices ask the same question.
-- Trail lengths compared with the printed map: docs/BUILD-336-TRAIL-AUDIT.md. No trail changed.
+- Trail lengths follow the printed map better: Outlaw is long above Midway and short below it, Montoya is close to Beyond the Edge, and Stampede and Ray's Run last longer. Every run was compared: docs/BUILD-337-TRAIL-AUDIT.md.
 
 ## Build 335 — approved crew-style Blake movement and proportioned Midway directions
 - Use the approved five side poses with consistently small eyes; real gear palettes, bindings and board, native pixel rendering, mirrored stride, and front-facing up/down wiggle. Ski and partially dressed layers retain their original correct fallbacks.

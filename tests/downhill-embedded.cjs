@@ -135,7 +135,7 @@ for(let branch=0;branch<2;branch++){
  const route=JSON.parse(run('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35.outlaw)'));
  msg({type:'sundance-run-init',runId:'outlaw39-'+branch,route,progress:trained,equipment:{},woozy:false});
  run('start()');assert.equal(run('segment.id'),'outlaw-trail');assert.equal(run('segment.wooded'),true);
- assert.ok(run('HAZARDS.filter(h=>h.kind==="tree").length')>=5);
+ assert.ok(run('HAZARDS.filter(h=>h.kind==="tree").length')>=4);
  let n=0;
  while(run("mode==='ride'")){
   const current=run('segment.id'),features=run('FEATURES.length');
@@ -164,7 +164,7 @@ for(let branch=0;branch<2;branch++){
 // optional, score exactly once, and collide only within the solid side posts.
 const outlawVillage=JSON.parse(run('JSON.stringify(SUNDANCE_TRAIL_ROUTES_V35.outlaw)'));
 function villageRun(){run('initialized=false;exitSent=false;run=null;mode="set";paused=false');msg({type:'sundance-run-init',runId:'outlaw-village',route:outlawVillage,progress:trained,equipment:{},woozy:false});run('start()')}
-villageRun();assert.equal(run('segment.length'),780);assert.equal(run('segment.gates.length'),3);assert.equal(run('segment.scenery.length'),3);
+villageRun();assert.equal(run('segment.length'),390);assert.equal(run('segment.gates.length'),3);assert.equal(run('segment.scenery.length'),3);
 run('for(const v of segment.gates){let x=center(v.y)+v.offset;checkTerrain(x,v.y-2,x,v.y+2);checkTerrain(x,v.y-2,x,v.y+2)}');
 assert.equal(run('run.gateScore'),30);assert.equal(run('run.passedGates.size'),3);assert.equal(run('run.falls'),0);assert.equal(run('run.score'),30);
 run('run.trickScore=300;run.elapsed=40;finish()');assert.match(el('ui').innerHTML,/Village gates/);let vResult=events.filter(e=>e.type==='sundance-run-complete'&&e.runId==='outlaw-village').at(-1).result;
