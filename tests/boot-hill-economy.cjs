@@ -17,13 +17,13 @@ function escape(q,counts){
  msg(q,{...m,totalMazeCoins:-1});assert.equal(r('chaseSession.stage'),5);msg(q,{...m,session:'wrong'});assert.equal(r('chaseSession.stage'),5);msg(q,m);assert.equal(r('chaseSession'),null);msg(q,m);
 }
 for(const [counts,expected] of [[[1,2,2,3,1],0],[[2,2,2,2,2],1],[[5,5,5,4,1],2],[[8,7,7,7,1],3],[[25,20,15,10,10],3]]){
- const q=start(),before=r('coins'),sun=r('sunTotal()');msg(q,{type:'sundance-chase-complete',outcome:'escaped',stage:1,mazeCoins:100,totalMazeCoins:100});assert.equal(r('coins'),before);assert.equal(r('chaseSession.stage'),1);
+ r('miniPay={}');const q=start(),before=r('coins'),sun=r('sunTotal()');msg(q,{type:'sundance-chase-complete',outcome:'escaped',stage:1,mazeCoins:100,totalMazeCoins:100});assert.equal(r('coins'),before);assert.equal(r('chaseSession.stage'),1);
  msg(q,{type:'sundance-chase-stage',cleared:1,name:names[0],mazeCoins:9999,totalMazeCoins:9999});assert.equal(r('chaseSession.stage'),1);
  msg(q,{type:'sundance-chase-stage',cleared:1,name:names[0],mazeCoins:3,totalMazeCoins:3},'https://evil.test');assert.equal(r('chaseSession.stage'),1);
  escape(q,counts);assert.equal(r('coins'),before+expected);assert.equal(r('sunTotal()'),sun);p=boot();r=p.run;assert.equal(r('coins'),before+expected);assert.equal(r('area'),'schoolApproach');
 }
-let q=start(),before=r('coins');msg(q,{type:'sundance-chase-stage',cleared:1,name:names[0],mazeCoins:15,totalMazeCoins:15});msg(q,{type:'sundance-chase-complete',outcome:'caught',stage:2,mazeCoins:99,totalMazeCoins:114});assert.equal(r('coins'),before-5);
-q=start();before=r('coins');r('pauseChase();cursor=1;select()');assert.equal(r('coins'),before-5);assert.equal(r('chaseSession'),null);
-const stale=q; q=start();before=r('coins');msg(stale,{type:'sundance-chase-stage',cleared:1,name:names[0],mazeCoins:5,totalMazeCoins:5});assert.equal(r('chaseSession.stage'),1);failProgress=true;escape(q,[10,10,10,10,10]);assert.equal(r('coins'),before);failProgress=false;
+let q=start(),before=r('coins');msg(q,{type:'sundance-chase-stage',cleared:1,name:names[0],mazeCoins:15,totalMazeCoins:15});msg(q,{type:'sundance-chase-complete',outcome:'caught',stage:2,mazeCoins:99,totalMazeCoins:114});assert.equal(r('coins'),before);
+q=start();before=r('coins');r('pauseChase();cursor=1;select()');assert.equal(r('coins'),before);assert.equal(r('chaseSession'),null);
+const stale=q; r('miniPay={}');q=start();before=r('coins');msg(stale,{type:'sundance-chase-stage',cleared:1,name:names[0],mazeCoins:5,totalMazeCoins:5});assert.equal(r('chaseSession.stage'),1);failProgress=true;escape(q,[10,10,10,10,10]);assert.equal(r('coins'),before);failProgress=false;
 p=boot();r=p.run;assert.equal(r('coins'),before);
-console.log('PASS full chase 0/1/2/3 coin thresholds, cap, wrong origin/session/stage/count, stale/duplicate results, caught and quit fines, failed-save rollback and reload');
+console.log('PASS full chase 0/1/2/3 coin thresholds, cap, wrong origin/session/stage/count, stale/duplicate results, caught and quit keep coins, failed-save rollback and reload');

@@ -1,4 +1,4 @@
-// Economy simulation. Prices, pay formula and route caps are read from the game; times and skill levels are ASSUMPTIONS.
+// Economy simulation. Usage: node tools/economy-sim.cjs (run it from another checkout's folder to compare builds). Prices, pay formula and route caps are read from the game; times and skill levels are ASSUMPTIONS.
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const source=fs.readFileSync('dist/assets/dialogue-sheet.js','utf8')+'\n'+fs.readFileSync('dist/assets/trail-routes-v35.js','utf8')+'\n'+fs.readFileSync('dist/assets/mountain-hubs-v50.js','utf8')+'\n'+fs.readFileSync('dist/assets/bearclaw-rooms-v85.js','utf8')+'\n'+fs.readFileSync('dist/assets/bearclaw-market-v87.js','utf8')+'\n'+fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
 let now=0;const noop=()=>{};const c2d=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});
@@ -13,27 +13,24 @@ const E=J('SUNDANCE_ECONOMY'),shop=Object.fromEntries(J('shopItems').map(i=>[i.i
 const caps=[...new Map(routes.map(r=>[r.id,r.coinCap])).values()],avgCap=caps.reduce((a,b)=>a+b,0)/caps.length;
 const lesson=(n,level,ratio)=>{const gates=run(`lessonPlan(${level}).gates.length`);return run(`lessonPayout(${n},${level},${gates},${Math.round(n*gates*ratio)})`)};
 // ASSUMPTIONS (minutes and skill). Change and rerun.
-const MIN={lesson:1.5,run:3,park:0.75};
-const required=E.cocoaTin+shop.wormie+E.robBottle+shop.splitboard;           // Cam gives the avalanche pack free
-const catalog=Object.values(shop).reduce((a,b)=>a+b,0)-shop.wormie;          // one of each, list price
-const everything=catalog+required-shop.splitboard+shop.wormie+gifts.reduce((a,g)=>a+g.price,0);
+const MIN={lesson:1.5,run:3},COOLDOWN=1; // a group of four needs about a minute to refill
+const repeatCap=E.repeatRunCap??5,oneTime=2+E.checkIn+E.bookReward+E.kidsReward+E.rjRescue+E.burnTheWorm+E.aubinBeer+E.calebShiftReward+2;
+const need={'Cocoa tin':E.cocoaTin,'Wormie':shop.wormie,'Cards':gifts.find(g=>g.id==='gift-playing-cards').price,'Whiskey':E.robBottle,'Splitboard':shop.splitboard},required=Object.values(need).reduce((a,b)=>a+b,0);
+const ids=[...new Map(routes.map(r=>[r.id,r])).values()].sort((a,b)=>a.coinCap-b.coinCap);
+const gearAll=Object.entries(shop).filter(([k])=>!['wormie','pocket_wax','splitboard','avalanche_pack_kit'].includes(k)).reduce((a,[,v])=>a+v,0);
+// fresh = trails ridden for the first time; quests = share of the one-time quest coins collected.
 const players={
- 'Casual':          {ratio:.5, collect:.4, mix:{lesson:.4,run:.6,park:0}, extra:12, cars:1},
- 'Explorer':        {ratio:.6, collect:.7, mix:{lesson:.2,run:.8,park:0}, extra:5,  cars:2},
- 'Skilled':         {ratio:1,  collect:.85,mix:{lesson:.6,run:.2,park:.2},extra:0,  cars:2},
- 'Quest-focused':   {ratio:.7, collect:.5, mix:{lesson:.7,run:.3,park:0}, extra:0,  cars:1},
- 'Impulsive spender':{ratio:.6,collect:.5, mix:{lesson:.4,run:.6,park:0}, extra:60, cars:2},
- 'Completionist':   {ratio:.85,collect:.75,mix:{lesson:.5,run:.4,park:.1},extra:everything-required, cars:2},
- 'Unusual order (no lessons)':{ratio:0,collect:.6,mix:{lesson:0,run:1,park:0},extra:0,cars:2},
+ 'Early (first 45 min)':     {fresh:4, repeat:1, lessons:2, quests:.4,collect:.6,ratio:.6},
+ 'Middle (half the quests)': {fresh:10,repeat:5, lessons:5, quests:.7,collect:.65,ratio:.7},
+ 'Finale, story only':       {fresh:16,repeat:8, lessons:6, quests:1, collect:.65,ratio:.7},
+ 'Finale, no extra lessons': {fresh:16,repeat:8, lessons:1, quests:1, collect:.5,ratio:.5},
+ 'Completionist':            {fresh:26,repeat:25,lessons:20,quests:1, collect:.85,ratio:.95}
 };
-console.log(`Required coin spend ${required} (tin ${E.cocoaTin}, Wormie ${shop.wormie}, bottle ${E.robBottle}, splitboard ${shop.splitboard}); all ski-shop stock ${catalog}; buy everything once ${everything}`);
-console.log(`Group-of-4 lesson pay, levels 0/1/3/9 at perfect: ${[0,1,3,9].map(l=>lesson(4,l,1)).join('/')}; solo: ${[0,1,3,9].map(l=>lesson(1,l,1)).join('/')}; average route cap ${avgCap.toFixed(1)}`);
-console.log('player | minutes to afford required | minutes for required + their extras');
-for(const [name,p] of Object.entries(players)){
- const solve=goal=>{let coins=p.cars+E.checkIn+E.bookReward+E.kidsReward,t=0,level=0;
-  while(coins<goal&&t<2000){const perMin=(p.mix.lesson?p.mix.lesson*lesson(4,level,p.ratio)/MIN.lesson:0)+p.mix.run*avgCap*p.collect/MIN.run+p.mix.park*3*p.collect/MIN.park;coins+=perMin;t+=1;if(p.mix.lesson)level=Math.min(23,Math.floor(t*p.mix.lesson/MIN.lesson))}return t};
- console.log(`${name} | ${solve(required)} | ${solve(required+p.extra)}`);
-}
-const fixed=4,kelsie=4,stars=new Set(routes.map(r=>r.id)).size;
-console.log(`Sun Dollars: ${fixed} fixed + ${kelsie} Kelsie + ${stars} trail goals = ${fixed+kelsie+stars} max. One-time rewards cost ${sun.filter(r=>r.merch&&r.counter==='gift').reduce((a,r)=>a+r.cost,2)}.`);
-console.log('Starter-gear liquidation (one time, buy back at same price):',Object.entries(starter).filter(([k])=>!['pole','mitten'].includes(k)).reduce((a,[,v])=>a+v,0));
+console.log(`Required purchases ${required}: ${Object.entries(need).map(([k,v])=>k+' '+v).join(', ')}. Optional ski-shop gear: ${gearAll}.`);
+console.log(`Group-of-4 lesson pay, levels 0/1/3/9/23 at perfect: ${[0,1,3,9,23].map(l=>lesson(4,l,1)).join('/')}; repeat run pays up to ${repeatCap}.`);
+console.log('stage | coins earned | after required purchases');
+for(const [name,p] of Object.entries(players)){let c=oneTime*p.quests;for(let i=0;i<p.fresh;i++)c+=ids[i%ids.length].coinCap*p.collect;for(let i=0;i<p.repeat;i++)c+=Math.min(repeatCap,ids[i%ids.length].coinCap*p.collect);for(let i=0;i<p.lessons;i++)c+=lesson(4,i,p.ratio);console.log(`${name} | ${Math.round(c)} | ${Math.round(c-required)}`)}
+console.log('repeatable income per hour, skilled player: '+[['group lessons',60/(MIN.lesson+COOLDOWN)*lesson(4,23,1)],['repeat black runs',60/MIN.run*Math.min(repeatCap,5)],['terrain park',6*E.miniGameCap]].map(([k,v])=>k+' '+Math.round(v)).join(', '));
+let c=0,runs=0;while(c<shop.splitboard){c+=Math.min(repeatCap,2);runs++}console.log(`Zero coins, every trail already ridden, no lessons: ${runs} runs (or ${Math.ceil(shop.splitboard/lesson(4,1,1))} group lessons) to the splitboard.`);
+console.log(`Sun Dollars: 7 found + ${ids.length} trail goals = ${7+ids.length}, plus Ski Utah bests up to 99 coins: ${run('typeof skiUtahTier')==='function'?run('skiUtahTier(99)'):99}.`);
+console.log(`Sun Dollar rewards outside food and passes: ${sun.filter(r=>!r.food&&!['buddy','daypass'].includes(r.id)).map(r=>r.name+' '+r.cost).join(', ')}.`);

@@ -116,7 +116,7 @@ let solo=rideLesson();assert.equal(run('lessonDone'),true);assert.equal(run('les
 assert.equal(run('knownQuests().filter(q=>q.title==="Teach One Lesson"&&q.status==="Completed").length'),1);
 walkTo('kelly');assert.match(run('dialogue[0]'),/pass|Blake|student/i);run('cursor=0;select();close()');
 walkToPoint(121,139);run('select();cursor=1;select();cursor=1;select();select()');run('advanceTravel(performance.now()+300)');assert.equal(run('activeLesson.n'),3);assert.equal(run('coins'),firstPay);
-assert.equal(run('activeLesson.level'),0);assert.equal(run('activeLesson.plan.gates.length'),2);let group=rideLesson();assert.equal(group.pay,3);assert.equal(group.falls,0);assert.equal(run('lessonPayout(4,23,25,100)'),11);assert.equal(run('lessonPayout(4,23,25,0)'),0);assert.equal(run('lessonPayout(3,1,3,6)'),5);assert.equal(run('lessonPayout(4,0,2,0)'),4);assert.deepEqual(JSON.parse(cache.get('sundance-v10-progress')).lessonProgress,{solo:1,group:1});assert.equal(run('lessonPlan(1).gates.length'),3);assert.ok(run('lessonPlan(1).gates[0][0]!==lessonPlan(1).gates[1][0]'));assert.ok(run('lessonPlan(2).end>lessonPlan(1).end'));assert.ok(run('lessonPlan(2).gates[0][2]<lessonPlan(1).gates[0][2]'));assert.equal(run('lessonCount'),2);assert.equal(run('coins'),firstPay+group.pay);assert.equal(run('studentsUsed.snowboard'),4);assert.equal(run('knownQuests().filter(q=>q.title!==OLD_RENTAL_QUEST).length'),2);assert.ok(run('[...notices,activeNotice].filter(Boolean).filter(x=>x.title==="Quest Completed: Teach One Lesson").length')<=1);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).lessonDone,true);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).coins,firstPay+group.pay);
+assert.equal(run('activeLesson.level'),0);assert.equal(run('activeLesson.plan.gates.length'),2);let group=rideLesson();assert.equal(group.pay,3);assert.equal(group.falls,0);assert.equal(run('lessonPayout(4,23,25,100)'),6);assert.equal(run('lessonPayout(4,23,25,0)'),0);assert.equal(run('lessonPayout(3,1,3,6)'),2);assert.equal(run('lessonPayout(4,0,2,0)'),4);assert.deepEqual(JSON.parse(cache.get('sundance-v10-progress')).lessonProgress,{solo:1,group:1});assert.equal(run('lessonPlan(1).gates.length'),3);assert.ok(run('lessonPlan(1).gates[0][0]!==lessonPlan(1).gates[1][0]'));assert.ok(run('lessonPlan(2).end>lessonPlan(1).end'));assert.ok(run('lessonPlan(2).gates[0][2]<lessonPlan(1).gates[0][2]'));assert.equal(run('lessonCount'),2);assert.equal(run('coins'),firstPay+group.pay);assert.equal(run('studentsUsed.snowboard'),4);assert.equal(run('knownQuests().filter(q=>q.title!==OLD_RENTAL_QUEST).length'),2);assert.ok(run('[...notices,activeNotice].filter(Boolean).filter(x=>x.title==="Quest Completed: Teach One Lesson").length')<=1);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).lessonDone,true);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).coins,firstPay+group.pay);
 console.log('PASS solo and group lesson, fall/catch-up, automatic finish and atomic payouts',solo,group);
 run("studentsUsed.snowboard=0;beginLesson('snowboard',3);advanceTravel(performance.now()+300)");
 assert.equal(run('activeLesson.level'),1);assert.equal(run("area"),'bunnyLong');
@@ -293,7 +293,7 @@ assert.equal(run('nearest()?.sunId'),'fireDollar');
 run("select();select()");assert.equal(run('sunTotal()'),3);assert.notEqual(run('nearest()?.sunId'),'fireDollar');
 const sunCoins=run('coins');
 run("selected='sundollar';screen='item';select();renderOverlay()");
-assert.equal(run('screen'),'sunCard');assert.match(overlay.innerHTML,/Quantity: 3/);assert.match(overlay.innerHTML,/7 = Day Pass/);run('back()');assert.equal(run('screen'),'item');
+assert.equal(run('screen'),'sunCard');assert.match(overlay.innerHTML,/Quantity: 3/);assert.match(overlay.innerHTML,/4, 7 = Buddy, Day Pass/);run('back()');assert.equal(run('screen'),'item');
 run("enter('landmarks',228,133);close();select();move(0,-1,100);cursor=1;select();select()");assert.equal(run('sunTotal()'),3);
 run("cursor=1;select()");assert.equal(run('sunTotal()'),3,'cancel is free');
 run("cursor=0;select();cursor=0;select()");assert.equal(run('sunTotal()'),2);assert.equal(run('coins'),sunCoins);assert.equal(run('food.cookie'),1);
@@ -307,12 +307,12 @@ assert.equal(run('sunTotal()'),1);
 // Synthetic large balances exercise future tiers without adding free pickups to the live map.
 const richSun=new Map(cache);richSun.set('sundance-v10-progress',JSON.stringify({...JSON.parse(cache.get('sundance-v10-progress')),dayPassDay:0}));
 const sunVM=vm.createContext({document,localStorage:{getItem:k=>richSun.get(k),setItem:(k,v)=>richSun.set(k,v)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
-vm.runInContext(source.replace('const sunFound=()=>sunIds.reduce((n,id)=>n+Number(!!foundItems[id]),0)+Object.keys(runSunAwards).filter(k=>runSunAwards[k]===true).length;','const sunFound=()=>29;'),sunVM);
+vm.runInContext(source.replace('const sunFound=()=>sunIds.reduce((n,id)=>n+Number(!!foundItems[id]),0)+Object.keys(runSunAwards).filter(k=>runSunAwards[k]===true).length+sunCount(\'sunReturned\');','const sunFound=()=>29;'),sunVM);
 const sunRun=s=>vm.runInContext(s,sunVM);
 const beforeBuddy=sunRun('buddyPassCount');
 sunRun("openSunExchange('bearclaw',close);select();select();close();openSunExchange('gift',close);select();select();close();openSunExchange('ticket',close);select();select();close()");
 assert.equal(sunRun('food.chili'),1);assert.equal(sunRun('sunGoods.summit_postcard'),1);assert.equal(sunRun('buddyPassCount'),beforeBuddy+1);
-sunRun("openSunExchange('ticket',close);cursor=1;select();select()");assert.equal(sunRun('dayPassDay'),sunRun('day'));
+sunRun("hasPass=false;openSunExchange('ticket',close);cursor=1;select();select()");assert.equal(sunRun('dayPassDay'),sunRun('day'));
 assert.equal(sunRun('sunTotal()'),13);assert.equal(sunRun('coins'),sunCoins);
 sunRun("close();openSunExchange('ticket',close);cursor=1;select()");assert.match(sunRun('dialogue[0]'),/already have a Day Pass/);
 assert.equal(sunRun('sunTotal()'),13);
@@ -825,11 +825,11 @@ assert.equal(run('coins'),hikeMoney+2);assert.equal(run('health'),hikeHealth);as
 run("enter('mandan',120,88);launchDownhill('','mandan');downhillSession.frame.contentWindow={postMessage:()=>{}};offerBootHillEncounter(downhillSession)");
 assert.equal(run('responses[0].label'),'Relive the chase');run('cursor=1;select()');assert.equal(run('screen'),'downhill');assert.equal(run('downhillSession.paused'),false);
 run("leaveDownhill();enter('mandan',120,88);player.facing='l';startBootHillChase();chaseSession.frame.contentWindow={postMessage:()=>{}}");
-const quitMoney=run('coins');run('pauseChase();cursor=1;select()');assert.equal(run('area'),'schoolApproach');assert.equal(run('player.x'),344);assert.equal(run('player.y'),105);assert.equal(run('coins'),Math.max(0,quitMoney-5));assert.equal(run('chasePatrolAtBase'),true);run('close()');
+const quitMoney=run('coins');run('pauseChase();cursor=1;select()');assert.equal(run('area'),'schoolApproach');assert.equal(run('player.x'),344);assert.equal(run('player.y'),105);assert.equal(run('coins'),quitMoney);assert.equal(run('chasePatrolAtBase'),true);run('close()');
 run('startBootHillChase();chaseSession.frame.contentWindow={postMessage:()=>{}}');
 const chaseMoney=run('coins'),chaseHealth=run('health');
 run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{session:chaseSession.session,type:'sundance-chase-complete',outcome:'caught',stage:1}})");
-assert.equal(run('area'),'schoolApproach');assert.equal(run('coins'),Math.max(0,chaseMoney-5));assert.equal(run('health'),chaseHealth);assert.equal(run('chaseSession'),null);
+assert.equal(run('area'),'schoolApproach');assert.equal(run('coins'),chaseMoney);assert.equal(run('health'),chaseHealth);assert.equal(run('chaseSession'),null);
 run("close();startBootHillChase();chaseSession.frame.contentWindow={postMessage:()=>{}}");let noFine=run('coins');run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{session:chaseSession.session,type:'sundance-chase-complete',outcome:'escaped',stage:1,mazeCoins:0,totalMazeCoins:0}})");assert.ok(run('chaseSession'));for(const [i,name] of ['Boot Hill','Roundup','Stampede','Lower Stampede'].entries())run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{session:chaseSession.session,mazeCoins:0,totalMazeCoins:0,type:'sundance-chase-stage',cleared:"+ (i+1)+",name:"+JSON.stringify(name)+"}})");run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{session:chaseSession.session,type:'sundance-chase-complete',outcome:'escaped',stage:5,mazeCoins:0,totalMazeCoins:0}})");assert.match(run('dialogue[0]'),/You win, but don’t duck ropes/);assert.equal(run('responses[0].label'),'Okay.');run('select();select()');assert.equal(run('screen'),'world');assert.equal(run('coins'),noFine);
 console.log('PASS expansion: all seven hubs, four lift rides and reloads, station-specific results/saves, both Mandan hike directions, and Boot Hill return without reward duplication.');
 

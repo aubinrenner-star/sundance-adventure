@@ -37,8 +37,8 @@ reset();run("food.cookie=1;health=5;screen='item';selected='cookie';cursor=0;sel
 reset();run("food.cookie=1;health=3;screen='item';selected='cookie';cursor=0;select();cursor=0");const set2=ctx.localStorage.setItem;ctx.localStorage.setItem=()=>{throw new Error('full')};run('select()');ctx.localStorage.setItem=set2;assert.equal(run('food.cookie'),1);assert.equal(run('health'),3);
 // Aubin's beer money is paid once.
 reset();run("miniPay={};bookState=2;foundItems.aubinIdQuest=true;area='cafe';aubinTalk();close();aubinTalk();close()");assert.equal(run('coins'),5);
-// Repeatable mini-game coins: 10 per game per 10 minutes.
-assert.equal(run("miniGameCoins('a',4,1000)+miniGameCoins('a',4,2000)+miniGameCoins('a',4,3000)+miniGameCoins('a',4,4000)"),10);
+// Repeatable mini-game coins: 6 per game per 10 minutes.
+assert.equal(run("miniGameCoins('a',4,1000)+miniGameCoins('a',4,2000)+miniGameCoins('a',4,3000)+miniGameCoins('a',4,4000)"),6);
 assert.equal(run("miniGameCoins('b',3,4000)"),3);assert.equal(run("miniGameCoins('a',4,601001)"),4);
 console.log('PASS economy: redemption, duplicates, no conversion, rollback, snacks, resale, affordability, recovery.');
 // Wax consumes a purchased Pocket Wax exactly once, never charges a second coin fee.

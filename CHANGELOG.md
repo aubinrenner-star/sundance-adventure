@@ -1,3 +1,10 @@
+## Build 345 — economy (branch economy-fixes, for review)
+- A trail pays its full coins (3 to 5) the first time; riding it again pays up to 2. Longer group lessons pay 4 to 6 instead of 8 to 11. Terrain Park and Boot Hill pay up to 6 coins per ten minutes, was 10. Shop prices and quest rewards are unchanged.
+- Ski Patrol takes all of Blake's Sun Dollars when he is caught on Boot Hill, and none of his coins. He is warned first. Beating trail goals again earns back as many as were taken.
+- The Ski Shop redeems Sun Dollars for wax, first aid, gloves, a helmet or a splitboard.
+- Ski Utah pays a Sun Dollar when a new best reaches the next five coins, not for every extra coin.
+- Reasoning, numbers and open choices: docs/BUILD-345-ECONOMY.md.
+
 ## Build 342 — direct directional trick selection
 - Regular downhill, Pipeline and Terrain Park label their in-air tricks ↑, ←, →, ↓. A fresh directional press selects the corresponding eligible trick immediately; B still times the landing. Loadout menus, jump entry and normal steering are unchanged.
 
