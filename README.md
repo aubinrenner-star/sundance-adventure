@@ -5,7 +5,7 @@ A handheld-style snowboarding adventure set at Sundance, made for iPhone and pla
 
 On iPhone, tap Share, then **Add to Home Screen** before your first game, and play from that icon so your saves are kept.
 
-Current build: 337. Release evidence and known limits: [docs/RELEASE-AUDIT-305.md](docs/RELEASE-AUDIT-305.md).
+Current build: 338. Release evidence and known limits: [docs/RELEASE-AUDIT-305.md](docs/RELEASE-AUDIT-305.md).
 
 ## Launch
 Use Python 3 and Node 22 or newer. No package install or compilation is required. From the project root run

@@ -1,8 +1,12 @@
-## Build 337 — nothing gets stuck with several quests open
+## Build 338 — nothing gets stuck with several quests open
 - “Hike alone” works while Ollie is on her way to burn the worm. Before, she said no over and over and the hike (and Cam’s quest) could not start. Now she goes back to Handle Tow and comes along again when Blake talks to her.
 - Riding Caleb’s trail with him counts when Blake is on skis, like every other trail.
 - If Blake leaves the Mandan hike without Cam, Cam goes back to the start of the hike instead of waiting unseen and holding up other outings.
 - Brett says Blake needs his snowboard for the group lesson. On skis the button used to do nothing.
+
+## Build 337 — sound polish and Build 336 onboarding fixes
+- Minigames now play their own start, win, loss and button sounds where those were composed but never triggered; Race Rob wipeout and boost; Snowcat cut line and finished area; dialogue murmur on spoken finale pages.
+- The Far East scream (and the Carve Runner one) now loads as the run starts, so a slow connection no longer drops it the first time.
 
 ## Build 336 — first-day directions
 - Kelly’s check-in tells Blake his red pants are in his locker, and the bottom hints on menu screens are correct.

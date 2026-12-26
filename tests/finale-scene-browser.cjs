@@ -27,7 +27,7 @@ const root=path.join(__dirname,'..','dist'),types={'.html':'text/html','.js':'te
   // Scooch, shutter, print in order; B mid-huddle cancels the rest; B out of the player's own photos returns to the ending card.
   const snap=await page.evaluate(()=>{window.heard=[];const old=audioFx;audioFx=id=>{heard.push(id);return old(id)};openFinaleCredits();finaleCreditPage=FinaleScene.PAGES.findIndex(q=>q.snap)-1;finaleTurned=0;previousKey='';return finaleCreditPage+1});
   await page.locator('#a').tap();await page.waitForTimeout(400);assert.equal(await page.locator('.fs-huddle').count(),1);await page.waitForTimeout(1900);
-  assert.deepEqual(await page.evaluate(()=>heard),['split-stride','outfit-cloth','camera-shutter','polaroid-print']);
+  assert.deepEqual(await page.evaluate(()=>heard.filter(id=>!id.startsWith('murmur-'))),['split-stride','outfit-cloth','camera-shutter','polaroid-print']);
   await page.locator('#b').tap();assert.equal(await page.evaluate(()=>finaleCreditPage),snap-1);await page.waitForTimeout(650);await page.locator('#a').tap();await page.waitForTimeout(250);await page.locator('#b').tap();
   await page.evaluate(()=>{heard.length=0});await page.waitForTimeout(1900);assert.deepEqual(await page.evaluate(()=>heard),[]);assert.equal(await page.evaluate(()=>finaleCreditPage),snap-1);
   await page.evaluate(async()=>{await seedPreviewPhotos();finaleCreditPage=FinaleScene.PAGES.length-1;finaleTurned=0;finaleHold=0;previousKey=''});await page.locator('#a').tap();

@@ -99,7 +99,7 @@ const leaveReplayGame=()=>{if(typeof location==='undefined'||typeof window==='un
   }
  }
  function showChoose(){if(embedded){state='leaving';send('sundance-hike-quit');return}state='choose';choice=0;s=start();visualProgress=0;menuMessage='';menu()}
- function begin(mode){globalThis.SundanceAudio?.scene?.(mode==='tour'?'mandan-tour':'mandan');state='play';leg=startLeg;lastReached=startLeg-1;arrival=routes[approach][leg];s=start(mode,scales[leg]);legStart={...s};visualProgress=0;celebration=0;last=performance.now();overlay.hidden=true;setHint('Match ↑ ↓ ← → A B · MENU Rest')}
+ function begin(mode){globalThis.SundanceAudio?.effect?.('game-start');globalThis.SundanceAudio?.scene?.(mode==='tour'?'mandan-tour':'mandan');state='play';leg=startLeg;lastReached=startLeg-1;arrival=routes[approach][leg];s=start(mode,scales[leg]);legStart={...s};visualProgress=0;celebration=0;last=performance.now();overlay.hidden=true;setHint('Match ↑ ↓ ← → A B · MENU Rest')}
  function nextLeg(){leg++;arrival=routes[approach][leg];advanceLeg(s,scales[leg]);legStart={...s};state='play';visualProgress=0;celebration=0;overlay.hidden=true;setHint('Keep hiking · '+arrival.label+' ahead')}
  function finishClimb(){globalThis.SundanceAudio?.effect('game-success');state='celebrate';lastReached=leg;celebration=0;choice=0;overlay.hidden=true;setHint(arrival.label+' reached · A Continue');send('sundance-hike-reached',{leg,progress:100})}
  function showResult(exit){
