@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  const defs=['giftStockPlacements','souvenirCrops','underwearCrops'].map(k=>host.match(new RegExp('const '+k+'=[^\\n]+;'))[0]).join('\n');
  const defsCtx=vm.createContext({});vm.runInContext(defs,defsCtx);
  const placements=vm.runInContext('giftStockPlacements',defsCtx),crops=vm.runInContext('souvenirCrops',defsCtx),underwear=vm.runInContext('underwearCrops',defsCtx);
- const imgs={};for(const id of new Set(placements.map(p=>p[0])))if(!crops[id]&&!underwear[id])imgs[id]=await loadImage('dist/assets/items/'+id+'.png');
+ const imgs={};for(const id of new Set(placements.map(p=>p[0])))if(!crops[id]&&!underwear[id])imgs[id]=await loadImage('dist/assets/items/'+(id==='found-headphones'?'lost-found/headphones':id)+'.png');
  const souvenir=await loadImage('dist/assets/items/sundance-souvenir-sheet.png'),undies=await loadImage('dist/assets/items/sundance-underwear-approved.png');
  const canvas=createCanvas(512,384),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;g.scale(2,2);
  g.drawImage(await loadImage('dist/assets/world/general-store-interior.png'),0,0,256,192);
