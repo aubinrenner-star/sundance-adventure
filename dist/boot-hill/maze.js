@@ -31,10 +31,10 @@ function visible(maze,a,b){if(a.x!==b.x&&a.y!==b.y)return false;const dx=Math.si
 function tick(s,dt){
  if(s.phase!=='ride')return;
  const previousTime=s.time;s.time+=Math.min(80,Math.max(0,dt));
- const fast=(s.held.has('b')||s.held.has('a'))&&s.boost>0;
+ const brake=s.held.has('a'),fast=s.held.has('b')&&!brake&&s.boost>0;
  if(fast)s.boost=Math.max(0,s.boost-(s.time-previousTime)*.018);else s.boost=Math.min(100,s.boost+(s.time-previousTime)*.008);
  if(s.time>=s.next){
-  const p=s.player,period=fast?125:190;
+  const p=s.player,period=fast?125:brake?270:190;
   // Retain a requested corner turn until the rider reaches an open junction.
   if(s.maze.open(step(p,p.queued)))p.dir=p.queued;
   const n=step(p,p.dir);

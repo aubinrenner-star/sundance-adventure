@@ -22,9 +22,9 @@ Branch `controls-fixes`, from Build 345 (`a1cc7a1`). Not merged, not deployed. B
 3. **Dani has no Frontside 180 drawing.** Her Nollie pose stands in during that clinic.
 4. **Forks with three trails** use ↓ for the middle one. The prototype only shows two.
 5. **"Continue Trail" stops are gone.** Where only one trail leads on, the ride no longer stops; the new trail's name appears instead.
-6. **Ski Patrol chase:** B used to brake and A boosted. B now boosts, A still does too, and there is no brake.
+6. **Ski Patrol chase:** B used to brake and A boosted. B boosts and A brakes during the ride. A still confirms menus; brake takes priority if both are held.
 7. **Avalanche:** B used to pause. Pause is now MENU only. In Tom Goes First, slowing down is ← only.
-8. **Rails and boxes in Terrain Park** always allow a plain Slide. It borrows an arrow whose own trick cannot be used there.
+8. **Rails and boxes in Terrain Park** always allow a plain Slide. Press A for a basic Slide; assigned arrows never change, even if their tricks cannot be used on the rail.
 9. **Ski tricks** keep their fixed arrows; there are only three.
 10. **B keeps its old job** in the beginner lessons (leave), on the handle tow (pause) and in the finale ride (no boost).
 11. **Skip gives back finds from that run,** Tom's iPod included; it can be found again. Terrain Park lines finished during the run were already paid and are kept. Skip is not offered in clinics, the finale or the chase.

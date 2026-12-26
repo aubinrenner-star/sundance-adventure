@@ -92,7 +92,7 @@ assert.ok(park(['b'])>park([]));assert.equal(park(['b']),park(['down']));assert.
 const av=k=>{const s=Av.create(4);Av.input(s,'a',true);Av.input(s,'a',false);if(s.phase==='intro'){Av.input(s,'a',true);Av.input(s,'a',false)}assert.equal(s.phase,'play');for(const x of k)Av.input(s,x,true);for(let i=0;i<8;i++)Av.tick(s,.04);return s};
 assert.equal(av(['b']).phase,'play','B no longer pauses');assert.ok(av(['b']).y>av([]).y);{const s=av(['b']);Av.input(s,'menu',true);assert.equal(s.phase,'paused');Av.input(s,'b',false);Av.input(s,'b',true);assert.equal(s.phase,'play')}
 const chase=k=>{const s=Maze.create(3);Maze.start(s);for(const x of k)Maze.input(s,x,true);for(let i=0;i<20;i++)Maze.tick(s,40);return s};
-assert.ok(chase(['b']).boost<chase([]).boost,'B spends the boost meter');assert.equal(chase(['b']).boost,chase(['a']).boost);assert.equal(chase(['a','b']).boost,chase(['b']).boost,'both together is one boost');
+assert.ok(chase(['b']).boost<chase([]).boost,'B spends the boost meter');assert.equal(chase(['a']).boost,chase([]).boost);assert.equal(chase(['a','b']).boost,chase(['a']).boost,'brake wins');assert.equal(chase(['a']).player.period,270,'A preserves the original brake');assert.equal(chase(['b']).player.period,125);
 assert.match(fs.readFileSync('dist/tom-goes-first/js/app.js','utf8'),/right: down\('right'\) \|\| \(down\('b'\) && !down\('left'\)\), left: down\('left'\),/);
 for(const f of ['dist/index.html','dist/downhill/game.js','dist/pipeline/engine.js','dist/terrain-park/park-engine.js'])assert.doesNotMatch(fs.readFileSync(f,'utf8'),/name:'Nollie'/,f);
 console.log('PASS B boosts in Pipeline, Terrain Park, Avalanche and the chase; brake wins; pause still works');

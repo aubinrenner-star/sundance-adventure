@@ -22,12 +22,11 @@ function equip(s){const id=TRICKS[s.index]?.id;if(!s.available.some(t=>t.id===id
 function start(s){if(s.slots.filter(Boolean).length!==slotCount(s)){prepare(s);return false}const l=LINES[s.line];s.run={x:80,y:0,vx:0,speed:s.line===2?27:20,top:s.line===2?27:20,time:0,rideTime:0,score:0,combo:0,bestCombo:0,passes:0,falls:0,missed:0,used:new Set(),completed:new Set(),missedFeatures:new Set(),upHeldAt:null,hop:null,flatHop:0,takeoffArmed:false,slideUntil:0,launchY:0,launchDistance:0,health:s.initialHealth??5,perfectTamedog:null,rescueElapsed:0,entryX:80,coinPassed:new Set(),coins:new Set(),variety:new Set(),tricks:{},basePoints:Object.fromEntries(MOVE_LIST.map(m=>[m.id,baseValue(s,m)])),feature:null,pickerSpeed:23,stage:0,balance:0,unstable:0,move:null,message:'',messageTime:0,flash:0,result:null};s.mode='ride';s.held.clear()}
 function bigAirFeature(s,f){return s.line===2&&f?.type==='jump'&&f.width>=20}
 // What each arrow does on this feature. Tricks it cannot take stay listed but unusable.
-// Rails and boxes always allow a plain Slide, on an arrow with no press of its own.
+// Rails and boxes allow a plain Slide on A, never by replacing an assigned arrow.
 function arrows(s,f){const type=f?.type==='jump'?'air':'press',fits=t=>!!t&&(t.type===type||type==='air'&&t.type==='ground')&&(t.id!=='spin2160'||bigAirFeature(s,f));
  const row=[0,1,2,3].map(i=>{const move=find(s.slots[i])||null;return {move,ok:fits(move)}});
- if(type==='press'){const free=[3,2,1,0].find(i=>!row[i].move)??[3,2,1,0].find(i=>!row[i].ok);row[free]={move:BASIC,ok:true}}
  return row}
-function pool(s,f){return arrows(s,f).filter(a=>a.ok).map(a=>a.move)}
+function pool(s,f){return [...arrows(s,f).filter(a=>a.ok).map(a=>a.move),...(f&&f.type!=='jump'?[BASIC]:[])]}
 function choices(s){return arrows(s,s.run?.feature).map(a=>a.ok?a.move:null)}
 // t, native art x, native art y, physical height. Front-to-back board contact points.
 const RAIL_TRACKS={
@@ -66,7 +65,7 @@ function cancelPicker(s){const r=s.run;if(s.mode!=='trick'||!r.feature)return fa
 function readyApproach(s,f){const r=s.run;r.feature=f;r.stage=0;r.balance=0;r.unstable=0;r.move=null;r.takeoffArmed=false;r.pickerOrder=null}
 function openApproach(s,f){const r=s.run;r.feature=f;r.stage=0;r.move=null;r.takeoffArmed=true;r.flatHop=0;r.upHeldAt=null;r.launchY=r.y;r.launchDistance=Math.max(1,f.y-4-r.y);const grace=[1.6,1.02,.75][s.line],maxAir=s.line===0?1.95:99;r.pickerSpeed=Math.min(Math.max(23,r.speed,r.launchDistance/maxAir),Math.max(.1,r.launchDistance/grace));r.speed=r.pickerSpeed;s.held.delete('up');s.held.delete('down');s.index=Math.max(0,choices(s).findIndex(Boolean));s.mode='trick'}
 function beginLanding(s){s.mode='land';s.run.stage=0;s.held.clear()}
-function select(s,id){if(s.mode!=='trick')return false;const m=choices(s)[id];if(!m)return false;s.run.move=m;s.run.pickerSpeed=Math.max(s.line===2?42:32,s.run.pickerSpeed);s.mode='ride';s.held.delete('up');s.held.delete('down');return true}
+function select(s,id){if(s.mode!=='trick')return false;const m=id===-1&&s.run?.feature&&s.run.feature.type!=='jump'?BASIC:choices(s)[id];if(!m)return false;s.run.move=m;s.run.pickerSpeed=Math.max(s.line===2?42:32,s.run.pickerSpeed);s.mode='ride';s.held.delete('up');s.held.delete('down');return true}
 function contactFeature(s,f,aligned){const r=s.run;r.used.add(f.id);if(!aligned||r.flash>0||!pool(s,f).length){missed(s,f);return;}if(r.feature?.id!==f.id||!r.move||!r.takeoffArmed){r.feature=f;endFeature(s,false);return;}r.entryX=r.x;r.flatHop=0;r.takeoffArmed=false;r.y=f.y-4;r.vx=0;r.upHeldAt=null;s.held.clear();r.stage=0;if(f.type==='jump')beginLanding(s);else s.mode='takeoff';}
 function approachSeconds(s){const r=s.run;return r?.feature?Math.max(0,(r.feature.y-4-r.y)/Math.max(.1,r.takeoffArmed?r.pickerSpeed:r.speed)):0}
 function approachLift(r,line=0){return r?.takeoffArmed&&r.feature?(line===2?6:8)*Math.sin(Math.PI*.5*clamp((r.y-r.launchY)/Math.max(1,r.launchDistance),0,1)):0}
@@ -90,7 +89,7 @@ function press(s,k){
  if(s.mode==='rescue')return;
  if(s.mode==='results'){if(k==='up'||k==='down')s.resultIndex=1-s.resultIndex;if(k==='a'){if(s.resultIndex===0)leavePark(s,'continue');else selectLineAgain(s)}if(k==='b')selectLineAgain(s);return}
  if(s.mode==='exited'){if(k==='a'||k==='b')selectLineAgain(s);return}
- if(s.mode==='trick'){if(trickDirections.includes(k)){const i=trickDirections.indexOf(k);s.held.delete(k);if(choices(s)[i]){s.index=i;select(s,i)}}else if(k==='a')select(s,s.index);return}
+ if(s.mode==='trick'){if(trickDirections.includes(k)){const i=trickDirections.indexOf(k);s.held.delete(k);if(choices(s)[i]){s.index=i;select(s,i)}}else if(k==='a')select(s,s.run.feature?.type!=='jump'?-1:choices(s).findIndex(Boolean));return}
  if(s.mode==='land'){if(k==='b')land(s);return}
  if(k==='b'&&s.run?.move&&s.run.feature&&(['takeoff','balance'].includes(s.mode)||(s.mode==='ride'&&s.run.takeoffArmed))){s.run.used.add(s.run.feature.id);endFeature(s,false);return}
  if(s.mode==='ride'&&k==='a'&&s.run&&!s.run.hop&&!s.run.flash&&s.run.time>=s.run.slideUntil){const r=s.run;if(r.feature){if(!r.takeoffArmed)openApproach(s,r.feature);return}const f=LINES[s.line].features.find(f=>!r.used.has(f.id)&&f.y-4>r.y);if(f&&pool(s,f).length&&f.y-4-r.y<=[48,54,44][s.line]){openApproach(s,f);return}if(r.flatHop<=0)r.flatHop=.38;return}
