@@ -375,7 +375,7 @@ const sundanceDialogueRows=Object.freeze({
   "select.line.2": "1 = Food, drink or wax",
   "select.line.3": "2 = Souvenir or first aid",
   "select.line.4": "3–8 = Ski Shop gear",
-  "select.line.5": "4, 7 = Buddy, Day Pass",
+  "select.line.5": "7 = Day Pass",
   "camFire.greeting": "Cam: Hey, Blake. Come warm up.",
   "camFire.hey": "Hey, Cam.",
   "camFire.invite": "Want to splitboard Mandan together?",

@@ -59,7 +59,7 @@ Coins and Sun Dollars already held are kept exactly. Every trail pays in full on
 
 1. **Splitboard for 8 Sun Dollars.** It gives saving a real goal and a second route to a required item. Remove its row in `sunRewards` if it should be coins only.
 2. **Lessons have no time limit.** Pay is about halved. If money is still loose in playtesting, a limit per ten minutes is the next step.
-3. **Buddy Pass does nothing after it is bought or redeemed.** Give it a use or drop it from the rewards.
+3. **Buddy Pass removed from Sun Dollar redemption.** Existing inventory and ordinary ticket purchase behavior are retained until a gameplay use is designed.
 4. **Reloading during a chase avoids the penalty.** Closing that gap would also punish a player whose phone interrupts the game.
 
 All amounts are in `SUNDANCE_ECONOMY`, `lessonPayout` and `sunRewards` in `dist/index.html`.

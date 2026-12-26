@@ -73,7 +73,7 @@ assert.ok(r("responses.some(x=>x.label===dialogueText('sunRedeem.menu'))"));
 const redeem=id=>r(`(()=>{openSunExchange('ski-shop',close);cursor=sunRewards.filter(r=>r.counter==='ski-shop').findIndex(r=>r.id==='${id}');select();if(screen==='choice'){cursor=0;select()}close()})()`);
 for(const [id,cost] of [['pocket_wax',1],['first-aid-kit',2],['riding_gloves',3],['ski_helmet',4],['splitboard',8]]){const b=r('sunTotal()');redeem(id);assert.equal(r('sunTotal()'),b-cost,id);assert.equal(r(`sellOffer({id:'${id}'})`),null,id+' cannot be sold')}
 assert.equal(r('firstAidCharges'),3);assert.ok(r('camGearQuestCompleted'),'redeemed splitboard counts for Cam');assert.equal(r('coins'),0);const left=r('sunTotal()');redeem('splitboard');assert.equal(r('sunTotal()'),left);reload();assert.ok(r('ownsCamSplitboard()'));assert.equal(r('sunTotal()'),left);
-r("hasPass=true;openSunExchange('ticket',close)");assert.ok(!r("responses.some(x=>/Day Pass/.test(x.label))"),'no Day Pass for a season-pass holder');r("hasPass=false;close();openSunExchange('ticket',close)");assert.ok(r("responses.some(x=>/Day Pass/.test(x.label))"));
+r("hasPass=true;openSunExchange('ticket',close)");assert.ok(!r("responses.some(x=>/Day Pass|Buddy Pass/.test(x.label))"),'no Day Pass for a season-pass holder');r("hasPass=false;close();openSunExchange('ticket',close)");assert.ok(r("responses.some(x=>/Day Pass/.test(x.label))"));assert.ok(!r("responses.some(x=>/Buddy Pass/.test(x.label))"));
 console.log('PASS Ski Shop redemption');
 
 // 8. An older save keeps its balances exactly.

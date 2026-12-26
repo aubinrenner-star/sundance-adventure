@@ -1454,7 +1454,6 @@ const sunRewards=[
  {id:'riding_gloves',name:shopItems.find(i=>i.id==='riding_gloves').name,cost:3,counter:'ski-shop',art:'riding_gloves',merch:true},
  {id:'ski_helmet',name:shopItems.find(i=>i.id==='ski_helmet').name,cost:4,counter:'ski-shop',art:'ski_helmet',merch:true},
  {id:'splitboard',name:shopItems.find(i=>i.id==='splitboard').name,cost:8,counter:'ski-shop',art:'splitboard',merch:true},
- {id:'buddy',name:'Buddy Pass',cost:4,counter:'ticket',art:'buddy'},
  {id:'daypass',name:'Day Pass',cost:7,counter:'ticket',art:'daypass'}
 ];
 const sunBagRewards=[...legacySunRewards,...sunRewards.filter(r=>!r.food&&!r.merch&&!r.aid&&!['buddy','daypass'].includes(r.id))];
