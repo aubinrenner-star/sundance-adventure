@@ -46,7 +46,7 @@ console.log('PASS End Game frozen across reloads, title Last game, confirmed sep
 cache.clear();page=boot();r=page.run;
 r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');wornPass='pass';equipped.board=true;equipped.bindings=true;equipped.skis=false;equipped.shop_skis=false;equipped.boots=false;saveGear();saveProgress();enter('schoolApproach',257,179)");
 assert.equal(r("launchClinic('ollie')"),false,'clinic must deny absent snowboard boots');r('close();equipped.boots=true;saveGear();saveProgress()');
-for(const move of ['ollie','nollie','tailpress']){
+for(const move of ['ollie','front180','tailpress']){
  assert.equal(r("launchClinic('"+move+"')"),true);
  assert.equal(r("bankDownhill({routeId:'clinic-"+move+"',clinicMove:'"+move+"',clinicLandings:2})"),true);
  assert.equal(r("leaveDownhill()"),true);r('close()');
@@ -60,7 +60,7 @@ assert.equal(r("downhillProgress.learned.includes('nosepress')"),true);
 r("openNamedSaves();saveNamedSlot('Four earned tricks')");
 page=boot('index.html','?build=147');r=page.run;
 assert.equal(r("downhillProgress.slots.filter(Boolean).length"),4);
-assert.ok(r("['ollie','nollie','tailpress','nosepress'].every(x=>downhillProgress.learned.includes(x))"));
+assert.ok(r("['ollie','front180','tailpress','nosepress'].every(x=>downhillProgress.learned.includes(x))"));
 const earned=JSON.parse(cache.get('sundance-named-saves-v1'))[0].data;
 assert.equal(JSON.parse(earned['sundance-v10-progress']).downhillProgress.learned.length,4);
 console.log('PASS repeated completed Dani clinics and Nadia unlock retain all four earned moves through ordinary and named-save snapshots');

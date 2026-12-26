@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 const LENGTH=4660,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-const TRICKS=[{id:'ollie',name:'Ollie',points:42},{id:'nollie',name:'Nollie',points:48},{id:'nosepress',name:'Nose Press',points:46},{id:'tailpress',name:'Tail Press',points:46},{id:'tripod',name:'Tripod',points:75},{id:'penguinslide',name:'Penguin Slide',points:60},{id:'tamedog',name:'Tame Dog',points:125},{id:'back360',name:'Backside 360',points:115},{id:'spin2160',name:'2160 Grab',points:180},{id:'indy',name:'Indy Grab',points:65},{id:'front180',name:'Frontside 180',points:80},{id:'helicopter',name:'Helicopter',points:95}];
+const TRICKS=[{id:'ollie',name:'Ollie',points:42},{id:'nosepress',name:'Nose Press',points:46},{id:'tailpress',name:'Tail Press',points:46},{id:'tripod',name:'Tripod',points:75},{id:'penguinslide',name:'Penguin Slide',points:60},{id:'tamedog',name:'Tame Dog',points:125},{id:'back360',name:'Backside 360',points:115},{id:'spin2160',name:'2160 Grab',points:180},{id:'indy',name:'Indy Grab',points:65},{id:'front180',name:'Frontside 180',points:80},{id:'helicopter',name:'Helicopter',points:95}];
 // One deliberately spaced collectible every 194 distance units; two ground
 // coins for each airborne coin, with only four directly on the center line.
 const COINS=Array.from({length:24},(_,i)=>{
@@ -9,7 +9,7 @@ const COINS=Array.from({length:24},(_,i)=>{
  if(i%3===2){const n=Math.floor(i/3);return{id:i,d,x:n%2===0?-.96:.96,h:n%3===0?1.25:.8}}
  const n=i-Math.floor(i/3);return{id:i,d,x:[0,-.44,.48,-.26,.26,-.52,0,.43][n%8],h:0}
 });
-const LAND_MS={ollie:528,nollie:494,nosepress:508,tailpress:508,tripod:373,penguinslide:432,tamedog:237,back360:257,spin2160:180,indy:470,front180:360,helicopter:305};
+const LAND_MS={ollie:528,nosepress:508,tailpress:508,tripod:373,penguinslide:432,tamedog:237,back360:257,spin2160:180,indy:470,front180:360,helicopter:305};
 function configureScoring(s,p={}){
  s.basePoints=Object.fromEntries([...TRICKS,...SKI].map(t=>[t.id,Number.isFinite(p.basePoints?.[t.id])?p.basePoints[t.id]:t.points+15*Math.min(2,Math.floor((Number(p.landings?.[t.id])||0)/3))]));
  s.initialLandCounts={...(p.landCounts||{})};s.mastery={...(p.landings||{})};s.packSave=p.gear?.pack===true;s.packUsed=false;s.gear={trick:Number(p.gear?.trick)||1,airScore:Number(p.gear?.airScore)||1,landing:Math.max(0,Number(p.gear?.landing)||0)};
@@ -18,20 +18,14 @@ function coreValue(s,id,count=0){const t=find(id);if(!t)return 0;const n=(s.init
 function landingMs(s,id,q){return (LAND_MS[id]||find(id)?.land||375)*(.90-.22*momentum(s).p)+Math.min(2,Math.floor((Number(s.mastery?.[id])||0)/3))*.015*q.duration*1000+(s.gear?.landing||0)}
 function momentum(s){const p=clamp(s.distance/LENGTH,0,1);return {p,lateral:1.15+.75*p,response:4+2.2*p,returnV:.78+.45*p,recovery:.72+.44*p,target:48+46*p,cap:60+54*p,accel:.85+.25*p}}
 const SKI=(root.SundanceSkiTricks?.LIST||[]).map(t=>({id:t.id,name:t.name,points:t.points,ski:true,land:t.land}));const find=id=>TRICKS.find(t=>t.id===id)||SKI.find(t=>t.id===id);
-function create(slots=[],seed=(Date.now()>>>0)){return {seed:seed||1,lastPicker:null,feedback:"",feedbackTime:0,phase:'intro',health:5,rescue:null,flow:0,slotCount:4,landCounts:{},slideUntil:0,slots:[...slots],distance:0,speed:38,x:0,v:0,edgeTime:0,air:null,crash:0,falls:0,score:0,coreScore:0,styleScore:0,landed:0,missed:0,sloppy:0,bestCombo:0,combo:0,lastWall:0,lastTrick:null,variety:new Set(),coins:new Set(),peak:0,held:new Set(),message:'',messageTime:0,time:0,armed:true,brettChallengeActive:false,tamedogLocked:false,brettOutcome:null}}
+function create(slots=[],seed=(Date.now()>>>0)){return {seed:seed||1,feedback:"",feedbackTime:0,phase:'intro',health:5,rescue:null,flow:0,slotCount:4,landCounts:{},slideUntil:0,slots:[...slots],distance:0,speed:38,x:0,v:0,edgeTime:0,air:null,crash:0,falls:0,score:0,coreScore:0,styleScore:0,landed:0,missed:0,sloppy:0,bestCombo:0,combo:0,lastWall:0,lastTrick:null,variety:new Set(),coins:new Set(),peak:0,held:new Set(),message:'',messageTime:0,time:0,armed:true,brettChallengeActive:false,tamedogLocked:false,brettOutcome:null}}
 function feedback(s,text){s.feedback=text;s.feedbackTime=.8}
-function rng(s){let x=s.seed;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0;return s.seed/4294967296}
-function shufflePicker(s,eligible=s.slots){let previous=(s.lastPicker||eligible).filter(id=>eligible.includes(id)),order;
- for(let attempt=0;attempt<32;attempt++){order=[...eligible];for(let i=order.length-1;i>0;i--){let j=Math.floor(rng(s)*(i+1));[order[i],order[j]]=[order[j],order[i]]}if(order.every((id,i)=>id!==previous[i]))break}
- if(order.length>1&&order.some((id,i)=>id===previous[i])&&previous.length===order.length&&previous.every(id=>order.includes(id)))order=[...previous.slice(1),previous[0]];
- s.lastPicker=[...order];return order
-}
 function cue(s,text){s.message=text;s.messageTime=1.4}
-function start(s){if(['intro','prepare'].includes(s.phase)&&s.slots.length===s.slotCount&&new Set(s.slots).size===s.slotCount&&s.slots.every(id=>find(id)&&!(id==='tamedog'&&s.tamedogLocked)))s.phase='ride'}
-function configureBrett(s,active,locked){s.brettChallengeActive=active===true&&!locked;s.tamedogLocked=locked===true;s.brettOutcome=null;if(s.tamedogLocked)s.slots=s.slots.filter(id=>id!=='tamedog')}
+function start(s){if(['intro','prepare'].includes(s.phase)&&s.slots.filter(Boolean).length===s.slotCount&&new Set(s.slots.filter(Boolean)).size===s.slotCount&&s.slots.every(id=>!id||find(id)&&!(id==='tamedog'&&s.tamedogLocked)))s.phase='ride'}
+function configureBrett(s,active,locked){s.brettChallengeActive=active===true&&!locked;s.tamedogLocked=locked===true;s.brettOutcome=null;if(s.tamedogLocked)s.slots=s.slots.map(id=>id==='tamedog'?null:id)}
 function resolveBrett(s,q,clean){if(q.trick!=='tamedog'||!s.brettChallengeActive||s.brettOutcome)return;
  s.brettChallengeActive=false;s.brettOutcome=clean?'landed':'failed';
- if(!clean){s.tamedogLocked=true;s.slots=s.slots.filter(id=>id!=='tamedog');s.lastPicker=null}
+ if(!clean){s.tamedogLocked=true;s.slots=s.slots.map(id=>id==='tamedog'?null:id)}
 }
 function takeBrettOutcome(s){const result=s.brettOutcome;s.brettOutcome=null;return result}
 // A Tame Dog chosen late still gets a complete readable roll before the green zone.
@@ -56,8 +50,8 @@ function fall(s,reason){if(s.phase!=='ride'||s.crash>0)return false;s.falls++;co
 function launch(s,force=false){let wall=Math.sign(s.x);if(!s.armed||!wall||s.air||s.crash>0||s.speed<30||Math.abs(s.x)<.70)return false;
  const m=momentum(s),p=m.p,peak=clamp(.7+(s.speed-30)*.035,.7,2.5+.8*p);
  const allowed=id=>(id!=='spin2160'||peak>=1.2)&&!(id==='tamedog'&&s.tamedogLocked);
- const eligible=s.slots.filter(allowed);eligible.push(...(s.reserve||[]).filter(id=>!s.slots.includes(id)&&allowed(id)).slice(0,Math.max(0,4-eligible.length)));
- s.air={wall,t:0,duration:2.12+Math.min(.24,(s.speed-30)/150)-.70*p,pickUntil:.57-.015*p,landFrom:.66-.10*p,landTo:.99-.11*p,peak,trick:null,noTrick:eligible.length===0,land:null,cursor:0,pick:eligible.length>0,order:eligible.length?shufflePicker(s,eligible):[]};s.x=wall*.94;s.v=0;s.armed=false;s.edgeTime=0;cue(s,eligible.length?'D-pad picks a trick':'B in green to land');return true
+ const usable=id=>!!id&&allowed(id),order=[...s.slots],eligible=order.filter(usable);
+ s.air={wall,t:0,duration:2.12+Math.min(.24,(s.speed-30)/150)-.70*p,pickUntil:.57-.015*p,landFrom:.66-.10*p,landTo:.99-.11*p,peak,trick:null,noTrick:eligible.length===0,land:null,cursor:Math.max(0,order.findIndex(usable)),pick:eligible.length>0,order,usable:order.map(usable)};s.x=wall*.94;s.v=0;s.armed=false;s.edgeTime=0;cue(s,eligible.length?'D-pad picks a trick':'B in green to land');return true
 }
 function currentHeight(s){let q=s.air;if(!q)return 0;if(q.trick==='tripod'&&Number.isFinite(q.chosenHeight))return q.chosenHeight*Math.max(0,1-(q.t-q.chosenAt)/.18);const progress=['tamedog','back360','spin2160','front180','helicopter'].includes(q.trick)&&Number.isFinite(q.chosenProgress)?q.chosenProgress+(1-q.chosenProgress)*clamp((q.t-q.chosenAt)/Math.max(.001,q.duration-q.chosenAt),0,1):q.t/q.duration;return Math.sin(Math.PI*clamp(progress,0,1))*q.peak}
 function collect(s,prev){if(s.crash>0)return;let h=currentHeight(s);for(let c of COINS){if(s.coins.has(c.id)||c.d<prev-7||c.d>s.distance+7)continue;if(Math.abs(c.x-s.x)>.18)continue;if(c.h===0?h>.27:!s.air||Math.abs(c.h-h)>.42)continue;s.coins.add(c.id)}}
@@ -76,7 +70,7 @@ function tick(s,dt){if(s.phase!=='ride')return;dt=clamp(dt,0,.06);let prev=s.dis
    }
  }else{
    let dir=(s.held.has('right')?1:0)-(s.held.has('left')?1:0);
-   let throttle=s.held.has('up')?.60:s.held.has('down')?1.32:1;
+   let throttle=s.held.has('up')?.60:s.held.has('down')||s.held.has('b')?1.32:1;
    const m=momentum(s);let target=Math.min(m.cap,m.target*throttle+(s.held.has('up')?0:s.flow));
    s.speed+=(target-s.speed)*dt*m.accel;s.v+=((dir*m.lateral)-s.v)*Math.min(1,dt*m.response);
    // A rider drifting down from a bank must re-enter the middle before another launch.
@@ -93,8 +87,8 @@ const trickDirections=['up','left','right','down'];
 function input(s,k,down){if(!down){s.held.delete(k);return}if(s.held.has(k))return;s.held.add(k);
  if(s.phase!=='ride'||s.crash>0)return;
  if(s.air){let q=s.air,p=q.t/q.duration;
-   if(q.pick&&trickDirections.includes(k)){const i=trickDirections.indexOf(k);s.held.delete(k);if(i<q.order.length){q.cursor=i;if(chooseTrick(s,q,q.order[i])){s.held.delete(k);cue(s,'B in the green zone to land')}}}
-   else if(k==='a'&&q.pick){if(chooseTrick(s,q,q.order[q.cursor]))cue(s,'B in the green zone to land')}
+   if(q.pick&&trickDirections.includes(k)){const i=trickDirections.indexOf(k);s.held.delete(k);if(q.order[i]&&q.usable?.[i]!==false){q.cursor=i;if(chooseTrick(s,q,q.order[i])){s.held.delete(k);cue(s,'B in the green zone to land')}}}
+   else if(k==='a'&&q.pick){if(q.order[q.cursor]&&chooseTrick(s,q,q.order[q.cursor]))cue(s,'B in the green zone to land')}
    else if(k==='b'&&q.pick){cue(s,'Pick a direction, then time B')}
    else if(k==='b'&&(q.trick||q.noTrick)&&!q.pick&&q.land!=='perfect'){if(p>=(q.landFrom??.66)&&p<=(q.landTo??.99)){q.land='perfect';cue(s,'Landing locked!')}else{q.land='bad';resolveBrett(s,q,false);s.missed++;fall(s,p<(q.landFrom??.66)?'Too early':'Too late')}}
  }else if(k==='a'){cue(s,'Carve into either wall to jump automatically')}

@@ -120,7 +120,7 @@ run('initialized=false;exitSent=false;run=null;mode="set";paused=false;held.clea
 listener.message({origin:'https://example.test',source:parent,data:{type:'sundance-run-init',runId:'open-speed',route:openFixture,health:5,progress:{}}});
 run('start();down("b")');t=1000;run('last=1000');
 for(let j=0;j<100;j++){t+=16;run('loop('+t+')')}
-assert.equal(run('run.speed'),64);
+assert.equal(run('run.speed'),73,'B and ↓ are the same boost');
 run('up("b");down("down")');
 for(let j=0;j<100;j++){t+=16;run('loop('+t+')')}
 assert.equal(run('run.speed'),73);

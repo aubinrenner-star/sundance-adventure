@@ -8,7 +8,7 @@ class ImageMock{set src(v){this._src=v;this.complete=!v.startsWith('data:image/p
 let raf;const c=vm.createContext({Pipeline:P,window,location:{origin,search:'?embedded=1'},URLSearchParams,document:{getElementById:el,querySelectorAll:()=>[]},Image:ImageMock,localStorage:{getItem(){throw Error('no standalone storage')},setItem(){throw Error('no standalone storage')}},performance:{now:()=>1000},requestAnimationFrame:f=>raf=f});
 vm.runInContext(fs.readFileSync('dist/pipeline/game.js','utf8'),c);const r=x=>vm.runInContext(x,c),send=(data,source=parent,o=origin)=>handlers.message({source,origin:o,data}),tap=key=>{send({type:'sundance-pipeline-key',key,down:true});send({type:'sundance-pipeline-key',key,down:false})};
 const keys=Array.from(r('outfitKeys')),frames=Object.fromEntries(keys.map(k=>[k,'data:image/png;base64,EQUIPPED_'+k]));
-const init={type:'sundance-pipeline-init',frames,learned:P.TRICKS.map(x=>x.id),slots:['ollie','nollie','nosepress','tailpress']};
+const init={type:'sundance-pipeline-init',frames,learned:P.TRICKS.map(x=>x.id),slots:['ollie','front180','nosepress','tailpress']};
 send(init,{},origin);assert.equal(r('parentReady'),false);
 send(init,parent,'https://wrong.local');assert.equal(r('parentReady'),false);
 send(init);assert.equal(r('outfitPending'),true);assert.equal(pending.length,keys.length);assert.match(el('overlay').innerHTML,/Getting your gear ready/);
@@ -18,7 +18,7 @@ pending.slice(0,-1).forEach(x=>x.finish());assert.equal(r('outfitPending'),true)
 pending.at(-1).finish();assert.equal(r('outfitPending'),false);assert.deepEqual(Array.from(r('outfitFailures')),[]);
 for(const k of keys){assert.equal(r('art['+JSON.stringify(k)+'].src'),frames[k]);assert.equal(r('pipePreview('+JSON.stringify(k)+')'),frames[k])}
 assert.equal(r('pipePreview("tamedog")'),frames['tamedog-invert']);
-tap('a');assert.match(el('overlay').innerHTML,/EQUIPPED_ollie/);tap('b');assert.equal(r('state.phase'),'ride');
+tap('a');assert.match(el('overlay').innerHTML,/TRICK PICKER/);assert.match(r('pipePreview("ollie")'),/EQUIPPED_ollie/);tap('b');assert.equal(r('state.phase'),'ride');
 r('render()');assert.ok(drawn.includes(frames.downhill));
 r('state.crash=1;render()');assert.ok(drawn.includes(frames.wipeout));
 r('state.crash=0;state.slideUntil=2;render()');assert.ok(drawn.includes(frames.penguinslide));

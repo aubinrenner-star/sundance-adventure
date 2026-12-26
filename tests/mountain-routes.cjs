@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const trained={version:8,learned:['ollie','nollie','nosepress','tailpress'],slots:['ollie','nollie','nosepress','tailpress']};
+const trained={version:8,learned:['ollie','front180','nosepress','tailpress'],slots:['ollie','front180','nosepress','tailpress']};
 let t=1000,events=[],listener={};const ctx2=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 const elements=new Map(),el=id=>{if(!elements.has(id))elements.set(id,{style:{},getContext:()=>ctx2,querySelectorAll:()=>[],querySelector:()=>null,classList:{add(){},remove(){},toggle(){}}});return elements.get(id)};
 const parent={postMessage:(m,origin)=>{assert.equal(origin,'https://example.test');events.push(JSON.parse(JSON.stringify(m)))}};
@@ -56,8 +56,8 @@ for(const [key,route] of Object.entries(defs)){
   for(let i=0;i<path.length;i++){
    assert.equal(run('segment.id'),path[i]);
    for(let j=0;j<run('FEATURES.length');j++){
-    const move=['ollie','nollie','nosepress','tailpress'][count++%4];
-    run('run.speed=48;enterFeature(FEATURES['+j+'],0);index=pickerSlots().indexOf('+JSON.stringify(move)+');commit(200);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())');
+    run('run.speed=48;enterFeature(FEATURES['+j+'],0)');const ok=JSON.parse(run('JSON.stringify(pickerSlots().filter(pickable))')),move=ok[count++%ok.length];if(!move)continue;
+    run('index=pickerSlots().indexOf('+JSON.stringify(move)+');commit(200);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())');
    }
    run('for(const coin of COINS)checkTerrain(coin.x,coin.y-1,coin.x,coin.y+1)');
    if(i===path.length-1){run('run.elapsed=26;finish();finish()');break;}
@@ -65,10 +65,11 @@ for(const [key,route] of Object.entries(defs)){
     run('run.x=center(segment.physicalFork.at)'+(path[i+1]===run('segment.physicalFork.left')?'-12':'+12')+';maybeFork(segment.physicalFork.at-1,segment.physicalFork.at+1,1000)');
     assert.equal(run('mode'),'ride');
    }else if(run('!!segment.fork')){
-    run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');
+    const only=run('segment.fork.options.length')===1;run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');
+    if(only){assert.equal(run('segment.id'),path[i+1],'one way on rides straight through');continue}
     assert.equal(run('mode'),'fork');
     const opts=path[i]&&route.segments.find(s=>s.id===path[i]).fork?.options;
-    if(opts){assert.deepEqual(JSON.parse(run('JSON.stringify(forkChoice.options)')),opts);for(const o of opts){assert.ok(el('ui').innerHTML.includes(o.label.replace(/&/g,'&amp;')),'missing displayed option '+o.label);assert.ok(o.hike?el('ui').innerHTML.includes('aria-label="Hike"'):el('ui').innerHTML.includes('difficulty-'+o.difficulty+'.png'),'missing difficulty '+o.label)}}
+    if(opts){assert.deepEqual(JSON.parse(run('JSON.stringify(forkChoice.options)')),[...opts].sort((a,b)=>['left','straight','right'].indexOf(a.direction)-['left','straight','right'].indexOf(b.direction)));for(const o of opts){assert.ok(el('ui').innerHTML.includes(o.label.replace(/&/g,'&amp;')),'missing displayed option '+o.label);assert.ok(o.hike?el('ui').innerHTML.includes('aria-label="Hike"'):el('ui').innerHTML.includes('difficulty-'+o.difficulty+'.png'),'missing difficulty '+o.label)}}
     run('chooseFork(forkChoice.options.findIndex(o=>o.target==='+JSON.stringify(path[i+1])+'))');
    }else run('travelTo(segment.next)');
   }
@@ -98,7 +99,7 @@ for(const key of ['diamondback','bear-claw','bishops-bowl','grizzly-ridge','mand
  msg({type:'sundance-run-key',key:'b',down:true,runId:id});msg({type:'sundance-run-key',key:'b',down:false,runId:id});
  t=1000;run('last=1000');
  for(let frame=0;frame<5000&&!['finish','rescue'].includes(run('mode'));frame++){
-  if(run('mode')==='fork'){msg({type:'sundance-run-key',key:'a',down:true,runId:id});msg({type:'sundance-run-key',key:'a',down:false,runId:id});}
+  if(run('mode')==='fork'){t+=300;msg({type:'sundance-run-key',key:'left',down:true,runId:id});msg({type:'sundance-run-key',key:'left',down:false,runId:id});}
   if(run('mode')==='ride')run(`{held.clear();let desired=center(run.y+20),h=HAZARDS.find(v=>v.y-run.y>=-8&&v.y-run.y<45);
    if(h)desired=h.x<80?110:40;
    if(segment.physicalFork&&segment.physicalFork.at-run.y<40)desired=center(segment.physicalFork.at)-10;
@@ -119,8 +120,8 @@ for(const chooseHike of [false,true]){
  const id='mandan-hike-choice-'+chooseHike;setup(hikeRoute,id);
  run('travelTo("headwall-upper");travelTo("freddies");travelTo("roundup-east-upper");travelTo("roundup-east-middle");travelTo("roundup-east-lower");travelTo("roundup-east");travelTo("roundup-east-return")');
  run('run.trickScore=320;run.coins=2;run.elapsed=40;maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');
- assert.equal(run('mode'),'fork');assert.equal(run('forkChoice.limit'),null);assert.match(el('ui').innerHTML,/Mandan Hike/);assert.match(el('ui').innerHTML,/aria-label="Hike"/);
- run('updateFork(9000)');assert.equal(run('mode'),'fork');assert.equal(run('forkChoice.options[index].target'),'roundup-upper');
+ assert.equal(run('mode'),'fork');assert.equal(run('forkChoice.limit'),undefined);assert.match(el('ui').innerHTML,/Mandan Hike/);assert.match(el('ui').innerHTML,/aria-label="Hike"/);
+ t+=9000;run('loop('+t+')');assert.equal(run('mode'),'fork','never decides for him');
  if(chooseHike){
   run('chooseFork(forkChoice.options.findIndex(o=>o.hike))');assert.equal(run('mode'),'finish');assert.equal(run('segment.id'),'mandan-hike-arrival');
   assert.equal(run('FEATURES.length+HAZARDS.length+COINS.length'),0);
@@ -128,7 +129,7 @@ for(const chooseHike of [false,true]){
   const result=events.find(e=>e.type==='sundance-run-complete'&&e.runId===id).result;
   assert.equal(result.stats.terminalId,'mandan-hike-arrival');assert.equal(result.coins,2);assert.equal(result.stats.elapsed,40);
   assert.ok(!result.stats.trailMarks.includes('mandan-hike-arrival'));run('finish()');assert.equal(events.filter(e=>e.type==='sundance-run-complete'&&e.runId===id).length,1);
- }else{run('press("b")');assert.equal(run('mode'),'ride');assert.equal(run('segment.id'),'roundup-upper');assert.ok(!events.some(e=>e.type==='sundance-run-complete'&&e.runId===id));}
+ }else{run('press("b")');assert.equal(run('mode'),'fork','B picks nothing');run('press('+JSON.stringify(run('forkChoice.options.findIndex(o=>!o.hike)')?'right':'left')+')');assert.equal(run('segment.id'),'roundup-upper');assert.ok(!events.some(e=>e.type==='sundance-run-complete'&&e.runId===id));}
 }
 console.log('PASS untimed Mandan Hike route choice; no automatic selection, no downhill hike or duplicate payout, Roundup default preserved');
 
@@ -141,11 +142,11 @@ for(const visited of [false,true]){
  assert.equal(run('paused'),false);assert.equal(run('mode'),'fork');assert.equal(run('run.y'),upper.parkEntry);assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,0);
  assert.deepEqual(JSON.parse(run('JSON.stringify(forkChoice.options.map(o=>o.label))')),['Maverick','Terrain Park']);
  assert.match(el('ui').innerHTML,/difficulty-blue.png/);assert.match(el('ui').innerHTML,/park-kicker.png/);
- t=2000;run('loop(2000)');assert.equal(run('mode'),'fork','standard 1.8s fork still available halfway through');assert.equal(run('forkChoice.limit'),1800);
+ t=2000;run('loop(2000)');assert.equal(run('mode'),'fork');
  if(!visited){
-  t=2850;run('loop(2850)');assert.equal(run('mode'),'ride');assert.equal(run('paused'),false);assert.ok(run('run.y')>upper.parkEntry);assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,0);
+  t=9000;run('loop(9000)');assert.equal(run('mode'),'fork','waits for him');run('press("left")');t=9050;run('loop(9050)');assert.equal(run('mode'),'ride');assert.equal(run('paused'),false);assert.ok(run('run.y')>upper.parkEntry);assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,0);
  }else{
-  run('press("down");press("a")');assert.equal(run('mode'),'park-approach');assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,0);
+  run('press("right")');assert.equal(run('mode'),'park-approach');assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,0);
   const priorX=run('run.x');for(let n=0;n<15;n++){t+=50;run('loop('+t+')')}assert.ok(run('run.x')>priorX);assert.equal(run('paused'),false);assert.equal(run('mode'),'park-approach');
   // Menu pause during the short approach freezes motion, then resumes it.
   const y=run('run.y');run('pauseRun(true,3000);loop(3500)');assert.equal(run('run.y'),y);run('pauseRun(false,3500)');t=3500;
@@ -169,6 +170,6 @@ for(const bypass of [false,true]){
  msg({type:'sundance-run-init',route,runId:id,progress:trained,health:5,parkBypass:bypass});run('start();run.y=segment.parkEntry+3;run.x=center(run.y);last=950;loop(1000)');
  assert.equal(run('mode'),bypass?'ride':'fork');assert.equal(run('paused'),false);
  assert.equal(events.filter(e=>e.runId===id&&e.type==='sundance-maverick-park').length,0);
- if(!bypass){run('press("b")');assert.equal(run('mode'),'ride');assert.equal(run('segment.id'),'maverick-middle');assert.equal(run('maybeParkEntry(110,130,1100)'),false)}
+ if(!bypass){t+=300;run('press("b")');assert.equal(run('mode'),'fork');run('press("left")');assert.equal(run('mode'),'ride');assert.equal(run('segment.id'),'maverick-middle');assert.equal(run('maybeParkEntry(110,130,1100)'),false)}
 }
 console.log('PASS Sunnyside-to-Maverick merged entrance after threshold and no repeated prompt on legacy park exit');

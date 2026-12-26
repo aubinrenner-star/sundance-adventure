@@ -22,12 +22,12 @@ let q=boot();
 assert.match(q.el('ui').innerHTML,/Locked slot/);
 assert.match(q.el('hint').textContent,/B Ride/);
 for(const i of [0,0,3,3,1,1,2,2]){
- q.tap(i);assert.equal(q.r('mode'),'set');assert.equal(q.r('index'),i);
- assert.match(q.el('ui').innerHTML,/Explore to unlock tricks/);assert.equal(q.events.filter(e=>e.type==='sundance-run-start').length,0)
+ q.tap(i);assert.equal(q.r('mode'),'library');assert.equal(q.r('slot'),i);q.key('a');assert.equal(q.r('mode'),'library','a locked trick cannot be assigned');
+ assert.match(q.el('ui').innerHTML,/Explore to unlock tricks/);assert.equal(q.events.filter(e=>e.type==='sundance-run-start').length,0);q.key('b');assert.equal(q.r('mode'),'set')
 }
 q.key('b');assert.equal(q.r('mode'),'ride');assert.equal(q.events.filter(e=>e.type==='sundance-run-start').length,1);
 q=boot(['ollie']);
-q.tap(1);q.tap(1);assert.equal(q.r('mode'),'set');assert.equal(q.r('index'),1);q.key('a');assert.equal(q.r('mode'),'library');assert.match(q.el('ui').innerHTML,/LOCKED/);q.key('b');
-q.tap(0);q.tap(0);assert.equal(q.r('mode'),'library');q.key('b');assert.equal(q.r('mode'),'set');q.key('b');assert.equal(q.r('mode'),'ride');
+q.tap(1);assert.equal(q.r('slot'),1);assert.equal(q.r('mode'),'library');assert.match(q.el('ui').innerHTML,/LOCKED/);q.key('b');
+q.tap(0);assert.equal(q.r('mode'),'library');q.key('b');assert.equal(q.r('mode'),'set');q.key('b');assert.equal(q.r('mode'),'ride');
 q=boot([], {sport:'ski'});q.key('a');assert.equal(q.r('mode'),'ride');
 console.log('PASS actual locked-row click handlers: selected/repeated/other rows never start; B deliberately rides; equipped rows and ski start preserved.');

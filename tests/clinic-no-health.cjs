@@ -10,7 +10,7 @@ function boot(file,extra={}){
 }
 const n=(arr,id)=>arr.filter(x=>x===id).length;
 
-for(const move of ['ollie','nollie','tailpress']){
+for(const move of ['ollie','front180','tailpress']){
  const d=boot('dist/downhill/game.js');d.r('initialize({runId:"clinic",clinicMove:'+JSON.stringify(move)+',route:{id:"clinic",name:"Clinic",segments:[{id:"clinic",name:"Clinic",length:385,centerline:[{x:80,y:0},{x:80,y:385}],features:[{id:"j",y:95,kind:"jump",offset:0,width:60}]}]},progress:{version:8,learned:[],slots:[]},health:3})');
  assert.equal(d.r('heartHUD()'),'');d.r('start()');for(let i=0;i<8;i++)d.r('run.crash=0;wipeout("rock")');assert.equal(d.r('health'),3);assert.notEqual(d.r('mode'),'rescue');
 }

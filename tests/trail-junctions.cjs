@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const trained={version:8,learned:['ollie','nollie','nosepress','tailpress'],slots:['ollie','nollie','nosepress','tailpress']};
+const trained={version:8,learned:['ollie','front180','nosepress','tailpress'],slots:['ollie','front180','nosepress','tailpress']};
 let t=1000,events=[],listener={};const ctx2=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 const elements=new Map(),el=id=>{if(!elements.has(id))elements.set(id,{style:{},getContext:()=>ctx2,querySelectorAll:()=>[],querySelector:()=>null,classList:{add(){},remove(){},toggle(){}}});return elements.get(id)};
 const parent={postMessage:(m,origin)=>{assert.equal(origin,'https://example.test');events.push(JSON.parse(JSON.stringify(m)))}};
@@ -38,9 +38,9 @@ for(const target of ['amys-ridge-middle','no-excuse']){
  setup(defs['amys-ridge'],'amy-explicit-'+target);
  assert.equal(run("segment.id"),'amys-ridge');
  run('maybeFork(0,segment.fork.at,1000)');
- assert.equal(run('mode'),'fork');assert.equal(run('forkChoice.limit'),null);
+ assert.equal(run('mode'),'fork');assert.equal(run('forkChoice.limit'),undefined,'no countdown');
  assert.deepEqual(JSON.parse(run('JSON.stringify(forkChoice.options.map(o=>o.label))')),['Amy’s Ridge','No Excuse']);
- run('updateFork(61000)');assert.equal(run('mode'),'fork');
+ t=62000;run('loop(62000)');assert.equal(run('mode'),'fork');
  run('chooseFork(forkChoice.options.findIndex(o=>o.target==='+JSON.stringify(target)+'))');
  assert.equal(run('segment.id'),target);
 }
@@ -60,14 +60,13 @@ for(const [key,route] of Object.entries(defs)){
    let seg=run('segment.id'),idx=path.indexOf(seg),next=path[idx+1];
    // The park choice is an internal fork. Decline on the original slope;
    // unlike a true named junction this does not change segment or visit history.
-   if(run('mode==="fork"&&forkChoice.parkJunction')){msg({type:'sundance-run-key',key:'b',down:true,runId:id});msg({type:'sundance-run-key',key:'b',down:false,runId:id});assert.equal(run('mode'),'ride');}
+   if(run('mode==="fork"&&forkChoice.parkJunction')){t+=300;msg({type:'sundance-run-key',key:'left',down:true,runId:id});msg({type:'sundance-run-key',key:'left',down:false,runId:id});assert.equal(run('mode'),'ride');}
    if(run('mode')==='fork'){
-    if(seg==='amys-ridge'){assert.equal(run('forkChoice.limit'),null,'Amy’s Ridge / No Excuse waits for explicit A confirmation');assert.deepEqual(JSON.parse(run('JSON.stringify(forkChoice.options.map(o=>o.label))')),['Amy’s Ridge','No Excuse']);}
+    if(seg==='amys-ridge'){assert.equal(run('forkChoice.limit'),undefined,'Amy’s Ridge / No Excuse waits for explicit A confirmation');assert.deepEqual(JSON.parse(run('JSON.stringify(forkChoice.options.map(o=>o.label))')),['Amy’s Ridge','No Excuse']);}
     let i=run('forkChoice.options.findIndex(o=>o.target==='+JSON.stringify(next)+')');
-    if(required.has(seg+' -> '+next)){assert.equal(run('forkChoice.options.length'),1);assert.equal(run('forkChoice.limit'),null);assert.match(el('ui').innerHTML,/CONTINUE TRAIL/);assert.ok(el('ui').innerHTML.includes('difficulty-'+authored.get(next).difficulty+'.png'));assert.equal(run('forkChoice.options[0].label'),authored.get(next).name);prompted.add(seg+' -> '+next);}
+    assert.ok(run('forkChoice.options.length')>1,'one way on never stops the ride: '+seg);
     if(i<0){failures.push([id,'fork path not expected',seg,next]);break;}
-    let k=0;while(run('index')!==i&&k++<4){msg({type:'sundance-run-key',key:'down',down:true,runId:id});msg({type:'sundance-run-key',key:'down',down:false,runId:id});}
-    msg({type:'sundance-run-key',key:'a',down:true,runId:id});msg({type:'sundance-run-key',key:'a',down:false,runId:id});
+    const n=run('forkChoice.options.length'),arrow=(n===3?['left','down','right']:['left','right'])[i];t+=300;msg({type:'sundance-run-key',key:arrow,down:true,runId:id});msg({type:'sundance-run-key',key:arrow,down:false,runId:id});
    }
    if(run('mode')==='ride')run(`{held.clear();let desired=center(run.y+20),h=HAZARDS.find(v=>v.y-run.y>=-8&&v.y-run.y<45);
     if(h)desired=h.x<80?110:40;
@@ -75,7 +74,7 @@ for(const [key,route] of Object.entries(defs)){
     if(trailPace()<1)held.add('down');let delta=desired-run.x,stopDistance=Math.abs(run.vx)**2/700;
     if(Math.abs(delta)>Math.max(2,stopDistance))held.add(delta>0?'right':'left');}`);
    t+=50;run('loop('+t+')');
-   let now=run('segment.id');if(now!==last){notices.set(last+' -> '+now,run('run.message'));last=now;}
+   let now=run('segment.id');if(now!==last){if(required.has(last+' -> '+now)){assert.ok(run('run.message').includes(authored.get(now).name),'names the new trail');prompted.add(last+' -> '+now)}notices.set(last+' -> '+now,run('run.message'));last=now;}
   }
   let result=events.find(e=>e.type==='sundance-run-complete'&&e.runId===id)?.result;
   if(!result||result.stats.visited.join(',')!==path.join(','))failures.push([id,run('mode'),result?.stats.visited,path]);else success++;

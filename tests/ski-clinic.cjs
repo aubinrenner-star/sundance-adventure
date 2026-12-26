@@ -23,7 +23,7 @@ assert.equal(JSON.stringify(p.slots),'["ollie",null,null,null]');assert.deepEqua
 globalThis.SundanceSkiTricks=T;
 const Park=require('../dist/terrain-park/park-engine.js');
 assert.deepEqual(Park.SKI.map(t=>t.id),ids);
-const s=Park.create(1,[]);s.ski=true;s.available=Park.SKI.slice();Park.prepare(s);assert.deepEqual([...s.slots].sort(),[...ids].sort());
+const s=Park.create(1,[]);s.ski=true;s.available=Park.SKI.slice();Park.prepare(s);assert.deepEqual(s.slots,[...ids,null],'fixed arrows, ↓ empty');
 Park.openLibrary(s);assert.equal(s.mode,'prepare','board library stays closed on skis');Park.start(s);assert.ok(s.run);
 // Pipeline: same three tricks are valid and score.
 const Pipe=require('../dist/pipeline/engine.js');

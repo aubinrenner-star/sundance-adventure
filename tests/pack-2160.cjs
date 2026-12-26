@@ -13,7 +13,7 @@ console.log('PASS avalanche pack last-heart save and bigger 2160 jump');
 // Exercise actual missed-jump paths instead of only string markers.
 const P=require('../dist/pipeline/engine.js'),K=require('../dist/terrain-park/park-engine.js');
 const tap=(E,s,k)=>{E.input(s,k,true);E.input(s,k,false)};
-const pipe=P.create(['ollie','nollie','nosepress','tailpress'],10);P.configureScoring(pipe,{gear:{pack:true}});P.start(pipe);pipe.health=1;
+const pipe=P.create(['ollie','front180','nosepress','tailpress'],10);P.configureScoring(pipe,{gear:{pack:true}});P.start(pipe);pipe.health=1;
 function missPipe(){pipe.crash=0;pipe.x=.81;pipe.speed=50;pipe.armed=true;P.input(pipe,'right',true);for(let i=0;i<80&&!pipe.air;i++)P.tick(pipe,.01);P.input(pipe,'right',false);assert(pipe.air);for(let i=0;i<500&&pipe.air;i++)P.tick(pipe,.01)}
 missPipe();assert.equal(pipe.health,1);assert.equal(pipe.packSave,false);assert.equal(pipe.packUsed,true);missPipe();assert.equal(pipe.health,0);assert.equal(pipe.phase,'rescue');
 const parkRun=K.create();K.configureScoring(parkRun,{pack:true});K.chooseLine(parkRun,0);tap(K,parkRun,'a');tap(K,parkRun,'b');parkRun.run.health=1;

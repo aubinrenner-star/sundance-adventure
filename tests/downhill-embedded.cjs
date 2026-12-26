@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const trained={version:8,learned:['ollie','nollie','nosepress','tailpress'],slots:['ollie','nollie','nosepress','tailpress']};
+const trained={version:8,learned:['ollie','front180','nosepress','tailpress'],slots:['ollie','front180','nosepress','tailpress']};
 let t=1000,events=[],listener={};const ctx2=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 const elements=new Map(),el=id=>{if(!elements.has(id))elements.set(id,{style:{},getContext:()=>ctx2,querySelectorAll:()=>[],querySelector:()=>null,classList:{add(){},remove(){},toggle(){}}});return elements.get(id)};
 const parent={postMessage:(m,origin)=>{assert.equal(origin,'https://example.test');events.push(JSON.parse(JSON.stringify(m)))}};
@@ -8,11 +8,11 @@ vm.runInContext(fs.readFileSync('dist/downhill/game.js','utf8'),c);const run=s=>
 assert.equal(events[0].type,'sundance-run-ready');
 const msg=(m,origin='https://example.test',source=parent)=>listener.message({origin,source,data:m});
 msg({type:'sundance-run-init',runId:'bad',route:{}},'https://evil.test');assert.equal(run('initialized'),false);
-msg({type:'sundance-run-init',runId:'r1',route:{id:'verified-run',name:'Verified Run',difficulty:'green'},progress:{slots:['nollie','ollie','nosepress','tailpress'],landings:{ollie:2},sunAwards:{'verified-run':true}},equipment:{board:true,pants:true},woozy:false});
+msg({type:'sundance-run-init',runId:'r1',route:{id:'verified-run',name:'Verified Run',difficulty:'green'},progress:{slots:['front180','ollie','nosepress','tailpress'],landings:{ollie:2},sunAwards:{'verified-run':true}},equipment:{board:true,pants:true},woozy:false});
 run("initCrewRiders(['cam','rob','caleb','tom','aubin','ollie','rj','rob','bogus']);for(const im of Object.values(crewRiderArt)){im.complete=true;im.naturalWidth=20;im.naturalHeight=30}");
 assert.equal(run('crewRiders.length'),7);
 assert.equal(run('initialized'),true);assert.equal(run('runId'),'r1');assert.equal(run('course.preview'),true);assert.equal(run('state.landings.ollie'),2);assert.equal(run('eq.board'),true);
-assert.match(el('ui').innerHTML,/Verified Run/);msg({type:'sundance-run-key',key:'b',down:true,runId:'r1'});msg({type:'sundance-run-key',key:'b',down:false,runId:'r1'});assert.equal(run('mode'),'ride');
+assert.match(el('ui').innerHTML,/TRICK PICKER/);msg({type:'sundance-run-key',key:'b',down:true,runId:'r1'});msg({type:'sundance-run-key',key:'b',down:false,runId:'r1'});assert.equal(run('mode'),'ride');
 let crewDraws=[];ctx2.drawImage=im=>crewDraws.push(im.src);run('drawCrewRiders(run.y)');assert.equal(crewDraws.filter(x=>x&&x.startsWith('assets/')).length,7);assert.ok(crewDraws.some(x=>x?.endsWith('aubin-ride.png')));assert.ok(crewDraws.some(x=>x?.endsWith('rj-ride.png')));assert.ok(crewDraws.some(x=>x?.endsWith('finale/ollie-ride.png')));ctx2.drawImage=()=>{};
 run('run.x=center(155);run.y=140;checkFeature(140,151,1000)');assert.equal(run('mode'),'air');
 run('index=pickerSlots().indexOf("ollie");commit(1600);landTrick(jump.at+performDuration()*.79);updateChoice(jump.at+performDuration())');assert.equal(run('state.landings.ollie'),3);assert.equal(run('run.score'),42);
@@ -33,21 +33,21 @@ function setup(){run('initialized=false;exitSent=false;run=null;mode="set";held.
 setup();
 run('run.trickScore=120;run.elapsed=25;run.score=120;checkTerrain(80,0,80,10);maybeFork(90,97,1000)');
 assert.equal(run('mode'),'fork');assert.match(el('ui').innerHTML,/Left branch/);assert.match(el('ui').innerHTML,/Right branch/);
-assert.ok(el('ui').innerHTML.includes('↘'));assert.ok(el('ui').innerHTML.includes('↙'));
+assert.ok(el('ui').innerHTML.includes('→'));assert.ok(el('ui').innerHTML.includes('←'));
 run('chooseFork(1)');assert.equal(run('segment.id'),'right');assert.equal(run('run.score'),120);assert.equal(run('run.elapsed'),25);assert.equal(run('run.coins'),1);assert.equal(run('run.y'),0);assert.equal(run('run.routeNames.join(",")'),'Upper,Right branch');
 run('checkTerrain(80,0,80,10);run.y=89;run.speed=32;last=0;loop(50)');
-assert.equal(run('segment.id'),'right');assert.equal(run('mode'),'fork');assert.match(el('ui').innerHTML,/CONTINUE TRAIL/);assert.match(el('ui').innerHTML,/Lower/);assert.equal(run('forkChoice.limit'),null);const beforeElapsed=run('run.elapsed');run('last=50;loop(100)');assert.equal(run('run.elapsed'),beforeElapsed);run('press("a")');assert.equal(run('segment.id'),'merge');assert.equal(run('mode'),'ride');assert.equal(run('run.coins'),2);
+assert.equal(run('segment.id'),'merge','one way on never stops the ride');assert.equal(run('mode'),'ride');assert.match(run('run.message'),/Lower/);assert.equal(run('run.coins'),2);
 run('checkTerrain(80,0,80,10);run.y=79;run.speed=32;run.trickScore=300;last=50;loop(100);finish()');
 assert.equal(run('mode'),'finish');assert.equal(run('run.coins'),3);complete=events.filter(e=>e.type==='sundance-run-complete'&&e.runId==='r2');assert.equal(complete.length,1);assert.equal(complete[0].result.sunEligible,true);assert.equal(complete[0].result.stats.visited.join(','),'upper,right,merge');
 setup();t=500;run('maybeFork(90,97,500)');msg({type:'sundance-run-pause',paused:true});assert.equal(run('paused'),true);
 t=5500;run('loop(5500)');assert.equal(run('mode'),'fork');assert.equal(run('run.elapsed'),0);
 msg({type:'sundance-run-pause',paused:false});assert.equal(run('paused'),false);
-run('updateFork(6500)');assert.equal(run('mode'),'fork');run('updateFork(7301)');assert.equal(run('segment.id'),'left');assert.equal(run('mode'),'ride');
+t=90000;run('loop(90000)');assert.equal(run('mode'),'fork','waits for him');run('press("left")');assert.equal(run('segment.id'),'left');assert.equal(run('mode'),'ride');
 
 // Repetition and speed scoring unchanged from Lab 07.
 run('initialized=false;exitSent=false;run=null;mode="set"');msg({type:'sundance-run-init',runId:'r3',route:{id:'test',name:'Fixture'},progress:trained});run('start()');
-for(let i=0;i<6;i++)run("mode='air';jump={feature:FEATURES["+i+"],opened:0,peak:12};index=pickerSlots().indexOf('nollie');commit(100);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())");
-run('run.elapsed=20;finish()');assert.equal(run('run.trickScore'),182);assert.equal(run('run.speedScore'),60);assert.equal(run('run.score'),242);assert.equal(run('run.sunEarned'),0);
+for(let i=0;i<6;i++)run("mode='air';jump={feature:FEATURES["+i+"],opened:0,peak:12};index=pickerSlots().indexOf('ollie');commit(100);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())");
+run('run.elapsed=20;finish()');assert.equal(run("run.trickScore"),160);assert.equal(run('run.speedScore'),60);assert.equal(run("run.score"),220);assert.equal(run('run.sunEarned'),0);
 assert.ok(!fs.readFileSync('dist/downhill/game.js','utf8').includes('localStorage'));
 assert.ok(fs.readFileSync('dist/downhill/index.html','utf8').includes('width="320" height="288"'));
 console.log('PASS parent bridge, origin guard, timed fork/timeout, signed merge, preservation/deduplication, six-move anti-spam scoring, one-time Sun Dollar, native canvas');
@@ -66,12 +66,12 @@ if(fs.existsSync('dist/assets/trail-routes-v35.js')){
   while(run("mode==='ride'")){
    let len=run('FEATURES.length');
    for(let i=0;i<len;i++){
-    const id=['ollie','nollie','nosepress','tailpress'][count%4];
-    run('run.crash=0;run.speed=48;enterFeature(FEATURES['+i+'],0);index=pickerSlots().indexOf('+JSON.stringify(id)+');commit(500);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())');count++;
+    run('run.crash=0;run.speed=48;enterFeature(FEATURES['+i+'],0)');const ok=JSON.parse(run('JSON.stringify(pickerSlots().filter(pickable))')),id=ok[count%ok.length];
+    run('index=pickerSlots().indexOf('+JSON.stringify(id)+');commit(500);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())');count++;
    }
    if(run('segment.fork!==null')){
-    run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');assert.equal(run('mode'),'fork');
-    if(run('forkChoice.options.length')===1){assert.equal(run('forkChoice.limit'),null);run('press("a")')}else{run('chooseFork('+branch+')');assert.equal(run('segment.id'),branch===0?'stampede-main':'center-aisle')}
+    const single=run('segment.fork.options.length')===1;run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');assert.equal(run('mode'),single?'ride':'fork');
+    if(!single){run('chooseFork('+branch+')');assert.equal(run('segment.id'),branch===0?'stampede-main':'center-aisle')}
    }else if(run('segment.next!==null'))run('travelTo(segment.next)');else run('run.elapsed=29;finish()');
   }
   assert.equal(count,branch===0?9:8);assert.equal(run('mode'),'finish');assert.ok(run('run.score>=360'));assert.equal(run('run.sunEarned'),1);
@@ -84,13 +84,13 @@ if(fs.existsSync('dist/assets/trail-routes-v35.js')){
 // Each picker selection must display its own action asset, regardless of held
 // steering or shifted rank, and every collision / missed trick shows OOF locally.
 const crypto=require('node:crypto');
-const trickIds=['ollie','nollie','nosepress','tailpress'];
+const trickIds=['ollie','front180','nosepress','tailpress'];
 assert.equal(new Set(trickIds.map(id=>crypto.createHash('sha256').update(fs.readFileSync('dist/downhill/assets/'+id+'.png')).digest('hex'))).size,4);
 for(const id of trickIds){
  setup();
- run('enterFeature({y:55,kind:"jump",width:20,offset:0},1000);index=pickerSlots().indexOf('+JSON.stringify(id)+');commit(1200);held.add("down")');
+ run('enterFeature({y:55,kind:"'+(id.endsWith('press')?'rail':'jump')+'",width:20,offset:0},1000);index=pickerSlots().indexOf('+JSON.stringify(id)+');commit(1200);held.add("down")');
  assert.equal(run('riderPose()'),id);
- assert.equal(run('actionFrames['+JSON.stringify(id)+'].src'),'downhill/assets/'+id+'.png');
+ assert.equal(run('(actionFrames['+JSON.stringify(id)+']||spinFrames['+JSON.stringify(id)+']).src'),'downhill/assets/'+id+'.png');
 }
 setup();run('wipeout("tree")');assert.equal(run('riderPose()'),'wipeout');
 setup();run('enterFeature({y:55,kind:"jump",width:20,offset:0},1000);index=pickerSlots().indexOf("tailpress");commit(9000)');assert.equal(run('riderPose()'),'wipeout');
@@ -140,16 +140,16 @@ for(let branch=0;branch<2;branch++){
  while(run("mode==='ride'")){
   const current=run('segment.id'),features=run('FEATURES.length');
   for(let i=0;i<features;i++){
-   const id=['ollie','nollie','nosepress','tailpress'][n++%4];
+   const id=['ollie','front180','nosepress','tailpress'][n++%4];
    run('run.crash=0;run.speed=48;enterFeature(FEATURES['+i+'],0);index=pickerSlots().indexOf('+JSON.stringify(id)+');commit(400);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())');
   }
   if(run('segment.fork!==null')){
+   const before=run('run.score'),only=run('segment.fork.options.length')===1&&run('segment.fork.options[0].target');
    run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');
-   assert.equal(run('mode'),'fork');const before=run('run.score');
+   assert.equal(run('mode'),only?'ride':'fork');
    if(current==='outlaw-trail'){
-    assert.equal(run('forkChoice.options.length'),1);assert.equal(run('forkChoice.limit'),null);assert.match(el('ui').innerHTML,/CONTINUE TRAIL/);
-    run('updateFork(10000)');assert.equal(run('mode'),'fork');run('press("a")');assert.equal(run('segment.id'),'stampede-merge');
-   }else if(run('forkChoice.options.length')===1){assert.equal(run('forkChoice.limit'),null);run('press("a")')}else{assert.equal(run('forkChoice.options.length'),2);run('chooseFork('+branch+')')}
+    assert.equal(run('segment.id'),'stampede-merge');
+   }else if(only)assert.equal(run('segment.id'),only);else{assert.equal(run('forkChoice.options.length'),2);run('chooseFork('+branch+')')}
    assert.equal(run('run.score'),before);
   }else if(run('segment.next!==null'))run('travelTo(segment.next)');
   else run('run.elapsed=29;finish()');
@@ -243,10 +243,10 @@ for(let branch=0;branch<2;branch++){
   let seg=run('segment.id'),features=run('FEATURES.length');
   run('for(const coin of COINS)checkTerrain(coin.x,coin.y-1,coin.x,coin.y+1)');
   for(let i=0;i<features;i++){
-   const move=['ollie','nollie','nosepress','tailpress'][n++%4];
-   run('run.crash=0;run.speed=48;enterFeature(FEATURES['+i+'],0);index=pickerSlots().indexOf('+JSON.stringify(move)+');commit(400);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())');
+   run('run.crash=0;run.speed=48;enterFeature(FEATURES['+i+'],0)');const ok=JSON.parse(run('JSON.stringify(pickerSlots().filter(pickable))')),move=ok[n++%ok.length];
+   run('index=pickerSlots().indexOf('+JSON.stringify(move)+');commit(400);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())');
   }
-  if(run('segment.fork!==null')){run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');assert.equal(run('mode'),'fork');if(seg==='navajo-cat-track'){assert.equal(run('forkChoice.limit'),null);assert.match(el('hint').textContent,/Continue to Outlaw Trail/);run('press("a")');assert.equal(run('segment.id'),'outlaw-upper')}else if(seg==='outlaw-trail'){run('press("a")');assert.equal(run('segment.id'),'stampede-merge')}else if(run('forkChoice.options.length')===1){assert.equal(run('forkChoice.limit'),null);run('press("a")')}else run('chooseFork('+branch+')')}
+  if(run('segment.fork!==null')){const only=run('segment.fork.options.length')===1&&run('segment.fork.options[0].target');run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');if(only){assert.equal(run('mode'),'ride');assert.equal(run('segment.id'),only);if(seg==='navajo-cat-track')assert.equal(only,'outlaw-upper');if(seg==='outlaw-trail')assert.equal(only,'stampede-merge')}else{assert.equal(run('mode'),'fork');run('chooseFork('+branch+')')}}
   else if(run('segment.next!==null'))run('travelTo(segment.next)');
   else run('run.elapsed=58;finish()');
  }
@@ -293,7 +293,7 @@ navajoRun('raf-ski-return','ski');msg({type:'sundance-run-key',key:'a',down:true
 t=1000;run('last=1000');
 for(let frame=0;frame<2600&&run('mode')!=='finish'&&run('mode')!=='rescue';frame++){
  const modeNow=run('mode');
- if(modeNow==='fork'){msg({type:'sundance-run-key',key:'a',down:true,runId:'raf-ski-return'});msg({type:'sundance-run-key',key:'a',down:false,runId:'raf-ski-return'});}
+ if(modeNow==='fork'){t+=300;msg({type:'sundance-run-key',key:'left',down:true,runId:'raf-ski-return'});msg({type:'sundance-run-key',key:'left',down:false,runId:'raf-ski-return'});}
  // An autopilot uses the same held steering state as the D-pad; unlike the
  // other graph tests it never mutates rider coordinates or completes a segment.
  if(run('mode')==='ride')run(`{held.clear();
@@ -361,7 +361,7 @@ function landingSetup(id='ollie',difficulty='green',clinic=false){
 }
 const padTap=(key)=>{msg({type:'sundance-run-key',runId:'timed-landing',key,down:true});msg({type:'sundance-run-key',runId:'timed-landing',key,down:false})};
 const landingClock=(fraction)=>{t=run('jump.at+performDuration()*'+fraction);run('updateChoice('+t+')')};
-for(const id of ['ollie','nollie','nosepress','tailpress','indy','front180','tripod','penguinslide','tamedog','back360']){
+for(const id of ['ollie','nosepress','tailpress','indy','front180','tripod','penguinslide','tamedog','back360']){
  landingSetup(id);padTap('a');assert.equal(run('jump.clean'),false);assert.equal(run('run.trickScore'),0);assert.match(el('ui').innerHTML,/B in green/);
  const middle=run('(landingBounds()[0]+landingBounds()[1])/2');
  landingClock(middle);assert.equal(el('tameDogLabel').textContent,'B · LAND NOW');padTap('b');
@@ -383,12 +383,12 @@ for(const which of ['no B','early','late']){
 }
 landingSetup();padTap('b');assert.equal(run('mode'),'ride');assert.equal(run('run.attempts'),0);assert.equal(run('health'),5);
 landingSetup();t=4000;run('updateChoice(4000)');assert.equal(run('mode'),'ride');assert.equal(run('run.attempts'),0);assert.equal(run('health'),5);
-const clinicWidths={};for(const id of ['ollie','nollie','tailpress']){
+const clinicWidths={};for(const id of ['ollie','front180','tailpress']){
  landingSetup(id,'green',true);padTap('a');clinicWidths[id]=run('(landingBounds()[1]-landingBounds()[0])*performDuration()');assert.ok(clinicWidths[id]>=300&&clinicWidths[id]<=500);
  // Holding B from the start of the animation must not count as a timed tap.
  msg({type:'sundance-run-key',runId:'timed-landing',key:'b',down:true});assert.equal(run('mode'),'ride');assert.equal(run('health'),5);assert.equal(run('run.landCounts.'+id),undefined);msg({type:'sundance-run-key',runId:'timed-landing',key:'b',down:false});
  landingSetup(id,'green',true);padTap('a');landingClock(.79);padTap('b');assert.equal(run('jump.clean'),true);landingClock(1);assert.equal(run('run.landCounts.'+id),1);run('finish()');assert.match(el('ui').innerHTML,/Practice again/);assert.doesNotMatch(el('ui').innerHTML,/clinic-confetti/);
-}assert.ok(clinicWidths.ollie>clinicWidths.nollie&&clinicWidths.nollie>clinicWidths.tailpress);
+}assert.ok(clinicWidths.ollie>clinicWidths.front180&&clinicWidths.front180>clinicWidths.tailpress);
 landingSetup('ollie','green',true);padTap('a');assert.ok(run('(landingBounds()[1]-landingBounds()[0])*performDuration()')<widths.green.ollie);landingClock(1);run('finish()');assert.match(el('ui').innerHTML,/Practice again/);assert.doesNotMatch(el('ui').innerHTML,/clinic-confetti/);assert.equal(events.filter(e=>e.type==='sundance-run-complete'&&e.runId==='timed-landing').at(-1).result.clinicLandings,0);
 console.log('PASS all ten ordinary-run real D-pad/A/B trick landings, graded timing, early/late/no B failure, chooser timeout/skip harmless, clinic no premature unlock/confetti',JSON.stringify(widths));
 
