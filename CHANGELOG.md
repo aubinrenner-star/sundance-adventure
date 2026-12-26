@@ -1,3 +1,9 @@
+## Build 336 — nothing gets stuck with several quests open
+- “Hike alone” works while Ollie is on her way to burn the worm. Before, she said no over and over and the hike (and Cam’s quest) could not start. Now she goes back to Handle Tow and comes along again when Blake talks to her.
+- Riding Caleb’s trail with him counts when Blake is on skis, like every other trail.
+- If Blake leaves the Mandan hike without Cam, Cam goes back to the start of the hike instead of waiting unseen and holding up other outings.
+- Brett says Blake needs his snowboard for the group lesson. On skis the button used to do nothing.
+
 ## Build 335 — approved crew-style Blake movement and proportioned Midway directions
 - Use the approved five side poses with consistently small eyes; real gear palettes, bindings and board, native pixel rendering, mirrored stride, and front-facing up/down wiggle. Ski and partially dressed layers retain their original correct fallbacks.
 - Reduce the Midway Stampede/Outlaw sign to normal trail-sign size without moving the interaction or changing either route.
