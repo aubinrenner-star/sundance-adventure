@@ -2770,7 +2770,7 @@ function skipRun(){
  if(d.companionCam)cancelCamTrip(false);if(d.companionKelsie)exitKelsieOuting(undefined,false);
  hikeReunite(exit.spot.area);leaveDownhill();if(screen==='world')beginRunArrival(d.sport,exit.id);render();return true;
 }
-function confirmSkipRun(resume){const cost=SUNDANCE_ECONOMY.skipRunCost;if(coins<cost){say(['You need '+cost+' coins to skip to the bottom.'],[{label:'Keep riding',action:resume},{label:'Return to trail entrance',action:leaveDownhill}],false,null,resume);render();return}say(['Skip to the bottom for '+cost+' coins? You’ll also lose this run’s points, coins and finds.'],[{label:'Keep riding',action:resume},{label:'Skip to Bottom',action:skipRun}],false,null,resume);render()}
+function confirmSkipRun(resume){const cost=SUNDANCE_ECONOMY.skipRunCost;if(coins<cost){say(['You need '+cost+' coins to skip to the bottom.'],[{label:'Keep riding',action:resume},{label:'Return to trail entrance',action:leaveDownhill}],false,null,resume);render();return}say(['Skip for '+cost+' coins? Lose this run’s points, coins and finds.'],[{label:'Keep riding',action:resume},{label:'Skip to Bottom',action:skipRun}],false,null,resume);render()}
 function toggleDownhillPause(){
  const d=downhillSession;if(!d||health<=0)return;clear();
  if(d.paid){leaveDownhill();return}
