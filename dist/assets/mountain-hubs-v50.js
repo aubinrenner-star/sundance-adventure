@@ -1951,9 +1951,11 @@ const SUNDANCE_HUBS={
  SUNDANCE_HUBS.mandanHikeBase={
   name:'Roundup · Mandan Hike',w:192,h:144,paths:[[2,3,11,8]],spawn:{x:96,y:88},mapAnchor:[184,117],
   art:[{file:'mountain-v50/Draft-Mandan-Hike-56x28.png',x:68,y:32,w:56,h:28,block:[93,52,7,8]}],
-  landmarks:[{type:'mountainWalk',name:'Start Mandan Hike',x:96,y:69,to:{area:'mandan',x:120,y:88},routeSign:true}],
-  exits:[],arrivalLanes:[],arrivals:{}
+  landmarks:[{type:'mountainWalk',name:'Start Mandan Hike',x:96,y:69,to:{area:'mandan',x:120,y:88},routeSign:true},{type:'mountainTrail',route:'roundup',name:'Roundup',difficulty:'blue',x:146,y:135,routeSign:true}],
+  // There is no lift here: the way back is on down Roundup, by the sign or off the bottom edge.
+  exits:[{route:'roundup',name:'Roundup',difficulty:'blue',side:'down',x:96,y:136,reach:80,edgeTile:[7,9],type:'mountainTrail'}],arrivalLanes:[],arrivals:{}
  };
+ SUNDANCE_HUBS.mandanHikeBase.art.push({file:'mountain-v50/Draft-Roundup-56x28.png',x:118,y:110,w:56,h:28,block:[143,128,6,8]});
  const lift= SUNDANCE_HUBS.redsBase.art.find(a=>a.file.endsWith('/Reds-Liftie.png'));
  Object.assign(lift,{x:247,y:70,w:16,h:28});
 }

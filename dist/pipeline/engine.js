@@ -37,7 +37,7 @@ function takeBrettOutcome(s){const result=s.brettOutcome;s.brettOutcome=null;ret
 // A Tame Dog chosen late still gets a complete readable roll before the green zone.
 // Other moves retain exactly their original timing.
 function chooseTrick(s,q,id){if(id==='tamedog'&&s.tamedogLocked||id==='spin2160'&&q.peak<1.2)return false;
- if(id==='penguinslide'&&!s.slots.includes(id))return false;const heightBefore=currentHeight(s);q.trick=id;q.pick=false;q.chosenAt=q.t;
+ if(id==='penguinslide'&&!s.slots.includes(id)&&!q.order?.includes(id))return false;const heightBefore=currentHeight(s);q.trick=id;q.pick=false;q.chosenAt=q.t;
  if(id==='tripod'){
   // Plant on the snowy pipe lip rather than pretending to be an aerial flip.
   const center=q.t+.78;q.chosenHeight=heightBefore;q.duration=q.t+1.12;
@@ -55,7 +55,8 @@ function tameDogSpin(q){const t=clamp((q.t-q.chosenAt)/Math.max(.001,q.rollEnd-q
 function fall(s,reason){if(s.phase!=='ride'||s.crash>0)return false;s.falls++;const saved=s.packSave&&s.health<=1;if(saved){s.packSave=false;s.packUsed=true}else s.health=Math.max(0,s.health-1);s.crash=.85;s.air=null;s.v=0;s.x*=.60;s.speed=26;s.combo=0;s.flow=0;s.lastWall=0;s.edgeTime=0;feedback(s,'OOF!');cue(s,saved?'Avalanche pack saved your last heart!':reason+' · Try again!');if(s.health===0){s.phase='rescue';s.crash=0;s.held.clear();s.rescue={reason,x:s.x,distance:s.distance,time:s.time};cue(s,'Ski Patrol is on the way…')}return true}
 function launch(s,force=false){let wall=Math.sign(s.x);if(!s.armed||!wall||s.air||s.crash>0||s.speed<30||Math.abs(s.x)<.70)return false;
  const m=momentum(s),p=m.p,peak=clamp(.7+(s.speed-30)*.035,.7,2.5+.8*p);
- const eligible=s.slots.filter(id=>id!=='spin2160'||peak>=1.2);
+ const allowed=id=>(id!=='spin2160'||peak>=1.2)&&!(id==='tamedog'&&s.tamedogLocked);
+ const eligible=s.slots.filter(allowed);eligible.push(...(s.reserve||[]).filter(id=>!s.slots.includes(id)&&allowed(id)).slice(0,Math.max(0,4-eligible.length)));
  s.air={wall,t:0,duration:2.12+Math.min(.24,(s.speed-30)/150)-.70*p,pickUntil:.57-.015*p,landFrom:.66-.10*p,landTo:.99-.11*p,peak,trick:null,noTrick:eligible.length===0,land:null,cursor:0,pick:eligible.length>0,order:eligible.length?shufflePicker(s,eligible):[]};s.x=wall*.94;s.v=0;s.armed=false;s.edgeTime=0;cue(s,eligible.length?'D-pad picks a trick':'B in green to land');return true
 }
 function currentHeight(s){let q=s.air;if(!q)return 0;if(q.trick==='tripod'&&Number.isFinite(q.chosenHeight))return q.chosenHeight*Math.max(0,1-(q.t-q.chosenAt)/.18);const progress=['tamedog','back360','spin2160','front180','helicopter'].includes(q.trick)&&Number.isFinite(q.chosenProgress)?q.chosenProgress+(1-q.chosenProgress)*clamp((q.t-q.chosenAt)/Math.max(.001,q.duration-q.chosenAt),0,1):q.t/q.duration;return Math.sin(Math.PI*clamp(progress,0,1))*q.peak}

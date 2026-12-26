@@ -108,7 +108,7 @@ console.log('PASS old park tile save migrations, preserved saved line tally/coin
 // Build204: paying after the concession makes a later voluntary lesson available,
 // without manufacturing park wins or weakening supervised-practice restrictions.
 cache.set('sundance-v10-progress',JSON.stringify({brettQuest:{version:2,phase:'complete',outcome:'concede',venue:'bearclaw',wins:['green']},coins:5}));
-p=boot();r=p.run;r("enter('bearclawDeck',103,117);brettTalk()");pages();
+p=boot();r=p.run;r("enter('bearclawInterior',128,142);brettTalk()");pages();
 assert.equal(r('screen'),'choice');assert.equal(r('brettBeerTeachEligible()'),true);assert.equal(r('downhillProgress.learned.includes("tamedog")'),false);
 r('cursor=1;select()');assert.equal(r('brettBeerTeachEligible()'),true);assert.equal(r('coins'),5);
 r('brettTalk()');pages();r('select()');failProgress=true;r('select()');failProgress=false;assert.equal(r('brettBeerTeachEligible()'),true);assert.equal(r('downhillProgress.learned.includes("tamedog")'),false);
