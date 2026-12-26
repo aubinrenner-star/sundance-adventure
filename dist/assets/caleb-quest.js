@@ -16,7 +16,7 @@ let calebSession=null,calebSequence=0;
 const calebKeys={u:'up',d:'down',l:'left',r:'right',a:'a',b:'b',m:'menu'};
 const calebArt=typeof Image==='undefined'?null:new Image();if(calebArt)calebArt.src='assets/characters/standing/caleb-standing.png';
 
-const CALEB_TRAILS={jamies:{name:'Jamie’s',area:'redsSummit',directions:'Head toward Bishop’s Bowl. Take the Far East ridge until Jamie’s.'},juniors:{name:'Junior’s',area:'flatheadUpper',directions:'Meet me at Junior’s at Flathead Upper Station.'}};
+const CALEB_TRAILS={jamies:{name:'Jamie’s',area:'redsSummit',directions:'Meet me at Jamie’s.'},juniors:{name:'Junior’s',area:'flatheadUpper',directions:'Meet me at Junior’s.'}};
 let calebFollower=null;
 function sanitizeCalebRide(v){if(!v||!Object.hasOwn(CALEB_TRAILS,v.trail)||!['following','waiting','completed'].includes(v.phase))return null;const f=v.finish;return {trail:v.trail,phase:v.phase,finish:f&&typeof f.area==='string'&&Number.isFinite(f.x)&&Number.isFinite(f.y)?{area:f.area,x:f.x,y:f.y}:null};}
 function calebRideSave(next){const old=calebRide;calebRide=next;if(saveProgress())return true;calebRide=old;return false}
@@ -37,9 +37,11 @@ function calebOpenSpot(anchor,list){
  return candidates.find(p=>safe(p)&&clear(p))||candidates.find(safe)||anchor;
 }
 function calebActor(x,y){return {type:'caleb',name:'Caleb',x,y}}
+// Once the kids are with him he is back at Jake’s, not wherever his run with Blake ended.
+function calebWithKids(){return !!(foundItems.kidsSentOff||foundItems.ollieSentOff||typeof aubinHasDeparted==='function'&&aubinHasDeparted()||typeof finaleReady==='function'&&finaleReady()||foundItems.finaleComplete)}
 function calebWorldEntities(list){
  if(!calebRide)return area===CALEB_SPOT.area?[...list,calebActor(CALEB_SPOT.x,CALEB_SPOT.y)]:list;
- if(calebRide.phase==='completed'){const f=calebRide.finish&&scenes[calebRide.finish.area]?calebRide.finish:CALEB_SPOT;if(f.area!==area)return list;if(f===CALEB_SPOT)return [...list,calebActor(f.x,f.y)];const spot=calebOpenSpot(f,list);return [...list,calebActor(spot.x,spot.y)]}
+ if(calebRide.phase==='completed'){const f=!calebWithKids()&&calebRide.finish&&scenes[calebRide.finish.area]?calebRide.finish:CALEB_SPOT;if(f.area!==area)return list;if(f===CALEB_SPOT)return [...list,calebActor(f.x,f.y)];const spot=calebOpenSpot(f,list);return [...list,calebActor(spot.x,spot.y)]}
  if(calebRide.phase==='waiting'){if(calebRide.trail==='juniors'&&area==='flatheadUpper')return [...list,calebActor(320,168)];if(calebRide.trail==='jamies'&&area==='redsSummit'){const p=[{x:72,y:120},{x:68,y:128},{x:82,y:114}].find(p=>valid(p.x,p.y));if(p)return [...list,calebActor(p.x,p.y)]}return list;}
  if(area==='chair'||!scenes[area])return list;
  if(!calebFollower||calebFollower.area!==area||Math.hypot(calebFollower.x-player.x,calebFollower.y-player.y)>38){const off=player.facing==='u'?[0,17]:player.facing==='d'?[0,-17]:player.facing==='l'?[17,0]:[-17,0];const q=[{x:player.x+off[0],y:player.y+off[1]},{x:player.x-17,y:player.y},{x:player.x+17,y:player.y}].find(p=>valid(p.x,p.y))||{x:player.x,y:player.y};calebFollower={...calebActor(q.x,q.y),area}}
@@ -81,7 +83,7 @@ function calebShopOptions(){return calebShift===1?[{label:'Cover Caleb’s shift
 function calebReplayRentals(){if(calebShift<3||area!=='rentals')return false;close();screen='replay-list';cursor=0;const ok=startReplay('rental-sort',shopTalk);if(!ok)shopTalk();return ok}
 function calebShopExplain(){calebPages(CALEB_LINES.shop,[{label:CALEB_LINES.start,action:startRentalSort},{label:CALEB_LINES.notYet,action:close}])}
 
-function calebQuestRows(){const rows=calebShift?[{giver:'Caleb',title:'Cover Caleb’s Shift',desc:'Cover Caleb’s shift.',requirement:calebShift===1?'':calebShift===2?'Go tell Caleb':'Rentals sorted',reward:'+'+SUNDANCE_ECONOMY.calebShiftReward+' coins',status:calebShift===3?'Completed':'Active'}]:[];if(calebRide){const t=CALEB_TRAILS[calebRide.trail];rows.push({giver:'Caleb',title:'Ride with Caleb',desc:t.directions,requirement:calebRide.phase==='completed'?(foundItems.calebHelicopterTaught?'Helicopter learned':'Talk to Caleb to learn Helicopter'):calebRide.phase==='waiting'?'Caleb is waiting at '+t.name:'Ride '+t.name+' together',reward:'Learn Helicopter',status:calebRide.phase==='completed'&&foundItems.calebHelicopterTaught?'Completed':'Active'})}else if(foundItems.calebRideStopped)rows.push({giver:'Caleb',title:'Ride with Caleb',desc:'Ride with Caleb again.',requirement:'',reward:'Learn Helicopter',status:'Active'});return rows}
+function calebQuestRows(){const rows=calebShift?[{giver:'Caleb',title:'Cover Caleb’s Shift',desc:'Cover Caleb’s shift.',requirement:calebShift===1?'':calebShift===2?'':'Rentals sorted',reward:'+'+SUNDANCE_ECONOMY.calebShiftReward+' coins',status:calebShift===3?'Completed':'Active'}]:[];if(calebRide){const t=CALEB_TRAILS[calebRide.trail];rows.push({giver:'Caleb',title:'Ride with Caleb',desc:'Take a run with Caleb.',requirement:calebRide.phase==='completed'?(foundItems.calebHelicopterTaught?'Helicopter learned':''):'Ride '+t.name+' together',reward:foundItems.calebHelicopterTaught?'Helicopter':'',status:calebRide.phase==='completed'&&foundItems.calebHelicopterTaught?'Completed':'Active'})}else if(foundItems.calebRideStopped)rows.push({giver:'Caleb',title:'Ride with Caleb',desc:'Ride with Caleb again.',requirement:'',reward:foundItems.calebHelicopterTaught?'Helicopter':'',status:'Active'});return rows}
 
 function sendRentalSort(m){calebSession?.frame?.contentWindow?.postMessage({...m,session:calebSession.session},typeof location!=='undefined'?location.origin:'*')}
 function startRentalSort(){
@@ -96,7 +98,7 @@ function finishRentalSort(outcome,lines){
   calebShift=2;if(!saveProgress()){calebShift=1;sendRentalSort({type:'sundance-rental-save-ack',saved:false});return false}
  }
  clear();calebSession=null;s.frame.remove?.();close();
- if(outcome==='complete')queueNotice('Rentals sorted','Go back to Caleb','star');
+ if(outcome==='complete')queueNotice('Rentals sorted','','star');
  render();return true
 }
 function handleRentalSortMessage(e){const s=calebSession,m=e.data;if(!s||e.source!==s.frame.contentWindow||e.origin!==(typeof location!=='undefined'?location.origin:'')||!m||typeof m!=='object')return;

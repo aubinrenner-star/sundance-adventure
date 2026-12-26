@@ -86,7 +86,7 @@ function kaseyAccept(){
  const store=reply(['Kasey: Apparently the General Store|is selling Sundance underwear now.'],['Finally.','Why?','I’ll investigate.'],wonder);
  kaseyPages(['Kasey: Perfect. Here’s what I’ve heard.'],[],store);
 }
-function kaseyReminders(){const q=kaseyQuest;return [!q.store&&'Kasey: Check the General Store for that underwear.',!q.wonder&&'Kasey: Somebody needs to ride Wonderboy.',!q.coffee&&'Kasey: Try the coffee at Bearclaw.',q.kids!=='done'&&'Kasey: And those kids up on Grizzly Bowl.'].filter(Boolean)}
+function kaseyReminders(){const q=kaseyQuest;return [!q.store&&'Kasey: What about the underwear?',!q.wonder&&'Kasey: Somebody needs to ride Wonderboy.',!q.coffee&&'Kasey: And the coffee situation?',q.kids!=='done'&&'Kasey: And those kids?'].filter(Boolean)}
 
 // --- Reporting. Every answer is correct. ---
 const KASEY_REPORTS=[
@@ -167,7 +167,7 @@ function kaseyFinishSnake(r,outcome){
  if(kaseyQuest.kids==='done')return resume();
  if(outcome==='rescued'&&kaseyQuest.stage===1&&kaseyQuest.kids==='found'){
   if(!kaseySave({kids:'escort'}))return resume();
-  kaseyUpdate('Escort the students to Ray’s.');sendRun({type:'sundance-kasey-joined',runId:d.id});return resume();
+  kaseyUpdate('Get the students back.');sendRun({type:'sundance-kasey-joined',runId:d.id});return resume();
  }
  kaseyPages(['Student: We’ll… wait here.'],[],resume,resume);render();return true;
 }
@@ -235,5 +235,5 @@ function kaseyQuestRows(){
  const q=kaseyQuest;if(!q.stage)return [];const done=q.stage===2,n=done?4:kaseyFound();
  const grizzly=q.kids==='done'||q.kids===''?'The Grizzly rumor':q.kids==='found'?'Help the students':'Get the students back';
  const checklist=[['The store rumor',q.store],['The Wonderboy rumor',q.wonder],['The coffee rumor',q.coffee],[grizzly,q.kids==='done']].map(([label,d])=>({label,done:done||d}));
- return [{giver:'Kasey',title:KASEY_TITLE,desc:done?'Every rumor investigated.':n===4?'Report back to Kasey.':'Look into the rumors going around.',requirement:'Rumors investigated: '+n+'/4',reward:'Frontside 180',status:done?'Completed':'Active',checklist,columns:1,hint:''}];
+ return [{giver:'Kasey',title:KASEY_TITLE,desc:done?'Every rumor investigated.':'Look into the rumors going around.',requirement:'Rumors investigated: '+n+'/4',reward:done?'Frontside 180':'',status:done?'Completed':'Active',checklist,columns:1,hint:''}];
 }

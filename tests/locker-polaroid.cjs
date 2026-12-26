@@ -15,7 +15,7 @@ const count=id=>r("inventory().filter(x=>x.id=== '"+id+"').length");
 toCombo();
 // D-pad turns dials; wrong codes never open and the third miss gives Blake the answer
 r("change('u');change('r');change('d')");assert.equal(r('lockerUI.digits.join("")'),'1900');
-for(let i=0;i<3;i++)r('select()');assert.equal(r('screen'),'combo');assert.match(r('lockerUI.msg'),/one, four, two, three/);assert.equal(r('pantsOwned'),false);
+for(let i=0;i<3;i++)r('select()');assert.equal(r('screen'),'combo');assert.match(r('lockerUI.msg'),/That’s not it/);assert.equal(r('pantsOwned'),false);
 r('back()');assert.equal(r('screen'),'world');toCombo();
 failProgress=true;r('lockerUI.digits=[1,4,2,3];select()');assert.equal(r('screen'),'combo');assert.equal(r('lockerUnlocked'),false);failProgress=false;
 open();assert.equal(r('pantsOwned||skisOwned'),false,'nothing is taken until chosen');

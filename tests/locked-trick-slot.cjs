@@ -23,7 +23,7 @@ assert.match(q.el('ui').innerHTML,/Locked slot/);
 assert.match(q.el('hint').textContent,/B Ride/);
 for(const i of [0,0,3,3,1,1,2,2]){
  q.tap(i);assert.equal(q.r('mode'),'set');assert.equal(q.r('index'),i);
- assert.match(q.el('ui').innerHTML,/Attend Dani’s clinic/);assert.equal(q.events.filter(e=>e.type==='sundance-run-start').length,0)
+ assert.match(q.el('ui').innerHTML,/Nothing here yet/);assert.equal(q.events.filter(e=>e.type==='sundance-run-start').length,0)
 }
 q.key('b');assert.equal(q.r('mode'),'ride');assert.equal(q.events.filter(e=>e.type==='sundance-run-start').length,1);
 q=boot(['ollie']);

@@ -115,7 +115,7 @@ console.log('PASS equipped-only stat effects, wax speed, and Baileys handicap');
 run('initialized=false;exitSent=false;run=null;mode="set";paused=false');
 msg({type:'sundance-run-init',runId:'fresh38',route:{id:'test',name:'No tricks'},progress:{version:8,slots:[null,null,null,null],learned:[]},equipment:{},woozy:false});
 assert.equal(run('state.slots.filter(Boolean).length'),0);
-assert.match(el('ui').innerHTML,/Attend Dani’s clinic/);
+assert.match(el('ui').innerHTML,/Nothing here yet/);
 run('openLibrary();libraryIndex=0');assert.equal(run('equip()'),false);
 run('mode="set";start()');assert.equal(run('enterFeature({id:"a",y:80,kind:"jump"},1000)'),false);
 run('checkTerrain(87,80,87,88)');assert.equal(run('run.coins'),1);assert.equal(run('mode'),'ride');
@@ -393,7 +393,7 @@ landingSetup('ollie','green',true);padTap('a');assert.ok(run('(landingBounds()[1
 console.log('PASS all ten ordinary-run real D-pad/A/B trick landings, graded timing, early/late/no B failure, chooser timeout/skip harmless, clinic no premature unlock/confetti',JSON.stringify(widths));
 
 // Kelsie's Tripod is a grounded advanced trick, not a cliff trick or a free aerial score.
-assert.equal(run('get("tripod").points'),75);assert.match(run('get("tripod").desc'),/Kelsie/);assert.equal(run('get("tripod").type'),'PRESS');
+assert.equal(run('get("tripod").points'),75);assert.match(run('get("tripod").desc'),/Handplant/);assert.equal(run('get("tripod").type'),'PRESS');
 for(const kind of ['jump','bump','cliff','rail','box'])assert.equal(run('canUseMove("tripod",{kind:'+JSON.stringify(kind)+'})'),['jump','bump'].includes(kind));
 assert.equal(run('canUseMove("tripod",{kind:"jump",art:"snow-stump"})'),false);
 landingSetup('tripod');padTap('a');assert.equal(run('jump.clean'),false);landingClock(.79);padTap('b');landingClock(1);assert.equal(run('run.peakAir'),0);assert.equal(run('run.trickScore'),75);assert.equal(run('state.landings.tripod'),1);

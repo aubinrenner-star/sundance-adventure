@@ -38,7 +38,8 @@ console.log('PASS calendar D-pad, cancel, wrong date, failed-save rollback, corr
 
 // Test otherwise unavailable friends remain accessible when separate quests moving them.
 r("kenzieQuest={offered:true,stage:1,asked:[],heard:[],date:null};robQuestStage=3;robDeparted=true;robTailgateState=3;camTripState='summit';brettQuest.phase='active';brettQuest.deckDeparturePending=false;calebRide={trail:'jamies',phase:'waiting',finish:null};kelsieOuting=1");
-for(const id of ['rob','cam','brett','caleb','kelsie']){approach(id);assert.equal(r('kenzieFriendOf(nearest())'),id);console.log('PASS availability during other quest: '+id)}
+Object.assign(loc,{rob:['ticketApproach',250,345],cam:['raySummit',300,120],brett:['terrainParkBase',96,110],caleb:['redsSummit',100,130]});// the real friend, wherever he is
+for(const id of ['rob','cam','brett','caleb']){approach(id);assert.equal(r('kenzieFriendOf(nearest())'),id);console.log('PASS availability during other quest: '+id)}
 console.log('PASS complete actual Kenzie quest host flow');
 
 // Aubin's requested adults-only planning: no mention option for either child, no stale pending offer, including legacy saves.

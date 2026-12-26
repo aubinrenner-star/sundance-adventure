@@ -1,3 +1,10 @@
+## Build 339 — everybody has one place, and no more hints
+- RJ can’t vanish: if the run that rescued him is quit or ends with Ski Patrol, he says goodbye where they land and goes to Mom.
+- No more second Rob, Brett, Cam, Caleb or Kelsie while Kenzie’s trip is being planned. Each friend answers wherever they really are.
+- Aubin stays at the Owl Bar once she leaves Creekside. The kids and Caleb are together at Jake’s, and Ollie goes back to Caleb while Mom is out.
+- Brett heads to Ray’s Lift for his lesson once Blake leaves the Terrain Park.
+- Hints are gone: no places, next steps or trick teachers in the quest log, banners, Trick Log, item notes or bottom bar; no directions from staff; and Blake no longer blurts out his locker code.
+
 ## Build 338 — nothing gets stuck with several quests open
 - “Hike alone” works while Ollie is on her way to burn the worm. Before, she said no over and over and the hike (and Cam’s quest) could not start. Now she goes back to Handle Tow and comes along again when Blake talks to her.
 - Riding Caleb’s trail with him counts when Blake is on skis, like every other trail.

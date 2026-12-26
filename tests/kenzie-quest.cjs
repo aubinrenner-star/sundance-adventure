@@ -22,7 +22,7 @@ assert.strictEqual(new Date(2017,0,1).getDay(),0);
 run('kenzieAccept();kenzieAccept()');assert.strictEqual(c.kenzieQuest.stage,1);assert.strictEqual(notices.filter(n=>n.startsWith('New Quest')).length,1);
 assert.strictEqual(run('openKenzieCalendar()'),false);assert.strictEqual(run('kenzieSubmit(9)'),false);
 for(const k of run('KENZIE_IDS'))run("kenzieAsk('"+k+"');kenzieAsk('"+k+"')");
-assert.strictEqual(c.kenzieQuest.asked.length,8);assert.strictEqual(notices.filter(n=>n.includes('Return to Kenzie')).length,1);
+assert.strictEqual(c.kenzieQuest.asked.length,8);assert.strictEqual(notices.filter(n=>n.startsWith('Quest Updated')).length,1);
 // Wrong dates cost nothing.
 for(const d of all.length?[2,20,31]:[])assert.strictEqual(run('kenzieSubmit('+d+')'),false);
 assert.strictEqual(c.kenzieQuest.stage,1);assert.strictEqual(c.kenzieQuest.asked.length,8);
