@@ -77,7 +77,7 @@ function tomRideOffer(lines){tomAsk(lines,[['Lead the way.',tomStartRace],['What
 let tomSequence=0;
 function tomStartRace(){
  if(tomQuest.stage!==2||rjSession||health<=0||!ridingCheck('Tom')||!tomSave({rode:true}))return false;
- clear();close();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Tom Goes First';frame.src='tom-goes-first/index.html?embedded=1&v=222';frame.setAttribute?.('aria-label',frame.title);
+ clear();close();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Tom Goes First';frame.src='tom-goes-first/index.html?embedded=1&v=346';frame.setAttribute?.('aria-label',frame.title);
  rjSession={frame,run:null,session:'tom-'+Date.now()+'-'+(++tomSequence),ready:false,tom:true,won:false};screen='rj-rescue';overlay.hidden=true;document.querySelector('.screen').append(frame);render();return true;
 }
 // Saved the moment the K2 finale ends, so closing the app on the last panel loses nothing.
