@@ -33,7 +33,7 @@ for(const d of defs){
  if(id){assert.ok(await run('!!foundItems['+JSON.stringify('spot-explore-'+d.id)+']'));assert.ok(await run('inventory().some(i=>i.id==='+JSON.stringify(id)+')'));const count=await run('foundItems['+JSON.stringify(id)+']');await run('close()');await p.evaluate(()=>{setHeld('explore-test','a');release('explore-test')});assert.equal(await run('foundItems['+JSON.stringify(id)+']'),count,'duplicate reward '+d.id)}
  const b=JSON.parse(before);assert.equal(await run('coins'),b.coins);assert.equal(await run('sunTotal()'),b.sun);visits.push({id:d.id,area:d.area,path:pathinfo.pathLength,first});await run('close()');
 }
-assert.ok(await run("inventory().some(i=>i.id==='vintage-lift-ticket'&&i.desc.includes('Jake’s upper'))"));assert.equal(await run("sellOffer(inventory().find(i=>i.id==='vintage-lift-ticket'))"),null);
+assert.ok(await run("inventory().some(i=>i.id==='vintage-lift-ticket'&&i.desc.includes('smudged'))"));assert.equal(await run("sellOffer(inventory().find(i=>i.id==='vintage-lift-ticket'))"),null);
 // A failed save cannot consume the find or award the item.
 const d=defs.find(x=>x.id==='flathead-snack');await approach(d);await run("delete foundItems['spot-explore-flathead-snack'];delete foundItems['found-granola-snack-bar'];saveWritesPaused=true");
 await p.evaluate(()=>{setHeld('explore-test','a');release('explore-test')});assert.equal(await run("!!foundItems['spot-explore-flathead-snack']"),false);assert.equal(await run("!!foundItems['found-granola-snack-bar']"),false);await run('saveWritesPaused=false;close()');

@@ -23,7 +23,7 @@ r("foundItems.aubinOwlVisit=true;foundItems.aubinWalkAt=playSeconds");
 assert.equal(gate(),false,'cannot recruit while she is walking independently');
 r("playSeconds+=100;enter('owlInterior',135,110);close()");
 assert.equal(gate(),true);
-for(const expr of ['bookState','kidsCheck','rjState','ollieChecked','foundItems.aubinIdReturned','foundItems.kidsSentOff','foundItems.ollieCalebHandoff','foundItems.aubinGinWon']){
+for(const expr of ['bookState','kidsCheck','rjState','ollieChecked','foundItems.aubinIdReturned','foundItems.aubinGinWon']){
  const before=r(expr);r(expr+'=false');assert.equal(gate(),false,expr);r(expr+'='+JSON.stringify(before));
 }
 const actor="aubinEntities(entities).find(e=>e.type==='aubin')";

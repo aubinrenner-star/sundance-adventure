@@ -55,7 +55,7 @@ function trickValue(m){const bonus=gearStats.trick*(['PRESS','SLIDE'].includes(m
 function canUseMove(id,feature){return !!id&&id!=='spin2160'&&(!['back360','helicopter'].includes(id)||['jump','cliff'].includes(feature?.kind))&&(!['penguinslide','tripod'].includes(id)||(['bump','jump'].includes(feature?.kind)&&feature?.art!=='snow-stump'))&&(id!=='tamedog'||(!tamedogLocked&&['jump','cliff'].includes(feature?.kind)))}
 function pickerSlots(){if(mode==='air'&&clinicMove)return [clinicMove];let ids=mode==='air'?rideIds().filter(id=>canUseMove(id,jump?.feature)):[...rideIds()];return ids.sort((a,b)=>a===null?1:b===null?-1:(mode==='air'?trickValue(get(a))-trickValue(get(b)):points(get(a))-points(get(b)))||MOVES.indexOf(get(a))-MOVES.indexOf(get(b)))}
 function selectedMove(){return get(pickerSlots()[index])}
-function slotHint(m){if(m.id)return m.desc+' '+tier(m.id);return EXPLORE_HINT}
+function slotHint(m){return m.id?m.desc+' '+tier(m.id):EXPLORE_HINT}
 const varietyBonus=()=>Math.max(0,Math.min(18,(Object.keys(run.landCounts).length-1)*6));
 function peakHeight(feature,speed){const base=feature.art==='snow-stump'?18:({jump:12,bump:6,cliff:18,rail:3,box:3}[feature.kind]||10);return Math.round(base*(.72+speed/128)*gearStats.air)}
 let clinicMove=null,clinicNeeded=2,sport='snowboard',finaleRide=false;

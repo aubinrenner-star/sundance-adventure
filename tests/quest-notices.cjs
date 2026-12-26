@@ -10,8 +10,8 @@ run("gotReady=true;enter('schoolApproach',24,192);close();notices.length=0;activ
 run("queueNotice('New Quest: Psst… Parking Lot Surprise','Get a bottle at Owl Bar · From Rob','rob_whiskey');queueNotice('Quest Updated: Psst… Parking Lot Surprise','Meet Rob in the parking lot','rob_whiskey');queueNotice('Quest Completed: Cocoa Emergency','+1 Sun Dollar','sundollar');queueNotice('+2 coins','','coin')");
 
 const start=1000;run('renderNotice('+start+')');const end=run('noticeUntil');assert.equal(end-start,2600);
-assert.equal(notice.hidden,false);assert.match(notice.innerHTML,/Check the parking lot/);assert.doesNotMatch(notice.innerHTML,/New Quest:|Get a bottle/);assert.match(notice.innerHTML,/rob_whiskey/);
-run('move(1,0,8)');assert.equal(run('player.x'),32);run('renderNotice(3599)');assert.match(notice.innerHTML,/Check the parking lot/);
+assert.equal(notice.hidden,false);assert.match(notice.innerHTML,/Rob’s surprise/);assert.doesNotMatch(notice.innerHTML,/New Quest:|Get a bottle/);assert.match(notice.innerHTML,/rob_whiskey/);
+run('move(1,0,8)');assert.equal(run('player.x'),32);run('renderNotice(3599)');assert.match(notice.innerHTML,/Rob’s surprise/);
 run('renderNotice(3600)');assert.match(notice.innerHTML,/Meet Rob in the parking lot/);assert.equal(run('notices.length'),2);const updatedEnd=run('noticeUntil');assert.equal(updatedEnd-3600,3400);
 run('openMenu();renderNotice(4300)');assert.equal(notice.hidden,true);assert.equal(run('notices[0].title'),'Quest Updated: Psst… Parking Lot Surprise');
 run('close();renderNotice(13600)');assert.match(notice.innerHTML,/Meet Rob in the parking lot/);assert.equal(run('noticeUntil'),17000);

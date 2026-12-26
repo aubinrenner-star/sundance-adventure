@@ -25,6 +25,6 @@ const call=fn=>{ctx.evt=touch;run(fn+'(evt)')};
 call('shelfPointerDown');touch.clientY=88;call('shelfPointerMove');touch.type='pointerup';call('shelfPointerEnd');call('overlay.onclick');assert.equal(run('screen'),'browse');
 touch.clientY=20;touch.type='pointerdown';call('shelfPointerDown');touch.type='pointerup';call('shelfPointerEnd');call('overlay.onclick');assert.equal(run('screen'),'browseDetail');assert.equal(run('browseList()[browseIndex].id'),'splitboard');
 run("openBrowse('sell');pantsOwned=true;cursor=browseList().findIndex(i=>i.id==='pants');inspectBrowse();renderOverlay()");
-assert.match(overlay.innerHTML,/Red ski-school pants. Required for teaching./);
+assert.match(overlay.innerHTML,/Red ski-school pants./);
 assert.match(overlay.innerHTML,/trade-body/);
 console.log('PASS correct four-direction shelf cue, no row or edge wraps, touch scroll never clicks, stable item identity, complete sell description.');

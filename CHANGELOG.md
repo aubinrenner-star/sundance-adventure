@@ -1,8 +1,8 @@
-## Build 340 — the longer trails are full
+## Build 341 — the longer trails are full
 - Stampede, Lower Stampede, Ray's Run and upper Outlaw have more jumps, rocks, trees and coins, so there are no long empty stretches. The end of Montoya, the middle of Amy's Ridge and lower Bear Claw have more obstacles too.
 - Sun Dollar goals follow the extra jumps: Stampede 360, Outlaw 375, Navajo 475.
 
-## Build 339 — polish pass and trail lengths
+## Build 341 — polish pass and trail lengths
 - The step-ins remark comes once, from the first person who talks to Blake wearing them, after their hello. The liftie mentions Blake's jacket once.
 - Friends hand over tricks without explaining them. Locked tricks only say “Explore to unlock tricks.” Blake says he needs his wallet. Last year's rentals have the skis icon.
 - Blake stays on his skis at Midway, always with poles. Riders glide down the end of Ray's Run into the base like at the other lifts.
@@ -14,6 +14,16 @@
 - Trail lengths follow the printed map better: Outlaw is long above Midway and short below it, Montoya is close to Beyond the Edge, and Stampede, Ray's Run, Sunnyside from Red's, DiamondBack and Vertigo last longer. Every run was compared: docs/BUILD-339-TRAIL-AUDIT.md.
 - The General Store sells headphones, on the shelf under the cameras. They still fall from the lifts once Blake has the iPod.
 
+## Build 340 — explore freely and pause safely
+- Preserve the Build 338–339 quest and single-location repairs; remove the exact wallet location and overly specific gear directions, but retain clear requirements and fair clues.
+- Exits say A Exit and Jerry says A Talk; switching away from a running downhill or terrain park pauses it, and returning leaves Resume available.
+
+## Build 339 — everybody has one place, and no more hints
+- RJ can’t vanish: if the run that rescued him is quit or ends with Ski Patrol, he says goodbye where they land and goes to Mom.
+- No more second Rob, Brett, Cam, Caleb or Kelsie while Kenzie’s trip is being planned. Each friend answers wherever they really are.
+- Aubin stays at the Owl Bar once she leaves Creekside. The kids and Caleb are together at Jake’s, and Ollie goes back to Caleb while Mom is out.
+- Brett heads to Ray’s Lift for his lesson once Blake leaves the Terrain Park.
+- Hints are gone: no places, next steps or trick teachers in the quest log, banners, Trick Log, item notes or bottom bar; no directions from staff; and Blake no longer blurts out his locker code.
 
 ## Build 338 — nothing gets stuck with several quests open
 - “Hike alone” works while Ollie is on her way to burn the worm. Before, she said no over and over and the hike (and Cam’s quest) could not start. Now she goes back to Handle Tow and comes along again when Blake talks to her.

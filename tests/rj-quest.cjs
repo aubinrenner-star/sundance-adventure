@@ -21,7 +21,8 @@ d=launch();encounter(d);r('cursor=1;select();select()');child=frames.at(-1);p.ms
 p=boot();r=p.run;assert.equal(r('rjState'),2);assert.equal(r('kidsCheck'),2);d=launch();assert.equal(events.at(-1).m.rjEncounterEnabled,false);
 console.log('PASS RJ quest discovery vs rescue, kit/no-kit, quit-safe authenticated iframe, same run resume, reachable Ollie check-in, dialogue branch, one-time quest reward, reload and named-save flags.');
 // A completed rescue run/next normal arrival delivers RJ's one-time farewell.
-assert.equal(r('rjDeparted'),false);assert.equal(r('rjFarewellLocation'),null);
+// The rescue run above was quit: RJ is with Mom, never nowhere.
+assert.equal(r('rjDeparted'),true);assert.equal(r('rjFarewellLocation'),null);r('rjDeparted=false');
 p.msg('handleDownhillMessage',d.f,{type:'sundance-run-start',runId:d.id});
 p.msg('handleDownhillMessage',d.f,{type:'sundance-run-complete',runId:d.id,health:5,result:{routeId:'bishops-bowl',health:5,coins:0,score:20,stats:{terminalId:'flathead-arrival',visited:['bishop-bowl','pipeline-upper','flathead-arrival']}}});
 assert.equal(r('downhillSession.paid'),true);assert.equal(r('rjFarewellLocation.area'),'flatheadLower');r('leaveDownhill()');

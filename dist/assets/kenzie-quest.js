@@ -9,22 +9,22 @@ const KENZIE_ASK='When are you free for Targhee?',KENZIE_ASK_AGAIN='When are you
 // One place for every date. Pages are spoken in order; "Name: line" marks the speaker.
 // Exactly one date is shared by everyone (tests/kenzie-quest.cjs checks it).
 const KENZIE_FRIENDS={
- brett:{name:'Brett',dates:[4,9,21],where:'Bearclaw Cabin deck',ask:'What days work for Targhee?',
+ brett:{name:'Brett',dates:[4,9,21],ask:'What days work for Targhee?',
   lines:['Brett: The 4th, the 9th, or the 21st.','Brett: As long as we’re actually riding and not spending half the trip deciding where to eat.'],after:'Finally. That only took forever.'},
- cam:{name:'Cam',dates:[9,2,31],where:'Fire pit by Ray’s Lift',
+ cam:{name:'Cam',dates:[9,2,31],
   lines:['Cam: In January? I could do the 9th, the 2nd, or the 31st.','Cam: Just tell me when we’re going.'],after:'So we’re actually doing this?'},
- tom:{name:'Tom',dates:[6,9,25],where:'Ray’s Summit',
+ tom:{name:'Tom',dates:[6,9,25],
   lines:['Tom: The 6th, the 9th, or the 18th.','Tom: Actually, scratch the 18th. Make that the 25th.'],after:'Everybody better be ready when it’s time to leave.'},
- kasey:{name:'Kasey',dates:[2,9,23],where:'Flathead Lower Station',
+ kasey:{name:'Kasey',dates:[2,9,23],
   lines:['Kasey: January? Let me think.','Kasey: The 2nd, the 9th, or the 23rd. One of those.'],after:'Targhee’s on! I’m in.'},
- rob:{name:'Rob',dates:[9,18,30],where:'Flathead Upper Station, village parking lot, or Ray’s Summit for the race',
+ rob:{name:'Rob',dates:[9,18,30],
   lines:['Rob: Targhee? The 18th, the 30th, or the 9th.','Rob: The 21st would... no. Not the 21st.'],after:'The 9th. Got it. Probably.'},
- caleb:{name:'Caleb',dates:[8,9,23,30],where:'Jake’s Upper Station',
+ caleb:{name:'Caleb',dates:[8,9,23,30],
   lines:['Caleb: I could do the 8th. Or sometime in February.','Blake: We’re going in January.','Caleb: Oh. Then I could make the 9th work. Maybe the 23rd or 30th, too.'],after:'Wait, what day did we decide on again?'},
- aubin:{name:'Aubin',dates:[20,21,9],where:'Creekside Cafe',ask:'When can we go to Targhee?',
+ aubin:{name:'Aubin',dates:[20,21,9],ask:'When can we go to Targhee?',
   lines:['Aubin: If I can find someone to watch the kids, we could do the 20th, the 21st, or the 9th.'],
   askAgain:'When can we go to Targhee again?',replies:[['Check with everyone','I’ll see what everyone else says.','Aubin: Good. Let me know before the sitters book up.'],['Mention the kids','Should we just bring the kids?','Aubin: Then who’s going to carry all the snacks?'],['Reminisce','Remember when we could just leave?','Aubin: Barely. I think it was a Tuesday.']],after:'Great. Now I just need a babysitter.'},
- kelsie:{name:'Kelsie',dates:[4,20,9],where:'Jake’s Lower Station',
+ kelsie:{name:'Kelsie',dates:[4,20,9],
   lines:['Kelsie: The 4th, the 20th, or the 9th.','Kelsie: Pencil me in. Lightly.'],after:'Targhee in January. Don’t let anyone flake.'}
 };
 const KENZIE_IDS=Object.keys(KENZIE_FRIENDS);
@@ -210,28 +210,12 @@ function kenzieAsk(id){
  const f=KENZIE_FRIENDS[id],again=kenzieQuest.asked.includes(id);
  if(!again){
   if(!kenzieSave({...kenzieQuest,asked:[...kenzieQuest.asked,id]}))return;
-  if(!kenzieMissing().length)queueNotice('Quest Updated: '+KENZIE_TITLE,'Return to Kenzie with a date.','star');
+  if(!kenzieMissing().length)queueNotice('Quest Updated: '+KENZIE_TITLE,'','star');
  }
  const replies=f.replies?f.replies.map(([label,line,answer])=>({label,action:()=>kenziePages(['Blake: '+kzText(line),answer])})):[];
  kenziePages(['Blake: '+kzText(again?f.askAgain||KENZIE_ASK_AGAIN:f.ask||KENZIE_ASK),...f.lines],replies);
 }
 
-// --- Friends with no spot of their own right now (only while the quest is running) ---
-function kenzieSpot(who,x,y){return {type:'kq-friend',who,name:KENZIE_FRIENDS[who].name,x,y}}
-function kenzieWorldEntities(list){
- KENZIE_FRIENDS.aubin.where=typeof foundItems!=='undefined'&&foundItems.aubinOwlVisit?'Owl Bar':'Creekside Cafe';
- // Use real encounters first, including the permanent Build 210 Tom/Kasey.
- // If a separate quest has temporarily moved someone, a Targhee-only check-in
- // at their normal home keeps the puzzle completable even mid-quest.
- if(kenzieQuest.stage!==1)return list;const out=[...list];
- const add=(id,x,y)=>{if(!out.some(e=>kenzieFriendOf(e)===id)&&!kenzieQuest.asked.includes(id))out.push(kenzieSpot(id,x,y))};
- if(area==='bearclawDeck')add('brett',103,117);
- if(area==='schoolApproach'){const cam=scenes.schoolApproach.entities.find(e=>e.type==='cam');if(cam)add('cam',cam.x,cam.y)}
- if(area==='flatheadUpper')add('rob',robSummitHide.x,robSummitHide.y);
- if(area==='jakesUpper'&&typeof CALEB_SPOT!=='undefined')add('caleb',CALEB_SPOT.x,CALEB_SPOT.y);
- if(area==='jakesLower')add('kelsie',264,193);
- return out;
-}
 const kenzieArt={};
 if(typeof Image!=='undefined')for(const [id,file] of Object.entries({ollie:'ollie-happy-native.png',rj:'RJ-Standing-No-Skis.png',aubin:'aubin-standing-native.png',kenzie:'kenzie-standing.png',tom:'tom-standing.png',kasey:'kasey-standing.png',caleb:'caleb-standing.png',brett:'brett.png',cam:'cam.png',rob:'rob-standing.png',kelsie:'kelsie-standing.png'})){kenzieArt[id]=new Image();kenzieArt[id].src='assets/characters/standing/'+file}
 function drawKenzieActor(p){const id=p.type==='kenzie'?'kenzie':p.who,art=kenzieArt[id];if(!readyImage(art))return;const h=id==='ollie'?23:id==='rj'?28:30,w=Math.round(h*art.naturalWidth/art.naturalHeight);ctx.imageSmoothingEnabled=false;ctx.drawImage(art,Math.round(p.x-w/2),Math.round(p.y-h),w,h)}
@@ -263,9 +247,9 @@ function kenzieSubmit(day){
 
 function kenzieQuestRows(){
  if(!kenzieQuest.stage)return [];const done=kenzieQuest.stage===2,left=kenzieMissing();
- const objective=done?'Targhee trip scheduled!':left.length?'Find a January date that works for everyone.':'Return to Kenzie with a date.';
- return [{giver:'Kenzie',title:KENZIE_TITLE,desc:objective,requirement:'Friends consulted: '+kenzieQuest.asked.length+'/'+KENZIE_IDS.length,reward:'2160 Grab',status:done?'Completed':'Active',
-  checklist:KENZIE_IDS.map(k=>({label:KENZIE_FRIENDS[k].name,done:kenzieQuest.asked.includes(k)})),hint:!done&&left.length?KENZIE_FRIENDS[left[0]].name+': '+KENZIE_FRIENDS[left[0]].where:''}];
+ const objective=done?'Targhee trip scheduled!':'Find a January date that works for everyone.';
+ return [{giver:'Kenzie',title:KENZIE_TITLE,desc:objective,requirement:'Friends consulted: '+kenzieQuest.asked.length+'/'+KENZIE_IDS.length,reward:done?'2160 Grab':'',status:done?'Completed':'Active',
+  checklist:KENZIE_IDS.map(k=>({label:KENZIE_FRIENDS[k].name,done:kenzieQuest.asked.includes(k)})),hint:''}];
 }
 function kenzieDetailHTML(q){
  return full(heading(q.title)+'<div style="font-size:17px;line-height:1.05;display:flex;flex-direction:column;gap:2px"><p>From '+htmlEscape(q.giver)+' · '+htmlEscape(q.status)+'</p><p>'+htmlEscape(q.desc)+'</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px 4px">'+q.checklist.map(c=>'<span>'+(c.done?'✓':'○')+' '+htmlEscape(c.label)+'</span>').join('')+'</div><p>'+htmlEscape(q.requirement)+'</p>'+(q.hint?'<p>Next: '+htmlEscape(q.hint)+'</p>':'')+'<p>Reward: '+htmlEscape(q.reward)+'</p></div><div class="bottom secondary">B Back</div>');
