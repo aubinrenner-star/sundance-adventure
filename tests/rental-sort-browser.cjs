@@ -33,8 +33,10 @@ const server=http.createServer((q,r)=>{const u=q.url.split('?')[0];if(u==='/host
  await p.evaluate(()=>post({type:'sundance-rental-init',session:'s1'}));await wait(60);await key('a');assert.equal(await f.evaluate(()=>state.phase),'play');
  await p.evaluate(()=>post({type:'sundance-rental-pause',session:'s1',paused:true}));await wait(60);const px=await f.evaluate(()=>state.piece.x);await key('left');assert.equal(await f.evaluate(()=>state.piece.x),px);
  await p.evaluate(()=>post({type:'sundance-rental-pause',session:'s1',paused:false}));await wait(60);
- await f.evaluate(()=>{state.phase='won';state.lines=8;shown=''});await wait(60);await key('a');await key('a');
- let done=(await log()).filter(m=>m.type==='sundance-rental-complete');assert.equal(done.length,1,'reports once');assert.equal(done[0].outcome,'complete');
+ const completes=async()=>(await log()).filter(m=>m.type==='sundance-rental-complete');
+ await f.evaluate(()=>{state.lines=8});await wait(150);let done=await completes();assert.deepEqual(done.map(m=>m.outcome),['goal'],'goal reported once');assert.equal(await f.evaluate(()=>state.phase),'play','game continues');
+ await f.evaluate(()=>{state.lines=13});await wait(150);assert.equal((await completes()).length,1);assert.equal(await f.evaluate(()=>[best,localStorage.getItem('sundance-rental-sort-best')].join()),'13,13');
+ await key('menu');await key('up');await key('a');done=await completes();assert.deepEqual(done.map(m=>[m.outcome,m.lines]),[['goal',8],['complete',13]],'finish shift');
  // quit from the pause menu
  p=await open('/host.html');await wait(500);await p.evaluate(()=>post({type:'sundance-rental-init',session:'s1'}));await wait(60);await key2(p,'a');await key2(p,'menu');await key2(p,'up');await key2(p,'a');
  done=(await p.evaluate(()=>window.log)).filter(m=>m.type==='sundance-rental-complete');assert.deepEqual(done.map(m=>m.outcome),['quit']);

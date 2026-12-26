@@ -16,7 +16,9 @@ dispatch(init);
 function pump(){for(let i=0;i<8;i++){while(childProcessed<posts.length)msg(posts[childProcessed++]);while(processed<events.length){const ev=events[processed++];if(ev.frame===frame)dispatch(ev.m)}}}
 const key=(key,down)=>{dispatch({type:'sundance-rental-key',session,key,down});pump()},tap=k=>{key(k,true);key(k,false)};
 tap('a');let n=0;
-while(state.phase==='play'&&n<200){
+// Storage fails at the eighth row: the game keeps running and the shift is banked at finish.
+run("var originalWrite=localStorage.setItem;localStorage.setItem=()=>{throw Error('quota')}");
+while(state.phase==='play'&&state.lines<E.GOAL&&n<200){
  const p=state.piece;let best;
  for(let r=0;r<4;r++)for(let x=-1;x<E.COLS;x++){
   if(!E.fits(state,p.type,r,x,0))continue;let y=0;while(E.fits(state,p.type,r,x,y+1))y++;
@@ -33,10 +35,12 @@ while(state.phase==='play'&&n<200){
  key('down',true);for(let i=0;i<150&&state.phase==='play'&&state.piece===p;i++){now+=50;raf(now);pump()}
  key('down',false);assert.notEqual(state.piece,p);n++;
 }
-assert.equal(state.phase,'won');assert.equal(state.lines,8);assert.match($('overlay').innerHTML,/ALL SORTED/);
-run("var originalWrite=localStorage.setItem;localStorage.setItem=()=>{throw Error('quota')}");tap('a');
-run('localStorage.setItem=originalWrite');assert.equal(run('calebShift'),1);assert.equal(run('screen'),'rental-sort');assert.equal(events.at(-1).m.saved,false);assert.match($('overlay').innerHTML,/Retry save/);
-tap('a');assert.equal(posts.filter(m=>m.type==='sundance-rental-complete').length,2);console.log('CONNECTED CALEB rental sort',n,'natural pieces, 8 lines, actual retry-save acknowledged');
+assert.equal(state.phase,'play');assert.ok(state.lines>=8);raf(now+=50);pump();
+assert.equal(run('calebShift'),1);assert.equal(run('screen'),'rental-sort');assert.equal(events.at(-1).m.saved,false);
+run('localStorage.setItem=originalWrite');
+// Pause menu, last row is Finish shift.
+tap('menu');assert.match($('overlay').innerHTML,/Finish shift/);tap('up');tap('a');
+assert.equal(posts.filter(m=>m.type==='sundance-rental-complete').length,2);assert.equal(run('calebShift'),2);assert.equal(run('calebSession'),null);console.log('CONNECTED CALEB rental sort',n,'natural pieces, 8 lines, continued past a failed save, banked once at finish');
 }`;
 if(!src.includes(anchor))throw new Error('anchor not found');src=src.replace(anchor,connected);
 const filename=path.resolve('tests/caleb-quest-host.cjs'),m=new Module(filename,module);m.filename=filename;m.paths=Module._nodeModulePaths(path.dirname(filename));m._compile(src,filename);

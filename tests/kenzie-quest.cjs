@@ -15,7 +15,10 @@ const all=Array.from({length:31},(_,i)=>i+1).filter(d=>run('KENZIE_IDS').every(k
 assert.deepStrictEqual(all,[9]);
 assert.deepStrictEqual([...run('kenzieCommonDates()')],[9]);
 // Every date in the table is said aloud, and nothing outside the month is offered.
-for(const k of run('KENZIE_IDS')){const f=run('KENZIE_FRIENDS.'+k);for(const d of f.dates){assert(d>=1&&d<=31);assert(new RegExp('\\b'+d+'(st|nd|rd|th)\\b').test(f.lines.join(' ')),k+' never says '+d)}}
+// Every clue-giver that rules out a decoy is needed: drop one and a second date survives.
+for(const skip of ['cam','tom','kasey','rob','caleb','aubin']){const left=all.length&&Array.from({length:31},(_,i)=>i+1).filter(d=>run('KENZIE_IDS').every(k=>k===skip||run('KENZIE_FRIENDS.'+k+'.dates').includes(d)));assert(left.length>1&&left.includes(9),skip+' clue is redundant')}
+// No friend names the answer outright.
+for(const k of run('KENZIE_IDS'))assert(!/\b9th\b/.test(run('KENZIE_FRIENDS.'+k+'.lines').join(' ')),k+' says the answer')
 assert.strictEqual(new Date(2017,0,1).getDay(),0);
 
 // Flow: accept once, early return, no calendar until everyone is asked.

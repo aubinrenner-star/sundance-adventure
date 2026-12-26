@@ -1,19 +1,26 @@
 const assert=require('node:assert/strict'),P=require('../dist/snowcat-territory/engine.js');
-let s=P.create(5);P.start(s);assert.ok(P.percent(s)>0);const beginning=P.percent(s);for(let i=0;i<6;i++)assert.ok(P.move(s,'up'));for(let i=0;i<2;i++)P.move(s,'left');for(let i=0;i<6;i++)P.move(s,'down');assert.equal(s.trail.size,0);assert.ok(P.percent(s)>=beginning+8);assert.equal(s.grid[P.key(1,7)],1);s.grid[P.key(1,4)]=1;s.skiers[0]={x:1,y:3,dir:1};P.skierStep(s,s.skiers[0]);assert.equal(s.grid[P.key(1,4)],0);P.start(s);for(let i=0;i<4;i++)P.move(s,'up');let k=[...s.trail][0];assert.ok(k!==undefined);s.skiers[0]={x:k%P.W,y:Math.floor(k/P.W)-1,dir:0};P.skierStep(s,s.skiers[0]);assert.equal(s.trail.size,0);assert.equal(s.cut,1);assert.deepEqual(s.p,s.safe);P.input(s,'menu',true);assert.equal(s.phase,'pause');let t=s.time;P.tick(s,.05);assert.equal(s.time,t);P.input(s,'menu',false);P.input(s,'menu',true);assert.equal(s.phase,'play');s.time=P.LIMIT;P.tick(s,.05);assert.equal(s.phase,'result');console.log('PASS real enclosed flood capture, skiers erase finished cells or cut unfinished lines, restart-safe position, pause/time limit');
-
+let s=P.create(5);P.start(s);s.skiers=[];assert.equal(P.percent(s),0,'only the square under the cat at the start');
+const squares=s.grid.filter(v=>v!==3).length,painted=()=>s.grid.filter(v=>v===1).length;
+// Perimeter lap: drive right round the edge. Only the squares driven over count.
+const driven=new Set([P.key(s.p.x,s.p.y)]),go=(d,n)=>{for(let i=0;i<n;i++)if(P.move(s,d))driven.add(P.key(s.p.x,s.p.y))};
+go('down',1);go('left',2);go('up',11);go('right',14);go('down',11);go('left',14);
+assert.equal(painted(),driven.size,'no interior fill');assert.equal(P.percent(s),Math.floor(100*driven.size/squares));assert.ok(P.percent(s)<35);assert.equal(s.grid[P.key(7,5)],0);
+const before=painted();go('up',11);go('down',11);assert.equal(painted(),driven.size,'repeat passes never count twice');assert.ok(painted()>=before);
+s.skiers=[{side:'top',kind:'skier',dir:1,x:1,y:1,steps:0}];s.p={x:5,y:7};s.grid[P.key(2,3)]=1;P.skierStep(s,s.skiers[0]);P.skierStep(s,s.skiers[0]);assert.equal(s.grid[P.key(2,3)],0,'a carving rider scrubs the square');
+s.skiers=[{side:'top',kind:'skier',dir:1,x:5,y:6,steps:0}];P.skierStep(s,s.skiers[0]);assert.equal(s.cut,1,'a rider running into the cat stalls it');assert.ok(s.stepClock<0);
+P.input(s,'menu',true);assert.equal(s.phase,'pause');let t=s.time;P.tick(s,.05);assert.equal(s.time,t);P.input(s,'menu',false);P.input(s,'menu',true);assert.equal(s.phase,'play');s.time=s.limit;P.tick(s,.05);assert.equal(s.phase,'result');console.log('PASS unique coverage only, no perimeter fill, riders scrub and stall, pause/time limit');
+const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+// Drive with held D-pad input toward the nearest untouched square until the round ends.
+function drive(s){let cur=null;while(s.phase==='play'){const Q=[[s.p.x,s.p.y,null]],seen=new Set([P.key(s.p.x,s.p.y)]);let next=null;while(Q.length&&!next){const [x,y,f]=Q.shift();for(const [d,[dx,dy]] of Object.entries(DIRS)){const a=x+dx,b=y+dy,i=P.key(a,b);if(a<0||a>=P.W||b<0||b>=P.H||seen.has(i)||s.grid[i]===3)continue;seen.add(i);if(s.grid[i]===0){next=f||d;break}Q.push([a,b,f||d])}}
+ if(next&&next!==cur){if(cur)P.input(s,cur,false);P.input(s,next,true);cur=next;s.stepClock=0}P.tick(s,.025)}if(cur)P.input(s,cur,false)}
 // Both rider sports enter all four edges, and make real first in-bounds contact.
 s=P.create(13);P.start(s,'hard');const entrants=[];
 for(let i=0;i<8;i++){const rider=P.spawnRider(s);const side=rider.side,kind=rider.kind;P.skierStep(s,rider);assert.ok(rider.x>=0&&rider.x<P.W&&rider.y>=0&&rider.y<P.H);assert.equal(side==='left'?rider.x:side==='right'?rider.x:side==='top'?rider.y:rider.y,{left:0,right:P.W-1,top:0,bottom:P.H-1}[side]);entrants.push(side+':'+kind);}
 assert.equal(new Set(entrants).size,8);console.log('PASS both skiers and snowboarders enter every edge, including left');
 const press=(s,k)=>{P.input(s,k,true);P.input(s,k,false)};
-const paths=[
-[['right',6],['up',9],['left',6],['down',9],['up',10],['left',2],['down',10],['right',2]],
-[['right',6],['up',6],['left',6],['down',6],['right',8],['up',10],['left',8],['down',10],['up',4],['left',2],['down',4],['right',2]],
-[['right',6],['up',3],['left',6],['down',3],['right',6],['up',10],['left',6],['down',10],['right',8],['up',10],['left',8],['down',10],['right',10],['up',10],['left',10],['down',10],['right',10],['down',2],['left',10],['up',2],['up',11],['right',10],['down',11],['left',10]]
-];
 for(let i=0;i<P.LEVELS.length;i++){
  s=P.create(7);for(let j=0;j<i;j++)press(s,'down');assert.equal(s.menu,i);press(s,'a');const d=P.LEVELS[i];assert.equal(s.difficulty,d.id);assert.equal(s.goal,d.goal);assert.equal(s.skiers.length,d.traffic);assert.equal(s.sunDollar,0);
- for(const [dir,n] of paths[i]){P.input(s,dir,true);for(let j=0;j<n*3&&s.phase==='play';j++)P.tick(s,.05);P.input(s,dir,false)}
+ drive(s);
  assert.equal(s.phase,'result');assert.equal(s.won,true);assert.ok(P.percent(s)>=d.goal);assert.equal(s.sunDollar,1);const saved=JSON.stringify({time:s.time,reward:s.sunDollar});for(let j=0;j<100;j++)P.tick(s,.05);assert.equal(JSON.stringify({time:s.time,reward:s.sunDollar}),saved);
  console.log('PASS actual D-pad '+d.label+' win including traffic, '+P.percent(s)+'% in '+Math.floor(s.time)+'s');
  press(s,'a');assert.equal(s.phase,'play');assert.equal(s.difficulty,d.id);assert.equal(s.sunDollar,0);assert.equal(s.won,false);s.time=s.limit;P.tick(s,.05);assert.equal(s.phase,'result');assert.equal(s.sunDollar,0);assert.equal(s.won,false);

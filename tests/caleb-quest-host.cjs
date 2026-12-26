@@ -23,7 +23,7 @@ run('select();select();select();cursor=0;select()');assert.equal(run('screen'),'
 const frame=frames.at(-1),msg=(data,src=frame,o=origin)=>booted.msg('handleRentalSortMessage',src,data,o);
 msg({type:'sundance-rental-ready'});const session=run('calebSession.session');assert.ok(run('calebSession.ready'));
 const result={type:'sundance-rental-complete',session,outcome:'complete',lines:8};
-msg({...result,lines:7});msg({...result,lines:12});msg({...result,session:'fake'});msg(result,{contentWindow:{}});msg(result,frame,'https://elsewhere.test');assert.equal(run('calebShift'),1);
+msg({...result,lines:7});msg({...result,lines:8.5});msg({...result,session:'fake'});msg(result,{contentWindow:{}});msg(result,frame,'https://elsewhere.test');assert.equal(run('calebShift'),1);
 run("var originalWrite=localStorage.setItem;localStorage.setItem=()=>{throw Error('quota')}");
 msg(result);run('localStorage.setItem=originalWrite');assert.equal(run('calebShift'),1);assert.equal(run('screen'),'rental-sort');assert.equal(events.at(-1).m.saved,false);
 msg(result);assert.equal(run('calebShift'),2);assert.equal(run('screen'),'world');assert.equal(run('calebSession'),null);assert.equal(run('coins'),20);

@@ -8,16 +8,18 @@
 
 ## Availability
 
-| Friend | January dates | Where to find them |
-|---|---|---|
-| Brett | 4, 9, 21 | Bearclaw Cabin deck |
-| Cam | 9, 2, 31 | Fire pit by Ray’s Lift |
-| Tom | 6, 9, 25 | Ray’s Summit |
-| Kasey | 2, 9, 23 | Flathead Lower Station |
-| Rob | 9, 18, 30 | Flathead Upper Station, village parking lot, or Ray’s Summit race meetup |
-| Caleb | 8, 9, 23, 30 | Jake’s Upper Station |
-| Aubin | 20, 21, 9 | Creekside Cafe |
-| Kelsie | 4, 20, 9 | Jake’s Lower Station |
+Each friend gives a clue instead of a list of dates. January 2017 starts on a Sunday, so Mondays are 2, 9, 16, 23 and 30.
+
+| Friend | Clue means | Decoy it alone rules out | Where to find them |
+|---|---|---|---|
+| Aubin | Mondays, or the 21st | | Creekside Cafe |
+| Caleb | weekdays only | 21 | Jake’s Upper Station |
+| Tom | the 8th or later | 2 | Ray’s Summit |
+| Kasey | not the 16th (third Monday) | 16 | Flathead Lower Station |
+| Rob | not the 23rd (a week after Kasey) | 23 | Flathead Upper Station, village parking lot, or Ray’s Summit race meetup |
+| Cam | before the 28th | 30 | Fire pit by Ray’s Lift |
+| Brett | not the 1st | | Bearclaw Cabin deck |
+| Kelsie | not the 15th or 31st | | Jake’s Lower Station |
 
 ## Flow
 
@@ -48,44 +50,44 @@
 
 **Brett**, asked "What days work for Targhee?"
 
-- Brett: The 4th, the 9th, or the 21st.
+- Brett: Any day’s fine after the 1st. I’ll be asleep on the 1st.
 - Brett: As long as we’re actually riding and not spending half the trip deciding where to eat.
 - After the quest: "Finally. That only took forever."
 
 **Cam**, asked "When are you free for Targhee?"
 
-- Cam: In January? I could do the 9th, the 2nd, or the 31st.
+- Cam: In January? Just not the last weekend, or anything after it.
 - Cam: Just tell me when we’re going.
 - After the quest: "So we’re actually doing this?"
 
 **Tom**, asked "When are you free for Targhee?"
 
-- Tom: The 6th, the 9th, or the 18th.
-- Tom: Actually, scratch the 18th. Make that the 25th.
+- Tom: Skip the whole first week. I’m still recovering from New Year’s.
+- Tom: After that, I’m easy. Don’t quote me.
 - After the quest: "Everybody better be ready when it’s time to leave."
 
 **Kasey**, asked "When are you free for Targhee?"
 
-- Kasey: January? Let me think.
-- Kasey: The 2nd, the 9th, or the 23rd. One of those.
+- Kasey: January? I’m pretty wide open.
+- Kasey: Except the third Monday. Dentist. Don’t ask.
 - After the quest: "Targhee’s on! I’m in."
 
 **Rob**, asked "When are you free for Targhee?"
 
-- Rob: Targhee? The 18th, the 30th, or the 9th.
-- Rob: The 21st would... no. Not the 21st.
+- Rob: Targhee? Any day but one.
+- Rob: I’m out exactly one week after Kasey’s dentist thing.
 - After the quest: "The 9th. Got it. Probably."
 
 **Caleb**, asked "When are you free for Targhee?"
 
-- Caleb: I could do the 8th. Or sometime in February.
+- Caleb: Honestly, February’s better.
 - Blake: We’re going in January.
-- Caleb: Oh. Then I could make the 9th work. Maybe the 23rd or 30th, too.
+- Caleb: Oh. Then a weekday. Weekends I’m at the shop.
 - After the quest: "Wait, what day did we decide on again?"
 
 **Aubin**, asked "When can we go to Targhee?"
 
-- Aubin: If I can find someone to watch the kids, we could do the 20th, the 21st, or the 9th.
+- Aubin: My mom can watch the kids any Monday. Or Saturday the 21st.
 - Choice "I’ll see what everyone else says." → Aubin: Good. Let me know before the sitters book up.
 - Choice "Should we just bring the kids?" → Aubin: Then who’s going to carry all the snacks?
 - Choice "Remember when we could just leave?" → Aubin: Barely. I think it was a Tuesday.
@@ -93,7 +95,7 @@
 
 **Kelsie**, asked "When are you free for Targhee?"
 
-- Kelsie: The 4th, the 20th, or the 9th.
+- Kelsie: Not the 15th or the 31st. Those are my paydays.
 - Kelsie: Pencil me in. Lightly.
 - After the quest: "Targhee in January. Don’t let anyone flake."
 
@@ -123,5 +125,6 @@ RJ stays buried in Bishop's Bowl until dug out (the existing encounter), then is
 3. **Caleb** and other temporarily unavailable friends get a Targhee-only check-in at their usual home while still unasked; persistent companion/quest states remain unchanged.
 4. Spelled **Kasey**, matching the game.
 5. **Year** 2017 was used; the game has no other established year.
-6. **New wording** not in the brief: the date lines for Kasey, Rob and Kelsie; the kids' lines; Aubin's three replies; post-quest lines for Kasey, Rob and Kelsie; Kenzie's early-return line; the friend menu labels.
-7. Cam and Aubin's dates (from the brief) share only the 9th, so asking just those two would give it away. The calendar still needs all eight.
+6. The date clues were rewritten as a deduction puzzle (needs Aubin’s wording approval).
+6b. **New wording** not in the brief: the date lines for Kasey, Rob and Kelsie; the kids' lines; Aubin's three replies; post-quest lines for Kasey, Rob and Kelsie; Kenzie's early-return line; the friend menu labels.
+7. No single pair of clues gives the answer; the calendar still needs all eight.

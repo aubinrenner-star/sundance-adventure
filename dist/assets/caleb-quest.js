@@ -88,17 +88,20 @@ function calebQuestRows(){const rows=calebShift?[{giver:'Caleb',title:'Cover Cal
 function sendRentalSort(m){calebSession?.frame?.contentWindow?.postMessage({...m,session:calebSession.session},typeof location!=='undefined'?location.origin:'*')}
 function startRentalSort(){
  if(area!=='rentals'||calebShift!==1||calebSession)return false;clear();close();
- const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Rental Sort';frame.src='rental-sort/?embedded=1&v=192';frame.setAttribute?.('aria-label','Rental Sort');
+ const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Rental Sort';frame.src='rental-sort/?embedded=1&v=344';frame.setAttribute?.('aria-label','Rental Sort');
  calebSession={frame,session:'rental-'+Date.now()+'-'+(++calebSequence),ready:false};screen='rental-sort';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();render();return true}
 function finishRentalSort(outcome,lines){
- const s=calebSession;if(!s||!['complete','quit'].includes(outcome))return false;
- // A legitimate completion is session-bound and reports a possible final row count.
- if(outcome==='complete'){
-  if(calebShift!==1||!Number.isInteger(lines)||lines<8||lines>11)return false;
-  calebShift=2;if(!saveProgress()){calebShift=1;sendRentalSort({type:'sundance-rental-save-ack',saved:false});return false}
+ const s=calebSession;if(!s||!['goal','complete','quit'].includes(outcome))return false;
+ // A legitimate completion is session-bound and reports a possible row count. 'goal' banks the shift while
+ // the game keeps running; 'complete' banks it if needed and closes. Either way it is credited only once.
+ if(outcome!=='quit'){
+  if(!Number.isInteger(lines)||lines<8||lines>100000)return false;
+  if(calebShift===1){calebShift=2;if(!saveProgress()){calebShift=1;sendRentalSort({type:'sundance-rental-save-ack',saved:false});return false}s.credited=true}
+  else if(!s.credited)return false;
+  if(outcome==='goal')return true;
  }
  clear();calebSession=null;s.frame.remove?.();close();
- if(outcome==='complete')queueNotice('Rentals sorted','','star');
+ if(s.credited)queueNotice('Rentals sorted','','star');
  render();return true
 }
 function handleRentalSortMessage(e){const s=calebSession,m=e.data;if(!s||e.source!==s.frame.contentWindow||e.origin!==(typeof location!=='undefined'?location.origin:'')||!m||typeof m!=='object')return;

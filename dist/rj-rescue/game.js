@@ -15,7 +15,7 @@ function reset(){startQueued=false;state=E.create(undefined,chosenLevel);menu=fa
 function panel(){
  let s=state.phase,signature=[s,menu,menuIndex,instructions,session,sent,chosenLevel,gearReady()].join('|');if(signature===shown)return;shown=signature;let o=$('overlay');o.hidden=!menu&&s==='dig'||!menu&&s==='pop';
  if(o.hidden)return;
- if(instructions){o.innerHTML='<div class="panel"><h1>HOW TO DIG</h1><p>D-pad moves and aims.</p><p>A clears snow ahead. Search the snow for RJ. Easy 1–3 scoops, Medium 2–3, Hard 3–4.</p><p>Amber lines warn you. Move into another row or column to dodge.</p><p class="secondary">B · Back</p></div>';return}
+ if(instructions){o.innerHTML='<div class="panel"><h1>HOW TO DIG</h1><p>D-pad moves and aims.</p><p>A clears snow ahead. Dig to RJ’s flashing beacon before he slides. Easy 1–3 scoops, Medium 2–3, Hard 3–4.</p><p>Amber lines warn you. Move into another row or column to dodge.</p><p class="secondary">B · Back</p></div>';return}
  if(menu){o.innerHTML='<div class="panel"><h1>PAUSED</h1>'+['Resume','Instructions','Start over','Leave'].map((x,i)=>'<div class="row '+(i===menuIndex?'current':'')+'">'+(i===menuIndex?'▶ ':'　')+x+'</div>').join('')+'<p class="secondary">A · Confirm</p></div>';return}
  if(s==='intro')o.innerHTML='<div class="panel"><h1>DIG RJ OUT!</h1><p>Bishop’s Bowl</p><p class="secondary">RJ is stuck. Find him, then dig him free.</p>'+(!embedded?'<div class="difficulty-options">'+E.LEVELS.map((level,i)=>'<span class="'+(i===chosenLevel?'current':'')+'">'+level.name+'</span>').join('')+'</div>':'')+'<div class="start-row">'+(embedded&&!session?'Getting the shovel…':!gearReady()?'Getting geared up…':'Start')+'</div></div>';
  else if(s==='finish')o.innerHTML='<div class="panel"><h1>RJ IS FREE!</h1><div>Snow scoops: '+state.scoops+'</div><div>Snowball bumps: '+state.bumps+'</div><div>✓ Rescue complete</div><p>'+ (embedded?'A · Continue riding':'A · Play again')+'</p>'+(embedded?'':'<p class="secondary">B · Leave</p>')+'</div>';
@@ -44,6 +44,8 @@ function cell(c,x,y,w,h){rect(c,X+x*TILE,Y+y*TILE,w,h)}
 // Use the visible bounds rather than the buried PNG's empty headroom.
 function image(id,cx,bottom){let im=art[id];if(im.complete&&im.naturalWidth){const source=id==='rj-buried'?[0,9,52,33]:id==='rj-rescued'?[2,2,31,53]:[0,0,im.naturalWidth,im.naturalHeight],h=id==='rj-rescued'?25:id==='rj-buried'?18:27,w=Math.round(source[2]*h/source[3]);g.drawImage(im,...source,Math.round(cx-w/2),Math.round(bottom-h),w,h)}}
 function tree(x,y){rect('#385f63',x-1,y,3,9);rect('#3d6d67',x-2,y+1,5,4);rect('#437872',x-3,y+4,7,4);rect('#72988c',x-2,y+4,3,1);rect('#e8f5f7',x-1,y+1,2,1)}
+// RJ's avalanche beacon: a small transceiver on the snow with a flashing red light.
+function beacon(x,y){const cx=X+x*TILE+7,cy=Y+y*TILE+7,on=Math.floor(state.time*4)%2===0;rect('#26394a',cx-3,cy-2,6,6);rect(on?'#ff2a1f':'#8c2a24',cx-1,cy-1,3,3);if(on){rect('#ff6a5c',cx,cy-5,1,2);rect('#ff6a5c',cx-6,cy+1,2,1);rect('#ff6a5c',cx+4,cy+1,2,1)}}
 function render(){
  rect('#c3e1e8',0,0,160,144);rect('#d7edf0',1,15,158,116);
  for(let y=0;y<8;y++){tree(5,18+y*14);tree(154,20+y*14)}
@@ -63,7 +65,7 @@ function render(){
   }else{if((x+y)%3===0)rect('#c6e2e5',px+3,py+6,3,1)}
   if(state.discovered&&E.target(state,x,y)&&d>0){rect('#c2995a',px+1,py+1,5,1);rect('#c2995a',px+1,py+1,1,5);rect('#c2995a',px+7,py+11,5,1);rect('#c2995a',px+11,py+7,1,5)}
  }
- if(state.phase!=='finish'&&state.phase!=='pop'){if(state.discovered)image('rj-buried',X+state.goal.x*TILE+7,Y+state.goal.y*TILE+13)}
+ if(state.phase!=='finish'&&state.phase!=='pop'){if(state.discovered)image('rj-buried',X+state.goal.x*TILE+7,Y+state.goal.y*TILE+13);else if(state.phase==='dig')beacon(state.goal.x,state.goal.y)}
  else{let t=state.phase==='pop'?Math.max(0,Math.min(1,(state.time-state.popStart)/.85)):1;let jump=Math.sin(t*Math.PI)*17;image('rj-rescued',X+state.goal.x*TILE+7,Y+state.goal.y*TILE+15-jump);if(t<1){for(let i=0;i<8;i++){let a=i*Math.PI/4;rect('#fff',X+state.goal.x*TILE+7+Math.cos(a)*20*t,Y+state.goal.y*TILE+7+Math.sin(a)*14*t,2,2)}}}
  for(const r of state.activeRolls){
   if(r.warning>0){
@@ -77,7 +79,7 @@ function render(){
   rect('#694b36',shx,shy,2,5);rect('#335f78',shx-2,shy+4,5,4);rect('#a2d3e0',shx-1,shy+4,3,2);
  }
  if(state.anim&&state.time-state.anim.start<.3){let a=state.anim,t=(state.time-a.start)/.3;for(let i=0;i<6;i++){let dx=(i-2.5)*2*t;rect('#fff',X+a.x*TILE+7+dx,Y+a.y*TILE+7-(5+Math.abs(i-2.5))*t,2,2)}}
- const playing=['dig','pop'].includes(state.phase)&&!menu;let hud=$('hud'),n=$('notice');hud.hidden=!playing;n.hidden=!playing;hud.textContent=state.discovered?'DIG RJ OUT   Snow left: '+E.remaining(state):'FIND RJ   Scoops: '+state.scoops;n.textContent=state.phase==='pop'?'RJ is free!':state.stun>0?'Shake off the snow…':state.noticeUntil>state.time?state.notice:'D-pad Aim / Move · A Shovel';
+ const playing=['dig','pop'].includes(state.phase)&&!menu;let hud=$('hud'),n=$('notice');hud.hidden=!playing;n.hidden=!playing;hud.textContent=state.discovered?'DIG RJ OUT   Snow left: '+E.remaining(state):'FIND RJ   Beacon moves in '+Math.max(1,Math.ceil(state.search))+'s';n.textContent=state.phase==='pop'?'RJ is free!':state.stun>0?'Shake off the snow…':state.noticeUntil>state.time?state.notice:'D-pad Aim / Move · A Shovel';
  $('hint').textContent=playing?'D-pad Aim / Move · A Shovel':state.phase==='finish'?'A · Continue': 'A · Select · MENU Pause';
 }
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',a:'a',z:'a',b:'b',x:'b',Enter:'a',Escape:'menu',m:'menu'},pointers=new Map();

@@ -21,11 +21,12 @@ function rotate(s,dir){const p=s.piece;if(s.phase!=='play')return false;const ro
  for(const[kx,ky]of[[0,0],[-1,0],[1,0],[-2,0],[2,0],[0,-1],[-1,-1],[1,-1],[0,-2]])if(fits(s,p.type,rot,p.x+kx,p.y+ky)){p.rot=rot;p.x+=kx;p.y+=ky;moved(s);return true}return false}
 function settle(s){const p=s.piece;let above=false;for(const[cx,cy]of cells(p.type,p.rot)){const y=p.y+cy;if(y<0){above=true;continue}s.board[y][p.x+cx]={type:p.type,rot:p.rot,cx,cy}}
  const kept=s.board.filter(r=>r.some(c=>!c)),cleared=ROWS-kept.length;while(kept.length<ROWS)kept.unshift(Array(COLS).fill(null));s.board=kept;s.lines+=cleared;s.events++;s.soft=0;
- if(s.lines>=GOAL){s.phase='won';s.piece=null}else if(above&&!cleared){s.phase='lost';s.piece=null}else spawn(s)}
+ // GOAL finishes Caleb's shift but never stops the game; only topping out does.
+ if(above&&!cleared){s.phase='lost';s.piece=null}else spawn(s)}
 function input(s,key,down){if(!down){s.held.delete(key);return}if(s.phase!=='play'||s.held.has(key))return;s.held.add(key);
  if(key==='left'||key==='right'){move(s,key==='left'?-1:1);s.repeat=MOVE_DELAY}else if(key==='a')rotate(s,1);else if(key==='b')rotate(s,-1);else if(key==='down')s.soft=0}
-// Seconds per row: gentle start, a little faster every 3 lines, never below 0.5.
-const gravity=s=>Math.max(.5,.8-.1*Math.floor(s.lines/3));
+// Seconds per row: gentle start, faster with every sorted row, never below 0.1.
+const gravity=s=>Math.max(.1,.8*Math.pow(.94,s.lines));
 function tick(s,dt){if(s.phase!=='play')return;
  const dir=s.held.has('left')?-1:s.held.has('right')?1:0;if(dir){s.repeat-=dt;while(s.repeat<=0){move(s,dir);s.repeat+=MOVE_REPEAT}}
  if(grounded(s)){s.lock+=dt;if(s.lock>=LOCK||s.resets>=MAX_RESETS)settle(s);return}

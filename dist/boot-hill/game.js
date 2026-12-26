@@ -62,7 +62,7 @@ function render(){
  }
  let ey=state.maze.exit.y*tile-camera;if(ey<view&&ey>0){rect('#526e52',left+5*tile,ey,tile,5);rect('#f6edcc',left+5*tile+2,ey+2,24,3);for(let i=0;i<4;i++)rect('#526e52',left+5*tile+2+i*6,ey+2,3,3)}
  for(let i=0;i<state.patrol.length;i++){const a=state.patrol[i];if(!a.active)continue;const q=interpolated(a);skier(left+q.x*tile+14,q.y*tile-camera+10,i,a)}
- if(state.companion){const c=interpolated(state.companion),cx=left+c.x*tile+14,cy=c.y*tile-camera+14;rect('#91b1bd',cx-7,cy+9,14,2);image(art.cam,cx-15,cy-19,30,38)}
+ if(state.companion){const c=interpolated(state.companion),beside=Math.hypot(c.x-p.x,c.y-p.y)<.6,cx=left+c.x*tile+14+(beside?(c.x>0?-19:19):0),cy=c.y*tile-camera+14;rect('#91b1bd',cx-7,cy+9,14,2);image(art.cam,cx-15,cy-19,30,38)}
  const px=left+p.x*tile+14,py=p.y*tile-camera+14;rect('#91b1bd',px-7,py+9,14,2);
  // Native approved action art, same silhouette at all headings; horizontal turns mirror.
  if((globalThis.ArcadeOutfit?.draw(g,state.player.dir==='left'?'snowboard-turn-left':state.player.dir==='right'?'snowboard-turn-right':'snowboard-glide',px,py+13,44)??null)===null&&art.blake.complete&&art.blake.naturalWidth){g.save();g.translate(Math.round(px),Math.round(py));if(state.player.dir==='left')g.scale(-1,1);image(art.blake,-22,-23,44,44);g.restore()}
