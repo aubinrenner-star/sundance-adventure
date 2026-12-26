@@ -26,7 +26,7 @@ function calebEntered(name){
  if(calebRide?.phase==='completed'&&calebRide.finish&&foundItems.calebHelicopterTaught&&name!==calebRide.finish.area)calebRide={...calebRide,finish:null};
  if(calebRide?.phase==='following'&&['cafe','rentals','smoInterior','yurt','lockerYurt','bearclawInterior','bearclawDeck','deliInterior','owlInterior','giftInterior','handleTow','bunnyLesson','bunnyLong','mandan','mandanHikeBase'].includes(name))calebWait();}
 function calebTargetReachable(route,start,trail){const seen=new Set(),nodes=route?.segments||[],walk=id=>{if(!id||seen.has(id))return false;seen.add(id);const s=nodes.find(x=>x.id===id);if(!s)return false;if(s.id===trail)return true;return [s.next,...(s.fork?.options||[]).map(o=>o.target),s.physicalFork?.left,s.physicalFork?.right].some(walk)};return walk(start||route?.startSegment)}
-function calebRunTarget(route,clinic,sport){return !clinic&&sport==='snowboard'&&calebRide&&['following','waiting'].includes(calebRide.phase)&&calebTargetReachable(route,route.startSegment,calebRide.trail)?calebRide.trail:null}
+function calebRunTarget(route,clinic,sport){return !clinic&&['snowboard','ski'].includes(sport)&&calebRide&&['following','waiting'].includes(calebRide.phase)&&calebTargetReachable(route,route.startSegment,calebRide.trail)?calebRide.trail:null}
 function calebRunStart(d){if(!d.clinic&&!d.companionCaleb&&calebRide?.phase==='following')calebWait()}
 function calebRunFinished(d,visited,terminal){if(!d.companionCaleb||!d.calebJoined||!d.started||!terminal||!calebRide||calebRide.trail!==d.companionCaleb||!['following','waiting'].includes(calebRide.phase)||!visited.includes(calebRide.trail))return false;
  calebRide={...calebRide,phase:'completed',finish:{...d.finishLocation}};return true}
