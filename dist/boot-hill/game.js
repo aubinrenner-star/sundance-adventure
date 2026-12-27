@@ -12,7 +12,7 @@ function complete(outcome){
  post('sundance-chase-complete',{outcome,stage:level,mazeCoins:state.collected,totalMazeCoins:priorCoins+state.collected});
 }
 function setHint(text){$('hint').textContent=text;if(text!==lastHint){lastHint=text;post('sundance-chase-hint',{text})}}
-const tile=28,left=6,view=288,load=n=>{const i=new Image();i.src='assets/'+n+'.png';return i},art={blake:load('blake'),cam:load('cam'),pine:load('pine-small'),pine2:load('pine-medium'),rock:load('snow-boulder'),coin:load('coin'),patrolLeft:load('patrol-ski-left'),patrolRight:load('patrol-ski-right'),patrolBack:load('patrol-ski-back')};
+const tile=28,left=6,view=288,load=n=>{const i=new Image();i.src='assets/'+n+'.png';return i},art={blake:load('blake'),cam:Object.assign(new Image(),{src:'../assets/characters/finale/cam-ride.png'}),pine:load('pine-small'),pine2:load('pine-medium'),rock:load('snow-boulder'),coin:load('coin'),patrolLeft:load('patrol-ski-left'),patrolRight:load('patrol-ski-right'),patrolBack:load('patrol-ski-back')};
 let level=1,priorCoins=0,priorTime=0;
 let seed=(Date.now()>>>0),state=M.create(seed,withCam,level),last=performance.now(),shown='',camera=0;
 const clamp=(a,min,max)=>Math.max(min,Math.min(max,a));
@@ -62,7 +62,14 @@ function render(){
  }
  let ey=state.maze.exit.y*tile-camera;if(ey<view&&ey>0){rect('#526e52',left+5*tile,ey,tile,5);rect('#f6edcc',left+5*tile+2,ey+2,24,3);for(let i=0;i<4;i++)rect('#526e52',left+5*tile+2+i*6,ey+2,3,3)}
  for(let i=0;i<state.patrol.length;i++){const a=state.patrol[i];if(!a.active)continue;const q=interpolated(a);skier(left+q.x*tile+14,q.y*tile-camera+10,i,a)}
- if(state.companion){const c=interpolated(state.companion),beside=Math.hypot(c.x-p.x,c.y-p.y)<.6,cx=left+c.x*tile+14+(beside?(c.x>0?-19:19):0),cy=c.y*tile-camera+14;rect('#91b1bd',cx-7,cy+9,14,2);image(art.cam,cx-15,cy-19,30,38)}
+ if(state.companion){const c=interpolated(state.companion),px=left+p.x*tile+14,py=p.y*tile-camera+14;let cx=left+c.x*tile+14,cy=c.y*tile-camera+14;
+  // Draw Cam in his approved riding profile, and resolve near overlap beside
+  // Blake at equal ground level. This is render-only, not a collision shortcut.
+  if(Math.abs(cx-px)<33&&Math.abs(cy-py)<34){const side=px<39?1:px>281?-1:cx>=px?1:-1;cx=px+side*34;cy=py+1}
+  cx=clamp(cx,14,306);const h=34,w=Math.round(h*(art.cam.naturalWidth||54)/(art.cam.naturalHeight||76)),foot=cy+13;
+  rect('#91b1bd',cx-w/2,foot+1,w,2);
+  g.save();g.translate(Math.round(cx),Math.round(foot));if(state.companion.x<state.companion.from.x)g.scale(-1,1);image(art.cam,-w/2,-h,w,h);g.restore()
+ }
  const px=left+p.x*tile+14,py=p.y*tile-camera+14;rect('#91b1bd',px-7,py+9,14,2);
  // Native approved action art, same silhouette at all headings; horizontal turns mirror.
  if((globalThis.ArcadeOutfit?.draw(g,state.player.dir==='left'?'snowboard-turn-left':state.player.dir==='right'?'snowboard-turn-right':'snowboard-glide',px,py+13,44)??null)===null&&art.blake.complete&&art.blake.naturalWidth){g.save();g.translate(Math.round(px),Math.round(py));if(state.player.dir==='left')g.scale(-1,1);image(art.blake,-22,-23,44,44);g.restore()}

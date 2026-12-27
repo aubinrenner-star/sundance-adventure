@@ -22,10 +22,10 @@ const approach=d=>run('('+String(({id,area:where})=>{
  const queue=[start],seen=new Map([[start.join(','),null]]);let end=null;
  // Use exact collision and normal nearest-entity priority, including all companions.
  for(let i=0;i<queue.length;i++){const [x,y]=queue[i];if(Math.hypot(x-target.x,y-target.y)<=30){player.x=x;player.y=y;for(const facing of ['u','d','l','r']){player.facing=facing;if(nearest()?.exploreId===id){end=[x,y,facing];break}}if(end)break}
-  for(const [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){const a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&a>=9&&a<room.w-9&&b>=18&&b<room.h-5&&valid(a,b)){seen.set(k,[x,y]);queue.push([a,b])}}}
+  for(const [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){const a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&a>=9&&a<room.w-9&&b>=18&&b<room.h-5&&valid(a,b)&&valid(a-.03,b-.03)&&valid(a+.03,b+.03)){seen.set(k,[x,y]);queue.push([a,b])}}}
  player.x=start[0];player.y=start[1];player.facing='u';if(!end)return {error:'unreachable',target,start,points:queue.length};
  let path=[],cur=end.slice(0,2);while(seen.get(cur.join(','))){path.push(cur);cur=seen.get(cur.join(','))}path.reverse();
- for(const [x,y] of path){const dx=x-player.x,dy=y-player.y;if(Math.hypot(dx,dy)<.01)continue;move(dx,dy,Math.hypot(dx,dy)/(isMountainHub()&&area!=='mandan'&&hasBoard()&&hasBindings()&&!hasSkis()?.63:1));if(area!==where)return {error:'unexpected area transition',pathLength:path.length,actual:area}}
+ for(const [x,y] of path){for(let attempt=0;attempt<15;attempt++){const dx=x-player.x,dy=y-player.y;if(Math.hypot(dx,dy)<.01)break;move(dx,dy,Math.hypot(dx,dy)/(isMountainHub()&&area!=='mandan'&&hasBoard()&&hasBindings()&&!hasSkis()?.63:1));if(area!==where)return {error:'unexpected area transition',pathLength:path.length,actual:area}}if(Math.hypot(x-player.x,y-player.y)>.02)return {error:'movement did not converge',x,y,player:[player.x,player.y]}}
  player.facing=end[2];return {id:nearest()?.exploreId,pathLength:path.length,where:area,player:[player.x,player.y],expected:end};
 
 })+')('+JSON.stringify(d)+')');

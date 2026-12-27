@@ -34,7 +34,7 @@ for(const d of entries) {
  for(const target of res.targets.filter(t=>t.hit)){
   r(`enter(${JSON.stringify(d.area)},${d.x},${d.y});close()`);
   const factor=r("isMountainHub()&&area!=='mandan'&&area!=='mandanHikeBase'&&hasBoard()&&hasBindings()&&!hasSkis()?0.63:1");
-  for(const [x,y] of target.path){r(`move(${x}-player.x,${y}-player.y,Math.hypot(${x}-player.x,${y}-player.y)/${factor})`);if(r('screen')!=='world'||r('area')!==d.area)break;}
+  for(const [x,y] of target.path){r(`move(${x}-player.x,${y}-player.y,Math.hypot(${x}-player.x,${y}-player.y)/(${factor}*worldSlushFactor()))`);if(r('screen')!=='world'||r('area')!==d.area)break;}
   assert.equal(r('screen'),'world',d.area+' '+target.name+' movement interrupted');assert.equal(r('area'),d.area);
   {r(`player.facing=${JSON.stringify(target.facing)}`);let matched=r(`(()=>{const n=nearest();return n&&n.type===${JSON.stringify(target.type)}&&n.x===${target.x}&&n.y===${target.y}})()`);assert.ok(matched,d.area+' '+target.name+' nearest interaction mismatch');walked++;}
  }

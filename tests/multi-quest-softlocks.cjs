@@ -15,16 +15,12 @@ assert.equal(run('titleSplash'),true);run("select();cursor=titleItems().indexOf(
 // Four ways Blake could end up stuck or unrewarded with several quests open at once.
 run("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');lessonDone=reportDone=true;lessonKnown=true;coins=20;equipped.jacket=equipped.pants=true;equipped.board=equipped.bindings=equipped.boots=true;saveGear();saveProgress()");
 const labels=()=>JSON.parse(run('JSON.stringify(responses.map(r=>r.label))')),choose=l=>{const i=labels().indexOf(l);assert.ok(i>=0,l+' in '+labels());run('cursor='+i+';select()')};
-// 1. Ollie walking to the fire pit: Hike alone must not ask again, and she must be easy to pick up afterwards.
+// 1. Ollie going to the fire pit waits only after the hike actually starts, preserving her quest.
 run("ollieWormStage=3;saveProgress();enter('raySummit',300,120);close();mandanHikeMenu()");
-assert.match(run('dialogue[0]'),/^Ollie:/);choose('Hike alone');
-assert.equal(run('dialogue[0]'),'Mandan Hike');assert.equal(run('hikeDecliners().length'),0);
-assert.equal(run("ollieWorldEntities(entities).some(e=>e.type==='ollie-kid')"),false);
-booted=boot();run=booted.run;assert.equal(run('foundItems.ollieWaits'),true,'her waiting place is saved');
-run('ollieFireTalk()');assert.ok(!/Ollie/.test(run('dialogue[0]')),'the worm is not burned without her');assert.equal(run('ollieWormStage'),3);
-run("close();enter('handleTow',100,100);close()");assert.ok(run("ollieWorldEntities(entities).some(e=>e.type==='ollie-kid')"),'she is back at Handle Tow');
-run('ollieCheckIn();close()');assert.equal(run('ollieWalking()'),true,'talking to her brings her along again');
-run('ollieFireTalk()');assert.match(run('dialogue[0]'),/^Ollie:/);
+assert.match(run('dialogue[0]'),/^Ollie:/);choose('Hike alone');assert.equal(run('dialogue[0]'),'Mandan Hike');assert.equal(run('hikeDecliners().length'),1,'gear choice has not separated her');
+choose('Carry board');assert.equal(run('screen'),'hike');assert.equal(run('hikeDecliners().length'),0);assert.ok(run("hikeWaiting().includes('ollie')"));
+run("handleHikeMessage({source:hikeSession.frame.contentWindow,origin:location.origin,data:{type:'sundance-hike-ready'}});handleHikeMessage({source:hikeSession.frame.contentWindow,origin:location.origin,data:{type:'sundance-hike-reached',leg:0,progress:100}});handleHikeMessage({source:hikeSession.frame.contentWindow,origin:location.origin,data:{type:'sundance-hike-score',leg:0,progress:100,score:102,exit:'stop'}});handleHikeMessage({source:hikeSession.frame.contentWindow,origin:location.origin,data:{type:'sundance-hike-complete',stop:true}})");assert.equal(run('area'),'mandan');booted=boot();run=booted.run;assert.ok(run("hikeWaiting().includes('ollie')"),'waiting saved');assert.equal(run('ollieWormStage'),3);
+run("close();enter('schoolApproach',344,105);close()");assert.equal(run('hikeWaiting().length'),0);assert.ok(run('ollieWalking()'),'rejoins on return');run('ollieFireTalk()');assert.match(run('dialogue[0]'),/^Ollie:/);
 // 2. Caleb skis: riding his trail with him counts on Blake's skis too.
 for(const sport of ['snowboard','ski']){run("calebRide={trail:'juniors',phase:'waiting',finish:null}");assert.equal(run("calebRunTarget(SUNDANCE_TRAIL_ROUTES_V35['juniors'],'','"+sport+"')"),'juniors',sport)}
 assert.equal(run("calebRunTarget(SUNDANCE_TRAIL_ROUTES_V35['juniors'],'ollie','ski')"),null);run('calebRide=null');

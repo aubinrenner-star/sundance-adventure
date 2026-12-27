@@ -16,24 +16,27 @@ function create(host){
 
  /* ---------- taking a photo ---------- */
  function take(){begin('modes',{here:host.snapshot()})}
- const near=()=>st.here.people;
+ const near=()=>[...new Set(st.here.people)].filter(id=>id!=='blake');
  const MODES=[['landscape','Landscape'],['object','Object / Detail'],['portrait','Portrait'],['selfie','Selfie'],['group','Group Photo']];
  function chooseMode(mode){
   if(mode==='landscape')return aim(mode,[]);
   if(mode==='object'){if(!st.here.objects?.length){st.notice='Nothing nearby. Try Landscape.';return bump()}return go('pick',{mode})}
   if(mode==='portrait'&&!near().length){st.notice='Nobody is close enough for a portrait.';return bump()}
   if(mode==='selfie'&&!near().length)return aim(mode,['blake']);
-  go('pick',{mode,picked:mode==='group'?near().slice(0,14):[]})
+  go('pick',{mode,picked:mode==='group'?near().slice(0,14):[],subset:false})
  }
  function pickRows(){
   if(st.mode==='object')return st.here.objects.map(o=>({id:o.id,label:o.name}));
-  const names=near().map(id=>({id,label:(st.mode==='group'?(st.picked.includes(id)?'✓ ':'· '):'')+C.displayName(id)}));
-  return st.mode==='group'?[{id:'go',label:'Frame it ('+(st.picked.length+1)+')'},...names]:st.mode==='selfie'?[...names,{id:'solo',label:'Just Blake'}]:names
+  const checking=st.mode==='group'||st.subset,names=near().map(id=>({id,label:(checking?(st.picked.includes(id)?'✓ ':'· '):'')+C.displayName(id)}));
+  if(checking)return [{id:'go',label:'Frame it ('+(st.picked.length+1)+')'},...names];
+  return st.mode==='selfie'?[...(names.length>1?[{id:'everyone',label:'Everyone nearby ('+(Math.min(14,names.length)+1)+')'},{id:'subset',label:'Choose people'}]:[]),...names,{id:'solo',label:'Just Blake'}]:names
  }
  function choosePerson(id){
   if(st.mode==='object'){const object=st.here.objects.find(o=>o.id===id);return frame('object',[],'classic',object)}
-  if(st.mode==='group'){
-   if(id==='go')return aim('group',['blake',...st.picked]);
+  if(st.mode==='selfie'&&!st.subset&&id==='everyone')return aim('selfie',['blake',...near().slice(0,14)]);
+  if(st.mode==='selfie'&&!st.subset&&id==='subset')return go('pick',{subset:true,picked:near().slice(0,14)});
+  if(st.mode==='group'||st.subset){
+   if(id==='go')return aim(st.mode,['blake',...st.picked]);
    st.picked=st.picked.includes(id)?st.picked.filter(x=>x!==id):[...st.picked,id].slice(0,14);return bump()
   }
   aim(st.mode,st.mode==='portrait'?[id]:id==='solo'?['blake']:['blake',id])
@@ -252,7 +255,7 @@ function create(host){
   if(!st)return;
   switch(st.stage){
    case 'modes':case 'album':return end();
-   case 'pick':return go('modes');
+   case 'pick':return st.subset?go('pick',{subset:false,picked:[]}):go('modes');
    case 'aim':return go('modes');
    case 'loading':token++;return go('modes');
    case 'print':return leave();

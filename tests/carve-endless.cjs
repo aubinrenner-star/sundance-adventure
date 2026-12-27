@@ -26,7 +26,7 @@ console.log('PASS endless: easy start, speed-up, cliff fall ends the run, coin a
 // Chasers: two quick crashes or long braking get Blake caught; clean riding shakes them; Kelsie never ends anything.
 r('start(2);hazards.length=0;feats.length=0;hit("x")');assert.ok(r('chase>.5&&mode==="play"'));r('for(let i=0;i<200;i++){hazards.length=0;distance=300;update(.05)}');assert.ok(r('chase===0&&chaser===1'));
 r('start(2);hit("x");inv=0;hit("x")');assert.ok(r('mode==="over"&&caughtBy==="SNOWBALL"'));r('draw()');
-r("start(2);hazards.length=0;held.add('b');for(let i=0;i<200&&mode==='play';i++){distance=300;update(.05)}");assert.ok(r('mode==="over"&&caughtBy'));
+r("start(2);hazards.length=0;hazards.push({at:430,type:'skier',side:-1,lane:0});held.add('down');for(let i=0;i<200&&mode==='play';i++){distance=300;update(.05)}");assert.ok(r('mode==="over"&&caughtBy'));
 r('start(2);withKelsie(()=>{for(let i=0;i<9;i++){inv=0;hit("x")}})');assert.ok(r('mode==="play"&&kelsie.mode==="play"&&chase===0'));
 console.log('PASS chasers and Kelsie never ends a run');
 r("start(2);hazards.length=0;feats.length=0;shield=true;hit('x')");assert.ok(r('lives===3&&!shield&&chase===0'));

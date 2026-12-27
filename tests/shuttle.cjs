@@ -77,3 +77,10 @@ console.log('PASS visible terminal zones, Jake’s lifty, run-return and shuttle
 
 r("equipped.board=true;equipped.bindings=true;equipped.boots=true;hasPass=true;wornPass='pass';saveGear();saveProgress();enter('chair',80,90);chairPhase='jakes-mid-up';chairStarted=performance.now();saveLocation()");
 p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('chairPhase'),'jakes-mid-up');r('finishChair();tick(2000)');assert.equal(r('area'),'jakesUpper');console.log('PASS saved Jake’s mid-load ride resumes and reaches the same upper station');
+
+// Rough packed/slushy walkable road crossing slows ordinary movement, not
+// routes, bus arrivals or the closed road elsewhere.
+r("close();enter('jakesLower',208,105);move(1,0,8/.63)");const slushX=r('player.x');
+r("close();enter('jakesLower',208,120);move(1,0,8/.63)");const dryX=r('player.x');
+assert.ok(slushX>208&&dryX>slushX);assert.equal(r('valid(120,104)'),false);assert.equal(r('valid(208,105)'),true);
+console.log('PASS Jake’s rough slush slows the legal crossing; original road boundaries unchanged.');

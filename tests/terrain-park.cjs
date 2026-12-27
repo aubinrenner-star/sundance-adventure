@@ -133,3 +133,14 @@ assert.equal(run('s.mode'),'land');assert.equal(run('rearPoseState(s.run).pose')
 run('s.run.stage=P.landingWindow(s).duration*(P.landingWindow(s).from+P.landingWindow(s).to)/2;P.land(s);drawRear();drawTop()');
 assert.equal(run('s.mode'),'ride');assert.equal(run('rearPoseState(s.run).pose'),'cattrackflap');assert.deepEqual(flapCalls.map(f=>f.v),['rear','front']);
 run('s.run.time=s.run.flapUntil;drawRear();drawTop()');assert.equal(flapCalls.length,2,'expired boost cannot flap');run('s.run.flapUntil=s.run.time+1;s.run.flash=.7;drawRear();drawTop()');assert.equal(flapCalls.length,2,'wipeout cannot flap');console.log('PASS actual Park top/rear draw routes to approved Cat Track Flap art only after landing, expiry and crash gate it');
+
+// The approved grounded B speed tuck must never steal airborne or crash poses.
+run(`P.chooseLine(s,0);P.prepare(s);s.slots=["ollie","nosepress","tailpress","tripod"];P.start(s);s.run.flash=0;s.run.hop=null;s.run.flatHop=0;s.run.takeoffArmed=false;s.run.slideUntil=0;s.run.vx=0;s.run.flapUntil=0;s.held.clear();s.ski=false;`);
+assert.equal(run(`rearPoseState(s.run).pose`),"downhill");run(`s.held.add("b");drawRear()`);assert.equal(run(`rearPoseState(s.run).pose`),"crouch");assert.ok(draw.some(x=>x.includes("rear-crouch.png")));
+run(`s.run.flash=.7`);assert.equal(run(`rearPoseState(s.run).pose`),"wipeout");run(`s.run.flash=0;s.run.hop={}`);assert.equal(run(`rearPoseState(s.run).pose`),"ollie");run(`s.run.hop=null;s.held.clear()`);assert.equal(run(`rearPoseState(s.run).pose`),"downhill");console.log("PASS grounded boost tuck, release, actual draw, wipeout and hop priority");
+// Test actual directly-rear ski renderer routing, not a copy of the function.
+const skiCalls=[];c.SundanceSkiTricks={draw:()=>{skiCalls.push('air');return true},drawPose:(_g,pose)=>{skiCalls.push(pose);return true}};
+run(`s.ski=true;s.run.move=null;s.run.flash=0;s.run.vx=0;s.held.clear();drawParkSkier(s.run,80,110)`);assert.ok(draw.at(-1).includes('rear-ski-straight-glide.png'));
+run(`s.held.add('b');drawParkSkier(s.run,80,110)`);assert.ok(draw.at(-1).includes('rear-ski-straight-crouch.png'));
+run(`s.run.vx=14;drawParkSkier(s.run,80,110)`);assert.equal(skiCalls.at(-1),'rear-ski-glide');
+run(`s.run.vx=0;s.run.takeoffArmed=true;s.run.move={ski:true,id:'ski360'};drawParkSkier(s.run,80,110)`);assert.equal(skiCalls.at(-1),'air');console.log('PASS straight rear skiing and held-B tuck, steering fallback and air priority');

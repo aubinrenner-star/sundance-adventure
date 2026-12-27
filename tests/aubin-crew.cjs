@@ -17,18 +17,18 @@ const p=boot(),r=p.run;
 r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;wornPass='pass';equipped.board=true;equipped.bindings=true;equipped.boots=true;equipped.jacket=true;equipped.blackpants=true;saveGear();enter('cafe',104,137);close()");
 const gate=()=>r("crewGates.aubin()");
 assert.equal(gate(),false);
-r("bookState=2;kidsCheck=2;rjState=2;ollieChecked=true;foundItems.aubinIdReturned=true;foundItems.aubinCardsGift=true");
-assert.equal(gate(),false,'still needs to win at Gin Rummy');
-r("foundItems.aubinGinWon=true;enter('cafe',104,150);close()");
+r("bookState=2;kidsCheck=2;rjState=2;ollieChecked=true;foundItems.aubinIdReturned=true;delete foundItems.aubinCardsGift;delete foundItems.aubinGinWon");
+assert.equal(gate(),true,'Gin and gift cards are optional');
+r("enter('cafe',104,150);close()");
 assert.equal(gate(),true);
-for(const expr of ['bookState','kidsCheck','rjState','ollieChecked','foundItems.aubinIdReturned','foundItems.aubinGinWon']){
+for(const expr of ['bookState','kidsCheck','rjState','ollieChecked','foundItems.aubinIdReturned']){
  const before=r(expr);r(expr+'=false');assert.equal(gate(),false,expr);r(expr+'='+JSON.stringify(before));
 }
 const actor="aubinEntities(entities).find(e=>e.type==='aubin')";
 r("talk("+actor+",true)");
 assert.ok(r("responses.some(x=>x.label==='Invite to ride')"));
 r("responses.find(x=>x.label==='Talk / replay').action()");
-assert.ok(r("responses.some(x=>x.label==='Play Gin Rummy')"));
+assert.equal(r("responses.some(x=>x.label==='Play Gin Rummy')"),false,'no gift means no Gin option');r("close();foundItems.aubinCardsGift=true;aubinTalk()");assert.ok(r("responses.some(x=>x.label==='Play Gin Rummy')"));assert.equal(gate(),true,'gift does not require a win');
 r("close();talk("+actor+",true);responses.find(x=>x.label==='Invite to ride').action();close()");
 assert.equal(r("crewIds().join(',')"),'aubin');
 assert.equal(r("crewJoin('aubin')"),false);
@@ -59,4 +59,4 @@ for(const path of ['downhill/game.js','terrain-park/park.js','pipeline/game.js']
  const s=fs.readFileSync('dist/'+path,'utf8');
  assert.match(s,/aubin:'assets\/characters\/finale\/aubin-ride.png'/);
 }
-console.log('PASS Aubin all quest gates, original Gin replay, optional recruitment, duplicate prevention, shared crew, movement, lift and run roster, persistent save, dismissal, unchanged finale');
+console.log('PASS Aubin all quest gates without Gin, optional card gift unlocks Gin, optional recruitment, duplicate prevention, shared crew, movement, lift and run roster, persistent save, dismissal, unchanged finale');

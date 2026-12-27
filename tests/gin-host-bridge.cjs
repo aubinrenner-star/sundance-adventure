@@ -39,7 +39,7 @@ assert.equal(run('responses[0].label'),'Return her ID');
 run('select();select()');deny('select()');assert.ok(run("foundItems['aubin-id'] && !foundItems.aubinIdReturned"));
 run('close();select()');choose('Return her ID');run('select();select()');
 assert.ok(run("!foundItems['aubin-id'] && foundItems.aubinIdReturned && foundItems.aubinIdQuest"));
-run("close();kidsCheck=2;rjState=2;ollieChecked=true;saveProgress();aubinInvite();select()");assert.match(run("dialogue.join(' ')"),/Gin Rummy/);run('close()');assert.equal(run('area'),'cafe');
+run("close();kidsCheck=2;rjState=2;ollieChecked=true;saveProgress();aubinInvite();select()");assert.match(run("dialogue.join(' ')"),/get my boots/);assert.doesNotMatch(run("dialogue.join(' ')"),/Gin Rummy/);run('close()');assert.equal(run('area'),'cafe');
 console.log('PASS failed ID return and the Creekside invitation');
 resume();run("enter('cafe',104,151);close();select()");
 assert.equal(run('responses[0].label'),'Give playing cards');

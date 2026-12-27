@@ -19,7 +19,7 @@ r("close();enter('cafe',104,137);startAubinId();kidsCheck=2;rjState=2;rjDeparted
 assert.equal(r("responses[0].label"),'Return her ID');
 r("select()");assert.equal(r('screen'),'bag');r("select();select()");assert.equal(r("knownQuests().find(q=>q.title==='Find Aubin’s ID').status"),'Completed');
 assert.equal(r("inventory().some(i=>i.id==='aubin-id')"),false);
-r("close();kidsCheck=2;rjState=2;ollieChecked=true;aubinInvite()");assert.match(r("dialogue.join(' ')"),/over 21/);r("select()");assert.match(r("dialogue.join(' ')"),/Gin Rummy/);assert.equal(r('area'),'cafe');
+r("close();kidsCheck=2;rjState=2;ollieChecked=true;aubinInvite()");assert.match(r("dialogue.join(' ')"),/over 21/);r("select()");assert.match(r("dialogue.join(' ')"),/get my boots/);assert.doesNotMatch(r("dialogue.join(' ')"),/Gin Rummy/);assert.equal(r('area'),'cafe');
 r("close();enter('owlInterior',150,137)");assert.equal(r("aubinEntities(entities).some(e=>e.type==='aubin')"),false,'no Owl Bar scene');
 r("close();enter('cafe',104,137);aubinTalk()");assert.ok(!r("responses.some(x=>/Owl Bar|Caleb/.test(x.label))"));r("responses.find(x=>x.label==='Give playing cards').action()");
 assert.ok(r('foundItems.aubinCardsGift'));assert.equal(r("inventory().some(i=>i.id==='gift-playing-cards')"),false);

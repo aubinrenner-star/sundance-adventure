@@ -61,17 +61,17 @@ assert.ok(r('hazards.some(h=>h.type==="rock"&&h.at>length-100&&h.at<length-45)')
 r('start(0);distance=length-120;draw()');r('next=1;distance=2*length-120;camYaw=-Math.PI/2;draw()');
 console.log('PASS jumpable partial-width SLOW banner, right bypass, visible corner approach spacing & both renderer paths');
 
-r('start(0);speed=100;distance=50');bl.bpointerdown(e());assert.equal(r('mode'),'play');assert.ok(r('held.has("b")'));r('for(let i=0;i<20;i++)update(.05)');assert.ok(r('speed')<15,'held B substantially slows');assert.ok(r('distance')<90,'braking advances much less than normal');bl.bpointerup(e());assert.equal(r('held.has("b")'),false);r('for(let i=0;i<20;i++)update(.05)');assert.ok(r('speed')>65);
-r('action("menu")');assert.equal(r('mode'),'pause');assert.equal(r('held.size'),0);bl.bpointerdown(e());assert.equal(r('mode'),'play');assert.equal(r('held.has("b")'),false,'menu resume B does not brake');bl.bpointerup(e());
+r('start(0);hazards.length=0;stars.length=0;speed=84;distance=50');bl.bpointerdown(e());assert.equal(r('mode'),'play');assert.ok(r('held.has("b")'));assert.equal(r('boosting()'),true);assert.equal(r('riderPoseKind()'),'boost');r('for(let i=0;i<20;i++)update(.05)');assert.ok(r('speed')>105,'held B substantially accelerates');assert.ok(r('distance')>145,'boost advances more than normal');bl.bpointerup(e());assert.equal(r('held.has("b")'),false);assert.equal(r('boosting()'),false);assert.notEqual(r('riderPoseKind()'),'boost');r('for(let i=0;i<20;i++)update(.05)');assert.ok(r('speed')<105);
+r('action("menu")');assert.equal(r('mode'),'pause');assert.equal(r('held.size'),0);bl.bpointerdown(e());assert.equal(r('mode'),'play');assert.equal(r('held.has("b")'),false,'menu resume B does not boost');bl.bpointerup(e());
 r('start(0);speed=100;distance=50');keys.keydown(key('b'));assert.equal(r('held.has("b")'),true);keys.keyup(key('b'));assert.equal(r('held.has("b")'),false);keys.keydown(key('Escape'));assert.equal(r('mode'),'pause');r('action("menu")');assert.equal(r('mode'),'play');
-r('start(0);var ski=hazards.find(h=>h.type==="skier");distance=ski.at-155;speed=100');assert.match(r('skierCue(ski)'),/BRAKE OR HOP/);
+r('start(0);var ski=hazards.find(h=>h.type==="skier");distance=ski.at-155;speed=100');assert.match(r('skierCue(ski)'),/HOLD ↓ OR HOP/);
 // Time progresses at identical Blake distance: crossing cannot freeze when the rider brakes.
 r('distance=ski.at-149;updateSkier(ski,distance,.05,true);var x0=ski.crossing.lane;updateSkier(ski,distance,.8,true)');assert.ok(r('ski.crossing.lane>x0'));assert.ok(r('!ski.crossing.cleared'));
 // Normal unbraked center approach intersects actual crossing; braking holds Blake back.
 r('start(0);next=3;hazards.forEach(h=>{if(h!==ski)h.done=true});distance=ski.at-149;speed=100;lane=0;for(let i=0;i<90&&!ski.done;i++)update(.025)');assert.equal(r('ski.done'),true);assert.equal(r('lives'),2,'unbraked center intersects moving skier');
-r('start(0);next=3;hazards.forEach(h=>{if(h!==ski)h.done=true});distance=ski.at-149;speed=100;lane=0');bl.bpointerdown(e());r('for(let i=0;i<125;i++)update(.025)');assert.equal(r('ski.crossing.cleared'),true);assert.ok(r('distance<ski.at'));assert.equal(r('lives'),3);bl.bpointerup(e());r('for(let i=0;i<300&&!ski.done;i++)update(.025)');assert.equal(r('ski.done'),true);assert.equal(r('lives'),3);assert.equal(r('score'),40);r('for(let i=0;i<10;i++)updateSkier(ski,distance,.1,true)');assert.equal(r('score'),40,'one-time yield score');
+r('start(0);next=3;hazards.forEach(h=>{if(h!==ski)h.done=true});distance=ski.at-149;speed=100;lane=0');bl.downpointerdown(e());r('for(let i=0;i<125;i++)update(.025)');assert.equal(r('ski.crossing.cleared'),true);assert.ok(r('distance<ski.at'));assert.equal(r('lives'),3);bl.downpointerup(e());r('for(let i=0;i<300&&!ski.done;i++)update(.025)');assert.equal(r('ski.done'),true);assert.equal(r('lives'),3);assert.equal(r('score'),40);r('for(let i=0;i<10;i++)updateSkier(ski,distance,.1,true)');assert.equal(r('score'),40,'one-time yield score');
 r('start(0);next=3;hazards.forEach(h=>{if(h!==ski)h.done=true});distance=ski.at-149;speed=100;lane=.9;for(let i=0;i<90&&!ski.done;i++)update(.025)');assert.equal(r('lives'),3,'nonintersecting lanes do not hit');
-console.log('PASS actual B touch/key hold, smooth slowing/release, Menu pause/B resume, time-based skier crossing, unbraked collision vs brake yield, one-time points and safe nonintersecting lane');
+console.log('PASS actual B touch/key boost/release and Down yield, Menu pause/B resume, time-based skier crossing, unbraked collision vs brake yield, one-time points and safe nonintersecting lane');
 
 // Safari touch listeners are explicit and non-passive. Each captured touch must
 // cancel native swiping and steer even out of the original control bounds.
@@ -92,8 +92,8 @@ r('start(0);distance=55;speed=100');now=32000;navl.pointerdown(e(60,23,'pointerd
 r('start(0);distance=55');now=33000;navl.touchstart(te('touchstart',touch(58,95,61)));now+=85;docl.touchmove(te('touchmove',touch(58,30,61)));assert.ok(r('air')>.5);docl.touchend(te('touchend',touch(58,30,61),[]));assert.equal(r('activePadTouch'),null);
 r('start(0);distance=55;speed=90');now=34000;navl.touchstart(te('touchstart',touch(57,24,62)));now+=85;docl.touchmove(te('touchmove',touch(57,97,62)));assert.ok(r('swipeBrake>.6'));docl.touchcancel(te('touchcancel',touch(57,97,62),[]));assert.equal(r('held.size'),0);
 // Full swipe off-corner is NEVER silently ignored; wrong turn cannot queue or rotate.
-r('start(0);distance=180');now=35000;thumb(70,60,now,'pointerdown');thumb(15,60,now+95);thumb(15,60,now+100,'pointerup');assert.equal(r('lives'),3,'an early swipe is kept for the corner');assert.equal(r('queued'),-1);assert.equal(r('next'),0);assert.equal(r('camYaw'),0);
-r('start(0);distance=length-120');now=36000;thumb(30,60,now,'pointerdown');thumb(100,60,now+95);thumb(100,60,now+100,'pointerup');assert.equal(r('lives'),3,'a wrong-way swipe is just carving');assert.equal(r('queued'),0);
+r('start(0);distance=180');now=35000;thumb(70,60,now,'pointerdown');thumb(15,60,now+95);thumb(15,60,now+100,'pointerup');assert.equal(r('lives'),3,'an early swipe is ordinary carving');assert.equal(r('queued'),0);assert.equal(r('next'),0);assert.equal(r('camYaw'),0);
+r('start(0);distance=length-120');now=36000;thumb(30,60,now,'pointerdown');thumb(100,60,now+95);thumb(100,60,now+100,'pointerup');assert.equal(r('lives'),3,'a wrong swipe warns; still time to correct before the lip');assert.equal(r('queued'),0);
 r('start(0);distance=length-1;update(.05)');assert.ok(r('falling>0'));r('for(let i=0;i<60;i++)update(.05)');assert.equal(r('mode'),'over');
 console.log('PASS actual pointer/touch D-pad vertical swipes, hop, down duck+brake then release, early/wrong wall collision & hard-stop until explicit correct swipe');
 
@@ -122,7 +122,7 @@ for(let seed=1;seed<=12;seed++){
     if(next<turnDirs.length&&rem<130&&rem>0&&queued!==turnDirs[next])swipe(turnDirs[next]);
     let h=hazards.find(h=>!h.done&&h.at>=distance-1&&h.at-distance<158),target=0;
     if(h){let d=h.at-distance;
-      if(h.type==='skier'||h.type==='snowboard'){let live=h.type==='skier'?h.crossing:h.board;if(!live?.cleared&&d<145)held.add('b');}
+      if(h.type==='skier'||h.type==='snowboard'){let live=h.type==='skier'?h.crossing:h.board;if(!live?.cleared&&d<145)held.add('down');}
       else if(h.type==='branch'||h.type==='net'){if(d<60)held.add('down')}
       else if(h.type==='ice'||h.type==='drift'||h.type==='log'||h.type==='banner'){if(d/Math.max(12,speed)<.49&&air<=0)hop()}
       else if(h.type==='iceSide')target=-h.lane*.78;
@@ -162,10 +162,10 @@ r('start(0);ski.crossing={age:1.465,lane:0,cleared:false,braked:false};distance=
 console.log('PASS flick immediate safe-corner entry, 0.11s animation, no hazard skip, deer hop and broad skier hopping window');
 // One continuous touch can take two corners.
 r('start(0);distance=length-200;hazards.length=0;stars.length=0');thumb(100,60,45000,'pointerdown');thumb(60,60,45050);assert.equal(r('queued'),-1);r('distance=length-1;update(.02);distance=2*length-200');thumb(100,60,46000);assert.equal(r('queued'),1);thumb(100,60,46010,'pointerup');
-// A swipe just after the edge still saves it; air + down drops straight into a duck.
-r('start(0);hazards.length=0;distance=length-1;update(.05);update(.05)');assert.ok(r('falling>0'));assert.equal(r('swipe(-1)'),true);r('update(.05)');assert.equal(r('next'),1);
+// After crossing the edge, no late rescue; air + down drops straight into a duck.
+r('start(0);hazards.length=0;distance=length-1;update(.05);update(.05)');assert.ok(r('falling>0'));assert.equal(r('swipe(-1)'),false);r('update(.05)');assert.equal(r('next'),0);
 r('start(0);hazards.length=0;hop();update(.1);swipeDown();update(.05);update(.05)');assert.equal(r('skid'),true);assert.equal(r('air'),0);
-console.log('PASS two corners in one touch, late save, air-to-duck');
+console.log('PASS two corners in one touch, no false late rescue, air-to-duck');
 
 // A swipe already under way when a run ends cannot silently begin a new run.
 // Result explicitly advertises A/B retry; screen and D-pad gestures stay inert.
@@ -181,3 +181,24 @@ r("mode='title';resetPad()");navl.pointerdown(e(60,60,'pointerdown'));navl.point
 const clothing=r("JSON.stringify(riderGear({board:true,boots:true,bindings:true,blackpants:true,jacket:false,gloves:false}))");
 assert.equal(JSON.parse(clothing).jacket,false);assert.equal(JSON.parse(clothing).gloves,false);
 console.log('PASS explicit A/B results retry, no accidental restart from pad/screen/touch gestures, title D-pad starts, existing clothing not invented');
+
+// Build349 cliff/turn regression: no turn before visible prompt, wrong swipe cancels
+// an existing selection, and marked outside cliff edges can actually be fallen from.
+r('start(0);distance=length-260');now+=100;thumb(105,60,now,'pointerdown');thumb(15,60,now+90);thumb(15,60,now+100,'pointerup');assert.equal(r('queued'),0);
+r('distance=length-1;update(.05)');assert.ok(r('falling>0'));assert.equal(r('next'),0);
+r('start(0);distance=length-140;swipe(-1);swipe(1)');assert.equal(r('queued'),0);r('distance=length-1;update(.05)');assert.ok(r('falling>0'));
+r('start(0);distance=length-140;swipe(1);swipe(-1)');assert.equal(r('queued'),-1);r('distance=length-1;update(.05)');assert.equal(r('next'),1);
+for(const dir of [-1,1]) {
+ r('start(0);turnDirs[0]='+dir+';segments[0].dir='+dir+';distance=length-80;hazards.length=0;lane='+(-dir*.90)+';vLane='+(-dir*2.25)+';held.add("'+(dir<0?'right':'left')+'");for(let i=0;i<10&&!falling;i++)update(.02)');
+ assert.ok(r('falling>0 && fallSide==='+(-dir)));assert.equal(r('next'),0);assert.equal(r('swipe('+dir+')'),false);r('for(let i=0;i<70;i++)update(.02)');assert.equal(r('mode'),'over');
+}
+r('start(0);hazards.length=0;distance=100;lane=.90;held.add("right");for(let i=0;i<20;i++)update(.02)');assert.equal(r('falling'),0);assert.ok(r('lane<=.91'));
+console.log('PASS cue-window only, wrong swipe cancels turn, correct swipe recovers before lip, real marked outer side cliffs and ordinary snowbanks');
+
+// B is grounded-only and never overrides jump, skids, falling or CPU brake.
+r('start(0);hazards.length=0;stars.length=0;held.add("b");hop()');assert.equal(r('boosting()'),false);assert.notEqual(r('riderPoseKind()'),'boost');
+r('air=0;swipeDown();update(.02)');assert.equal(r('boosting()'),false);assert.equal(r('skid'),true);
+r('start(0);hazards.length=0;distance=length-1;held.add("b");update(.05)');assert.ok(r('falling>0'));assert.equal(r('boosting()'),false);
+r('start(0);withKelsie(()=>{held.add("b");if(!yieldBraking()||boosting())throw Error("CPU brake changed")})');
+r('start(0);hazards.length=0;stars.length=0;held.add("b");draw()');assert.equal(r('score'),0);assert.equal(r('lives'),3);
+console.log('PASS B grounded boost selects approved crouch, normal release, no boost over hop/skid/fall, CPU intact, no reward changes');

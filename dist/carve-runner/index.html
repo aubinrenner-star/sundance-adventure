@@ -40,7 +40,7 @@ button:focus-visible{outline:2px solid #e8b64f;outline-offset:1px}
 </style></head>
 <body><main><header>▲ SUNDANCE <small>● SNOW CLUB</small></header>
 <figure><div class="screen"><canvas id="screen" width="640" height="576" aria-label="Carve Runner snowboarding challenge"></canvas><div id="ui"></div></div><aside id="hint" aria-live="polite">Drag to carve · swipe to turn</aside></figure>
-<section><nav aria-label="D-pad swipe surface"><i class="blank"></i><button data-k="up" aria-label="Up">▲</button><i class="blank"></i><button data-k="left" aria-label="Heel: carve left">◀</button><i>●</i><button data-k="right" aria-label="Toe: carve right">▶</button><i class="blank"></i><button data-k="down" aria-label="Down: Skid">▼</button><i class="blank"></i></nav><article><button data-k="b" aria-label="B: Brake / Back">B</button><button data-k="a" aria-label="A: Hop">A</button></article></section>
+<section><nav aria-label="D-pad swipe surface"><i class="blank"></i><button data-k="up" aria-label="Up">▲</button><i class="blank"></i><button data-k="left" aria-label="Heel: carve left">◀</button><i>●</i><button data-k="right" aria-label="Toe: carve right">▶</button><i class="blank"></i><button data-k="down" aria-label="Down: Duck / yield">▼</button><i class="blank"></i></nav><article><button data-k="b" aria-label="B: Boost / Back">B</button><button data-k="a" aria-label="A: Hop">A</button></article></section>
 <footer><small>CARVE RUNNER</small><button id="menu" aria-label="Menu">MENU</button><button id="sound" aria-label="Sound on or off">♪ ON</button></footer></main>
 <script src="../assets/audio/manifest.js?v=235"></script><script src="../assets/audio/audio.js?v=308"></script><script src="../terrain-park/park-outfit-manifest.js?v=197"></script><script src="../assets/bare-layers.js?v=219"></script><script src="../assets/rentals.js?v=245"></script><script src="../assets/gear-catalog.js?v=245"></script><script src="../terrain-park/park-outfit.js?v=250"></script><script>
 'use strict';
@@ -49,10 +49,10 @@ const P={sky:'#c9e1ed',snow:'#eef5fc',trail:'#f9fbfe',bank:'#c5daeb',edge:'#95b4
 const art={};for(const n of ['snow-ground-1','snow-ground-2','snow-ground-3','snow-ground-4','pine-small','pine-medium','pine-tall','snow-boulder','snow-stump','rock','drift','log','snowboard','branch','banner','net','pole','skier','deer','turkey','snowball','cliff-0','cliff-1','cliff-2','tunnel','gate','magnet','shield','patrol-chase','kicker','rail','coin','chair','cabin','shack']){const im=new Image();im.src='assets/'+n+'.png';art[n]=im}
 const hint=document.getElementById?.('hint'),menu=document.getElementById?.('menu');
 menu?.addEventListener('click',()=>action('menu'));
-const rider={left:new Image(),right:new Image(),down:new Image(),skid:new Image()};rider.left.src='rear-left.png';rider.right.src='rear-right.png';rider.down.src='rear-downhill.png';rider.skid.src='rear-wipeout.png';
-// Exactly the same four approved rear PNGs as Terrain Park; use its matching outfit layers.
-const rearOutfitPoses={down:'rear-downhill',left:'rear-left',right:'rear-right',skid:'rear-wipeout'};
-const rearOutfit=typeof ParkOutfit!=='undefined'&&window.ParkOutfitManifest?ParkOutfit.createCompositor({poses:Object.fromEntries(Object.values(rearOutfitPoses).map(k=>[k,window.ParkOutfitManifest.poses[k]]))},{loadImage:(path,ok,bad)=>{let im=new Image();im.onload=ok;im.onerror=bad;im.src='../terrain-park/'+path;return im},canvasFactory:()=>document.createElement('canvas'),onGap:k=>console.warn('Carve outfit fallback:',k)}):null;
+const rider={left:new Image(),right:new Image(),down:new Image(),skid:new Image(),boost:new Image()};rider.left.src='rear-left.png';rider.right.src='rear-right.png';rider.down.src='rear-downhill.png';rider.skid.src='rear-wipeout.png';rider.boost.src='../terrain-park/assets/rear-crouch.png';
+// Approved existing rear poses plus the gear-aware Terrain Park boost crouch; no duplicate art.
+const rearOutfitPoses={down:'rear-downhill',left:'rear-left',right:'rear-right',skid:'rear-wipeout',boost:'rear-crouch'};
+const rearOutfit=typeof ParkOutfit!=='undefined'&&window.ParkOutfitManifest?ParkOutfit.createCompositor({poses:Object.fromEntries(Object.values(rearOutfitPoses).filter(k=>window.ParkOutfitManifest.poses[k]).map(k=>[k,window.ParkOutfitManifest.poses[k]]))},{loadImage:(path,ok,bad)=>{let im=new Image();im.onload=ok;im.onerror=bad;im.src='../terrain-park/'+path;return im},canvasFactory:()=>document.createElement('canvas'),onGap:k=>console.warn('Carve outfit fallback:',k)}):null;
 let GEAR={};try{GEAR=ParkOutfit.readEquipment(localStorage)||{}}catch{}
 function riderGear(eq){
  if(!eq||!Object.keys(eq).length)return null;const out={...eq};
@@ -100,7 +100,7 @@ function buildCourse(seed=0,forcedDirs){
 }
 buildCourse(0);
 // Endless run: legs, obstacles and coins are added just ahead of the rider.
-let ENDLESS=true,gen=null,falling=0,hopLen=0;
+let ENDLESS=true,gen=null,falling=0,fallSide=0,hopLen=0;
 const HOP_LIFT=44,FALL_SECONDS=1.3;
 function speedAt(d){return Math.min(230,72+128*(1-Math.exp(-d/9000))+d*.0015)}
 function lipAt(){return segments[next]?.end??Infinity}
@@ -180,14 +180,15 @@ function toggleSound(){const a=ownerAudio();if(a?.callMode?.())return;const p=a?
 function wakeAudio(){if(soundOn)unlockAudio()}
 let held=new Set(),cpu=false,rush=false,hopQueued=false;
 const pad=document.querySelector("nav"),padKeys=["left","right","down"];let padGesture=null;
-const TURN_WINDOW=230,TURN_SNAP=40,TURN_ANIMATION=.07,SWIPE_MS=300,FLICK_STALL_MS=110,TURN_RUSH=2800,HOP_BUFFER=.2,TURN_EARLY=430,FALL_GRACE=.22,HOP_DURATION=.62,SKID_SECONDS=.95;let mode='title',distance=0,speed=83,lane=0,vLane=0,lean=0,air=0,skid=false,lives=3,score=0,starCount=0,next=0,clean=0,queued=0,turnGlow=0,camYaw=0,camFrom=0,turnTime=0,inv=0,swipeBrake=0,waitingTurn=false,toast='',toastTime=0,bits=[],best=0,turnedAgo=9;
+const BOOST_MULTIPLIER=1.35;
+const TURN_WINDOW=230,TURN_SNAP=40,TURN_ANIMATION=.07,SWIPE_MS=300,FLICK_STALL_MS=110,TURN_RUSH=2800,HOP_BUFFER=.2,TURN_EARLY=TURN_WINDOW,FALL_GRACE=.22,SIDE_CLIFF_APPROACH=110,SIDE_CLIFF_LIMIT=65/62,HOP_DURATION=.62,SKID_SECONDS=.95;let mode='title',distance=0,speed=83,lane=0,vLane=0,lean=0,air=0,skid=false,lives=3,score=0,starCount=0,next=0,clean=0,queued=0,turnGlow=0,camYaw=0,camFrom=0,turnTime=0,inv=0,swipeBrake=0,waitingTurn=false,toast='',toastTime=0,bits=[],best=0,turnedAgo=9;
 try{best=Number(localStorage.getItem('sundance-carve-runner-v2-best'))||0}catch{}
 function segmentAt(d){for(let k=segments.length-1;k>0;k--)if(d>=segments[k].start)return segments[k];return segments[0]}
 function worldAt(d){let s=segmentAt(d),t=d-s.start;return {x:s.x+Math.sin(s.yaw)*t,y:s.y+Math.cos(s.yaw)*t,yaw:s.yaw}}
 function start(seed){unlockAudio();const chosen=seed===undefined?(runSerial++===0&&!ENDLESS?0:(Math.floor(Math.random()*0xffffffff)||1)):seed;if(ENDLESS)newCourse(chosen,1);else buildCourse(chosen);
- startKelsie(chosen);resetRider();resetPad();gesture=null
+ startKelsie(chosen);resetRider();resetPad();gesture=null;if(RACE)tellHost('sundance-looseboot-start')
 }
-function resetRider(){rush=false;hopQueued=false;falling=0;hopLen=HOP_DURATION;level=0;peak=1;if(!cpu){magnet=0;shield=false;tally.duck=tally.hop=tally.grind=0;steerTip=false;chase=0;chaser=0;slowFor=0;caughtBy='';nextVisit=2600}
+function resetRider(){rush=false;hopQueued=false;falling=0;fallSide=0;hopLen=HOP_DURATION;level=0;peak=1;if(!cpu){magnet=0;shield=false;tally.duck=tally.hop=tally.grind=0;steerTip=false;chase=0;chaser=0;slowFor=0;caughtBy='';nextVisit=2600}
  mode='play';distance=0;speed=ENDLESS?72:83;lane=0;vLane=0;lean=0;air=0;skid=false;lives=3;score=0;starCount=0;next=0;clean=0;queued=0;turnGlow=0;camYaw=camFrom=0;turnTime=0;inv=0;swipeBrake=0;waitingTurn=false;toast=ENDLESS&&!cpu?'CARVE AS LONG AS YOU CAN':'GRAB PICKUPS';toastTime=2.4;bits=[];held.clear()
 }
 function show(text,t=.75){toast=text;toastTime=t}
@@ -204,12 +205,11 @@ function turnAvailable(){const rem=lipAt()-distance;return mode==='play'&&next<t
 function swipe(dir){
  if(mode!=='play'||next>=turnDirs.length)return false;
  const lip=lipAt(),remaining=lip-distance;
- if(falling){ // a swipe a split second late still catches the corner
-  if(falling>=FALL_GRACE*(!cpu&&GEAR.ski_goggles?1.1:1)||dir!==turnDirs[next])return false;
-  falling=0;speed=ENDLESS?speedAt(distance):83;queued=dir;show('CLOSE ONE!',.6);return true
- }
- // Sideways swipes away from a corner are just carving.
- if(dir!==turnDirs[next]||remaining>TURN_EARLY)return false;
+ // Once over the cliff there is no invisible rescue or automated turn.
+ if(falling||remaining<0||remaining>TURN_WINDOW)return false;
+ // Only a deliberate correct swipe during the visible turn window commits a turn.
+ // A later wrong swipe cancels that queued turn instead of silently doing the right one.
+ if(dir!==turnDirs[next]){queued=0;rush=false;show('WRONG WAY — SWIPE '+(turnDirs[next]<0?'LEFT':'RIGHT'),.65);return false}
  queued=dir;waitingTurn=false;lean=dir*.85;if(remaining<=TURN_WINDOW)show('TURN READY',.4);
  // Nothing left in the way: slide into the corner now. Obstacles are never skipped.
  if(remaining<=TURN_SNAP&&!hazards.some(h=>!h.done&&h.at>distance&&h.at<lip)){if(remaining<=62&&!stars.some(s=>!s.got&&s.at>distance&&s.at<lip))distance=lip-.01;else rush=true}
@@ -224,10 +224,14 @@ function capturePointer(el,id){try{el?.setPointerCapture?.(id)}catch{}}
 function swipeAxis(dx,dy){const ax=Math.abs(dx),ay=Math.abs(dy);return ax>=ay*1.05?'x':ay>=ax*1.05?'y':null}
 // A swipe fires as soon as the thumb has travelled far enough from where the motion
 // began, even if it never lifted. Pausing or reversing starts a new motion.
-function newGesture(e,r,starting){return {id:e.pointerId,r,x:e.clientX,y:e.clientY,trail:[[e.clientX,e.clientY,performance.now()]],at:performance.now(),ignore:starting,dx:0,dy:0,lastY:0}}
-const SWIPE_SLICE=240,SWIPE_PX=17;
+function newGesture(e,r,starting){return {id:e.pointerId,r,x:e.clientX,y:e.clientY,trail:[[e.clientX,e.clientY,performance.now()]],at:performance.now(),ignore:false,corner:turnAvailable(),dx:0,dy:0,lastY:0}}
+const SWIPE_SLICE=240,SWIPE_PX=24;
 function moveGesture(p,e,threshold,setSteer){
  const now=performance.now(),x=e.clientX,y=e.clientY,dx=x-p.x,dy=y-p.y;
+ const cue=turnAvailable();
+ // Do not carry accumulated drag distance from an ordinary stretch into a corner.
+ if(cue!==p.corner){p.trail=[[p.x,p.y,now]];p.corner=cue;p.lastY=0}
+
  if(now-p.at>160){p.trail=[[p.x,p.y,now]];p.lastY=0}
  if(Math.abs(dx)>=3&&Math.abs(dx)>Math.abs(dy)){p.dx=Math.sign(dx);setSteer(dx<0?'left':'right')}
  if(Math.abs(dy)>=3&&Math.abs(dy)>Math.abs(dx)){p.dy=Math.sign(dy);setSteer(dy>0?'down':null)}
@@ -238,9 +242,9 @@ function moveGesture(p,e,threshold,setSteer){
  // The farthest recent point in any direction is where this flick began.
  let X=0,Y=0;for(const [a,b] of p.trail){if(Math.abs(x-a)>Math.abs(X))X=x-a;if(Math.abs(y-b)>Math.abs(Y))Y=y-b}
  // Near a corner a slanted flick counts as sideways: thumbs rarely travel level.
- const corner=next<turnDirs.length&&lipAt()-distance<=TURN_EARLY;
- if(Math.abs(X)>=SWIPE_PX&&Math.abs(X)>=Math.abs(Y)*(corner?.65:1)){p.trail=[[x,y,now]];p.lastY=0;swipe(Math.sign(X))}
- else if(Math.abs(Y)>=Math.max(20,threshold)&&Math.abs(Y)>Math.abs(X)*(corner?1.55:1.2)){const d=Math.sign(Y);p.trail=[[x,y,now]];if(d!==p.lastY){p.lastY=d;swipeAction('y',d)}}
+ const corner=cue;
+ if(Math.abs(X)>=SWIPE_PX&&Math.abs(X)>=Math.abs(Y)*(corner?1.05:1)){p.trail=[[x,y,now]];p.lastY=0;swipe(Math.sign(X))}
+ else if(Math.abs(Y)>=Math.max(20,threshold)&&Math.abs(Y)>Math.abs(X)*1.2){const d=Math.sign(Y);p.trail=[[x,y,now]];if(d!==p.lastY){p.lastY=d;swipeAction('y',d)}}
 }
 function releaseGesture(p,e,threshold,setSteer){moveGesture(p,e,threshold,setSteer)}
 function onPadDown(e){
@@ -298,7 +302,7 @@ function height(){return heightAt(air)}
 function riderRadius(){return skid?.18:Math.abs(lean)>.09?.105:.085}
 function contact(half,side,atLane=lane){return Math.abs(atLane-side)<half+riderRadius()}
 function movingLane(h){return h.type==='snowboard'&&h.board?h.board.lane:h.type==='skier'?(h.crossing?.lane??(h.side||-1)*1.34):h.type==='turkey'?Math.sin((distance-h.at)*.018+1.3)*.58:h.lane}
-function skierCue(h){if(h.done||h.at-distance>160)return '';return h.crossing?.cleared?'SKIER CLEAR · RIDE':'SKIER · BRAKE OR HOP'}
+function skierCue(h){if(h.done||h.at-distance>160)return '';return h.crossing?.cleared?'SKIER CLEAR · RIDE':'SKIER · HOLD ↓ OR HOP'}
 function updateSkier(h,old,dt,braking,oldRider=lane,oldAir=air){
  if(h.done)return;
  let cross=h.crossing;
@@ -306,12 +310,12 @@ function updateSkier(h,old,dt,braking,oldRider=lane,oldAir=air){
  const prevLane=cross.lane,side=h.side||-1;
  cross.age+=dt*Math.max(1,speed/90);cross.braked||=braking;
  // Real elapsed simulation time moves the skier across the fixed trail point.
- // Stopping Blake does not stop this motion; B can yield until the lane clears.
+ // Stopping Blake does not stop this motion; Holding Down can yield until the lane clears.
  const t=clamp((cross.age-.14)/2.65,0,1);cross.lane=side*(1.34-2.68*t);cross.cleared=t>=1;
  if(old<=h.at&&distance>=h.at){
   const f=clamp((h.at-old)/Math.max(.001,distance-old),0,1),atLane=prevLane+(cross.lane-prevLane)*f;
   h.done=true;
-  if(contact(.14,atLane,oldRider+(lane-oldRider)*f)&&!cross.cleared){if(heightAt(oldAir+(air-oldAir)*f)>.24){score+=40;show('SKIER HOP +40')}else hit('BRAKE OR HOP OVER SKIER!')}
+  if(contact(.14,atLane,oldRider+(lane-oldRider)*f)&&!cross.cleared){if(heightAt(oldAir+(air-oldAir)*f)>.24){score+=40;show('SKIER HOP +40')}else hit('HOLD ↓ OR HOP OVER SKIER!')}
   else if(cross.braked&&cross.cleared){score+=40;show('SAFE YIELD +40')}
   else show('SKIER CLEAR',.7)
  }
@@ -342,10 +346,10 @@ function updateBoard(h,old,dt,oldRider=lane,oldAir=air){
 const PICKUPS_PER_COIN=10;
 function coinsEarned(){return Math.floor(starCount/PICKUPS_PER_COIN)}
 // Kelsie's in-world run (?race=1): make it to the finish distance. The plain replay stays endless.
-const RACE=/[?&]race=1(?:&|$)/.test(typeof location!=='undefined'&&location.search||'')&&typeof window!=='undefined'&&window.parent!==window,RACE_END=4000;let endedAt=0;
-function tellHost(type,extra){if(RACE)window.parent.postMessage({type,...extra},location.origin)}
+const RACE=/[?&]race=1(?:&|$)/.test(typeof location!=='undefined'&&location.search||'')&&typeof window!=='undefined'&&window.parent!==window,RACE_SESSION=RACE?decodeURIComponent((location.search.match(/[?&]raceSession=([^&]*)/)||[])[1]||''):'';let endedAt=0;
+function tellHost(type,extra){if(RACE)window.parent.postMessage({type,session:RACE_SESSION,...extra},location.origin)}
 function endSeen(){return !RACE||performance.now()-endedAt>=600}
-function end(won){if(cpu){mode=won?'done':'over';held.clear();return}mode=won?'done':'over';held.clear();resetPad();gesture=null;swipeBrake=0;if(ENDLESS)score+=Math.round(distance/10);best=Math.max(best,score);try{localStorage.setItem('sundance-carve-runner-v2-best',String(best))}catch{}if(RACE){endedAt=performance.now();if(won)tellHost('sundance-looseboot-win',{pickups:starCount})}}
+function end(won){if(cpu){mode=won?'done':'over';held.clear();return}mode=won?'done':'over';held.clear();resetPad();gesture=null;swipeBrake=0;if(ENDLESS)score+=Math.round(distance/10);best=Math.max(best,score);try{localStorage.setItem('sundance-carve-runner-v2-best',String(best))}catch{}if(RACE){endedAt=performance.now();mode=starCount>(kelsie?.starCount||0)?'done':'over';tellHost('sundance-looseboot-result',{pickups:starCount,kelsiePickups:kelsie?.starCount||0})}}
 // Something behind Blake: a runaway snowball, then ski patrol, taking turns. Crashes and
 // dawdling bring it closer; clean riding leaves it behind. It never chases Kelsie.
 let chase=0,chaser=0,slowFor=0,caughtBy='',nextVisit=2600;
@@ -353,7 +357,7 @@ const CHASERS=['SNOWBALL','SKI PATROL'];
 function threaten(n){if(cpu||!ENDLESS||mode!=='play')return;const was=chase;chase=Math.min(1,chase+n);if(was===0&&chase>0)show(CHASERS[chaser]+' BEHIND YOU!',1.1);if(chase>=1){caughtBy=CHASERS[chaser];lives=0;end(false)}}
 function updateChase(dt){
  if(cpu||!ENDLESS)return;
- slowFor=held.has('b')&&speed<55?slowFor+dt:0;
+ slowFor=yieldBraking()&&speed<55?slowFor+dt:0;
  if(slowFor>.5){threaten(dt*.3);return}
  if(distance>nextVisit){nextVisit+=3800;if(chase===0)threaten(.34)}
  if(chase>0){chase=Math.max(0,chase-dt*.065*(GEAR.ski_helmet?1.25:1));if(chase===0){chaser=1-chaser;show('YOU LOST IT!',.9)}}
@@ -396,6 +400,13 @@ function rideFeatures(old){
  }
  level+=(target-level)*Math.min(1,.3);
 }
+// B now accelerates Blake when grounded. Down keeps ordinary duck/skid, and
+// a held Down near a crossing deliberately yields. Kelsie's CPU retains its
+// previous internal brake behavior; there is no player boost for the opponent.
+function yieldBraking(){return cpu?held.has('b'):air<=0&&held.has('down')&&hazards.some(h=>!h.done&&(h.type==='skier'||h.type==='snowboard')&&h.at>=distance-1&&h.at-distance<=170)}
+function boosting(){return !cpu&&mode==='play'&&!falling&&air<=0&&!skid&&!held.has('down')&&swipeBrake<=0&&held.has('b')&&!yieldBraking()&&inv<=0}
+function exposedCliff(s=segments[next],d=distance){return s?.dir&&d>=s.end-SIDE_CLIFF_APPROACH&&d<s.end?-s.dir:0}
+function beginFall(side=0){fallSide=side;falling=.001;rush=false;queued=0;speed=0;air=0;skid=false;held.clear();show('OFF THE CLIFF!',2)}
 function update(dt){
  if(falling){if(!cpu&&falling<FALL_GRACE&&falling+dt>=FALL_GRACE)scream();falling+=dt;toastTime=Math.max(0,toastTime-dt);bits.length=0;if(falling>=FALL_SECONDS){lives=0;end(false)}return}
  let old=distance,oldRider=lane,oldAir=air,wasSkid=skid;air=Math.max(0,air-dt);if(air<=0&&hopQueued){hopQueued=false;takeOff()}swipeBrake=Math.max(0,swipeBrake-dt);let downBraking=swipeBrake>0||held.has('down');skid=(held.has('down')||downBraking)&&air<=0;
@@ -404,15 +415,21 @@ function update(dt){
  if(!rush&&queued&&next<turnDirs.length&&queued===turnDirs[next]&&lipAt()-distance<=TURN_SNAP&&!hazards.some(h=>!h.done&&h.at>distance&&h.at<lipAt()))rush=true;
  inv=Math.max(0,inv-dt);turnGlow=Math.max(0,turnGlow-dt);toastTime=Math.max(0,toastTime-dt);
  let steer=Number(held.has('right'))-Number(held.has('left')),wish=steer*2.25;
- vLane+=(wish-vLane)*Math.min(1,dt*(steer?12:7.5));lane=clamp(lane+vLane*dt,-.91,.91);lean+=(clamp(vLane*.62,-1,1)-lean)*Math.min(1,dt*13);
- let braking=held.has('b');if(skid&&!wasSkid)puff(10);else if(skid&&Math.random()<dt*28)puff(1);
- let targetSpeed=braking?10:(ENDLESS?speedAt(distance):84+35*distance/finishAt)*(skid?.97:1);
- speed+=(targetSpeed-speed)*Math.min(1,dt*(braking?5.8:1.7));
+ vLane+=(wish-vLane)*Math.min(1,dt*(steer?12:7.5));
+ const edge=exposedCliff(),newLane=lane+vLane*dt;
+ // Ordinary snowbanks remain steerable. The clearly marked outside of each cliff
+ // approach is an actual fall edge, not an invisible guard rail.
+ if(edge&&newLane*edge>SIDE_CLIFF_LIMIT){lane=edge*SIDE_CLIFF_LIMIT;beginFall(edge);return}
+ lane=clamp(newLane,edge===-1?-SIDE_CLIFF_LIMIT:-.91,edge===1?SIDE_CLIFF_LIMIT:.91);
+ lean+=(clamp(vLane*.62,-1,1)-lean)*Math.min(1,dt*13);
+ let braking=yieldBraking(),boost=boosting();if(skid&&!wasSkid)puff(10);else if(skid&&Math.random()<dt*28)puff(1);
+ let targetSpeed=braking?10:(ENDLESS?speedAt(distance):84+35*distance/finishAt)*(skid?.97:1)*(boost?BOOST_MULTIPLIER:1);
+ speed+=(targetSpeed-speed)*Math.min(1,dt*(braking?5.8:boost?3.2:1.7));
  distance+=rush?Math.max(speed*dt,Math.min(TURN_RUSH*dt,lipAt()-distance)):speed*dt;
  if(cpu&&next<turnDirs.length&&distance>=lipAt())queued=turnDirs[next];
  // Miss the turn and you sail straight off the edge. The run is over.
  if(next<turnDirs.length&&distance>=lipAt()&&queued!==turnDirs[next]){
-  distance=lipAt()-.5;falling=.001;rush=false;speed=0;air=0;skid=false;held.clear();show('OFF THE CLIFF!',2);return
+  distance=lipAt()-.5;beginFall();return
  }
  rideFeatures(old);
  for(const s of stars)if(!s.got&&s.at>old-12&&s.at<distance+12&&(!cpu&&magnet>0&&!s.power||Math.abs((s.level||0)-level)<18&&Math.abs(s.lane-lane)<(!cpu&&GEAR.riding_gloves?.3:.24)&&(s.h?air>0&&Math.abs(height()-s.h)<.5:height()<.5))){s.got=true;
@@ -424,7 +441,7 @@ function update(dt){
   if(queued!==turnDirs[next])return;
   camFrom=segments[next].yaw;turnTime=TURN_ANIMATION;turnGlow=.2;
   clean++;score+=100;show('CLEAN TURN +100');burst(turnDirs[next],13);
-  queued=0;rush=false;turnedAgo=0;if(ENDLESS){extend(next+1);prune()}if(!cpu)for(const p of [padGesture,gesture])if(p)p.trail=[[p.x,p.y,performance.now()]];next++;lane=clamp(lane*.48,-.85,.85);vLane*=.4;if(mode!=='play')return
+  queued=0;rush=false;turnedAgo=0;if(ENDLESS){extend(next+1);prune()}if(!cpu)for(const p of [padGesture,gesture])if(p){p.trail=[[p.x,p.y,performance.now()]];p.corner=false}next++;lane=clamp(lane*.48,-.85,.85);vLane*=.4;if(mode!=='play')return
  }
  const goal=segmentAt(distance).yaw;
  if(turnTime>0){turnTime=Math.max(0,turnTime-dt);camYaw=camFrom+(goal-camFrom)*ease(1-turnTime/TURN_ANIMATION)}else camYaw=goal;
@@ -637,14 +654,15 @@ function drawWorld(){
  for(let i=0;i<10;i++){let x=i*38-11,im=art['pine-small'];if(im?.complete&&im.naturalWidth)sprite(i%2?'pine-small':'pine-medium',x,104,23,29)}g.restore();
  // Trail stays a snow corridor with soft blue banks and a real steep edge.
  let strips=[];
- for(const s of segments){if(s.end<distance-115||s.start>distance+760)continue;const len=s.end-s.start;for(let t=0;t<len;t+=18){let a=worldOn(s,t),b=worldOn(s,Math.min(len,t+18)),z=(transform(a).z+transform(b).z)/2;if(z< -85||z>770)continue;strips.push({a,b,z,alt:Math.floor((s.start+t)/36)%2})}
+ for(const s of segments){if(s.end<distance-115||s.start>distance+760)continue;const len=s.end-s.start;for(let t=0;t<len;t+=18){let a=worldOn(s,t),b=worldOn(s,Math.min(len,t+18)),z=(transform(a).z+transform(b).z)/2;if(z< -85||z>770)continue;strips.push({a,b,z,alt:Math.floor((s.start+t)/36)%2,cliff:exposedCliff(s,s.start+t+9)})}
  if(s.dir&&s.end>distance-110&&s.end<distance+760){const w=worldOn(s,len),z=transform(w).z;strips.push({a:worldOn(s,len-61),b:worldOn(s,len+61),z,corner:true})}}
  strips.sort((a,b)=>b.z-a.z);
  // Past the next corner there is only air: valley and far ranges down to the cliff edge.
  let edgeZ=Infinity;
  if(next<turnDirs.length){const leg=segments[next],z=transform(worldAt2(leg,leg.end-leg.start+64)).z;if(z<760){edgeZ=z;drawValley(HZ+VIEW.depth/(1+z/104))}}
  strips=strips.filter(t=>t.z<edgeZ);
- for(const {a,b} of strips){
+ for(const {a,b,cliff} of strips){
+   if(cliff){const lo=cliff<0?-88:65,hi=cliff<0?-65:88;worldPoly(quad(a,b,lo,hi),'#526c80',2);worldPoly(quad(a,b,cliff<0?-65:61,cliff<0?-61:65),'#eff8ff')}
    worldPoly(quad(a,b,-65,65),'#dbe8f1',3);worldPoly(quad(a,b,-62,62),P.bank);
    worldPoly(quad(a,b,-60,-56),'#d8e6f0');worldPoly(quad(a,b,56,60),'#d8e6f0');
  }
@@ -665,7 +683,7 @@ function drawWorld(){
  forest(props,edgeZ);
  props=props.filter(o=>o.z<edgeZ);
  props.sort((a,b)=>b.z-a.z);for(const o of props){if(o.h)drawHaz(o.h);else if(o.s){let q=projectPoint(pointOn(o.s.at,o.s.lane));if(q&&o.s.power)powerIcon(q.x,q.y-14*q.q,13*q.q,o.s.power);else if(q)coin(q.x,q.y-(7+(o.s.h||0)*HOP_LIFT+(o.s.level||0))*q.q,Math.max(3,7*q.q),o.s.at*.02)}else{let q=projectPoint(o.w);if(q){if(o.building){disc(q.x,q.y-2,62*q.q,10*q.q,'rgba(110,150,185,.3)');sprite(o.building,q.x,q.y,o.building==='cabin'?140*q.q:160*q.q,110*q.q)}else if(o.stump)sprite('snow-stump',q.x,q.y,14*q.q,14*q.q);else if(o.aspen)drawAspen(o.side,q.x,q.y,q.q);else pine(q.x,q.y,q.q,o.variant)}}}
- if(falling){const f=falling,q=projected({x:lane*62,z:Math.min(1,f)*120}),drop=Math.max(0,f-.4)**2*300,k=Math.max(.12,q.q-Math.max(0,f-.45));g.save();g.translate(q.x,q.y+drop-30*Math.sin(Math.min(1,f/.6)*Math.PI));g.rotate(Math.max(0,f-.3)*2.2);g.scale(k,k);drawRider(0,0);g.restore()}
+ if(falling){const f=falling,q=projected({x:lane*62+fallSide*Math.min(1,f)*115,z:Math.min(1,f)*(fallSide?35:120)}),drop=Math.max(0,f-.4)**2*300,k=Math.max(.12,q.q-Math.max(0,f-.45));g.save();g.translate(q.x,q.y+drop-30*Math.sin(Math.min(1,f/.6)*Math.PI));g.rotate(Math.max(0,f-.3)*2.2);g.scale(k,k);drawRider(0,0);g.restore()}
  else{if(air<=0&&mode!=='title')tracks(W/2+lane*122,riderY,H);drawRider(W/2+lane*122,riderY)}
  for(const p of bits){const z=p.s||2;rect(W/2+p.x,riderY+p.y+1,z,z,'#abc4d7');rect(W/2+p.x,riderY+p.y,z,z-1,'#ffffff')}
  const tod=timeOfDay();if(tod){rect(0,0,W,H,tod===1?'rgba(255,128,70,.17)':'rgba(16,30,86,.40)');if(tod===2)for(let i=0;i<22;i++)rect((i*71)%W,44+(i*37)%64,2,2,'#fff6c8')}
@@ -680,11 +698,12 @@ function crouch(src,x,y,w,h,cuts){
  g.drawImage(src,0,hip,sw,knee-hip,x-w*.04,by-legs,w*1.08,legs+1);
  g.drawImage(src,0,top,sw,hip-top,x-w*.07,by-legs-torso,w*1.14,torso+1);
 }
+function riderPoseKind(){return boosting()&&rider.boost.complete&&rider.boost.naturalWidth?'boost':lean>.09?'right':skid||lean<-.09?'left':'down'}
 function drawRider(x,base){
  const lift=height()*HOP_LIFT+level;
  if(!falling)poly([[x-12,base-level],[x-5,base-2-level],[x+10,base-1-level],[x+13,base+1-level],[x-7,base+2-level]],'#abc4d7');if(inv>0&&Math.floor(inv*18)%2)return;
  if(cpu){const im=kelsieArt;if(!im.complete||!im.naturalWidth)return;g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(x),Math.round(base-lift+4));g.rotate(lean*.22);if(lean<-.09)g.scale(-1,1);if(skid)crouch(im,-37,-74,74,74,[0,.56,.76]);else g.drawImage(im,-37,-74,74,74);g.restore();return}
- const kind=lean>.09?'right':skid||lean<-.09?'left':'down',im=rider[kind];
+ const kind=riderPoseKind(),im=rider[kind];
  if(im.complete&&im.naturalWidth){g.save();g.translate(Math.round(x),Math.round(base-lift+3));g.rotate(lean*.15);const pic=rearOutfit?.draw(rearOutfitPoses[kind],im)||im;if(skid)crouch(pic,-43,-88,86,92,[.03,.48,.68]);else g.drawImage(pic,-43,-88,86,92);g.restore()}
 }
 // Lane HUD in screen coordinates: 160 wide.
@@ -694,7 +713,7 @@ function drawLaneHud(name){
   let rem=lipAt()-distance,h=hazards.find(o=>!o.done&&o.type!=='snowboard'&&o.type!=='skier'&&o.at>distance&&o.at-distance<Math.max(104,speed*1.1)),board=hazards.find(o=>o.type==='snowboard'&&!o.done&&boardCue(o)),skier=hazards.find(o=>o.type==='skier'&&!o.done&&skierCue(o));
   let isTurn=!falling&&next<turnDirs.length&&(rem<TURN_WINDOW||queued===turnDirs[next]);
   let hazardCue=board?boardCue(board):skier&&(!h||h.at>skier.at)?skierCue(skier):h?h.type==='banner'?'SWIPE ↑ OR CARVE RIGHT':(fullJump.includes(h.type)||h.type==='log')?((h.at-distance)/Math.max(10,speed)<.45?'SWIPE ↑ / A HOP':h.type==='log'?'LOG AHEAD':h.type==='ice'?'ICE AHEAD · SWIPE ↑':'HOP AHEAD'):duckTypes.includes(h.type)?(h.type==='branch'?'DUCK ↓ OR CARVE PAST':'SWIPE ↓ DUCK'):h.type==='iceSide'?'ICY PATCH · CARVE OR HOP':h.type==='pole'?'CARVE LEFT OR RIGHT':h.type==='deer'?'DEER · HOP OR CARVE':'DODGE '+h.type.toUpperCase():'';
-  let cue=isTurn?(queued===turnDirs[next]?'TURN READY':turnDirs[next]<0?'← TURN':'TURN →'):hazardCue;
+  let cue=isTurn?(queued===turnDirs[next]?'TURN READY':turnDirs[next]<0?'SWIPE ← NOW':'SWIPE → NOW'):hazardCue;
   if(!cpu){
    if(cue){rect(3,30,154,19,P.dark);txt(cue,80,44,P.trail,cue.length>18?14:18,'center');if(isTurn){rect(3,49,154,4,P.dark);rect(4,50,152*clamp(rem/TURN_WINDOW,0,1),2,queued===turnDirs[next]?'#b6dfb5':P.gold)}}
    if(isTurn&&hazardCue){rect(3,54,154,16,P.dark);txt(hazardCue,80,66,P.trail,13,'center')}
@@ -702,7 +721,7 @@ function drawLaneHud(name){
   if(toastTime>0){let y=cpu?30:isTurn&&hazardCue?72:55;rect(10,y,140,16,P.dark);txt(toast,80,y+12,P.gold,toast.length>18?13:16,'center')}
  }
  if(!cpu&&(shield||magnet>0))txt((shield?'SHIELD ':'')+(magnet>0?'MAGNET '+Math.ceil(magnet):''),6,271,P.deep,13);
- if(ENDLESS)txt(Math.floor(distance/10)+(RACE?' / '+RACE_END/10:'')+' m',6,283,P.deep,15);else{rect(6,277,92,5,P.edge);rect(6,277,92*clamp(distance/finishAt,0,1),5,P.gold)}txt(mode==='done'?'FINISH':held.has('b')?'BRAKE':skid?'DUCK':air>0?'AIR':'CARVE',156,283,P.deep,15,'right');
+ if(ENDLESS)txt(Math.floor(distance/10)+' m',6,283,P.deep,15);else{rect(6,277,92,5,P.edge);rect(6,277,92*clamp(distance/finishAt,0,1),5,P.gold)}txt(mode==='done'?'FINISH':yieldBraking()?'YIELD':skid?'DUCK':air>0?'AIR':boosting()?'BOOST':'CARVE',156,283,P.deep,15,'right');
 }
 function draw(){
  g.setTransform?.(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
@@ -711,19 +730,19 @@ function draw(){
  if(mode!=='play'){
   rect(22,81,276,127,P.dark);rect(25,84,270,121,'#fffdf1');rect(28,87,264,115,'#eaf2ea');
   txt(mode==='title'?'LOOSE BOOT':mode==='done'?'RUN COMPLETE':mode==='over'?(caughtBy?caughtBy+' GOT YOU':'RUN ENDED'):'PAUSED',160,109,P.dark,27,'center');
-  txt(mode==='pause'?(RACE?'A RESUME · B QUIT':'PAUSED'):mode==='title'?(RACE?'REACH '+RACE_END/10+' m':'CARVE RUNNER'):mode==='done'?'YOU MADE IT '+Math.floor(distance/10)+' m':mode==='over'?'YOU RODE '+Math.floor(distance/10)+' m':'MENU / B TO RESUME',160,129,P.dark,22,'center');
-  txt(mode==='title'?'Swipe ↑ hop · ↓ duck':mode==='done'||mode==='over'?starCount+' PICKUPS'+(RACE?'':' · PRACTICE'):'',160,151,P.dark,20,'center');
-  txt(mode==='title'?'Swipe ← or → to turn.':mode==='done'||mode==='over'?'SCORE '+score+' · BEST '+best:'',160,172,P.dark,20,'center');
+  txt(mode==='pause'?(RACE?'A RESUME · B QUIT':'PAUSED'):mode==='title'?(RACE?'MOST COINS WINS':'CARVE RUNNER'):mode==='done'?(RACE?'YOU WIN!':'YOU MADE IT '+Math.floor(distance/10)+' m'):mode==='over'?'YOU RODE '+Math.floor(distance/10)+' m':'MENU / B TO RESUME',160,129,P.dark,22,'center');
+  txt(mode==='title'?'↑ hop · ↓ duck/yield · B boost':mode==='done'||mode==='over'?RACE?'BLAKE '+starCount+' · KELSIE '+(kelsie?.starCount||0)+' COINS':starCount+' PICKUPS · PRACTICE':'',160,151,P.dark,20,'center');
+  txt(mode==='title'?'Swipe ← or → to turn.':mode==='done'||mode==='over'?(RACE?(starCount===(kelsie?.starCount||0)?'TIE!':mode==='done'?'NICE RIDING!':'KELSIE WINS!'):'SCORE '+score+' · BEST '+best):'',160,172,P.dark,20,'center');
   txt(mode==='title'?(RACE?'A START · B BACK':'TOUCH D-PAD OR A TO START'):RACE&&mode==='done'?'A · BACK TO THE MOUNTAIN':RACE&&mode==='over'?'A RETRY · B BACK':mode==='done'||mode==='over'?'A / B TRY AGAIN':'',160,192,P.deep,18,'center')
  }
- const caption=mode==='title'?'Loose Boot · Carve Runner':mode==='play'?'Drag to carve · swipe to turn':mode==='pause'?(RACE?'A: Resume · B: Quit':'Menu / B: Resume'):RACE?(mode==='done'?'A: Back':'A: Retry · B: Back'):'A / B: Retry';
+ const caption=mode==='title'?'Loose Boot · Carve Runner':mode==='play'?'Swipe to turn · B boost · ↓ duck/yield':mode==='pause'?(RACE?'A: Resume · B: Quit':'Menu / B: Resume'):RACE?(mode==='done'?'A: Back':'A: Retry · B: Back'):'A / B: Retry';
  if(hint&&hint.textContent!==caption)hint.textContent=caption;
 }
 // ---- Kelsie: the same rules and physics as Blake, on her own mirrored course, with her own decisions. ----
 const kelsieArt=new Image();kelsieArt.src='../assets/characters/standing/kelsie-glide.png';
 let kelsie=null,wipeouts=0;
-function takeRider(){return {mode,distance,speed,lane,vLane,lean,air,skid,lives,score,starCount,next,clean,queued,turnGlow,camYaw,camFrom,turnTime,inv,swipeBrake,waitingTurn,toast,toastTime,bits,held,rush,hopQueued,wipeouts,turnDirs,segments,hazards,stars,gen,falling,hopLen,feats,level,peak}}
-function putRider(r){({mode,distance,speed,lane,vLane,lean,air,skid,lives,score,starCount,next,clean,queued,turnGlow,camYaw,camFrom,turnTime,inv,swipeBrake,waitingTurn,toast,toastTime,bits,held,rush,hopQueued,wipeouts,turnDirs,segments,hazards,stars,gen,falling,hopLen,feats,level,peak}=r)}
+function takeRider(){return {mode,distance,speed,lane,vLane,lean,air,skid,lives,score,starCount,next,clean,queued,turnGlow,camYaw,camFrom,turnTime,inv,swipeBrake,waitingTurn,toast,toastTime,bits,held,rush,hopQueued,wipeouts,turnDirs,segments,hazards,stars,gen,falling,fallSide,hopLen,feats,level,peak}}
+function putRider(r){({mode,distance,speed,lane,vLane,lean,air,skid,lives,score,starCount,next,clean,queued,turnGlow,camYaw,camFrom,turnTime,inv,swipeBrake,waitingTurn,toast,toastTime,bits,held,rush,hopQueued,wipeouts,turnDirs,segments,hazards,stars,gen,falling,fallSide,hopLen,feats,level,peak}=r)}
 function withKelsie(fn){const blake=takeRider(),brain=kelsie.brain;putRider(kelsie);cpu=true;try{fn(brain)}finally{kelsie=Object.assign(takeRider(),{brain});cpu=false;putRider(blake)}}
 function startKelsie(seed){
  const blake=takeRider(),mirrored=turnDirs.map(d=>-d),mine=(Math.imul(seed||1,2654435761)^0x5bd1e995)>>>0||1;
@@ -764,7 +783,7 @@ function kelsieThink(b,dt){
  const gap=b.target-lane-vLane*.13;if(gap>.07)held.add('right');else if(gap<-.07)held.add('left');
  if(wantDuck)held.add('down');
 }
-function step(dt){if(RACE&&mode==='play'&&distance>=RACE_END){end(true);return}
+function step(dt){
  update(dt);
  if(kelsie&&kelsie.mode==='play')withKelsie(b=>{kelsieThink(b,dt);if(mode==='play')update(dt)});
 }

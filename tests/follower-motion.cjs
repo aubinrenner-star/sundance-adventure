@@ -21,6 +21,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
   assert.ok(opaque>r.w*r.h*.15,id+' has visible complete frame');
  }
  c.ims={[atlasPath]:atlas};vm.runInContext('Object.assign(followerSideArt,ims)',c);
+ const familyPaths=vm.runInContext('Object.values(FAMILY_NATIVE_FRAMES).flat().map(f=>f[0])',c);c.familyImgs=Object.fromEntries(await Promise.all(familyPaths.map(async p=>[p,await loadImage('dist/'+p)])));vm.runInContext('Object.assign(familyNativeArt,familyImgs)',c);
  function setArea(area){sandbox.area=area;vm.runInContext('followerMotion.clear();followerMotionArea=null',c)}
  function pose(id,x,t,y=100){return c.followerPose({motionId:id,x,y},t)}
  assert.equal(c.followerActorId({type:'crew',who:'rob'}),'rob');assert.equal(c.followerActorId({type:'cam'}),'cam');assert.equal(c.followerActorId({type:'rj-farewell',leaving:true}),'rj');assert.equal(c.followerActorId({type:'rj-mom'}),null);assert.equal(c.followerActorId({type:'kelly'}),null);assert.equal(c.followerActorId({type:'aubin'}),null,'Aubin sits at Creekside unless she is riding');

@@ -1,3 +1,13 @@
+## Build 350 — family art, camera, speed tuck and mountain interaction fixes (review candidate)
+- Selfies now use crisp camera-facing close-ups with a gear-matched sleeve reaching toward the lens and no camera in the image. Selfie selection supports everyone nearby, checked subsets, individual or solo. Use approved new family fronts; original saved images stay unchanged.
+- Dense groups of 13–15 get extra rear-row clearance. Existing saved photos remain untouched.
+- Grounded B boost in the Terrain Park uses the approved snowboard crouch and the actual outfit compositor. Existing airborne tricks, landing, slide, hop and wipeout priority are preserved; centered skiers use the approved straight-rear glide and B tuck with actual equipment, preserving ¾ steering and tricks.
+- Replaced dynamic family art for walking, riding, lifts and camera with cohesive approved designs; retained original Dottie sled, special quest poses and static finale Polaroids. Aubin’s snowboard is adult-sized.
+- Mandan group companions wait and reunite without ending active quests, Cam can choose to hike, safe cancellations return appropriately, and legacy Boot Hill sign locations migrate. Cam rides beside Blake in the chase; Brett’s true opaque height is scaled; Jake’s original asphalt and lane markings remain byte-exact outside the legal 32px dirty-snow crossing, which still slows movement.
+- Carve Runner requires deliberate visible turn cues, rejects late rescue, and supports actual cliff falls; Kelsie race/replay preserved.
+- Approved family faces clean up Ollie’s blue glasses and Dottie’s eyes/smile without changing silhouettes; preserve existing quest and finale art.
+- Precaches new pose assets and includes focused regression tests. Baby Park story/trick integration remains separate and is not part of this release.
+
 ## Build 349 — Blake hair color
 - Matched Blake’s visible hair to the approved reference: neutral chestnut shades, consistent in 119 active character assets, minigames, tricks, lift and photo poses, and finale artwork. Original character designs, equipped gear, and saved Polaroids remain unchanged.
 - Updated offline cache version.

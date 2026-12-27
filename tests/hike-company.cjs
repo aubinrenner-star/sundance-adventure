@@ -21,19 +21,19 @@ const crew=ids=>{r('delete foundItems.hikeMeet;foundItems.crewIds='+JSON.stringi
 assert.deepEqual(crew(['ollie','rj']),['ollie','rj']);
 r('mandanHikeMenu()');assert.match(r('dialogue.join(" ")'),/legs are too little.*No way/);assert.deepEqual(labels(),['Hike alone','Stay together']);
 pick('Stay together');assert.deepEqual(JSON.parse(r('JSON.stringify(crewIds())')),['ollie','rj'],'staying keeps them');
-r('mandanHikeMenu()');assert.match(r('dialogue.join(" ")'),/meet you at the bottom/);pick('Hike alone');assert.equal(r('crewIds().length'),0,'waiting friends do not follow');assert.deepEqual(JSON.parse(r('JSON.stringify(crewRoster())')),['ollie','rj'],'and nobody is dropped');
-r("close();enter('mandan',120,128);close()");assert.equal(r('crewIds().length'),0,'still waiting on the ridge');
+r('mandanHikeMenu()');assert.match(r('dialogue.join(" ")'),/meet you at the bottom/);pick('Hike alone');assert.equal(r('crewIds().length'),2,'gear menu has not separated anyone');r('close()');assert.equal(r('crewIds().length'),2,'cancel before choosing gear keeps crew');r('mandanHikeMenu()');pick('Hike alone');pick('Carry board');assert.equal(r('crewIds().length'),0,'waiting friends do not follow');assert.deepEqual(JSON.parse(r('JSON.stringify(crewRoster())')),['ollie','rj'],'and nobody is dropped');
+r("hikeSession=null;close();enter('mandan',120,128);close()");assert.equal(r('crewIds().length'),0,'still waiting on the ridge');
 assert.deepEqual(JSON.parse(boot().run('JSON.stringify(hikeWaiting())')),['ollie','rj'],'waiting survives a reload');r("close();enter('schoolApproach',344,105);close()");assert.deepEqual(JSON.parse(r('JSON.stringify(crewIds())')),['ollie','rj'],'reunited at the bottom');
 r("close();enter('raySummit',212,152);close();mandanHikeMenu()");pick('Hike alone');pick('Carry board');assert.equal(r('screen'),'hike');assert.equal(r('hikeSession.companionCam'),false);
 // Cam stays for the hike and is drawn beside Blake, without restarting his quest.
 assert.deepEqual(crew(['cam','rj']),['cam','rj']);r('mandanHikeMenu()');assert.match(r('dialogue.join(" ")'),/Cam: Want me to hike up with you/);assert.deepEqual(labels(),['Hike with Cam','Meet at the bottom','Stay together']);
-pick('Meet at the bottom');assert.equal(r('crewIds().length'),0);assert.equal(r('hikeCrewCam()'),false);assert.deepEqual(JSON.parse(r('JSON.stringify(crewRoster())')),['cam','rj']);
-assert.deepEqual(crew(['cam','rj']),['cam','rj']);r('mandanHikeMenu()');pick('Hike with Cam');assert.deepEqual(JSON.parse(r('JSON.stringify(crewIds())')),['cam']);
-pick('Carry board');r("let sent=[];hikeSession.frame.contentWindow={postMessage:m=>sent.push(m)};handleHikeMessage({source:hikeSession.frame.contentWindow,origin:location.origin,data:{type:'sundance-hike-ready'}})");
+pick('Meet at the bottom');pick('Carry board');assert.equal(r('crewIds().length'),0);assert.equal(r('hikeCrewCam()'),false);assert.deepEqual(JSON.parse(r('JSON.stringify(crewRoster())')),['cam','rj']);
+assert.deepEqual(crew(['cam','rj']),['cam','rj']);r('mandanHikeMenu()');pick('Hike with Cam');assert.deepEqual(JSON.parse(r('JSON.stringify(crewIds())')),['cam','rj']);
+pick('Carry board');assert.deepEqual(JSON.parse(r('JSON.stringify(crewIds())')),['cam']);r("let sent=[];hikeSession.frame.contentWindow={postMessage:m=>sent.push(m)};handleHikeMessage({source:hikeSession.frame.contentWindow,origin:location.origin,data:{type:'sundance-hike-ready'}})");
 assert.equal(r("sent.find(m=>m.type==='sundance-hike-start').companionCam"),true);assert.equal(r('hikeSession.companionCam'),false);assert.equal(r('camTripState'),'none');
 // A lone completed Cam gets the same choice as a larger crew.
 assert.deepEqual(crew(['cam']),['cam']);r('mandanHikeMenu()');assert.deepEqual(labels(),['Hike with Cam','Meet at the bottom','Stay together']);pick('Hike with Cam');assert.ok(labels().includes('Carry board'),'does not ask again');
-assert.deepEqual(crew(['cam']),['cam']);r('mandanHikeMenu()');pick('Meet at the bottom');assert.deepEqual(JSON.parse(r('JSON.stringify(hikeWaiting())')),['cam']);
+assert.deepEqual(crew(['cam']),['cam']);r('mandanHikeMenu()');pick('Meet at the bottom');pick('Carry board');assert.deepEqual(JSON.parse(r('JSON.stringify(hikeWaiting())')),['cam']);
 assert.equal(r("crewEntities([{type:'cam',name:'Cam',x:96,y:88}]).length"),0,'waiting Cam does not appear at his old spot');
 assert.equal(r("hikeReunite('mandanHikeBase')"),false,'an intermediate hike fork is not the bottom');
 assert.equal(r("crewLeave('cam')"),true);assert.deepEqual(JSON.parse(r('JSON.stringify(hikeWaiting())')),[],'dismissed waiting friends do not become stuck');
@@ -45,4 +45,18 @@ r("hikeSession=null;close();enter('mandan',120,128);close()");assert.equal(r("la
 r("downhillSession.started=true;leaveDownhill()");assert.equal(r('camTripCompleted'),false);assert.equal(r('camTripState'),'none');
 // A class on its way back to Ski Utah is not taken up the hike.
 r("kaseyQuest={...kaseyQuest,stage:1,kids:'escort'};close();enter('raySummit',212,152);close();mandanHikeMenu()");assert.match(r('dialogue.join(" ")'),/get the class back first/);assert.equal(r("startMandanHike('carry')"),false);
-console.log('PASS only Cam hikes; others wait and rejoin at the bottom; solo Marmot stays separate from Cam’s quest');process.exit(0);
+// Simulate a real mixed scripted+optional party and authenticate the child session.
+r("close();hikeSession=null;downhillSession=null;camTripState='none';kaseyQuest={...kaseyQuest,kids:'done'};camTripCompleted=true;camTrickTaught=true;foundItems.crewIds=['cam','rj'];brettQuest.phase='celebrate';brettQuest.venue='creekside';kelsieOuting=2;calebShift=3;calebRide={trail:'jamies',phase:'following',finish:null};ollieWormStage=4;ollieCompanion=true;enter('raySummit',212,152);close();mandanHikeMenu()");
+pick('Hike with Cam');pick('Carry board');
+assert.deepEqual(JSON.parse(r('JSON.stringify(hikeWaiting().slice().sort())')),['brett','caleb','kelsie','ollie','rj']);
+assert.equal(r('brettQuest.phase'),'celebrate');assert.equal(r('kelsieOuting'),2);assert.equal(r('calebRide.phase'),'following');assert.equal(r('ollieCompanion'),true);
+r("hikeSession.frame.contentWindow={postMessage:m=>sent.push(m)};handleHikeMessage({source:hikeSession.frame.contentWindow,origin:location.origin,data:{type:'sundance-hike-ready'}});handleHikeMessage({source:hikeSession.frame.contentWindow,origin:location.origin,data:{type:'sundance-hike-quit'}})");
+assert.equal(r('area'),'raySummit');assert.equal(r('hikeWaiting().length'),0,'quit safely restores waiters');
+assert.equal(r('brettQuest.phase'),'celebrate');assert.equal(r('kelsieOuting'),2);assert.equal(r('calebRide.phase'),'following');assert.equal(r('ollieCompanion'),true);
+r('mandanHikeMenu()');pick('Hike with Cam');pick('Carry board');
+r("hikeSession.frame.contentWindow={postMessage:m=>sent.push(m)};handleHikeMessage({source:hikeSession.frame.contentWindow,origin:location.origin,data:{type:'sundance-hike-ready'}});handleHikeMessage({source:hikeSession.frame.contentWindow,origin:location.origin,data:{type:'sundance-hike-reached',leg:0,progress:100}});handleHikeMessage({source:hikeSession.frame.contentWindow,origin:location.origin,data:{type:'sundance-hike-score',leg:0,progress:100,score:102,exit:'stop'}});handleHikeMessage({source:hikeSession.frame.contentWindow,origin:location.origin,data:{type:'sundance-hike-complete',stop:true}})");
+assert.equal(r('area'),'mandan');assert.equal(r('hikeWaiting().length'),5);assert.equal(r("walkingFriends().join(',')"),'cam');
+assert.equal(r("valid(player.x,player.y)"),true);
+r("close();enter('schoolApproach',344,105);close()");assert.equal(r('hikeWaiting().length'),0);
+assert.equal(r('brettQuest.phase'),'celebrate');assert.equal(r('kelsieOuting'),2);assert.equal(r('calebRide.phase'),'following');assert.equal(r('ollieCompanion'),true);
+console.log('PASS only Cam hikes; staged gear cancellation, mixed scripted companions wait without quest changes, safe quit/rejoin and completed hike stop; solo Marmot separate from Cam’s quest');process.exit(0);
