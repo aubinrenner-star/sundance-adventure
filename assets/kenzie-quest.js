@@ -254,5 +254,5 @@ function kenzieQuestRows(){
   checklist:KENZIE_IDS.map(k=>({label:KENZIE_FRIENDS[k].name,done:kenzieQuest.asked.includes(k)})),hint:''}];
 }
 function kenzieDetailHTML(q){
- return full(heading(q.title)+'<div style="font-size:17px;line-height:1.05;display:flex;flex-direction:column;gap:2px"><p>From '+htmlEscape(q.giver)+' · '+htmlEscape(q.status)+'</p><p>'+htmlEscape(q.desc)+'</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px 4px">'+q.checklist.map(c=>'<span>'+(c.done?'✓':'○')+' '+htmlEscape(c.label)+'</span>').join('')+'</div><p>'+htmlEscape(q.requirement)+'</p>'+(q.hint?'<p>Next: '+htmlEscape(q.hint)+'</p>':'')+'<p>Reward: '+htmlEscape(q.reward)+'</p></div><div class="bottom secondary">B Back</div>');
+ return full(heading(q.title)+'<div style="font-size:17px;line-height:1.05;display:flex;flex-direction:column;gap:2px"><p>From '+htmlEscape(q.giver)+' · '+htmlEscape(q.status)+'</p><p>'+htmlEscape(q.desc)+'</p><div style="display:grid;grid-template-columns:repeat('+(q.columns||3)+',1fr);gap:2px 4px">'+q.checklist.map(c=>'<span>'+(c.done?'✓':'○')+' '+htmlEscape(c.label)+'</span>').join('')+'</div>'+(q.requirement?'<p>'+htmlEscape(q.requirement)+'</p>':'')+(q.hint?'<p>Next: '+htmlEscape(q.hint)+'</p>':'')+(q.reward?'<p>Reward: '+htmlEscape(q.reward)+'</p>':'')+'</div><div class="bottom secondary">B Back</div>');
 }

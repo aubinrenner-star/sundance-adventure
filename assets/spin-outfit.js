@@ -37,22 +37,33 @@ function extraSlot(pose,x,y,r,g,b){
  if((purple||teal)&&y>.30&&y<.63)return 'jacket';
  return null;
 }
-function create(prefix,makeImage=src=>{const i=new Image();i.src=src;return i},makeCanvas=()=>document.createElement('canvas')){
- const imgs={},cache=new Map();
+function create(prefix,makeImage=src=>{const i=new Image();i.src=src;return i},makeCanvas=()=>document.createElement('canvas'),rearPrefix=null){
+ const imgs={},cache=new Map(),rearHeads=rearPrefix?Object.fromEntries(['bike-helmet','ski-helmet','fog-machines-goggles','ski-goggles'].map(k=>[k,makeImage(rearPrefix+'option-'+k+'.png')])):null;
  for(const pose of poses){imgs[pose]={};for(const key of [...slots.map(s=>'default-'+s),...opt.map(o=>'option-'+o)])imgs[pose][key]=makeImage(prefix+pose+'/'+key+'.png')}
  const ready=i=>i?.complete&&i.naturalWidth===80&&i.naturalHeight===80;
- function drawExtra(pose,eq,base){
-  if(!base||!(base.naturalWidth||base.width)||base.complete===false)return base;const target=selected(eq),off=root.SundanceBare?.missing(eq)||{},key=pose+'|'+(base.indySource||base.src||base.naturalWidth||base.width)+'|'+JSON.stringify(target)+'|'+Object.keys(off).join(',')+'|'+(root.SundanceRentals?.lookKey()||'');
+ function drawExtra(pose,eq,base,rear=false){
+  if(!base||!(base.naturalWidth||base.width)||base.complete===false)return base;const target=selected(eq),off=root.SundanceBare?.missing(eq)||{},key=pose+'|'+(rear?'rear':'front')+'|'+(base.indySource||base.src||base.naturalWidth||base.width)+'|'+JSON.stringify(target)+'|'+Object.keys(off).join(',')+'|'+(root.SundanceRentals?.lookKey()||'');
   if(cache.has(key))return cache.get(key);
   try{const c=makeCanvas(),w=base.naturalWidth||base.width,h=base.naturalHeight||base.height;c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(base,0,0);
    const im=g.getImageData(0,0,w,h),d=im.data;
    for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const n=i/4,x=(n%w)/w,y=Math.floor(n/w)/h,k=extraSlot(pose,x,y,d[i],d[i+1],d[i+2]);if(!k)continue;const r=off[k]?(k==='pants'&&y<.63?(root.SundanceBare?.shorts(eq)||shorts):skin):ramps[target[k]],l=.3*d[i]+.59*d[i+1]+.11*d[i+2];let colour=r?r[l<80?0:l<150?1:2]:[d[i],d[i+1],d[i+2]];if(target[k])colour=root.SundanceRentals?.tint(target[k].replace(/-/g,'_'),colour)||colour;d[i]=colour[0];d[i+1]=colour[1];d[i+2]=colour[2]}
    g.putImageData(im,0,0);
-   for(const k of ['helmet','goggles']){if(!target[k])continue;let art=imgs.back360['option-'+target[k]];if(!ready(art))continue;art=root.SundanceRentals?.paint(target[k].replace(/-/g,'_'),art)||art;const [x,y]=headgearAt[pose][k];g.drawImage(art,Math.round(x*w/80),Math.round(y*h/80),w,h)}
-   cache.set(key,c);return c;
+   let headgearReady=true;
+   for(const k of ['helmet','goggles']){
+    if(!target[k])continue;
+    const useRear=rear&&pose==='helicopter'&&rearHeads;
+    let art=useRear?rearHeads[target[k]]:imgs.back360['option-'+target[k]];
+    if(!(useRear?art?.complete&&art.naturalWidth===112&&art.naturalHeight===120:ready(art))){headgearReady=false;continue}
+    art=root.SundanceRentals?.paint(target[k].replace(/-/g,'_'),art)||art;
+    if(useRear){const [sx,sy,sw,sh,dx,dy,dw,dh]=k==='helmet'?[47,3,32,17,27,4,29,16]:[51,18,25,3,30,18,23,3];g.drawImage(art,sx,sy,sw,sh,Math.round(dx*w/80),Math.round(dy*h/80),Math.round(dw*w/80),Math.round(dh*h/80))}
+    else{const [x,y]=headgearAt[pose][k];g.drawImage(art,Math.round(x*w/80),Math.round(y*h/80),w,h)}
+   }
+   // Image decoding is asynchronous. Never cache the bare-head intermediate
+   // frame; redraw as soon as all selected headgear layers have decoded.
+   if(headgearReady)cache.set(key,c);return c;
   }catch{return base}
  }
- function draw(pose,eq,base){if(extraPoses.includes(pose))return drawExtra(pose,eq,base);if(!imgs[pose])return base;const target=selected(eq),off=root.SundanceBare?.missing(eq)||{};if(!Object.values(target).some(Boolean)&&!Object.keys(off).length)return base;const key=pose+'|'+JSON.stringify(target)+'|'+Object.keys(off).join(',')+'|'+(root.SundanceRentals?.lookKey()||'');if(cache.has(key))return cache.get(key);
+ function draw(pose,eq,base,options={}){if(extraPoses.includes(pose))return drawExtra(pose,eq,base,!!options.rear);if(!imgs[pose])return base;const target=selected(eq),off=root.SundanceBare?.missing(eq)||{};if(!Object.values(target).some(Boolean)&&!Object.keys(off).length)return base;const key=pose+'|'+JSON.stringify(target)+'|'+Object.keys(off).join(',')+'|'+(root.SundanceRentals?.lookKey()||'');if(cache.has(key))return cache.get(key);
  const layers=slots.map(slot=>imgs[pose][target[slot]?'option-'+target[slot]:'default-'+slot]);if(!layers.every(ready))return base;try{const c=makeCanvas();c.width=80;c.height=80;const g=c.getContext('2d');g.imageSmoothingEnabled=false;layers.forEach((i,n)=>{const w=target[slots[n]],art=w&&root.SundanceRentals?.paint(w.replace(/-/g,'_'),i)||i;g.drawImage(off[slots[n]]?root.SundanceBare.layer(art,slots[n],imgs[pose]['default-jacket'],makeCanvas,eq):art,0,0)});cache.set(key,c);return c}catch{return base}}
  return {draw};
 }

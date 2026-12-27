@@ -10,9 +10,24 @@
   if (embedded) document.documentElement.classList.add('embedded');
   const $ = (id) => document.getElementById(id);
   const canvas = $('screen');
-  const g = canvas.getContext('2d');
-  const names = ['blake', 'tom', 'log', 'rock', 'stump', 'drift', 'fence', 'board', 'pine-small', 'pine-medium', 'pine-tall', 'pole', 'rail', 'rainbow', 'box', 'raised', 'skier', 'deer', 'turkey', 'branch', 'banner'];
+  const native = document.createElement('canvas'); native.width = 160; native.height = 144;
+  const g = native.getContext('2d'), display = canvas.getContext('2d');
+  // The visible backing store uses physical device pixels, not fractional
+  // CSS scaling. Resize only when the screen/DPR changes.
+  function fitDisplay() {
+    const box = canvas.getBoundingClientRect?.(), dpr = window.devicePixelRatio || 1;
+    const w = Math.max(native.width, Math.round((box?.width || native.width) * dpr));
+    const h = Math.max(native.height, Math.round((box?.height || native.height) * dpr));
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+  }
+  fitDisplay();
+  if (typeof ResizeObserver === 'function') new ResizeObserver(fitDisplay).observe(canvas);
+  addEventListener('resize', fitDisplay);
+  const names = ['blake', 'tom', 'log', 'rock', 'stump', 'drift', 'fence', 'board', 'pine-small', 'pine-medium', 'pine-tall', 'pole', 'rail', 'rainbow', 'box', 'raised', 'skier', 'deer', 'turkey', 'branch', 'banner', ...['blake', 'tom'].flatMap(who => ['stand','stumble','sit','reach'].map(pose => 'swap-' + who + '-' + pose))];
   const assets = {};
+  const swapAssets = names.filter(n => n.startsWith('swap-'));
+  const swapArtReady = () => swapAssets.every(n => assets[n]?.complete && assets[n].naturalWidth);
   for (const n of names) {
     const i = new Image();
     i.src = (window.TGF_ASSETS && window.TGF_ASSETS[n]) || 'assets/' + n + '.png';
@@ -58,6 +73,9 @@
   window.SundanceAudio?.scene('tom-goes-first');
   const SOUNDS = { jump: 'jump', double: 'trick-select', kick: 'jump', bounce: 'jump', land: 'land', crack: 'brake', checkpoint: 'game-round', lose: 'game-fail', win: 'game-success' };
   let session, run, mode, practice = false, levelIndex = 0, line = '', lineT = 0, acc = 0, last = 0, markup = '';
+  // A scripted memory, not a real collision. No simulation, inventory or reward changes.
+  let swapSeen = false, swapTime = 0, resumeMode = 'play';
+  const isSwap = (m) => ['swap-load', 'swap-crash', 'swap-dialog', 'swap-boards'].includes(m);
 
   function emitResult(result) {
     window.dispatchEvent(new CustomEvent('tomgoesfirst:result', { detail: result }));
@@ -83,10 +101,11 @@
 
   function command(k) {
     if (k === 'menu') {
-      if (mode === 'play') setMode('pause');
-      else if (mode === 'pause') setMode('play');
+      if (mode === 'play' || isSwap(mode)) { resumeMode = mode; setMode('pause'); }
+      else if (mode === 'pause') setMode(resumeMode);
       return;
     }
+    if (isSwap(mode) && k === 'b') { act('skip-swap'); return; }
     if (mode === 'play') {
       if (k === 'a' || k === 'up') run.jump();
       return;
@@ -105,7 +124,7 @@
   // ---- flow ----
   function newSession() {
     session = T.createSession({ count: T.LEVELS.length, onResult: emitResult });
-    practice = false; levelIndex = 0; run = T.createRun(T.LEVELS[0]);
+    practice = false; levelIndex = 0; swapSeen = false; swapTime = 0; resumeMode = 'play'; run = T.createRun(T.LEVELS[0]);
     setMode('title');
   }
   function load(i) { levelIndex = i; run = T.createRun(T.LEVELS[i]); line = ''; setMode('intro'); }
@@ -114,7 +133,14 @@
     if (cmd === 'story') { practice = false; load(session.level); }
     else if (cmd === 'practice') setMode('practice');
     else if (cmd.startsWith('p')  && cmd.length === 2) { practice = true; load(Number(cmd[1])); }
-    else if (cmd === 'go' || cmd === 'resume') setMode('play');
+    else if (cmd === 'go') {
+      if (!practice && levelIndex === 0 && !swapSeen) {
+        swapSeen = true; swapTime = 0; setMode(swapArtReady() ? 'swap-crash' : 'swap-load');
+      } else setMode('play');
+    }
+    else if (cmd === 'resume' && mode === 'pause') setMode(resumeMode);
+    else if (cmd === 'swap' && mode === 'swap-dialog') { swapTime = 0; setMode('swap-boards'); }
+    else if (cmd === 'skip-swap' && isSwap(mode)) setMode('play');
     else if (cmd === 'retry') load(levelIndex);
     else if (cmd === 'next') load(session.level);
     else if (cmd === 'title') { practice = false; setMode('title'); }
@@ -140,6 +166,15 @@
       panel('PRACTICE', ['Just for fun. No reward.'], T.LEVELS.map((l, i) => ['p' + i, 'Level ' + (i + 1)]).concat([['title', 'Back']]), 'tight');
     } else if (mode === 'intro') {
       panel(`LEVEL ${levelIndex + 1}`, ['<em>A jump, A again: double<br>▼ duck · ◀ ▶ move</em>'], [['go', 'Drop in'], ['title', 'Back']]);
+    } else if (mode === 'swap-load') {
+      panel('TOM GOES FIRST', ['Getting your gear ready…'], [['skip-swap', 'Skip scene']]);
+      hint = 'B skips';
+    } else if (mode === 'swap-dialog') {
+      panel('TOM', ['What the… Oh, we switched boards again.', 'Let’s switch back.'], [['swap', 'Switch back'], ['skip-swap', 'Skip']], 'board-swap');
+      hint = 'A confirms · B skips';
+    } else if (mode === 'swap-crash' || mode === 'swap-boards') {
+      hidePanel();
+      hint = 'B skips';
     } else if (mode === 'pause') {
       panel('PAUSED', [], [['resume', 'Resume'], ['retry', 'Retry level'], ['title', 'Title screen'], ['quit', 'Quit game']]);
     } else if (mode === 'clear') {
@@ -188,14 +223,32 @@
   addEventListener('keyup', (e) => { if (KEYS[e.key]) { e.preventDefault(); release('k' + e.code); } });
   // Stop iOS page scroll, pinch, long-press menu and double-tap zoom.
   for (const n of ['touchmove', 'gesturestart', 'contextmenu', 'dblclick', 'selectstart']) document.addEventListener(n, (e) => e.preventDefault(), { passive: false });
-  const interrupt = () => { releaseAll(); if (mode === 'play') setMode('pause'); };
+  const interrupt = () => { releaseAll(); if (mode === 'play' || isSwap(mode)) { resumeMode = mode; setMode('pause'); } };
   addEventListener('blur', interrupt);
   addEventListener('pagehide', interrupt);
   document.addEventListener('visibilitychange', () => { if (document.hidden) interrupt(); });
 
   // ---- loop: fixed 60 Hz simulation ----
   function tick(dt) {
-    if (mode !== 'play' || hostPaused) return;
+    if (hostPaused) return;
+    if (mode === 'swap-load') {
+      swapTime += dt;
+      if (swapArtReady()) { swapTime = 0; setMode('swap-crash'); }
+      else if (swapTime >= 3) setMode('play'); // Missing art never blocks the real race.
+      return;
+    }
+    if (mode === 'swap-crash') {
+      const before = swapTime; swapTime += dt;
+      if (before < 0.31 && swapTime >= 0.31) sfx('land');
+      if (swapTime >= 0.95) setMode('swap-dialog');
+      return;
+    }
+    if (mode === 'swap-boards') {
+      swapTime += dt;
+      if (swapTime >= 1.7) setMode('play');
+      return;
+    }
+    if (mode !== 'play') return;
     const hits = run.state.hits, finale = run.state.finale || 0;
     run.update(dt, { right: down('right') || (down('b') && !down('left')), left: down('left'), down: down('down') });
     if (run.state.hits > hits) sfx('health-loss');
@@ -219,7 +272,10 @@
   function frame(now) {
     acc += Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
     while (acc >= 1 / 60) { tick(1 / 60); acc -= 1 / 60; }
-    renderer.draw(run, levelIndex + 1, mode === 'play' ? line : '');
+    const scene = mode === 'pause' ? resumeMode : mode;
+    if (isSwap(scene) && scene !== 'swap-load') renderer.drawBoardSwap(run.level, scene, swapTime);
+    else renderer.draw(run, levelIndex + 1, mode === 'play' ? line : '');
+    T.presentNativeFrame(native, canvas, display);
     requestAnimationFrame(frame);
   }
 
@@ -228,7 +284,7 @@
     quit: () => act('quit'),
     result: () => session.result,
     setRider,
-    debug: { act, tick, state: () => ({ mode, practice, levelIndex, held: [...sources.values()], ...run.state }), run: () => run },
+    debug: { act, tick, state: () => ({ mode, practice, levelIndex, swapSeen, swapTime, held: [...sources.values()], ...run.state }), run: () => run },
   };
   newSession();
   if (embedded) {
