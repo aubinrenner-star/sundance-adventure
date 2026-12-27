@@ -30,3 +30,20 @@ start();assert.equal(msg('sundance-looseboot-result',30,29),true);assert.equal(r
 r("openReplayList();startReplay('carve-runner')");assert.doesNotMatch(r('replaySession.frame.src'),/&race=1/);msg('sundance-looseboot-result',99,1);assert.equal(r('coins'),13);r('leaveReplay();close()');
 r("camTripCompleted=true;camTrickTaught=true;foundItems.crewIds=['cam'];health=5;close()");assert.ok(r("crewIds().includes('cam')"));assert.equal(r('startBootHillChase()'),true);assert.match(r('chaseSession.frame.src'),/&cam=1/);assert.equal(r('chaseSession.companionCam'),false,'finished quest Cam is render-only, no duplicate quest reward');
 console.log('PASS Loose Boot gated entry, quit, wrong source/origin, failed save rollback, one-time reward/reload/replay; completed Cam rides chase without reopening quest');
+
+// A completed older save may lack per-slope detail. The reported stage is the
+// authoritative completion gate, but stage 3 must never unlock the race.
+r("close();chaseSession=null;kelsieQuest.stage=3;kelsieQuest.snow=[];kelsieQuest.groom=[];delete foundItems.looseBootWon;downhillProgress.learned=downhillProgress.learned.filter(x=>x!=='tripod');saveProgress()");
+p=boot();r=p.run;assert.equal(r("startKelsieLooseBoot()"),false);
+r("kelsieQuest.stage=4;saveProgress()");p=boot();r=p.run;
+const legacyCoins=r('coins');assert.equal(r("startKelsieLooseBoot()"),true,'completed legacy checklist can still enter');
+r("leaveReplay();close();foundItems.looseBootWon=true;downhillProgress.learned=downhillProgress.learned.filter(x=>x!=='tripod');saveProgress()");p=boot();r=p.run;
+assert.equal(r("downhillProgress.learned.includes('tripod')"),true,'persisted race victory restores missing earned trick');
+assert.equal(r('coins'),legacyCoins,'migration never pays again');
+r("close();enter('lockerYurt',85,121);close();talk(kelsieQuestEntities([])[0],true)");
+assert.ok(r("responses.some(x=>x.label==='Invite to ride')"),'relocated Kelsie remains recruitable');
+r("responses.find(x=>x.label==='Invite to ride').action();close()");assert.ok(r("crewIds().includes('kelsie')"));
+r("crewLeave('kelsie');close()");assert.ok(!r("crewIds().includes('kelsie')"));assert.equal(r("kelsieQuestEntities([]).length"),1);
+console.log('PASS completed legacy race migration, no repeat award, Kelsie relocated re-invite and dismissal');
+
+assert.match(r("knownQuests().find(q=>q.title==='Race Loose Boot (Optional)').desc"),/Locker Yurt/,'completed race log identifies her new home');

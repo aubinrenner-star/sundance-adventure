@@ -785,7 +785,7 @@ function kelsieThink(b,dt){
 }
 function step(dt){
  update(dt);
- if(kelsie&&kelsie.mode==='play')withKelsie(b=>{kelsieThink(b,dt);if(mode==='play')update(dt)});
+ if((!RACE||mode==='play')&&kelsie&&kelsie.mode==='play')withKelsie(b=>{kelsieThink(b,dt);if(mode==='play')update(dt)});
 }
 function drawLane(left,name){
  g.save();if(g.rect&&g.clip){g.beginPath();g.rect(left,0,160,288);g.clip()}
