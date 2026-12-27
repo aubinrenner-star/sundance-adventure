@@ -19,6 +19,12 @@ assert.strictEqual(S.resolve('flatheadLower').name,'Flathead Base');
 assert.strictEqual(S.resolve('somewhereNew').kind,'outdoor');
 assert.strictEqual(S.resolve('somewhereNew',{},true).kind,'plain');
 
+/* Bearclaw stays at Bearclaw: its view is for the deck, its cabin for Blake standing beside it */
+assert(/kind==='deck'\)\{const view=await image\(A\+'bearclaw-v85\/bearclaw-deck-view/.test(read('assets/photo/compositor.js')),'deck view is deck-only');
+for(const [id,s] of Object.entries(S.scenes))if(!['bearclawDeck','bearclawInterior','redsSummit'].includes(id))assert(!/bearclaw/i.test(JSON.stringify(s)),id+' shows Bearclaw');
+const summit=(x,y)=>S.resolve('redsSummit',{x,y,entities:[{type:'mountainCabin',x:93,y:90}]});
+assert.strictEqual(summit(93,108).name,'Bearclaw Cabin');assert.strictEqual(summit(200,120).name,'Red’s Summit');assert(!/bearclaw/i.test(JSON.stringify(summit(330,190).art)));
+
 /* layout: whole-number scale, nobody's head leaves the frame, shorter people stand in front */
 const actor=(id,w=34,h=60)=>({id,art:{width:w,height:h}});
 const [solo]=C.layout('portrait',[actor('brett')]);assert.strictEqual(solo.k,2);assert(solo.y>=0&&solo.x+solo.w<=C.W);

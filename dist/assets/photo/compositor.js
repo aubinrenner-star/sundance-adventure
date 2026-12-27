@@ -74,6 +74,11 @@ function snowGround(g,top){
  for(let x=0;x<W;x+=8)fill(g,'#edf5fc',x,top-((x*7)%5),8,5);
  for(let i=0;i<130;i++){const x=(i*73+i*i*11)%W,y=top+3+(i*47+i*i*17)%(H-top-3);fill(g,['#d0e3f3','#dfedf9','#c1d6e5'][i%3],x,y,1+i%3,1)}
 }
+function neutralSky(g,shift){
+ fill(g,'#9cc7e8',0,0,W,26);fill(g,'#b4d6ee',0,26,W,18);fill(g,'#cfe6f5',0,44,W,36);
+ const ridge=(colour,base,rise,period,offset)=>{for(let x=0;x<W;x++){const p=((x+offset)%period)/period,y=Math.round(base-rise*(1-Math.abs(p*2-1)));fill(g,colour,x,y,1,80-y)}};
+ ridge('#8fb2cf',68,28,112,shift+20);ridge('#c4daea',76,18,76,shift*3);
+}
 async function backdrop(scene,view){
  const [c,g]=canvas(W,H);fill(g,'#bcd9eb',0,0,W,H);
  if(scene.kind==='room'){
@@ -91,8 +96,9 @@ async function backdrop(scene,view){
   const x=Math.max(110,Math.min(230,Math.round((view.x||240)-W/2))),y=Math.max(30,Math.min(110,Math.round((view.y||190)-100)));
   g.drawImage(view.room,x,y,W,H,0,0,W,H);return c
  }
- const sky=await image(A+'bearclaw-v85/bearclaw-deck-view.png');
- if(sky)g.drawImage(sky,Math.min(80,scene.sky||0),0,W,80,0,0,W,80);
+ /* The view from Bearclaw's deck belongs to the deck only. Everywhere else gets a plain sky. */
+ if(scene.kind==='deck'){const view=await image(A+'bearclaw-v85/bearclaw-deck-view.png');if(view)g.drawImage(view,Math.min(80,scene.sky||0),0,W,80,0,0,W,80)}
+ else neutralSky(g,scene.sky||0);
  if(scene.kind==='deck'){
   fill(g,'#a37a55',0,76,W,H-76);
   for(let y=80;y<H;y+=6){fill(g,'#74553c',0,y,W,1);for(let x=(y/6%2)*28;x<W;x+=56)fill(g,'#967052',x,y+1,1,5)}
