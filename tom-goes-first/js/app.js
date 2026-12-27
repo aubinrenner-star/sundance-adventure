@@ -197,7 +197,7 @@
   function tick(dt) {
     if (mode !== 'play' || hostPaused) return;
     const hits = run.state.hits, finale = run.state.finale || 0;
-    run.update(dt, { right: down('right'), left: down('left') || down('b'), down: down('down') });
+    run.update(dt, { right: down('right') || (down('b') && !down('left')), left: down('left'), down: down('down') });
     if (run.state.hits > hits) sfx('health-loss');
     // The K2 finale: stick the landing, then the binding lets go.
     const k = run.state.finale || 0, passed = (at) => finale < at && k >= at;

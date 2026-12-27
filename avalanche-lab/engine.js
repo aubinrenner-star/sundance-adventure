@@ -72,7 +72,7 @@ function win(s){s.result={won:true,reason:'Phew! You survived!',time:s.total,hea
 function next(s){if(s.section===SECTIONS){win(s);return}s.phase='between';s.between=0;s.held.clear();s.hop=null;s.progress=s.section*END}
 function beginSection(s){s.section++;s.hearts=Math.min(HEARTS,s.hearts+1);stageReset(s);s.phase='play'}
 function hop(s){if(s.phase!=='play'||s.hop||s.recover>0)return false;s.hop={age:0};s.jumps++;return true}
-function input(s,k,on){if(!on){s.held.delete(k);return}if(s.held.has(k))return;s.held.add(k);if(k==='b'||k==='menu'){pause(s);return}if((s.phase==='title'||s.phase==='result')&&k==='a'){start(s);return}if(s.phase==='intro'&&k==='a'){play(s);return}if(s.phase==='paused'&&k==='a'){pause(s);return}if(s.phase==='play'&&k==='a')hop(s)}
+function input(s,k,on){if(!on){s.held.delete(k);return}if(s.held.has(k))return;s.held.add(k);if(k==='menu'||k==='b'&&s.phase==='paused'){pause(s);return}if((s.phase==='title'||s.phase==='result')&&k==='a'){start(s);return}if(s.phase==='intro'&&k==='a'){play(s);return}if(s.phase==='paused'&&k==='a'){pause(s);return}if(s.phase==='play'&&k==='a')hop(s)}
 function hurt(s,kind){
  if(s.recover>0)return;s.hearts--;s.flash=.74;s.recover=.95;s.lastHazard=kind;s.speed*=.55;
  if(s.hearts<=0){lose(s,'Too many wipeouts!');return}
@@ -89,7 +89,7 @@ function tick(s,dt){
  if(s.phase==='between'){s.between+=dt;if(s.between>=1.15)beginSection(s);return}
  if(s.phase!=='play')return;
  s.time+=dt;s.total+=dt;s.flash=Math.max(0,s.flash-dt);s.recover=Math.max(0,s.recover-dt);
- const base=baseSpeed(s.section,s.y),target=s.recover>0?base*.78:s.held.has('down')?base+12+(s.section-1)*2:s.held.has('up')?base*.60:base;
+ const base=baseSpeed(s.section,s.y),target=s.recover>0?base*.78:s.held.has('down')||s.held.has('b')?base+12+(s.section-1)*2:s.held.has('up')?base*.60:base;
  s.speed+=(target-s.speed)*Math.min(1,dt*6);
  const dir=Number(s.held.has('right'))-Number(s.held.has('left'));
  s.vx+=(dir*96-s.vx)*Math.min(1,dt*11);

@@ -1,0 +1,19 @@
+/* Direction-first trick picker, shared by runs, Terrain Park and Pipeline. Arrow = trick, everywhere. */
+.direction-setup{display:flex!important;flex-direction:column;gap:.8cqw!important;padding:2.6cqw!important;margin:0}
+.direction-setup .topline{flex:none;padding-bottom:1.3cqw}
+.setup-sub{flex:none;text-align:center;color:#385b64;font-size:5.4cqw;line-height:1}
+.dir-cross{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:.9cqw;flex:1;min-height:0}
+.panel .dir-tile,.dir-tile{position:relative;display:grid;place-items:center;align-content:center;height:auto;min-width:0;min-height:0;padding:3.1cqw .65cqw .35cqw;overflow:hidden;background:#f4f0dc;border:3px double #52696a;border-radius:0;color:#233749;font:inherit;text-align:center;cursor:pointer;pointer-events:auto}
+.dir-tile:active{background:#cfe0c4}
+.dir-tile b{position:absolute;top:.6cqw;left:0;right:0;font-weight:400;font-size:5.6cqw;line-height:.8;color:#27766d}
+.dir-tile span{display:block;max-width:100%;font-size:5.1cqw;line-height:1;white-space:normal;text-align:center}
+.dir-up{grid-column:2;grid-row:1}.dir-left{grid-column:1;grid-row:2}.dir-right{grid-column:3;grid-row:2}.dir-down{grid-column:2;grid-row:3}
+.dir-center{grid-column:2;grid-row:2;display:grid;place-items:center;align-content:center;color:#617771;border:1px dashed #a7b7a8;font-size:3.8cqw;line-height:1;min-height:0;overflow:hidden}
+.dir-cross .dir-center canvas,.dir-cross .dir-center img{width:11cqw;height:11cqw;object-fit:contain;image-rendering:pixelated}
+.direction-setup .textbar{display:flex;align-items:center;justify-content:space-between;gap:1cqw;flex:none;min-height:7.7cqw;padding:1cqw 0 0;font-size:5.1cqw;line-height:1}
+.panel .action.ride-now,.action.ride-now{flex:none;height:auto;min-height:0;width:auto;font:inherit;font-size:5.5cqw;line-height:1;padding:.9cqw 2cqw;pointer-events:auto;cursor:pointer;background:#dde9d5;border:1px solid #426c70;border-radius:0;color:#243752;white-space:nowrap}
+.move.dir-unavailable{color:#87938d;opacity:.75;cursor:default}
+.move.dir-unavailable .move-points{color:inherit}
+.panel.airmenu .info small{display:block;margin:.8cqw 0 0;padding:0;font-family:inherit;font-size:4cqw;font-weight:400;letter-spacing:0;line-height:1;white-space:nowrap;color:inherit}
+.panel.airmenu .info{align-content:center}
+.compact-picker .move.priced{padding:.45cqw 0;line-height:1.1}

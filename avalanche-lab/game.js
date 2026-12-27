@@ -118,11 +118,11 @@ function render(){
  const phase=s.phase;if(phase!==prevPhase){menuChoice=0;prevPhase=phase}
  let out='',msg='';
  if(phase==='title'&&embedded){msg='The slope begins to shake…'}
- else if(phase==='title'){out='<div class="panel"><h1>AVALANCHE!</h1><p>Snowboard away from the avalanche.</p><p>Hop logs, rocks and ice. Carve around wildlife.</p><p class="muted">D-pad: steer · ↑ brake · ↓ faster<br>A: jump · B: pause</p>'+but('start','Start',true)+'</div>';msg='Downhill escape · Three slopes'}
+ else if(phase==='title'){out='<div class="panel"><h1>AVALANCHE!</h1><p>Snowboard away from the avalanche.</p><p>Hop logs, rocks and ice. Carve around wildlife.</p><p class="muted">D-pad: steer · ↑ brake<br>A: jump · B: boost · MENU: pause</p>'+but('start','Start',true)+'</div>';msg='Downhill escape · Three slopes'}
  else if(phase==='intro')msg='The slope begins to shake…';
  else if(phase==='between')msg='Safe bench! Keep going!';
  else if(phase==='rescue')msg='Ski Patrol is coming to help.';
- else if(phase==='play')msg=s.flash>0?'Wipeout! Keep moving!':'Steer · A: jump · B: pause';
+ else if(phase==='play')msg=s.flash>0?'Wipeout! Keep moving!':'Steer · A: jump · B: boost';
  else if(phase==='paused'){out='<div class="panel"><h1>PAUSED</h1>'+but('resume','Resume',menuChoice===0)+but('restart','Restart',menuChoice===1)+'</div>';msg='↑ ↓ Select · A confirm'}
  else if(phase==='result'&&embedded){
   const w=s.result.won;msg=w?'Phew! You survived!':'Ski Patrol returned you to the top. Try again…';
