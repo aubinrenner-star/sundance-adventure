@@ -57,6 +57,19 @@
   }
   const mod = (n, m) => ((n % m) + m) % m;
 
+  // Render the whole native frame at an exact integral scale into the display
+  // backing store, then centre it. A fractional phone viewport simply leaves
+  // a small border. Controls/UI remain in their existing layout.
+  function presentNativeFrame(source, canvas, g) {
+    const w = source.width, h = source.height;
+    const scale = Math.max(1, Math.floor(Math.min(canvas.width / w, canvas.height / h)));
+    const x = Math.floor((canvas.width - w * scale) / 2), y = Math.floor((canvas.height - h * scale) / 2);
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = '#263744'; g.fillRect(0, 0, canvas.width, canvas.height);
+    g.drawImage(source, x, y, w * scale, h * scale);
+    return {scale, x, y};
+  }
+
   function createRenderer(g, A) {
     const R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
     const img = (a, x, y, w, h) => {
@@ -404,9 +417,62 @@
         R('#fffdf1', 3, 17, W - 6, 13); text(lineText, W / 2, 26, '#233749', 'center');
       }
     }
-    const api = { draw, rider: null };
+    // A little level-one cutscene, drawn in the same native pixel renderer.
+    // Both decks use the exact same artwork: that is the joke.
+    function drawBoardSwap(L, mode, time) {
+      g.imageSmoothingEnabled = false; g.textBaseline = 'alphabetic';
+      background(L, 0, 0);
+      R('#f7fbfa', 0, 77, W, 4); R('#bfd7dd', 0, 81, W, H - 81);
+      for (let x = 0; x < W; x += 17) R('#e7f1f1', x, 85 + mod(x, 7), 6, 1);
+      const ease = n => Math.max(0, Math.min(1, n));
+      const board = (x, y) => img(A.board, x - 11, y - 6);
+      // The same actual approved Tom-standing and Blake PNGs from the
+      // accepted proof, plus their separately assembled pixel poses.
+      // Each sprite is drawn at its own native dimensions (no rotation,
+      // fractional downsampling, or redraw of the recognizable faces).
+      const body = (who, x, y, pose) => {
+        const a = A['swap-' + who + '-' + pose];
+        if (!a?.complete || !a.naturalWidth) return;
+        const dx = pose === 'reach' ? (who === 'blake' ? 6 : -6) : 0;
+        img(a, x + dx - a.naturalWidth / 2, y - a.naturalHeight);
+      };
+      if (mode === 'swap-boards') {
+        const stand = ease(time / 0.25), pass = ease((time - 0.25) / 1.05);
+        const arc = Math.sin(pass * Math.PI);
+        const pose = stand < .36 ? 'sit' : stand < 1 ? 'stumble' : pass > 0 && pass < 1 ? 'reach' : 'stand';
+        body('blake', 44, 76 + (1 - stand) * 5, pose);
+        body('tom', 116, 76 + (1 - stand) * 5, pose);
+        // Two matching decks pass along the same previously approved arcs.
+        board(33 + 83 * pass, 77 - 24 * arc);
+        board(127 - 83 * pass, 77 + 16 * arc);
+        if (pass === 1) {
+          R('#fffdf1', 43, 22, 74, 13);
+          text('SWAPPED!', 80, 32, '#233749', 'center');
+        }
+      } else {
+        const p = mode === 'swap-dialog' ? 1 : ease((time - .14) / .52);
+        const travel = mode === 'swap-dialog' ? 1 : ease(time / .35);
+        const x1 = 32 + 12 * travel, x2 = 100 + 16 * travel;
+        const pose = p < .12 ? 'stand' : p < .60 ? 'stumble' : 'sit';
+        body('blake', x1, 76 + p * 5, pose);
+        body('tom', x2, 76 + p * 5, pose);
+        board(x1 - 11 * p, 77 - 7 * Math.sin(p * Math.PI));
+        board(x2 + 11 * p, 77 - 9 * Math.sin(p * Math.PI));
+        if (p > .12 && p < 1) {
+          for (let k = 0; k < 9; k++) {
+            const dx = (k - 4) * p * 5, y = 75 - 4 * (k % 3) - 15 * Math.sin(p * Math.PI);
+            for (const x of [x1, x2]) R('#fffdf1', x + dx, y, 3, 3);
+          }
+          R('#fffdf1', 52, 23, 56, 13); text('OOF!', 80, 33, '#9b2f3f', 'center');
+        }
+      }
+      R('#263744', 0, 0, W, 13); text('LEVEL 1', 3, 10);
+      for (let j = 0; j < 3; j++) text('♥', 133 + j * 9, 10, '#ff8590');
+    }
+    const api = { draw, drawBoardSwap, rider: null };
     return api;
   }
   T.createRenderer = createRenderer;
+  T.presentNativeFrame = presentNativeFrame;
   T.tomLine = tomLine;
 })(window);

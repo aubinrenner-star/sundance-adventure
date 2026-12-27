@@ -46,7 +46,7 @@ function chooseTrick(s,q,id){if(id==='tamedog'&&s.tamedogLocked||id==='spin2160'
 }
 function tameDogSpin(q){const t=clamp((q.t-q.chosenAt)/Math.max(.001,q.rollEnd-q.chosenAt),0,1),roll=360*t*t*(3-2*t);const pose=roll<25?'downhill':roll<105?'pop':roll<248?'invert':'land';const baked={downhill:0,pop:50,invert:180,land:360}[pose];return{pose,roll,angle:(roll-baked)*Math.PI/180,t}}
 
-function fall(s,reason){if(s.phase!=='ride'||s.crash>0)return false;s.falls++;const saved=s.packSave&&s.health<=1;if(saved){s.packSave=false;s.packUsed=true}else s.health=Math.max(0,s.health-1);s.crash=.85;s.air=null;s.v=0;s.x*=.60;s.speed=26;s.combo=0;s.flow=0;s.lastWall=0;s.edgeTime=0;feedback(s,'OOF!');cue(s,saved?'Avalanche pack saved your last heart!':reason+' · Try again!');if(s.health===0){s.phase='rescue';s.crash=0;s.held.clear();s.rescue={reason,x:s.x,distance:s.distance,time:s.time};cue(s,'Ski Patrol is on the way…')}return true}
+function fall(s,reason){if(s.phase!=='ride'||s.crash>0)return false;s.falls++;const saved=s.packSave&&s.health<=1;if(saved){s.packSave=false;s.packUsed=true}else s.health=Math.max(0,s.health-1);s.crash=.85;s.flapUntil=0;s.air=null;s.v=0;s.x*=.60;s.speed=26;s.combo=0;s.flow=0;s.lastWall=0;s.edgeTime=0;feedback(s,'OOF!');cue(s,saved?'Avalanche pack saved your last heart!':reason+' · Try again!');if(s.health===0){s.phase='rescue';s.crash=0;s.held.clear();s.rescue={reason,x:s.x,distance:s.distance,time:s.time};cue(s,'Ski Patrol is on the way…')}return true}
 function launch(s,force=false){let wall=Math.sign(s.x);if(!s.armed||!wall||s.air||s.crash>0||s.speed<30||Math.abs(s.x)<.70)return false;
  const m=momentum(s),p=m.p,peak=clamp(.7+(s.speed-30)*.035,.7,2.5+.8*p);
  const allowed=id=>(id!=='spin2160'||peak>=1.2)&&!(id==='tamedog'&&s.tamedogLocked);
@@ -64,14 +64,14 @@ function tick(s,dt){if(s.phase!=='ride')return;dt=clamp(dt,0,.06);let prev=s.dis
      resolveBrett(s,q,!!q.trick&&q.land==='perfect');
      if(q.trick&&q.land==='perfect'){if(q.trick==='penguinslide')s.slideUntil=s.time+.9;
       const alternating=s.lastWall===-q.wall;s.combo=alternating?s.combo+1:1;s.flow=alternating?Math.min(16,s.flow+4):Math.min(4,s.flow+2);s.lastWall=q.wall;s.bestCombo=Math.max(s.bestCombo,s.combo);s.landed++;s.landCounts[q.trick]=(s.landCounts[q.trick]||0)+1;
-      let novel=!s.variety.has(q.trick),core=coreValue(s,q.trick,s.landCounts[q.trick]-1),style=(['penguinslide','tripod'].includes(q.trick)?0:Math.min(20,Math.round(q.peak*8)))+Math.min(18,Math.max(0,s.combo-1)*4)+(novel?6:0);const points=core+style;s.coreScore+=core;s.styleScore+=style;s.score+=points;s.variety.add(q.trick);s.lastTrick=q.trick;s.speed=clamp(s.speed+(['penguinslide','tripod'].includes(q.trick)?0:alternating?12:7)+(q.trick==='cattrackflap'?14:0),30,momentum(s).cap);feedback(s,'NICE!');cue(s,'+'+points+' · Combo ×'+s.combo)
+      let novel=!s.variety.has(q.trick),core=coreValue(s,q.trick,s.landCounts[q.trick]-1),style=(['penguinslide','tripod'].includes(q.trick)?0:Math.min(20,Math.round(q.peak*8)))+Math.min(18,Math.max(0,s.combo-1)*4)+(novel?6:0);const points=core+style;s.coreScore+=core;s.styleScore+=style;s.score+=points;s.variety.add(q.trick);s.lastTrick=q.trick;s.speed=clamp(s.speed+(['penguinslide','tripod'].includes(q.trick)?0:alternating?12:7),30,momentum(s).cap);if(q.trick==='cattrackflap'){s.flapUntil=s.time+2;s.flapSpeed=Math.max(s.speed,momentum(s).cap)*1.12;s.speed=s.flapSpeed}feedback(s,'NICE!');cue(s,'+'+points+' · Combo ×'+s.combo+(q.trick==='cattrackflap'?' · Flap boost!':''))
      }else if(q.noTrick&&q.land==='perfect'){feedback(s,'NICE!');cue(s,'Clean landing · No trick')}else {s.missed++;fall(s,q.trick||q.noTrick?'Missed landing':'Missed trick')}
 
    }
  }else{
    let dir=(s.held.has('right')?1:0)-(s.held.has('left')?1:0);
    let throttle=s.held.has('up')?.60:s.held.has('down')||s.held.has('b')?1.32:1;
-   const m=momentum(s);let target=Math.min(m.cap,m.target*throttle+(s.held.has('up')?0:s.flow));
+   const m=momentum(s),flap=(s.flapUntil||0)>s.time;let target=flap?s.flapSpeed:Math.min(m.cap,m.target*throttle+(s.held.has('up')?0:s.flow));
    s.speed+=(target-s.speed)*dt*m.accel;s.v+=((dir*m.lateral)-s.v)*Math.min(1,dt*m.response);
    // A rider drifting down from a bank must re-enter the middle before another launch.
    if(!s.armed&&dir===Math.sign(s.x)&&Math.abs(s.x)>.62)s.v=-Math.sign(s.x)*m.recovery;

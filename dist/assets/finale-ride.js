@@ -67,7 +67,7 @@ const SIGNATURES=[
  {id:'brett',name:'Tame Dog',at:.30,seconds:1.25,frames:[0,1,2,2,3,0],air:12},
  {id:'caleb',name:'Helicopter',at:.38,seconds:1.15,frames:[0,1,2,3,0],air:11},
  {id:'kenzie',name:'2160 Grab',at:.46,seconds:3.2,frames:Array.from({length:24},(_,i)=>i%4),air:18},
- {id:'kasey',name:'Frontside 180',at:.55,seconds:1.15,frames:[0,1,2,3,3],air:9},
+ {id:'kasey',name:'Cat Track Flap',at:.55,seconds:2,frames:[0,1,2,3,0,1,2,3],air:0},
  {id:'tom',name:'Indy Grab',at:.64,seconds:1.45,frames:[0,1,2,2,3,0],air:12}
 ];
 const signatureArt={};let signatureIndex=0,signatureActive=null,signatureDone=[],signatureNextAt=0;
@@ -142,14 +142,15 @@ function frame(){
 // The ride uses each friend's full-size art (the small glide frames break up), drawn at four pixels per point.
 const RIDE_ART={"aubin":"assets/characters/finale/aubin-ride.png","cam":"assets/characters/finale/cam-ride.png","brett":"assets/characters/finale/brett-ride.png","rob":"assets/characters/finale/rob-ride.png","tom":"assets/characters/finale/tom-ride.png","kelsie":"assets/characters/finale/kelsie-ride.png","kasey":"assets/characters/finale/kasey-ride.png","kenzie":"assets/characters/finale/kenzie-ride.png","rj":"assets/characters/finale/rj-ride.png","caleb":"assets/characters/finale/caleb-ride.png","dottie":"assets/characters/finale/dottie-sled.png","ollie":"assets/characters/finale/ollie-ride.png"};
 const art={};
-function preload(){for(const [id,src] of Object.entries(RIDE_ART))if(!art[id]){art[id]=new Image();art[id].src=src}for(const m of SIGNATURES)if(!signatureArt[m.id]){const im=new Image();im.src='assets/characters/finale/tricks/'+m.id+'.png';signatureArt[m.id]=im}}
+function preload(){for(const [id,src] of Object.entries(RIDE_ART))if(!art[id]){art[id]=new Image();art[id].src=src}for(const m of SIGNATURES)if(m.id!=='kasey'&&!signatureArt[m.id]){const im=new Image();im.src='assets/characters/finale/tricks/'+m.id+'.png';signatureArt[m.id]=im}}
 function rider(id,x,y,h,move){
  const im=art[id];if(!im?.complete||!im.naturalWidth)return;
  const c=FinaleArt.fit(im,h*4,undefined,id==='dottie'||id==='ollie');if(!c)return;
  const px=Math.round(x*4)/4,py=Math.round(y*4)/4,w=c.width/4,lift=move?.lift||0;
  g.fillStyle='rgba(60,60,110,.2)';g.fillRect(px-h*.3,py+.5,Math.max(h*.6,id==='dottie'?16:0),2);
  const sig=move?.performing, sheet=signatureArt[id];
- if(sig&&sheet?.complete&&sheet.naturalWidth){const scale=h/84;g.imageSmoothingEnabled=false;g.drawImage(sheet,sig.frame*144,0,144,112,px-72*scale,py-lift-104*scale,144*scale,112*scale);return}
+ if(sig&&id==='kasey'&&globalThis.SundanceCatTrackFlap?.draw?.(g,'profile',px,py,Math.max(.25,Math.round(h*4/72)/4),sig.q*2,null,'kasey'))return;
+ if(sig&&id!=='kasey'&&sheet?.complete&&sheet.naturalWidth){const scale=h/84;g.imageSmoothingEnabled=false;g.drawImage(sheet,sig.frame*144,0,144,112,px-72*scale,py-lift-104*scale,144*scale,112*scale);return}
  g.save();g.translate(px,py-lift-h/2);g.rotate(move?.turn||0);const f=move?.flip??1;g.scale(Math.sign(f||1)*Math.max(.15,Math.abs(f)),1);g.translate(-px,-(py-h/2));
  // Approved sprite art includes the actual board, skis or sled.
  g.imageSmoothingEnabled=false;g.drawImage(c,px-w/2,py-c.height/4,w,c.height/4);

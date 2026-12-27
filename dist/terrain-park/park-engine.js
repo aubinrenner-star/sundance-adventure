@@ -54,12 +54,12 @@ function openMenu(s){if(s.run)s.run.upHeldAt=null;if(s.mode==='instructions'){s.
 function chooseLine(s,n){s.line=clamp(n,0,LINES.length-1);s.index=s.line}
 function endFeature(s,success){const r=s.run,f=r.feature;if(!f)return;
  if(success){
-  if(r.move?.id==='penguinslide')r.slideUntil=r.time+.9;if(r.move?.id==='cattrackflap')r.flapUntil=r.time+2;
+  if(r.move?.id==='penguinslide')r.slideUntil=r.time+.9;
   const id=r.move?.id||f.type,base=(r.basePoints?.[id]??baseValue(s,r.move))*(s.gear?.trick||1)*(r.move.type==='air'?(s.gear?.airScore||1):1)*[1,1.12,1.25][s.line],featureBonus=f.type==='rail'?8:f.type==='box'?2:0;
   const repeated=r.tricks[id]||0,comboBonus=Math.min(30,r.combo*6),varietyBonus=r.variety.has(id)?0:8,risk=Math.round(Math.max(0,r.speed-34)/5);
   const earned=Math.max(1,Math.round(base*(repeated===0?1:repeated===1?.8:.5))+featureBonus+comboBonus+varietyBonus+Math.min(8,risk));
-  r.score+=earned;r.passes++;r.completed.add(f.id);r.missedFeatures.delete(f.id);r.missed=r.missedFeatures.size;r.combo++;r.bestCombo=Math.max(r.bestCombo,r.combo);r.variety.add(id);r.tricks[id]=repeated+1;r.message='Nice! +'+earned;
- }else{r.score=Math.max(0,r.score-15);r.falls++;const saved=s.packSave&&r.health<=1;if(saved){s.packSave=false;s.packUsed=true}else r.health=Math.max(0,r.health-1);r.combo=0;r.speed=15;r.flash=0.7;r.message=saved?'Avalanche pack saved your last heart!':'OOF! −15 pts'}
+  r.score+=earned;r.passes++;r.completed.add(f.id);r.missedFeatures.delete(f.id);r.missed=r.missedFeatures.size;r.combo++;r.bestCombo=Math.max(r.bestCombo,r.combo);r.variety.add(id);r.tricks[id]=repeated+1;r.message='Nice! +'+earned;if(id==='cattrackflap'){r.flapUntil=r.time+2;r.flapSpeed=Math.min(90,Math.max(r.speed+12,(s.line===2?63:54)*1.15));r.speed=r.flapSpeed;r.upHeldAt=null;r.message+=' · Flap boost!'}
+ }else{r.score=Math.max(0,r.score-15);r.falls++;const saved=s.packSave&&r.health<=1;if(saved){s.packSave=false;s.packUsed=true}else r.health=Math.max(0,r.health-1);r.combo=0;r.speed=15;r.flapUntil=0;r.flash=0.7;r.message=saved?'Avalanche pack saved your last heart!':'OOF! −15 pts'}
  r.messageTime=1.4;r.y=Math.max(r.y,f.y+10);r.vx=0;r.feature=null;r.move=null;r.stage=0;r.takeoffArmed=false;s.mode=r.health===0?'rescue':'ride';if(r.health===0){r.speed=0;r.rescueElapsed=0} s.held.clear();
 }
 function missed(s,f){const r=s.run;r.missedFeatures.add(f.id);r.missed=r.missedFeatures.size;r.combo=0;r.feature=null;r.move=null;r.takeoffArmed=false;r.stage=0;r.message='Missed feature';r.messageTime=1;s.mode='ride';s.held.delete('up');s.held.delete('down')}
@@ -97,7 +97,7 @@ function press(s,k){
  if(s.mode==='ride'&&k==='a'&&s.run&&!s.run.hop&&!s.run.flash&&s.run.time>=s.run.slideUntil){const r=s.run;if(r.feature){if(!r.takeoffArmed)openApproach(s,r.feature);return}const f=LINES[s.line].features.find(f=>!r.used.has(f.id)&&f.y-4>r.y);if(f&&pool(s,f).length&&f.y-4-r.y<=[48,54,44][s.line]){openApproach(s,f);return}if(r.flatHop<=0)r.flatHop=.38;return}
  // B is reserved for landings during play; MENU opens the pause menu.
 }
-function input(s,k,down){if(down){if(s.held.has(k))return;s.held.add(k);if(k==='up'&&s.mode==='ride'&&s.run&&!s.run.hop&&!s.run.takeoffArmed)s.run.upHeldAt=s.run.time;press(s,k)}else{const active=s.held.has(k);s.held.delete(k);if(k==='up'&&s.run){const r=s.run,at=r.upHeldAt;r.upHeldAt=null;if(active&&s.mode==='ride'&&!r.hop&&!r.takeoffArmed&&r.flash<=0&&at!==null&&r.time-at<=.22&&r.y>0){for(const c of LINES[s.line].coins)if(c.y<=r.y)r.coinPassed.add(c.id);r.speed=0;r.vx=0;r.flatHop=0;r.takeoffArmed=false;r.hop={from:r.y,to:Math.max(0,r.y-24),elapsed:0,duration:.34};r.message='Hop uphill!';r.messageTime=.6}}}}
+function input(s,k,down){if(down){if(s.held.has(k))return;s.held.add(k);if(k==='up'&&s.mode==='ride'&&s.run&&!s.run.hop&&!s.run.takeoffArmed&&(s.run.flapUntil||0)<=s.run.time)s.run.upHeldAt=s.run.time;press(s,k)}else{const active=s.held.has(k);s.held.delete(k);if(k==='up'&&s.run){const r=s.run,at=r.upHeldAt;r.upHeldAt=null;if(active&&s.mode==='ride'&&!r.hop&&!r.takeoffArmed&&r.flash<=0&&(r.flapUntil||0)<=r.time&&at!==null&&r.time-at<=.22&&r.y>0){for(const c of LINES[s.line].coins)if(c.y<=r.y)r.coinPassed.add(c.id);r.speed=0;r.vx=0;r.flatHop=0;r.takeoffArmed=false;r.hop={from:r.y,to:Math.max(0,r.y-24),elapsed:0,duration:.34};r.message='Hop uphill!';r.messageTime=.6}}}}
 const TAKEOFF_DURATION=.32;
 function takeoffDuration(s){return s.line===2?.22:TAKEOFF_DURATION}
 function tick(s,dt){if(!s.run||!['ride','trick','takeoff','balance','land','rescue'].includes(s.mode))return;dt=clamp(dt,0,.05);let r=s.run,l=LINES[s.line];if(s.mode==='rescue'){r.rescueElapsed+=dt;if(r.rescueElapsed>=6.2){s.mode='rescued';r.health=5;r.flash=0;s.held.clear()}return}r.time+=dt;r.messageTime=Math.max(0,r.messageTime-dt);r.flash=Math.max(0,r.flash-dt);r.flatHop=Math.max(0,r.flatHop-dt);
@@ -106,7 +106,7 @@ function tick(s,dt){if(!s.run||!['ride','trick','takeoff','balance','land','resc
   if(r.hop){const h=r.hop;h.elapsed+=dt;r.y=h.from+(h.to-h.from)*Math.min(1,h.elapsed/h.duration);r.speed=0;if(h.elapsed>=h.duration){for(const f of l.features)if(!r.completed.has(f.id)&&r.y<f.y-4&&h.from>=f.y-4)r.used.delete(f.id);r.hop=null;if(r.feature&&!r.completed.has(r.feature.id)){r.feature=null;r.move=null;r.takeoffArmed=false}}return}
   // Picker keeps the rider moving; vertical input navigates instead of changing speed.
   if(s.mode==='ride'&&!r.feature&&!r.hop&&r.flash===0&&r.speed>8){const f=l.features.find(f=>!r.used.has(f.id)&&f.y-4>r.y);if(f&&pool(s,f).length&&f.y-4-r.y<=(s.line===0?44:Math.min(88,Math.max(23,r.speed)*(l.window+.35))))readyApproach(s,f)}
-  const oldY=r.y,oldX=r.x,picking=s.mode==='trick',airborne=r.takeoffArmed,fast=!airborne&&(s.held.has('down')||s.held.has('b')),brake=!airborne&&s.held.has('up'),flap=!airborne&&!brake&&r.flash<=0&&(r.flapUntil||0)>r.time,target=r.flash>0?15:airborne?r.pickerSpeed:brake?0:fast||flap?(s.line===2?63:54)*(flap?1.12:1):(s.line===2?31:23);
+  const oldY=r.y,oldX=r.x,picking=s.mode==='trick',airborne=r.takeoffArmed,fast=!airborne&&(s.held.has('down')||s.held.has('b')),flap=!airborne&&r.flash<=0&&(r.flapUntil||0)>r.time,brake=!airborne&&!flap&&s.held.has('up'),target=r.flash>0?15:airborne?r.pickerSpeed:flap?r.flapSpeed:brake?0:fast?(s.line===2?63:54):(s.line===2?31:23);
   r.speed+=clamp(target-r.speed,-90*dt,52*dt);r.top=Math.max(r.top,r.speed);
   const dir=Number(s.held.has('right'))-Number(s.held.has('left')),vx=dir*(brake?51:75);r.vx+=clamp(vx-r.vx,-280*dt,280*dt);
   r.x=clamp(r.x+r.vx*dt,20,140);r.y+=r.speed*dt;

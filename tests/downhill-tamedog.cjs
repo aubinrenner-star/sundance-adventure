@@ -42,3 +42,22 @@ setup({equipment:{'gift-hoodie-olive':true,helmet:true}});assert.ok(r("actionEqu
 setup({tamedogLocked:true,brettChallengeActive:false});r('travelTo("pipeline-upper")');send(iframe.contentWindow,{type:'sundance-pipeline-ready'});assert.equal(nested.at(-1).tamedogLocked,true);assert.equal(nested.at(-1).brettChallengeActive,false);assert.ok(!nested.at(-1).learned.includes('tamedog'));console.log('PASS globally locked Tame Dog never appears in Pipeline init even with premature legacy child state.');
 
 setup();jump();r('commit(1000)');assert.equal(r('landTameDog(1100)'),false);assert.equal(r('mode'),'ride');assert.equal(r('health'),4);assert.equal(outcomes().at(-1).outcome,'failed');console.log('PASS early B instantly wipes out and reports Brett failure');
+// Cat Track Flap: real successful landing starts a brief unstoppable boost;
+// brake and hop resume afterwards; collisions still interrupt it.
+setup({brettChallengeActive:false,progress:{version:8,learned:['cattrackflap'],slots:['cattrackflap',null,null,null]}});jump();
+assert.equal(r('commit(1000)'),true);
+const flapFrames=[],F=require('../dist/assets/cat-track-flap.js');c.SundanceCatTrackFlap={...F,draw:(_g,v,x,y,scale,phase)=>{flapFrames.push({v,scale,phase});return true}};
+assert.equal(r('riderPose()'),'ollie','airborne selection must not flap');
+r('drawRider(riderPose(),80,58)');assert.equal(flapFrames.length,0);
+r('landTrick(jump.at+performDuration()*.79);updateChoice(jump.at+performDuration())');
+assert.equal(r('riderPose()'),'cattrackflap');r('run.vx=0;drawRider(riderPose(),80,58)');assert.equal(flapFrames.at(-1).v,'front');
+r('run.vx=40;drawRider(riderPose(),80,58)');assert.equal(flapFrames.at(-1).v,'profile');
+r('run.vx=15;drawRider(riderPose(),80,58)');assert.equal(flapFrames.at(-1).v,'three-quarter');
+
+assert.equal(r('run.landCounts.cattrackflap'),1);assert.ok(r('flapping()'));assert.ok(r('run.speed>=run.flapSpeed&&run.flapSpeed>boostTarget()'));
+r('run.y=1;run.x=center(1);held.clear();down("up")');const flapSpeed=r('run.speed');
+assert.equal(r('beginUphillHop()'),false);assert.equal(r('run.upHeldAt'),null);
+r('last=1000;loop(1050)');assert.equal(r('run.speed'),flapSpeed);
+r('up("up");down("b")');assert.equal(r('run.speed'),flapSpeed,'B cannot clamp the forced boost');r('up("b");down("up");run.elapsed=run.flapUntil+.01;loop(1100)');assert.ok(r('run.speed')<flapSpeed,'brake resumes after expiry');
+r('run.flapUntil=run.elapsed+2;wipeout("miss")');assert.equal(r('run.flapUntil'),0);
+console.log('PASS downhill Cat Track Flap clean landing, forced speed, brake/hop lock, B safe, expiry, crash cancellation');

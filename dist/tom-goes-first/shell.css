@@ -9,7 +9,7 @@ header{margin:0 6%;height:calc(var(--u)*10);letter-spacing:.08em;font:900 italic
 small{font:bold calc(var(--u)*2.8) monospace;letter-spacing:.12em}
 figure{margin:0 4%;background:#233749;padding:calc(var(--u)*4.6);border-radius:calc(var(--u)*4) calc(var(--u)*4) calc(var(--u)*9) calc(var(--u)*4);box-shadow:0 3px white}
 .screen{position:relative;overflow:hidden;box-shadow:0 0 0 4px #142434;container-type:inline-size}
-.screen>canvas{display:block;width:100%;image-rendering:pixelated;aspect-ratio:160/144;background:#d8e8ec}
+.screen>canvas{display:block;width:100%;image-rendering:crisp-edges;image-rendering:pixelated;aspect-ratio:160/144;background:#d8e8ec}
 aside{color:#fff3d7;text-align:center;margin:calc(var(--u)*3) 0 0;font:calc(var(--u)*5)/1 MonogramExtended,monospace;height:1.2em;white-space:nowrap}
 section{margin:calc(var(--u)*4) calc(var(--u)*6) calc(var(--u)*3)}
 nav{display:grid;grid-template-columns:repeat(3,calc(var(--u)*12));grid-auto-rows:calc(var(--u)*12);filter:drop-shadow(0 calc(var(--u)*1.3) #111e2b)}
@@ -44,3 +44,6 @@ footer button{height:calc(var(--u)*8);width:calc(var(--u)*24);border-radius:calc
 }
 /* Inside the main game only the screen shows. */
 html.embedded,html.embedded body{height:100%;width:100%;margin:0;padding:0;display:block;background:#edf4f7}html.embedded main,html.embedded figure{margin:0;padding:0;width:100%;height:100%;border-radius:0;box-shadow:none;background:none;max-width:none;display:block}html.embedded header,html.embedded footer,html.embedded main>section,html.embedded aside{display:none}html.embedded .screen{width:100%;height:100%;box-shadow:none}html.embedded .screen>canvas{width:100%;height:100%;aspect-ratio:auto}
+
+/* Board-switch dialogue leaves the fallen riders visible above it. */
+.panel.board-swap{align-self:end;margin-bottom:2cqw;width:96%;padding:2cqw;gap:1.2cqw;grid-template-columns:1fr 1fr;font-size:6.2cqw}.panel.board-swap h1,.panel.board-swap p{grid-column:1/-1}.panel.board-swap h1{font-size:7cqw;padding-bottom:.8cqw}.panel.board-swap button{min-height:7.5cqw;font-size:6cqw;padding:1cqw}

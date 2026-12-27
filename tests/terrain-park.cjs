@@ -125,3 +125,11 @@ for(const [i,key] of ['up','left','right','down'].entries()){
  assert.equal(q.mode,'land');const w=P.landingWindow(q);q.run.stage=w.duration*(w.from+w.to)/2;tap(q,'b');assert.equal(q.run.tricks[expected],1);assert.equal(q.run.health,5);
 }
 console.log('PASS park jump entry remains A; all four directions select immediately, and B lands each.');
+
+// Actual rear/top draw entry points route Cat Track Flap only during the clean ground boost.
+const flapCalls=[],FT=require('../dist/assets/cat-track-flap.js');c.SundanceCatTrackFlap={...FT,draw:(_g,v,x,y,scale,phase)=>{flapCalls.push({v,scale,phase});return true}};
+run('s.available=P.TRICKS.filter(t=>["ollie","nosepress","tailpress","cattrackflap"].includes(t.id));P.chooseLine(s,0);P.prepare(s);s.slots=["cattrackflap","ollie","nosepress","tailpress"];P.start(s);s.run.x=45;s.run.y=170;s.run.speed=34;s.run.used.add(0);P.tick(s,.05);P.press(s,"a");P.select(s,P.choices(s).findIndex(t=>t?.id==="cattrackflap"));while(s.mode==="ride")P.tick(s,.05);drawRear();drawTop()');
+assert.equal(run('s.mode'),'land');assert.equal(run('rearPoseState(s.run).pose'),'ollie');assert.equal(flapCalls.length,0,'before landing, no flap');
+run('s.run.stage=P.landingWindow(s).duration*(P.landingWindow(s).from+P.landingWindow(s).to)/2;P.land(s);drawRear();drawTop()');
+assert.equal(run('s.mode'),'ride');assert.equal(run('rearPoseState(s.run).pose'),'cattrackflap');assert.deepEqual(flapCalls.map(f=>f.v),['rear','front']);
+run('s.run.time=s.run.flapUntil;drawRear();drawTop()');assert.equal(flapCalls.length,2,'expired boost cannot flap');run('s.run.flapUntil=s.run.time+1;s.run.flash=.7;drawRear();drawTop()');assert.equal(flapCalls.length,2,'wipeout cannot flap');console.log('PASS actual Park top/rear draw routes to approved Cat Track Flap art only after landing, expiry and crash gate it');

@@ -44,3 +44,11 @@ Full suite: 230 of 230 files pass. `tests/characters-347.cjs` covers the list ab
 In a browser at iPhone 13 size, with a separate test save: Kasey's quest from first hello to reward, the checklist, Aubin and both kids at Creekside, the Ski Utah kids' answers, and the Cat Track Flap landed on Stampede (speed 35 to 88) and posed in the Park and Pipeline. The browser checks set quest stages directly in places; the whole game was not replayed start to finish.
 
 Not tested: a physical iPhone, Safari itself, sound.
+
+## Milo's follow-up review (not merged)
+- Independent targeted quests, family/recruitment, old-save migration, camera reward/first aid rollback, Baileys/thermos/flask, Tom loan, Kasey and finale checks passed. No physical iPhone or audio-by-ear verification.
+- Rob's proposed coffee-math banter now references the actual scoop/coffee-making disagreement instead of counting runs.
+- Fixed late-loaded spin headgear being cached without helmet/goggles; corrected rear Helicopter to use the native rear helmet/strap, not the front goggles. Added delayed decode and orientation regression checks.
+- Cat Track Flap successful landing triggers a forced two-second speed boost in downhill, Terrain Park and Pipeline. A/B steering and picker/landing controls are kept; the ordinary UP brake and quick uphill hop cannot cancel the boost. A real crash cancels it, menus and route choice remain safe. Failed landings grant no boost. Tests cover all three engines, expiry and prior ordinary brakes.
+- Cat Track Flap prototype and Tom board-switching gag are separately awaiting visual approval; flap's final replacement artwork has not yet been wired. Tom sequence is a scripted gag, not a real inventory swap.
+- Browser launch was unavailable on this environment (missing Chromium executable), so the independent review used the actual VM host, native canvas compositing and engine regression suites. Claude reports his iPhone-sized emulator checks separately.

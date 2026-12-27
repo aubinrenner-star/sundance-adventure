@@ -65,3 +65,11 @@ ok('Cat Track Flap: a clean landing is faster than an Ollie in the Park and the 
  const pipe=id=>{const s=P.create(['cattrackflap','ollie','nosepress','front180'],10);P.start(s);P.input(s,'left',true);for(let i=0;i<500&&!s.air;i++)P.tick(s,.01);P.input(s,'left',false);tap(P,s,P.trickDirections[s.air.order.indexOf(id)]);const q=s.air;while(q.t<q.duration*(q.landFrom+q.landTo)/2)P.tick(s,.01);tap(P,s,'b');assert.equal(q.land,'perfect');while(s.air)P.tick(s,.01);assert.equal(s.crash,0);return s.speed};
  assert.ok(pipe('cattrackflap')>pipe('ollie')+5)});
 console.log('PASS Build 347 character batch');
+ok('Flap boost overrides brakes in Park and Pipeline; expiry restores them',()=>{
+ const K=require('../dist/terrain-park/park-engine.js'),P=require('../dist/pipeline/engine.js');
+ const s=K.create(1,[]);K.chooseLine(s,0);K.prepare(s);K.start(s);s.run.x=20;s.run.y=1;s.run.speed=s.run.flapSpeed=64;s.run.flapUntil=s.run.time+2;
+ for(const f of K.LINES[0].features)s.run.used.add(f.id);
+ K.input(s,'up',true);for(let i=0;i<10;i++)K.tick(s,.05);assert.equal(s.run.speed,64);K.input(s,'up',false);assert.equal(s.run.hop,null);
+ K.input(s,'up',true);s.run.time=s.run.flapUntil+.01;K.tick(s,.05);assert.ok(s.run.speed<64);
+ const p=P.create([]);p.slotCount=0;P.start(p);p.speed=p.flapSpeed=77;p.flapUntil=p.time+2;P.input(p,'up',true);for(let i=0;i<10;i++)P.tick(p,.05);assert.equal(p.speed,77);p.time=p.flapUntil+.01;P.tick(p,.05);assert.ok(p.speed<77);
+});

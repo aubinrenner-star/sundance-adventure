@@ -83,3 +83,10 @@ for(const [i,key] of ['up','left','right','down'].entries()){
 }
 const one=P.create(['ollie'],33);one.slotCount=1;P.start(one);carve(one,-1);tap(one,'down');assert.equal(one.air.pick,true);tap(one,'up');assert.equal(one.air.trick,'ollie');
 console.log('PASS Pipeline four direct directions, successful timed B for each, unassigned direction ignored.');
+
+// Actual Pipeline render entry selects the ground flap only after the timed landing completes.
+const flapDraw=[],FT=require('../dist/assets/cat-track-flap.js');vmctx.SundanceCatTrackFlap={...FT,draw:(_g,v,x,y,scale,phase)=>{flapDraw.push({v,scale,phase});return true}};
+r('state=P.create(["cattrackflap","ollie","nosepress","front180"],123);P.start(state);state.speed=40;state.x=.82;P.input(state,"right",true);P.tick(state,.01);P.input(state,"right",false);let fk=P.trickDirections[state.air.order.indexOf("cattrackflap")];P.input(state,fk,true);P.input(state,fk,false);render()');
+assert.equal(r('state.air.trick'),'cattrackflap');assert.equal(flapDraw.length,0);
+r('while(state.air.t/state.air.duration<(state.air.landFrom+state.air.landTo)/2)P.tick(state,.01);P.input(state,"b",true);P.input(state,"b",false);while(state.air)P.tick(state,.01);render()');
+assert.ok(r('state.flapUntil>state.time'));assert.equal(flapDraw.at(-1).v,'front');assert.equal(flapDraw.at(-1).scale,1);const beforeFlapDraw=flapDraw.length;r('state.time=state.flapUntil;render()');assert.equal(flapDraw.length,beforeFlapDraw);r('state.flapUntil=state.time+1;state.crash=.6;render()');assert.equal(flapDraw.length,beforeFlapDraw);console.log('PASS actual Pipeline renderer selects approved ground animation only in the active boost window');

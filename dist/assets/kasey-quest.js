@@ -112,7 +112,7 @@ function kaseyFinalWord(){
 // What she packed. Anything Blake already owns is left out, so nothing is ever doubled.
 const kaseyHasAid=()=>firstAidCharges>0,kaseyHasCamera=()=>!!purchased['gift-camera']&&!sold['gift-camera'];
 function kaseyGiftLines(){
- return [kaseyHasAid()?'Kasey: You already carry a First Aid Kit?|I worry so much less now.':'Kasey: First, a First Aid Kit.|I love you, and I’ve seen you land.',
+ return [kaseyHasAid()?'Kasey: You already carry a First Aid Kit?|I worry so much less now.':'Kasey: Here, take a First Aid Kit.|I heard you scream coming off Far East from over here.',
   kaseyHasCamera()?'Kasey: And you already have a Polaroid camera!|Take one of us, okay?':'Kasey: And a Polaroid camera.|Get everybody. Even the blinkers.',
   'Kasey: Last thing, and it’s a secret.|The Cat Track Flap.','Kasey: You flap your arms and you go faster.|I don’t know why. It’s just joy.'];
 }

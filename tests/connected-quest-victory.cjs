@@ -92,7 +92,7 @@ const key=(key,down)=>msg({type:'sundance-rj-key',session,key,down}),tap=k=>{key
 const T=cc.window.TGF,dbg=cc.window.TomGoesFirst.debug;
 tap('a');let counts=[];
 for(let l=0;l<5;l++){
- assert.equal(dbg.state().mode,'intro');assert.equal(dbg.state().levelIndex,l);tap('a');let j=0,duck=false,frames=0;
+ assert.equal(dbg.state().mode,'intro');assert.equal(dbg.state().levelIndex,l);tap('a');if(l===0){assert.equal(dbg.state().mode,'swap-crash');for(let i=0;i<60;i++)dbg.tick(1/60);assert.equal(dbg.state().mode,'swap-dialog');tap('a');for(let i=0;i<103;i++)dbg.tick(1/60);assert.equal(dbg.state().mode,'play');assert.equal(dbg.state().hearts,3)}let j=0,duck=false,frames=0;
  while(dbg.state().mode==='play'&&frames++<20000){
   const s=dbg.state(),d=T.pilot(T.LEVELS[l],s.x).down;
   if(d!==duck){key('down',d);duck=d}

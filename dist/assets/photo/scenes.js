@@ -26,7 +26,10 @@ const scenes={
  midway:out('Midway',50,[...trees,['lift-v35/midway-terminal-clean',34,-24]]),
  raySummit:out('Ray’s Summit',0,[[W+'pine-tall',-4,48],['lift-v35/rays-back-terminal',54,24],[W+'pine-medium',122,56],[W+'pine-tall',138,48]]),
  redsBase:out('Red’s Lift Base',45,[[W+'pine-tall',-8,46],[V+'Reds-2017-Alpinstar-Bottom-Terminal',42,24],[V+'Reds-Lift-Monogram',112,56]],{cable:true}),
- redsSummit:out('Red’s Summit',25,[[W+'pine-tall',-8,44],['bearclaw-v85/bearclaw-cabin-deck',22,3]]),
+ redsSummit:out('Red’s Summit',25,[[W+'pine-tall',-8,44],['lift-v35/ski-patrol-shack',20,22],[V+'Reds-Lift-Monogram',108,62]],{spots:{
+   /* The cabin is only in the picture when Blake is standing by it. */
+   mountainCabin:{id:'bearclaw',name:'Bearclaw Cabin',near:80,art:[[W+'pine-tall',-8,44],['bearclaw-v85/bearclaw-cabin-deck',22,3]]},
+   bearclawDeck:{id:'bearclaw',name:'Bearclaw Cabin',near:80,art:[[W+'pine-tall',-8,44],['bearclaw-v85/bearclaw-cabin-deck',22,3]]}}}),
  jakesLower:out('Jake’s Lower Station',65,[...trees,[V+'jakes-historic-base',46,30],[V+'jakes-lower-base',94,62]],{cable:true}),
  jakesUpper:out('Jake’s Upper Station',75,[...trees,[V+'jakes-historic-upper',42,30],[V+'jakes-upper-station',98,60]]),
  flatheadLower:out('Flathead Base',35,[[W+'pine-tall',-10,44],[V+'flathead-historic-hut',0,58],[V+'flathead-historic-terminal',30,10],[V+'flathead-lower-lift',92,60]],{cable:true,
@@ -54,7 +57,7 @@ function resolve(area,here={},indoor=false){
  let out_={...base,id:area};
  if(base.spots){
   let best=null,d=110;
-  for(const e of here.entities||[]){const spot=base.spots[e.type];if(!spot)continue;const n=Math.hypot(e.x-here.x,e.y-here.y);if(n<d){d=n;best=spot}}
+  for(const e of here.entities||[]){const spot=base.spots[e.type];if(!spot)continue;const n=Math.hypot(e.x-here.x,e.y-here.y);if(n<d&&n<=(spot.near||110)){d=n;best=spot}}
   if(best)out_={...out_,...best,id:area+':'+best.id};
  }
  delete out_.spots;return out_

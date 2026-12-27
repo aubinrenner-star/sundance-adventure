@@ -14,14 +14,18 @@ for(const i of photos){
  const p=scene.PAGES[i];assert(fs.existsSync('dist/assets/characters/finale/captions/'+p.captionArt+'.png'));
  scene.turn(i,-1,sound);const h=scene.html(i);assert(!h.includes('class="fs-flash"'));assert(!h.includes('class="fs-huddle"'));assert.match(h,/style="animation:none"><img/);
 }
-// Everyone starts in on Kasey's line and gets closer with every line until the photo.
+// Dialogue must not animate or pull the crew incrementally toward Blake.
 const closer=scene.PAGES.findIndex(p=>p.line==='Get in, everybody. Closer!');assert(closer>0&&closer<snap-1);
-const camAt=i=>{scene.turn(i,1,()=>{});const h=scene.html(i);assert(h.includes('dialogue'),'the talking goes on while they move');return +/--x1:(-?[\d.]+)cqw/.exec(h)[1]};
-assert(!scene.html(closer-1).includes('class="fs-person"'));let far=0;for(let i=closer;i<snap;i++){const x=camAt(i);assert(Math.abs(x)>Math.abs(far),'closer on page '+i);assert.match(scene.html(i),/animation:fs-scooch/);far=x}
-scene.turn(closer,1,sound);advance(600);assert.deepEqual(heard.map(x=>x[1]),['split-stride','split-stride']);heard.length=0;scene.turn(closer,-1,sound);assert(!scene.html(closer).includes('animation:fs-scooch'));advance(600);assert.equal(heard.length,0);
-assert.equal(scene.turn(snap,1,sound),1400);
-assert.match(scene.html(snap),/class="fs-huddle"/);advance(400);assert.deepEqual(heard.map(x=>x[1]),['split-stride','outfit-cloth']);
-assert.match(scene.html(snap),/class="fs-huddle"/);advance(310);assert(!scene.html(snap).includes('class="fs-huddle"'));assert.match(scene.html(snap),/class="fs-flash"/);
+for(let i=0;i<snap;i++){
+ assert.equal(scene.turn(i,1,sound),0);
+ const h=scene.html(i);assert(h.includes('dialogue'));assert(!h.includes('class="fs-person"'));assert(!h.includes('animation:fs-scooch '));
+ advance(600);
+}
+assert.equal(heard.length,0,'no scooch sounds during dialogue');scene.turn(closer,-1,sound);advance(600);assert.equal(heard.length,0);
+assert.equal(scene.turn(snap,1,sound),1700);
+const start=scene.html(snap);assert.match(start,/class="fs-huddle"/);assert.match(start,/--x0:0.00cqw/);assert.match(start,/--x1:[1-9][\d.]*cqw/);
+advance(600);assert.deepEqual(heard.map(x=>x[1]),['split-stride','outfit-cloth']);
+assert.match(scene.html(snap),/class="fs-huddle"/);advance(410);assert(!scene.html(snap).includes('class="fs-huddle"'));assert.match(scene.html(snap),/class="fs-flash"/);
 advance(220);assert.deepEqual(heard.map(x=>x[1]),['split-stride','outfit-cloth','camera-shutter','polaroid-print']);
 advance(2000);assert(!scene.html(snap).includes('class="fs-flash"'),'late artwork refresh cannot replay flash');assert.match(scene.html(snap),/animation:none"><img/);
 heard.length=0;scene.turn(snap,1,sound);advance(300);scene.turn(snap-1,-1,sound);advance(3000);assert.deepEqual(heard.map(x=>x[1]),['split-stride'],'back cancels pending shutter/print');

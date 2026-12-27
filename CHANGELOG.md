@@ -1,3 +1,11 @@
+## Build 348 — reviewed character, photo and animation integration
+- Build 347 quest updates retained, including Kasey's four rumor questions/First Aid Kit/Polaroid and the kids staying with Aubin. Rob's coffee-math joke references making coffee; Kasey's first-aid line mentions the Far East scream.
+- Approved Cat Track Flap character poses are rendered at native scale with actual equipment, three camera views, and a forced two-second post-landing boost (steering preserved, no brake, collision ends boost). Kasey demonstrates her own trick in the finale.
+- The crew stands still during finale dialogue, then scooches together once before shutter and print; all four original keepsakes remain.
+- Location-specific outdoor photo backdrops are corrected: Bearclaw panorama only on its deck, cabin only when nearby. Old captured photos and save/album formats unchanged.
+- Tom Goes First opens with a scripted matching-board mistake and exchange using approved character PNGs. The actual race starts on full health and never changes inventory.
+- Build348 combines Claude's Build347 character branch and photo patch with Milo's approved-art review; Big Air prototype remains separate. See docs/BUILD-347-CHARACTERS.md and docs/CAT-TRACK-FLAP-ART-347.md.
+
 ## Build 347 — characters (branch character-quest-fixes, for review)
 - Kasey is sweet and funny. Her checklist shows the four rumor questions. She gives a First Aid Kit, a Polaroid camera and the secret Cat Track Flap, once, without doubling what Blake owns. Dani keeps Frontside 180; earned tricks stay in old saves.
 - Aubin stays at Creekside: no Owl Bar scene. RJ and Ollie stay with her once they are safe, and are no longer sent to Caleb. Older saves are moved home on load. She has more to say, and still rides along after her quests.
