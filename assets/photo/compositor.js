@@ -8,11 +8,11 @@ const R='lift-operator/assets/riders/', S='assets/characters/standing/', A='asse
    silly lists approved art that looks different from the classic sprite. */
 const rider=(name,file,extra={})=>({name,src:R+file+'.png',...extra});
 const CAST={
- aubin:rider('Aubin','aubin'),kelly:rider('Kelly','kelly'),brett:rider('Brett','brett'),cam:rider('Cam','cam'),
+ aubin:rider('Aubin','aubin',{selfieSrc:'assets/characters/finale/aubin-front.png'}),kelly:rider('Kelly','kelly'),brett:rider('Brett','brett'),cam:rider('Cam','cam'),
  rob:rider('Rob','rob',{silly:{src:S+'rob-hiding-tree.png',h:70,solo:true}}),tom:rider('Tom','tom'),caleb:rider('Caleb','caleb'),
  kasey:rider('Kasey','kasey'),kenzie:rider('Kenzie','kenz'),
  kelsie:rider('Kelsie','kelsie',{silly:{src:S+'kelsie-grumpy-snowboard.png',h:63}}),
- ollie:rider('Ollie','ollie',{kid:true}),rj:rider('RJ','rj',{kid:true}),dottie:rider('Dottie','dottie',{kid:true}),
+ ollie:rider('Ollie','ollie',{kid:true,selfieSrc:S+'Ollie-Standing-No-Skis.png'}),rj:rider('RJ','rj',{kid:true,selfieSrc:S+'RJ-Standing-No-Skis.png'}),dottie:rider('Dottie','dottie',{kid:true}),
  dani:rider('Dani','dani'),nadia:rider('Nadia','nadia'),
  nadiaStudent:{name:'Nadia’s student',src:A+'nadia-student.png',kid:true},
  warmKid:{name:'Yurt kid',src:A+'warmKid.png',h:48,kid:true},
@@ -113,13 +113,14 @@ async function backdrop(scene,view){
 }
 const hasSilly=(who,mode)=>who.some(id=>{const x=CAST[id]?.silly;return !!x&&(!x.solo||mode==='portrait')});
 async function actor(id,outfit,pose,mode){
- if(id==='blake'){if(mode==='selfie'&&compatible(outfit)){const im=await image('assets/photo/poses/pose-3.png');if(im)return {id,approvedSelfie:true,art:trim(im)}}return {id,art:await blakeReady(outfit)}}
+ if(id==='blake')return {id,art:await blakeReady(outfit)};
  const dynamic=DYNAMIC.get(id);if(dynamic)return {id,kid:true,art:trim(dynamic.art)};
  const c=CAST[id];if(!c)return null;
  if(pose==='wave'&&waves[id]){const im=await image('assets/photo/poses/pose-'+waves[id]+'.png');if(im)return {id,art:trim(im)}}
  const look=pose==='silly'&&c.silly&&(!c.silly.solo||mode==='portrait')?c.silly:c;
- const im=await image(look.src);if(!im)return null;
- const art=trim(im);art.photoKey=look.src;
+ const src=pose==='classic'&&look.selfieSrc&&(mode!=='group'||id!=='ollie')?look.selfieSrc:look.src;
+ const im=await image(src);if(!im)return null;
+ const art=trim(im);art.photoKey=src;
  return {id,full:!!look.solo,kid:!!c.kid,waist:!!c.waist,art:reduce(art,look.h)}
 }
 /* Placement: whole-number scale, left edge and top. Returned back to front. */
@@ -131,16 +132,60 @@ function layout(mode,actors){
  const place=(a,k,x,y)=>({a,k,x:Math.round(x),y:Math.round(y),w:size(a,k)[0],h:size(a,k)[1]});
  if(mode==='portrait'){const a=actors[0],k=a.full?1:2,[w,h]=size(a,k);return [place(a,k,(W-w)/2,a.full?H-h-5:top(a,k,14))]}
  if(mode==='selfie'){
-  const blake=actors.find(a=>a.id==='blake')||actors[0],friend=actors.find(a=>a!==blake);
-  const [bw]=size(blake,2);
-  if(!friend)return [place(blake,2,16,top(blake,2,14))];
-  const [fw]=size(friend,2),overlap=14,x=Math.max(8,Math.min(16,Math.round((W-bw-fw+overlap)/2)));
-  return [place(friend,2,x+bw-overlap,top(friend,2,20)),place(blake,2,x,top(blake,2,18))]
+  // This is the camera's point of view, not a third-person camera-holding pose.
+  // Place the sprite heads inside the frame and the waist at its lower edge.
+  // Integer-only scaling leaves the original face and outfit pixels intact.
+  const blake=actors.find(a=>a.id==='blake')||actors[0],line=[blake,...actors.filter(a=>a!==blake)];
+  if(line.length>=3){
+   // Native back rows, larger near faces, with shoulders instead of dangling bodies.
+   const kidOrder=a=>({rj:3,ollie:2,dottie:1}[a.id]||4);
+   const sorted=line.slice(1).sort((a,b)=>(b.kid?0:1)-(a.kid?0:1)||(a.kid&&b.kid?kidOrder(b)-kidOrder(a):b.art.height-a.art.height));
+   const near=[blake,...sorted.splice(-Math.min(2,sorted.length))],back=sorted.length>4?sorted.slice(0,Math.ceil(sorted.length/2)):[],mid=sorted.slice(back.length),out=[];
+   for(const [row,top] of [[back,2],[mid,31]]){
+    if(!row.length)continue;
+    const few=sorted.length<=2&&row.length<=2;
+    const scale=few?2:1,half=Math.ceil(Math.max(...row.map(a=>a.art.width*scale))/2);
+    const gap=row.length>1?Math.min(row.length<=3?(few?58:42):W,Math.max(1,Math.floor((W-2*half-4)/(row.length-1)))):0;
+    row.forEach((a,i)=>out.push({...place(a,scale,W/2+(i-(row.length-1)/2)*gap-a.art.width*scale/2,few?5:top),upper:Math.round(a.art.height*scale*.82)}));
+   }
+   let scales=near.map(a=>a.kid&&a.art.height>65?1:2),widths=()=>near.map((a,i)=>a.art.width*scales[i]),overlap=()=>Math.min(12,Math.floor(Math.min(...widths())*.23)),span=()=>widths().reduce((sum,v)=>sum+v,0)-overlap()*(near.length-1);
+   while(span()>W-4&&scales.some(k=>k>1)){const wi=widths(),candidate=wi.map((v,i)=>({v,i})).filter(p=>scales[p.i]>1).sort((a,b)=>b.v-a.v)[0];scales[candidate.i]--;}
+   let x=(W-span())/2;
+   for(const [i,a] of near.entries()){
+    const k=scales[i],h=a.art.height*k;
+    out.push(place(a,k,x,Math.max(60,Math.round(H-h*(a.id==='dottie'?.78:.62)))));x+=a.art.width*k-overlap();
+   }
+   return out;
+  }
+
+  const shots=line.map(a=>({a,k:Math.max(1,Math.min(line.length===1?5:4,Math.round((a.kid||CAST[a.id]?.kid?145:174)/a.art.height)))}));
+  const width=p=>p.a.art.width*p.k,overlap=()=>line.length>1?Math.min(20,Math.floor(Math.min(...shots.map(width))*.22)):0;
+  const span=()=>shots.reduce((sum,p)=>sum+width(p),0)-overlap()*(shots.length-1);
+  while(span()>W-4&&shots.some(p=>p.k>1)){
+   const widest=shots.filter(p=>p.k>1).sort((a,b)=>width(b)-width(a))[0];widest.k--;
+  }
+  // Never lose a face if a multi-subject caller supplies more than the usual pair.
+  // Additional people use a second, staggered row instead of off-screen placement.
+  if(span()>W-4){
+   const cut=Math.ceil(shots.length/2),rows=[shots.slice(0,cut),shots.slice(cut)],out=[];
+   for(let r=0;r<rows.length;r++){const row=rows[r],gap=W/(row.length+1);
+    row.forEach((p,i)=>out.push(place(p.a,p.k,gap*(i+1)-width(p)/2,r?H*.55:H*.12)));
+   }
+   return out;
+  }
+  let x=(W-span())/2;const out=[];
+  for(let i=0;i<shots.length;i++){
+   const p=shots[i],h=p.a.art.height*p.k,y=Math.max(3,Math.min(H-10,Math.round(H-h*.62)));
+   out.push(place(p.a,p.k,x,y));
+   x+=width(p)-overlap();
+  }
+  return out.reverse();
  }
  /* Group: Blake in the middle of the front row, shorter people in front, taller behind and between. */
  const blake=actors.find(a=>a.id==='blake'),others=actors.filter(a=>a!==blake).sort((a,b)=>b.art.height-a.art.height);
  const n=actors.length,rows=n<4?1:n>12?3:2,short=others.filter(a=>a.art.height<55).length,front=Math.min(n-1,Math.max(Math.ceil(n/2),short+1)),counts=rows===1?[n]:rows===2?[n-front,front]:[Math.floor(n/3),Math.floor((n+1)/3),Math.floor((n+2)/3)];
- const feet=rows===1?[112]:rows===2?[92,116]:[72,94,116];
+ // A three-row crowd needs a little more clearance below the rear faces.
+ const feet=rows===1?[112]:rows===2?[92,116]:[65,94,116];
  const lines=[];let at=0;
  counts.forEach((c,r)=>{const front=r===rows-1,take=front&&blake?c-1:c;const line=others.slice(at,at+take);at+=take;if(front&&blake)line.splice(Math.floor(line.length/2),0,blake);lines.push(line)});
  const gap=Math.min(rows===1?34:30,Math.floor(120/(Math.max(...counts)-.5))),out=[];
@@ -151,15 +196,44 @@ function layout(mode,actors){
  });
  return out
 }
-/* Placeholder for a drawn selfie pose: Blake's sleeve reaching to the camera, in his jacket colour. */
-function cameraArm(g,p){
- const w=p.a.art.width,h=p.a.art.height,probe=p.a.art.getContext('2d').getImageData(0,0,w,h).data,seen=new Map();
- for(let y=Math.round(h*.52);y<Math.round(h*.68);y++)for(let x=Math.round(w*.2);x<Math.round(w*.8);x++){const i=(y*w+x)*4;if(probe[i+3]<128||probe[i]+probe[i+1]+probe[i+2]<170)continue;const key=probe[i]+','+probe[i+1]+','+probe[i+2];seen.set(key,(seen.get(key)||0)+1)}
- const colour='rgb('+([...seen].sort((a,b)=>b[1]-a[1])[0]?.[0]||'49,93,104')+')';
- /* Drawn at half size and doubled, so its pixels match the doubled sprites. */
- const [c,a]=canvas(W/2,H/2),x0=Math.round((p.x+p.w*.22)/2),y0=Math.round((p.y+p.h*.6)/2),x1=Math.max(2,x0-8),y1=Math.min(H/2-5,y0+9),steps=18;
- for(const [r,fillStyle] of [[3,'#1d1b26'],[2,colour]]){a.fillStyle=fillStyle;for(let i=0;i<=steps;i++){const t=i/steps,x=Math.round(x0+(x1-x0)*t),y=Math.round(y0+(y1-y0)*t);a.fillRect(x-r+1,y-r,r*2-2,r*2);a.fillRect(x-r,y-r+1,r*2,r*2-2)}}
- g.drawImage(c,0,0,W,H)
+// Replace the original lowered sleeve only in the selfie. The world avatar
+// and its equipment remain untouched. The bottom-relative shoulder/torso
+// cut follows the layered s-idle pose even when its helmet changes height.
+function selfieBody(art){
+ const [c,g]=canvas(art.width,art.height);g.drawImage(art,0,0);
+ const side=Math.max(1,Math.round(art.width/2-6));
+ const y0=Math.max(0,art.height-29);g.clearRect(0,y0,side,13);
+ // Reclose the dark torso outline exposed by the moved sleeve.
+ const d=g.getImageData(0,0,c.width,c.height).data;
+ for(let y=y0;y<Math.min(c.height,y0+13);y++){if(d[(y*c.width+side)*4+3]>=128)fill(g,'#171722',side,y,1,1)}
+ return c;
+}
+/* A little of the picture-taker's sleeve enters the lower corner in a real
+ * selfie. Use the current avatar's own sleeve pixels, on its integer pixel
+ * grid; the hand and camera remain beyond the lens/frame. */
+function selfieArm(g,p){
+ const a=p.a.art,w=a.width,h=a.height,k=p.k,d=a.getContext('2d').getImageData(0,0,w,h).data;
+ const shades=new Map();
+ for(let y=Math.floor(h*.45);y<Math.ceil(h*.66);y++)for(let x=0;x<Math.ceil(w*.35);x++){
+  const i=(y*w+x)*4,r=d[i],gg=d[i+1],b=d[i+2];if(d[i+3]<128||Math.max(r,gg,b)<48)continue;
+  const key=[r,gg,b].join(',');shades.set(key,(shades.get(key)||0)+1);
+ }
+ const ranked=[...shades].sort((a,b)=>b[1]-a[1]).map(([key])=>key.split(',').map(Number));
+ if(!ranked.length)return;
+ const main=ranked[0],lum=c=>c[0]*.30+c[1]*.59+c[2]*.11,shade=ranked.filter(c=>lum(c)<lum(main)*.90).sort((a,b)=>lum(b)-lum(a))[0]||main.map(c=>Math.floor(c*.68));
+ const colour=c=>'rgb('+c.join(',')+')';
+ // The camera is reaching out from the shoulder, not toward the ground.
+ // Draw leftward along the camera axis with an expanding sleeve silhouette.
+ // The foreshortened near end passes completely beyond the left frame edge.
+ const x0=Math.round((p.x+p.w*.26)/k),y0=Math.round((p.y+p.h*.43)/k),xEnd=-4;
+ const n=x0-xEnd,angle=.86;
+ for(let j=0;j<=n;j++){
+  const t=j/n,x=(x0-j)*k,cy=Math.round(y0-j*angle),r=Math.round(2+4*t);
+  fill(g,'#171722',x,(cy-r-1)*k,k,(r*2+3)*k);
+  fill(g,colour(main),x,(cy-r)*k,k,(r*2+1)*k);
+  fill(g,colour(shade),x,(cy+r-1)*k,k,2*k);
+ }
+
 }
 async function compose({scene,view={},mode,who=[],outfit={},pose='classic',object=null}){
  if(object?.file){const im=await image('assets/world/'+object.file);if(im){
@@ -170,14 +244,14 @@ async function compose({scene,view={},mode,who=[],outfit={},pose='classic',objec
  if(object?.art){const [c,g]=canvas(W,H);g.drawImage(object.art,0,12,W,120,0,0,W,H);return c}
  const framed=who.length&&mode!=='group'&&scene.peopleArt;
  const bg=await backdrop(framed?{...scene,art:scene.peopleArt}:scene,view),g=bg.getContext('2d');g.imageSmoothingEnabled=false;
- if(pose==='hug'&&hasHug(who,outfit)){const im=await image('assets/photo/poses/pose-'+hugIndex(who,outfit)+'.png');if(im){const art=sprite(trim(im),2);g.drawImage(art,Math.round((W-art.width)/2),Math.round((H-art.height)/2));return bg}}
+ if(pose==='hug'&&hasHug(who,outfit)){const im=await image('assets/photo/poses/pose-'+hugIndex(who,outfit)+'.png');if(im){const src=trim(im);const k=mode==='selfie'?Math.max(2,Math.min(4,Math.floor((W-4)/src.width))):2,art=sprite(src,k);g.drawImage(art,Math.round((W-art.width)/2),mode==='selfie'?Math.max(3,Math.round(H-art.height*.62)):Math.round((H-art.height)/2));return bg}}
  const actors=[];for(const id of who){const a=await actor(id,outfit,pose,mode);if(a)actors.push(a)}
  for(const p of layout(mode,actors)){
-  const s=sprite(p.a.art,p.k);
-  if(!p.a.waist&&p.y+p.h<=H){g.fillStyle='rgba(36,55,82,.22)';g.fillRect(p.x+3,p.y+p.h-2,Math.max(2,p.w-6),3)}
-  g.drawImage(s,p.x,p.y);
+  const s=sprite(mode==='selfie'&&p.a.id==='blake'?selfieBody(p.a.art):p.a.art,p.k);
+  if(mode!=='selfie'&&!p.a.waist&&p.y+p.h<=H){g.fillStyle='rgba(36,55,82,.22)';g.fillRect(p.x+3,p.y+p.h-2,Math.max(2,p.w-6),3)}
+  if(p.upper)g.drawImage(s,0,0,s.width,Math.min(s.height,p.upper),p.x,p.y,s.width,Math.min(s.height,p.upper));else g.drawImage(s,p.x,p.y);
+  if(mode==='selfie'&&p.a.id==='blake')selfieArm(g,p);
   if(p.a.waist&&p.k===1){const y=p.y+p.h;fill(g,'#4d342d',p.x-6,y-1,p.w+12,3);fill(g,'#8b5a3c',p.x-6,y+2,p.w+12,9)}
-  if(mode==='selfie'&&p.a.id==='blake'&&!p.a.approvedSelfie)cameraArm(g,p)
  }
  return bg
 }

@@ -1964,6 +1964,7 @@ const SUNDANCE_HUBS={
 // for the confirmed historical upper-lot ticket booth.
 {
  const h=SUNDANCE_HUBS.jakesLower;
+ h.art.unshift({file:'mountain-v50/jakes-crosswalk-dirty-snow.png',x:192,y:93,w:32,h:22});
  const base=h.art.find(a=>a.file==='mountain-v50/open_return.png');
  Object.assign(base,{file:'mountain-v50/jakes-historic-base.png',x:111,y:141,w:65,h:68,block:[117,184,52,23]});
  h.art=h.art.filter(a=>a.file!=='mountain-v50/operator_hut.png');
@@ -2062,11 +2063,9 @@ function installMountainHubs(){
    // Trees the road or pullout would slice are removed whole.
    if(h.road&&typeof clearCutTrees==='function')clearCutTrees(id==='jakesLower'?[[0,96,h.w,16],[0,48,145,48]]:[[0,96,h.w,16]],0);
    if(h.road){
-    // Jake’s road crossing: walk through the marked gap only.
+    // Original road and center markings remain unchanged outside the skier crossing.
     ctx.fillStyle='#aaa79e';ctx.fillRect(0,96,h.w,16);
     ctx.fillStyle='#e9dfc5';for(let x=2;x<h.w;x+=14)ctx.fillRect(x,103,7,1);
-    ctx.fillStyle='#ece7da';ctx.fillRect(192,96,32,16);
-    ctx.fillStyle='#a5a197';for(let y=98;y<112;y+=4)ctx.fillRect(192,y,32,2);
     block(s,0,96,192,16);block(s,224,96,h.w-224,16);
    }
    if(h.cables){ctx.save();ctx.strokeStyle='#476d66';ctx.lineWidth=1;for(const [[x,y],[xx,yy]] of h.cables){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(xx,yy);ctx.stroke()}ctx.restore()}

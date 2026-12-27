@@ -980,7 +980,10 @@ function drawCam(sceneY){
  if(!camCompanion||!['ride','air','perform','fork','cliff-fall'].includes(mode)||!rider.complete||!rider.naturalWidth)return false;
  const r=camCompanion,p=hopCliff(project(r.x,r.y,sceneY),r.y);if(p.y<-20||p.y>165)return false;
  const h=31,w=Math.max(1,Math.round(h*rider.naturalWidth/(rider.naturalHeight||h)));
- g.fillStyle='#c6dce5';g.fillRect(p.x-7,p.y+1,14,2);sprite(rider,p.x-w/2,p.y-h,w,h);return true
+ g.fillStyle='#c6dce5';g.fillRect(p.x-7,p.y+1,14,2);
+ if(brettRiding){ // Brett’s source is a padded 64×64 sprite; scale the 42×54 opaque content, not the padding.
+  const bw=Math.round(h*42/54);g.imageSmoothingEnabled=false;g.drawImage(rider,11,3,42,54,Math.round(p.x-bw/2),Math.round(p.y-h),bw,h)
+ }else sprite(rider,p.x-w/2,p.y-h,w,h);return true
 }
 // Kasey's quest: four Ski Utah students wait halfway down Grizzly Bowl, then ski in a line behind Blake.
 let kaseyQuestActive=false,kaseyMode=null,kaseyKids=[];const kaseyImages={};

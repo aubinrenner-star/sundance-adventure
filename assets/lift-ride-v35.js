@@ -19,6 +19,9 @@ const SundanceLiftRide = (() => {
     childrenRear: load(root + 'children-seated-rear.png'),
     studentRear: load(root + 'student-seated-rear-native.png'),
     aubinRear: load(root + 'aubin-seated-rear-native.png'),
+    aubinFamilyV2: load(root + 'aubin-family-v2-rear-native.png'),
+    rjFamilyV2: load(root + 'rj-family-v2-rear-native.png'),
+    ollieFamilyV2: load(root + 'ollie-family-v2-rear-native.png'),
     menRear: load(root + 'men-seated-rear.png'),
     womenRear: load(root + 'women-seated-rear.png'),
     back: load(root + 'chair-frame-back.png'),
@@ -300,12 +303,14 @@ const SundanceLiftRide = (() => {
     kelsie:['womenRear',1545,52,503,662,26],
   };
   function passengerId(desc){return typeof desc==='string'?desc:desc?.id}
-  function passengerReady(id){return companionCrops[id]?ready(assets[companionCrops[id][0]]):['cam','brett'].includes(id)&&ready(assets[id])}
+  const familyRearSeats={"aubin":["aubinFamilyV2",20,31,20],"rj":["rjFamilyV2",14,33,19],"ollie":["ollieFamilyV2",13,29,17]};
+  function passengerReady(id){return familyRearSeats[id]&&ready(assets[familyRearSeats[id][0]])?true:companionCrops[id]?ready(assets[companionCrops[id][0]]):['cam','brett'].includes(id)&&ready(assets[id])}
   function passengerList(options){
     const ids=[passengerId(options.companion),...(Array.isArray(options.companions)?options.companions.map(passengerId):[])];
     return [...new Set(ids)].filter(id=>Object.hasOwn(companionCrops,id)||id==='cam'||id==='brett');
   }
   function drawPassenger(ctx,id,cx,top,maxWidth=18){
+    const family=familyRearSeats[id];if(family&&ready(assets[family[0]])){const [key,w,h,hip]=family;pic(ctx,assets[key],Math.round(cx-w/2),Math.round(top+33-hip),w,h);return true;}
     const cell=companionCrops[id];
     if(cell){const [key,sx,sy,sw,sh,h]=cell,im=assets[key];if(!ready(im))return false;
       const scale=Math.min(h/sh,maxWidth/sw),dw=Math.round(sw*scale),dh=Math.round(sh*scale);
