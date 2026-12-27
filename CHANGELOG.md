@@ -1,3 +1,7 @@
+## Build 349 — Blake hair color
+- Matched Blake’s visible hair to the approved reference: neutral chestnut shades, consistent in 119 active character assets, minigames, tricks, lift and photo poses, and finale artwork. Original character designs, equipped gear, and saved Polaroids remain unchanged.
+- Updated offline cache version.
+
 ## Build 348 — reviewed character, photo and animation integration
 - Build 347 quest updates retained, including Kasey's four rumor questions/First Aid Kit/Polaroid and the kids staying with Aubin. Rob's coffee-math joke references making coffee; Kasey's first-aid line mentions the Far East scream.
 - Approved Cat Track Flap character poses are rendered at native scale with actual equipment, three camera views, and a forced two-second post-landing boost (steering preserved, no brake, collision ends boost). Kasey demonstrates her own trick in the finale.
