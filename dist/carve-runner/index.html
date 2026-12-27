@@ -185,7 +185,7 @@ try{best=Number(localStorage.getItem('sundance-carve-runner-v2-best'))||0}catch{
 function segmentAt(d){for(let k=segments.length-1;k>0;k--)if(d>=segments[k].start)return segments[k];return segments[0]}
 function worldAt(d){let s=segmentAt(d),t=d-s.start;return {x:s.x+Math.sin(s.yaw)*t,y:s.y+Math.cos(s.yaw)*t,yaw:s.yaw}}
 function start(seed){unlockAudio();const chosen=seed===undefined?(runSerial++===0&&!ENDLESS?0:(Math.floor(Math.random()*0xffffffff)||1)):seed;if(ENDLESS)newCourse(chosen,1);else buildCourse(chosen);
- startKelsie(chosen);resetRider();resetPad();gesture=null
+ startKelsie(chosen);resetRider();resetPad();gesture=null;if(RACE)tellHost('sundance-looseboot-start')
 }
 function resetRider(){rush=false;hopQueued=false;falling=0;hopLen=HOP_DURATION;level=0;peak=1;if(!cpu){magnet=0;shield=false;tally.duck=tally.hop=tally.grind=0;steerTip=false;chase=0;chaser=0;slowFor=0;caughtBy='';nextVisit=2600}
  mode='play';distance=0;speed=ENDLESS?72:83;lane=0;vLane=0;lean=0;air=0;skid=false;lives=3;score=0;starCount=0;next=0;clean=0;queued=0;turnGlow=0;camYaw=camFrom=0;turnTime=0;inv=0;swipeBrake=0;waitingTurn=false;toast=ENDLESS&&!cpu?'CARVE AS LONG AS YOU CAN':'GRAB PICKUPS';toastTime=2.4;bits=[];held.clear()
@@ -342,10 +342,10 @@ function updateBoard(h,old,dt,oldRider=lane,oldAir=air){
 const PICKUPS_PER_COIN=10;
 function coinsEarned(){return Math.floor(starCount/PICKUPS_PER_COIN)}
 // Kelsie's in-world run (?race=1): make it to the finish distance. The plain replay stays endless.
-const RACE=/[?&]race=1(?:&|$)/.test(typeof location!=='undefined'&&location.search||'')&&typeof window!=='undefined'&&window.parent!==window,RACE_END=4000;let endedAt=0;
-function tellHost(type,extra){if(RACE)window.parent.postMessage({type,...extra},location.origin)}
+const RACE=/[?&]race=1(?:&|$)/.test(typeof location!=='undefined'&&location.search||'')&&typeof window!=='undefined'&&window.parent!==window,RACE_SESSION=RACE?decodeURIComponent((location.search.match(/[?&]raceSession=([^&]*)/)||[])[1]||''):'';let endedAt=0;
+function tellHost(type,extra){if(RACE)window.parent.postMessage({type,session:RACE_SESSION,...extra},location.origin)}
 function endSeen(){return !RACE||performance.now()-endedAt>=600}
-function end(won){if(cpu){mode=won?'done':'over';held.clear();return}mode=won?'done':'over';held.clear();resetPad();gesture=null;swipeBrake=0;if(ENDLESS)score+=Math.round(distance/10);best=Math.max(best,score);try{localStorage.setItem('sundance-carve-runner-v2-best',String(best))}catch{}if(RACE){endedAt=performance.now();if(won)tellHost('sundance-looseboot-win',{pickups:starCount})}}
+function end(won){if(cpu){mode=won?'done':'over';held.clear();return}mode=won?'done':'over';held.clear();resetPad();gesture=null;swipeBrake=0;if(ENDLESS)score+=Math.round(distance/10);best=Math.max(best,score);try{localStorage.setItem('sundance-carve-runner-v2-best',String(best))}catch{}if(RACE){endedAt=performance.now();mode=starCount>(kelsie?.starCount||0)?'done':'over';tellHost('sundance-looseboot-result',{pickups:starCount,kelsiePickups:kelsie?.starCount||0})}}
 // Something behind Blake: a runaway snowball, then ski patrol, taking turns. Crashes and
 // dawdling bring it closer; clean riding leaves it behind. It never chases Kelsie.
 let chase=0,chaser=0,slowFor=0,caughtBy='',nextVisit=2600;
@@ -702,7 +702,7 @@ function drawLaneHud(name){
   if(toastTime>0){let y=cpu?30:isTurn&&hazardCue?72:55;rect(10,y,140,16,P.dark);txt(toast,80,y+12,P.gold,toast.length>18?13:16,'center')}
  }
  if(!cpu&&(shield||magnet>0))txt((shield?'SHIELD ':'')+(magnet>0?'MAGNET '+Math.ceil(magnet):''),6,271,P.deep,13);
- if(ENDLESS)txt(Math.floor(distance/10)+(RACE?' / '+RACE_END/10:'')+' m',6,283,P.deep,15);else{rect(6,277,92,5,P.edge);rect(6,277,92*clamp(distance/finishAt,0,1),5,P.gold)}txt(mode==='done'?'FINISH':held.has('b')?'BRAKE':skid?'DUCK':air>0?'AIR':'CARVE',156,283,P.deep,15,'right');
+ if(ENDLESS)txt(Math.floor(distance/10)+' m',6,283,P.deep,15);else{rect(6,277,92,5,P.edge);rect(6,277,92*clamp(distance/finishAt,0,1),5,P.gold)}txt(mode==='done'?'FINISH':held.has('b')?'BRAKE':skid?'DUCK':air>0?'AIR':'CARVE',156,283,P.deep,15,'right');
 }
 function draw(){
  g.setTransform?.(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
@@ -711,9 +711,9 @@ function draw(){
  if(mode!=='play'){
   rect(22,81,276,127,P.dark);rect(25,84,270,121,'#fffdf1');rect(28,87,264,115,'#eaf2ea');
   txt(mode==='title'?'LOOSE BOOT':mode==='done'?'RUN COMPLETE':mode==='over'?(caughtBy?caughtBy+' GOT YOU':'RUN ENDED'):'PAUSED',160,109,P.dark,27,'center');
-  txt(mode==='pause'?(RACE?'A RESUME · B QUIT':'PAUSED'):mode==='title'?(RACE?'REACH '+RACE_END/10+' m':'CARVE RUNNER'):mode==='done'?'YOU MADE IT '+Math.floor(distance/10)+' m':mode==='over'?'YOU RODE '+Math.floor(distance/10)+' m':'MENU / B TO RESUME',160,129,P.dark,22,'center');
-  txt(mode==='title'?'Swipe ↑ hop · ↓ duck':mode==='done'||mode==='over'?starCount+' PICKUPS'+(RACE?'':' · PRACTICE'):'',160,151,P.dark,20,'center');
-  txt(mode==='title'?'Swipe ← or → to turn.':mode==='done'||mode==='over'?'SCORE '+score+' · BEST '+best:'',160,172,P.dark,20,'center');
+  txt(mode==='pause'?(RACE?'A RESUME · B QUIT':'PAUSED'):mode==='title'?(RACE?'MOST COINS WINS':'CARVE RUNNER'):mode==='done'?(RACE?'YOU WIN!':'YOU MADE IT '+Math.floor(distance/10)+' m'):mode==='over'?'YOU RODE '+Math.floor(distance/10)+' m':'MENU / B TO RESUME',160,129,P.dark,22,'center');
+  txt(mode==='title'?'Swipe ↑ hop · ↓ duck':mode==='done'||mode==='over'?RACE?'BLAKE '+starCount+' · KELSIE '+(kelsie?.starCount||0)+' COINS':starCount+' PICKUPS · PRACTICE':'',160,151,P.dark,20,'center');
+  txt(mode==='title'?'Swipe ← or → to turn.':mode==='done'||mode==='over'?(RACE?(starCount===(kelsie?.starCount||0)?'TIE!':mode==='done'?'NICE RIDING!':'KELSIE WINS!'):'SCORE '+score+' · BEST '+best):'',160,172,P.dark,20,'center');
   txt(mode==='title'?(RACE?'A START · B BACK':'TOUCH D-PAD OR A TO START'):RACE&&mode==='done'?'A · BACK TO THE MOUNTAIN':RACE&&mode==='over'?'A RETRY · B BACK':mode==='done'||mode==='over'?'A / B TRY AGAIN':'',160,192,P.deep,18,'center')
  }
  const caption=mode==='title'?'Loose Boot · Carve Runner':mode==='play'?'Drag to carve · swipe to turn':mode==='pause'?(RACE?'A: Resume · B: Quit':'Menu / B: Resume'):RACE?(mode==='done'?'A: Back':'A: Retry · B: Back'):'A / B: Retry';
@@ -764,9 +764,9 @@ function kelsieThink(b,dt){
  const gap=b.target-lane-vLane*.13;if(gap>.07)held.add('right');else if(gap<-.07)held.add('left');
  if(wantDuck)held.add('down');
 }
-function step(dt){if(RACE&&mode==='play'&&distance>=RACE_END){end(true);return}
+function step(dt){
  update(dt);
- if(kelsie&&kelsie.mode==='play')withKelsie(b=>{kelsieThink(b,dt);if(mode==='play')update(dt)});
+ if((!RACE||mode==='play')&&kelsie&&kelsie.mode==='play')withKelsie(b=>{kelsieThink(b,dt);if(mode==='play')update(dt)});
 }
 function drawLane(left,name){
  g.save();if(g.rect&&g.clip){g.beginPath();g.rect(left,0,160,288);g.clip()}

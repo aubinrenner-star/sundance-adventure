@@ -20,13 +20,29 @@ let p=boot('index.html','',k=>failProgress&&k==='sundance-v10-progress'),r=p.run
 r("gotReady=true;saveFlag('sundance-v10-ready');coins=10;equipped.jacket=true;equipped.blackpants=true;saveGear();enter('jakesLower',264,193);close();kelsieQuest.stage=3");
 assert.equal(r("startKelsieLooseBoot()"),false,'cannot start before Kelsie completes');
 r("kelsieQuest.stage=4;kelsieQuest.snow=['no-excuse','snow-stake'];kelsieQuest.groom=['no-excuse','snow-stake'];saveProgress();close()");
-const start=()=>{assert.equal(r("startKelsieLooseBoot()"),true);assert.match(r('replaySession.frame.src'),/&race=1/);assert.equal(r('screen'),'replay')};
-const message=(data,source='replaySession.frame.contentWindow',origin='location.origin')=>r('handleReplayMessage({source:'+source+',origin:'+origin+',data:'+JSON.stringify(data)+'})');
-start();assert.equal(message({type:'sundance-looseboot-win',pickups:30},'{}'),false);assert.equal(message({type:'sundance-looseboot-win',pickups:15},'replaySession.frame.contentWindow','"https://other.local"'),false);assert.equal(r('coins'),10);
-message({type:'sundance-replay-leave'});assert.equal(r('screen'),'world');assert.equal(r('coins'),10);
-start();failProgress=true;message({type:'sundance-looseboot-win',pickups:20});failProgress=false;assert.equal(r('coins'),10);assert.equal(r('!!foundItems.looseBootWon'),false);message({type:'sundance-replay-leave'});r('close()');
-start();assert.equal(message({type:'sundance-looseboot-win',pickups:30}),true);assert.equal(r('coins'),13);assert.equal(r('foundItems.looseBootWon'),true);message({type:'sundance-looseboot-win',pickups:30});assert.equal(r('coins'),13);message({type:'sundance-replay-leave'});r('close()');
-p=boot();r=p.run;assert.equal(r('coins'),13);assert.equal(r('foundItems.looseBootWon'),true);start();message({type:'sundance-looseboot-win',pickups:30});assert.equal(r('coins'),13);message({type:'sundance-replay-leave'});r('close()');
-r("openReplayList();startReplay('carve-runner')");assert.doesNotMatch(r('replaySession.frame.src'),/&race=1/);message({type:'sundance-looseboot-win',pickups:99});assert.equal(r('coins'),13);r('leaveReplay();close()');
+r("close();player.x=264;player.y=193;talk(kelsieQuestEntities([])[0],true)");assert.ok(r("responses.some(q=>q.label==='Race Loose Boot')"));r("responses.find(q=>q.label==='Race Loose Boot').action();while(screen==='dialog')select()");assert.ok(r("responses.some(q=>q.label==='Let’s ride!')"));r("responses.find(q=>q.label==='Maybe later.').action()");assert.equal(r("downhillProgress.learned.includes('tripod')"),false);
+const msg=(type,pickups=0,kelsiePickups=0,source='replaySession.frame.contentWindow',origin='location.origin',token='replaySession.liftSession')=>r('handleReplayMessage({source:'+source+',origin:'+origin+',data:{type:'+JSON.stringify(type)+',session:'+token+',pickups:'+pickups+',kelsiePickups:'+kelsiePickups+'}})');
+const start=()=>{assert.equal(r('startKelsieLooseBoot()'),true);assert.match(r('replaySession.frame.src'),/&race=1&raceSession=/);assert.equal(msg('sundance-looseboot-start'),true)};const end=()=>r('leaveReplay();close()');
+start();assert.equal(msg('sundance-looseboot-result',20,10,'{}'),false);assert.equal(msg('sundance-looseboot-result',20,10,'replaySession.frame.contentWindow','"https://other.local"'),false);assert.equal(msg('sundance-looseboot-result',20,10,'replaySession.frame.contentWindow','location.origin','"bad"'),false);end();assert.equal(r('coins'),10);
+for(const [n,k] of [[9,10],[10,10]]){start();assert.equal(msg('sundance-looseboot-result',n,k),true);assert.equal(r("downhillProgress.learned.includes('tripod')"),false);assert.equal(r('coins'),10);end()}
+start();failProgress=true;msg('sundance-looseboot-result',20,10);failProgress=false;assert.equal(r('coins'),10);assert.equal(r("downhillProgress.learned.includes('tripod')"),false);end();
+start();assert.equal(msg('sundance-looseboot-result',30,29),true);assert.equal(r('coins'),13);assert.equal(r("downhillProgress.learned.includes('tripod')"),true);assert.equal(r("knownQuests().find(q=>q.title==='Race Loose Boot (Optional)').status"),'Completed');assert.equal(msg('sundance-looseboot-result',30,29),false);end();assert.equal(r('kelsieQuestEntities([]).length'),0);r("enter('lockerYurt',85,121);close()");assert.equal(r('valid(85,121)'),true);assert.equal(r('kelsieQuestEntities([]).length'),1);p=boot();r=p.run;assert.equal(r('coins'),13);assert.equal(r("downhillProgress.learned.includes('tripod')"),true);start();msg('sundance-looseboot-result',40,2);assert.equal(r('coins'),13);end();
+r("openReplayList();startReplay('carve-runner')");assert.doesNotMatch(r('replaySession.frame.src'),/&race=1/);msg('sundance-looseboot-result',99,1);assert.equal(r('coins'),13);r('leaveReplay();close()');
 r("camTripCompleted=true;camTrickTaught=true;foundItems.crewIds=['cam'];health=5;close()");assert.ok(r("crewIds().includes('cam')"));assert.equal(r('startBootHillChase()'),true);assert.match(r('chaseSession.frame.src'),/&cam=1/);assert.equal(r('chaseSession.companionCam'),false,'finished quest Cam is render-only, no duplicate quest reward');
 console.log('PASS Loose Boot gated entry, quit, wrong source/origin, failed save rollback, one-time reward/reload/replay; completed Cam rides chase without reopening quest');
+// A completed older save may lack per-slope detail. The reported stage is the
+// authoritative completion gate, but stage 3 must never unlock the race.
+r("close();chaseSession=null;kelsieQuest.stage=3;kelsieQuest.snow=[];kelsieQuest.groom=[];delete foundItems.looseBootWon;downhillProgress.learned=downhillProgress.learned.filter(x=>x!=='tripod');saveProgress()");
+p=boot();r=p.run;assert.equal(r("startKelsieLooseBoot()"),false);
+r("kelsieQuest.stage=4;saveProgress()");p=boot();r=p.run;
+const legacyCoins=r('coins');assert.equal(r("startKelsieLooseBoot()"),true,'completed legacy checklist can still enter');
+r("leaveReplay();close();foundItems.looseBootWon=true;downhillProgress.learned=downhillProgress.learned.filter(x=>x!=='tripod');saveProgress()");p=boot();r=p.run;
+assert.equal(r("downhillProgress.learned.includes('tripod')"),true,'persisted race victory restores missing earned trick');
+assert.equal(r('coins'),legacyCoins,'migration never pays again');
+r("close();enter('lockerYurt',85,121);close();talk(kelsieQuestEntities([])[0],true)");
+assert.ok(r("responses.some(x=>x.label==='Invite to ride')"),'relocated Kelsie remains recruitable');
+r("responses.find(x=>x.label==='Invite to ride').action();close()");assert.ok(r("crewIds().includes('kelsie')"));
+r("crewLeave('kelsie');close()");assert.ok(!r("crewIds().includes('kelsie')"));assert.equal(r("kelsieQuestEntities([]).length"),1);
+console.log('PASS completed legacy race migration, no repeat award, Kelsie relocated re-invite and dismissal');
+
+assert.match(r("knownQuests().find(q=>q.title==='Race Loose Boot (Optional)').desc"),/Locker Yurt/,'completed race log identifies her new home');

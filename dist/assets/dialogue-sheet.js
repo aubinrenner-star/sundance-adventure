@@ -130,7 +130,7 @@ const sundanceDialogueRows=Object.freeze({
   "ticket.reply.6": "Leave",
   "ticket.line.3": "Welcome to Sundance. You look ready for your first day. K2 Step-Ins? Bold.",
   "ticket.line.4": "Welcome to Sundance. You look ready for your first day.",
-  "ticket.undressed": "Welcome to Sundance. Your clothes are in your Bag.",
+  "ticket.undressed": "Welcome to Sundance! You planning to ski dressed like that?",
   "dayOffer.line.1": "100 coins for one day. Yep, that’s what a day on the mountain costs these days.",
   "dayOffer.reply.1": "I’ll take one",
   "dayOffer.reply.2": "Let me think about it",
