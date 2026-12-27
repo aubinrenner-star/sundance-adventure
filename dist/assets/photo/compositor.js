@@ -113,7 +113,7 @@ async function backdrop(scene,view){
 }
 const hasSilly=(who,mode)=>who.some(id=>{const x=CAST[id]?.silly;return !!x&&(!x.solo||mode==='portrait')});
 async function actor(id,outfit,pose,mode){
- if(id==='blake'){if(mode==='selfie'&&compatible(outfit)){const im=await image('assets/photo/poses/pose-3.png');if(im)return {id,approvedSelfie:true,art:trim(im)}}return {id,art:await blakeReady(outfit)}}
+ if(id==='blake')return {id,art:await blakeReady(outfit)};
  const dynamic=DYNAMIC.get(id);if(dynamic)return {id,kid:true,art:trim(dynamic.art)};
  const c=CAST[id];if(!c)return null;
  if(pose==='wave'&&waves[id]){const im=await image('assets/photo/poses/pose-'+waves[id]+'.png');if(im)return {id,art:trim(im)}}
@@ -131,11 +131,12 @@ function layout(mode,actors){
  const place=(a,k,x,y)=>({a,k,x:Math.round(x),y:Math.round(y),w:size(a,k)[0],h:size(a,k)[1]});
  if(mode==='portrait'){const a=actors[0],k=a.full?1:2,[w,h]=size(a,k);return [place(a,k,(W-w)/2,a.full?H-h-5:top(a,k,14))]}
  if(mode==='selfie'){
+  /* The camera is at the end of Blake's arm, so everyone is close: head and chest only. */
   const blake=actors.find(a=>a.id==='blake')||actors[0],friend=actors.find(a=>a!==blake);
-  const [bw]=size(blake,2);
-  if(!friend)return [place(blake,2,16,top(blake,2,14))];
-  const [fw]=size(friend,2),overlap=14,x=Math.max(8,Math.min(16,Math.round((W-bw-fw+overlap)/2)));
-  return [place(friend,2,x+bw-overlap,top(friend,2,20)),place(blake,2,x,top(blake,2,18))]
+  const [bw]=size(blake,3);
+  if(!friend)return [place(blake,3,(W-bw)/2+8,top(blake,3,14))];
+  const [fw]=size(friend,3),x=Math.max(10,Math.min(24,W-bw-fw+34));
+  return [place(friend,3,Math.min(W-fw,x+bw-14),top(friend,3,20)),place(blake,3,x,top(blake,3,14))]
  }
  /* Group: Blake in the middle of the front row, shorter people in front, taller behind and between. */
  const blake=actors.find(a=>a.id==='blake'),others=actors.filter(a=>a!==blake).sort((a,b)=>b.art.height-a.art.height);
@@ -151,14 +152,14 @@ function layout(mode,actors){
  });
  return out
 }
-/* Placeholder for a drawn selfie pose: Blake's sleeve reaching to the camera, in his jacket colour. */
+/* Blake's sleeve reaching out of the frame to the camera he is holding, in his jacket colour. */
 function cameraArm(g,p){
  const w=p.a.art.width,h=p.a.art.height,probe=p.a.art.getContext('2d').getImageData(0,0,w,h).data,seen=new Map();
- for(let y=Math.round(h*.52);y<Math.round(h*.68);y++)for(let x=Math.round(w*.2);x<Math.round(w*.8);x++){const i=(y*w+x)*4;if(probe[i+3]<128||probe[i]+probe[i+1]+probe[i+2]<170)continue;const key=probe[i]+','+probe[i+1]+','+probe[i+2];seen.set(key,(seen.get(key)||0)+1)}
+ for(let y=Math.round(h*.5);y<Math.round(h*.56);y++)for(let x=Math.round(w*.2);x<Math.round(w*.8);x++){const i=(y*w+x)*4;if(probe[i+3]<128||probe[i]+probe[i+1]+probe[i+2]<170)continue;const key=probe[i]+','+probe[i+1]+','+probe[i+2];seen.set(key,(seen.get(key)||0)+1)}
  const colour='rgb('+([...seen].sort((a,b)=>b[1]-a[1])[0]?.[0]||'49,93,104')+')';
- /* Drawn at half size and doubled, so its pixels match the doubled sprites. */
- const [c,a]=canvas(W/2,H/2),x0=Math.round((p.x+p.w*.22)/2),y0=Math.round((p.y+p.h*.6)/2),x1=Math.max(2,x0-8),y1=Math.min(H/2-5,y0+9),steps=18;
- for(const [r,fillStyle] of [[3,'#1d1b26'],[2,colour]]){a.fillStyle=fillStyle;for(let i=0;i<=steps;i++){const t=i/steps,x=Math.round(x0+(x1-x0)*t),y=Math.round(y0+(y1-y0)*t);a.fillRect(x-r+1,y-r,r*2-2,r*2);a.fillRect(x-r,y-r+1,r*2,r*2-2)}}
+ /* Drawn at half size and doubled. From the shoulder to past the frame's corner. */
+ const [c,a]=canvas(W/2,H/2),x0=Math.round((p.x+p.w*.24)/2),y0=Math.min(H/2-10,Math.round((p.y+p.h*.55)/2)),x1=-4,y1=H/2+2,steps=40;
+ for(const [r,fillStyle] of [[6,'#1d1b26'],[5,colour]]){a.fillStyle=fillStyle;for(let i=0;i<=steps;i++){const t=i/steps,x=Math.round(x0+(x1-x0)*t),y=Math.round(y0+(y1-y0)*t);a.fillRect(x-r+1,y-r,r*2-2,r*2);a.fillRect(x-r,y-r+1,r*2,r*2-2)}}
  g.drawImage(c,0,0,W,H)
 }
 async function compose({scene,view={},mode,who=[],outfit={},pose='classic',object=null}){
@@ -177,7 +178,7 @@ async function compose({scene,view={},mode,who=[],outfit={},pose='classic',objec
   if(!p.a.waist&&p.y+p.h<=H){g.fillStyle='rgba(36,55,82,.22)';g.fillRect(p.x+3,p.y+p.h-2,Math.max(2,p.w-6),3)}
   g.drawImage(s,p.x,p.y);
   if(p.a.waist&&p.k===1){const y=p.y+p.h;fill(g,'#4d342d',p.x-6,y-1,p.w+12,3);fill(g,'#8b5a3c',p.x-6,y+2,p.w+12,9)}
-  if(mode==='selfie'&&p.a.id==='blake'&&!p.a.approvedSelfie)cameraArm(g,p)
+  if(mode==='selfie'&&p.a.id==='blake')cameraArm(g,p)
  }
  return bg
 }
