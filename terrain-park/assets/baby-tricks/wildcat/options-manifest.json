@@ -1,0 +1,132 @@
+{
+  "options/insulated_jacket": {
+    "png": "options/insulated_jacket.png",
+    "clear": null,
+    "pixels": 11006
+  },
+  "options/gift-hoodie": {
+    "png": "options/gift-hoodie.png",
+    "clear": null,
+    "pixels": 11006
+  },
+  "options/gift-hoodie-navy": {
+    "png": "options/gift-hoodie-navy.png",
+    "clear": null,
+    "pixels": 11006
+  },
+  "options/gift-hoodie-olive": {
+    "png": "options/gift-hoodie-olive.png",
+    "clear": null,
+    "pixels": 11006
+  },
+  "options/blackpants": {
+    "png": "options/blackpants.png",
+    "clear": null,
+    "pixels": 12566
+  },
+  "options/snow_pants": {
+    "png": "options/snow_pants.png",
+    "clear": null,
+    "pixels": 12566
+  },
+  "options/riding_gloves": {
+    "png": "options/riding_gloves.png",
+    "clear": null,
+    "pixels": 578
+  },
+  "options/snowboard_boots": {
+    "png": "options/snowboard_boots.png",
+    "clear": null,
+    "pixels": 796
+  },
+  "options/snowboard_bindings": {
+    "png": "options/snowboard_bindings.png",
+    "clear": null,
+    "pixels": 113
+  },
+  "options/all_mountain_snowboard": {
+    "png": "options/all_mountain_snowboard.png",
+    "clear": null,
+    "pixels": 5806
+  },
+  "options/splitboard": {
+    "png": "options/splitboard.png",
+    "clear": null,
+    "pixels": 5806
+  },
+  "options/jib_saw": {
+    "png": "options/jib_saw.png",
+    "clear": "options/jib_saw-clear.png",
+    "pixels": 6707
+  },
+  "options/board_burton_custom": {
+    "png": "options/board_burton_custom.png",
+    "clear": "options/board_burton_custom-clear.png",
+    "pixels": 6707
+  },
+  "options/board_burton_fish": {
+    "png": "options/board_burton_fish.png",
+    "clear": "options/board_burton_fish-clear.png",
+    "pixels": 6707
+  },
+  "options/board_capita_doa": {
+    "png": "options/board_capita_doa.png",
+    "clear": "options/board_capita_doa-clear.png",
+    "pixels": 6707
+  },
+  "options/board_fiction_swallow": {
+    "png": "options/board_fiction_swallow.png",
+    "clear": "options/board_fiction_swallow-clear.png",
+    "pixels": 6707
+  },
+  "options/board_jones_flagship": {
+    "png": "options/board_jones_flagship.png",
+    "clear": "options/board_jones_flagship-clear.png",
+    "pixels": 6707
+  },
+  "options/board_skate_banana": {
+    "png": "options/board_skate_banana.png",
+    "clear": "options/board_skate_banana-clear.png",
+    "pixels": 6707
+  },
+  "head/none-goggles": {
+    "png": "head/none-goggles.png",
+    "clear": null,
+    "pixels": 1252
+  },
+  "head/none-ski_goggles": {
+    "png": "head/none-ski_goggles.png",
+    "clear": null,
+    "pixels": 1252
+  },
+  "head/helmet-none": {
+    "png": "head/helmet-none.png",
+    "clear": null,
+    "pixels": 7974
+  },
+  "head/helmet-goggles": {
+    "png": "head/helmet-goggles.png",
+    "clear": null,
+    "pixels": 8610
+  },
+  "head/helmet-ski_goggles": {
+    "png": "head/helmet-ski_goggles.png",
+    "clear": null,
+    "pixels": 8610
+  },
+  "head/ski_helmet-none": {
+    "png": "head/ski_helmet-none.png",
+    "clear": null,
+    "pixels": 8539
+  },
+  "head/ski_helmet-goggles": {
+    "png": "head/ski_helmet-goggles.png",
+    "clear": null,
+    "pixels": 8972
+  },
+  "head/ski_helmet-ski_goggles": {
+    "png": "head/ski_helmet-ski_goggles.png",
+    "clear": null,
+    "pixels": 8972
+  }
+}
