@@ -15,7 +15,7 @@ function boot(path='index.html',search='',fail=null){
 
 
 let blocked=false;const p=boot('index.html','',k=>blocked&&k==='sundance-v10-progress'),r=p.run;
-r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;wornPass='pass';equipped.board=true;equipped.bindings=true;equipped.boots=true;equipped.jacket=true;equipped.blackpants=true;saveGear();bookState=2;kidsCheck=2;rjState=2;ollieChecked=true;foundItems.aubinIdReturned=true;foundItems.kidsSentOff=true;foundItems.ollieCalebHandoff=true;foundItems.aubinCardsGift=true;foundItems.aubinGinWon=true;foundItems.aubinOwlVisit=true;foundItems.aubinWalkAt=playSeconds;playSeconds+=100;enter('owlInterior',135,110);close();saveProgress()");
+r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;wornPass='pass';equipped.board=true;equipped.bindings=true;equipped.boots=true;equipped.jacket=true;equipped.blackpants=true;saveGear();bookState=2;kidsCheck=2;rjState=2;ollieChecked=true;foundItems.aubinIdReturned=true;foundItems.kidsSentOff=true;foundItems.ollieCalebHandoff=true;foundItems.aubinCardsGift=true;foundItems.aubinGinWon=true;foundItems.aubinOwlVisit=true;foundItems.aubinWalkAt=playSeconds;playSeconds+=100;enter('cafe',104,150);close();saveProgress()");
 blocked=true;assert.equal(r("crewJoin('aubin')"),false);assert.equal(r("crewIds().includes('aubin')"),false);
 blocked=false;r("close();crewJoin('aubin');close()");assert.ok(r("crewIds().includes('aubin')"));
 blocked=true;assert.equal(r("crewLeave('aubin')"),false);assert.ok(r("crewIds().includes('aubin')"));blocked=false;r("close()");
@@ -41,6 +41,6 @@ r("mountainDisembark('raySummit');close();launchDownhill('','stampede',null,true
 assert.ok(r("!!downhillSession"));
 r("let messages=[];downhillSession.frame.contentWindow={postMessage:m=>messages.push(m)};handleDownhillMessage({source:downhillSession.frame.contentWindow,origin:location.origin,data:{type:'sundance-run-ready'}})");
 assert.equal(r("messages.find(m=>m.type==='sundance-run-init').crew.filter(id=>id==='aubin').length"),1);
-r("leaveDownhill();close();crewLeave('aubin');close();enter('owlInterior',135,110)");
+r("leaveDownhill();close();crewLeave('aubin');close();enter('cafe',104,150)");
 assert.equal(r("crewIds().includes('aubin')"),false);assert.equal(r("aubinEntities(entities).filter(e=>e.type==='aubin').length"),1);
 console.log('PASS invite/dismiss save failure, sharing, photo, clinic exclusion, lift and real run init / return');

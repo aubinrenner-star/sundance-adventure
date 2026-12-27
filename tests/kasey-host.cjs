@@ -44,7 +44,7 @@ failProgress=true;score(12);assert.equal(suns(),s0+1);assert.equal(r('foundItems
 p.msg('handleRJMessage',snake,{type:'sundance-rj-complete',session,outcome:'rescued',catches:0});assert.ok(r('kaseyQuest.kids==="escort"&&!rjSession&&!downhillSession.paused'));assert.ok(events.some(o=>o.m.type==='sundance-kasey-joined'));
 r("bankDownhill({routeId:downhillSession.route.id,score:20,coins:0,sunEligible:false,stats:{terminalId:'rays-run',visited:['grizzly-bowl-after-junction','rays-run']}});leaveDownhill();close();enter('schoolApproach',240,180);saveLocation()");assert.equal(r('kaseyFollowers().length'),4);
 p=boot();r=p.run;assert.equal(r('kaseyQuest.kids'),'escort');r("enter('schoolApproach',240,180);close();kaseyFollowers();kaseyIntercept({type:'dani',name:'Dani'})");click('Are these yours?');first();assert.equal(r('kaseyQuest.kids'),'done');assert.equal(r('kaseyFollowers().length'),0);
-r("enter('flatheadLower',153,146);close();kaseyTalk()");first();assert.equal(r('kaseyQuest.stage'),2);assert.equal(r("downhillProgress.learned.filter(x=>x==='front180').length"),1);assert.equal(r('kaseyReward()'),false);
+r("enter('flatheadLower',153,146);close();kaseyTalk()");first();assert.equal(r('kaseyQuest.stage'),2);assert.equal(r("downhillProgress.learned.filter(x=>x==='cattrackflap').length"),1);assert.equal(r('kaseyReward()'),false);
 // Grizzly Bowl after the drop-off: the game plays again, the run continues, and nobody needs returning twice.
 for(const outcome of ['rescued','quit']){
  r("downhillSession=null;hasPass=true;wornPass='pass';close();enter('redsSummit',200,120);health=5;launchDownhill('','grizzly-bowl',null,true);beginDownhillGear(downhillSession)");frame=frames.at(-1);runId=r('downhillSession.id');
@@ -54,7 +54,7 @@ for(const outcome of ['rescued','quit']){
  assert.equal(r('screen'),'downhill','run continues');assert.ok(r('!rjSession&&!downhillSession.paused'));assert.equal(r('JSON.stringify([kaseyQuest,coins])'),before);assert.equal(events.filter(o=>o.m.type==='sundance-kasey-joined').length,joined);assert.equal(r('kaseyFollowers().length'),0);
  p.msg('handleDownhillMessage',frame,{type:'sundance-kasey-kids',runId,segmentId:'grizzly-bowl-after-junction'});assert.equal(r('screen'),'downhill','once per run');r('leaveDownhill();close();downhillSession=null');
 }
-p=boot();r=p.run;assert.equal(r('kaseyQuest.stage'),2);assert.equal(r("downhillProgress.learned.filter(x=>x==='front180').length"),1);
+p=boot();r=p.run;assert.equal(r('kaseyQuest.stage'),2);assert.equal(r("downhillProgress.learned.filter(x=>x==='cattrackflap').length"),1);
 console.log('PASS full host Kasey: original encounter + Targhee, outfit, store, Bearclaw cash/coffee rollback, valid Wonderboy finish rollback, authenticated Grizzly game handshake and score rejection, escort/reload/drop-off, one-time trick and persistence.');
 // Blake leads the class upright on his own board or skis; he never lies on his side.
 assert.ok(!/g\.rotate\(/.test(fs.readFileSync('dist/ski-utah/game.js','utf8')),'Blake stays upright in Ski Utah');

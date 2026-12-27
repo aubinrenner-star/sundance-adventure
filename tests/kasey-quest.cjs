@@ -5,6 +5,7 @@ const notices=[],said=[],sent=[];
 const c={console,JSON,Date,Number,Object,Array,Set,Math,
  screen:'world',area:'flatheadLower',outside:['schoolApproach','landmarks'],isMountainHub:()=>c.area==='flatheadLower',valid:()=>true,cursor:0,saves:true,health:5,previousKey:'',rjSession:null,downhillSession:null,
  player:{x:300,y:200,facing:'d'},scenes:{},downhillProgress:{learned:['ollie'],slots:['ollie',null,null,null]},
+ foundItems:{},purchased:{},basis:{},sold:{},firstAidCharges:0,FIRST_AID_CHARGES:3,FIRST_AID_ID:'first-aid-kit',normalizeDownhillSlots:()=>{const p=c.downhillProgress;if(c.kaseyQuest.stage===2&&c.foundItems.kaseyGifts&&!p.learned.includes('cattrackflap')){p.learned.push('cattrackflap');p.slots[p.slots.indexOf(null)]='cattrackflap'}},
  overlay:{classList:{add(){},remove(){}}},
  saveProgress:()=>c.saves,queueNotice:(t,d)=>notices.push(t+' | '+d),ding:()=>{},clear:()=>{},render:()=>{},
  close:()=>{c.screen='world';c.next=c.cancel=null},sendRun:m=>sent.push(m),resumeRJRun:d=>{d.paused=false;c.screen='downhill'},
@@ -61,13 +62,14 @@ for(const who of ['kelly','dani']){
 }
 assert.strictEqual(count('Return to Kasey with your findings'),2);
 
-// Reports resume where they stopped; the 180 is taught exactly once.
+// Reports resume where they stopped; the Cat Track Flap is taught exactly once.
 c.saves=false;run('kaseyTalk()');c.saves=true;c.screen='world';
 run('kaseyTalk()');finish();
 assert.strictEqual(q().stage,2);
-assert.strictEqual(c.downhillProgress.learned.filter(x=>x==='front180').length,1);
-assert.strictEqual(c.downhillProgress.slots.filter(x=>x==='front180').length,1);
-assert.strictEqual(count('Quest Completed'),1);assert.strictEqual(count('New Trick: Frontside 180'),1);
+assert.strictEqual(c.downhillProgress.learned.filter(x=>x==='cattrackflap').length,1);assert(!c.downhillProgress.learned.includes('front180'),'Dani keeps the Frontside 180');
+assert.strictEqual(c.firstAidCharges,3);assert(c.purchased['gift-camera']);
+assert.strictEqual(c.downhillProgress.slots.filter(x=>x==='cattrackflap').length,1);
+assert.strictEqual(count('Quest Completed'),1);assert.strictEqual(count('New Trick: Cat Track Flap'),1);
 assert.strictEqual(run('kaseyReward()'),false);assert.strictEqual(run('kaseyQuestRows()[0].status'),'Completed');
 
 // Old and damaged saves load safely.

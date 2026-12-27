@@ -1,3 +1,9 @@
+## Build 347 — characters (branch character-quest-fixes, for review)
+- Kasey is sweet and funny. Her checklist shows the four rumor questions. She gives a First Aid Kit, a Polaroid camera and the secret Cat Track Flap, once, without doubling what Blake owns. Dani keeps Frontside 180; earned tricks stay in old saves.
+- Aubin stays at Creekside: no Owl Bar scene. RJ and Ollie stay with her once they are safe, and are no longer sent to Caleb. Older saves are moved home on load. She has more to say, and still rides along after her quests.
+- Rob names the top of Ray's for the race and does coffee math. The Ski Utah kids answer "Berkley." Ollie's goodbye matches where she goes. Yurt Mom asks about gloves only when Blake is wearing some.
+- Details, test results and open choices: docs/BUILD-347-CHARACTERS.md.
+
 ## Build 346 — controls (branch controls-fixes, for review)
 - One trick picker everywhere: each arrow holds one learned trick, can be swapped, and does exactly that in the air on regular runs, Terrain Park and Pipeline. Tricks a feature cannot take stay listed in gray. Terrain Park uses A for the basic Slide without replacing a direction. The fourth row no longer falls off the Pipeline or Terrain Park panel.
 - Trail forks: ← takes the top trail and → the bottom one at once (↓ the middle of three). No countdown, default or confirmation. Steering held into a fork chooses nothing. A trail with only one way on rides straight through.

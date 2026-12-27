@@ -23,7 +23,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  c.ims={[atlasPath]:atlas};vm.runInContext('Object.assign(followerSideArt,ims)',c);
  function setArea(area){sandbox.area=area;vm.runInContext('followerMotion.clear();followerMotionArea=null',c)}
  function pose(id,x,t,y=100){return c.followerPose({motionId:id,x,y},t)}
- assert.equal(c.followerActorId({type:'crew',who:'rob'}),'rob');assert.equal(c.followerActorId({type:'cam'}),'cam');assert.equal(c.followerActorId({type:'rj-farewell',leaving:true}),'rj');assert.equal(c.followerActorId({type:'rj-mom'}),null);assert.equal(c.followerActorId({type:'kelly'}),null);assert.equal(c.followerActorId({type:'aubin'}),'aubin');
+ assert.equal(c.followerActorId({type:'crew',who:'rob'}),'rob');assert.equal(c.followerActorId({type:'cam'}),'cam');assert.equal(c.followerActorId({type:'rj-farewell',leaving:true}),'rj');assert.equal(c.followerActorId({type:'rj-mom'}),null);assert.equal(c.followerActorId({type:'kelly'}),null);assert.equal(c.followerActorId({type:'aubin'}),null,'Aubin sits at Creekside unless she is riding');
  let i=0;
  for(const id of Object.keys(map).filter(x=>x!=='caleb-ski')){
   setArea('schoolApproach');let p=pose(id,40,0);assert.equal(p.frame,0);assert.equal(p.mode,'stand');

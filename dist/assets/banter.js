@@ -35,7 +35,7 @@ const BANTER_LINES={
   'What’ll it be?',
   'You work here and you keep ending up at my window.'],
  yurt:[
-  'Gloves. Are they dry?',
+  {id:'yurt-0',say:'Gloves. Are they dry?',when:()=>banterWears('gloves')},
   'Have you eaten anything that wasn’t ramen?',
   {id:'yurt-hurt',say:'Sit down a second. You’re walking funny.',when:banterHurt},
   {id:'yurt-reds',say:'Red pants look good. Keep them that way.',when:()=>banterWears('pants')}],
@@ -112,6 +112,7 @@ const BANTER_CHATS={
   {id:'caleb-dnd',lines:['Caleb: Dude, imagine rolling so bad.','Caleb: Your wizard sets the inn on fire.'],choices:[{label:'On purpose?',reply:['Caleb: He says no. The dice say no. I have doubts.']},{label:'Rough.',reply:['Caleb: Guess we live in the woods now. Come ride.']}]},
   {id:'caleb-crew',lines:['Caleb: Who else is around? We should get everybody.'],choices:[{label:'Good idea.',reply:['Caleb: Right? Better with a crew.']},{label:'Just us today.',reply:['Caleb: That works too, man.']}]}],
  rob:[
+  {id:'rob-coffee-math',lines:['Rob: Okay, coffee math. One coffee is one run.','Rob: I’ve had four coffees and zero runs, dude.'],first:true,once:true,choices:[{label:'So you owe four.',reply:['Rob: No, dude. I’m four runs ahead.']},{label:'That’s not math.',reply:['Rob: Carry the espresso, Blake.']}]},
   {id:'rob-breakfast',lines:['Rob: Dude. Did you have second breakfast?'],choices:[{label:'Is that a thing?',reply:['Rob: Is that a thing. Who raised you?']},{label:'Coffee and ramen.',reply:['Rob: That’s elevenses at best.']}]},
   {id:'rob-drink',lines:['Rob: I’m working on a new drink, dude.','Rob: It’s called The Balrog. It’s mostly cinnamon.'],choices:[{label:'Sounds rough.',reply:['Rob: You shall not pass on it. Not allowed.']},{label:'After the lifts close.',reply:['Rob: Responsible. Very Samwise of you.']}]},
   {id:'rob-simply',lines:['Rob: One does not simply ride one run, dude.'],choices:[{label:'One does not.',reply:['Rob: Knew I liked you.']},{label:'Watch me.',reply:['Rob: Bold words from a hobbit.']}]}],

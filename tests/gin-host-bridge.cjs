@@ -39,13 +39,9 @@ assert.equal(run('responses[0].label'),'Return her ID');
 run('select();select()');deny('select()');assert.ok(run("foundItems['aubin-id'] && !foundItems.aubinIdReturned"));
 run('close();select()');choose('Return her ID');run('select();select()');
 assert.ok(run("!foundItems['aubin-id'] && foundItems.aubinIdReturned && foundItems.aubinIdQuest"));
-run("close();kidsCheck=2;rjState=2;ollieChecked=true;foundItems.kidsSentOff=true;foundItems.ollieCalebHandoff=true;saveProgress();aubinInvite()");deny('select()');assert.ok(run("area==='cafe' && !foundItems.aubinOwlVisit"));
-resume();run('select()');choose('Go to Owl Bar');choose('Let’s go!');choose('Later');
-assert.equal(run('area'),'cafe');assert.ok(run('foundItems.aubinOwlVisit'));run("close();enter('owlInterior',150,124);playSeconds+=999;saveProgress();saveLocation()");assert.ok(!run('foundItems.aubinOwlCheers'));
-console.log('PASS failed ID return and invitation, recovered trip from cafe, deferred drink');
-resume();assert.equal(run('area'),'owlInterior');assert.equal(run('nearest()?.type'),'aubin');
-run('select()');choose('Have a drink');assert.ok(run('foundItems.aubinOwlCheers'));
-run("drinkAnimationPhase(5000);close();select()");
+run("close();kidsCheck=2;rjState=2;ollieChecked=true;saveProgress();aubinInvite();select()");assert.match(run("dialogue.join(' ')"),/Gin Rummy/);run('close()');assert.equal(run('area'),'cafe');
+console.log('PASS failed ID return and the Creekside invitation');
+resume();run("enter('cafe',104,151);close();select()");
 assert.equal(run('responses[0].label'),'Give playing cards');
 deny('select()');assert.ok(run("purchased['gift-playing-cards'] && !foundItems.aubinCardsGift"));
 resume();run('select()');choose('Give playing cards');choose('Later');
@@ -74,8 +70,8 @@ function connect(){
  }
  return {frame,child,press};
 }
-// Build 225: once Aubin has gone to the Owl Bar she is no longer duplicated at Creekside.
-for(const room of ['owlInterior','owlInterior']){
+// Aubin plays at Creekside only.
+for(const room of ['cafe','cafe']){
  const {frame,child,press}=connect();
  assert.equal(run('area'),room);
  assert.equal(child.run('phase'),'ai');
@@ -88,7 +84,7 @@ for(const room of ['owlInterior','owlInterior']){
  assert.ok(run("ginSession===null && screen==='world' && coins===0 && foundItems.aubinCardsGift && !purchased['gift-playing-cards']"));
  resume();
  assert.ok(run('foundItems.aubinCardsGift && coins===0'));
- if(room==='owlInterior')run("player.x=150;player.y=124");
+ run("player.x=104;player.y=151");
  run('select()');choose('Play Gin Rummy');
  sendToParent(frame,'sundance-gin-exit');
  assert.equal(run('screen'),'gin-rummy','old iframe must not close a fresh match');
@@ -97,6 +93,6 @@ for(const room of ['owlInterior','owlInterior']){
  repeat.press('m');
  assert.ok(repeat.frame.removed);
  assert.equal(run('screen'),'world');
- if(room==='owlInterior'){run('select()');choose('Play Gin Rummy')}
+ {run('select()');choose('Play Gin Rummy')}
  console.log('PASS',room,'extra A, opponent response, deliberate exit, reload, gift retention, stale frame and MENU');
 }

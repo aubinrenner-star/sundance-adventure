@@ -14,16 +14,15 @@ for(const state of [0,1]){
  r("close();bookState="+state+";foundItems.book=false;foundItems['aubin-id']=true;purchased['gift-playing-cards']=true;enter('cafe',104,137);aubinTalk()");
  assert.ok(!r("responses.some(x=>/ID|Owl Bar|cards|Gin/.test(x.label))"),'only the book conversation');
  r("close();returnAubinId();giveAubinCards();aubinInvite()");
- assert.ok(r("foundItems['aubin-id']&&!foundItems.aubinIdReturned&&purchased['gift-playing-cards']&&!foundItems.aubinCardsGift&&!foundItems.aubinOwlVisit"));
+ assert.ok(r("foundItems['aubin-id']&&!foundItems.aubinIdReturned&&purchased['gift-playing-cards']&&!foundItems.aubinCardsGift"));
  r("foundItems.aubinCardsGift=true");assert.equal(r("startGin()"),false);r("delete foundItems.aubinCardsGift");
 }
 // An older save that returned the ID first still gets asked for the book.
-r("close();bookState=0;delete foundItems['aubin-id'];foundItems.aubinIdReturned=true;foundItems.aubinOwlVisit=true;enter('cafe',104,137)");
-assert.equal(r("aubinHasDeparted()"),false);
+r("close();bookState=0;delete foundItems['aubin-id'];foundItems.aubinIdReturned=true;enter('cafe',104,137)");
 assert.equal(r("aubinEntities(entities).filter(x=>x.type==='aubin').length"),1);
 r("aubinTalk()");assert.ok(!r("responses.some(x=>/Owl Bar/.test(x.label))"));
 // Once the book is done the lost ID and the cards work as before.
-r("close();delete foundItems.aubinIdReturned;delete foundItems.aubinOwlVisit;bookState=2;foundItems['aubin-id']=true;enter('cafe',104,137);aubinTalk()");
+r("close();delete foundItems.aubinIdReturned;bookState=2;foundItems['aubin-id']=true;enter('cafe',104,137);aubinTalk()");
 assert.equal(r("responses[0].label"),'Return her ID');
 assert.ok(r("responses.some(x=>x.label==='Give playing cards')"));
 r("close();enter('giftInterior',119,111);delete foundItems['aubin-id']");

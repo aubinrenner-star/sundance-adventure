@@ -55,12 +55,7 @@ for(const id of ['beer','owl_red','owl_tequila_sunrise','owl_gin_tonic','owl_tom
   assert.ok(urls.some(k=>k.endsWith('/drink-'+id+'-'+(raised?'up':'down')+'.png')),id+' prop');
  }
 }
-r("close();enter('owlInterior',150,128);foundItems.aubinOwlVisit=true;delete foundItems.aubinOwlCheers;coins=11;baileysUntil=0;owlDrinkWindowUntil=Date.now()+1000");
-failProgress=true;r('aubinCheers()');failProgress=false;
-assert.equal(r('foundItems.aubinOwlCheers'),undefined);assert.equal(r('baileysUntil'),0);assert.equal(r('coins'),11);assert.equal(r('drinkAnimation'),null);
-r('aubinCheers()');assert.equal(r('foundItems.aubinOwlCheers'),true);assert.equal(r('woozy()'),true);assert.equal(r('drinkAnimation.kind'),'beer');assert.equal(r('food.beer'),undefined);assert.equal(r('coins'),11);
-const beforeToast=r('baileysUntil');r('close();aubinCheers()');assert.equal(r('baileysUntil'),beforeToast);assert.equal(r('drinkAnimation'),null);
-console.log('PASS all five approved drinks and two legacy drinks animate with distinct props; Aubin toast consumes in place, persists only after safe save, and never duplicates');
+console.log('PASS all five approved drinks and two legacy drinks animate with distinct props');
 
 r("close();enter('deliInterior',128,150);health=3;food.deli_coffee=3;player.facing='r';snackOffer(inventory().find(i=>i.id==='deli_coffee'));select()");
 assert.equal(r('drinkAnimation.kind'),'deli_coffee');assert.equal(r('food.deli_coffee'),2);assert.equal(r('health'),4);

@@ -3,7 +3,8 @@
 Code: `dist/assets/kasey-quest.js`. Test: `tests/kasey-quest.cjs`. Reconciled into Build 220 candidate after Batch D. Host and measured paging, actual four-catch Snake, save rollback, and escort tests pass. Physical iPhone remains unverified.
 
 - Giver: Kasey, bottom of Flathead.
-- Reward: Frontside 180 (the existing `front180` trick), taught once. No coins.
+- Reward since Build 347: First Aid Kit and Polaroid camera (each only if Blake has none) and the secret Cat Track Flap, once. No coins. Dani teaches the Frontside 180. A finished older save keeps its 180 and gets the thank-you on the next visit.
+- Dialogue below marked as script is the original draft; Build 347 made Kasey's lines sweeter. The current lines are in the code.
 
 ## Investigations (any order)
 
