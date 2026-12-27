@@ -102,6 +102,25 @@ const SundanceSprites = (() => {
    g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(x*2)/2,Math.round(y*2)/2);if(facing==='l')g.scale(-1,1);
    g.drawImage(c,-36*size/64,-63*size/64,72*size/64,72*size/64);g.restore();return true
  }
+ // Approved 4-direction locomotion sheet; UV map points into the actual registered gear layers.
+ const unifiedAtlas=load('assets/characters/walk/blake-unified-chestnut.png'),unifiedUV=load('assets/characters/walk/blake-unified-uv.png'),unifiedCache=new Map(),unifiedHead=[[[4,4],[4,4],[4,3],[4,4],[4,4],[4,3],[4,4],[4,4],[4,2],[4,3],[4,4],[4,2],[4,3]],[[4,4],[4,4],[4,3],[4,4],[4,4],[4,3],[4,4],[4,4],[4,2],[4,3],[4,4],[4,2],[4,3]],[[4,4],[4,4],[4,3],[4,4],[4,4],[4,3],[4,4],[6,4],[6,2],[6,3],[6,4],[6,2],[6,3]],[[4,4],[4,4],[4,3],[4,4],[4,4],[4,3],[4,4],[2,4],[2,2],[2,3],[2,4],[2,2],[2,3]]];
+ function unifiedWalk(g,eq,x,y,elapsed,boost,facing,size=32){
+  const row={d:0,u:1,r:2,l:3}[facing];if(row===undefined||!ready(unifiedAtlas)||!ready(unifiedUV))return false;
+  const key=['s-idle','n-idle','e-idle','w-idle'][row],rect=poses[key].rect,walk=visible(key,eq),piece=s=>walk.find(n=>layerRules[n]?.slot===s),gear=['torso','legs','boots','hands'].map(piece),head=piece('helmet'),eyes=piece('goggles');
+  if(gear.some(n=>!n)||walk.some(n=>!ready(layers[n])))return false;
+  const col=elapsed>0?(boost?7+Math.floor(elapsed*16)%6:1+Math.floor(elapsed*10)%6):0,variant=globalThis.SundanceRentals?.lookKey()||'',sig=[row,col,...walk,variant].join('|');let c=unifiedCache.get(sig);
+  if(!c){
+   c=document.createElement('canvas');c.width=c.height=72;const q=c.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(unifiedAtlas,col*72,row*72,72,72,0,0,72,72);
+   const scratch=document.createElement('canvas');scratch.width=scratch.height=72;const z=scratch.getContext('2d');z.imageSmoothingEnabled=false;z.drawImage(unifiedUV,col*72,row*72,72,72,0,0,72,72);const map=z.getImageData(0,0,72,72).data;
+   const paint=n=>globalThis.SundanceRentals?.paint(Object.keys(names).find(id=>names[id]===n),layers[n])||layers[n];
+   const ordinary=['ski-swap-jacket','staff-issued-reds','rental-retirees','lost-and-founds-gloves'];
+   const samples=gear.map((n,i)=>{if(n===ordinary[i]&&!variant)return null;z.clearRect(0,0,72,72);z.drawImage(paint(n),...rect,0,0,64,64);return z.getImageData(0,0,64,64).data});
+   const pix=q.getImageData(0,0,72,72),d=pix.data;for(let i=0;i<d.length;i+=4){if(!map[i+3])continue;const sample=samples[map[i+2]-1];if(!sample)continue;const at=(map[i+1]*64+map[i])*4;if(sample[at+3]!==255)return false;d[i]=sample[at];d[i+1]=sample[at+1];d[i+2]=sample[at+2]}
+   q.putImageData(pix,0,0);const [hx,hy]=unifiedHead[row][col];for(const n of [head,eyes])if(n)q.drawImage(paint(n),...rect,hx,hy,64,64);
+   if(unifiedCache.size>=192)unifiedCache.delete(unifiedCache.keys().next().value);unifiedCache.set(sig,c)
+  }
+  g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(x-36*size/64),Math.round(y-61*size/64),72*size/64,72*size/64);return true
+ }
  function sideWalk(g,eq,x,y,step,facing,size=32){return crewMotion(g,eq,x,y,step===1?1:step===2?2:0,facing,size,false)}
  function kick(g,eq,x,y,elapsed,facing,size=32){
    if(!['l','r'].includes(facing))return false;
@@ -123,5 +142,5 @@ const SundanceSprites = (() => {
  }
  function npc(g,name,x,y,w,h){const c=npcCell(name,w*2,h*2);if(!c)return false;g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(x),Math.round(y),w,h);return true}
  function student(g,sport,n,motion,x,y,size=32){const im=students[sport+'-student-'+n+'-'+motion];if(!ready(im)||im.naturalWidth!==64||im.naturalHeight!==64)return false;g.imageSmoothingEnabled=false;g.drawImage(im,Math.round(x-size/2),Math.round(y-55*size/64),size,size);return true}
- return {blake,kick,ski,sideWalk,npc,student,composite,npcCell,visible,names,poses,npcBounds,layerRules,slotOrder,ready:()=>[...Object.values(layers),...Object.values(students),...Object.values(npcs)].every(ready)};
+ return {blake,kick,ski,sideWalk,unifiedWalk,npc,student,composite,npcCell,visible,names,poses,npcBounds,layerRules,slotOrder,ready:()=>[...Object.values(layers),...Object.values(students),...Object.values(npcs)].every(ready)};
 })();

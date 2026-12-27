@@ -1,10 +1,18 @@
-## Build 350 — family art, camera, speed tuck and mountain interaction fixes (review candidate)
+## Build 351 — Baby Park, unified walking and Frontside 180 (review candidate)
+- Add Baby Park off Rollers, an optional Aubin outing after the existing kids-safety and ID/book prerequisites; Gin Rummy is not required. The normal route remains available.
+- Baby Park has automatic big-air kickers, B acceleration and timed landings. Aubin demonstrates Quad Cork 1800 Grab and Laid-out Wildcat; clean lesson landings unlock both once. No mandatory finale gate, coins or health farming.
+- The owner-approved goofy rear riding pose uses right-foot-forward stance and angled downhill board. Grabs are airborne-only; approach and landing use normal glide. Eligible Terrain Park and Pipeline rear followers share the same art.
+- Blake's equipment-aware four-direction idle/walk/B-run sprite set uses the approved chestnut hair, actual apparel, helmet/goggle and rental layers. Ski, snowboard push, scoop and existing mounted motion remain unchanged.
+- Dani teaches Frontside 180 (not Nollie), using the approved native animation. Blake's Frontside 180 rotates through real profile and rear poses while airborne in downhill, Pipeline, Terrain Park and Baby Park. Existing controls, score, landing window and save migration remain unchanged.
+- New assets are precached, the published standalone prototype remains separate, and the public recording restrictions remain unchanged.
+
+## Build 350 — family art, camera, speed tuck and mountain interaction fixes
 - Selfies now use crisp camera-facing close-ups with a gear-matched sleeve reaching toward the lens and no camera in the image. Selfie selection supports everyone nearby, checked subsets, individual or solo. Use approved new family fronts; original saved images stay unchanged.
 - Dense groups of 13–15 get extra rear-row clearance. Existing saved photos remain untouched.
 - Grounded B boost in the Terrain Park uses the approved snowboard crouch and the actual outfit compositor. Existing airborne tricks, landing, slide, hop and wipeout priority are preserved; centered skiers use the approved straight-rear glide and B tuck with actual equipment, preserving ¾ steering and tricks.
 - Replaced dynamic family art for walking, riding, lifts and camera with cohesive approved designs; retained original Dottie sled, special quest poses and static finale Polaroids. Aubin’s snowboard is adult-sized.
 - Mandan group companions wait and reunite without ending active quests, Cam can choose to hike, safe cancellations return appropriately, and legacy Boot Hill sign locations migrate. Cam rides beside Blake in the chase; Brett’s true opaque height is scaled; Jake’s original asphalt and lane markings remain byte-exact outside the legal 32px dirty-snow crossing, which still slows movement.
-- Carve Runner requires deliberate visible turn cues, rejects late rescue, and supports actual cliff falls; Kelsie race/replay preserved.
+- Carve Runner requires deliberate visible turn cues, rejects late rescue, supports actual cliff falls, and uses B speed tuck. Kelsie invites Blake to an endless Loose Boot coin race, teaches Tripod only after he beats her score, and moves to the locker yurt; older earned tricks remain. Both ticket booths offer an optional free trail-map brochure. Aubin Gin Rummy remains optional.
 - Approved family faces clean up Ollie’s blue glasses and Dottie’s eyes/smile without changing silhouettes; preserve existing quest and finale art.
 - Precaches new pose assets and includes focused regression tests. Baby Park story/trick integration remains separate and is not part of this release.
 

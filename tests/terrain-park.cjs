@@ -107,7 +107,7 @@ run("s.run.x=80;takeIpod(IPOD_Y.green-1)");assert.equal(run('ipodOut'),false);
 run("takeIpod(IPOD_Y.green-1)");assert.equal(run('ipodOut'),false);
 console.log('PASS park iPod one pickup through center crossing, not by merely reaching halfway.');
 
-run("initCrewRiders(['cam','rob','tom','aubin','ollie','rj']);for(const im of Object.values(crewRiderArt))im.naturalHeight=36;P.chooseLine(s,0);P.prepare(s);P.start(s)");draw=[];run('drawCrewPark(s.run,s.run.y)');assert.equal(draw.filter(x=>x?.includes('../assets/')).length,6);assert.ok(draw.some(x=>x?.endsWith('aubin-ride.png')));assert.ok(draw.some(x=>x?.endsWith('rj-ride.png')));assert.ok(draw.some(x=>x?.endsWith('finale/ollie-ride.png')));console.log('PASS terrain park crew rendering');
+run("initCrewRiders(['cam','rob','tom','aubin','ollie','rj']);for(const im of Object.values(crewRiderArt))im.naturalHeight=36;P.chooseLine(s,0);P.prepare(s);P.start(s)");draw=[];run('drawCrewPark(s.run,s.run.y)');assert.equal(draw.filter(x=>x?.includes('../assets/')).length,6);assert.ok(draw.some(x=>x?.endsWith('aubin-rear-glide.png')));assert.ok(draw.some(x=>x?.endsWith('rj-ride.png')));assert.ok(draw.some(x=>x?.endsWith('finale/ollie-ride.png')));console.log('PASS terrain park crew rendering');
 
 run('P.chooseLine(s,0);P.prepare(s);s.slots=s.available.slice(0,P.slotCount(s)).map(x=>x.id);P.start(s);document.hidden=true');
 events.visibilitychange();assert.equal(run('s.mode'),'menu');assert.equal(run('s.resumeMode'),'ride');
@@ -144,3 +144,5 @@ run(`s.ski=true;s.run.move=null;s.run.flash=0;s.run.vx=0;s.held.clear();drawPark
 run(`s.held.add('b');drawParkSkier(s.run,80,110)`);assert.ok(draw.at(-1).includes('rear-ski-straight-crouch.png'));
 run(`s.run.vx=14;drawParkSkier(s.run,80,110)`);assert.equal(skiCalls.at(-1),'rear-ski-glide');
 run(`s.run.vx=0;s.run.takeoffArmed=true;s.run.move={ski:true,id:'ski360'};drawParkSkier(s.run,80,110)`);assert.equal(skiCalls.at(-1),'air');console.log('PASS straight rear skiing and held-B tuck, steering fallback and air priority');
+const fs180Calls=[];c.SundanceFrontside180={draw:(_g,o)=>{fs180Calls.push(o);return true}};
+run('P.chooseLine(s,0);P.prepare(s);s.slots=["front180","ollie","nosepress","tailpress"];P.start(s);s.ski=false;s.run.feature=P.LINES[0].features.find(f=>f.type==="jump");s.run.move=P.TRICKS.find(m=>m.id==="front180");s.mode="land";s.run.stage=P.landingWindow(s).duration*(P.JUMP_LIP+.1);drawRear();drawTop()');assert.deepEqual(fs180Calls.map(o=>o.view),['rear','profile']);const fs180Before=fs180Calls.length;run('s.mode="ride";s.run.move=null;drawRear();drawTop()');assert.equal(fs180Calls.length,fs180Before);console.log('PASS actual Park Frontside180 rear/profile native dispatch and ordinary grounded view retained');

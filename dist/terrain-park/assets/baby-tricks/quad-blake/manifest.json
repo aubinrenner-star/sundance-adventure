@@ -1,0 +1,101 @@
+{
+  "previewOnly": true,
+  "cell": [
+    96,
+    96
+  ],
+  "atlas": [
+    768,
+    576
+  ],
+  "frames": 48,
+  "frameMs": 33,
+  "pivot": [
+    48,
+    47
+  ],
+  "views": [
+    "three-quarter",
+    "rear"
+  ],
+  "order": [
+    "board",
+    "pants",
+    "boots",
+    "bindings",
+    "far-sleeve",
+    "far-glove",
+    "jacket",
+    "body",
+    "helmet",
+    "goggles",
+    "near-sleeve",
+    "near-glove"
+  ],
+  "slotAliases": {
+    "far-sleeve": "jacket",
+    "near-sleeve": "jacket",
+    "far-glove": "gloves",
+    "near-glove": "gloves"
+  },
+  "options": {
+    "jacket": {
+      "jacket": "default-jacket",
+      "insulated_jacket": "option-insulated-jacket",
+      "gift-hoodie": "option-gift-hoodie",
+      "gift-hoodie-navy": "option-gift-hoodie-navy",
+      "gift-hoodie-olive": "option-gift-hoodie-olive"
+    },
+    "pants": {
+      "pants": "default-pants",
+      "blackpants": "option-blackpants",
+      "snow_pants": "option-snow-pants"
+    },
+    "gloves": {
+      "gloves": "default-gloves",
+      "riding_gloves": "option-riding-gloves"
+    },
+    "boots": {
+      "boots": "default-boots",
+      "snowboard_boots": "option-snowboard-boots"
+    },
+    "bindings": {
+      "bindings": "default-bindings",
+      "snowboard_bindings": "option-snowboard-bindings"
+    },
+    "board": {
+      "board": "yard-sale-special",
+      "all_mountain_snowboard": "all-mountain-snowboard",
+      "splitboard": "splitboard",
+      "jib_saw": "jib_saw",
+      "board_burton_custom": "board_burton_custom",
+      "board_burton_fish": "board_burton_fish",
+      "board_capita_doa": "board_capita_doa",
+      "board_fiction_swallow": "board_fiction_swallow",
+      "board_jones_flagship": "board_jones_flagship",
+      "board_skate_banana": "board_skate_banana"
+    },
+    "helmet": {
+      "helmet": "bike-helmet",
+      "ski_helmet": "ski-helmet"
+    },
+    "goggles": {
+      "goggles": "fog-machines-goggles",
+      "ski_goggles": "ski-goggles"
+    }
+  },
+  "default": {
+    "jacket": "jacket",
+    "pants": "pants",
+    "gloves": "gloves",
+    "boots": "boots",
+    "bindings": "bindings",
+    "board": "board"
+  },
+  "path": "{view}/{slot}/{option}.png",
+  "rampSource": "approved tamedog-invert outfit options",
+  "headSource": "approved layers-crew-v27 avatar cells with original helmet/goggle geometry",
+  "boardSource": "approved avatar layers or rotated original shop artwork",
+  "skiUnsupported": true,
+  "note": "No live game wiring; original native head and gear masks, separate material atlas per equipment option. No blending/face distortion. Rental-specific recoloring can be applied to matching board/boot/binding/helmet layers later."
+}
