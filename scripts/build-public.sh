@@ -9,13 +9,13 @@ mkdir -p "$out"
 git archive HEAD dist | tar -x -C "$out" --strip-components=1
 for x in kelsie-carve-duel-review kelsie-carve-review kelsie-carve-review-v2 kelsie-snow-spray-review \
  map-gameboy-review map-gameboy-review-v2 map-review tom-tree-review finale-preview.html photo-demo.html; do rm -rf "${out:?}/$x"; done
-# The supplied commercial songs are private. Tom's iPod plays the game's own soundtrack here.
+# The supplied iPod recordings stay private. Retain the approved track metadata;
+# the game can play only recordings explicitly imported on the player's device.
 mkdir -p "$out/assets/audio/songs"
 echo '[]' > "$out/assets/audio/songs/installed.json"
 cat > "$out/assets/audio/songs/installed.js" <<'JS'
-/* Public build: Tom's iPod plays the original soundtrack. */
-(()=>{const m=globalThis.SundanceAudioManifest;if(!m)return;globalThis.SundanceInstalledSongs=[];
-m.playlist=Object.entries(m.assets).filter(([,a])=>a.artist==='Original'&&a.category==='music'&&/^tracks\/[A-Z]+-MUSIC-/.test(a.file)).map(([id,a])=>({id:'public-'+id,asset:id,title:a.title,artist:'Sundance soundtrack'}))})();
+/* No publicly hosted iPod recordings; leave approved playlist metadata intact. */
+globalThis.SundanceInstalledSongs=[];
 JS
 touch "$out/.nojekyll"
 echo "Public site ready in $out"
