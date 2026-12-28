@@ -161,8 +161,16 @@ function chair(x, total, tilt=0, bounce=0) {
 function seatBar(x,total,tilt=0,bounce=0){const seat=FLOOR-9-rise(x)-bounce,half=QUAD_HALF;beam(x,seat,half,tilt,3,INK);beam(x,seat+1,half-1,tilt,1,'#c9a57a');
  for(const dx of [-half/2,0,half/2])box(x+dx,seat+Math.round(dx*tilt)+1,1,2,'#725d51');
 }
+function heartIcon(x,y,full){
+ const pixels=['.##.##.','#######','#######','.#####.','..###..','...#...'];
+ for(let row=0;row<pixels.length;row++)for(let col=0;col<7;col++)if(pixels[row][col]==='#'){
+ const border=[[0,-1],[0,1],[-1,0],[1,0]].some(([dx,dy])=>pixels[row+dy]?.[col+dx]!=='#');
+ box(x+col,y+row,1,1,border?'#783b48':full?'#bd3d53':'#d8e4e7');
+ }
+ if(full)box(x+1,y+1,1,1,'#ec8290');
+}
 function hud() {
-  for (let i = 0; i < 3; i++) text(i < hearts ? '♥' : '♡', 6 + i * 8, 11, 16, '#b0283f');
+  for (let i = 0; i < 3; i++) heartIcon(3+i*8,3,i<hearts);
   text(score + '', 156, 11, 16, INK, 'right');
   text(n<SHIFT_TARGET?'CHAIR '+(n+1)+'/'+SHIFT_TARGET:'BONUS '+(n+1-SHIFT_TARGET),82,11);
 }
