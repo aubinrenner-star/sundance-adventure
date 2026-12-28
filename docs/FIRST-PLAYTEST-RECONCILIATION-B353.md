@@ -9,9 +9,9 @@ December 28, 2026. This is a requirements audit, NOT a release certification.
 
 ## Remaining first-batch work, in priority order (combined V7)
 1. **Physical iPhone acceptance:** verify actual touch control, rendering, audio balance/tempo, navigation, notices and saved progress in the integrated build. Automated, simulated input, and native canvas tests do not establish on-device Safari behavior.
-2. **Dialogue:** Aubin is reviewing individual character dialogue and personalities herself. Continue when ready. Cam/Caleb functional topic accessibility is reconciled; no new creative rewrite.
-3. **New exploration design (#15):** decide how snowball/snowdrift and other genuinely new finds should work without upsetting the economy. Existing item/search repairs are tested.
-4. **Deferred decisions:** Buddy Pass usage; whether Caleb should have a separate health-free practice clinic; private iPod recording import on Blake's phone. Get Ready redesign canceled; original wardrobe retained. Finale huddle art proposal is not included without separate approval.
+2. **Dialogue:** Aubin is reviewing individual character dialogue and personalities herself. Continue concurrently with technical repairs. Small functional dialogue changes and changes specified in the second playtest list can proceed without waiting for final personality review. Cam/Caleb functional topic accessibility is reconciled.
+3. **New exploration design (#15):** DEFERRED by Aubin Dec 28. Prioritize functional playtest bugs before new snowball/snowdrift or other hidden finds. Existing item/search repairs are tested.
+4. **Deferred decisions:** Buddy Pass usage; private iPod recording import on Blake's phone. Caleb clinic decision CLOSED: Dani teaches snowboard clinics and Jerry teaches ski clinics; Caleb does not teach a clinic. Get Ready redesign canceled; original wardrobe retained. Finale huddle art proposal is not included without separate approval.
 5. **Auditable candidate:** the completed patch remains off main and GitHub Pages. The user may review screenshots, verify the remaining physical checks, and approve publication separately.
 
 ## Original 60 requests, with every subcondition retained
@@ -38,7 +38,7 @@ December 28, 2026. This is a requirements audit, NOT a release certification.
 | 13 | Disregard yurt music/search issue, user confirmed working. | ⏸ no redesign needed; existing audio retained and later audit covers triggers. |
 | 14a | Each first search of a loot locker/spot yields item, repeat empty. | ✅ `hidden-search-rewards`, `yurt-split`, `baileys-locker-route`: six staff lockers, personal locker and microwave, other pickups/rollback. 🟡 check all remaining location-specific searches against intended loot vs flavour. |
 | 14b | Explore tables/chairs/microwaves and world consistent reward; example loaner skis and Mardi Gras beads. | ✅ existing beads, found items, paid/unpaid food and location-specific car stacks; `parking-independent-loot`, `world-interaction-audit`. Some props intentionally flavour per #19; no claim every decorative chair gives loot. |
-| 15 | Brainstorm expanded hidden items/sprites; snowman or snowdrift/snowball example. | ⬜ separate new-find/design pass not equivalent to the completed hidden pickup repair. No author-approved snowball pickup added. |
+| 15 | Brainstorm expanded hidden items/sprites; snowman or snowdrift/snowball example. | ⏸ Explicitly deferred Dec 28: prioritize functional repairs; preserve concept for later design. No new pickup added. |
 | 16a | Locker “Loaner Skis” pickup rather than borrow prompt; Bag item. | ✅ `locker-polaroid`, `batch-ab-host`, `rentals`: manually take skis from own locker, persist Bag item; existing last-year-rental return design. |
 | 16b | Kelly acknowledges skis and reminds Blake to return. | ✅ revised Kelly path; latest line “Make sure you return those.” No end-of-day deadline. |
 | 17a | Own locker contains red pants, Loaner Skis, Aubin Polaroid, no generic family photo. | ✅ actual `lockerThingIds` photo,pants,wallet,skis (wallet later approved). Manual take, don't auto-give. |
@@ -74,7 +74,7 @@ December 28, 2026. This is a requirements audit, NOT a release certification.
 | 38 | Dani clinic loading copy “Land two” across tricks (not two more). | ✅ actual `clinicNeeded` text Land one/two, no “more”; `clinic-no-health`, `frontside180-animation`. |
 | 39 | Clear clinic controls, no confusing A/B practice text, B lands in green. | ✅ actual set panel D-pad picks/B lands in green, A/B starts; ski and board test. 🟡 phone hint clarity. |
 | 40a | Dani all tricks no hearts or health depletion. | ✅ `clinic-no-health` actual repeated wipeouts all three, also Jerry ski clinic. |
-| 40b | Caleb clinics same. | 🟡 current Caleb outing is an actual ordinary mogul descent, not a dedicated clinic. `caleb-mogul-rider` real run and lesson reward pass; verify intended no-health Caleb clinic vs normal quest before altering damage. |
+| 40b | Caleb clinics same. | ⏸ Resolved/superseded Dec 28: Caleb does not teach a clinic. Dani teaches snowboard clinics and Jerry ski clinics, both no-health practice. Caleb ordinary mogul outing retains normal health rules; `caleb-mogul-rider` passes. |
 | 41a | Remove wax/bindings “ready” text from Ray's pass-check Bag. | ✅ normal Bag flow usable; source shows no separate tune-up display in pass-check Bag; `game-flow`, `batch-ab-host`. |
 | 41b | Normal accessible Bag tabs and explicit equip pass in lift check. | ✅ `bag-pockets`, `qa4-fresh-journey`, ticket and lift gear tests; physical phone verification. |
 | 42 | First NPC wearing K2 step-ins reacts once; bold phrase and Blake future/step-in reply. | ✅ `polish-339`, `quest-audit-291`, actual once-after-greeting and failed-save handling. |

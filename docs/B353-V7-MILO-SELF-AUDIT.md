@@ -17,9 +17,9 @@ Executed 279 existing CJS suites (all except seven explicitly browser-named ones
 - Examined original numbered 60 requests and reconciled ledger. No new game defect verified in the self-audited changes.
 
 ## Remaining checklist distinctions
-1. Existing exploration checks pass, but all remaining optional prop/dialogue permutations were assigned to Claude's coverage audit. #15 new hidden items and snowball design still need actual creative decision; don't invent rewards.
-2. #3/#30/#31/#54 and character dialogue review: structural evidence from actual UI is stronger after journey; continue all individual dialogue branches and user-approved personality choices.
-3. #40b Caleb no-health clinic interpretation still open: present quest is real ordinary mogul run. No design assumption silently made.
+1. Existing exploration checks pass, but all remaining optional prop/dialogue permutations were assigned to Claude's coverage audit. #15 new hidden items and snowball design explicitly deferred until functional bugs are addressed (Dec 28); don't invent rewards.
+2. #3/#30/#31/#54 and character dialogue review: structural evidence from actual UI is stronger after journey; continue all individual dialogue branches and user-approved personality choices; second-playtest functional dialogue edits may proceed concurrently.
+3. #40b Caleb clinic interpretation resolved Dec 28: Dani snowboard practice, Jerry ski practice; Caleb has no clinic and his quest remains an ordinary mogul run.
 4. #43/#44/#50/#52 soundtrack feel, start chime, transitions, audible iPhone behavior; visual/touch/tempo/save-import behavior of actual device and optional branch coverage. All route/audio decode and synthetic tests are not equivalent to physical phone acceptance.
 5. Buddy Pass intentionally deferred, Get Ready redesign canceled, private recordings import on intended device still needs physical check. Earlier QA7 full earned finale is a B352 result; B353 full crew quest-to-finale not independently earned in one complete run yet. Claude can finish coverage without repeating already proven paths.
 
