@@ -10,4 +10,6 @@ Started December 28, 2026. Functional bug fixes take priority over new features;
 - [ ] The clerk gives the exact keys back once; Blake can return them to the correct liftie using the Bag handoff. Preserve early discovery, direct handoff without Lost and Found, repeat-search prevention, rollback on failed save, old-save migration and reward exactly once. Test both branches and cancel/reload behavior.
 - [ ] Improve the current one-granola-bar reward: reward amount/item not yet chosen. Keep the existing reward until Aubin decides; do not invent a new payout.
 
+- [ ] OPTIONAL DESIGN IDEA (not approved yet): after returning the keys, the liftie may mention he's hungry from the long shift. Blake could offer food from the Bag and earn an extra one-time reward. Decide the dialogue, accepted food, reward and whether it should be tied to the key handoff before implementing. Declining must not block the key return.
+
 Reported during live iPhone playtesting; price/sell behavior needs reproduction during the next repair batch. This entry records requirements only, not an implemented fix.
