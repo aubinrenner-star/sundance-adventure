@@ -178,16 +178,17 @@ function create(host){
 
  /* ---------- finale slideshow ---------- */
  const SLIDE_MS=4500;
- async function slideshow(done,before){
-  begin('showload',{done,before});const mine=token,slides=[];
+ async function slideshow(done,before,subset=null){
+  begin('showload',{done,before,showFamily:subset!==null});const mine=token,slides=[];
   await document.fonts?.load?.('16px MonogramExtended').catch(()=>{});
-  for(const r of rows()){if(mine!==token||!st)return;try{const b=await store.get(r.id);if(mine!==token||!st)return;if(!b)continue;if(!urls.has(r.id))urls.set(r.id,URL.createObjectURL(b));
+  for(const r of (subset===null?rows():rows().filter(r=>subset.some(p=>p.id===r.id)))){if(mine!==token||!st)return;try{const b=await store.get(r.id);if(mine!==token||!st)return;if(!b)continue;if(!urls.has(r.id))urls.set(r.id,URL.createObjectURL(b));
    const im=await shotFor(r.id);if(mine!==token||!st)return;if(im)slides.push({...r,print:C.print(im,r).toDataURL()})}catch{/* An unreadable optional photo must not strand the ending. */}}
   if(mine!==token||!st)return;
   if(!slides.length)return finishShow();
   go('show',{slides,i:0});autoplay()
  }
- const autoplay=()=>later(SLIDE_MS,()=>step(1));
+ const autoplay=()=>{if(!st?.showFamily)later(SLIDE_MS,()=>step(1))};
+ function familyPhotoReaction(r,i){const both=r.who?.includes('ollie')&&r.who?.includes('rj');const child=r.who?.includes('ollie')?'Ollie':'RJ';return both?['Aubin: Aww, look at them!','Aubin: They’re doing so good!','Aubin: That’s awesome!'][i%3]:["Aubin: Look at "+child+"!",'Aubin: That’s awesome!','Aubin: Aww, I love this one!'][i%3]}
  function step(d){
   if(st.stage!=='show')return;
   const i=st.i+d;if(i>=st.slides.length)return go('showend');
@@ -199,7 +200,7 @@ function create(host){
   if(st.stage==='show'&&st.i>0)return step(-1);
   const before=st.before;if(!before)return finishShow();end();before();
  }
- function finishShow(){const done=st?.done;end();done?.()}
+ function finishShow(){const done=st?.done,count=st?.slides?.length||0;end();done?.(count)}
 
  /* ---------- input ---------- */
  function options(){
@@ -312,8 +313,8 @@ function create(host){
    case 'delete':return panel('DELETE PHOTO?','<p>'+esc(st.meta.place)+' · '+esc(C.subjectLine(st.meta))+'</p><p>It can’t be undone.</p>'+list());
    case 'saveall':return panel('SAVE ALL',list());
    case 'export':return panel('EXPORT ALBUM',list());
-   case 'show':{const r=st.slides[st.i];return '<div class="photo-stage photo-show" data-photo-key="a"><div class="photo-slide'+(st.i%2?' tilt':'')+'" data-slide="'+st.i+'"><img class="photo-crisp" src="'+r.print+'" alt="'+esc(r.place+': '+C.subjectLine(r))+'"></div><div class="photo-showbar">'+(st.i+1)+' / '+st.slides.length+' · A Next · B Back</div></div>'}
-   case 'showend':return '<div class="photo-stage photo-show"><div class="photo-slide"><b>ONE MORE RUN</b><small>'+rows().length+' of your own photos</small></div><div class="photo-row">'+options().map((o,i)=>button(o,i)).join('')+'</div></div>';
+   case 'show':{const r=st.slides[st.i];return '<div class="photo-stage photo-show" data-photo-key="a"><div class="photo-slide'+(st.i%2?' tilt':'')+'" data-slide="'+st.i+'"><img class="photo-crisp" src="'+r.print+'" alt="'+esc(r.place+': '+C.subjectLine(r))+'"></div><div class="photo-showbar">'+(st.showFamily?'<div class="photo-family-reaction">'+esc(familyPhotoReaction(r,st.i))+'</div>':'')+(st.i+1)+' / '+st.slides.length+' · A Next · B Back</div></div>'}
+   case 'showend':return '<div class="photo-stage photo-show"><div class="photo-slide"><b>'+(st.showFamily?'OUR KIDS':'ONE MORE RUN')+'</b><small>'+st.slides.length+' of your own photos</small></div><div class="photo-row">'+options().map((o,i)=>button(o,i)).join('')+'</div></div>';
   }
   return ''
  }

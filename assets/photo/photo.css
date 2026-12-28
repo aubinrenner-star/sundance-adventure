@@ -30,3 +30,5 @@
 @keyframes photo-develop{from{filter:brightness(2.2) contrast(.15) saturate(0)}55%{filter:brightness(1.35) contrast(.6) saturate(.4)}to{filter:none}}
 @keyframes photo-slide{from{opacity:0;translate:14% 0}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){.photo-camera,.photo-emerge,.photo-developing,.photo-slide{animation:none}}
+
+.photo-family-reaction{font-size:0.97em;line-height:1.1;margin-bottom:2px;color:#263747}

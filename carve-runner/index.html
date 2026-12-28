@@ -37,11 +37,11 @@ footer button{height:7cqw;width:21cqw;border-radius:5cqw;font:400 5cqw/1 Monogra
 .panel button{border-radius:0;background:#e2eee1;color:#233749;font:6.5cqw/1 MonogramExtended,monospace;text-align:left;padding:1.3cqw;height:auto;min-height:10cqw;border:1px solid #80958a}
 .panel button.selected{background:#b6d6ac}.panel .muted{font-size:5cqw;color:#526777}
 button:focus-visible{outline:2px solid #e8b64f;outline-offset:1px}
-</style></head>
-<body><main><header>▲ SUNDANCE <small>● SNOW CLUB</small></header>
+header small{font-size:clamp(8px,2.65cqw,12px);letter-spacing:.07em;white-space:nowrap}</style></head>
+<body><main><header>▲ SUNDANCE <small>● RED PANTS CREW</small></header>
 <figure><div class="screen"><canvas id="screen" width="640" height="576" aria-label="Carve Runner snowboarding challenge"></canvas><div id="ui"></div></div><aside id="hint" aria-live="polite">Drag to carve · swipe to turn</aside></figure>
 <section><nav aria-label="D-pad swipe surface"><i class="blank"></i><button data-k="up" aria-label="Up">▲</button><i class="blank"></i><button data-k="left" aria-label="Heel: carve left">◀</button><i>●</i><button data-k="right" aria-label="Toe: carve right">▶</button><i class="blank"></i><button data-k="down" aria-label="Down: Duck / yield">▼</button><i class="blank"></i></nav><article><button data-k="b" aria-label="B: Boost / Back">B</button><button data-k="a" aria-label="A: Hop">A</button></article></section>
-<footer><small>CARVE RUNNER</small><button id="menu" aria-label="Menu">MENU</button><button id="sound" aria-label="Sound on or off">♪ ON</button></footer></main>
+<footer><small id="carveLocation">CARVE RUNNER</small><button id="menu" aria-label="Menu">MENU</button><button id="sound" aria-label="Sound on or off">♪ ON</button></footer></main><script>if(new URLSearchParams(location.search).get("race")==="1")document.getElementById("carveLocation").textContent="LOOSE BOOT";</script>
 <script src="../assets/audio/manifest.js?v=235"></script><script src="../assets/audio/audio.js?v=308"></script><script src="../terrain-park/park-outfit-manifest.js?v=197"></script><script src="../assets/bare-layers.js?v=219"></script><script src="../assets/rentals.js?v=245"></script><script src="../assets/gear-catalog.js?v=245"></script><script src="../terrain-park/park-outfit.js?v=250"></script><script>
 'use strict';
 const c=document.querySelector('canvas'),g=c.getContext('2d');g.imageSmoothingEnabled=false;

@@ -1,0 +1,77 @@
+{
+  "options/gift-long-sleeve": {
+    "png": "options/gift-long-sleeve.png",
+    "clear": null,
+    "pixels": 11029
+  },
+  "options/gift-tee-teal": {
+    "png": "options/gift-tee-teal.png",
+    "clear": "options/gift-tee-teal-clear.png",
+    "pixels": 12078
+  },
+  "options/gift-tee-pine": {
+    "png": "options/gift-tee-pine.png",
+    "clear": "options/gift-tee-pine-clear.png",
+    "pixels": 12078
+  },
+  "options/gift-knit-gloves": {
+    "png": "options/gift-knit-gloves.png",
+    "clear": null,
+    "pixels": 664
+  },
+  "head/none-gift-sunglasses": {
+    "png": "head/none-gift-sunglasses.png",
+    "clear": null,
+    "pixels": 1016
+  },
+  "head/helmet-gift-sunglasses": {
+    "png": "head/helmet-gift-sunglasses.png",
+    "clear": null,
+    "pixels": 8935
+  },
+  "head/ski_helmet-gift-sunglasses": {
+    "png": "head/ski_helmet-gift-sunglasses.png",
+    "clear": null,
+    "pixels": 9281
+  },
+  "head/gift-cap-none": {
+    "png": "head/gift-cap-none.png",
+    "clear": null,
+    "pixels": 7686
+  },
+  "head/gift-cap-goggles": {
+    "png": "head/gift-cap-goggles.png",
+    "clear": null,
+    "pixels": 8480
+  },
+  "head/gift-cap-ski_goggles": {
+    "png": "head/gift-cap-ski_goggles.png",
+    "clear": null,
+    "pixels": 8480
+  },
+  "head/gift-cap-gift-sunglasses": {
+    "png": "head/gift-cap-gift-sunglasses.png",
+    "clear": null,
+    "pixels": 8429
+  },
+  "head/gift-beanie-none": {
+    "png": "head/gift-beanie-none.png",
+    "clear": null,
+    "pixels": 8372
+  },
+  "head/gift-beanie-goggles": {
+    "png": "head/gift-beanie-goggles.png",
+    "clear": null,
+    "pixels": 8914
+  },
+  "head/gift-beanie-ski_goggles": {
+    "png": "head/gift-beanie-ski_goggles.png",
+    "clear": null,
+    "pixels": 8914
+  },
+  "head/gift-beanie-gift-sunglasses": {
+    "png": "head/gift-beanie-gift-sunglasses.png",
+    "clear": null,
+    "pixels": 9095
+  }
+}

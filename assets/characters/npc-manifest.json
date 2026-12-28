@@ -156,14 +156,14 @@
   "yurtMom": {
     "image": "assets/world/yurtMom.png",
     "bounds": [
-      8,
-      8,
-      221,
-      414
+      0,
+      0,
+      34,
+      60
     ],
     "size": [
-      229,
-      422
+      34,
+      60
     ],
     "anchor": "bottom center"
   },
@@ -234,6 +234,20 @@
     "size": [
       286,
       362
+    ],
+    "anchor": "bottom center"
+  },
+  "yurtCareMom": {
+    "image": "assets/world/yurtCareMom.png",
+    "bounds": [
+      0,
+      0,
+      34,
+      60
+    ],
+    "size": [
+      34,
+      60
     ],
     "anchor": "bottom center"
   }

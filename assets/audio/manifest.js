@@ -31,6 +31,8 @@ root.SundanceAudioManifest={
     'my-song':{file:'tracks/my-song.m4a',title:'',artist:'',category:'music',volume:1,loop:true,
       start:0,end:0,fadeIn:600,fadeOut:600,available:true,approved:false,notes:''}                */
  assets:{
+  "HAILEY-SFX-01":{"file":"sfx/HAILEY-SFX-01_Stoner-Laugh.mp3","title":"Hailey chuckle","artist":"Original","category":"effect","loop":false,"volume":0.85,"approved":true},
+  "HAILEY-SFX-02":{"file":"sfx/HAILEY-SFX-02_Bubble-Exhale.mp3","title":"Hailey bubbling and exhale","artist":"Original","category":"effect","loop":false,"volume":0.85,"approved":true},
   "PHOTO-SFX-01":{"file": "sfx/PHOTO-SFX-01_Shutter.wav", "title": "Camera shutter", "artist": "Original", "category": "effect", "loop": false, "volume":0.6, "approved": false},
   "PHOTO-SFX-02":{"file": "sfx/PHOTO-SFX-02_Print.mp3", "title": "Polaroid print", "artist": "Original", "category": "effect", "loop": false, "volume":0.6, "approved": false},
  /* minigame-audio:start */
@@ -236,6 +238,7 @@ root.SundanceAudioManifest={
   "LOCKER-MUSIC-02":{"file": "tracks/LOCKER-MUSIC-02_Smooth-Polaroid.mp3", "title": "Smooth Polaroid", "artist": "User supplied", "category": "music", "loop": true,"volume":0.6, "approved": false},
   "CARVE-VOICE-01":{"file":"sfx/CARVE-VOICE-01_Aubin-cliff.mp3","title":"Carve cliff reaction","artist":"User supplied recording","category":"voice","loop":false,"approved":true},
   "BOOT-SFX-01":{"file": "sfx/BOOT-SFX-01_Boot-crunch.mp3", "title": "Boot crunch", "artist": "Original", "category": "effect", "loop": false, "approved": false},
+  "BUS-SFX-02":{"file":"sfx/BUS-SFX-02_Shuttle-double-honk.wav","title":"Shuttle double honk","artist":"Original","category":"effect","loop":false,"approved":false},
   "BUS-SFX-01":{"file": "sfx/BUS-SFX-01_Bus-brakes.mp3", "title": "Bus brakes", "artist": "Original", "category": "effect", "loop": false, "approved": false},
   "FALL-SFX-01":{"file": "sfx/FALL-SFX-01_Stumble.mp3", "title": "Stumble", "artist": "Original", "category": "effect", "loop": false, "approved": false},
   "PATROL-SFX-01":{"file": "sfx/PATROL-SFX-01_Sled-rescue.mp3", "title": "Sled rescue", "artist": "Original", "category": "effect", "loop": false, "approved": false},
@@ -511,6 +514,8 @@ root.SundanceAudioManifest={
  emitters:[],
  /* 5. SOUND EFFECTS. null, an asset ID, a file path, or a list. */
  effects:{
+  "hailey-laugh":"HAILEY-SFX-01",
+  "hailey-bong-rip":"HAILEY-SFX-02",
   "outfit-hanger":"OUTFIT-SFX-01",
   "outfit-cloth":"OUTFIT-SFX-02",
   "outfit-boots":"OUTFIT-SFX-03",
@@ -536,8 +541,11 @@ root.SundanceAudioManifest={
   "split-stride":"SPLIT-SFX-01",
   "patrol-heal":"PATROL-SFX-02",
   "patrol-rescue":"PATROL-SFX-01",
+  "shuttle-honk":"BUS-SFX-02",
   "bus":"BUS-SFX-01",
   "menu-confirm":"UI-SFX-03",
+  "dialogue-confirm":"UI-SFX-03",
+  "dialogue-back":"UI-SFX-05",
   "menu-back":"UI-SFX-05",
   "menu-move":"UI-SFX-01",
   "quest-new":"QUEST-SFX-01",
