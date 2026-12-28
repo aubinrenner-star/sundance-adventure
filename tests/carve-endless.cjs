@@ -3,7 +3,11 @@ const vm=require('vm'),fs=require('fs'),path=require('path'),assert=require('ass
 const g=new Proxy({}, {get:()=>()=>{},set:()=>true}),cv={getContext:()=>g,addEventListener(){},setPointerCapture(){}};
 const nav={addEventListener(){},querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120})};
 const cx=vm.createContext({document:{addEventListener(){},querySelector:s=>s==='nav'?nav:cv,querySelectorAll:()=>[]},Image:class{complete=true;naturalWidth=112;naturalHeight=120},window:{addEventListener(){}},localStorage:{getItem:()=>null,setItem(){}},performance:{now:()=>0},requestAnimationFrame(){},console,Math});
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/carve-runner/index.html'),'utf8').split('<script>')[1].split('</script>')[0],cx);
+// Build 352 inserts a tiny console-location script before the game. Select
+// the actual gameplay script; all existing physics/fairness assertions remain.
+const html=fs.readFileSync(path.join(__dirname,'../dist/carve-runner/index.html'),'utf8');
+const gameScripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(s=>s.includes("const c=document.querySelector('canvas')"));
+assert.equal(gameScripts.length,1,'exactly one actual gameplay script');vm.runInContext(gameScripts[0],cx);
 const r=s=>vm.runInContext('{'+s+'}',cx);
 let dist=[],falls=0,hits=0,coins=0;
 for(let seed=1;seed<=60;seed++){

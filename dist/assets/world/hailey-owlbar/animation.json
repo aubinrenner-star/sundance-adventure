@@ -1,0 +1,68 @@
+{
+  "cell": [
+    64,
+    64
+  ],
+  "anchor": [
+    32,
+    60
+  ],
+  "idle": "idle.png",
+  "laugh": {
+    "sheet": "laugh-sheet.png",
+    "columns": 4,
+    "order": [
+      0,
+      1,
+      2,
+      3,
+      2,
+      1,
+      0
+    ],
+    "durationsMs": [
+      130,
+      180,
+      220,
+      180,
+      220,
+      190,
+      180
+    ],
+    "sound": "hailey-laugh"
+  },
+  "rip": {
+    "sheet": "rip-sheet.png",
+    "columns": 6,
+    "rows": 2,
+    "order": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      0
+    ],
+    "durationsMs": [
+      600,
+      180,
+      250,
+      230,
+      520,
+      530,
+      230,
+      330,
+      260,
+      250,
+      300,
+      750
+    ],
+    "sound": "hailey-bong-rip",
+    "soundStartFrame": 3
+  }
+}

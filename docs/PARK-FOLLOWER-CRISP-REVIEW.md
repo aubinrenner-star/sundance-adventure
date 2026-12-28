@@ -1,0 +1,3 @@
+# Park follower art, final direction
+Owner explicitly said normal approved riding sprites are fine for the followers; rear views are not needed. Do not ship the previous experimental rear artwork. Retain the actual normal finale riding PNGs for all eleven companions and pre-render hard-edged distance versions directly from those original images. No pose, outfit, face or character redesign. The positions and depth bands remain unchanged, and the nearest two sprites are a little larger. Perspective necessarily makes distant people smaller. No smoothing in the renderer.
+Actual host and both park renderer tests: 8 and 11 riders, 98 positions per roster, correct original sprite paths, no clipping or overlap; gameplay, host return, and offline cache verified.

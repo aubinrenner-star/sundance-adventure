@@ -9,8 +9,9 @@ const TRICKS=[{id:'ollie',name:'Ollie',score:42,type:'air',difficulty:1},{id:'no
 // Existing approved trick pose IDs only. The park prototype does not unlock
 // tricks or spend/award any currency in Blake's main adventure.
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-function create(seed=Date.now(),learned=TRICKS.filter(t=>!['tamedog','penguinslide','tripod','back360','spin2160','helicopter','indy','cattrackflap'].includes(t.id)).map(t=>t.id)){const available=TRICKS.filter(t=>learned.includes(t.id));return{seed:seed>>>0||1,available,mode:'select',line:0,index:0,slots:[],resumeMode:null,menuIndex:0,instructionIndex:0,resultIndex:0,exitReason:null,held:new Set(),best:{},recordCoins:0,run:null}};
-const LAND_MS={ollie:528,nosepress:508,tailpress:508,tripod:373,penguinslide:432,tamedog:237,back360:257,spin2160:180,indy:470,front180:360,helicopter:305,cattrackflap:480,'fifty-fifty':528};
+function create(seed=Date.now(),learned=TRICKS.filter(t=>!['tamedog','penguinslide','tripod','back360','spin2160','helicopter','indy','cattrackflap','quadcork1800grab','laidoutwildcat','fullmoon'].includes(t.id)).map(t=>t.id)){const available=TRICKS.filter(t=>learned.includes(t.id));return{seed:seed>>>0||1,available,mode:'select',line:0,index:0,slots:[],resumeMode:null,menuIndex:0,instructionIndex:0,resultIndex:0,exitReason:null,held:new Set(),best:{},recordCoins:0,run:null}};
+const LEGENDARY=['quadcork1800grab','laidoutwildcat','fullmoon'];TRICKS.push({id:'quadcork1800grab',name:'Quad Cork 1800 Grab',score:200,type:'air',difficulty:4,pose:'quadcork1800grab',secret:true},{id:'laidoutwildcat',name:'Laid-out Wildcat',score:150,type:'air',difficulty:3,pose:'laidoutwildcat',secret:true},{id:'fullmoon',name:'Full Moon',score:90,type:'air',difficulty:2,pose:'fullmoon',secret:true});MOVE_LIST.push(...TRICKS.filter(t=>LEGENDARY.includes(t.id)));JUMP.push(...TRICKS.filter(t=>LEGENDARY.includes(t.id)));
+const LAND_MS={quadcork1800grab:205,laidoutwildcat:285,fullmoon:390,ollie:528,nosepress:508,tailpress:508,tripod:373,penguinslide:432,tamedog:237,back360:257,spin2160:180,indy:470,front180:360,helicopter:305,cattrackflap:480,'fifty-fifty':528};
 function configureScoring(s,p={}){if('pack' in p){s.packSave=p.pack===true;s.packUsed=false}s.mastery={...(p.landings||{})};s.gear={trick:p.equipment?.all_mountain_snowboard?1.1:1,airScore:p.equipment?.snowboard_boots?1.05:1,landing:p.equipment?.snowboard_bindings?100:0}}
 function baseValue(s,m){return m.score+(m.id==='fifty-fifty'?0:15*Math.min(2,Math.floor((Number(s.mastery?.[m.id])||0)/3)))}
 function slotCount(s){return Math.min(4,s.available.length)}
@@ -25,7 +26,7 @@ function start(s){if(s.slots.filter(Boolean).length!==slotCount(s)){prepare(s);r
 function bigAirFeature(s,f){return s.line===2&&f?.type==='jump'&&f.width>=20}
 // What each arrow does on this feature. Tricks it cannot take stay listed but unusable.
 // Rails and boxes allow a plain Slide on A, never by replacing an assigned arrow.
-function arrows(s,f){const type=f?.type==='jump'?'air':'press',fits=t=>!!t&&(t.type===type||type==='air'&&t.type==='ground')&&(t.id!=='spin2160'||bigAirFeature(s,f));
+function arrows(s,f){const type=f?.type==='jump'?'air':'press',fits=t=>!!t&&(t.type===type||type==='air'&&t.type==='ground')&&(t.id!=='spin2160'||bigAirFeature(s,f))&&(!LEGENDARY.includes(t.id)||!s.ski&&f?.type==='jump'&&(t.id==='fullmoon'||(t.id==='quadcork1800grab'?bigAirFeature(s,f)&&f.variant==='kicker':s.line===2&&f.width>=19||s.line===1&&f.width>=23)));
  const row=[0,1,2,3].map(i=>{const move=find(s.slots[i])||null;return {move,ok:fits(move)}});
  return row}
 function pool(s,f){return [...arrows(s,f).filter(a=>a.ok).map(a=>a.move),...(f&&f.type!=='jump'?[BASIC]:[])]}
@@ -44,7 +45,7 @@ function moveDifficulty(s){return clamp(Math.round(Number(s.run?.move?.difficult
 function challengeScale(s){return [1,.83,.65,.50][moveDifficulty(s)-1]}
 function landingWindow(s){const i=s.line,first=s.run?.feature?.id===0||s.run?.feature?.id===1;
  const base=i===0?(first?{duration:1.6,from:.38,to:.99}:{duration:1.4,from:.43,to:.99}):{duration:1.25,from:.58+i*.035,to:.98-i*.025};
- const m=s.run?.move;if(m?.id==='spin2160')base.duration=Math.max(base.duration,2.5);if(!m||(i===0&&first&&moveDifficulty(s)===1))return base;const center=(base.from+base.to)/2,master=Math.min(2,Math.floor((Number(s.mastery?.[m.id])||0)/3)),factor=[1,.82,.68][i],parkEase=m.id==='tamedog'?1.6:1.15;
+ const m=s.run?.move;if(m?.id==='spin2160')base.duration=Math.max(base.duration,2.5);if(m?.id==='quadcork1800grab')base.duration=2.25;if(m?.id==='laidoutwildcat')base.duration=1.55;if(!m||(i===0&&first&&moveDifficulty(s)===1))return base;const center=(base.from+base.to)/2,master=Math.min(2,Math.floor((Number(s.mastery?.[m.id])||0)/3)),factor=[1,.82,.68][i],parkEase=m.id==='tamedog'?1.6:1.15;
  const width=(LAND_MS[m.id]||m.land||375)*factor*parkEase+master*.015*base.duration*1000+(s.gear?.landing||0),half=Math.min((base.to-base.from),width/(base.duration*1000))/2;
  return{duration:base.duration,from:center-half,to:center+half}}
 function balanceWindow(s){const half=(s.line===0?.30:.25)*challengeScale(s);return{from:.5-half,to:.5+half}}

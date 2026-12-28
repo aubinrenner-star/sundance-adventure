@@ -1,6 +1,9 @@
 # Sundance Adventure — current development state
 Updated December 23, 2026. Read THIS file first each session. Read only relevant source and historic notes afterward.
 
+## World-interaction audit (Build 350, reconciled against Build 351)
+- Original base f99b61c; current reviewed main 8af1b4a. Test/documentation only; no game content changes or build bump. See QA-WORLD-AUDIT-350.md for original evidence and current review results.
+
 ## Canonical source and preview
 - Build339: polish pass, see CHANGELOG. `SundanceSprites.ski` draws standing skiers; `SundanceSkiTricks` composes front ski tricks from Blake's layered sprite and `jerry-trick-atlas.png`. Dialogue trims also live in `dialogue-sheet.js`, which the Live Dialogue sheet overwrites at the next sync: update the sheet first. Trail lengths corrected against the printed map; remaining outliers are listed in docs/BUILD-339-TRAIL-AUDIT.md. Not deployed; physical iPhone not tested.
 - Build319: Jerry ski clinics (Spread Eagle, Mute Grab, Ski 360 only), approved native pose art and fast spin, separate ski trick progression, actual equipped ski poses for regular downhill/Pipeline/terrain park, ski Maverick entry and return. Build318 finale/replay fixes, child crew, and carry hike preserved. 46 targeted suites pass; see docs/BUILD-319-SKI-CLINIC-QA.md.

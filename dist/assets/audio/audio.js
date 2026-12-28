@@ -293,6 +293,8 @@ function startBuffer(v){
   try{const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;g.gain.value=voiceLevel(v);n.connect(g);g.connect(ac.destination);v.node=n;v.gainNode=g;n.onended=()=>removeVoice(v);n.start(0,v.start||0)}catch{removeVoice(v)}
  });return true
 }
+function stopEffect(id){for(const v of [...voiceSet])if(v.id===id)removeVoice(v)}
+function preloadEffect(id){if(!own(effects,id)||!unlocked||hidden||silent()||prefs.muted||!prefs.sfxOn||typeof win.fetch!=='function'||!graph())return false;for(const ref of list(effects[id])){const a=asset(ref);if(a&&!a.src.startsWith('blob:'))loadBuffer(a.src)}return true}
 function effect(id){
  if(!own(effects,id))return false;if(embedded)return relay('effect',id);
  const own_=manifest.sceneEffects?.[sceneId]?.[id];
@@ -454,5 +456,5 @@ try{win.addEventListener('message',receive);if(!embedded){
  win.addEventListener('online',()=>{recover();if(!installed.size)loadInstalledSongs();updateMusic()});
 }}catch{}
 loadInstalledSongs();
-return Object.freeze({unlock,scene,effect,setPreferences,preferences:prefCopy,callMode:()=>forcedCall,silent,library,setAutoIpod,autoIpod,restIpod,seekIpod,setClicker,tick,playlist,playlists,playIpod,pauseIpod,stopIpod,nextIpod,previousIpod,setShuffle,setRepeat,setPlaylist,toggleFavorite,ipodState,status,context,setContext,state,companions,listener,stopAll,refresh});
+return Object.freeze({unlock,scene,effect,stopEffect,preloadEffect,setPreferences,preferences:prefCopy,callMode:()=>forcedCall,silent,library,setAutoIpod,autoIpod,restIpod,seekIpod,setClicker,tick,playlist,playlists,playIpod,pauseIpod,stopIpod,nextIpod,previousIpod,setShuffle,setRepeat,setPlaylist,toggleFavorite,ipodState,status,context,setContext,state,companions,listener,stopAll,refresh});
 });

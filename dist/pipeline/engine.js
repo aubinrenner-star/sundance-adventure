@@ -9,7 +9,8 @@ const COINS=Array.from({length:24},(_,i)=>{
  if(i%3===2){const n=Math.floor(i/3);return{id:i,d,x:n%2===0?-.96:.96,h:n%3===0?1.25:.8}}
  const n=i-Math.floor(i/3);return{id:i,d,x:[0,-.44,.48,-.26,.26,-.52,0,.43][n%8],h:0}
 });
-const LAND_MS={ollie:528,nosepress:508,tailpress:508,tripod:373,penguinslide:432,tamedog:237,back360:257,spin2160:180,indy:470,front180:360,helicopter:305,cattrackflap:480};
+const LEGENDARY=['quadcork1800grab','laidoutwildcat','fullmoon'];TRICKS.push({id:'quadcork1800grab',name:'Quad Cork 1800 Grab',points:200,secret:true},{id:'laidoutwildcat',name:'Laid-out Wildcat',points:150,secret:true},{id:'fullmoon',name:'Full Moon',points:90,secret:true});const bigEnough=(id,peak)=>id==='quadcork1800grab'?peak>=2.1:id==='laidoutwildcat'?peak>=1.5:true;
+const LAND_MS={quadcork1800grab:205,laidoutwildcat:285,fullmoon:390,ollie:528,nosepress:508,tailpress:508,tripod:373,penguinslide:432,tamedog:237,back360:257,spin2160:180,indy:470,front180:360,helicopter:305,cattrackflap:480};
 function configureScoring(s,p={}){
  s.basePoints=Object.fromEntries([...TRICKS,...SKI].map(t=>[t.id,Number.isFinite(p.basePoints?.[t.id])?p.basePoints[t.id]:t.points+15*Math.min(2,Math.floor((Number(p.landings?.[t.id])||0)/3))]));
  s.initialLandCounts={...(p.landCounts||{})};s.mastery={...(p.landings||{})};s.packSave=p.gear?.pack===true;s.packUsed=false;s.gear={trick:Number(p.gear?.trick)||1,airScore:Number(p.gear?.airScore)||1,landing:Math.max(0,Number(p.gear?.landing)||0)};
@@ -30,7 +31,7 @@ function resolveBrett(s,q,clean){if(q.trick!=='tamedog'||!s.brettChallengeActive
 function takeBrettOutcome(s){const result=s.brettOutcome;s.brettOutcome=null;return result}
 // A Tame Dog chosen late still gets a complete readable roll before the green zone.
 // Other moves retain exactly their original timing.
-function chooseTrick(s,q,id){if(id==='tamedog'&&s.tamedogLocked||id==='spin2160'&&q.peak<1.2)return false;
+function chooseTrick(s,q,id){if(id==='tamedog'&&s.tamedogLocked||id==='spin2160'&&q.peak<1.2||!bigEnough(id,q.peak))return false;
  if(id==='penguinslide'&&!s.slots.includes(id)&&!q.order?.includes(id))return false;const heightBefore=currentHeight(s);q.trick=id;q.pick=false;q.chosenAt=q.t;
  if(id==='tripod'){
   // Plant on the snowy pipe lip rather than pretending to be an aerial flip.
@@ -40,7 +41,7 @@ function chooseTrick(s,q,id){if(id==='tamedog'&&s.tamedogLocked||id==='spin2160'
   const center=q.duration*(q.landFrom+q.landTo)/2,width=landingMs(s,id,q)/1000;
   q.landFrom=Math.max(q.pickUntil??.57,(center-width/2)/q.duration);q.landTo=Math.min(.99,(center+width/2)/q.duration);
  }
- if(['back360','spin2160','front180','helicopter','ski360'].includes(id)){const start=q.duration*q.landFrom,end=q.duration*q.landTo,shift=Math.max(0,q.t+(id==='spin2160'?1.9:id==='front180'?.45:id==='ski360'?.6:.75)-start);q.chosenProgress=q.t/q.duration;q.duration+=shift;q.spinEnd=start+shift;q.landFrom=q.spinEnd/q.duration;q.landTo=Math.min(.99,(end+shift)/q.duration)}
+ if(['back360','spin2160','front180','helicopter','ski360',...LEGENDARY].includes(id)){const start=q.duration*q.landFrom,end=q.duration*q.landTo,shift=Math.max(0,q.t+(id==='quadcork1800grab'?2.20:id==='laidoutwildcat'?1.2:id==='spin2160'?1.9:id==='front180'?.45:id==='ski360'?.6:.75)-start);q.chosenProgress=q.t/q.duration;q.duration+=shift;q.spinEnd=start+shift;if(LEGENDARY.includes(id))q.legendaryVisualEnd=Math.min(q.spinEnd,q.chosenAt+(id==='quadcork1800grab'?2.20:1.05));q.landFrom=q.spinEnd/q.duration;q.landTo=Math.min(.99,(end+shift)/q.duration)}
  if(id==='tamedog'){const start=q.duration*q.landFrom,end=q.duration*q.landTo,shift=Math.max(0,q.t+1.05-start);q.chosenProgress=q.t/q.duration;q.duration+=shift;q.rollEnd=start+shift;q.landFrom=q.rollEnd/q.duration;q.landTo=(end+shift)/q.duration}
  return true
 }
@@ -49,11 +50,11 @@ function tameDogSpin(q){const t=clamp((q.t-q.chosenAt)/Math.max(.001,q.rollEnd-q
 function fall(s,reason){if(s.phase!=='ride'||s.crash>0)return false;s.falls++;const saved=s.packSave&&s.health<=1;if(saved){s.packSave=false;s.packUsed=true}else s.health=Math.max(0,s.health-1);s.crash=.85;s.flapUntil=0;s.air=null;s.v=0;s.x*=.60;s.speed=26;s.combo=0;s.flow=0;s.lastWall=0;s.edgeTime=0;feedback(s,'OOF!');cue(s,saved?'Avalanche pack saved your last heart!':reason+' · Try again!');if(s.health===0){s.phase='rescue';s.crash=0;s.held.clear();s.rescue={reason,x:s.x,distance:s.distance,time:s.time};cue(s,'Ski Patrol is on the way…')}return true}
 function launch(s,force=false){let wall=Math.sign(s.x);if(!s.armed||!wall||s.air||s.crash>0||s.speed<30||Math.abs(s.x)<.70)return false;
  const m=momentum(s),p=m.p,peak=clamp(.7+(s.speed-30)*.035,.7,2.5+.8*p);
- const allowed=id=>(id!=='spin2160'||peak>=1.2)&&!(id==='tamedog'&&s.tamedogLocked);
+ const allowed=id=>bigEnough(id,peak)&&(id!=='spin2160'||peak>=1.2)&&!(id==='tamedog'&&s.tamedogLocked);
  const usable=id=>!!id&&allowed(id),order=[...s.slots],eligible=order.filter(usable);
  s.air={wall,t:0,duration:2.12+Math.min(.24,(s.speed-30)/150)-.70*p,pickUntil:.57-.015*p,landFrom:.66-.10*p,landTo:.99-.11*p,peak,trick:null,noTrick:eligible.length===0,land:null,cursor:Math.max(0,order.findIndex(usable)),pick:eligible.length>0,order,usable:order.map(usable)};s.x=wall*.94;s.v=0;s.armed=false;s.edgeTime=0;cue(s,eligible.length?'D-pad picks a trick':'B in green to land');return true
 }
-function currentHeight(s){let q=s.air;if(!q)return 0;if(q.trick==='tripod'&&Number.isFinite(q.chosenHeight))return q.chosenHeight*Math.max(0,1-(q.t-q.chosenAt)/.18);const progress=['tamedog','back360','spin2160','front180','helicopter'].includes(q.trick)&&Number.isFinite(q.chosenProgress)?q.chosenProgress+(1-q.chosenProgress)*clamp((q.t-q.chosenAt)/Math.max(.001,q.duration-q.chosenAt),0,1):q.t/q.duration;return Math.sin(Math.PI*clamp(progress,0,1))*q.peak}
+function currentHeight(s){let q=s.air;if(!q)return 0;if(q.trick==='tripod'&&Number.isFinite(q.chosenHeight))return q.chosenHeight*Math.max(0,1-(q.t-q.chosenAt)/.18);const progress=['tamedog','back360','spin2160','front180','helicopter',...LEGENDARY].includes(q.trick)&&Number.isFinite(q.chosenProgress)?q.chosenProgress+(1-q.chosenProgress)*clamp((q.t-q.chosenAt)/Math.max(.001,q.duration-q.chosenAt),0,1):q.t/q.duration;return Math.sin(Math.PI*clamp(progress,0,1))*q.peak}
 function collect(s,prev){if(s.crash>0)return;let h=currentHeight(s);for(let c of COINS){if(s.coins.has(c.id)||c.d<prev-7||c.d>s.distance+7)continue;if(Math.abs(c.x-s.x)>.18)continue;if(c.h===0?h>.27:!s.air||Math.abs(c.h-h)>.42)continue;s.coins.add(c.id)}}
 function tick(s,dt){if(s.phase!=='ride')return;dt=clamp(dt,0,.06);let prev=s.distance;s.time+=dt;s.messageTime=Math.max(0,s.messageTime-dt);s.feedbackTime=Math.max(0,s.feedbackTime-dt);
  if(s.crash>0){s.crash=Math.max(0,s.crash-dt);s.distance+=s.speed*dt*.45}

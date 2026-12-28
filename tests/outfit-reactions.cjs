@@ -9,9 +9,9 @@ vm.runInContext(source,ctx);
 const run=s=>vm.runInContext(s,ctx);
 
 run("gotReady=true;saveFlag('sundance-v10-ready');coins=12;equipped.jacket=false;equipped.blackpants=false;equipped.pants=false;enter('ticketApproach',64,350);talk(entities.find(e=>e.type==='ticket'))");
-assert.match(run('dialogue[0]'),/forgot something/i);assert.equal(run('coins'),12);assert.equal(run('outfitWarnings.includes("ticket")'),true);
+assert.match(run('dialogue[0]'),/Welcome to Sundance/i);assert.match(run('dialogue[1]'),/forgot something/i);assert.equal(run('coins'),12);assert.equal(run('outfitWarnings.includes("ticket")'),true);
 run('select();select()');assert.equal(run('screen'),'choice');run("close();talk(entities.find(e=>e.type==='ticket'))");assert.equal(run('screen'),'choice','repeat goes to normal dialogue');
-assert.match(run('dialogue[0]'),/You planning to ski dressed like that/);assert.ok(run('responses.some(r=>r.label===dialogueText("ticket.reply.1"))'));assert.ok(run('responses.some(r=>r.label==="Ask about passes")'));
+assert.match(run('dialogue[0]'),/Hello|Back again/i);assert.doesNotMatch(run('dialogue.join(" ")'),/forgot something/i);assert.ok(run('responses.some(r=>r.label===dialogueText("ticket.reply.1"))'));assert.ok(run('responses.some(r=>r.label==="Ask about passes")'));
 
 assert.equal(JSON.parse(cache.get('sundance-v10-progress')).outfitWarnings.includes('ticket'),true);
 run("close();equipped.jacket=true;equipped.blackpants=true;talk(entities.find(e=>e.type==='ticket'))");assert.equal(run('outfitWarnings.length'),0);

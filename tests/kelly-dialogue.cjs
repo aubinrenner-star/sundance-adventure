@@ -1,0 +1,52 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const cache=new Map(), migrations=[];
+function boot(path='index.html',search='',fail=null){
+ const prefix=fs.readFileSync('dist/assets/dialogue-sheet.js','utf8')+'\n'+fs.readFileSync('dist/assets/trail-routes-v35.js','utf8')+'\n'+fs.readFileSync('dist/assets/mountain-hubs-v50.js','utf8')+'\n'+fs.readFileSync('dist/assets/bearclaw-rooms-v85.js','utf8')+'\n'+fs.readFileSync('dist/assets/bearclaw-market-v87.js','utf8')+'\n';
+ const code=prefix+['caleb-quest','tom-quest','kenzie-quest','kasey-quest','banter'].map(n=>fs.readFileSync('dist/assets/'+n+'.js','utf8')).join('\n')+'\n'+fs.readFileSync('dist/'+path,'utf8').split('<script>')[1].split('</script>')[0];
+ let time=10;const noop=()=>{},g=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});
+ function elem(){const classes=new Set();return {style:{},setAttribute:noop,remove(){this.removed=true},contentWindow:{location:{pathname:'/rental-sort/index.html'}, postMessage:noop},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>{if(on===undefined)on=!classes.has(k);if(on)classes.add(k);else classes.delete(k);return on}},getContext:()=>g,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true}}
+ const nav=elem(),overlay=elem(),elements=new Map(),document={body:{append:noop},querySelector:k=>k==='nav'?nav:k==='.overlay'?overlay:(elements.has(k)?elements.get(k):(elements.set(k,elem()),elements.get(k))),querySelectorAll:()=>[],createElement:elem,getElementById:elem,addEventListener:noop};
+ const loc={pathname:'/'+path,search,origin:'https://game.local',replace:v=>migrations.push(v),assign:v=>migrations.push(v)};
+ const storage={getItem:k=>cache.has(k)?cache.get(k):null,setItem:(k,v)=>{if(fail?.(k))throw Error('quota');cache.set(k,v)},removeItem:k=>cache.delete(k),get length(){return cache.size},key:i=>[...cache.keys()][i]};
+ const ctx=vm.createContext({document,localStorage:storage,requestAnimationFrame:noop,navigator:{},performance:{now:()=>time},location:loc,history:{replaceState:(a,b,path)=>{migrations.push(path);loc.pathname=path.split('?')[0];loc.search=path.includes('?')?'?'+path.split('?')[1]:''}},console});
+ vm.runInContext(code,ctx);
+ return {run:s=>vm.runInContext(s,ctx),frame:()=>{time+=50;vm.runInContext('tick('+time+')',ctx)},overlay};
+}
+
+
+
+// Direct route, both ticket booths, save rollback, real lesson, return for staff pass.
+const report="knownQuests().some(q=>q.title==='Report to Ski School')";
+const lesson="knownQuests().some(q=>q.title==='Teach One Lesson')";
+let fail=false,p,r;
+function bootFresh(path='index.html'){cache.clear();p=boot(path,'',k=>fail&&k==='sundance-v10-progress');r=p.run;r("gotReady=true;saveFlag('sundance-v10-ready');coins=8;equipped.jacket=true;equipped.blackpants=true;equipped.board=true;equipped.bindings=true;equipped.boots=true;k2Noticed=true;saveGear();enter('schoolApproach',24,192);close();saveProgress()")}
+function goKelly(){r("close();enter('schoolApproach',24,192);close();talk(entities.find(e=>e.type==='kelly'))")}
+function choose(label){for(let i=0;i<50&&r('dialogueMore()');i++)r('select()');assert.ok(r("responses.some(q=>q.label==="+JSON.stringify(label)+")"),label);r("cursor=responses.findIndex(q=>q.label==="+JSON.stringify(label)+");select()")}
+function pages(){for(let i=0;i<60&&r("screen==='dialog'");i++)r('select()')}
+bootFresh();fail=true;goKelly();assert.equal(r('reportDone'),false);assert.equal(r('coins'),8);assert.equal(r(lesson),false);assert.equal(r('!!foundItems.kellyDirectCheckIn'),false);fail=false;
+goKelly();assert.equal(r('dialogue[0]'),'Kelly: Hey, Blake! Welcome back.');assert.equal(r('reportDone'),true);assert.equal(r('coins'),8);assert.equal(r(lesson),true);assert.equal(r(report),false);assert.equal(r('staffSent'),false);assert.equal(r("notices.some(n=>n.title.includes('Report to Ski School'))"),false);
+choose('Yeah, I’m ready');assert.ok(r("dialogue.includes('Blake: Now where did I leave my uniform?')"));r('close()');
+for(const a of ['ticketApproach','jakesLower']){r(`enter('${a}',100,110);close();ticket()`);assert.ok(!r("dialogue.join(' ').includes('Ski School')"));assert.ok(!r("responses.some(q=>q.label===dialogueText('ticket.reply.1'))"));assert.ok(r("responses.some(q=>q.label==='Ask for directions')"));r("close();dayBuy()");assert.ok(!r("responses.some(q=>q.label==='But I’m staff')"));r("close();staffPickup()");assert.equal(r('staffSent'),false);assert.equal(r(report),false)}
+p=boot();r=p.run;assert.equal(r('coins'),8);assert.equal(r('foundItems.kellyDirectCheckIn'),true);assert.equal(r(report),false);assert.equal(r(lesson),true);goKelly();assert.equal(r('coins'),8);
+r("close();enter('lockerYurt',118,62);lockerUnlocked=true;lockerTake('pants');toggleGear(ownedGear().find(it=>it.id==='pants'));close();enter('schoolApproach',121,144);teach()");assert.equal(r('dialogue[0]'),'Kelly: Looking good! Go grab a student.');r("close();lessonEligibility('ski')");
+assert.equal(r('dialogue[0]'),'Blake: You should try snowboarding sometime.');assert.equal(r('dialogue[1]'),'Kid: I’ll think about it.');r("document.querySelector('.screen').clientWidth=300;gameFontsReady=true;dialogueMeasure=()=>()=>true");assert.equal(r('dialogueMore()'),true);r('select()');assert.equal(r('dialogueMore()'),false);
+r("close();beginLesson('snowboard',1);advanceTravel(performance.now()+300)");assert.ok(r('activeLesson'));r("setHeld('test','d')");for(let i=0;i<100;i++)p.frame();r("release('test')");for(let i=0;i<2500&&!r('activeLesson?.finishing');i++)p.frame();
+assert.equal(r('lessonDone'),true);assert.equal(r('coins'),9);assert.equal(r('hasPass'),false);for(let i=0;i<500&&r("area==='bunnyLesson'||area==='bunnyLong'||pendingTravel");i++)p.frame();goKelly();
+assert.equal(r('hasPass'),true);assert.equal(r(report),false);assert.ok(r("knownQuests().some(q=>q.title==='Teach One Lesson'&&q.status==='Completed')"));assert.equal(r("inventory().filter(q=>q.id==='pass').length"),1);
+p=boot();r=p.run;assert.equal(r(report),false);assert.equal(r('coins'),9);goKelly();assert.equal(r('dialogue[0]'),'Kelly: Oh, and Ski Utah is here today.');assert.equal(r('dialogue[1]'),'Blake: Oh boy.');assert.equal(r('dialogue[2]'),'Kelly: Yeah, I know.');pages();assert.ok(r("responses.some(q=>q.label==='I’ll teach another')"),'small talk continues into normal menu');r("close();playSeconds+=241;instructorGreeting()");assert.ok(r("responses.some(q=>q.label==='I’ll teach another')"),'one-time exchange never repeats');
+console.log('PASS direct check-in rollback, lesson and coin, return for staff pass, no report quest/notice ever, both ticket booths, save reload, one-time Ski Utah chat and usual lesson menu');
+// Ticket-first remains supported, old debt data ignored, actual owned clothes count.
+bootFresh();r("enter('ticketApproach',64,350);ticket()");choose('I’m a staff member.');pages();assert.equal(r(report),true);fail=true;goKelly();assert.equal(r('reportDone'),false);assert.equal(r('coins'),8);fail=false;goKelly();assert.equal(r('coins'),9);assert.ok(r("knownQuests().some(q=>q.title==='Report to Ski School'&&q.status==='Completed')"));goKelly();assert.equal(r('coins'),9);
+const old=JSON.parse(cache.get('sundance-v10-progress'));old.loanerOwed=99;cache.set('sundance-v10-progress',JSON.stringify(old));p=boot();r=p.run;assert.equal(r('loanerOwed'),0);assert.equal(r('typeof chargeLoaner'),'undefined');goKelly();assert.equal(r('coins'),9);
+r("close();outfitWarnings=[];equipped.jacket=false;equipped.blackpants=true;talk(entities.find(e=>e.type==='kelly'))");assert.match(r('dialogue[0]'),/Hey, Blake!/);r('select()');assert.match(r('dialogue[0]'),/You forgot your jacket/);r("close();outfitWarnings=[];purchased['gift-hoodie']=true;equipped['gift-hoodie']=true;talk(entities.find(e=>e.type==='kelly'))");assert.equal(r('outfitWarnings.length'),0);assert.ok(!r("dialogue.join(' ').includes('You forgot your jacket')"));r("close();equipped['gift-hoodie']=false");const tee="gift-tee-teal";r(`purchased[${JSON.stringify(tee)}]=true;equipped[${JSON.stringify(tee)}]=true;talk(entities.find(e=>e.type==='kelly'))`);assert.equal(r('outfitWarnings.length'),0);assert.ok(!r("dialogue.join(' ').includes('You forgot your jacket')"));assert.equal(r('BANTER_CHATS.kelly.length'),1);assert.ok(!r("BANTER_LINES.yurt.some(e=>e.id==='yurt-0')"));
+console.log('PASS ticket-first reward exactly once, legacy debt neutralized, shirtless warning vs hoodie/tee, no removed glove/sunscreen/food chatter');
+for(const file of ['new-game.html','sprite-repair-v14.html']){bootFresh(file);goKelly();assert.equal(r('foundItems.kellyDirectCheckIn'),true);assert.equal(r('coins'),8);assert.equal(r(report),false);assert.equal(r(lesson),true)}
+console.log('PASS all three current host variants direct check-in');
+// In the actual Grizzly Bowl encounter, Blake asks once and four students answer.
+// Both drop-off choices are separate dialogue pages and no longer repeat the reveal.
+bootFresh();r("hasPass=true;wornPass='pass';kaseyQuest={...freshKasey(),stage:1,kids:''};enter('redsSummit',200,120);close();launchDownhill('','grizzly-bowl',null,true);beginDownhillGear(downhillSession)");
+assert.equal(r("kaseyFoundKids(downhillSession,{segmentId:'grizzly-bowl-after-junction'})"),true);
+function collectPages(){let lines=[];for(let i=0;i<60&&r("screen==='dialog'");i++){lines.push(r("dialogue[0]"));r('select()')}return lines}
+let grizzly=collectPages();assert.ok(grizzly.includes('Blake: Who left you guys up here?'));for(let i=1;i<=4;i++)assert.ok(grizzly.some(t=>t.startsWith('Student '+i+': Berkley')));assert.ok(r('rjSession?.snake'));
+for(const who of ['kelly','dani']){r("rjSession=null;downhillSession=null;close();enter('schoolApproach',24,192);kaseyQuest={...freshKasey(),stage:1,kids:'escort'}");assert.ok(r(`kaseyIntercept({type:'${who}',name:'${who==='kelly'?'Kelly':'Dani'}'})`));choose('Are these yours?');const returned=collectPages().join(' ');assert.ok(!/Who left|Berkley/.test(returned));assert.match(returned,who==='kelly'?/school record/:/Don’t answer that/);assert.equal(r("kaseyQuest.kids"),'done')}
+console.log('PASS Grizzly first encounter asks and all four respond, Kelly and Dani drop-offs keep their jokes without repeated Berkley reveal');

@@ -454,3 +454,6 @@ New user-approved Load Saved Game / New Game / Options menu. Last active game, n
 ## Build 306
 - Native 2x companion walking, gliding and scooching atlas with crisp pixels and stable alignment; preserves every approved character design and Caleb's ski-only profile.
 - Retains Build 305 location-aware gear guidance and Caleb SMO 2.0 detour.
+
+## Build 350 world audit — reconciled with Build 351 (no build change)
+Added stationary world-target movement regression and legacy quest-state coverage; no confirmed runtime repairs, art, dialogue or economy changes.

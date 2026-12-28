@@ -150,7 +150,7 @@ function kaseyIntercept(e){
 }
 function kaseyClerk(){if(area!=='giftInterior'||kaseyQuest?.stage!==1||kaseyQuest.store)return close();if(typeof underwearScene!=='undefined')underwearScene=true;kaseyPages(['Blake: I heard you guys are selling|Sundance underwear now.','Clerk: How did you find out about that?','Clerk: Hold on…','Clerk: Want to buy some and try them on for me?','Blake: What the…'],[],()=>{close();if(kaseyFinding({store:true},'General Store investigated.')&&typeof openGiftBrowse==='function')openGiftBrowse('underwear-special')})}
 function kaseyDropOff(who){
- const lines=who==='kelly'?['Kelly: Oh, good. We were wondering where they went.','Blake: Found them terrorizing Grizzly Bowl.','Kelly: Who left you guys up there?','Students: Berkley!','Kelly: All four came back? That’s a school record.']:['Dani: There they are!','Blake: Found them terrorizing Grizzly Bowl.','Dani: Who left you guys up there?','Students: Berkley!','Dani: Did they behave? Don’t answer that.'];
+ const lines=who==='kelly'?['Kelly: Oh, good. We were wondering where they went.','Blake: Found them terrorizing Grizzly Bowl.','Kelly: All four came back? That’s a school record.']:['Dani: There they are!','Blake: Found them terrorizing Grizzly Bowl.','Dani: Did they behave? Don’t answer that.'];
  kaseyPages(['Blake: Are these yours?',...lines],[],()=>{close();if(kaseyQuest.kids==='escort')kaseyFinding({kids:'done',atRays:false},'Grizzly Bowl investigated.')});
 }
 function kaseyRodeRun(visited){if(kaseyQuest.stage!==1||kaseyQuest.wonder||!Array.isArray(visited)||!visited.includes('wonderboy'))return false;if(!kaseyFinding({wonder:true},'Wonderboy investigated.'))return false;kaseyRunThought='Blake: Well, I survived.';return true}
@@ -171,7 +171,7 @@ function kaseyFoundKids(d,m){
  d.kaseyOffered=true;const first=kaseyQuest.kids==='',again=kaseyQuest.kids==='done';
  if(first){const old=kaseyQuest;kaseyQuest={...old,kids:'found'};if(!saveProgress()){kaseyQuest=old;d.kaseyOffered=false;sendRun({type:'sundance-run-pause',paused:false});return false}kaseyUpdate('Help the Ski Utah students.')}
  clear();d.paused=true;sendRun({type:'sundance-run-pause',paused:true});overlay.classList.add('downhill-choice');previousKey='';
- const play=()=>kaseyStartSnake(d),lines=again?['Blake: You guys again?','Student: One more game!']:first?['Blake: Uh… where’s your instructor?','Student: We don’t know.','Blake: Okay. Who left you stranded up here?','Student 1: Berkley.','Student 2: Berkley.','Student 3: Berkley.','Student 4: Berkley!','Blake: So it was Berkley.','Blake: Alright. Everybody follow me.']:['Student: You came back!','Blake: Alright. Everybody follow me.|For real this time.'];
+ const play=()=>kaseyStartSnake(d),lines=again?['Blake: You guys again?','Student: One more game!']:first?['Blake: Uh… where’s your instructor?','Student: We don’t know.','Blake: Who left you guys up here?','Student 1: Berkley.','Student 2: Berkley.','Student 3: Berkley.','Student 4: Berkley!','Blake: So it was Berkley.','Blake: Alright. Everybody follow me.']:['Student: You came back!','Blake: Alright. Everybody follow me.|For real this time.'];
  kaseyPages(lines,[],play,play);render();return true;
 }
 function kaseyStartSnake(d){

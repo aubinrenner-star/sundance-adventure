@@ -21,7 +21,7 @@ failProgress=true;r('select()');failProgress=false;
 assert.equal(r('food.beer'),2);assert.equal(r('drinkAnimation'),null);
 r("close();owlDrinkOffer('beer');select()");
 assert.equal(r('food.beer'),1);assert.equal(r('drinkAnimation.kind'),'beer');
-r("close();enter('ticketApproach',270,321);robQuestStage=3;robDeparted=true;robTailgateState=0;robTailgateDrink()");
+r("close();enter('ticketApproach',212,249);robQuestStage=3;robDeparted=true;robTailgateState=0;robTailgateDrink()");
 assert.equal(r('drinkAnimation.kind'),'whiskey');assert.equal(r('robTailgateState'),1);
 assert.equal(r('robTailgateDrink()'),false);assert.equal(r('robTailgateState'),1);
 assert.match(r('robCoolerArt.url'),/rob-tailgate-cooler-v2.png$/);

@@ -1,0 +1,467 @@
+{
+  "status": "approved visual layout; integration pending",
+  "scene": "ticketApproach",
+  "logicalSize": [
+    320,
+    288
+  ],
+  "viewportLogical": [
+    160,
+    144
+  ],
+  "canvasBackingPixels": [
+    320,
+    288
+  ],
+  "cameraScale": 2,
+  "groundAsset": "assets/world/parking-v5/ground.png",
+  "objects": [
+    {
+      "x": 0,
+      "y": 11,
+      "w": 21,
+      "h": 24,
+      "kind": "tree",
+      "depth": 35,
+      "id": "tree1",
+      "asset": "assets/world/winter/pine-small.png",
+      "collisionHint": [
+        6,
+        25,
+        8,
+        8
+      ]
+    },
+    {
+      "x": 15,
+      "y": 40,
+      "w": 28,
+      "h": 33,
+      "kind": "tree",
+      "depth": 73,
+      "id": "tree2",
+      "asset": "assets/world/winter/pine-medium.png",
+      "collisionHint": [
+        25,
+        63,
+        8,
+        8
+      ]
+    },
+    {
+      "x": 46,
+      "y": 19,
+      "w": 21,
+      "h": 24,
+      "kind": "tree",
+      "depth": 43,
+      "id": "tree3",
+      "asset": "assets/world/winter/pine-small.png",
+      "collisionHint": [
+        52,
+        33,
+        8,
+        8
+      ]
+    },
+    {
+      "x": 63,
+      "y": 3,
+      "w": 28,
+      "h": 33,
+      "kind": "tree",
+      "depth": 36,
+      "id": "tree4",
+      "asset": "assets/world/winter/pine-medium.png",
+      "collisionHint": [
+        73,
+        26,
+        8,
+        8
+      ]
+    },
+    {
+      "x": 76,
+      "y": 29,
+      "w": 28,
+      "h": 33,
+      "kind": "tree",
+      "depth": 62,
+      "id": "tree5",
+      "asset": "assets/world/winter/pine-medium.png",
+      "collisionHint": [
+        86,
+        52,
+        8,
+        8
+      ]
+    },
+    {
+      "x": 116,
+      "y": 11,
+      "w": 21,
+      "h": 24,
+      "kind": "tree",
+      "depth": 35,
+      "id": "tree6",
+      "asset": "assets/world/winter/pine-small.png",
+      "collisionHint": [
+        122,
+        25,
+        8,
+        8
+      ]
+    },
+    {
+      "x": 5,
+      "y": 73,
+      "w": 21,
+      "h": 24,
+      "kind": "tree",
+      "depth": 97,
+      "id": "tree7",
+      "asset": "assets/world/winter/pine-small.png",
+      "collisionHint": [
+        11,
+        87,
+        8,
+        8
+      ]
+    },
+    {
+      "x": 55,
+      "y": 126,
+      "w": 21,
+      "h": 24,
+      "kind": "tree",
+      "depth": 150,
+      "id": "tree8",
+      "asset": "assets/world/winter/pine-small.png",
+      "collisionHint": [
+        61,
+        140,
+        8,
+        8
+      ]
+    },
+    {
+      "x": 77,
+      "y": 147,
+      "w": 28,
+      "h": 33,
+      "kind": "tree",
+      "depth": 180,
+      "id": "tree9",
+      "asset": "assets/world/winter/pine-medium.png",
+      "collisionHint": [
+        87,
+        170,
+        8,
+        8
+      ]
+    },
+    {
+      "x": 43,
+      "y": 161,
+      "w": 28,
+      "h": 33,
+      "kind": "tree",
+      "depth": 194,
+      "id": "tree10",
+      "asset": "assets/world/winter/pine-medium.png",
+      "collisionHint": [
+        53,
+        184,
+        8,
+        8
+      ]
+    },
+    {
+      "x": 67,
+      "y": 186,
+      "w": 35,
+      "h": 42,
+      "kind": "tree",
+      "depth": 228,
+      "id": "tree11",
+      "asset": "assets/world/winter/pine-tall.png",
+      "collisionHint": [
+        80,
+        218,
+        8,
+        8
+      ]
+    },
+    {
+      "x": 84,
+      "y": 219,
+      "w": 21,
+      "h": 24,
+      "kind": "tree",
+      "depth": 243,
+      "id": "tree12",
+      "asset": "assets/world/winter/pine-small.png",
+      "collisionHint": [
+        90,
+        233,
+        8,
+        8
+      ]
+    },
+    {
+      "x": 52,
+      "y": 235,
+      "w": 28,
+      "h": 33,
+      "kind": "tree",
+      "depth": 268,
+      "id": "tree13",
+      "asset": "assets/world/winter/pine-medium.png",
+      "collisionHint": [
+        62,
+        258,
+        8,
+        8
+      ]
+    },
+    {
+      "x": 69,
+      "y": 261,
+      "w": 35,
+      "h": 42,
+      "kind": "tree",
+      "depth": 303,
+      "id": "tree14",
+      "asset": "assets/world/winter/pine-tall.png",
+      "collisionHint": [
+        82,
+        293,
+        8,
+        8
+      ]
+    },
+    {
+      "x": 102,
+      "y": 274,
+      "w": 21,
+      "h": 24,
+      "kind": "tree",
+      "depth": 298,
+      "id": "tree15",
+      "asset": "assets/world/winter/pine-small.png",
+      "collisionHint": [
+        108,
+        288,
+        8,
+        8
+      ]
+    },
+    {
+      "x": 233,
+      "y": 1,
+      "w": 21,
+      "h": 24,
+      "kind": "tree",
+      "depth": 25,
+      "id": "tree16",
+      "asset": "assets/world/winter/pine-small.png",
+      "collisionHint": [
+        239,
+        15,
+        8,
+        8
+      ]
+    },
+    {
+      "x": 260,
+      "y": 14,
+      "w": 28,
+      "h": 33,
+      "kind": "tree",
+      "depth": 47,
+      "id": "tree17",
+      "asset": "assets/world/winter/pine-medium.png",
+      "collisionHint": [
+        270,
+        37,
+        8,
+        8
+      ]
+    },
+    {
+      "x": 3,
+      "y": 249,
+      "w": 21,
+      "h": 24,
+      "kind": "tree",
+      "depth": 273,
+      "id": "tree18",
+      "asset": "assets/world/winter/pine-small.png",
+      "collisionHint": [
+        9,
+        263,
+        8,
+        8
+      ]
+    },
+    {
+      "x": 170,
+      "y": 52,
+      "w": 48,
+      "h": 56,
+      "kind": "ticket",
+      "depth": 108,
+      "id": "booth",
+      "asset": "assets/world/booth.png",
+      "collisionHint": [
+        178,
+        68,
+        32,
+        37
+      ]
+    },
+    {
+      "x": 104,
+      "y": 48,
+      "w": 48,
+      "h": 20,
+      "kind": "sign",
+      "depth": 68,
+      "id": "tickets",
+      "asset": "assets/world/tickets.png",
+      "collisionHint": [
+        126,
+        62,
+        5,
+        5
+      ]
+    },
+    {
+      "x": 227,
+      "y": 51,
+      "w": 68,
+      "h": 52,
+      "kind": "map",
+      "depth": 103,
+      "id": "map-board",
+      "asset": "assets/world/map-board.png",
+      "collisionHint": [
+        231,
+        57,
+        60,
+        40
+      ]
+    },
+    {
+      "x": 121,
+      "y": 116,
+      "w": 72,
+      "h": 42,
+      "kind": "shuttle",
+      "depth": 158,
+      "id": "shuttle",
+      "asset": "assets/world/parking-v5/shuttle.png",
+      "collisionHint": [
+        124,
+        122,
+        65,
+        30
+      ]
+    },
+    {
+      "x": 243,
+      "y": 136,
+      "w": 32,
+      "h": 24,
+      "kind": "van",
+      "depth": 160,
+      "id": "car1",
+      "asset": "assets/world/parking-v5/parking-car1.png",
+      "displayName": "The Van",
+      "collisionHint": [
+        246,
+        139,
+        26,
+        18
+      ]
+    },
+    {
+      "x": 243,
+      "y": 169,
+      "w": 32,
+      "h": 24,
+      "kind": "car",
+      "depth": 193,
+      "id": "car2",
+      "asset": "assets/world/parking-v5/parking-car2.png",
+      "collisionHint": [
+        246,
+        172,
+        26,
+        18
+      ]
+    },
+    {
+      "x": 243,
+      "y": 202,
+      "w": 32,
+      "h": 24,
+      "kind": "car",
+      "depth": 226,
+      "id": "car3",
+      "asset": "assets/world/parking-v5/parking-car3.png",
+      "collisionHint": [
+        246,
+        205,
+        26,
+        18
+      ]
+    },
+    {
+      "x": 243,
+      "y": 235,
+      "w": 32,
+      "h": 24,
+      "kind": "car",
+      "depth": 259,
+      "id": "car4",
+      "asset": "assets/world/parking-v5/parking-car4.png",
+      "collisionHint": [
+        246,
+        238,
+        26,
+        18
+      ]
+    }
+  ],
+  "suggestedTransitions": {
+    "lowerVillage": {
+      "side": "up",
+      "pathX": [
+        145,
+        190
+      ],
+      "existingDestination": "schoolApproach"
+    },
+    "roadBlock": {
+      "areaHint": [
+        0,
+        254,
+        78,
+        34
+      ],
+      "action": "honk twice and offer existing shuttle interaction"
+    },
+    "van": {
+      "objectId": "car1",
+      "options": [
+        "Get Ready",
+        "Search",
+        "Leave"
+      ],
+      "searchItem": "1984 book",
+      "inventoryLogic": "existing once-only pickup; preserve save flags"
+    }
+  },
+  "note": "Collision hints are trial values; verify with actual game engine and preserve existing interactions, progression and saves. No new game code supplied."
+}

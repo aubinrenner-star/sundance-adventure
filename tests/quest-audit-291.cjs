@@ -11,7 +11,7 @@ let p=boot(),r=p.run;
 r("gotReady=true;hasPass=true;equipped.jacket=true;equipped.blackpants=true;equipped.bindings=true;saveGear();enter('schoolApproach',326,104);close()");
 failProgress=true;
 r("k2Noticed=false;talk({type:'kelly'},true)");
-assert.match(r('dialogue[0]'),/K2 step-ins/);
+assert.match(r('dialogue[0]'),/Hey, Blake!/);assert.match(r('dialogue[1]'),/K2 step-ins/);
 r('for(let i=0;i<6&&screen!=="world"&&dialogue.some(v=>v.includes("K2 step-ins"));i++)select()');
 assert.ok(r('screen')==='world'||!r('dialogue.some(v=>v.includes("K2 step-ins"))'),'save failure must not loop the K2 greeting');
 assert.equal(r('k2Noticed'),false,'failed persistence does not claim success');

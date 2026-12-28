@@ -51,5 +51,12 @@ for(const [area,x,y] of [['cafe',16,30],['rentals',16,30],['ticketApproach',68,5
  assert.equal(r('valid(player.x,player.y)'),true,area+' center is valid');assert.equal(r('[[3,0],[-3,0],[0,3],[0,-3]].some(([a,b])=>valid(player.x+a,player.y+b))'),true,area+' can move');
  const stored=JSON.parse(cache.get('sundance-v10-location'));assert.equal(stored.x,r('player.x'));assert.equal(stored.y,r('player.y'));
 }
-r=boot(new Map([...flags(),['sundance-v10-location',JSON.stringify({area:'ticketApproach',x:64,y:350,facing:'d'})]]));r('gotReady=true;restoreLocation()');assert.equal(r('player.x+","+player.y'),'64,350');
+// The old parking lot is 400px tall; V5 intentionally migrates old saves.
+const parkingLegacy=new Map([...flags(),['sundance-v10-location',JSON.stringify({area:'ticketApproach',x:64,y:350,facing:'d'})]]);
+r=boot(parkingLegacy);r('gotReady=true;restoreLocation()');
+assert.equal(r('area'),'ticketApproach');assert.equal(r('player.x+"," +player.y'),'234,160');assert.ok(r('valid(player.x,player.y)'));
+assert.equal(JSON.parse(parkingLegacy.get('sundance-v10-location')).parkingLayoutVersion,5);
+const current=new Map([...flags(),['sundance-v10-location',JSON.stringify({area:'ticketApproach',x:200,y:160,facing:'d',parkingLayoutVersion:5})]]);
+r=boot(current);r('gotReady=true;restoreLocation()');
+assert.equal(r('player.x+"," +player.y'),'200,160','a good current parking location must not teleport to the migration spawn');
 console.log('PASS save recovery: autosave restore, exact archived bytes, quota/rollback faults, wrong-typed fields, saved position inside/outside walls');

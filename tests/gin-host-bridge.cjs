@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const source=['dialogue-sheet','trail-routes-v35','mountain-hubs-v50','bearclaw-rooms-v85','bearclaw-market-v87'].map(x=>fs.readFileSync('dist/assets/'+x+'.js','utf8')).join('\n')+'\n'+fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
+const source=['dialogue-sheet','trail-routes-v35','mountain-hubs-v50','bearclaw-rooms-v85','bearclaw-market-v87','kenzie-quest'].map(x=>fs.readFileSync('dist/assets/'+x+'.js','utf8')).join('\n')+'\n'+fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
 const cache=new Map(),origin='https://game.local',frames=[],events=[],noop=()=>{},ctxCanvas=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});
 function elem(tag){const classes=new Set();let el={style:{},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>{if(on===undefined)on=!classes.has(k);if(on)classes.add(k);else classes.delete(k);return on}},getContext:()=>ctxCanvas,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true};if(tag==='iframe'){el.contentWindow={postMessage:(m,o)=>{assert.equal(o,origin);events.push({frame:el,m})}};el.remove=()=>el.removed=true;frames.push(el)}return el}
 // Load the real parent message handlers. Simulate font readiness, no painting.
@@ -39,13 +39,18 @@ assert.equal(run('responses[0].label'),'Return her ID');
 run('select();select()');deny('select()');assert.ok(run("foundItems['aubin-id'] && !foundItems.aubinIdReturned"));
 run('close();select()');choose('Return her ID');run('select();select()');
 assert.ok(run("!foundItems['aubin-id'] && foundItems.aubinIdReturned && foundItems.aubinIdQuest"));
-run("close();kidsCheck=2;rjState=2;ollieChecked=true;saveProgress();aubinInvite();select()");assert.match(run("dialogue.join(' ')"),/get my boots/);assert.doesNotMatch(run("dialogue.join(' ')"),/Gin Rummy/);run('close()');assert.equal(run('area'),'cafe');
+run("close();kidsCheck=2;rjState=2;ollieChecked=true;saveProgress();aubinInvite();select()");assert.match(run("dialogue.join(' ')"),/Let’s ride!/);assert.match(run("dialogue.join(' ')"),/wait here with your hot chocolate/);assert.ok(run("crewIds().includes('aubin')"),'invitation actually joins Aubin');assert.doesNotMatch(run("dialogue.join(' ')"),/Gin Rummy/);run('close()');assert.equal(run('area'),'cafe');
 console.log('PASS failed ID return and the Creekside invitation');
-resume();run("enter('cafe',104,151);close();select()");
-assert.equal(run('responses[0].label'),'Give playing cards');
+// The revised invitation actually adds Aubin to the crew, so the old
+// café-coordinate assumption would target a different NPC after reload.
+// End the optional outing through the existing dismissal action before the
+// separate café card-game bridge test.
+resume();assert.ok(run("crewIds().includes('aubin')"));assert.ok(run("crewLeave('aubin')"));run("close();enter('cafe',104,151);select()");
+assert.equal(run('nearest()?.type'),'aubin');choose('Talk / replay');assert.ok(run("responses.some(q=>q.label==='Give playing cards')"));
+run("cursor=responses.findIndex(q=>q.label==='Give playing cards')");
 deny('select()');assert.ok(run("purchased['gift-playing-cards'] && !foundItems.aubinCardsGift"));
-resume();run('select()');choose('Give playing cards');choose('Later');
-resume();run('select()');choose('Play Gin Rummy');assert.equal(run('screen'),'gin-rummy');
+resume();run('select()');choose('Talk / replay');choose('Give playing cards');choose('Later');
+resume();run('select()');choose('Talk / replay');choose('Play Gin Rummy');assert.equal(run('screen'),'gin-rummy');
 // Connect the parent and child at message boundaries. Timers and delivery
 // are stepped by the test. This is not a browser or a touch screen.
 const start=require('./gin-regression-helpers/frame.cjs');
@@ -85,7 +90,7 @@ for(const room of ['cafe','cafe']){
  resume();
  assert.ok(run('foundItems.aubinCardsGift && coins===0'));
  run("player.x=104;player.y=151");
- run('select()');choose('Play Gin Rummy');
+ run('select()');choose('Talk / replay');choose('Play Gin Rummy');
  sendToParent(frame,'sundance-gin-exit');
  assert.equal(run('screen'),'gin-rummy','old iframe must not close a fresh match');
  const repeat=connect();
@@ -93,6 +98,6 @@ for(const room of ['cafe','cafe']){
  repeat.press('m');
  assert.ok(repeat.frame.removed);
  assert.equal(run('screen'),'world');
- {run('select()');choose('Play Gin Rummy')}
+ {run('select()');choose('Talk / replay');choose('Play Gin Rummy')}
  console.log('PASS',room,'extra A, opponent response, deliberate exit, reload, gift retention, stale frame and MENU');
 }

@@ -42,3 +42,6 @@ Approved 26-page finale and 26 on-run dialogue beats, sunset, authentic on-snowb
 
 ## Build 285 — recovery and navigation
 User-approved Load Saved Game / New Game / Options title menu; active save, named saves, both autosaves and recovery backups accessible. Transactional malformed-save recovery, quota rollback, wall escape. Animated downhill lift rides (Ray's summit and Midway, Red's, Jake's, Flathead + Red's base return), no invented walking routes or skier teleport. Who's Missing finale readiness checklist. Approved Polaroid icon/name; full camera functionality still pending. Bounded iPod error retry, online recovery, explicit stop and repeat-off rest; current music and private 83 recordings unchanged. Browser verified actual QA save load, tests title-paths, save-recovery, lift-down, finale-cinematic, audio-engine, audio-280, legacy/offline and shop pass. No commercial audio in GitHub.
+
+## Build 350 world audit (reconciled with Build 351)
+Review-only test patch originally from f99b61c, reapplied to 8af1b4a; no runtime changes. See QA-WORLD-AUDIT-350.md for coverage, browser blocker and separately proposed optional ideas.

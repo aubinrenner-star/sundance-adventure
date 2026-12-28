@@ -78,7 +78,7 @@ console.log('PASS requested Bag categories, related gear/accessory collectibles,
 
 // Every snowblower story beat has the two replies, and either one advances
 // exactly one beat. Cancelling early is not completion; failed persistence is retryable.
-r("close();enter('yurt',116,111);cocoaStory=false;saveProgress();yurtMom()");
+r("close();enter('yurt',116,111);cocoaStory=false;saveProgress();yurtMom();if(foundItems.yurtCocoaOffer==='pending'){cursor=1;select();select();yurtMom()}");
 const storyCoins=r('coins'),storySun=r('sunTotal()');
 for(let n=1;n<=3;n++){assert.equal(r('screen'),'choice');assert.equal(r('dialogue[0]'),r('dialogueText("yurtMomOffer.story.line.'+n+'")'));assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(x=>x.label))')),['Uh-huh.','Sure.']);r('cursor='+(n%2)+';select()')}
 r('back()');assert.equal(r('screen'),'world');assert.equal(r('cocoaStory'),false);

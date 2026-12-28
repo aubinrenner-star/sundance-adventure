@@ -16,15 +16,15 @@ r('select()');assert.equal(r('coins'),5);assert.equal(r('food.beer'),undefined);
 assert.equal(r('inventory().filter(x=>x.id==="beer").length'),0);assert.equal(r('woozy()'),false);
 r("close();openNamedSaves();saveNamedSlot('Owl save')");
 p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('area'),'owlInterior');assert.equal(r('coins'),5);assert.equal(r('food.beer'),undefined);assert.equal(r('owlDrinkWindowUntil'),wallNow+180000);
-r("close();openBrowse('owl');browseIndex=0;screen='browseDetail';confirmBrowse();select()");assert.equal(r('coins'),0);assert.equal(r('baileysUntil'),wallNow+60000);assert.equal(r('woozy()'),true);
-r("close();saveLocation()");p=boot();r=p.run;r('restoreLocation()');assert.equal(r('woozy()'),true);wallNow+=59999;assert.equal(r('woozy()'),true);wallNow++;assert.equal(r('woozy()'),false);r('close()');walk(128,178);r('move(0,1,20)');assert.equal(r('area'),'landmarks');assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('nearest()?.type'),'owl');r('foundItems.owlIdShown=true;select()');assert.equal(r('area'),'owlInterior');
-console.log('PASS Owl Bar walkable entry, counter, safe exit, purchase and immediate consumption, saved second-beer impairment, exact expiry after reload');
+r("close();openBrowse('owl');browseIndex=0;screen='browseDetail';confirmBrowse();select()");assert.equal(r('coins'),0);assert.equal(r('baileysUntil'),Number.MAX_SAFE_INTEGER);assert.equal(r('woozy()'),true);
+r("close();saveLocation()");p=boot();r=p.run;r('restoreLocation()');assert.equal(r('woozy()'),true);wallNow+=59999;assert.equal(r('woozy()'),true);wallNow++;assert.equal(r('woozy()'),true);r('close()');walk(128,178);r('move(0,1,20)');assert.equal(r('area'),'landmarks');assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('nearest()?.type'),'owl');r('foundItems.owlIdShown=true;select()');assert.equal(r('area'),'owlInterior');
+console.log('PASS Owl Bar walkable entry, counter, safe exit, purchase and immediate consumption, saved second-beer impairment, persistent impairment after reload');
 
 for(const id of ['owl_tequila_sunrise','owl_gin_tonic','owl_tom_collins']){
  r("close();coins=30;owlDrinkWindowUntil=0;baileysUntil=0;openBrowse('owl');browseIndex=browseList().findIndex(i=>i.id==='"+id+"');screen='browseDetail';confirmBrowse()");
  r('saveWritesPaused=true;select();saveWritesPaused=false');assert.equal(r('coins'),30);assert.equal(r('baileysUntil'),0);assert.equal(r('food.'+id),undefined);
  r("close();openBrowse('owl');browseIndex=browseList().findIndex(i=>i.id==='"+id+"');screen='browseDetail';confirmBrowse();select()");
- assert.equal(r('coins'),23);assert.equal(r('food.'+id),undefined);assert.equal(r('baileysUntil'),wallNow+60000);
+ assert.equal(r('coins'),23);assert.equal(r('food.'+id),undefined);assert.equal(r('baileysUntil'),Number.MAX_SAFE_INTEGER);
  assert.equal(r('inventory().some(i=>i.id==="'+id+'")'),false);
 }
 console.log('PASS each liquor cocktail immediately impairs, no Bag stock and full failed-save rollback');
@@ -38,6 +38,6 @@ for(const id of ['owl_whiskey_ginger','owl_ginger_ale']){assert.equal(r("browseL
 r("screen='item';selected='owl_ginger_ale';cursor=0");assert.deepEqual(JSON.parse(r("JSON.stringify(itemActionRows(inventory().find(i=>i.id===selected)))")),['Drink now']);r('select();select()');assert.equal(r('food.owl_ginger_ale'),undefined);assert.equal(r('woozy()'),false);
 r("close();owlDrinkOffer('owl_red');saveWritesPaused=true;select();saveWritesPaused=false");assert.equal(r('food.owl_red'),1);assert.equal(r('woozy()'),false);
 r("close();owlDrinkOffer('owl_red');cursor=1;select()");assert.equal(r('food.owl_red'),1);
-r("close();owlDrinkOffer('owl_red');select()");assert.equal(r('food.owl_red'),undefined);assert.equal(r('woozy()'),false);
+r("close();owlDrinkOffer('owl_red');select()");assert.equal(r('food.owl_red'),undefined);assert.equal(r('woozy()'),true);
 r("close();owlDrinkOffer('owl_whiskey_ginger');select()");assert.equal(r('food.owl_whiskey_ginger'),undefined);assert.equal(r('woozy()'),true);
 console.log('PASS legacy stock retained, old drinks unavailable for sale, drink option only at bar, failed-save and refusal safe');

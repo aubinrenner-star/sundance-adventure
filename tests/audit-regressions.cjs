@@ -141,7 +141,7 @@ visit("enter('rentals',129,100);openBrowse('buy');cursor=browseList().findIndex(
 wallet(2,1,3);
 assert.equal(visit('firstAidCharges'),3);
 visit("close();enter('landmarks',228,133);move(0,-1,22);move(0,-1,100);select();cursor=2;select();select();select()");
-assert.match(visit('dialogue[0]'),/Not enough|short on coins/);
+assert.equal(visit('dialogue[0]'),'You don’t have enough coins.');
 visit("back()");
 assert.ok(visit("screen==='browse' && cursor===2"),'B must return to the sandwich row after insufficient funds');
 wallet(2,1,3);
@@ -205,7 +205,7 @@ console.log('PASS Creekside stairs hold, release, reload, return, walk-by and A,
 // During the village fade, neither input nor interruption may strand the player.
 cache.clear();
 const crossing=boot().run;
-crossing("gotReady=true;saveFlag('sundance-v10-ready');coins=17;saveProgress();enter('ticketApproach',scenes.ticketApproach.w-18,links.ticketApproach.right.at)");
+crossing("gotReady=true;saveFlag('sundance-v10-ready');coins=17;saveProgress();enter('ticketApproach',links.ticketApproach.up.at,26)");
 function press(key){crossing("setHeld('button','"+key+"');release('button')")}
 function advanceFrames(n){for(let i=0;i<n;i++)crossing('tick('+(now+=16)+')')}
 function checkCrossing(key,to){
@@ -230,6 +230,6 @@ function checkCrossing(key,to){
  press('m');assert.equal(crossing('screen'),'menu');
  press('b');assert.equal(crossing('screen'),'world');
 }
-checkCrossing('r','schoolApproach');
+checkCrossing('u','schoolApproach');
 checkCrossing('l','ticketApproach');
 console.log('PASS Tickets and school both ways, rapid inputs and reload on both halves of each fade');

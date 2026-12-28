@@ -1,0 +1,31 @@
+HAILEY WINFIELD — OPTIONAL OWL BAR CAMEO (V4)
+Art + feature specification for approval. No game code changes made.
+
+FIRST INTERACTION
+Hailey: "Come hang out!"
+Blake: "Are you coming to lineup?"
+Hailey: "I'll be there in about 45 minutes."
+Blake: "It started fifteen minutes ago."
+Hailey: "Hehehehehe."
+[Play the short laugh sound and laugh animation, immediately followed by the tabletop pickup, held bong animation and bubbling/exhale/cough sound. Return to seated idle.]
+
+SECOND INTERACTION
+Blake: "I didn't see you at lineup."
+Hailey: "Hehehehehe."
+[Same laugh + bong animation and sound sequence.]
+Hailey gives Blake ONE Cookie after the animation completes.
+Show normal received-item toast using existing cookie art, no reveal.
+Save a one-time reward flag atomically with inventory.
+If third or later interaction, use the short laugh/animation again, but no further reward.
+Do not add a mandatory quest, actual lineup schedule, party member, or progression gate.
+
+COOKIE IMPLEMENTATION
+Existing cookie.png: dist/assets/items/cookie.png (64x64; exact art supplied for review). Alias this file; no new shop stock.
+Internal distinct ID: hailey_cookie. Display name "Cookie". Detail description: "It looks like a normal cookie..."
+Use Eat action and existing snack/eat presentation where possible, not drink. Ordinary cookie ID remains unchanged. This special item never stacks with ordinary cookies. Do not share, sell or give to children/NPCs; only Blake consumes it. Use one item only; transaction rollback on save failure.
+On eating, persist a boolean pending next-run effect; no timed countdown in world. Entering a lift, canceling route selection, opening Bag, or reloading must not consume pending effect. Only start of next ordinary playable downhill run commits pending -> active.
+Use existing downhill woozy controls (speed multiplier .72, steering .64) and existing dizzy stars; do not set the global alcohol timer or change its behavior. Current parent dist/index.html sends woozy and woozyUntil to dist/downhill/game.js from handleDownhillMessage / sundance-run-init; add a distinct cookie-run flag scoped to run ID. Child presently checks woozyUntil in press()/loop(); keep cookie effect active for whole run regardless of timer. Existing alcohol may still expire independently, do not stack impairments. Existing speed/steering code should use effective woozy = alcoholWoozy || cookieRunActive. Reuse drawDizzySign/star art in appropriate riding renderer; if child does not draw it already, add same small stars, not new HUD blocker. During the run only, display occasional unobtrusive Blake thoughts "Hehehehehe." / "Heh heh heh." Use a short throttled speech/thought bubble or hint, not modal; no loss of input.
+Clear cookie effect on legitimate bottom completion, or terminal abandonment/failure so a single started run cannot affect later runs; on reload during a committed run, persist consumed state and clear safely if that run cannot resume. No carryover into finale, clinics, lift/park minigames, family quests or unrelated alcohol effects. Pending may survive an unrelated minigame; never affect the finale. Test fresh and older saves, two consecutive normal runs, slow run longer than alcohol timer, re-enter interaction, cancel before start, quit/reload, failed save, ordinary cookie unchanged.
+
+ASSETS
+Use actor body + gesture only over existing Owl Bar chair/table, as in context mockup. If custom furniture is required use composites, not both. 64x64 cells, anchor (32,60). 12-frame rip sheet: hailey-owlbar-sheet.png, 6 cols x 2 rows. Idle 0, play 1–10 then idle. Held prop is lifted in front of body; never substitute stationary tabletop V3. Gesture layers include prop. Laugh sheet: hailey-laugh-sheet.png, 4 cols, 64x64, actor+prop, no furniture. Laugh order/timing in manifest; sound: audio/hailey-laugh.wav, then audio/hailey-bubble-exhale.wav starting around rip frame 3. MP3 equivalents supplied. Play once per interaction and prevent re-entry until completion, cancel audio if leaving interaction. Use existing SFX settings and artwork pixel rendering (nearest-neighbor, integer placement). Cookie item art aliases dist/assets/items/cookie.png; supplied copy is for verification only. Keep the dialogue from this file, superseding prior locker/snack suggestions.

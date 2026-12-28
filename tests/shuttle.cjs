@@ -6,13 +6,13 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
  const c=vm.createContext({document:doc,localStorage:{getItem:k=>cache.get(k)||null,setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k),get length(){return cache.size},key:i=>[...cache.keys()][i]},requestAnimationFrame:noop,navigator:{},performance:{now:()=>1000},location:{origin,search:'',pathname:'/index.html'},console});vm.runInContext(source,c);return {run:s=>vm.runInContext(s,c),msg:(fn,frame,data,o=origin)=>{c.evt={source:frame?.contentWindow,origin:o,data};vm.runInContext(fn+'(evt)',c)}}}
 
 let p=boot(),r=p.run;
-r("gotReady=true;saveFlag('sundance-v10-ready');coins=17;enter('ticketApproach',67,165);saveProgress()");
-assert.equal(r('nearest().type'),'shuttle');r('select()');assert.equal(r('screen'),'choice');assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(q=>q.label))')),['East Village','Jake’s']);
-r('cursor=1;select()');assert.equal(r('area'),'ticketApproach');assert.equal(r('pendingTravel'),null);assert.match(r('dialogue[0]'),/valid lift pass/);r('select();cursor=0;select()');
-assert.equal(r('pendingTravel.to'),'landmarks');r('advanceTravel(1300)');assert.equal(r('area'),'landmarks');assert.equal(r('coins'),17);assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('nearest().type'),'shuttle');
+r("gotReady=true;saveFlag('sundance-v10-ready');coins=17;enter('ticketApproach',200,160);saveProgress()");
+assert.equal(r('nearest().type'),'shuttle');r('select()');assert.equal(r('screen'),'choice');assert.match(r('dialogue[0]'),/Where to\?/);assert.doesNotMatch(r('dialogue.join(" ")'),/Free Sundance shuttle/);assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(q=>q.label))')),['East Village','Jake’s']);
+r('cursor=1;select()');assert.equal(r('pendingTravel.to'),'jakesLower');r('advanceTravel(6300)');assert.equal(r('area'),'jakesLower');assert.equal(r('hasPass'),false);assert.equal(r('reportDone'),false);assert.equal(r('lessonDone'),false);assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('coins'),17);
+r("select();cursor=1;select();advanceTravel(6300)");assert.equal(r('area'),'landmarks');assert.equal(r('nearest().type'),'shuttle');
 p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('area'),'landmarks');assert.equal(r('nearest().type'),'shuttle');
-r("hasPass=true;saveFlag('sundance-v10-pass');saveProgress();select();cursor=1;select()");assert.match(r('dialogue[0]'),/Check in/);assert.equal(r('pendingTravel'),null);
-r("reportDone=true;saveProgress();select();cursor=1;select();advanceTravel(1300)");assert.equal(r('area'),'jakesLower');assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('nearest().type'),'shuttle');assert.equal(r('coins'),17);assert.equal(r('reportDone'),true);assert.equal(r('lessonDone'),false);
+r("hasPass=true;saveFlag('sundance-v10-pass');saveProgress();select();cursor=1;select();advanceTravel(6300)");assert.equal(r('area'),'jakesLower');assert.equal(r('reportDone'),false);assert.equal(r('lessonDone'),false);assert.equal(r('coins'),17);
+r("reportDone=true;saveProgress()");
 // Jake's arrival is on the resort/lift (south) side of the road, and to
 // the right of the bus's nose, rather than the far side of the crossing.
 assert.equal(r('player.x'),142);assert.equal(r('player.y'),125);
@@ -23,14 +23,14 @@ r('saveLocation()');p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);a
 for(const a of ['ticketApproach','landmarks','jakesLower'])for(const b of ['ticketApproach','landmarks','jakesLower'])if(a!==b){
  r("{const q=shuttleArrival(shuttleStops["+JSON.stringify(a)+"]);enter("+JSON.stringify(a)+",q.x,q.y)}");
  assert.equal(r('nearest().type'),'shuttle');assert.equal(r('valid(player.x,player.y)'),true);
- r("select();cursor=responses.findIndex(x=>x.label===shuttleStops["+JSON.stringify(b)+"].name);select();advanceTravel(1300)");
+ r("select();cursor=responses.findIndex(x=>x.label===shuttleStops["+JSON.stringify(b)+"].name);select();advanceTravel(6300)");
  assert.equal(r('area'),b);assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('coins'),17);if(b==='jakesLower'){assert.equal(r('player.x'),142);assert.equal(r('player.y'),125);assert.equal(r('nearest().type'),'shuttle')}
 }
-r("enter('jakesLower',132,86);kelsieOuting=1;kelsieFollower=null;saveProgress();shuttleMenu();cursor=0;select();advanceTravel(1300)");assert.equal(r('area'),'ticketApproach');assert.equal(r('kelsieOuting'),1);assert.equal(r("kelsieFollowerEntities(entities).filter(e=>e.type==='kelsie-follower').length"),1);
-r("kelsieOuting=2;shuttleMenu();cursor=1;select();advanceTravel(1300)");assert.equal(r('area'),'jakesLower');assert.equal(r('kelsieOuting'),2);
-r("kelsieOuting=4;camTripState='lift';shuttleMenu();cursor=1;select();advanceTravel(1300)");assert.equal(r('camTripState'),'lift');
-r("camTripState='none';brettQuest.phase='celebrate';brettQuest.venue='creekside';shuttleMenu();cursor=1;select();advanceTravel(1300)");assert.equal(r('brettQuest.phase'),'celebrate');assert.equal(r("brettWorldEntities(entities).filter(e=>e.type==='brett').length"),1);
-console.log('PASS three reciprocal free shuttle stops, actual D-pad menu, safe arrivals and reload, lift-pass/check-in guards, no charges, Kelsie/Cam/Brett preserved');
+r("enter('jakesLower',132,86);kelsieOuting=1;kelsieFollower=null;saveProgress();shuttleMenu();cursor=0;select();advanceTravel(6300)");assert.equal(r('area'),'ticketApproach');assert.equal(r('kelsieOuting'),1);assert.equal(r("kelsieFollowerEntities(entities).filter(e=>e.type==='kelsie-follower').length"),1);
+r("kelsieOuting=2;shuttleMenu();cursor=1;select();advanceTravel(6300)");assert.equal(r('area'),'jakesLower');assert.equal(r('kelsieOuting'),2);
+r("kelsieOuting=4;camTripState='lift';shuttleMenu();cursor=1;select();advanceTravel(6300)");assert.equal(r('camTripState'),'lift');
+r("camTripState='none';brettQuest.phase='celebrate';brettQuest.venue='creekside';shuttleMenu();cursor=1;select();advanceTravel(6300)");assert.equal(r('brettQuest.phase'),'celebrate');assert.equal(r("brettWorldEntities(entities).filter(e=>e.type==='brett').length"),1);
+console.log('PASS three reciprocal free shuttle stops, actual D-pad menu, safe arrivals and reload, no pass or check-in needed for village travel, no charges, Kelsie/Cam/Brett preserved');
 
 // From the Kelsie position, walk to the lower loading sign and board
 // using the real A selection, rather than invoking mountainLiftTalk directly.
@@ -41,23 +41,20 @@ r("enter('jakesLower',264,193);move(-1,0,56/.63);move(0,-1,138/.63)");assert.equ
 r("enter('jakesLower',32,184);move(-1,0,80/.63)");assert.equal(r('area'),'jakesLower');assert.equal(r("entities.some(e=>e.type==='mountainWalk'&&e.to?.area==='ticketApproach')"),false);assert.equal(r('valid(12,184)'),false);
 console.log('PASS actual walking from Kelsie to Jake’s lower sign, A boards lift; road crossing retained; removed fake left portal and closed boundary');
 
-// New ticket pullout: the real pedestrian approach connects the bus and ticket
-// window, and the road exits the picture without a fake walking portal.
-r("enter('ticketApproach',67,165);close()");
-assert.equal(r('nearest().type'),'shuttle');
-r("move(0,1,20);move(1,0,93);player.facing='u'");
-assert.equal(r('valid(player.x,player.y)'),true);
-assert.equal(r('nearest().type'),'ticket');
-r("move(-1,0,93);move(0,-1,20)");
-assert.equal(r('nearest().type'),'shuttle');
-r("move(-1,0,100)");
-assert.equal(r('area'),'ticketApproach');
-assert.equal(r('valid(player.x,player.y)'),true);
-assert.ok(r('player.x<20'));
-r("enter('ticketApproach',39,149)");
-assert.equal(r('valid(player.x,player.y)'),true,'legacy saved position inside new bus is moved to clear foot space');
-console.log('PASS ticket shuttle and booth connected by real walking, road edge safe, old saved bus footprint recovered.');
-
+// V5 parking: native road and shuttle offer, native Van options, no duplicate book.
+r("enter('ticketApproach',234,160);close();player.facing='r'");
+assert.equal(r('nearest().id'),'car1');r('select()');
+assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(q=>q.label))')),['Get Ready','Search']);
+r('select()');assert.equal(r('screen'),'dress');r('back()');assert.equal(r('screen'),'world');
+r("enter('ticketApproach',234,160);player.facing='r';select();cursor=1;select();select()");
+assert.equal(r('foundItems.book'),true);let bookCoins=r('coins');
+r("close();select();cursor=1;select();select()");assert.equal(r('coins'),bookCoins);assert.equal(r("inventory().filter(i=>i.id==='book').length"),1);
+r("enter('ticketApproach',42,259);close();move(0,1,15)");
+assert.match(r('dialogue[0]'),/Shuttle Driver/);r('cursor=1;select()');assert.equal(r('screen'),'world');r('move(0,1,10)');assert.equal(r('screen'),'world');
+r('move(0,-1,25);move(0,1,35)');assert.match(r('dialogue[0]'),/Shuttle Driver/);
+r("hasPass=false;dayPassDay=0;wornPass='';reportDone=false;cursor=0;select()");assert.equal(r('pendingTravel.shuttle'),true);r('advanceTravel(5900)');assert.equal(r('area'),'ticketApproach');r('select();back();advanceTravel(6300)');assert.equal(r('area'),'jakesLower');assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('hasPass'),false);assert.equal(r('reportDone'),false);r("hasPass=true;reportDone=true");
+r("enter('ticketApproach',250,145)");assert.equal(r('valid(player.x,player.y)'),true);
+console.log('PASS V5 van wardrobe, repeat search, road honk latch and decline, native shuttle cutscene and arrival');
 
 // Use real movement from both actual arrival points and A at terminal art,
 // not only the old 21px point below the sign. Crosswalk remains the sole link.
@@ -84,3 +81,19 @@ r("close();enter('jakesLower',208,105);move(1,0,8/.63)");const slushX=r('player.
 r("close();enter('jakesLower',208,120);move(1,0,8/.63)");const dryX=r('player.x');
 assert.ok(slushX>208&&dryX>slushX);assert.equal(r('valid(120,104)'),false);assert.equal(r('valid(208,105)'),true);
 console.log('PASS Jake’s rough slush slows the legal crossing; original road boundaries unchanged.');
+
+// Real parking collision footprint covers the shuttle body and the map board, not
+// just the wheels/post. Approach points remain reachable and arrows are cosmetic.
+r("enter('ticketApproach',200,160);close()");
+for(let y=117;y<=158;y+=3)for(let x=122;x<=192;x+=3)assert.equal(r('valid('+x+','+y+')'),false,'shuttle footprint '+x+','+y);
+for(let y=52;y<=103;y+=3)for(let x=228;x<=290;x+=3)assert.equal(r('valid('+x+','+y+')'),false,'map board footprint '+x+','+y);
+assert.ok(r('valid(200,160)&&valid(261,110)&&valid(194,114)&&valid(163,26)'));
+r('move(-1,0,40)');assert.ok(r('player.x>=197'));r("enter('ticketApproach',261,112);move(0,-1,16)");assert.ok(r('player.y>=108'));assert.equal(r('nearest().type'),'board');
+console.log('PASS full shuttle and map footprint, normal front-side interaction, north exit and ticket approach reachable');
+for(const line of ['Shuttle Driver: Where to?', "Shuttle Driver: That's a long walk, buddy! Hop on. I'll take you up."]){
+ const pages=JSON.parse(r('JSON.stringify(paginateText('+JSON.stringify(line)+',()=>true))'));
+ assert.equal(pages[0].speaker,'Shuttle Driver');assert.equal(pages[0].text,line.replace('Shuttle Driver: ',''));
+ const html=r('dialogueBox('+JSON.stringify(pages[0].speaker)+','+JSON.stringify(pages[0].text)+')');
+ assert.match(html,/<span class="speaker">Shuttle Driver<\/span>/);assert.doesNotMatch(html,/<p>Shuttle Driver:/);
+}
+console.log('PASS Shuttle Driver named dialogue box, no literal speaker colon in speech, menu and road messages');

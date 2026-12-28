@@ -17,5 +17,6 @@ async function shoot(type='landscape'){mode.take();tap(type);if(type==='object')
  mode.input('b');assert.equal(mode.stage,'discard');mode.input('b');assert.equal(mode.stage,'print');fail=false;tap('retry');await wait('print');assert.equal(rows.length,2);mode.input('b');
  changed=true;await shoot();assert.equal(rows.length,2);assert.equal(stored.size,2);assert.match(mode.html(),/save changed/);mode.input('b');tap('leave');assert.equal(screen,'world');
  let finished=0;mode.slideshow(()=>finished++);await wait('showend');tap('finish');assert.equal(finished,1);assert.equal(screen,'world');
+ let shown=null;mode.slideshow(n=>shown=n,()=>{},[rows[0]]);await wait('show');assert.match(mode.html(),/Aubin:/);await tick();assert.equal(mode.stage,'show');mode.input('a');await wait('showend');assert.match(mode.html(),/OUR KIDS/);assert.match(mode.html(),/1 of your own photos/);tap('finish');assert.equal(shown,1);assert.equal(rows.length,2);shown=null;stored.delete(rows[0].id);mode.slideshow(n=>shown=n,()=>{},[rows[0]]);for(let i=0;i<20&&shown===null;i++)await tick();assert.equal(shown,0);assert.equal(screen,'world');assert.equal(rows.length,2);
  console.log('PASS photo touch selection/shutter, detail caption/mode, failed-save retry and discard, cross-save blocker, montage')
 })().catch(e=>{console.error(e);process.exitCode=1});
