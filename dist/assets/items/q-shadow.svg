@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges">
+<!-- Two small playful cast shadows on snow. -->
+<path d="M2 5h20v2h2v14h-2v2H2v-2H0V7h2z" fill="#bddae7"/>
+<path d="M2 6h20v2h1v12h-1v2H2v-2H1V8h1z" fill="#f2fafb"/>
+<g fill="#9aafca">
+<path d="M6 8h3v1h1v3H8v2h2v2H7v2H6v2H4v-3H2v-2h2v-2h2v-1H5V9h1z"/>
+<path d="M16 7h3v1h1v3h-2v2h2v1h2v2h-3v-1h-2v2h-1v3h-2v-3h-2v2h-2v-3h2v-2h2v-2h1v-1h-1V8h1z"/>
+</g>
+<path d="M19 1h2v2h2v2h-2v2h-2V5h-2V3h2z" fill="#e6c36b"/>
+</svg>
