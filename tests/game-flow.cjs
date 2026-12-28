@@ -900,10 +900,15 @@ run("var reacquire={started:true,route:{segments:[{id:'rays-run'}]},lostFind:{it
 assert.equal(run("lostFindCount('mitten')"),1);assert.equal(run("!!sold.mitten"),false);
 console.log('PASS every eligible descent, item variety, all-holding repeat stacks, sale one at a time, reacquire sold common item and deduplicated actual pickup');
 
-// Exercise the real visibility handler, not just the presence of its source.
-run("enter('raySummit',184,120);close();launchDownhill('','stampede');downhillSession.frame.contentWindow={postMessage:()=>{}};downhillSession.started=true;downhillSession.paid=false;screen='downhill'");
-document.hidden=true;visibilityHandlers[0]();assert.equal(run('downhillSession.paused'),true);assert.equal(run('responses[0].label'),'Resume');
-visibilityHandlers[0]();assert.equal(run('downhillSession.paused'),true);
-document.hidden=false;visibilityHandlers[0]();assert.equal(run('downhillSession.paused'),true);
-run('cursor=0;while(dialogueMore())select();select()');assert.equal(run('screen'),'downhill');assert.equal(run('downhillSession.paused'),false);
-console.log('PASS actual downhill visibility pause, repeated background event, foreground stays paused, Resume restores the run');
+// Dispatch to every real visibility listener in registration order, as the browser does.
+// Listener order is not a contract: Hailey's shared animation cleanup is registered first.
+function visibility(hidden){document.hidden=hidden;for(const handler of visibilityHandlers)handler.call(document,{type:'visibilitychange',target:document})}
+run("enter('raySummit',184,120);close();launchDownhill('','stampede');var visibilityPackets=[];downhillSession.frame.contentWindow={postMessage:m=>visibilityPackets.push(m)};downhillSession.started=true;downhillSession.paid=false;screen='downhill'");
+const pausePackets=()=>JSON.parse(run("JSON.stringify(visibilityPackets.filter(m=>m.type==='sundance-run-pause').map(m=>m.paused))"));
+const beforePause=run('JSON.stringify([coins,health,foundItems,downhillProgress])');
+visibility(true);assert.equal(run('downhillSession.paused'),true);assert.equal(run('responses[0].label'),'Resume');assert.equal(run('downhillSession.frame.hidden'),true);assert.deepEqual(pausePackets(),[true]);
+visibility(true);assert.equal(run('downhillSession.paused'),true);assert.deepEqual(pausePackets(),[true]);
+visibility(false);assert.equal(run('downhillSession.paused'),true);assert.deepEqual(pausePackets(),[true]);
+run('cursor=0;while(dialogueMore())select();select()');assert.equal(run('screen'),'downhill');assert.equal(run('downhillSession.paused'),false);assert.equal(run('downhillSession.frame.hidden'),false);assert.deepEqual(pausePackets(),[true,false]);
+assert.equal(run('JSON.stringify([coins,health,foundItems,downhillProgress])'),beforePause);
+console.log('PASS actual downhill visibility event dispatch, one pause packet, repeated background event, foreground stays paused, Resume restores the frame and sends one resume packet without reward/health changes');

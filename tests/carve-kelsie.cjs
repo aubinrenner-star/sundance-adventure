@@ -3,7 +3,9 @@ const vm=require('vm'),fs=require('fs'),path=require('path'),assert=require('ass
 const g=new Proxy({}, {get:()=>()=>{},set:()=>true}),cv={getContext:()=>g,addEventListener(){},setPointerCapture(){}};
 const nav={addEventListener(){},querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120})};
 const cx=vm.createContext({document:{addEventListener(){},querySelector:s=>s==='nav'?nav:cv,querySelectorAll:()=>[]},Image:class{complete=true;naturalWidth=112;naturalHeight=120},window:{addEventListener(){}},localStorage:{getItem:()=>null,setItem(){}},performance:{now:()=>0},requestAnimationFrame(){},console,Math});
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/carve-runner/index.html'),'utf8').split('<script>')[1].split('</script>')[0],cx);
+// The first inline script only sets the location label. Load the actual rider engine,
+// as carve-runner.cjs and loose-boot-race.cjs do.
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/carve-runner/index.html'),'utf8').split('<script>').at(-1).split('</script>')[0],cx);
 const r=s=>vm.runInContext('{'+s+'}',cx);
 r('ENDLESS=false');
 let clean=0;
