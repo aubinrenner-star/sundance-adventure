@@ -7,7 +7,7 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
 
 
 
-let p=boot(),r=p.run;const names=['Boot Hill','Roundup','Stampede','Lower Stampede','Ray’s Run'];
+let p=boot(),r=p.run;const names=['Marmot Gulch','Roundup','Stampede','Lower Stampede','Ray’s Run'];
 r("gotReady=true;saveFlag('sundance-v10-ready');coins=20;hasPass=true;saveFlag('sundance-v10-pass');saveProgress();enter('schoolApproach',344,105)");
 function start(){r('close();startBootHillChase()');return {frame:frames.at(-1),session:r('chaseSession.session')}}
 function msg(q,m,origin){p.msg('handleChaseMessage',q.frame,{session:q.session,...m},origin)}
@@ -51,16 +51,24 @@ caught();assert.equal(r('sunTotal()'),0);failProgress=true;ride('stampede');fail
 r("foundItems={sunOwed:'x',sunReturned:-4,sunAgain:7};runSunAwards={};sunSpent=0;coins=0");assert.equal(r('sunTotal()'),0);caught();assert.equal(r('sunTotal()'),0);
 console.log('PASS rollback and damaged values');
 
-// 5. Warnings before the risk.
+// 5. Surprise occurs only after authenticated Marmot descent begins; no prewarning.
 r("foundItems={sundollar:true,fireDollar:true};runSunAwards={};sunSpent=0;close();enter('mandan',280,121);camTripState='descending';camDescentLocation={area:'mandan',x:280,y:121};launchDownhill('','boot-hill',null,true)");
-assert.equal(r('downhillSession'),null);assert.match(r('dialogue.join(" ")'),/all 2 Sun Dollars/);const pick=n=>{while(r('dialogueMore()'))r('nextDialoguePage()');r('responses['+n+'].action()')};pick(1);assert.equal(r('downhillSession'),null);assert.equal(r('screen'),'world');
-r("launchDownhill('','boot-hill',null,true);");pick(0);assert.equal(r('downhillSession.route.id'),'boot-hill');
-r('offerBootHillEncounter(downhillSession)');assert.match(r('dialogue.join(" ")'),/all 2 Sun Dollars/);r("leaveDownhill();close();camTripState='none'");
-r("launchDownhill('','boot-hill',null,true);offerBootHillEncounter(downhillSession)");assert.match(r('dialogue.join(" ")'),/all 2/);while(r('dialogueMore()'))r('nextDialoguePage()');assert.ok(r("responses.some(x=>x.label==='Ride normally')"));r('leaveDownhill();close();startBootHillChase();pauseChase()');assert.match(r('dialogue.join(" ")'),/counts as caught.*all 2/);pick(0);finish();
-function finish(){r("finishChase('quit');close()")}
-assert.equal(r('sunTotal()'),0,'leaving counts as caught, as warned');
-r("foundItems={sundollar:true};runSunAwards={};sunSpent=0;close();enter('mandan',120,88);camTripState='descending';launchDownhill('','mandan',null,true)");assert.match(r('dialogue.join(" ")'),/your 1 Sun Dollar\./,'the Mandan run can fork into Boot Hill');pick(1);r("camTripState='none'");
-console.log('PASS warned before a forced chase, at the encounter and when leaving');
+assert.equal(r('downhillSession.route.id'),'boot-hill');assert.equal(r('screen'),'downhill');
+let df=frames.at(-1),id=r('downhillSession.id');
+p.msg('handleDownhillMessage',df,{type:'sundance-run-ready'});
+p.msg('handleDownhillMessage',df,{type:'sundance-run-start',runId:id});
+p.msg('handleDownhillMessage',df,{type:'sundance-marmot-encounter',runId:id,segmentId:'marmot-gulch'});
+assert.equal(r('chaseSession'),null);r("leaveDownhill();close();camTripState='none';launchDownhill('','marmot-gulch',null,true)");
+df=frames.at(-1);id=r('downhillSession.id');
+p.msg('handleDownhillMessage',df,{type:'sundance-run-ready'});
+p.msg('handleDownhillMessage',df,{type:'sundance-marmot-encounter',runId:id,segmentId:'marmot-gulch'});assert.equal(r('chaseSession'),null);
+p.msg('handleDownhillMessage',df,{type:'sundance-run-start',runId:id});
+p.msg('handleDownhillMessage',df,{type:'sundance-marmot-encounter',runId:'wrong',segmentId:'marmot-gulch'});assert.equal(r('chaseSession'),null);
+p.msg('handleDownhillMessage',df,{type:'sundance-marmot-encounter',runId:id,segmentId:'marmot-gulch'});assert.equal(r('screen'),'chase');assert.equal(r('downhillSession'),null);
+const chaseId=r('chaseSession.session');p.msg('handleDownhillMessage',df,{type:'sundance-marmot-encounter',runId:id,segmentId:'marmot-gulch'});assert.equal(r('chaseSession.session'),chaseId);
+assert.equal(r('sunTotal()'),2);r('pauseChase()');assert.match(r('dialogue.join(" ")'),/counts as caught.*all 2/);
+const pick=n=>{while(r('dialogueMore()'))r('nextDialoguePage()');r('responses['+n+'].action()')};pick(0);r("finishChase('quit');close()");assert.equal(r('sunTotal()'),0,'leaving counts as caught');p=boot();r=p.run;assert.equal(r('sunTotal()'),0);
+console.log('PASS mandatory Marmot surprise, Boot Hill unchanged, authenticated event, no duplicate trigger, penalty and reload');
 
 // 6. Coins: first ride pays in full, repeats pay 2, a poor first ride does not use it up.
 r("coins=0;runMarks={};camTripState='none';foundItems={};saveProgress()");assert.equal(ride('juniors',{coins:1}),1);assert.equal(ride('juniors',{coins:5}),5);assert.equal(ride('juniors',{coins:5}),2);reload();assert.equal(ride('juniors',{coins:5}),2);assert.equal(ride('stampede'),3);assert.equal(ride('stampede'),2);

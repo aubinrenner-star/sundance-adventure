@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),start=require('./gin-regression-helpers/frame.cjs');
+const s={};s.window=s;vm.runInNewContext(fs.readFileSync('dist/assets/audio/manifest.js','utf8'),s);
+assert.ok(fs.existsSync('dist/assets/audio/'+s.SundanceAudioManifest.assets[s.SundanceAudioManifest.effects.card].file),'existing local card flip asset');
+const x=start(),flips=()=>x.effects.filter(id=>id==='card').length;
+assert.equal(flips(),1,'actual initial deal');x.run('render();render()');assert.equal(flips(),1,'ordinary redraw does not flip');
+x.stage([0,2,4,6,8,10,12,14,16,18],22);let n=flips();x.key('a');assert.equal(x.run('phase'),'discard');assert.equal(flips(),n+1,'player draw flip');
+n=flips();x.key('r');x.key('l');x.run('render()');assert.equal(flips(),n,'selection and redraw no flip');
+x.seek('Discard');x.key('a');assert.equal(flips(),n+1,'player discard flip');n=flips();
+x.key('b');assert.equal(x.run('confirmExit'),true);assert.equal(flips(),n,'exit confirmation does not invent flip');
+x.key('b');assert.equal(x.run('confirmExit'),false);assert.equal(flips(),n,'cancel retains hand and no flip');
+x.advance();assert.equal(flips(),n+1,'AI cards actually change');
+x.key('b');x.key('r');x.key('a');assert.deepEqual(x.messages,['sundance-gin-exit']);
+assert.equal(flips(),n+1,'confirmed exit no extra flip');
+const replay=start();assert.equal(replay.effects.filter(id=>id==='card').length,1,'replay deals with one flip again');
+console.log('PASS initial deal, draw, discard, opponent turn, no duplicate from render/focus/cancel, confirmed exit and replay card effects');

@@ -99,7 +99,11 @@ const SundanceSprites = (() => {
     // Use actual helmet and goggle layers without replacing the new face.
     const hx=[22,23,24,20,23][phase],hy=[3,3,3,6,5][phase];
     if(head)head.startsWith('gift-')?q.drawImage(paint(head),...side.rect,hx-18,hy,64,64):q.drawImage(paint(head),side.rect[0]+18,side.rect[1],30,20,hx,hy,30,20);
-    if(eyes)eyes.startsWith('gift-')?q.drawImage(paint(eyes),...side.rect,hx-18,hy+5,64,64):q.drawImage(paint(eyes),side.rect[0]+18,side.rect[1],30,24,hx,hy+5,30,24);
+    // Eyewear atlases are already registered to e-idle's eye. Align that eye
+    // (36,16) to the actual eye in each motion cel, rather than shifting the
+    // whole layer down from the helmet anchor and putting lenses on the cheek.
+    const ex=[5,6,7,5,7][phase],ey=[4,4,4,7,6][phase];
+    if(eyes)q.drawImage(paint(eyes),...side.rect,ex-2,ey-(eyes==='gift-sunglasses'?2:0),64,64);
     if(kickCache.size>=160)kickCache.delete(kickCache.keys().next().value);kickCache.set(key,c);
    }
    g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(x*2)/2,Math.round(y*2)/2);if(facing==='l')g.scale(-1,1);

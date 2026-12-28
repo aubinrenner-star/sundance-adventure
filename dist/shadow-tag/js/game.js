@@ -100,6 +100,7 @@ function tagSound() {
   tagHeard = { mode, it };
 }
 function step(dt) {
+  if(mode==='exit-confirm'||mode==='pause')return;
   t += dt;
   if (mode === 'card') { cardT += dt; if (cardT > 2.2) mode = 'play'; return; }
   if (mode !== 'play') return;
@@ -117,12 +118,15 @@ function step(dt) {
   }
   if (time <= 0) { time = 0; wins[it === 1 ? 0 : 1]++; mode = 'end'; }
 }
+let exitChoice=0;
+function requestExit(){mode='exit-confirm';exitChoice=0;keys={};wantJump=false}
 function press(k) {
   if(!tagReady)return;
+  if(mode==='exit-confirm'){if(k==='b'||k==='start'||k==='a'&&!exitChoice){mode='pause';keys={};return}if(['up','down','left','right'].includes(k))exitChoice=1-exitChoice;else if(k==='a'&&exitChoice){mode='title';keys={};report('quit')}return}
   if (mode === 'title') { if (k === 'a' || k === 'start') start(); }
   else if (mode === 'card') { if (k === 'a') mode = 'play'; }
   else if (mode === 'play') { if (k === 'a' || k === 'b') wantJump = true; if (k === 'start') mode = 'pause'; }
-  else if (mode === 'pause') { if (k === 'start' || k === 'a') mode = 'play'; else if (k === 'b') { report('quit'); mode = 'title'; } }
+  else if (mode === 'pause') { if (k === 'start' || k === 'a') mode = 'play'; else if (k === 'b') requestExit() }
   else if (mode === 'end') { if (k === 'a' || k === 'start') { if (round < CFG.rounds - 1) { round++; begin(); } else { mode = 'final'; } } }
   else if (mode === 'final') { if (k === 'a' || k === 'start') { report(wins[0] > wins[1] ? 'win' : 'loss'); mode = 'title'; } }
 }
@@ -195,7 +199,8 @@ function draw() {
     if (mode === 'pause') { panel(30, 46, 100, 36); text('PAUSED', 80, 61); text('B: QUIT', 80, 76); }
     if (mode === 'end') { panel(12, 34, 136, 52); text(it === 1 ? 'YOU TAKE IT!' : 'OLLIE TAKES IT!', 80, 52); text('Still IT = lose', 80, 66); text(round < CFG.rounds - 1 ? 'A: NEXT RUN' : 'A: RESULTS', 80, 79); }
   }
-  const h = { title: 'Shadow tag with Ollie', card: 'A: ready', play: 'D-pad: steer · A: jump', pause: 'START: resume', end: 'A: continue', final: 'Good game' }[mode];
+  if(mode==='exit-confirm'){panel(6,32,148,80);text('ARE YOU SURE?',80,48);text('Progress will be lost.',80,62);text((exitChoice===0?'▶ ':'  ')+'Keep playing',18,83,INK,'left');text((exitChoice===1?'▶ ':'  ')+'Leave match',18,101,INK,'left')}
+  const h = { 'exit-confirm':'↑ ↓ Choose · A Confirm · B Stay',title: 'Shadow tag with Ollie', card: 'A: ready', play: 'D-pad: steer · A: jump', pause: 'START: resume', end: 'A: continue', final: 'Good game' }[mode];
   if (hint.textContent !== h) hint.textContent = h;
 }
 const MAP = { ' ': 'a', Enter: 'start', z: 'a', x: 'b', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'a', b: 'b' };

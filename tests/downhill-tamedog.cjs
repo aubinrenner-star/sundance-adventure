@@ -30,7 +30,7 @@ console.log('PASS automatic contact, jump-only Tame Dog, explicit A selection th
 // Penguin Slide: only a learned, prepared grounded trick on jumps/bumps, not rails, cliffs or Tom's special stump.
 setup({brettChallengeActive:false,progress:{version:8,learned:['ollie','nollie','nosepress','tailpress','tamedog','penguinslide'],slots:['penguinslide','ollie','nollie','nosepress']}});
 assert.equal(r('state.slots.length'),4);assert.equal(r('state.learned.length'),6);assert.equal(r('get("penguinslide").points'),60);
-assert.equal(r('canUseMove("penguinslide",{kind:"cliff"})'),false);assert.equal(r('canUseMove("penguinslide",{kind:"rail"})'),false);assert.equal(r('canUseMove("penguinslide",{kind:"jump",art:"snow-stump"})'),false);
+assert.equal(r('canUseMove("penguinslide",{kind:"cliff"})'),true);assert.equal(r('canUseMove("penguinslide",{kind:"rail"})'),true);assert.equal(r('canUseMove("penguinslide",{kind:"jump",art:"snow-stump"})'),true);
 r('{let f=FEATURES.find(f=>f.kind==="jump"||f.kind==="bump");run.x=center(f.y)+f.offset;run.y=f.y-8;checkFeature(f.y-8,f.y-4,1000);index=pickerSlots().indexOf("penguinslide");commit(1000)}');
 assert.equal(r('riderPose()'),'penguinslide');assert.equal(r('jump.clean'),false);assert.equal(r('landPenguin(2070)'),true);
 r('drawPenguin(80,58,2070)');assert.ok(draws.some(x=>String(x[0]).includes('tamedog/penguin/base.png')));

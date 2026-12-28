@@ -17,17 +17,19 @@ function approach(id){
 }
 // Topic hub: adults show Targhee alongside other eligible topics; Aubin has a separate router.
 function targhee(){for(let i=0;i<200&&r('!!kenziePending');i++){if(r("['dialog','choice'].includes(screen)")){if(r("screen==='choice'&&!dialogueMore()"))r('cursor=responses.length-1');r('select()')}else r('kenzieOfferAfterTalk()')}}
-function click(label){if(process.env.PAGED)for(let i=0;i<40&&r('dialogueMore()');i++)r('select()');const ix=r(`responses.findIndex(x=>x.label===${JSON.stringify(label)})`);assert.ok(ix>=0,label+' missing in '+r('JSON.stringify(responses.map(q=>q.label))'));r(`cursor=${ix};select()`)}
+function click(label){if(process.env.PAGED)for(let i=0;i<40&&r('dialogueMore()');i++)r('select()');let ix=r(`responses.findIndex(x=>x.label===${JSON.stringify(label)})`);if(ix<0&&r("dialogue.topicHubView==='root'")){const talk=r("responses.findIndex(x=>x.label==='Talk')");assert.ok(talk>=0);r(`cursor=${talk};select()`);assert.equal(r('dialogue.topicHubView'),'topics');ix=r(`responses.findIndex(x=>x.label===${JSON.stringify(label)})`)}assert.ok(ix>=0,label+' missing in '+r('JSON.stringify(responses.map(q=>q.label))'));r(`cursor=${ix};select()`)}
 function pages(){for(let i=0;i<20&&r("screen==='dialog'");i++)r('select()')}
 assert.equal(approach('kenzie'),'kenzie');r('select()');click('Plan Targhee trip');pages();click('Not right now.');pages();assert.equal(r('kenzieQuest.stage'),0);
 r('select()');click('Plan Targhee trip');pages();click('Joke about group texts');r('select()');click('Fair point. I’ll help.');pages();assert.equal(r('kenzieQuest.stage'),1);
-assert.ok(r("knownQuests().some(q=>q.title===KENZIE_TITLE&&q.status==='Active')"));assert.equal(r('openKenzieCalendar()'),false);assert.ok(!r('downhillProgress.learned.includes("spin2160")'));
+assert.ok(r("knownQuests().some(q=>q.title===KENZIE_TITLE&&q.status==='Active')"));assert.equal(r('kenzieQuestRows()[0].availabilityNotes.length'),0);assert.match(r('kenzieDetailHTML(kenzieQuestRows()[0])'),/Ask each friend/);assert.equal(r('openKenzieCalendar()'),false);assert.ok(!r('downhillProgress.learned.includes("spin2160")'));
+// Abandoning the conversation before Rob tells his availability must not reveal his clue.
+approach('rob');r('select()');click('Ask about Targhee');r('back()');assert.equal(r('kenzieQuest.asked.length'),0);assert.equal(r('kenzieQuestRows()[0].availabilityNotes.length'),0);
 for(const id of ['brett','cam','tom','kasey','rob','caleb','aubin','kelsie']){
  approach(id);r('select()');
  const ask=r(`KENZIE_FRIENDS.${id}.ask||KENZIE_ASK`);
- {assert.ok(r(id==='aubin'?"responses.some(x=>x.label==='Chat')&&responses.some(x=>x.label==='Talk about your day')":"responses.some(x=>x.label==='Talk')")&&r("responses.some(x=>x.label==='Ask about Targhee')"));assert.equal(r('kenziePending'),null);assert.ok(!r("kenzieQuest.asked.includes('"+id+"')"))}click('Ask about Targhee');pages();if(id==='aubin'){click('Check with everyone');pages()}
- assert.ok(r(`kenzieQuest.asked.includes('${id}')`));r('close();saveLocation()');
- p=boot();r=p.run;assert.ok(r(`kenzieQuest.asked.includes('${id}')`));console.log('PASS actual interaction and reload: '+id)
+ {assert.equal(r('dialogue.topicHubView'),'root');click('Talk');assert.equal(r('dialogue.topicHubView'),'topics');assert.ok(r(id==='aubin'?"responses.some(x=>x.label==='Chat')&&responses.some(x=>x.label==='Talk about your day')":"responses.some(x=>x.label==='Chat')")&&r("responses.some(x=>x.label==='Ask about Targhee')"));assert.equal(r('kenziePending'),null);assert.ok(!r("kenzieQuest.asked.includes('"+id+"')"))}click('Ask about Targhee');pages();if(id==='aubin'){click('Check with everyone');pages()}
+ assert.ok(r(`kenzieQuest.asked.includes('${id}')`));assert.ok(r(`kenzieQuestRows()[0].availabilityNotes.some(n=>n.name===KENZIE_FRIENDS.${id}.name)`));assert.match(r('kenzieDetailHTML(kenzieQuestRows()[0])'),/Availability notes/);r('close();saveLocation()');
+ p=boot();r=p.run;assert.ok(r(`kenzieQuest.asked.includes('${id}')`));assert.ok(r(`kenzieQuestRows()[0].availabilityNotes.some(n=>n.name===KENZIE_FRIENDS.${id}.name)`));console.log('PASS actual interaction and reload: '+id)
 }
 assert.equal(r('kenzieQuest.asked.length'),8);assert.equal(r('kenzieQuestRows()[0].checklist.filter(x=>x.done).length'),8);
 assert.equal(approach('kenzie'),'kenzie');r('select()');click('Choose Targhee date');pages();assert.equal(r('screen'),'kcal');assert.equal(r('kenzieCalendarHTML().match(/data-day=/g).length'),31);
@@ -61,13 +63,19 @@ console.log('PASS no Targhee option for Ollie or RJ, before/during/after quest a
 // Open actual NPC menu without crediting unrelated quests, then exercise alternate topics.
 r("close();enter('jakesUpper',150,184);kenzieQuest={offered:true,stage:1,asked:[],heard:[],date:null};calebShift=2;calebRide=null;coins=37;saveProgress();talk({type:'caleb',name:'Caleb'},true)");
 assert.match(r('dialogue[0]'),/^Caleb: Hey/);
-for(const label of ['Talk','Report rentals sorted','Ask about Targhee'])assert.ok(r('responses.some(q=>q.label==='+JSON.stringify(label)+')'),label);
+click('Talk');for(const label of ['Chat','Report rentals sorted','Ask about Targhee'])assert.ok(r('responses.some(q=>q.label==='+JSON.stringify(label)+')'),label);
 assert.equal(r('coins'),37);assert.equal(r('calebShift'),2);click('Ask about Targhee');pages();assert.equal(r('calebShift'),2);assert.equal(r('coins'),37);
 r("close();talk({type:'caleb',name:'Caleb'},true)");click('Report rentals sorted');pages();assert.equal(r('calebShift'),3);assert.equal(r('coins'),r('37+SUNDANCE_ECONOMY.calebShiftReward'));
-r("close();talk({type:'caleb',name:'Caleb'},true)");for(const label of ['Talk','Jamie’s','Junior’s','Ask about Targhee again'])assert.ok(r('responses.some(q=>q.label==='+JSON.stringify(label)+')'),label);
+r("close();talk({type:'caleb',name:'Caleb'},true)");assert.ok(r("responses.some(q=>q.label==='Ride together')"));click('Talk');for(const label of ['Chat','About our ride','Ask about Targhee again'])assert.ok(r('responses.some(q=>q.label==='+JSON.stringify(label)+')'),label);click('About our ride');for(const label of ['Jamie’s','Junior’s','Maybe later.'])assert.ok(r('responses.some(q=>q.label==='+JSON.stringify(label)+')'),label);click('Maybe later.');assert.equal(r('calebRide'),null);
 assert.equal(r('kenziePending'),null);
 r("close();calebRide={trail:'jamies',phase:'completed',finish:null};foundItems.calebHelicopterTaught=true;talk({type:'caleb',name:'Caleb'},true)");
-assert.ok(r("responses.some(q=>q.label==='Invite to ride')&&responses.some(q=>q.label==='Ask about Targhee again')"));
-click('Invite to ride');pages();r("close();talk({type:'caleb',name:'Caleb'},true)");
-assert.ok(r("responses.some(q=>q.label==='Stop riding together')&&responses.some(q=>q.label==='Ask about Targhee again')"));
+assert.ok(r("responses.some(q=>q.label==='Ride together')"));click('Talk');assert.ok(r("responses.some(q=>q.label==='Ask about Targhee again')"));r('back()');
+click('Ride together');pages();r("close();talk({type:'caleb',name:'Caleb'},true)");
+assert.ok(r("responses.some(q=>q.label==='Stop riding together')"));click('Talk');assert.ok(r("responses.some(q=>q.label==='Ask about Targhee again')"));
 console.log('PASS Caleb greeting + independent report/Targhee/ride/recruit/dismiss topics, no side-effect before selection, reward exactly once, no deferred Targhee.');
+
+// New notes can be read with D-pad without advancing the quest or changing the calendar.
+r("close();kenzieQuest={offered:true,stage:1,asked:[...KENZIE_IDS],heard:[],date:null};questView=0;questSelected=groupedQuests().findIndex(q=>q.title===KENZIE_TITLE);screen='questDetail';var testScroll={scrollTop:0,scrollHeight:800,clientHeight:200};overlay.querySelector=(k)=>k==='.scroll-detail'?testScroll:null");
+r("change('d')");assert.equal(r('testScroll.scrollTop'),120);r("change('u')");assert.equal(r('testScroll.scrollTop'),0);assert.equal(r('kenzieQuest.stage'),1);
+assert.match(r('kenzieDetailHTML(kenzieQuestRows()[0])'),/↑ ↓ Read/);assert.equal(r('kenzieQuestRows()[0].availabilityNotes.length'),8);
+console.log('PASS D-pad route through simulated host scroll logic, all notes rendered, no accidental quest completion');

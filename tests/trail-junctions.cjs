@@ -60,18 +60,18 @@ for(const [key,route] of Object.entries(defs)){
    let seg=run('segment.id'),idx=path.indexOf(seg),next=path[idx+1];
    // The park choice is an internal fork. Decline on the original slope;
    // unlike a true named junction this does not change segment or visit history.
-   if(run('mode==="fork"&&forkChoice.parkJunction')){t+=300;msg({type:'sundance-run-key',key:'left',down:true,runId:id});msg({type:'sundance-run-key',key:'left',down:false,runId:id});assert.equal(run('mode'),'ride');}
+   if(run('mode==="fork"&&forkChoice.parkJunction')){t+=300;for(const k of JSON.parse(run('JSON.stringify([...forkBlocked])')))msg({type:'sundance-run-key',key:k,down:false,runId:id});msg({type:'sundance-run-key',key:'left',down:true,runId:id});msg({type:'sundance-run-key',key:'left',down:false,runId:id});assert.equal(run('mode'),'ride');}
    if(run('mode')==='fork'){
     if(seg==='amys-ridge'){assert.equal(run('forkChoice.limit'),undefined,'Amy’s Ridge / No Excuse waits for explicit A confirmation');assert.deepEqual(JSON.parse(run('JSON.stringify(forkChoice.options.map(o=>o.label))')),['Amy’s Ridge','No Excuse']);}
     let i=run('forkChoice.options.findIndex(o=>o.target==='+JSON.stringify(next)+')');
-    assert.ok(run('forkChoice.options.length')>1,'one way on never stops the ride: '+seg);
+    assert.ok(run('forkChoice.options.length')>=1,'signed choice must be shown: '+seg);
     if(i<0){failures.push([id,'fork path not expected',seg,next]);break;}
-    const n=run('forkChoice.options.length'),arrow=(n===3?['left','down','right']:['left','right'])[i];t+=300;msg({type:'sundance-run-key',key:arrow,down:true,runId:id});msg({type:'sundance-run-key',key:arrow,down:false,runId:id});
+    const arrow=run('forkArrows(forkChoice.options.length)['+i+'][0]');t+=300;for(const k of JSON.parse(run('JSON.stringify([...forkBlocked])')))msg({type:'sundance-run-key',key:k,down:false,runId:id});msg({type:'sundance-run-key',key:arrow,down:true,runId:id});msg({type:'sundance-run-key',key:arrow,down:false,runId:id});
    }
    if(run('mode')==='ride')run(`{held.clear();let desired=center(run.y+20),h=HAZARDS.find(v=>v.y-run.y>=-8&&v.y-run.y<45);
     if(h)desired=h.x<80?110:40;
     if(segment.physicalFork&&segment.physicalFork.at-run.y<40)desired=center(segment.physicalFork.at)+(${JSON.stringify(next)}===segment.physicalFork.left?-13:13);
-    if(trailPace()<1)held.add('down');let delta=desired-run.x,stopDistance=Math.abs(run.vx)**2/700;
+    if(trailPace()<1)held.add('b');let delta=desired-run.x,stopDistance=Math.abs(run.vx)**2/700;
     if(Math.abs(delta)>Math.max(2,stopDistance))held.add(delta>0?'right':'left');}`);
    t+=50;run('loop('+t+')');
    let now=run('segment.id');if(now!==last){if(required.has(last+' -> '+now)){assert.ok(run('run.message').includes(authored.get(now).name),'names the new trail');prompted.add(last+' -> '+now)}notices.set(last+' -> '+now,run('run.message'));last=now;}
@@ -80,7 +80,7 @@ for(const [key,route] of Object.entries(defs)){
   if(!result||result.stats.visited.join(',')!==path.join(','))failures.push([id,run('mode'),result?.stats.visited,path]);else success++;
  }
 }
-assert.equal(failures.length,0,JSON.stringify(failures));assert.ok(success>=(process.env.ONLY_ROUTE?1:51));assert.deepEqual([...prompted].sort(),[...required].sort());assert.ok(required.size>0);console.log('PASS '+success+' actual downhill paths; '+prompted.size+' unique named automatic merge prompts; every destination difficulty and label correct.');
+assert.equal(failures.length,0,JSON.stringify(failures));assert.ok(success>=(process.env.ONLY_ROUTE?1:51));assert.deepEqual([...prompted].sort(),[...required].sort());assert.ok(required.size>0);console.log('PASS '+success+' actual downhill paths; '+prompted.size+' unique named signed continuation prompts; every destination difficulty and label correct.');
 
 const walkChoices=(key,choices)=>{const r=defs[key],ids=[];let id=r.startSegment,j=0;for(let i=0;i<80&&id;i++){const seg=r.segments.find(s=>s.id===id);assert.ok(seg,id);ids.push(id);if(seg.fork){const target=choices[j++];assert.ok(seg.fork.options.some(o=>o.target===target),key+' missing '+target+' at '+id);id=target}else id=seg.next}assert.equal(j,choices.length,key);return {ids,destination:((r.segments.find(s=>s.id===ids.at(-1)).destination?.area==='schoolApproach')?'village':r.segments.find(s=>s.id===ids.at(-1)).destination?.area||'village')}};
 assert.deepEqual(walkChoices('wedding-ring',['midway-east-arrival']).ids,['wedding-ring','top-gun-lower','midway-east-arrival']);

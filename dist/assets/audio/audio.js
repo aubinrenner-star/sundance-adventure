@@ -134,10 +134,26 @@ function drop(m,ms=0){
 function tryPlay(m,allowed){
  // A phone call or another app can pause the element without telling the game.
  if(m?.playing&&m.audio.paused===true&&!m.audio.ended)m.playing=false;
- if(!m||m.playing||m.pending||!allowed())return;
- try{m.pending=true;let p=m.audio.play();if(p&&typeof p.then==='function'){p.then(()=>{m.pending=false;if(!m.active||!allowed())pause(m.audio);else if(m.audio.paused===true&&!m.audio.ended)tryPlay(m,allowed);else m.playing=true},e=>{m.pending=false;m.playing=false;if(e?.name==='AbortError'&&m.active&&allowed()){tryPlay(m,allowed);return}note('play-rejected',m.id)})}else{m.pending=false;m.playing=true}}
- catch{m.pending=false;m.playing=false}
+ if(!m||!m.active||m.audio._owner!==m||m.playing||!allowed())return;
+ // An explicit resume may arrive while an earlier pause is still settling.
+ // Remember that single request rather than recursively retrying AbortError.
+ if(m.pending){if(m.audio.paused===true)m.resumePending=true;return}
+ const a=m.audio;m.resumePending=false;
+ const settle=(error=null)=>{
+  m.pending=false;const retry=m.resumePending;m.resumePending=false;
+  // Apple reuses primed elements. A stale promise from a retired owner must
+  // never pause an element now playing another scene or effect.
+  if(a._owner!==m){if(!a._owner)pause(a);return}
+  if(!m.active||!allowed()){pause(a);m.playing=false;return}
+  m.playing=!error&&!(a.paused===true&&!a.ended);
+  if(error)note('play-rejected',m.id);
+  if(!m.playing&&retry)tryPlay(m,allowed)
+ };
+ try{m.pending=true;let p=a.play();if(p&&typeof p.then==='function')p.then(()=>settle(),settle);else settle()}
+ catch(e){settle(e)}
 }
+// MediaError 1 (aborted) and 2 (network) are recoverable, not missing media.
+const transientMediaError=a=>[1,2].includes(a?.error?.code);
 /* ---------- iPod library ---------- */
 const installed=new Set(list(win.SundanceInstalledSongs).filter(word)),localSongs=new Map();
 function setLocalSongs(entries){
@@ -226,8 +242,8 @@ function updateMusic(){
   music=m;note('music',(m.rule||m.id)+' ['+m.kind+']');
   m.onerror=()=>{
    if(music!==m||!m.active)return;
+   if(m.kind!=='ipod'){const retry=transientMediaError(m.audio);if(!retry){note('missing-file',m.src);failed.add(m.src)}releaseMusic();if(retry){note('media-retry',m.id);updateAmbience()}else updateMusic();return}
    note('missing-file',m.src);
-   if(m.kind!=='ipod'){failed.add(m.src);releaseMusic();updateMusic();return}
    if(!ipod){failed.add(m.src);releaseMusic();updateMusic();return}
    strikes.set(m.src,(strikes.get(m.src)||0)+1);releaseMusic();
    if(strikes.get(m.src)<2){updateMusic();return}
@@ -268,7 +284,7 @@ function updateAmbience(){
  const allowed=()=>unlocked&&!hidden&&!prefs.muted&&prefs.sfxOn&&prefs.ambienceVolume>0&&prefs.masterVolume>0;
  for(const id of keep){
   const {a,gain}=wanted.get(id);let m=ambient.get(id);
-  if(!m){m=deck({...a,kind:'ambience',loop:true});if(!m)continue;m.onerror=()=>{failed.add(m.src);ambient.delete(id);drop(m)};ambient.set(id,m)}
+  if(!m){m=deck({...a,kind:'ambience',loop:true});if(!m)continue;m.onerror=()=>{if(transientMediaError(m.audio))note('media-retry',m.id);else failed.add(m.src);ambient.delete(id);drop(m)};ambient.set(id,m)}
   m.gain=gain;apply(m);if(allowed())tryPlay(m,allowed);else{pause(m.audio);m.playing=false}
  }
 }
@@ -283,14 +299,20 @@ function stopVoices(){for(const v of [...voiceSet])removeVoice(v)}
 function voiceLevel(v){return prefs.masterVolume*(v.voice?prefs.voiceVolume:prefs.sfxVolume)*v.volume}
 function startElement(v){
  const a=takeElement(v.src);if(!a){removeVoice(v);return false}v.audio=a;a.loop=false;setLevel(a,voiceLevel(v));
- v.onended=()=>removeVoice(v);v.onerror=()=>{failed.add(v.src);note('missing-file',v.src);removeVoice(v)};a._owner=v;
+ v.onended=()=>removeVoice(v);v.onerror=()=>{if(transientMediaError(v.audio))note('media-retry',v.id);else{failed.add(v.src);note('missing-file',v.src)}removeVoice(v)};a._owner=v;
  if(!a._bound){a._bound=true;bind(a,'ended',()=>a._owner?.onended?.());bind(a,'error',()=>a._owner?.onerror?.())}
- try{let p=a.play();if(p&&typeof p.then==='function')p.then(()=>{if(!voiceSet.has(v))pause(a)},()=>removeVoice(v));return true}catch{removeVoice(v);return false}
+ try{let p=a.play();if(p&&typeof p.then==='function')p.then(()=>{if(!voiceSet.has(v)&&(!a._owner||a._owner===v))pause(a)},()=>removeVoice(v));return true}catch{removeVoice(v);return false}
 }
 function loadBuffer(src){
  if(!buffers.has(src)){
   if(buffers.size>=32)buffers.delete(buffers.keys().next().value);
-  const expected=ac;buffers.set(src,win.fetch(src).then(r=>{if(!r.ok)throw Error('missing');return r.arrayBuffer()}).then(b=>expected!==ac||silent()?null:new Promise((ok,no)=>expected.decodeAudioData(b,ok,no))).catch(()=>{if(expected===ac&&!silent()){failed.add(src);buffers.delete(src);note('missing-file',src)}return null}))
+  const expected=ac;let missing=false;
+  const request=Promise.resolve().then(()=>win.fetch(src)).then(r=>{if(!r.ok){missing=r.status===404||r.status===410;throw Error('media unavailable')}return r.arrayBuffer()}).then(b=>expected!==ac||silent()?null:new Promise((ok,no)=>expected.decodeAudioData(b,ok,no))).catch(()=>{
+   if(buffers.get(src)===request)buffers.delete(src);
+   if(expected===ac&&!silent()){if(missing){failed.add(src);note('missing-file',src)}else note('buffer-retry',src)}
+   return null
+  });
+  buffers.set(src,request)
  }return buffers.get(src)
 }
 function startBuffer(v){
@@ -345,7 +367,9 @@ function scene(id,force=false){
 /* A one-off scream dropped for loading late is never heard again, so fetch it as the run begins. */
 function preloadVoices(id){
  if(!unlocked||hidden||prefs.muted||!prefs.sfxOn||prefs.masterVolume<=0||typeof win.fetch!=='function'||!graph())return;
- const ready=[...(prefs.sfxVolume>0?murmurIds:[]),...(/^(downhill|carve-runner|run-)/.test(id)&&prefs.voiceVolume>0?list(manifest.voiceEffects):[])];
+ const shop=['map-rentals','map-smoInterior','map-giftInterior','ski-shop','shop','general-store'].includes(id);
+ const shopFx=shop&&prefs.sfxVolume>0?['outfit-hanger','outfit-cloth','outfit-boots','outfit-board','outfit-snap','outfit-off','outfit-tada','step-in-click','equip','buy','sell','menu-confirm','menu-back']:[];
+ const ready=[...(prefs.sfxVolume>0?murmurIds:[]),...shopFx,...(/^(downhill|carve-runner|run-)/.test(id)&&prefs.voiceVolume>0?list(manifest.voiceEffects):[])];
  for(const fx of new Set(ready))for(const ref of list(effects[fx])){const a=asset(ref);if(a&&!a.src.startsWith('blob:'))loadBuffer(a.src)}
 }
 /* The master game describes what is happening: {area, activity, with:[..], talking, quest:[..]} */

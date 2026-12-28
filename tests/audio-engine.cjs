@@ -100,7 +100,7 @@ console.log('PASS one retry, persisted next track, bounded failures, online reco
 // Shipped user-supplied files: local-only URLs, settings and real manifest assignments.
 {
  const h=harness({production:true}),A=h.A;
- assert.equal(Object.keys(h.m.assets).length,344);
+ assert.equal(Object.keys(h.m.assets).length,346); // separate new shared Hailey and Blake cues in this review
  for(const a of Object.values(h.m.assets))assert.ok(fs.existsSync(path.join(dir,a.file)),a.file);
  assert.equal(A.library().length,83);assert.equal(A.playlist().length,0);
  h.tap();A.scene('village');h.run();assert.ok(h.playing().some(x=>x.includes('Cocoa-Stroll')));
@@ -139,3 +139,12 @@ console.log('PASS one retry, persisted next track, bounded failures, online reco
  assert.ok(A.effect('murmur-c'));assert.equal(talk().length,1);assert.equal(A.stopMurmur(),true);assert.equal(talk().length,0,'leaving dialogue cuts off speech');assert.ok(h.audios.some(a=>!a.paused&&a.src.includes('UI-SFX-03')),'click is separate');
  A.effect('murmur-c');A.setPreferences({sfxOn:false});assert.equal(talk().length,0);assert.equal(A.effect('murmur-c'),false);
  console.log('PASS longer murmur: rapid A restarts same/different variants, no overlapping murmurs, independent confirm click, close/mute immediate') }
+
+{const h=harness({production:true}),A=h.A;h.tap();A.scene('map-owlInterior');h.run();
+ const laughing=()=>h.audios.filter(a=>!a.paused&&/HAILEY-SFX-(?:04|03)/.test(a.src));
+ assert.ok(A.effect('hailey-shared-laugh'));assert.ok(A.effect('blake-laugh'));assert.equal(laughing().length,2,'two distinct current voices can overlap');
+ A.stopEffect('hailey-shared-laugh');A.stopEffect('blake-laugh');assert.equal(laughing().length,0,'shared interaction cancellation stops both');
+ A.setPreferences({sfxOn:false});assert.equal(A.effect('hailey-shared-laugh'),false);assert.equal(A.effect('blake-laugh'),false);
+ assert.ok(h.m.assets['HAILEY-SFX-03'].approved===true&&h.m.assets['HAILEY-SFX-04'].approved===true,'both selected temporary cues are approved');
+ console.log('PASS separate Hailey and Blake laugh voices, overlap, cancel and mute')
+}

@@ -4,7 +4,7 @@
 const fs=require('node:fs'),Module=require('node:module'),path=require('node:path');
 const scenarios={
 'kasey-host':{
-anchor:`p.msg('handleRJMessage',snake,{type:'sundance-rj-complete',session,outcome:'rescued',catches:0});`,
+anchor:`p.msg('handleRJMessage',snake,{type:'sundance-rj-complete',session,outcome:'quit',catches:0});`,
 code:`{
 const S=require('../dist/ski-utah/engine.js');
 const nodes=new Map(), oy=new Map(), posts=[];let raf;
@@ -14,7 +14,7 @@ const childWindow={parent:childParent,addEventListener:(n,h)=>oy.set(n,h)};
 const child=vm.createContext({SkiUtah:S,document:{documentElement:childNode('html'),getElementById:childNode,querySelectorAll:()=>[],hidden:false,addEventListener:(n,h)=>oy.set(n,h)},window:childWindow,location:{search:'?embedded=1',origin},Image:class{constructor(){this.complete=true;this.naturalWidth=18;this.naturalHeight=20}},localStorage:{getItem:()=>null,setItem:noop},performance:{now:()=>0},requestAnimationFrame:h=>raf=h});
 vm.runInContext(fs.readFileSync('dist/ski-utah/game.js','utf8'),child);
 const cr=s=>vm.runInContext(s,child),msg=m=>oy.get('message')({source:childParent,origin,data:m}),press=key=>msg({type:'sundance-rj-key',session,key,down:true});
-const init=events.findLast(x=>x.frame===snake&&x.m.type==='sundance-rj-init').m;msg(init);press('a');
+const init=events.findLast(x=>x.frame===snake&&x.m.type==='sundance-rj-init').m;r('rjSession.snakeBest=0');msg(init);press('a');
 let now=0, turns=0;
 const opp={up:'down',down:'up',left:'right',right:'left'};
 function chooseNaturalPath(src){
@@ -29,15 +29,15 @@ function chooseNaturalPath(src){
   }
  }return null
 }
-while(cr('state.phase')==='play'&&cr('state.catches')<4&&turns<200){
+while(cr('state.phase')==='play'&&cr('state.catches')<9&&turns<600){
  const s=JSON.parse(cr('JSON.stringify(state)')),dir=chooseNaturalPath(s);
  assert.ok(dir,'Natural solver found legal route to randomly spawned coin');
  press(dir);const target=s.steps+1;
  for(let f=0;f<25&&cr('state.phase')==='play'&&cr('state.steps')<target;f++){now+=16;raf(now)}
  turns++;
 }
-assert.equal(cr('state.catches'),4);assert.equal(cr('state.phase'),'play','endless');for(let f=0;f<600&&cr('state.phase')==='play';f++){now+=16;raf(now)}assert.equal(cr('state.phase'),'finish');assert.match(childNode('overlay').innerHTML,/NEW HIGH SCORE/);press('a');press('a');
-const wins=posts.filter(m=>m.type==='sundance-rj-complete');assert.equal(wins.length,1);assert.equal(wins[0].session,session);assert.equal(wins[0].outcome,'rescued');p.msg('handleRJMessage',snake,wins[0]);console.log('CONNECTED NATURAL SNAKE:',turns,'D-pad steps; actual child win passed to host');
+assert.equal(cr('state.catches'),9);assert.equal(cr('state.phase'),'play','continues after the eight-child goal');for(let f=0;f<600&&cr('state.phase')==='play';f++){now+=16;raf(now)}assert.equal(cr('state.phase'),'finish');assert.match(childNode('overlay').innerHTML,/CLASS GOAL MET/);press('a');press('a');
+const wins=posts.filter(m=>m.type==='sundance-rj-complete');assert.equal(wins.length,1);assert.equal(wins[0].session,session);assert.equal(wins[0].outcome,'rescued');for(const score of posts.filter(m=>m.type==='sundance-ski-utah-score'))p.msg('handleRJMessage',snake,score);p.msg('handleRJMessage',snake,wins[0]);console.log('CONNECTED NATURAL SNAKE:',turns,'D-pad steps; actual child win passed to host');
 }`},
 'cam-trip':{
 anchor:`p.msg('handleHikeMessage',child,{type:'sundance-hike-ready'});p.msg('handleHikeMessage',child,{type:'sundance-hike-reached',leg:0,progress:100});p.msg('handleHikeMessage',child,{type:'sundance-hike-score',leg:0,progress:100,score:200,exit:'ride'});assert.equal(r('coins'),5);p.msg('handleHikeMessage',child,{type:'sundance-hike-complete'});`,
@@ -92,7 +92,7 @@ const key=(key,down)=>msg({type:'sundance-rj-key',session,key,down}),tap=k=>{key
 const T=cc.window.TGF,dbg=cc.window.TomGoesFirst.debug;
 tap('a');let counts=[];
 for(let l=0;l<5;l++){
- assert.equal(dbg.state().mode,'intro');assert.equal(dbg.state().levelIndex,l);tap('a');if(l===0){assert.equal(dbg.state().mode,'swap-crash');for(let i=0;i<60;i++)dbg.tick(1/60);assert.equal(dbg.state().mode,'swap-dialog');tap('a');for(let i=0;i<103;i++)dbg.tick(1/60);assert.equal(dbg.state().mode,'play');assert.equal(dbg.state().hearts,3)}let j=0,duck=false,frames=0;
+ assert.equal(dbg.state().mode,'intro');assert.equal(dbg.state().levelIndex,l);tap('a');if(l===0){assert.equal(dbg.state().mode,'swap-crash');for(let i=0;i<120;i++)dbg.tick(1/60);assert.equal(dbg.state().mode,'swap-dialog');tap('a');for(let i=0;i<206;i++)dbg.tick(1/60);assert.equal(dbg.state().mode,'play');assert.equal(dbg.state().hearts,3)}let j=0,duck=false,frames=0;
  while(dbg.state().mode==='play'&&frames++<20000){
   const s=dbg.state(),d=T.pilot(T.LEVELS[l],s.x).down;
   if(d!==duck){key('down',d);duck=d}

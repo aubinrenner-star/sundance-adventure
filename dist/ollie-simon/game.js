@@ -4,7 +4,7 @@ g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
 const embedded=new URLSearchParams(location.search).get('embedded')==='1'&&window.parent!==window;
 if(embedded)document.documentElement.classList.add('embedded');
 let state=E.create(),session='',sent=false,hostPaused=false,menu=false,menuIndex=0,instructions=false,last=performance.now(),shown='';
-const art={};for(const [id,p] of Object.entries({glide:'../assets/characters/Ollie-Ski-Glide.png',wedge:'../assets/characters/Ollie-Ski-Wedge.png',blake:'../assets/characters/Blake-Snowboard-Pose.png'})){let im=new Image();im.src=p;art[id]=im}
+const art={};for(const [id,p] of Object.entries({glide:'../assets/characters/Ollie-Standing-on-Skis.png',wedge:'../assets/characters/Ollie-Ski-Wedge.png',blake:'../assets/characters/Blake-Snowboard-Pose.png'})){let im=new Image();im.src=p;art[id]=im}
 function send(type,extra={}){if(embedded)window.parent.postMessage({type,session,...extra},location.origin)}
 function finish(outcome){if(embedded){if(sent||!session||outcome==='complete'&&!state.done)return;sent=true;send('sundance-ollie-complete',{outcome,score:state.score});return}
  if(outcome==='quit'){if(leaveReplayGame())return;state.phase='exited';menu=false;instructions=false;state.held.clear();panel()}else reset()
@@ -48,9 +48,9 @@ function wormy(x1,y1,x2,y2){
  line('#e84985',x1,y1,mx,my);line('#e84985',mx,my,x2,y2);rect('#f38cbb',mx,my,1,1);
 }
 function spriteWormy(cx,bottom,pose,w,h){
- const wedge=pose==='a',sw=wedge?83:66,sh=96,left=Math.round(cx-w/2),top=Math.round(bottom-h);
- const tip=x=>left+x*w/sw,y=top+93*h/sh;
- wormy(tip(wedge?38:7),y,tip(wedge?44:33),y);
+ const wedge=pose==='a',sw=wedge?83:56,sh=wedge?96:83,left=Math.round(cx-w/2),top=Math.round(bottom-h);
+ const tip=x=>left+x*w/sw,y=top+(wedge?93:77)*h/sh;
+ wormy(tip(wedge?38:7),y,tip(wedge?44:30),wedge?y:top+79*h/sh);
 }
 function sled(){let moving=['prep','show','gap','answer','feedback'].includes(state.phase),off=moving?Math.floor(state.time*19):0;
  rect('#d7eef2',0,0,160,144);rect('#b5d7df',0,18,160,104);
@@ -58,7 +58,7 @@ function sled(){let moving=['prep','show','gap','answer','feedback'].includes(st
  for(let y=20;y<135;y++){let edge=15+Math.floor((135-y)*.19);rect('#cce5ea',edge-5,y,170-2*edge,1);rect(SNOW,edge,y,160-2*edge,1)}
  for(let i=0;i<9;i++){let y=((i*21-off)%126+126)%126+17;let x=25-Math.floor(y/18);tree(x-5,y);tree(160-x+4,y+4)}
  for(let i=0;i<8;i++){let y=((i*18+off)%112)+22;let x=35+(i*31)%90;rect('#dcecef',x,y,4,1)}
- let b=90+Math.sin(state.time*4)*1;let cy=87;const ow=state.pose==='a'?36:29;
+ let b=90+Math.sin(state.time*4)*1;let cy=87;const ow=state.pose==='a'?36:28;
  // Blake coaches from the upper left, Ollie skis the lane.
  if((globalThis.ArcadeOutfit?.matches(['jacket','blackpants','gloves','helmet','goggles','boots','board','bindings'])?null:globalThis.ArcadeOutfit?.draw(g,'snowboard-glide',35,105,52)??null)===null&&!character('blake',35,105,37,44)){rect(DARK,28,71,13,7);rect('#d18070',30,78,9,6);rect('#776ca0',27,84,16,12);rect(DARK,30,96,10,5);rect(DARK,23,102,25,3);rect('#3cb4b8',24,102,23,1)}
  if(!character(state.pose==='a'?'wedge':'glide',b,cy+22,ow,42)){skiPose('#e3417f',b,cy+15,state.pose,1.10);rect('#733ca0',b-8,cy-16,16,9);rect('#deb891',b-6,cy-7,12,6);rect('#e9579b',b-10,cy-1,20,15);rect(DARK,b-8,cy+14,5,4);rect(DARK,b+3,cy+14,5,4);let d=state.pose==='a'?2.2:6.6;wormy(b-d,cy+6,b+d,cy+6)}else spriteWormy(b,cy+22,state.pose,ow,42);

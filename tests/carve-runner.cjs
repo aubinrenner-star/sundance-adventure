@@ -4,7 +4,7 @@ const cv={getContext:()=>g,addEventListener:(k,v)=>listeners[k]=v,setPointerCapt
 const buttons=['left','right','down','a','b'].map(k=>({dataset:{k},addEventListener:(v,f)=>bl[k+v]=f,setPointerCapture(){}}));
 const nav={addEventListener:(k,v,o)=>{navl[k]=v;options[k]=o},setPointerCapture(){},querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120})};
 const cx=vm.createContext({document:{addEventListener:(k,v,o)=>{docl[k]=v;options[k]=o},querySelector:(s)=>s==='nav'?nav:cv,querySelectorAll:()=>buttons.filter(b=>['a','b'].includes(b.dataset.k))},Image:class{complete=true;naturalWidth=112},window:{addEventListener:(k,v)=>keys[k]=v},performance:{now:()=>now},requestAnimationFrame(){},localStorage:{getItem:()=>null,setItem(){}},console});
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/carve-runner/index.html'),'utf8').split('<script>')[1].split('</script>')[0],cx);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/carve-runner/index.html'),'utf8').split('<script>').at(-1).split('</script>')[0],cx);
 const r=s=>vm.runInContext('{'+s+'}',cx),e=(x=0,y=0,type='pointermove')=>({clientX:x,clientY:y,pointerId:1,type,preventDefault(){}});
 r('ENDLESS=false');
 for(const [k,x,y] of [['left',10,60],['right',110,60],['down',60,110]]){bl[k+'pointerdown']=()=>navl.pointerdown(e(x,y,'pointerdown'));bl[k+'pointerup']=()=>navl.pointerup(e(x,y,'pointerup'))}

@@ -6,8 +6,8 @@ const sandbox={};sandbox.window=sandbox;vm.runInNewContext(read('assets/audio/ma
 // Downhill runs: the trail song is requested after the trail is known, never before.
 for(const f of ['downhill/game.js','mogul-review/rider.js']){const s=read(f);assert(!s.includes('initialized=true;downhillAudioScene();'),f+' asks for music before the course is set');assert(s.includes('course=normalizeRoute(m.route);downhillAudioScene();'),f+' does not ask for the trail song')}
 
-// Fireplace ambience is only for walking around the deck.
-assert.strictEqual(M.ambience.find(r=>r.id==='amb-fire').when.activity,'explore');
+// Bear Claw deck uses existing ridge wind while exploring, not fireplace crackle.
+const deck=M.ambience.find(r=>r.id==='amb-bearclaw-wind');assert.strictEqual(deck.when.area,'bearclawDeck');assert.strictEqual(deck.when.activity,'explore');assert.deepEqual(Array.from(deck.assets),['AMB-SFX-01']);assert(!M.ambience.some(r=>r.when.area==='bearclawDeck'&&r.assets.includes('AMB-SFX-02')));
 // Level outliers are turned down.
 for(const [id,v] of [['MOON-SFX-01',.4],['MOON-SFX-02',.3],['SUMMIT-RAYS-NEW',.6],['LIFT-RAY-BOUNCE',.6],['LOCKER-MUSIC-02',.6]])assert.strictEqual(M.assets[id].volume,v,id);
 // Every file the manifest names exists.

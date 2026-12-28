@@ -348,6 +348,8 @@
         R('#fffdf1', 50, 24, 60, 13); text(q < 0.5 ? 'NO WAY.' : 'WAY.', 80, 34, '#233749', 'center');
       } else if (k < 3) {
         riderBlake(land, T.G); R('#fffdf1', 50, 30, 60, 13); text('STUCK IT!', 80, 40, '#233749', 'center');
+      } else if (!api.k2BreakEligible) {
+        riderBlake(land, T.G); R('#fffdf1', 40, 30, 80, 13); text('NICE RUN!', 80, 40, '#233749', 'center');
       } else {
         const q = Math.min(1, (k - 3) / 1.3);
         // Blake, now boardless (sprite cropped above the board), and the K2 deck skating off.
@@ -469,7 +471,7 @@
       R('#263744', 0, 0, W, 13); text('LEVEL 1', 3, 10);
       for (let j = 0; j < 3; j++) text('♥', 133 + j * 9, 10, '#ff8590');
     }
-    const api = { draw, drawBoardSwap, rider: null };
+    const api = { draw, drawBoardSwap, rider: null, k2BreakEligible: true };
     return api;
   }
   T.createRenderer = createRenderer;

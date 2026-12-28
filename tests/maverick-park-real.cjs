@@ -16,7 +16,7 @@ const nodes=new Map(),el=k=>nodes.get(k)||nodes.set(k,elem()).get(k);
 const child=vm.createContext({document:{getElementById:el,querySelectorAll:()=>[],querySelector:()=>null,createElement:elem},SundanceSprites:{blake(){}},Image:class{},parent:childParent,window:{},location:{origin},addEventListener:(k,h)=>(childListeners[k]??=[]).push(h),requestAnimationFrame:noop,performance:{now:()=>now},console});
 vm.runInContext(fs.readFileSync('dist/downhill/game.js','utf8'),child);const c=s=>vm.runInContext(s,child);
 assert.equal(c('course.id'),'maverick');const key=(k,down)=>r('sendRun({type:"sundance-run-key",key:'+JSON.stringify(k)+',down:'+down+'})');
-const tap=k=>{key(k,true);key(k,false)};tap('b');assert.equal(c('mode'),'ride');
+const tap=k=>{key(k,true);key(k,false)};assert.equal(c('mode'),'skip-offer');tap('b');assert.equal(c('mode'),'set','B dismisses skip without starting');tap('b');assert.equal(c('mode'),'ride');
 let steering=null,framesDriven=0;
 while(c('mode')!=='fork'&&framesDriven++<1200){
  if(c('mode')==='air'){if(steering){key(steering,false);steering=null}tap('b')}

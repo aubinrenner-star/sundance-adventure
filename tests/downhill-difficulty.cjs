@@ -84,14 +84,14 @@ for(const cfg of [{grade:'green'},{grade:'blue'},{grade:'black'},{grade:'double-
  assert.ok(Math.abs(cap-expected)<.0001);
  // Coast from the actual steady-state speed (or stalled scoot on flat cat track).
  run('run.speed='+ (cfg.flat?8:cap*32/73));
- const before=run('run.speed');run('down("down")');
+ const before=run('run.speed');run('down("b")');
  const first=run('run.speed');assert.ok(first>before+(cap-before)*.6);
  let ms=0;
  while(run('run.speed')<cap*.9&&ms<1000){t+=16;ms+=16;run('loop('+t+')')}
  assert.ok(ms<=160,'90% boost nearly immediate: '+ms);
  for(let j=0;j<25;j++){t+=16;run('loop('+t+')')}
  assert.ok(Math.abs(run('run.speed')-cap)<.0001);
- run('up("down")');
+ run('up("b")');
  let release=0;while(run('run.speed')>cap*.55&&release<1000){t+=16;release+=16;run('loop('+t+')')}
  assert.ok(release<=650,'release naturally coasts, not stuck boosting');
  run('down("up")');
@@ -105,27 +105,27 @@ console.log('PASS real RAF boost latency, cap, release, brake, cat-track, health
 const fastFixture={id:'boost-hazard',name:'Boost Hazard',difficulty:'black',segments:[{id:'boost-hazard',name:'Boost Hazard',difficulty:'black',length:300,centerline:[{y:0,x:80},{y:300,x:80}],hazards:[{id:'rock-ahead',kind:'rock',x:80,y:40,r:7}],features:[],coins:[]}]};
 run('initialized=false;exitSent=false;run=null;mode="set";paused=false;held.clear()');
 listener.message({origin:'https://example.test',source:parent,data:{type:'sundance-run-init',runId:'boost-hazard',route:fastFixture,health:5,progress:{}}});
-run('start();down("down")');t=1000;run('last=1000');
+run('start();down("b")');t=1000;run('last=1000');
 for(let j=0;j<60&&run('health===5');j++){t+=16;run('loop('+t+')')}
 assert.equal(run('health'),4);assert.equal(run('run.hitHazards.size'),1);assert.ok(run('run.speed')<20);
 console.log('PASS actual boosted rock collision still costs heart and speed, no obstacle tunneling.');
-// Open-grade down boost alone receives the new cap. A named cat track remains capped,
-// and a legacy B hold never takes the higher cap.
+// Open-grade B boost receives the usual cap. A named cat track remains capped,
+// and a Down hold coasts.
 const catFixture={id:'sample-cat-track',name:'Sample Cat Track',difficulty:'green',segments:[{id:'sample-cat-track',name:'Sample Cat Track',difficulty:'green',length:3000,centerline:[{y:0,x:80},{y:3000,x:80}],hazards:[],features:[],coins:[]}]};
 run('initialized=false;exitSent=false;run=null;mode="set";paused=false;held.clear()');
 listener.message({origin:'https://example.test',source:parent,data:{type:'sundance-run-init',runId:'cat-speed',route:catFixture,health:5,progress:{}}});
-run('start();down("down")');assert.equal(run('boostTarget()'),64);
+run('start();down("b")');assert.equal(run('boostTarget()'),64);
 const openFixture={...catFixture,id:'open-boost',name:'Open Boost',segments:[{...catFixture.segments[0],id:'open-boost',name:'Open Boost'}]};
 run('initialized=false;exitSent=false;run=null;mode="set";paused=false;held.clear()');
 listener.message({origin:'https://example.test',source:parent,data:{type:'sundance-run-init',runId:'open-speed',route:openFixture,health:5,progress:{}}});
 run('start();down("b")');t=1000;run('last=1000');
 for(let j=0;j<100;j++){t+=16;run('loop('+t+')')}
-assert.equal(run('run.speed'),73,'B and ↓ are the same boost');
+assert.equal(run('run.speed'),73,'B uses the higher boost cap');
 run('up("b");down("down")');
 for(let j=0;j<100;j++){t+=16;run('loop('+t+')')}
-assert.equal(run('run.speed'),73);
+assert.equal(run('run.speed'),32,'Down alone coasts');
 assert.ok(run('speedBonus(1)')<=60);
-console.log('PASS named cat-track restriction, legacy B cap and capped speed reward; held DOWN receives 14.1% boost on open slopes.');
+console.log('PASS named cat-track restriction, B cap and capped speed reward; held B receives 14.1% boost on open slopes.');
 // A single solid snow ramp preserves the exact original trigger width and does not
 // use the previous negative-width bump rectangle or rail-like flags.
 let kickerDraws=[];ctx2.fillRect=(x,y,w,h)=>kickerDraws.push({x,y,w,h});

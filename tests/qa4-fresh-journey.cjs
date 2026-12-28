@@ -13,7 +13,7 @@ function frame(){now+=run("area")==='chair'?50:16;run('tick('+now+')')}
 // All game mutations in this fresh route via the keyboard event handlers.
 function tap(key){run('onkeydown({key:'+JSON.stringify(key)+',preventDefault(){}});onkeyup({key:'+JSON.stringify(key)+'})')}
 function choose(labels,label){let idx=Array.from(labels).findIndex(x=>x.includes(label));assert.ok(idx>=0,JSON.stringify({labels,label}));for(let i=0;run('cursor')!==idx&&i<100;i++)tap(run('screen')==='dress'?'ArrowRight':run('cursor')>idx?'ArrowUp':'ArrowDown');assert.equal(run('cursor'),idx);tap('Enter')}
-function decision(label){for(let i=0;run('screen')==='dialog'&&i<20;i++)tap('Enter');assert.equal(run('screen'),'choice',JSON.stringify(run('dialogue')));choose(run('responses.map(x=>x.label)'),label)}
+function decision(label){for(let i=0;run('screen')==='dialog'&&i<20;i++)tap('Enter');assert.equal(run('screen'),'choice',JSON.stringify(run('dialogue')));let labels=run('responses.map(x=>x.label)');if(!Array.from(labels).some(x=>x.includes(label))&&run("dialogue.topicHubView==='root'")){choose(labels,'Talk');assert.equal(run("dialogue.topicHubView"),'topics');labels=run('responses.map(x=>x.label)')}choose(labels,label)}
 function closeDialogue(){for(let i=0;['dialog','choice'].includes(run('screen'))&&i<12;i++)tap('Escape');assert.equal(run('screen'),'world')}
 function walkTo(type){
  let route=run('('+String(type=>{
@@ -76,7 +76,7 @@ walkTo('cafe');for(let i=0;i<45;i++)frame();console.log('cafe entry',run('[area,
 if(run('screen')!=='world')closeDialogue();
 walkTo('aubin');console.log('Aubin greet',run('dialogue'),run('responses.map(x=>x.label)'));decision('Talk about your day');decision('Nobody cried');console.log('book offer',run('dialogue'),run('responses.map(x=>x.label)'));decision(run('responses[0].label'));console.log('book bag',run('[screen,selected, cursor,mainItems]'),run('dialogue'));tap('Enter');console.log('book give',run('[screen,selected,dialogue,responses.map(x=>x.label)]'));
 console.log('item options',run('itemMenuRows(inventory().find(it=>it.id===selected))'));choose(run('itemMenuRows(inventory().find(it=>it.id===selected))'),'Give');assert.equal(run('bookState'),2);assert.equal(run('foundItems.book'),false);for(let i=0;i<15&&run('screen')==='dialog';i++)tap('Enter');console.log('after book return',run('[screen,area,foundItems.aubinIdQuest,foundItems.aubinBeerMoney,dialogue,responses.map(x=>x.label)]'));closeDialogue();
-walkTo('aubin');console.log('Aubin check kids choices',run('dialogue'),run('responses.map(x=>x.label)'));if(run('responses.some(x=>x.label==="Talk")'))decision('Talk');console.log('kids offer',run('dialogue'),run('responses.map(x=>x.label)'));decision(run('responses[0].label'));assert.equal(run('kidsCheck'),1);if(run('screen')!=='world')closeDialogue();
+walkTo('aubin');console.log('Aubin check kids choices',run('dialogue'),run('responses.map(x=>x.label)'));decision('Check in on the kids');console.log('kids offer',run('dialogue'),run('responses.map(x=>x.label)'));decision(run('responses[0].label'));assert.equal(run('kidsCheck'),1);if(run('screen')!=='world')closeDialogue();
 console.log('PASS fresh book delivered through Bag item action, ID and children quests accepted; no Gin or Baby Park unlocked yet.');assert.equal(run('babyEligible()'),false);
 console.log('cafe exits',run('entities.filter(e=>e.type==="exit")'));
 walkTo('exit');for(let i=0;i<45;i++)frame();console.log('outside cafe',run('[area,screen,player.x,player.y,links[area]]'));console.log('landmarks exits',run('links.landmarks'));
@@ -91,7 +91,7 @@ closeDialogue();walkTo('exit');for(let i=0;i<45;i++)frame();
 console.log('school exits',run('links.schoolApproach'),run('scenes.schoolApproach.w'),run('scenes.schoolApproach.h'),run('entities.map(e=>[e.type,e.id,e.x,e.y])'));
 console.log('before walk',run('[area,player.x,player.y,pendingTravel]'));for(let i=0;i<12;i++)tap('ArrowDown');for(let i=0;i<25;i++)tap('ArrowRight');walkTo({x:405,y:200});for(let i=0;i<12&&!run('pendingTravel')&&run('area')==='schoolApproach';i++)tap('ArrowRight');for(let i=0;i<45;i++)frame();assert.equal(run('area'),'handleTow');console.log('handle tow',run('links.handleTow'),run('entities.map(e=>[e.type,e.name,e.x,e.y])'));walkTo('ollie-kid');console.log('Ollie actual',run('dialogue'),run('responses.map(x=>x.label)'));decision(run('responses[0].label'));closeDialogue();console.log('Ollie quest',run('[ollieChecked,ollieWormStage,coins,area,links[area],scenes[area].w,scenes[area].h]'));
 walkTo({x:11,y:239});for(let i=0;i<12&&!run('pendingTravel')&&run('area')==='handleTow';i++)tap('ArrowLeft');for(let i=0;i<45;i++)frame();assert.equal(run('area'),'schoolApproach');walkTo('cafe');for(let i=0;i<45;i++)frame();assert.equal(run('area'),'cafe');if(run('screen')!=='world')closeDialogue();walkTo('stairs');for(let i=0;i<45;i++)frame();console.log('ski shop',run('[area,screen,entities.map(e=>[e.type,e.name,e.x,e.y])]'));
-walkTo('rentalStaff');console.log('shop greeting',run('dialogue'),run('responses.map(x=>x.label)'));decision('Buy');decision('More');decision('Wax, Wormie');console.log('browse',run('[screen,browseList().map(x=>[x.id,x.name]),cursor]'));
+walkTo('rentalStaff');console.log('shop greeting',run('dialogue'),run('responses.map(x=>x.label)'));decision('Buy');decision('More');decision('Miscellaneous');console.log('browse',run('[screen,browseList().map(x=>[x.id,x.name]),cursor]'));
 tap('ArrowRight');assert.equal(run('browseList()[cursor].id'),'wormie');tap('Enter');console.log('purchase prompt',run('[screen,dialogue,responses.map(x=>x.label)]'));
 tap('Enter');decision('Buy for 3 coins');console.log('bought',run('[screen,dialogue,responses.map(x=>x.label),coins,purchased.wormie]'));assert.equal(run('purchased.wormie'),true);
 for(let i=0;i<10&&run('screen')!=='world';i++)tap('Escape');assert.equal(run('screen'),'world');walkTo('exit');for(let i=0;i<45;i++)frame();assert.equal(run('area'),'cafe');walkTo('exit');for(let i=0;i<45;i++)frame();assert.equal(run('area'),'schoolApproach');for(let i=0;i<12;i++)tap('ArrowDown');for(let i=0;i<25;i++)tap('ArrowRight');walkTo({x:405,y:200});for(let i=0;i<12&&!run('pendingTravel')&&run('area')==='schoolApproach';i++)tap('ArrowRight');for(let i=0;i<45;i++)frame();assert.equal(run('area'),'handleTow');walkTo('ollie-kid');console.log('wormie handoff',run('dialogue'),run('responses.map(x=>x.label)'));decision(run('responses[0].label'));assert.equal(run('ollieWormStage'),2);assert.equal(run('purchased.wormie'),undefined);console.log('PASS fresh shop 3 coin purchase and actual wormie handoff',run('[coins,ollieWormStage,ollieChecked,dialogue]'));
@@ -114,7 +114,7 @@ function childBridge(dir,handler,scripts,globals={}){
  const press=k=>{if(dir==='terrain-park'){listeners.keydown({key:k,preventDefault:noop});listeners.keyup({key:k,preventDefault:noop});pump()}else{tap(k);pump()}};const hold=(k,down)=>{run(down?"onkeydown({key:"+JSON.stringify(k)+",preventDefault(){}})":"onkeyup({key:"+JSON.stringify(k)+"})");pump()};
  const tick=(n=1,ms=25)=>{for(let j=0;j<n;j++){t+=ms;raf(t);pump()}};
  const until=(expr,max=2000)=>{for(let i=0;i<max&&!cr(expr);i++)tick();assert.ok(cr(expr),expr)};
- pump();return {cr,press,hold,tick,until,pump,posts,el,frame:f};
+ pump();return {cr,press,hold,tick,until,pump,posts,el,frame:f,deliver:(source,data)=>listeners.message({source,origin,data})};
 }
 decision('Start practice');assert.equal(run('screen'),'ollie-simon');
 const Simon=require('../dist/ollie-simon/engine.js');
@@ -129,13 +129,13 @@ console.log('after burn actors',run('entities.map(e=>[e.type,e.name,e.x,e.y])'))
 walkTo('cam');console.log('Cam greeted',run('dialogue'),run('responses.map(x=>x.label)'));decision('Splitboard Mandan');console.log('Cam invitation',run('dialogue'),run('responses.map(x=>x.label)'));decision(run("dialogueText('camFire.yes')"));for(let i=0;i<10&&run('screen')==='dialog';i++)tap('Enter');console.log('Cam pack prompt',run('[screen,dialogue,responses.map(x=>x.label)]'));decision(run('responses[0].label'));closeDialogue();assert.equal(run('ownsAvalancheKit()'),true);console.log('JOURNEY Cam granted avalanche pack in exchange for no coins',run('[coins,camGearQuestStarted,camPackClaimed]'));
 walkTo('lift');console.log('lift pass',run('dialogue'),run('responses.map(x=>x.label)'));decision(run('responses[0].label'));for(let i=0;i<10&&run('screen')==='dialog';i++)tap('Enter');console.log('Ray lift',run('[screen,dialogue,responses.map(x=>x.label)]'));
 assert.equal(run('bagItems()[cursor].id'),'pass');tap('Enter');console.log('pass item',run('[screen,itemMenuRows(inventory().find(it=>it.id===selected))]'));tap('Enter');console.log('equipped pass',run('[screen,passEquipped(),dialogue,responses.map(x=>x.label)]'));for(let i=0;i<10&&run('screen')==='dialog';i++)tap('Enter');console.log('Ray board choices',run('[screen,dialogue,responses.map(x=>x.label)]'));
-decision('Show pass');decision('Board lift');for(let i=0;i<800&&run('screen')==='world';i++)frame();console.log('first Ray arrival',run('[area,screen,chairPhase,dialogue,responses.map(x=>x.label)]'));
+if(run("responses.some(q=>q.label==='Show pass')"))decision('Show pass');decision('Board lift');for(let i=0;i<800&&run('screen')==='world';i++)frame();console.log('first Ray arrival',run('[area,screen,chairPhase,dialogue,responses.map(x=>x.label)]'));
 decision('Stay on Ray’s');for(let i=0;i<800&&run('screen')==='world';i++)frame();console.log('Ray summit chair',run('[area,screen,chairPhase,dialogue,responses.map(x=>x.label)]'));decision('Stay on Ray’s');for(let i=0;i<1500&&run('area')==='chair';i++)frame();console.log('Reds base',run('[area,screen,player.x,player.y,entities.map(e=>[e.type,e.name,e.x,e.y])]'));
 assert.equal(run('area'),'redsBase');walkTo('mountainLift');console.log('Red lift',run('dialogue'),run('responses.map(x=>x.label)'));decision('Board lift');for(let i=0;i<1000&&run('area')==='chair';i++)frame();console.log('Red summit',run('[area,screen,player.x,player.y,dialogue,responses.map(x=>x.label)]'));if(run('area')==='chair'&&run('screen')==='choice'){decision('Get off');for(let i=0;i<70;i++)frame()}
 assert.equal(run('area'),'redsSummit');walkTo('bishops-bowl');console.log('Bishops',run('dialogue'),run('responses.map(x=>x.label)'));
 decision('Start downhill');assert.equal(run('screen'),'downhill');
 const downhill=childBridge('downhill','handleDownhillMessage',['game.js'],{SundanceSprites:{blake:noop}});
-console.log('bishop start',downhill.cr('[mode,course.id,health]'));downhill.press('Enter');console.log('after start',downhill.cr('[mode,run?.y,run?.x]'));
+console.log('bishop start',downhill.cr('[mode,course.id,health]'));assert.equal(downhill.cr('mode'),'skip-offer');downhill.press('Escape');assert.equal(downhill.cr('mode'),'set');downhill.press('Enter');console.log('after start',downhill.cr('[mode,run?.y,run?.x]'));
 function steerUntil(d,stop,max=6000,prefer=["bishop-bowl","maverick-village","sunnyside","rollers"]){
  let heldDir=null;
  for(let i=0;i<max&&!stop();i++){
@@ -143,7 +143,7 @@ function steerUntil(d,stop,max=6000,prefer=["bishop-bowl","maverick-village","su
    const next=d.cr(`(()=>{let desired=center(run.y+20),h=HAZARDS.find(v=>v.y-run.y>=-8&&v.y-run.y<45);if(h)desired=h.x<80?110:40;let delta=desired-run.x,stop=Math.abs(run.vx)**2/700;return Math.abs(delta)>Math.max(2,stop)?delta>0?'ArrowRight':'ArrowLeft':null})()`);
    if(next!==heldDir){if(heldDir)d.hold(heldDir,false);if(next)d.hold(next,true);heldDir=next}
   }else if(heldDir){d.hold(heldDir,false);heldDir=null}
-  if(d.cr("mode==='fork'")&&d.cr('performance.now()-forkChoice.opened>=FORK_GUARD_MS')){const opts=Array.from(d.cr('forkChoice.options.map(o=>o.target)'));const idx=Math.max(0,opts.indexOf(prefer.find(o=>opts.includes(o))));const k=d.cr('forkArrows(forkChoice.options.length)['+idx+'][0]');d.press('Arrow'+k[0].toUpperCase()+k.slice(1));console.log('downhill fork',opts,k)}
+  if(d.cr("mode==='fork'")&&d.cr('performance.now()-forkChoice.opened>=FORK_GUARD_MS')){const opts=Array.from(d.cr('forkChoice.options.map(o=>o.target)'));const idx=Math.max(0,opts.indexOf(prefer.find(o=>opts.includes(o))));const k=d.cr('forkArrows(forkChoice.options.length)['+idx+'][0]');d.press(k==='a'?'Enter':'Arrow'+k[0].toUpperCase()+k.slice(1));console.log('downhill fork',opts,k)}
   d.tick(1,50)
  }
  if(heldDir)d.hold(heldDir,false);
@@ -165,22 +165,40 @@ for(let n=0;rescue.cr("state.phase==='dig'")&&n<250;n++){
  const path=pathToSnow(state);assert.ok(path?.length);const d=path[0],key='Arrow'+d[0].toUpperCase()+d.slice(1);rescue.press(key);const [dx,dy]=RJ.DIR[d];if(rescue.cr('state.grid[state.y+'+dy+']?.[state.x+'+dx+']')>0)rescue.press('Enter');rescue.tick(19);
 }
 rescue.until("state.phase==='finish'");console.log('JOURNEY actual RJ rescue',rescue.cr('[state.scoops,state.bumps,state.time,state.discovered]'));rescue.press('Enter');assert.equal(run('rjState'),2);console.log('JOURNEY rescue host result',run('[rjState,coins,dialogue,screen]'));for(let i=0;i<12&&run('screen')==='dialog';i++)tap('Enter');downhill.pump();console.log('resumed',run('screen'),downhill.cr('[mode,paused,segment.id]'));
-// Exercise the explicitly requested interrupted/skip branch after the earned rescue, not a synthetic rescue.
-tap('m');assert.equal(run('screen'),'choice');decision('Skip to Bottom');decision('Keep riding');downhill.pump();assert.equal(run('coins'),14);assert.equal(run('screen'),'downhill');
-tap('m');decision('Skip to Bottom');decision('Skip to Bottom');for(let i=0;i<100;i++)frame();console.log('JOURNEY skip after rescue',run('[area,screen,coins,rjState,rjDeparted,dialogue,player.x,player.y]'));assert.equal(run('coins'),12);assert.equal(run('rjState'),2);
+// Playtest 2: skip is only available at the station departure. Verify that it
+// cannot erase the actual rescue or award its descent credit halfway through.
+const rescueWallet=run('coins');tap('m');assert.equal(run('screen'),'choice');assert.ok(!run("responses.some(q=>q.label==='Skip to Bottom')"));decision('Resume');downhill.pump();assert.equal(run('coins'),rescueWallet);assert.equal(run('screen'),'downhill');
+steerUntil(downhill,()=>downhill.cr("mode==='pipeline'||mode==='finish'")||run('screen')!=='downhill',6000,['bishop-bowl','flathead-arrival']);
+if(downhill.cr("mode==='pipeline'")){
+ // Actual nested Pipeline page, initialized and completed with normal inputs.
+ const pipeFrame=frames.at(-1),start=parentPosts.length;assert.ok(pipeFrame.src.includes('pipeline/'));let pi=0,di=start,pt=0,raf;const messages=[],listeners={},nodes=new Map();
+ const parent={postMessage:(m,o)=>{assert.equal(o,origin);messages.push(m)}};
+ const el=id=>nodes.get(id)||nodes.set(id,Object.assign(elem(),{addEventListener:noop})).get(id);
+ const window={parent,addEventListener:(k,fn)=>{(listeners[k]??=[]).push(fn)}};
+ const pc=vm.createContext({Pipeline:require('../dist/pipeline/engine.js'),document:{getElementById:el,querySelectorAll:()=>[]},window,Image:class{constructor(){this.complete=true;this.naturalWidth=80}},location:{origin,search:'?embedded=1'},URLSearchParams,localStorage:{getItem:()=>null,setItem:noop},performance:{now:()=>pt},requestAnimationFrame:f=>raf=f,console});
+ vm.runInContext(fs.readFileSync('dist/pipeline/game.js','utf8'),pc);
+ const pr=q=>vm.runInContext(q,pc);
+ const pump=()=>{for(let i=0;i<8;i++){while(pi<messages.length)downhill.deliver(pipeFrame.contentWindow,messages[pi++]);while(di<parentPosts.length){const x=parentPosts[di++];if(x.frame===pipeFrame)listeners.message.forEach(fn=>fn({source:parent,origin,data:x.m}))}downhill.pump()}};
+ const tapPipe=k=>{downhill.press(k);pump()};pump();assert.ok(pr('parentReady'));tapPipe('Enter');tapPipe('x');assert.equal(pr('state.phase'),'ride');
+ for(let i=0;i<5000&&pr("state.phase==='ride'");i++){pt+=50;raf(pt);pump()}
+ assert.equal(pr('state.phase'),'finish');tapPipe('Enter');tapPipe('Enter');assert.equal(downhill.cr('mode'),'ride');assert.ok(messages.some(m=>m.type==='sundance-pipeline-complete'));
+ console.log('JOURNEY actual Pipeline completed',pr('[state.time,state.health,state.coins.size]'));
+}
+steerUntil(downhill,()=>downhill.cr("mode==='finish'")||run('screen')!=='downhill',6000,['bishop-bowl','flathead-arrival']);
+assert.equal(downhill.cr('mode'),'finish','genuinely finish the rescue descent');const rescueResult=downhill.posts.findLast(x=>x.type==='sundance-run-complete').result;downhill.press('Enter');for(let i=0;i<100;i++)frame();assert.equal(run('rjState'),2);assert.equal(run('coins'),rescueWallet+rescueResult.coins);const afterRescueWallet=run('coins');console.log('JOURNEY complete rescue descent without skip, banked',rescueResult.coins);
 closeDialogue();assert.equal(run('rjDeparted'),true);assert.equal(run('area'),'flatheadLower');walkTo('sunnyside');decision('Start downhill');
-let sunnyside=childBridge('downhill','handleDownhillMessage',['game.js'],{SundanceSprites:{blake:noop}});sunnyside.press('Enter');
+let sunnyside=childBridge('downhill','handleDownhillMessage',['game.js'],{SundanceSprites:{blake:noop}});assert.equal(sunnyside.cr('mode'),'skip-offer');sunnyside.press('Enter');assert.equal(sunnyside.cr('mode'),'set');sunnyside.press('Enter');
 for(let i=0;i<6&&run('screen')==='downhill';i++){
  steerUntil(sunnyside,()=>run('screen')!=='downhill'||sunnyside.cr("mode==='finish'||mode==='rescue'"));
  if(sunnyside.cr("mode==='finish'")){console.log('JOURNEY Sunnyside result',sunnyside.posts.findLast(x=>x.type==='sundance-run-complete'));sunnyside.press('Enter');break}
  if(run('screen')==='choice'){console.log('trail prompt',run('dialogue'),run('responses.map(x=>x.label)'));const label=run('responses.find(q=>/continue|keep riding/i.test(q.label))?.label');assert.ok(label);decision(label);sunnyside.pump()}
 }
-for(let i=0;i<60;i++)frame();console.log('return village',run('[screen,area,coins,player.x,player.y,health]'));
+for(let i=0;i<60;i++)frame();console.log('return village',run('[screen,area,coins,player.x,player.y,health]'));const sunnysideResult=sunnyside.posts.findLast(x=>x.type==='sundance-run-complete').result;assert.equal(run('coins'),afterRescueWallet+sunnysideResult.coins);const beforeFamilyWallet=run('coins');
 assert.equal(run('area'),'schoolApproach');walkTo('cafe');for(let i=0;i<45;i++)frame();assert.equal(run('area'),'cafe');if(run('screen')!=='world')closeDialogue();walkTo('aubin');console.log('family report',run('dialogue'),run('responses.map(x=>x.label)'));for(let i=0;i<20&&run('screen')==='dialog';i++)tap('Enter');console.log('family after report',run('[screen,kidsCheck,rjState,ollieChecked,ollieWormStage,coins,dialogue,responses.map(x=>x.label)]'));
-decision('Talk');decision('Maybe later');closeDialogue();assert.equal(run('kidsCheck'),2);assert.equal(run('babyEligible()'),true);console.log('JOURNEY family safe',run('[kidsCheck,rjState,ollieWormStage,rjDeparted,coins,kidsWithMom(),babyEligible()]'));
+decision('Check in on the kids');decision('Maybe later');closeDialogue();assert.equal(run('kidsCheck'),2);assert.equal(run('babyEligible()'),true);assert.equal(run('coins'),beforeFamilyWallet+2);const familyWallet=run('coins');console.log('JOURNEY family safe',run('[kidsCheck,rjState,ollieWormStage,rjDeparted,coins,kidsWithMom(),babyEligible()]'));
 walkTo('aubin');console.log('Aubin after kids safe',run('dialogue'),run('responses.map(q=>q.label)'));
-decision('Do a run with Aubin');decision('Maybe later');closeDialogue();assert.equal(run('babyProgress().accepted'),false);walkTo('aubin');decision('Do a run with Aubin');decision('Let’s go to the Baby Park');decision('Let’s go');closeDialogue();assert.equal(run('babyProgress().accepted'),true);assert.ok(run("crewIds().includes('aubin')"));console.log('JOURNEY Aubin declined then accepted',run('[babyProgress(),crewIds(),kidsWithMom()]'));
-walkTo('exit');for(let i=0;i<45;i++)frame();for(let i=0;i<12;i++)tap('ArrowDown');for(let i=0;i<25;i++)tap('ArrowRight');walkTo('lift');decision('Show pass');decision('Board lift');
+decision('Ride together');decision('Maybe later');closeDialogue();assert.equal(run('babyProgress().accepted'),false);walkTo('aubin');decision('Teach Aubin a bunny hop');decision('Let’s go to the Baby Park');decision('Let’s go');closeDialogue();assert.equal(run('babyProgress().accepted'),true);assert.ok(run("crewIds().includes('aubin')"));console.log('JOURNEY Aubin declined then accepted',run('[babyProgress(),crewIds(),kidsWithMom()]'));
+walkTo('exit');for(let i=0;i<45;i++)frame();for(let i=0;i<12;i++)tap('ArrowDown');for(let i=0;i<25;i++)tap('ArrowRight');walkTo('lift');if(run("responses.some(q=>q.label==='Show pass')"))decision('Show pass');decision('Board lift');
 for(let i=0;i<350&&run('screen')==='world';i++)frame();decision('Stay on Ray’s');for(let i=0;i<350&&run('screen')==='world';i++)frame();decision('Get off here');for(let i=0;i<45;i++)frame();assert.equal(run('area'),'raySummit');assert.ok(run("crewIds().includes('aubin')"));
 walkTo('navajo-blue');console.log('Navajo trail',run('dialogue'),run('responses.map(x=>x.label)'));decision('Start downhill');const rollers=childBridge('downhill','handleDownhillMessage',['game.js'],{SundanceSprites:{blake:noop}});rollers.press('Enter');
 steerUntil(rollers,()=>run('screen')!=='downhill',6000,['cotton-mouth','flatnose-from-cotton','rollers']);console.log('JOURNEY Rollers offer',run('[screen,dialogue,responses.map(x=>x.label),crewIds()]'),rollers.cr('[mode,segment.id,health]'));
@@ -207,7 +225,7 @@ for(let i=0;i<4000&&park.cr("['demo','demo-done'].includes(s.mode)");i++){
 console.log('JOURNEY lesson outcome',Array.from(observedSteps),missed,retries,park.cr('[s.mode,babyDemo?.phase]'),run('[babyProgress(),downhillProgress.learned,coins]'));
 assert.ok(missed&&retries);assert.ok(run('babyProgress().done'));assert.ok(run("babyProgress().clean.includes('quadcork1800grab')&&babyProgress().clean.includes('laidoutwildcat')"));
 
-assert.equal(run('coins'),17);
+assert.equal(run('coins'),familyWallet);
 assert.equal(park.cr('s.mode'),'moon-offer');
 park.press('x');assert.equal(run('babyProgress().moonAccepted'),false);assert.equal(run('babyProgress().moonDone'),false);
 console.log('JOURNEY declined optional Full Moon',run('[babyProgress(),coins]'),park.cr('s.mode'));
@@ -217,13 +235,13 @@ console.log('PASS QA4 input journey: earned family reunion, Rollers outing, miss
 
 // QA5: the story pause menu's fourth item is Leave Park, not standalone Board or skis.
 tap('m');park.pump();park.press('ArrowUp');assert.equal(park.cr('s.menuIndex'),3);park.press('Enter');park.tick();park.pump();rollers.pump();
-assert.equal(run('screen'),'downhill');assert.equal(run('babySession'),null);assert.equal(run('coins'),17);assert.ok(run('babyProgress().done'));
+assert.equal(run('screen'),'downhill');assert.equal(run('babySession'),null);assert.equal(run('coins'),familyWallet);assert.ok(run('babyProgress().done'));
 console.log('QA5 actual Leave Park returns to Rollers',run('[screen,coins,crewIds(),babyProgress()]'));
 steerUntil(rollers,()=>run('screen')!=='downhill'||rollers.cr("mode==='finish'"),6000,['rollers','navajo-green','maverick-village']);
-assert.equal(rollers.cr('mode'),'finish');rollers.press('Enter');for(let i=0;i<60;i++)frame();assert.equal(run('area'),'schoolApproach');assert.equal(run('coins'),21);
+assert.equal(rollers.cr('mode'),'finish');const rollersEarned=rollers.cr('run.coins');assert.ok(rollersEarned>=0&&rollersEarned<=4);rollers.press('Enter');for(let i=0;i<60;i++)frame();assert.equal(run('area'),'schoolApproach');assert.equal(run('coins'),familyWallet+rollersEarned);
 console.log('QA5 Rollers finish',run('[screen,area,coins,health,crewIds()]'));
 walkTo('cafe');for(let i=0;i<45;i++)frame();if(run('screen')!=='world')closeDialogue();walkTo('ollie-kid');decision('Come ride with me');closeDialogue();assert.equal(run('ollieShadowStage()'),1);
-walkTo('exit');for(let i=0;i<45;i++)frame();for(let i=0;i<12;i++)tap('ArrowDown');for(let i=0;i<25;i++)tap('ArrowRight');walkTo('lift');decision('Show pass');decision('Board lift');for(let i=0;i<350&&run('screen')==='world';i++)frame();
+walkTo('exit');for(let i=0;i<45;i++)frame();for(let i=0;i<12;i++)tap('ArrowDown');for(let i=0;i<25;i++)tap('ArrowRight');walkTo('lift');if(run("responses.some(q=>q.label==='Show pass')"))decision('Show pass');decision('Board lift');for(let i=0;i<350&&run('screen')==='world';i++)frame();
 // Replay wrapper uses DOM body and setAttribute. These shims do not manipulate state.
 document.body={append:noop};document.createElement=(tag)=>Object.assign(elem(tag),{setAttribute:noop,remove:noop});
 decision('Get off here');for(let i=0;i<45;i++)frame();assert.equal(run('area'),'midway');
@@ -250,10 +268,10 @@ runShadowTag();ollieRun.pump();assert.equal(run('screen'),'downhill');
 steerUntil(ollieRun,()=>run('screen')!=='downhill'||ollieRun.cr("mode==='finish'"),6000,['stampede-main','lower-stampede','rays-run']);assert.equal(ollieRun.cr('mode'),'finish');
 ollieRun.press('Enter');for(let i=0;i<60;i++)frame();assert.ok(run('ollieOutingDone()'));assert.equal(run('ollieShadowStage()'),4);assert.equal(run('foundItems.ollieTag'),2);
 console.log('QA5 Ollie outing complete',run('[screen,area,ollieOutingDone(),coins,crewIds(),kidsWithMom()]'));
-closeDialogue();walkTo('cafe');for(let i=0;i<45;i++)frame();if(run('screen')!=='world')closeDialogue();walkTo('ollie-kid');decision('Invite to ride');closeDialogue();walkTo('rj-mom');decision('Invite to ride');closeDialogue();
+closeDialogue();walkTo('cafe');for(let i=0;i<45;i++)frame();if(run('screen')!=='world')closeDialogue();walkTo('ollie-kid');decision('Ride together');closeDialogue();walkTo('rj-mom');decision('Ride together');closeDialogue();
 assert.deepEqual(Array.from(run('crewIds()')).sort(),['aubin','ollie','rj']);assert.equal(run('kidsWithMom().length'),0);
-const reloadCache=new Map(cache),reloadCtx=vm.createContext({document,localStorage:{getItem:k=>reloadCache.get(k),setItem:(k,v)=>reloadCache.set(k,v),removeItem:k=>reloadCache.delete(k)},requestAnimationFrame:noop,navigator:{},location:{origin,search:'',pathname:'/index.html'},performance:{now:()=>now},console});
+const finalWallet=run('coins');const reloadCache=new Map(cache),reloadCtx=vm.createContext({document,localStorage:{getItem:k=>reloadCache.get(k),setItem:(k,v)=>reloadCache.set(k,v),removeItem:k=>reloadCache.delete(k)},requestAnimationFrame:noop,navigator:{},location:{origin,search:'',pathname:'/index.html'},performance:{now:()=>now},console});
 vm.runInContext(source,reloadCtx);const restored=e=>vm.runInContext(e,reloadCtx);
-assert.equal(restored('screen'),'world');assert.equal(restored('area'),'cafe');assert.equal(restored('coins'),21);assert.equal(restored('health'),5);assert.ok(restored('ollieOutingDone()&&babyProgress().done'));assert.deepEqual(Array.from(restored('crewIds()')).sort(),['aubin','ollie','rj']);
+assert.equal(restored('screen'),'world');assert.equal(restored('area'),'cafe');assert.equal(restored('coins'),finalWallet);assert.equal(restored('health'),5);assert.ok(restored('ollieOutingDone()&&babyProgress().done'));assert.deepEqual(Array.from(restored('crewIds()')).sort(),['aubin','ollie','rj']);
 if(process.env.QA_EARNED_SAVE_OUT)fs.writeFileSync(process.env.QA_EARNED_SAVE_OUT,JSON.stringify(Object.fromEntries(cache),null,2));
 console.log('PASS QA5 earned three-person family crew and fresh VM reload',restored('[screen,area,coins,health,crewIds(),ollieOutingDone(),babyProgress()]'));

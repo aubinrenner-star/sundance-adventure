@@ -14,7 +14,7 @@ const l=event(54,570),r=event(168,570);assert.equal(nav.listeners.touchstart.opt
 nav.listeners.touchstart.fn(l);assert.ok(l.prevented&&s.held.has('left'));
 doc.listeners.touchmove.fn(r);assert.ok(r.prevented&&s.held.has('right')&&!s.held.has('left'));
 doc.listeners.touchend.fn(r);assert.ok(!s.held.has('right')&&r.prevented);
-const d=event(110,620,3);nav.listeners.touchstart.fn(d);assert.ok(d.prevented&&s.held.has('down'));const speed=s.speed;for(let i=0;i<18;i++)E.tick(s,1/60);assert.ok(s.speed>speed+5);doc.listeners.touchend.fn(d);assert.ok(!s.held.has('down'));
+const d=event(110,620,3);nav.listeners.touchstart.fn(d);assert.ok(d.prevented&&s.held.has('down'));const speed=s.speed;for(let i=0;i<18;i++)E.tick(s,1/60);assert.ok(s.speed<speed+5);doc.listeners.touchend.fn(d);assert.ok(!s.held.has('down'));const b=event(350,570,4);const coast=s.speed;els[5].listeners.touchstart.fn(b);assert.ok(b.prevented&&s.held.has('b'));for(let i=0;i<18;i++)E.tick(s,1/60);assert.ok(s.speed>coast+5);doc.listeners.touchend.fn(b);assert.ok(!s.held.has('b'));
 const a=event(300,570,2);els[4].listeners.touchstart.fn(a);assert.ok(a.prevented&&s.hop);
 doc.listeners.touchcancel.fn(a);assert.ok(!s.held.has('a'));
 const p={pointerType:'mouse',pointerId:2,clientX:54,clientY:570,preventDefault(){this.prevented=true}};nav.onpointerdown(p);assert.ok(p.prevented&&s.held.has('left'));nav.onpointerup(p);assert.ok(!s.held.has('left'));

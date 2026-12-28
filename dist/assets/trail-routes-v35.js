@@ -324,3 +324,14 @@ const SUNDANCE_TRAIL_ROUTES_V35=(()=>{
 })();
 // ECONOMY: most coins one finished run can bank, by difficulty. See docs/ECONOMY-HANDOFF.md.
 for(const r of Object.values(SUNDANCE_TRAIL_ROUTES_V35))r.coinCap=({green:3,blue:4,black:5,'double-black':5})[r.difficulty]??3;
+
+// Playtest 2: thin ordinary downhill coin placements by roughly one third.
+// Filter shared route segment objects once; stable ID hashing keeps a coin's location
+// identical across connected routes. Special minigame rewards and bank limits are unchanged.
+{
+ const seen=new WeakSet();
+ function keepCoin(c){let h=2166136261;for(const ch of c.id)h=Math.imul(h^ch.charCodeAt(0),16777619);return (h>>>0)%3!==0}
+ for(const r of Object.values(SUNDANCE_TRAIL_ROUTES_V35))for(const s of r.segments){
+  if(seen.has(s))continue;seen.add(s);s.coins=s.coins.filter(keepCoin);
+ }
+}

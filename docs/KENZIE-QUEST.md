@@ -16,7 +16,7 @@ Each friend gives a clue instead of a list of dates. January 2017 starts on a Su
 | Caleb | weekdays only | 21 | Jake’s Upper Station |
 | Tom | the 8th or later | 2 | Ray’s Summit |
 | Kasey | not the 16th (third Monday) | 16 | Flathead Lower Station |
-| Rob | not the 23rd (a week after Kasey) | 23 | Flathead Upper Station, village parking lot, or Ray’s Summit race meetup |
+| Rob | not the 23rd (fourth Monday) | 23 | Flathead Upper Station, village parking lot, or Ray’s Summit race meetup |
 | Cam | before the 28th | 30 | Fire pit by Ray’s Lift |
 | Brett | not the 1st | | Bearclaw Cabin deck |
 | Kelsie | not the 15th or 31st | | Jake’s Lower Station |
@@ -24,8 +24,8 @@ Each friend gives a clue instead of a list of dates. January 2017 starts on a Su
 ## Flow
 
 1. Kenzie offers the quest. "Not right now." or "Good luck with that." leaves it available.
-2. Accepting shows New Quest. Each friend then has the Targhee question, their usual talk, or Bye.
-3. A friend is checked off after the Targhee question. Asking again repeats the same dates. Dates are not written in the Quest Log.
+2. Accepting shows New Quest. Each adult friend then has the Targhee question alongside their usual conversation options.
+3. A friend is checked off when the actual availability clue is displayed (not on the question alone). Asking again repeats the same dates. The Quest Log records the earned individual clues as availability notes, without intersecting dates or giving the answer. Scroll the notes with Up/Down or touch. Older saves infer notes only from previously consulted friends.
 4. After 8/8, a Quest Updated notice says to return to Kenzie. Returning early lists who is left.
 5. Kenzie opens the January 2017 calendar (D-pad, A, B, or tap), then asks "January N?" with "That's the date." / "Let me think."
 6. Wrong date: "Nope. Somebody can't make that one." / "Better check with everyone again." Back to the deli, nothing lost.
@@ -75,7 +75,7 @@ Each friend gives a clue instead of a list of dates. January 2017 starts on a Su
 **Rob**, asked "When are you free for Targhee?"
 
 - Rob: Targhee? Any day but one.
-- Rob: I’m out exactly one week after Kasey’s dentist thing.
+- Rob: Kenzie already knows I’m out the fourth Monday.
 - After the quest: "The 9th. Got it. Probably."
 
 **Caleb**, asked "When are you free for Targhee?"
@@ -88,29 +88,25 @@ Each friend gives a clue instead of a list of dates. January 2017 starts on a Su
 **Aubin**, asked "When can we go to Targhee?"
 
 - Aubin: My mom can watch the kids any Monday. Or Saturday the 21st.
-- Choice "I’ll see what everyone else says." → Aubin: Good. Let me know before the sitters book up.
-- Choice "Should we just bring the kids?" → Aubin: Then who’s going to carry all the snacks?
+- Choice "I’ll see what everyone else says." → Aubin: Good, let me know.
+- Choice "Should we just bring the kids?" → Aubin: No, I want a trip with just you and me.
 - Choice "Remember when we could just leave?" → Aubin: Barely. I think it was a Tuesday.
-- After the quest: "Great. Now I just need a babysitter."
+- After the quest: "Great. Now I just need to ask my mom."
 
 **Kelsie**, asked "When are you free for Targhee?"
 
-- Kelsie: Not the 15th or the 31st. Those are my paydays.
+- Kelsie: Not the 15th or the 31st. I’ve already got plans those days.
 - Kelsie: Pencil me in. Lightly.
 - After the quest: "Targhee in January. Don’t let anyone flake."
 
 ## Save data
 
 `kenzieQuest` in the main save: `offered`, `stage` (0 none, 1 accepted, 2 complete), `asked`, `heard` (post-quest reaction seen), `date`.
-The calendar unlocks when `asked` has all eight; the 2160 follows from stage 2. Availability is fixed in code. Older saves load as not started.
+The calendar unlocks when `asked` has all eight; the 2160 follows from stage 2. Availability is fixed in code. Earlier saves with a valid Kenzie quest retain stage and consulted friends; missing/invalid quest data loads as not started.
 
 ## The kids
 
-RJ and Ollie want to come but don't go, so they aren't on the checklist and their dates don't matter.
-While the quest is active, "We're planning Targhee." gets:
-
-- RJ: "Targhee? I want to go!" Blake: "Sorry, bud. Grown-ups only this time."
-- Ollie: "I wanna go to Targhee!" Blake: "Not this trip, Ollie. Grown-ups only."
+RJ and Ollie are not invited and never get a Targhee topic. Their dates do not count.
 
 RJ stays buried in Bishop's Bowl until dug out (the existing encounter), then is by Aubin in the cafe.
 

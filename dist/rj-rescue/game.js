@@ -15,7 +15,7 @@ function reset(){startQueued=false;state=E.create(undefined,chosenLevel);menu=fa
 function panel(){
  let s=state.phase,signature=[s,menu,menuIndex,instructions,session,sent,chosenLevel,gearReady()].join('|');if(signature===shown)return;shown=signature;let o=$('overlay');o.hidden=!menu&&s==='dig'||!menu&&s==='pop';
  if(o.hidden)return;
- if(instructions){o.innerHTML='<div class="panel"><h1>HOW TO DIG</h1><p>D-pad moves and aims.</p><p>A clears snow ahead. Dig to RJ’s flashing beacon before he slides. Easy 1–3 scoops, Medium 2–3, Hard 3–4.</p><p>Amber lines warn you. Move into another row or column to dodge.</p><p class="secondary">B · Back</p></div>';return}
+ if(instructions){o.innerHTML='<div class="panel"><h1>HOW TO DIG</h1><p>D-pad moves and aims.</p><p>A shovels. Red gets brighter as you approach. RJ moves every 5s, even while digging. Dig him completely free before he moves. Easy 1–3, Medium 2–3, Hard 3–4 scoops.</p><p>Amber lines warn you. Move into another row or column to dodge.</p><p class="secondary">B · Back</p></div>';return}
  if(menu){o.innerHTML='<div class="panel"><h1>PAUSED</h1>'+['Resume','Instructions','Start over','Leave'].map((x,i)=>'<div class="row '+(i===menuIndex?'current':'')+'">'+(i===menuIndex?'▶ ':'　')+x+'</div>').join('')+'<p class="secondary">A · Confirm</p></div>';return}
  if(s==='intro')o.innerHTML='<div class="panel"><h1>DIG RJ OUT!</h1><p>Bishop’s Bowl</p><p class="secondary">RJ is stuck. Find him, then dig him free.</p>'+(!embedded?'<div class="difficulty-options">'+E.LEVELS.map((level,i)=>'<span class="'+(i===chosenLevel?'current':'')+'">'+level.name+'</span>').join('')+'</div>':'')+'<div class="start-row">'+(embedded&&!session?'Getting the shovel…':!gearReady()?'Getting geared up…':'Start')+'</div></div>';
  else if(s==='finish')o.innerHTML='<div class="panel"><h1>RJ IS FREE!</h1><div>Snow scoops: '+state.scoops+'</div><div>Snowball bumps: '+state.bumps+'</div><div>✓ Rescue complete</div><p>'+ (embedded?'A · Continue riding':'A · Play again')+'</p>'+(embedded?'':'<p class="secondary">B · Leave</p>')+'</div>';
@@ -23,7 +23,7 @@ function panel(){
 }
 function toggle(){if(sent)return;if(instructions){instructions=false;shown='';panel();return}if(menu){menu=false;state.held.clear();shown='';panel();return}if(state.phase==='finish'||state.phase==='pop')return;menu=true;menuIndex=0;state.held.clear();shown='';panel()}
 function control(k,down){
- if(sent||hostPaused)return;if(k==='menu'){if(down)toggle();return}if(!down){E.input(state,k,false);return}
+ if(sent||hostPaused||document.hidden)return;if(k==='menu'){if(down)toggle();return}if(!down){E.input(state,k,false);return}
  if(instructions){if(k==='b'||k==='a'){instructions=false;shown='';panel()}return}
  if(menu){if(k==='b'){toggle();return}if(k==='up'||k==='down'){menuIndex=(menuIndex+(k==='up'?3:1))%4;panel();return}if(k==='a'){if(menuIndex===0)toggle();else if(menuIndex===1){instructions=true;panel()}else if(menuIndex===2){reset();E.start(state);panel()}else finish('quit')}return}
  if(state.phase==='intro'){if(!embedded&&['left','right','up','down'].includes(k)){chosenLevel=Math.max(0,Math.min(2,chosenLevel+(['right','down'].includes(k)?1:-1)));state=E.create(undefined,chosenLevel);panel();return}if(k==='a'&&(!embedded||session)){if(gearReady()){E.start(state);panel()}else startQueued=true}else if(k==='b')finish('quit');return}
@@ -45,7 +45,13 @@ function cell(c,x,y,w,h){rect(c,X+x*TILE,Y+y*TILE,w,h)}
 function image(id,cx,bottom){let im=art[id];if(im.complete&&im.naturalWidth){const source=id==='rj-buried'?[0,9,52,33]:id==='rj-rescued'?[2,2,31,53]:[0,0,im.naturalWidth,im.naturalHeight],h=id==='rj-rescued'?25:id==='rj-buried'?18:27,w=Math.round(source[2]*h/source[3]);g.drawImage(im,...source,Math.round(cx-w/2),Math.round(bottom-h),w,h)}}
 function tree(x,y){rect('#385f63',x-1,y,3,9);rect('#3d6d67',x-2,y+1,5,4);rect('#437872',x-3,y+4,7,4);rect('#72988c',x-2,y+4,3,1);rect('#e8f5f7',x-1,y+1,2,1)}
 // RJ's avalanche beacon: a small transceiver on the snow with a flashing red light.
-function beacon(x,y){const cx=X+x*TILE+7,cy=Y+y*TILE+7,on=Math.floor(state.time*4)%2===0;rect('#26394a',cx-3,cy-2,6,6);rect(on?'#ff2a1f':'#8c2a24',cx-1,cy-1,3,3);if(on){rect('#ff6a5c',cx,cy-5,1,2);rect('#ff6a5c',cx-6,cy+1,2,1);rect('#ff6a5c',cx+4,cy+1,2,1)}}
+function beacon(x,y){
+ const cx=X+x*TILE+7,cy=Y+y*TILE+7,on=Math.floor(state.time*4)%2===0,{level}=E.beaconSignal(state);
+ rect('#26394a',cx-3,cy-2,6,6);rect(on?['','#d65042','#ee3e32','#ff2a1f'][level]:['','#74403a','#82332b','#8c2a24'][level],cx-1,cy-1,3,3);
+ // Same pulse cadence at every distance; brightness and short rays strengthen.
+ if(on&&level>=2){rect('#ee6a5c',cx,cy-5,1,2);rect('#ee6a5c',cx-6,cy+1,2,1);rect('#ee6a5c',cx+4,cy+1,2,1)}
+ if(on&&level===3){rect('#ff9a87',cx-2,cy-6,2,1);rect('#ff9a87',cx+1,cy-6,2,1);rect('#ff9a87',cx-7,cy,1,3);rect('#ff9a87',cx+6,cy,1,3)}
+}
 function render(){
  rect('#c3e1e8',0,0,160,144);rect('#d7edf0',1,15,158,116);
  for(let y=0;y<8;y++){tree(5,18+y*14);tree(154,20+y*14)}
@@ -79,7 +85,7 @@ function render(){
   rect('#694b36',shx,shy,2,5);rect('#335f78',shx-2,shy+4,5,4);rect('#a2d3e0',shx-1,shy+4,3,2);
  }
  if(state.anim&&state.time-state.anim.start<.3){let a=state.anim,t=(state.time-a.start)/.3;for(let i=0;i<6;i++){let dx=(i-2.5)*2*t;rect('#fff',X+a.x*TILE+7+dx,Y+a.y*TILE+7-(5+Math.abs(i-2.5))*t,2,2)}}
- const playing=['dig','pop'].includes(state.phase)&&!menu;let hud=$('hud'),n=$('notice');hud.hidden=!playing;n.hidden=!playing;hud.textContent=state.discovered?'DIG RJ OUT   Snow left: '+E.remaining(state):'FIND RJ   Beacon moves in '+Math.max(1,Math.ceil(state.search))+'s';n.textContent=state.phase==='pop'?'RJ is free!':state.stun>0?'Shake off the snow…':state.noticeUntil>state.time?state.notice:'D-pad Aim / Move · A Shovel';
+ const playing=['dig','pop'].includes(state.phase)&&!menu;let hud=$('hud'),n=$('notice');hud.hidden=!playing;n.hidden=!playing;hud.textContent=state.discovered?'DIG RJ OUT · '+E.remaining(state)+' snow · '+Math.max(1,Math.ceil(state.search))+'s':'FIND RJ · '+E.beaconSignal(state).label+' · '+Math.max(1,Math.ceil(state.search))+'s';n.textContent=state.phase==='pop'?'RJ is free!':state.stun>0?'Shake off the snow…':state.noticeUntil>state.time?state.notice:'D-pad Aim / Move · A Shovel';
  $('hint').textContent=playing?'D-pad Aim / Move · A Shovel':state.phase==='finish'?'A · Continue': 'A · Select · MENU Pause';
 }
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',a:'a',z:'a',b:'b',x:'b',Enter:'a',Escape:'menu',m:'menu'},pointers=new Map();
@@ -93,6 +99,7 @@ for(let b of document.querySelectorAll('[data-key]')){if(slideInstalled&&['up','
 window.addEventListener('pointerup',e=>releasePointer(e.pointerId));window.addEventListener('pointercancel',e=>releasePointer(e.pointerId));window.addEventListener('pagehide',releaseAll);
 window.addEventListener('keydown',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)control(k,true)}});window.addEventListener('keyup',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();control(k,false)}});window.addEventListener('blur',releaseAll);
 $('menu').onclick=toggle;
+document.addEventListener?.('visibilitychange',()=>{releaseAll();last=performance.now()});
 
 // Audio observes committed gameplay events only; empty slots do nothing.
 globalThis.SundanceAudio?.scene('rj-rescue');
@@ -104,4 +111,4 @@ function observeArcadeAudio(){
  for(const [key,event] of Object.entries(counters)){const n=Number(current[key])||0;if(n>audioCounters[key])globalThis.SundanceAudio?.effect(event);audioCounters[key]=n}
  if(phase!==audioPhase&&transitions[phase])globalThis.SundanceAudio?.effect(transitions[phase]);audioPhase=phase;globalThis.SundanceAudio?.state?.(phase);
 }
-function frame(t){let dt=Math.min(.08,Math.max(0,(t-last)/1000));last=t;if(startQueued&&!menu&&!hostPaused&&!sent&&state.phase==='intro'&&gearReady()&&(!embedded||session)){startQueued=false;E.start(state)}if(!menu&&!hostPaused&&!sent)E.tick(state,dt);observeArcadeAudio();panel();render();requestAnimationFrame(frame)}panel();render();requestAnimationFrame(frame);
+function frame(t){let dt=Math.min(.08,Math.max(0,(t-last)/1000));last=t;if(startQueued&&!document.hidden&&!menu&&!hostPaused&&!sent&&state.phase==='intro'&&gearReady()&&(!embedded||session)){startQueued=false;E.start(state)}if(!document.hidden&&!menu&&!hostPaused&&!sent)E.tick(state,dt);observeArcadeAudio();panel();render();requestAnimationFrame(frame)}panel();render();requestAnimationFrame(frame);

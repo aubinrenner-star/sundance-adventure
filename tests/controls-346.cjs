@@ -8,51 +8,51 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
 let p=boot(),r=p.run;const J=s=>JSON.parse(r('JSON.stringify('+s+')')),reload=()=>{p=boot();r=p.run};
 r("gotReady=true;saveFlag('sundance-v10-ready');coins=20;hasPass=true;saveFlag('sundance-v10-pass');saveProgress();enter('schoolApproach',344,105)");
 
-// --- Skip Run
+// --- Skip Run (Playtest 2: visible at initial station departure only).
 const say=m=>p.msg('handleDownhillMessage',frames.at(-1),{runId:r('downhillSession?.id'),...m});
-function launch(trail,at='midway',x=224,y=96){r(`close();health=5;downhillSession=null;enter('${at}',${x},${y});equipped.jacket=equipped.blackpants=equipped.board=equipped.boots=equipped.bindings=true;rental=null;launchDownhill('','${trail}',null,true,true)`);assert.ok(r('!!downhillSession'),trail);say({type:'sundance-run-ready'});say({type:'sundance-run-start'});assert.equal(r('downhillSession.started'),true)}
-const labels=()=>J('responses.map(q=>q.label)'),pick=l=>{const i=labels().indexOf(l);assert.ok(i>=0,l+' in '+labels());r('cursor='+i+';while(dialogueHasMore?.())nextDialoguePage()'.replace(";while(dialogueHasMore?.())nextDialoguePage()",''));r('responses['+i+'].action()')};
+// Return the authenticated init message for each launch, without starting the child.
+const init=()=>JSON.parse(JSON.stringify(events.findLast(e=>e.m.type==='sundance-run-init').m));
+function open(trail,at='midway',x=224,y=96,start=null,clinic=''){r(`close();health=5;downhillSession=null;enter('${at}',${x},${y});equipped.jacket=equipped.blackpants=equipped.board=equipped.boots=equipped.bindings=true;rental=null;launchDownhill('${clinic}','${trail}',${JSON.stringify(start)},true,true)`);assert.ok(r('!!downhillSession'),trail);say({type:'sundance-run-ready'});return init()}
+const labels=()=>J('responses.map(q=>q.label)'),pick=l=>{const i=labels().indexOf(l);assert.ok(i>=0,l+' in '+labels());r('cursor='+i+';responses['+i+'].action()')};
 r("runSunAwards={maverick:true};runMarks={'paid:maverick':true,maverick:true};downhillProgress.learned=['ollie','front180'];downhillProgress.landings={ollie:4};normalizeDownhillSlots();saveProgress()");
-const before=J('({coins,runMarks,runSunAwards,landings:downhillProgress.landings,best:downhillProgress.best,foundItems,kaseyQuest,calebRide,kelsieOuting})');
-launch('stampede');
-// An item found on this run is saved at once in 345; skipping has to put it back.
-r("downhillSession.lostFind={itemId:Object.keys(lostFindById).find(id=>!uniqueLostFinds.has(id)),segmentIds:[...underLiftFindSegments]};downhillSession.route={...downhillSession.route,segments:[...downhillSession.route.segments,{id:[...underLiftFindSegments][0],name:'x'}]}");
-const lost=r('downhillSession.lostFind.itemId'),seg=r('[...underLiftFindSegments][0]');
-say({type:'sundance-run-found',itemId:lost,segmentId:seg});assert.ok(r(`foundItems['${lost}']`),'found');
-r('toggleDownhillPause()');assert.deepEqual(labels().filter(l=>/Skip|Resume/.test(l)),['Resume','Skip to Bottom']);
-pick('Skip to Bottom');assert.deepEqual(labels(),['Keep riding','Skip to Bottom']);assert.equal(r('!!downhillSession'),true,'asks first');
-pick('Keep riding');assert.equal(r('screen'),'downhill');assert.equal(r('downhillSession.paused'),false);assert.ok(r(`foundItems['${lost}']`));
-r('toggleDownhillPause()');pick('Skip to Bottom');
-// A failed write must leave the run and the find exactly as they were.
-failProgress=true;pick('Skip to Bottom');failProgress=false;assert.equal(r('!!downhillSession'),true);assert.equal(r('coins'),before.coins);assert.ok(r(`foundItems['${lost}']`));
-pick('Skip to Bottom');
-assert.equal(r('downhillSession'),null);assert.equal(r('screen'),'world');assert.equal(r('area'),'schoolApproach');
-const after=()=>J('({coins,runMarks,runSunAwards,landings:downhillProgress.landings,best:downhillProgress.best,foundItems,kaseyQuest,calebRide,kelsieOuting})');
-assert.deepEqual(after(),{...before,coins:before.coins-2},'only the announced skip fee deducted');reload();assert.deepEqual(after().foundItems,before.foundItems);assert.equal(r('coins'),before.coins-2);
-// A late result from the closed run pays nothing.
-p.msg('handleDownhillMessage',frames.at(-1),{type:'sundance-run-complete',runId:'x',result:{routeId:'stampede',score:9999,coins:5}});assert.equal(r('coins'),before.coins-2);
-// Tom’s iPod picked up on this run goes back too.
-r("tomQuest={...tomQuest,stage:1};saveProgress()");launch('bishops-bowl','redsSummit',200,120);
-if(r('tomIpodOut()')){say({type:'sundance-run-ipod'});assert.equal(r('ownsIpod()'),true);r('toggleDownhillPause()');pick('Skip to Bottom');pick('Skip to Bottom');assert.equal(r('ownsIpod()'),false);assert.equal(r('tomIpodOut()'),true,'still there to find')}else assert.fail('iPod should be out');
-// He comes out where the trail he is on ends; every trail leads somewhere he can stand.
+const snapshot=()=>J('({coins,runMarks,runSunAwards,landings:downhillProgress.landings,best:downhillProgress.best,foundItems,kaseyQuest,calebRide,kelsieOuting,waxArmed,bindingTuneArmed})');
+let before=snapshot();
+assert.deepEqual(open('stampede').skipOffer,{cost:2,affordable:true});assert.equal(r('downhillSession.started'),false);
+// A dismissal is permanent for this run, even before the first segment begins.
+say({type:'sundance-run-skip-dismiss'});assert.equal(r('canSkipRun(downhillSession)'),false);
+say({type:'sundance-run-skip-request'});assert.deepEqual(snapshot(),before);
+say({type:'sundance-run-start'});r('toggleDownhillPause()');assert.ok(!labels().includes('Skip to Bottom'));pick('Resume');
+say({type:'sundance-run-segment',segmentId:r('downhillSession.route.segments.at(-1).id')});say({type:'sundance-run-skip-request'});assert.equal(r('downhillSession.started'),true);assert.deepEqual(snapshot(),before);
+// Once the child has collected a legitimate item, an attempted mid-run skip
+// neither charges the player nor silently erases that already saved pickup.
+r("downhillSession.lostFind={itemId:Object.keys(lostFindById).find(id=>!uniqueLostFinds.has(id)),segmentIds:downhillSession.route.segments.map(s=>s.id).filter(id=>underLiftFindSegments.has(id))}");
+const lost=r('downhillSession.lostFind.itemId'),seg=r('downhillSession.lostFind.segmentIds[0]');assert.ok(seg);
+say({type:'sundance-run-found',itemId:lost,segmentId:seg});assert.ok(r(`foundItems['${lost}']`));const withFind=snapshot();say({type:'sundance-run-skip-request'});assert.deepEqual(snapshot(),withFind);
+r('leaveDownhill()');before=snapshot();
+// Fresh run can skip. Failed persistence preserves all prior state and leaves retry viable.
+assert.deepEqual(open('stampede').skipOffer,{cost:2,affordable:true});
+const oldLocation=cache.get('sundance-v10-location');
+failProgress=true;say({type:'sundance-run-skip-request'});failProgress=false;
+assert.ok(r('downhillSession'));assert.deepEqual(snapshot(),before);assert.equal(cache.get('sundance-v10-location'),oldLocation);assert.equal(events.at(-1).m.type,'sundance-run-skip-status');assert.equal(events.at(-1).m.eligible,true);
+const f=frames.at(-1),id=r('downhillSession.id');say({type:'sundance-run-skip-request'});assert.equal(r('downhillSession'),null);assert.equal(r('area'),'schoolApproach');assert.deepEqual(snapshot(),{...before,coins:before.coins-2});reload();assert.equal(r('coins'),before.coins-2);assert.equal(r('restoreLocation()'),true);assert.equal(r('area'),'schoolApproach');
+// Stale requests/results cannot charge or bank after teardown.
+p.msg('handleDownhillMessage',f,{type:'sundance-run-skip-request',runId:id});p.msg('handleDownhillMessage',f,{type:'sundance-run-complete',runId:id,result:{routeId:'stampede',score:9999,coins:5}});assert.equal(r('coins'),before.coins-2);
 let exits=0;for(const key of JSON.parse(r('JSON.stringify(Object.keys(SUNDANCE_TRAIL_ROUTES_V35))'))){
  const n=r(`SUNDANCE_TRAIL_ROUTES_V35['${key}'].segments.length`);
  for(let i=0;i<n;i++){const e=J(`(()=>{const route=SUNDANCE_TRAIL_ROUTES_V35['${key}'],q=runExit({route,segmentAt:route.segments[${i}].id});return {a:q.spot.area,ok:!!scenes[q.spot.area]&&Number.isFinite(q.spot.x)&&Number.isFinite(q.spot.y),id:q.id}})()`);assert.ok(e.ok,key+' '+i);if(e.a==='mandanHikeBase')assert.equal(e.id,'mandan-hike-arrival');exits++}}
-launch('long-hollow','flatheadUpper',200,120);const last=J("downhillSession.route.segments.map(s=>s.id)").find(id=>id==='flathead-arrival');say({type:'sundance-run-segment',segmentId:last});assert.equal(r('downhillSession.segmentAt'),last);say({type:'sundance-run-segment',segmentId:'nope'});assert.equal(r('downhillSession.segmentAt'),last);
-r('toggleDownhillPause()');pick('Skip to Bottom');pick('Skip to Bottom');assert.equal(r('area'),'flatheadLower');
-// Cam’s descent, Caleb’s and Ollie’s rides are not finished by skipping, and nobody is stranded.
-r("camTripState='descending';camDescentLocation={area:'midway',x:224,y:96};camTripCompleted=false;enter('midway',224,96)");
-r("close();health=5;launchDownhill('','stampede',null,true,true)");say({type:'sundance-run-ready'});say({type:'sundance-run-start'});assert.equal(r('downhillSession.companionCam'),true);r('toggleDownhillPause()');pick('Skip to Bottom');pick('Skip to Bottom');
-assert.equal(r('camTripState'),'none');assert.equal(r('camTripCompleted'),false);assert.equal(r('camFarewellPending'),false);
-// Not offered before the start, in clinics or in the finale; refused with no health or once paid.
-for(const d of ['null','{started:false}','{started:true,clinic:"ollie"}','{started:true,finale:true}','{started:true,paid:true}'])assert.equal(r('canSkipRun('+d+')'),false,d);
-r("close();enter('midway',224,96)");launch('stampede');r('health=0');assert.equal(r('skipRun()'),false);r('health=5;downhillSession.started=true');r('toggleDownhillPause();responses.at(-1).action()');assert.equal(r('downhillSession'),null);
-// No free skip when broke; both normal riding and the entrance remain available.
-r("coins=1;close();enter('midway',224,96)");launch('stampede');
-r('toggleDownhillPause()');pick('Skip to Bottom');assert.match(r('dialogue.join(" ")'),/need 2 coins/);
-assert.deepEqual(labels(),['Keep riding','Return to trail entrance']);assert.equal(r('skipRun()'),false);assert.equal(r('coins'),1);pick('Keep riding');
-r('coins=2;toggleDownhillPause()');pick('Skip to Bottom');failProgress=true;pick('Skip to Bottom');failProgress=false;assert.equal(r('coins'),2);assert.ok(r('downhillSession'));pick('Skip to Bottom');assert.equal(r('coins'),0);assert.equal(r('downhillSession'),null);reload();assert.equal(r('coins'),0);
-console.log('PASS skip run: confirmed, forfeits coins/points/finds/iPod only from this run, keeps earlier rewards, no quest credit, '+exits+' exits valid');
+// Ordinary station departure includes upper and lower lift locations, not just Ray.
+assert.ok(open('long-hollow','redsBase',90,100).skipOffer);r('leaveDownhill()');
+assert.ok(open('navajo','raySummit',160,100).skipOffer);r('leaveDownhill()');
+assert.ok(open('bear-claw','redsSummit',180,100).skipOffer);r('leaveDownhill()');
+assert.equal(open('maverick','terrainParkBase',80,100,'maverick-middle').skipOffer,null);r('leaveDownhill()');
+assert.equal(open('stampede','midway',224,96,'lower-stampede').skipOffer,null);r('leaveDownhill()');
+r("camTripState='descending';camDescentLocation={area:'midway',x:224,y:96};camTripCompleted=false");
+assert.equal(open('stampede').skipOffer,null);say({type:'sundance-run-skip-request'});assert.equal(r('camTripState'),'descending');assert.equal(r('camTripCompleted'),false);r("leaveDownhill();camTripState='none'");
+r("rjState=2;rjDeparted=false");assert.equal(open('stampede').skipOffer,null);r("leaveDownhill();rjDeparted=true");
+assert.equal(open('stampede','midway',224,96,null,'ollie').skipOffer,null);r('leaveDownhill()');
+r("coins=1");assert.deepEqual(open('stampede').skipOffer,{cost:2,affordable:false});say({type:'sundance-run-skip-request'});assert.equal(r('coins'),1);assert.equal(events.at(-1).m.affordable,false);assert.ok(r('downhillSession'));say({type:'sundance-run-skip-dismiss'});say({type:'sundance-run-start'});r('toggleDownhillPause()');assert.ok(!labels().includes('Skip to Bottom'));pick('Return to trail entrance');assert.equal(r('area'),'midway');
+r("coins=2");assert.ok(open('stampede').skipOffer);say({type:'sundance-run-skip-request'});assert.equal(r('coins'),0);assert.equal(r('downhillSession'),null);reload();assert.equal(r('coins'),0);
+console.log('PASS initial-only skip: default dismissal, no late skip, fee, rollback, reload, quest/clinic gates, station vs continuation and '+exits+' valid terminal paths');
 
 // --- Save-slot names
 r("close();openNamedSaves();saveNamedSlot('Blake');openNamedSaves();saveNamedSlot('Day two')");
@@ -91,11 +91,11 @@ console.log('PASS B walks 1.6× and leaves the world screen alone');
 // --- B in the minigames
 const Maze=require('../dist/boot-hill/maze.js'),Av=require('../dist/avalanche-lab/engine.js'),Pipe=require('../dist/pipeline/engine.js'),Park=require('../dist/terrain-park/park-engine.js');
 const pipe=k=>{const s=Pipe.create([null,null,null,null]);s.slotCount=0;Pipe.start(s);assert.equal(s.phase,'ride');for(const x of k)Pipe.input(s,x,true);for(let i=0;i<100;i++)Pipe.tick(s,.02);return s.speed};
-assert.ok(pipe(['b'])>pipe([]));assert.equal(pipe(['b']),pipe(['down']));assert.equal(pipe(['b','up']),pipe(['up']),'brake wins');
+assert.ok(pipe(['b'])>pipe([]));assert.equal(pipe(['down']),pipe([]),'Down no longer boosts');assert.equal(pipe(['b','up']),pipe(['up']),'brake wins');
 const park=k=>{const s=Park.create(1,[]);Park.chooseLine(s,0);Park.prepare(s);Park.start(s);s.run.x=20;for(const x of k)Park.input(s,x,true);for(let i=0;i<20;i++)Park.tick(s,.05);return s.run.speed};
-assert.ok(park(['b'])>park([]));assert.equal(park(['b']),park(['down']));assert.equal(park(['b','up']),park(['up']));
+assert.ok(park(['b'])>park([]));assert.equal(park(['down']),park([]),'Down no longer boosts');assert.equal(park(['b','up']),park(['up']));
 const av=k=>{const s=Av.create(4);Av.input(s,'a',true);Av.input(s,'a',false);if(s.phase==='intro'){Av.input(s,'a',true);Av.input(s,'a',false)}assert.equal(s.phase,'play');for(const x of k)Av.input(s,x,true);for(let i=0;i<8;i++)Av.tick(s,.04);return s};
-assert.equal(av(['b']).phase,'play','B no longer pauses');assert.ok(av(['b']).y>av([]).y);{const s=av(['b']);Av.input(s,'menu',true);assert.equal(s.phase,'paused');Av.input(s,'b',false);Av.input(s,'b',true);assert.equal(s.phase,'play')}
+assert.equal(av(['b']).phase,'play','B no longer pauses');assert.ok(av(['b']).y>av([]).y);assert.equal(av(['down']).y,av([]).y,'Down no longer boosts');{const s=av(['b']);Av.input(s,'menu',true);assert.equal(s.phase,'paused');Av.input(s,'b',false);Av.input(s,'b',true);assert.equal(s.phase,'play')}
 const chase=k=>{const s=Maze.create(3);Maze.start(s);for(const x of k)Maze.input(s,x,true);for(let i=0;i<20;i++)Maze.tick(s,40);return s};
 assert.ok(chase(['b']).boost<chase([]).boost,'B spends the boost meter');assert.equal(chase(['a']).boost,chase([]).boost);assert.equal(chase(['a','b']).boost,chase(['a']).boost,'brake wins');assert.equal(chase(['a']).player.period,270,'A preserves the original brake');assert.equal(chase(['b']).player.period,125);
 assert.match(fs.readFileSync('dist/tom-goes-first/js/app.js','utf8'),/right: down\('right'\) \|\| \(down\('b'\) && !down\('left'\)\), left: down\('left'\),/);

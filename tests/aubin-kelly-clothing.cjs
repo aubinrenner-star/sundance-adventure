@@ -22,12 +22,12 @@ for(const path of ['index.html','new-game.html','sprite-repair-v14.html']){
  const getLines=()=>JSON.parse(r('JSON.stringify(dialogue)'));
  const reset=()=>r("close();outfitWarnings=[];for(const k of Object.keys(equipped))equipped[k]=false;rental=null");
  const aubin=()=>r("talk(entities.find(e=>e.type==='aubin'))");
- const check=(pattern)=>{assert.equal(getLines()[0],'Aubin: Hey, babe!');assert.match(getLines().slice(1).join(' '),pattern);assert.ok(r("responses.some(x=>x.label==='Chat')&&responses.some(x=>x.label==='About your ID')"),'never force outfit change or remove dialogue options');assert.equal(r('screen'),'choice')};
+ const check=(pattern)=>{assert.equal(getLines()[0],'Aubin: Hey, babe!');assert.match(getLines().slice(1).join(' '),pattern);const n=getLines().length;r("responses.find(q=>q.label==='Talk').action()");assert.ok(r("responses.some(x=>x.label==='Chat')&&responses.some(x=>x.label==='About your ID')"),'never force outfit change or remove dialogue options');assert.equal(r('screen'),'choice');return n};
  const dress=()=>r("equipped.jacket=equipped.blackpants=equipped.boots=equipped.gloves=equipped.helmet=equipped.goggles=true");
  reset();aubin();check(/Where your clothes at\?!.*boots.*gloves.*helmet.*goggles/);
  reset();dress();r("equipped.jacket=false");aubin();check(/Where’s your shirt\?! It’s freezing!/);
  reset();dress();r("equipped.blackpants=false");aubin();check(/Did you forget your pants, babe\?/);
- for(const gear of ['boots','gloves','helmet','goggles']){reset();dress();r('equipped.'+gear+'=false');aubin();check(new RegExp('Don’t forget your '+gear+'!'));assert.equal(getLines().length,2)}
+ for(const gear of ['boots','gloves','helmet','goggles']){reset();dress();r('equipped.'+gear+'=false');aubin();assert.equal(check(new RegExp('Don’t forget your '+gear+'!')),2)}
  reset();dress();aubin();assert.deepEqual(getLines(),['Aubin: Hey, babe!']);
  for(const top of ['gift-hoodie','gift-tee-teal']){reset();dress();r("equipped.jacket=false;purchased["+JSON.stringify(top)+"]=true;equipped["+JSON.stringify(top)+"]=true");aubin();assert.deepEqual(getLines(),['Aubin: Hey, babe!'])}
  // Actual ski boot, ski helmet and goggles variants, casual knit gloves all count.
@@ -35,9 +35,9 @@ for(const path of ['index.html','new-game.html','sprite-repair-v14.html']){
  reset();dress();r("equipped.boots=false;purchased.boots_burton_moto=true;equipped.boots_burton_moto=true");aubin();assert.deepEqual(getLines(),['Aubin: Hey, babe!']);
  reset();dress();r("equipped.boots=equipped.helmet=false;rental={worn:['ski_boots','ski_helmet']}");aubin();assert.deepEqual(getLines(),['Aubin: Hey, babe!']);
  // Hats/sunglasses are distinct, not a substitute for protective riding gear; socks are not boots.
- reset();dress();r("equipped.boots=equipped.helmet=equipped.goggles=false;for(const id of ['gift-beanie','gift-sunglasses','gift-socks']){purchased[id]=equipped[id]=true}");aubin();check(/Don’t forget your boots, helmet and goggles!/);assert.equal(getLines().length,2);
+ reset();dress();r("equipped.boots=equipped.helmet=equipped.goggles=false;for(const id of ['gift-beanie','gift-sunglasses','gift-socks']){purchased[id]=equipped[id]=true}");aubin();assert.equal(check(/Don’t forget your boots, helmet and goggles!/),2);
  // Warnings reflect actual current equipment and do not hide early book topics.
- reset();dress();r("bookState=1;equipped.gloves=false");aubin();assert.match(getLines().join(' '),/gloves/);assert.ok(r("responses.some(x=>x.label==='About your book')"));r("bookState=2");
+ reset();dress();r("bookState=1;equipped.gloves=false");aubin();assert.match(getLines().join(' '),/gloves/);r("responses.find(q=>q.label==='Talk').action()");assert.ok(r("responses.some(x=>x.label==='About your book')"));r("bookState=2");
  reset();r("enter('schoolApproach',24,192);reportDone=true;lessonKnown=true;lessonCleared=true;pantsLearned=true;pantsOwned=true;equipped.pants=true;equipped.board=true;equipped.bindings=true;equipped.boots=true;teach()");assert.match(getLines().join(' '),/need to be in uniform/);assert.equal(r("lessonEligibility('snowboard')"),false);assert.match(getLines().join(' '),/need to be in uniform/);
  for(const top of ['gift-hoodie','gift-tee-teal','jacket']){
   r("close();equipped['gift-hoodie']=false;equipped['gift-tee-teal']=false;equipped.jacket=false;purchased["+JSON.stringify(top)+"]=true;equipped["+JSON.stringify(top)+"]=true;teach()");

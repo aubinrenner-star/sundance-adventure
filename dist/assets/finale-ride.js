@@ -68,7 +68,7 @@ const SIGNATURES=[
  {id:'caleb',name:'Helicopter',at:.38,seconds:1.15,frames:[0,1,2,3,0],air:11},
  {id:'kenzie',name:'2160 Grab',at:.46,seconds:3.2,frames:Array.from({length:24},(_,i)=>i%4),air:18},
  {id:'kasey',name:'Cat Track Flap',at:.55,seconds:2,frames:[0,1,2,3,0,1,2,3],air:0},
- {id:'tom',name:'Indy Grab',at:.64,seconds:1.45,frames:[0,1,2,2,3,0],air:12}
+ {id:'tom',name:'Suitcase Grab',at:.64,seconds:1.45,frames:[0,1,2,2,3,0],air:12}
 ];
 const signatureArt={};let signatureIndex=0,signatureActive=null,signatureDone=[],signatureNextAt=0;
 function advanceSignature(t,p){
@@ -145,9 +145,10 @@ const art={};
 function preload(){for(const [id,src] of Object.entries(RIDE_ART))if(!art[id]){art[id]=new Image();art[id].src=src}for(const m of SIGNATURES)if(m.id!=='kasey'&&!signatureArt[m.id]){const im=new Image();im.src='assets/characters/finale/tricks/'+m.id+'.png';signatureArt[m.id]=im}}
 function rider(id,x,y,h,move){
  const im=art[id];if(!im?.complete||!im.naturalWidth)return;
- const c=FinaleArt.fit(im,h*4,undefined,id==='dottie'||id==='ollie');if(!c)return;
+ // Ollie's approved 45x46 art is already pixel-perfect; preserve its source palette when enlarging.
+ const c=FinaleArt.fit(im,h*4,undefined,id==='dottie');if(!c)return;
  const px=Math.round(x*4)/4,py=Math.round(y*4)/4,w=c.width/4,lift=move?.lift||0;
- g.fillStyle='rgba(60,60,110,.2)';g.fillRect(px-h*.3,py+.5,Math.max(h*.6,id==='dottie'?16:0),2);
+ if(typeof groundShadow==='function')groundShadow('rgba(60,60,110,.2)',px-h*.3,py+.5,Math.max(h*.6,id==='dottie'?16:0),2);else{g.fillStyle='rgba(60,60,110,.2)';g.fillRect(px-h*.3,py+.5,Math.max(h*.6,id==='dottie'?16:0),2);}
  const sig=move?.performing, sheet=signatureArt[id];
  if(sig&&id==='kasey'&&globalThis.SundanceCatTrackFlap?.draw?.(g,'profile',px,py,Math.max(.25,Math.round(h*4/72)/4),sig.q*2,null,'kasey'))return;
  if(sig&&id!=='kasey'&&sheet?.complete&&sheet.naturalWidth){const scale=h/84;g.imageSmoothingEnabled=false;g.drawImage(sheet,sig.frame*144,0,144,112,px-72*scale,py-lift-104*scale,144*scale,112*scale);return}

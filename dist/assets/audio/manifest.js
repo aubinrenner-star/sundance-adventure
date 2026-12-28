@@ -33,6 +33,8 @@ root.SundanceAudioManifest={
  assets:{
   "HAILEY-SFX-01":{"file":"sfx/HAILEY-SFX-01_Stoner-Laugh.mp3","title":"Hailey chuckle","artist":"Original","category":"effect","loop":false,"volume":0.85,"approved":true},
   "HAILEY-SFX-02":{"file":"sfx/HAILEY-SFX-02_Bubble-Exhale.mp3","title":"Hailey bubbling and exhale","artist":"Original","category":"effect","loop":false,"volume":0.85,"approved":true},
+  "HAILEY-SFX-04":{"file":"sfx/HAILEY-SFX-04_Hailey-Shared-Chuckle.mp3","title":"Hailey extended chuckle (temporary approved)","artist":"Adapted original Hailey SFX","category":"effect","loop":false,"volume":0.78,"approved":true},
+  "HAILEY-SFX-03":{"file":"sfx/HAILEY-SFX-03_Blake-Chuckle.mp3","title":"Blake rounded low chuckle (temporary approved)","artist":"Adapted original Hailey SFX","category":"effect","loop":false,"volume":0.78,"approved":true},
   "PHOTO-SFX-01":{"file": "sfx/PHOTO-SFX-01_Shutter.wav", "title": "Camera shutter", "artist": "Original", "category": "effect", "loop": false, "volume":0.6, "approved": false},
   "PHOTO-SFX-02":{"file": "sfx/PHOTO-SFX-02_Print.mp3", "title": "Polaroid print", "artist": "Original", "category": "effect", "loop": false, "volume":0.6, "approved": false},
  /* minigame-audio:start */
@@ -507,7 +509,7 @@ root.SundanceAudioManifest={
   {id:'amb-lift-operator',name:'Quiet lift operator hum',when:{scene:'lift-operator',phase:'play'},assets:['AMB-SFX-03'],volume:.28,status:'assigned',approved:true},
   {id:'amb-lift',name:'Chairlift hum',when:{activity:'lift'},assets:["AMB-SFX-03"],volume:1,status:'awaiting-audio',approved:false},
   {id:'amb-summit',name:'Summit wind',when:{area:['raySummit','redsSummit'],activity:'explore'},assets:["AMB-SFX-01"],volume:1,status:'awaiting-audio',approved:false},
-  {id:'amb-fire',name:'Fire crackle by the lodge',when:{area:'bearclawDeck',activity:'explore'},assets:["AMB-SFX-02"],volume:1,status:'awaiting-audio',approved:false},
+  {id:'amb-bearclaw-wind',name:'Bear Claw deck wind',when:{area:'bearclawDeck',activity:'explore'},assets:["AMB-SFX-01"],volume:1,status:'assigned',approved:true},
   {id:'amb-deli',name:'Indoor chatter',when:{area:['deliInterior','owlInterior','cafe'],activity:'explore'},assets:['AMB-SFX-04'],volume:.22,status:'assigned',approved:false}
  ],
  /* Optional positional sounds: {id:'amb-campfire',area:'bearclawDeck',x:0,y:0,radius:90,volume:1,assets:['fire']} */
@@ -515,6 +517,8 @@ root.SundanceAudioManifest={
  /* 5. SOUND EFFECTS. null, an asset ID, a file path, or a list. */
  effects:{
   "hailey-laugh":"HAILEY-SFX-01",
+  "blake-laugh":"HAILEY-SFX-03",
+  "hailey-shared-laugh":"HAILEY-SFX-04",
   "hailey-bong-rip":"HAILEY-SFX-02",
   "outfit-hanger":"OUTFIT-SFX-01",
   "outfit-cloth":"OUTFIT-SFX-02",

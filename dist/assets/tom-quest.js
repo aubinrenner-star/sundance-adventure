@@ -51,9 +51,11 @@ function tomAccept(quiet){
 }
 function tomReturn(){
  if(tomQuest.stage!==1||!ownsIpod()||!tomSave({stage:2}))return;
- const next=()=>tomRideOffer(['Tom: Let’s do a run together.','Tom: I’ll go first.']);
- const loan=()=>{queueNotice('Quest Updated: '+TOM_TITLE,'Borrowed iPod','lost-found/ipod-classic');next()};
- tomPages(['Tom: Thanks, man.','Tom: You can borrow it today|for your runs.','Tom: Give it back whenever|you’re done.'],[{label:'Seriously? Thanks.',action:loan},{label:'Nice. Appreciate it.',action:loan}]);
+ // The same iPod is already in the Bag. The successful handoff turns it
+ // into Tom’s loan now, not a second reward on completion of the race.
+ queueNotice('Quest Updated: '+TOM_TITLE,'Borrowed iPod','lost-found/ipod-classic');
+ const next=()=>tomRideOffer(['Tom: Let’s do one more run together.','Tom: I’ll go first.']);
+ tomPages(['Tom: Thanks, man.','Tom: I’m about done up here.|Gotta rest up for night skiing.','Tom: Here, you keep it for now.|Look through some of the songs.'],[{label:'Seriously? Thanks.',action:next},{label:'Nice. Appreciate it.',action:next}]);
 }
 function nearTomLoan(){const e=nearest();return !!e&&(e.type==='tom'||(e.type==='crew'&&e.who==='tom'))}
 function canReturnTomLoan(){return tomQuest.stage>=2&&!!foundItems[ipodID]&&!sold[ipodID]&&nearTomLoan()}
@@ -71,23 +73,31 @@ function borrowTomLoan(){
  queueNotice('Borrowed Tom’s iPod','Return it when you’re done.','lost-found/ipod-classic');tomPages(['Tom: Sure, man.|Use it for your runs today.']);return true
 }
 function tomLoanOptions(){return tomQuest.stage<2?[]:ownsIpod()?[['Return iPod',returnTomLoan]]:[['Borrow iPod',borrowTomLoan]]}
-function tomRideOffer(lines){tomAsk(lines,[['Lead the way.',tomStartRace],['What could possibly go wrong?',tomStartRace],...tomLoanOptions(),['Give me a minute.',()=>tomPages(['Tom: Sure. I’m not going anywhere.|Except first.'])]])}
+function tomRideOffer(lines){tomAsk(lines,[['Lead the way.',tomStartRace],['What could possibly go wrong?',tomStartRace],...tomLoanOptions(),['Maybe later',()=>tomPages(['Tom: Sure. I’m not going anywhere.|Except first.'])]])}
 
 // --- The existing five-level game, opened over the world. ---
+// Only Blake’s own, actually worn K2s can break. Rental gear, skis,
+// other binding models and a stale equipped flag do not qualify.
+function tomK2Equipped(){return !hasSkis()&&!equipped.jib_saw&&equipped.bindings===true&&!rental?.worn.includes('bindings')&&ownedGear().some(it=>it.id==='bindings')&&!foundItems.tomK2Broken}
+
 let tomSequence=0;
 function tomStartRace(){
  if(tomQuest.stage!==2||rjSession||health<=0||!ridingCheck('Tom')||!tomSave({rode:true}))return false;
  clear();close();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Tom Goes First';frame.src='tom-goes-first/index.html?embedded=1&v=346';frame.setAttribute?.('aria-label',frame.title);
- rjSession={frame,run:null,session:'tom-'+Date.now()+'-'+(++tomSequence),ready:false,tom:true,won:false};screen='rj-rescue';overlay.hidden=true;document.querySelector('.screen').append(frame);render();return true;
+ rjSession={frame,run:null,session:'tom-'+Date.now()+'-'+(++tomSequence),ready:false,tom:true,k2BreakEligible:tomK2Equipped(),won:false};screen='rj-rescue';overlay.hidden=true;document.querySelector('.screen').append(frame);render();return true;
 }
-// Saved the moment the K2 finale ends, so closing the app on the last panel loses nothing.
-function tomWin(){
+// Save the earned gear and conditional break together with quest completion.
+function tomWin(session=null){
  if(tomQuest.stage!==2)return false;
- const before={replay:foundItems.tomReplay,quest:tomQuest,purchased:{...purchased},sold:{...sold},basis:{...basis},equipped:{...equipped},rental:rental?JSON.parse(JSON.stringify(rental)):null};
+ const before={replay:foundItems.tomReplay,k2Broken:foundItems.tomK2Broken,quest:tomQuest,purchased:{...purchased},sold:{...sold},basis:{...basis},equipped:{...equipped},rental:rental?JSON.parse(JSON.stringify(rental)):null};
  tomQuest={stage:3,rode:true};foundItems.tomReplay=true;
  const skiing=equipped.skis||equipped.shop_skis;
  purchased.jib_saw=true;basis.jib_saw=0;delete sold.jib_saw;
- // Preserve the original K2 gear; the finale is narrative, not confiscation.
+ // Broken bindings are permanently unavailable, not sold inventory.
+ // Confirm the actual equipment even if the minigame's session claimed eligibility.
+ const breakK2=tomK2Equipped()&&(!session||session.k2BreakEligible===true);
+ if(breakK2){foundItems.tomK2Broken=true;equipped.bindings=false}
+
  if(!skiing){
   // The earned Jib Saw has its own attached bindings. Remove the rental
   // pair atomically while keeping rental boots/helmet until they are returned.
@@ -95,7 +105,7 @@ function tomWin(){
   for(const it of allGear)if(['Board','Bindings'].includes(it.slot))equipped[it.id]=false;
   equipped.jib_saw=true;globalThis.SundanceGear?.sync(equipped);
  }
- if(!saveProgress()||!saveGear()){tomQuest=before.quest;if(before.replay===undefined)delete foundItems.tomReplay;else foundItems.tomReplay=before.replay;purchased=before.purchased;sold=before.sold;basis=before.basis;rental=before.rental;Object.assign(equipped,before.equipped);saveProgress();saveGear();return false}
+ if(!saveProgress()||!saveGear()){tomQuest=before.quest;if(before.replay===undefined)delete foundItems.tomReplay;else foundItems.tomReplay=before.replay;if(before.k2Broken===undefined)delete foundItems.tomK2Broken;else foundItems.tomK2Broken=before.k2Broken;purchased=before.purchased;sold=before.sold;basis=before.basis;rental=before.rental;Object.assign(equipped,before.equipped);saveProgress();saveGear();return false}
  ding('quest-complete');queueNotice('New Gear: Rossignol Jib Saw',skiing?'Bindings included · In your Bag':'Bindings included · Equipped','jib_saw');queueNotice('Quest Completed: '+TOM_TITLE,'Rossignol Jib Saw','lost-found/ipod-classic');
  return true;
 }
@@ -104,19 +114,19 @@ function tomFinishRace(r,outcome){
  if(outcome==='rescued'&&tomQuest.stage===2){screen='world';say(['Could not save the finish. Ride it again.'],[],false,close,close);render();return false}
  if(tomQuest.stage!==3){close();render();return true}
  enter(TOM_BASE.area,TOM_BASE.blake.x,TOM_BASE.blake.y);player.facing='r';saveLocation();
- tomPages(['Tom: Those K2s are toast.','Tom: Take my Rossignol Jib Saw.|Bindings are on it.'],[],tomIndyLesson);render();return true;
+ tomPages(['Tom: Nice run, man.',...(foundItems.tomK2Broken?['Tom: Those K2s are toast.']:[]),'Tom: Oh, you need an upgrade.','Tom: Take my Rossignol Jib Saw.|Bindings are on it.'],[],tomIndyLesson);render();return true;
 }
 
 // Tom's parting gift. Talking to him again covers saves that finished before this, or a closed app.
 function tomIndyLesson(){
  if(tomQuest.stage!==3||foundItems.tomIndyTaught){close();return}
- tomPages(['Tom: One more thing, man.','Tom: You earned this one.|The Indy grab.'],[],tomTeachIndy);
+ tomPages(['Tom: One more thing, man.','Tom: You earned this one.|The suitcase grab.'],[],tomTeachIndy);
 }
 function tomTeachIndy(){
  if(tomQuest.stage!==3||foundItems.tomIndyTaught){close();return false}
  const before=JSON.parse(JSON.stringify(downhillProgress));foundItems.tomIndyTaught=true;normalizeDownhillSlots();
  if(!saveProgress()){delete foundItems.tomIndyTaught;downhillProgress=before;say(['Could not save the trick. Talk to Tom to try again.'],[],false,close,close);return false}
- ding('trick-learned');queueNotice('New Trick: Indy Grab','Pick it before your next run','star');close();return true;
+ ding('trick-learned');queueNotice('New Trick: Suitcase Grab','Pick it before your next run','star');close();return true;
 }
 
 // --- Tom in the world ---
@@ -132,5 +142,5 @@ function drawTomBoard(p){if(readyImage(tomBoardArt)){ctx.imageSmoothingEnabled=f
 function tomQuestRows(){
  const q=tomQuest;if(!q.stage)return [];const done=q.stage===3,has=q.stage>=2||ownsIpod();
  const checklist=[['Find Tom’s iPod.',has],['Return the iPod to Tom.',q.stage>=2],['Ride with Tom.',q.rode],['Keep up with Tom.',done]].map(([label,d])=>({label,done:!!(done||d)}));
- return [{giver:'Tom',title:TOM_TITLE,desc:done?'You rode with Tom and earned a Jib Saw.':q.stage===2?(ownsIpod()?'Borrowed iPod. Ride with Tom.':'Ride with Tom.'):has?'Return the iPod to Tom.':'Help Tom find his iPod.',requirement:done?'Five levels survived':'',reward:done?'Rossignol Jib Saw · Indy Grab':'',status:done?'Completed':'Active',checklist,columns:1,hint:''}];
+ return [{giver:'Tom',title:TOM_TITLE,desc:done?'You rode with Tom and earned a Jib Saw.':q.stage===2?(ownsIpod()?'Borrowed iPod. Ride with Tom.':'Ride with Tom.'):has?'Return the iPod to Tom.':'Help Tom find his iPod.',requirement:done?'Five levels survived':'',reward:done?'Rossignol Jib Saw · Suitcase Grab':'',status:done?'Completed':'Active',checklist,columns:1,hint:''}];
 }

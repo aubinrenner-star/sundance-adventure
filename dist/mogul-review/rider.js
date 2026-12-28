@@ -10,7 +10,7 @@ const MOVES=[
 {id:'nollie',name:'Nollie',type:'AIR',points:48,window:1.7,desc:'A small pop off the nose.',starter:true},
 {id:'nosepress',name:'Nose Press',type:'PRESS',points:46,window:1.75,desc:'Balance over the nose.',starter:true},
 {id:'tailpress',name:'Tail Press',type:'PRESS',points:46,window:1.75,desc:'Balance over the tail.',starter:true},
-{id:'indy',name:'Indy Grab',type:'GRAB',points:65,window:1.45,desc:'Half a turn, land switch.'},
+{id:'indy',name:'Suitcase Grab',type:'GRAB',points:65,window:1.45,desc:'Half a turn, land switch.'},
 {id:'front180',name:'Frontside 180',type:'SPIN',points:80,window:1.35,desc:'Half a turn, land switch.'},
 {id:'tripod',name:'Tripod',type:'PRESS',points:75,window:1.4,desc:'Handplant on snow; B to recover.'},
 {id:'penguinslide',name:'Penguin Slide',type:'SLIDE',points:60,window:1.55,desc:'Slide on snow, B to recover.'},

@@ -34,7 +34,7 @@ console.log('PASS Tom quest: accept/decline, save failure, reload, one iPod, ret
 cache.clear();p=boot();r=p.run;r("gotReady=true;enter('raySummit',282,122);kenzieQuest.stage=1;talk({type:'tom',name:'Tom',x:300,y:120})");
 // Build 225: a friend talks normally first; the Targhee question is offered once that ends.
 function targhee(){for(let i=0;i<200&&r('!!kenziePending');i++){if(r("['dialog','choice'].includes(screen)")){if(r("screen==='choice'&&!dialogueMore()"))r('cursor=responses.length-1');r('select()')}else r('kenzieOfferAfterTalk()')}}
-for(let i=0;i<8&&!r("responses.some(q=>q.label==='Ask about Targhee')");i++)r('select()');assert.match(r('dialogue[0]'),/Tom: Hey, man/);assert.equal(r('kenziePending'),null);assert.ok(r("responses.some(q=>q.label==='Ask about Targhee') && responses.some(q=>q.label==='What’s new?')"));
+for(let i=0;i<8&&!r("responses.some(q=>q.label==='Ask about Targhee')");i++)r('select()');assert.match(r('dialogue[0]'),/Tom: What’s on your mind/);assert.equal(r('kenziePending'),null);assert.ok(r("responses.some(q=>q.label==='Ask about Targhee') && responses.some(q=>q.label==='What’s new?')"));
 console.log('PASS Targhee menu passes through to Tom');
 cache.clear();p=boot();r=p.run;r("gotReady=true;enter('raySummit',212,152);tomQuest={stage:2,rode:false};foundItems[ipodID]=true;saveProgress();close()");
 // The direct mountain quest entry cannot bypass the normal riding equipment guard.

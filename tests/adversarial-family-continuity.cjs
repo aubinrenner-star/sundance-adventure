@@ -13,7 +13,7 @@ function frame(){now+=16;run('tick('+now+')')}
 // All game mutations in this fresh route via the keyboard event handlers.
 function tap(key){run('onkeydown({key:'+JSON.stringify(key)+',preventDefault(){}});onkeyup({key:'+JSON.stringify(key)+'})')}
 function choose(labels,label){let idx=Array.from(labels).findIndex(x=>x.includes(label));assert.ok(idx>=0,JSON.stringify({labels,label}));for(let i=0;run('cursor')!==idx&&i<100;i++)tap(run('screen')==='dress'?'ArrowRight':run('cursor')>idx?'ArrowUp':'ArrowDown');assert.equal(run('cursor'),idx);tap('Enter')}
-function decision(label){for(let i=0;run('screen')==='dialog'&&i<20;i++)tap('Enter');assert.equal(run('screen'),'choice',JSON.stringify(run('dialogue')));choose(run('responses.map(x=>x.label)'),label)}
+function decision(label){for(let i=0;run('screen')==='dialog'&&i<20;i++)tap('Enter');assert.equal(run('screen'),'choice',JSON.stringify(run('dialogue')));let labels=run('responses.map(x=>x.label)');if(!Array.from(labels).some(x=>x.includes(label))&&run("dialogue.topicHubView==='root'")){choose(labels,'Talk');assert.equal(run("dialogue.topicHubView"),'topics');labels=run('responses.map(x=>x.label)')}choose(labels,label)}
 function closeDialogue(){for(let i=0;['dialog','choice'].includes(run('screen'))&&i<12;i++)tap('Escape');assert.equal(run('screen'),'world')}
 function walkTo(type){
  let route=run('('+String(type=>{
@@ -57,11 +57,11 @@ assert.equal(livePeople().filter(x=>x[0]==='crew').length,11);
 console.log('PASS actual Creekside exit, 11 followers and reload');
 
 // Invite RJ in the older save, dismiss using the actor, then find him again at home.
-seed(legacy);walkTo('rj-mom');decision('Invite to ride');closeDialogue();
+seed(legacy);walkTo('rj-mom');decision('Ride together');closeDialogue();
 assert.deepEqual(Array.from(run('crewIds()')),['rj']);assert.equal(livePeople().filter(e=>e[1]==='rj').length,1);
 tap('ArrowRight');assert.equal(run('nearest()?.who'),'rj');tap('Enter');decision('Stop riding together');closeDialogue();
 assert.equal(run('crewIds().length'),0);assert.equal(livePeople().filter(e=>e[0]==='rj-mom').length,1);
-walkTo('rj-mom');decision('Invite to ride');closeDialogue();assert.deepEqual(Array.from(run('crewIds()')),['rj']);
+walkTo('rj-mom');decision('Ride together');closeDialogue();assert.deepEqual(Array.from(run('crewIds()')),['rj']);
 boot();assert.deepEqual(Array.from(run('crewIds()')),['rj']);assert.equal(livePeople().filter(e=>e[1]==='rj').length,1);
 console.log('PASS migrated RJ actual invite/dismiss/reinvite and reload');
 // Village walking turns around the existing building/prop collision map.

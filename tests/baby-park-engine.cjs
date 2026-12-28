@@ -28,13 +28,13 @@ for(const feature of P.LINES[0].features.slice(2)){
 console.log('PASS Quad Cork airtime 15% longer on eligible kicks only; Wildcat and standard tricks unchanged.');
 
 const moon=P.create(7,['ollie','fullmoon']);moon.story=true;moon.storySport='snowboard';moon.allowed=['ollie','fullmoon'];moon.preferredSlots=['fullmoon','ollie',null,null];P.chooseLine(moon,0);P.prepare(moon);P.start(moon);
-assert.equal(P.arrows(moon,P.LINES[0].features[0])[0].ok,false);
+assert.equal(P.arrows(moon,P.LINES[0].features[0])[0].ok,true);
 const mf=P.LINES[0].features[4];moon.run.y=mf.y-45;moon.run.x=mf.x;moon.run.speed=48;
 for(let i=0;i<1000&&moon.mode!=='trick';i++){if(moon.mode==='ride'&&moon.run.feature&&!moon.run.courseJumpArmed)tap(moon,'a');P.tick(moon,.02);}
 assert.equal(moon.mode,'trick');tap(moon,'up');for(let i=0;i<1000&&moon.mode!=='land';i++){if(moon.mode==='ride'&&moon.run.feature&&!moon.run.courseJumpArmed)tap(moon,'a');P.tick(moon,.02);}assert.equal(moon.mode,'land');assert.equal(moon.run.move.id,'fullmoon');
 const mw=P.landingWindow(moon),heights=[];while(moon.run.stage<mw.duration*(mw.from+mw.to)/2){heights.push([P.courseLift(moon),P.moonAirProgress(moon)]);P.tick(moon,.005)}
 const peak=heights.reduce((a,b)=>a[0]>b[0]?a:b);assert.ok(Math.abs(peak[1]-.5)<.08,'moon shows at actual flight peak');tap(moon,'b');assert.equal(moon.run.cleanMoves[0].id,'fullmoon');assert.equal(moon.run.health,5);
-console.log('PASS Full Moon is secret, selectable on big jump, real flight apex phase and clean landing');
+console.log('PASS Full Moon is secret, selectable on any actual jump, real flight apex phase and clean landing');
 
 function tutorialRun(){const q=P.create(9,['ollie']);q.story=true;q.storySport='snowboard';q.allowed=['ollie'];q.preferredSlots=['ollie',null,null,null];q.bunnyHopLesson=true;P.chooseLine(q,0);P.prepare(q);P.start(q);const f=P.LINES[0].features[0];q.run.y=f.y-45;q.run.x=f.x;q.run.speed=0;for(let i=0;i<1000&&q.mode!=='trick';i++){if(q.mode==='ride'&&q.run.feature&&!q.run.courseJumpArmed)tap(q,'a');P.tick(q,.01)}assert.equal(q.mode,'trick');assert.ok(q.run.tutorialAirborne&&q.run.y>f.y+8);assert.ok(P.courseLift(q)>P.courseGround(q));const before=q.run.stage;for(let i=0;i<50;i++)P.tick(q,.02);assert.equal(q.run.stage,before);return q}
 const bunny=tutorialRun();tap(bunny,'up');assert.equal(bunny.mode,'land');assert.equal(bunny.run.move.id,'ollie');tap(bunny,'b');assert.equal(bunny.run.falls,1);

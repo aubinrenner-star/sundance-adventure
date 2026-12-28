@@ -6,8 +6,9 @@ A.pine = new Image(); A.pine.src = 'assets/pine.png';
 
 const cv = document.getElementById('screen'), g = cv.getContext('2d');
 const hint = document.getElementById('hint');g.setTransform(cv.width/160,0,0,cv.height/144,0,0);
+const SHIFT_TARGET=12;
 const LINE = 84, START = 164, FLOOR = 122, CHAIR = 34, SLOW = .35, POWER = 3, GRAB = 11, PERFECT = 4;
-let shift=makeShift(),lastTier=-1;
+let shift=makeShift(),lastTier=-1,completionSent=false,finishChoice=0;
 let mode = 'title', n = 0, hearts = 3, score = 0, stars = 0, run = null, keys = {}, clock = 0;
 let best = 0; try { best = +localStorage.getItem('liftie-best') || 0; } catch (e) {}
 
@@ -15,9 +16,12 @@ function setup() {
   const ids=shift[n][1],{total,fit}=seatLayout(ids);
   let x = LINE - total / 2;
   const riders = ids.map((id, i) => { const w=C[id].seat*fit,r={id,w,fit,slot: x + w / 2, x: START + (x - LINE + total / 2) + i * 4, t: i * .7, y: 0, vy: 0, spin: 0 }; x += w; return r; });
-  return { riders,total,speed:chairSpeed(n),grabWindow:TIER_GRAB[shift[n][2]],perfectWindow:TIER_PERFECT[shift[n][2]],chair: -total / 2 - 10, power: POWER, state: 'load', t: 0, pressed: null, lift: 0, tilt: 0, targetTilt: chairSlope(riders,LINE) };
+  return { riders,total,speed:operatingSpeed(n),grabWindow:Math.max(5,TIER_GRAB[shift[n][2]]-Math.max(0,n-23)*.045),perfectWindow:Math.max(1.6,TIER_PERFECT[shift[n][2]]-Math.max(0,n-23)*.025),chair: -total / 2 - 10, power: POWER, state: 'load', t: 0, pressed: null, lift: 0, tilt: 0, targetTilt: chairSlope(riders,LINE) };
 }
 const tierOf = i => shift[i][2];
+// Retain the tested rider-combination sequence; increase the actual speed and narrow timing after completion.
+const operatingSpeed=i=>chairSpeed(Math.min(i,23))+Math.min(14,Math.max(0,i-11)*.35);
+function extendShift(){if(n>=shift.length)shift.push(...makeShift().slice(2).map(c=>[c[0],c[1],4]))}
 const audio = window.SundanceAudio;
 const cue = id => audio?.effect(id);
 audio?.scene('lift-operator');audio?.state('title');
@@ -32,13 +36,17 @@ function startCard(){mode='play';run.t=0;audio?.state('play');}
 function continueLevel(){mode='card';run.t=0;audio?.state('card');}
 let reported = true;
 function report(status) {
-  if (reported) return; reported = true;
-  const detail = { game: 'lift-operator', version: 1, status, success: status === 'win', chairs: status === 'win' ? shift.length : n, stars };
+  if(status==='complete'){if(completionSent)return;completionSent=true;}else{if(reported)return;reported=true;}
+  // A perfectly loaded chair still riding away isn't a completed chair yet.
+  // On quit only report stars belonging to completed chairs, so the host can accept the result.
+  const chairs=n;
+  const detail = { game: 'lift-operator', version: 1, status, success: status !== 'quit', chairs, stars:Math.min(stars,chairs) };
   if(typeof location!=='undefined'&&window.parent&&window.parent!==window){const session=new URLSearchParams(location.search).get('liftSession');if(session)window.parent.postMessage({type:'sundance-lift-operator-result',session,...detail},location.origin)}
+  if(status==='complete')return;
   window.dispatchEvent(new CustomEvent('liftoperator:result', { detail }));
   if (typeof window.LiftOperatorOnResult === 'function') window.LiftOperatorOnResult(detail);
 }
-function newShift() { shift=makeShift();lastTier=-1;n = 0; hearts = 3; score = 0; stars = 0; reported = false; cue('game-start'); begin(); }
+function newShift() { shift=makeShift();lastTier=-1;n = 0; hearts = 3; score = 0; stars = 0; reported = false;completionSent=false;finishChoice=0; cue('game-start'); begin(); }
 const ready = () => run.riders.every(r => Math.abs(r.x - r.slot) < 2);
 function fail(why) {
   run.state = 'oops'; run.why = why; run.t = 0; hearts--; cue('lift-operator-bonk');
@@ -46,7 +54,7 @@ function fail(why) {
 }
 function step(dt) {
   clock += dt;
-  if (!run) return;
+  if (!run || !['card','play'].includes(mode)) return;
   run.t += dt;
   if (mode === 'card') { if (run.t > 2.25) startCard(); return; }
   if (mode !== 'play') return;
@@ -60,11 +68,11 @@ function step(dt) {
       r.t += dt;
       const stop = C[r.id].habit === 'stops' && r.t % 2 > 1.6;
       r.stopped = stop && r.x > r.slot + 2;
-      if (!r.stopped) r.x = Math.max(r.slot, r.x - C[r.id].speed * dt);
+      if (!r.stopped) r.x = Math.max(r.slot, r.x - C[r.id].speed*(run.speed/chairSpeed(Math.min(n,23))) * dt);
     }
     if (run.chair > LINE + run.grabWindow) {
       if (!ready()) fail('THEY WEREN\'T READY!');
-      else fail(run.pressed === null ? 'BONK! NOBODY HELD IT' : 'TOO EARLY!');
+      else fail(run.pressed === null ? 'BONK! MISSED THE BUMP' : 'TOO EARLY!');
     }
   } else if (run.state === 'ride') {
     run.chair += (run.speed+12)*dt;run.lift+=(run.speed+12)*dt; run.tilt+=(run.targetTilt-run.tilt)*Math.min(1,dt*9);
@@ -75,7 +83,8 @@ function step(dt) {
   }
 }
 function save() { if (score > best) { best = score; try { localStorage.setItem('liftie-best', best); } catch (e) {} } }
-function next() { n++; if (n >= shift.length) { mode = 'done'; audio?.state('done');cue('game-success');save(); run = null; } else begin(); }
+function next() { n++; if (n === SHIFT_TARGET) { mode = 'done';finishChoice=0; audio?.state('done');cue('game-success');save();run=null;report('complete'); } else {if(n>SHIFT_TARGET)save();extendShift();begin();} }
+function endShift(){if(n>=SHIFT_TARGET)save();report(n>=SHIFT_TARGET?'win':'quit');mode='title';run=null;keys={};audio?.state('title')}
 function grab() {
   if (run.state !== 'load' || run.pressed !== null) return;
   const off = Math.abs(run.chair - LINE);
@@ -87,15 +96,22 @@ function grab() {
     cue(run.perfect?'game-correct':'lift-arrive');
   }
 }
+let exitFrom='',exitChoice=0;
+function requestExit(){if(mode==='exit-confirm')return;exitFrom=mode;exitChoice=0;keys={};mode='exit-confirm';audio?.state('pause')}
+function leaveShift(){exitFrom='';endShift()}
+function exitInput(k){if(k==='b'||k==='start'||k==='a'&&!exitChoice){mode=exitFrom;exitFrom='';keys={};audio?.state(mode);return}
+ if(['up','down','left','right'].includes(k))exitChoice=1-exitChoice;
+ else if(k==='a'&&exitChoice)leaveShift()}
 function press(k) {
+  if(mode==='exit-confirm'){exitInput(k);return}
   if (mode === 'title') {
     if (k === 'a' || k === 'start') newShift();
   } else if (mode === 'play') { if (k === 'a') grab(); if(k==='start'){mode='pause';audio?.state('pause');} }
-  else if (mode === 'pause') { if(k==='start'||k==='a'){mode='play';audio?.state('play');} else if(k==='b'){report('quit');mode='title';audio?.state('title');run=null;} }
+  else if (mode === 'pause') { if(k==='start'||k==='a'){mode='play';audio?.state('play');} else if(k==='b')requestExit() }
   else if (mode === 'checkpoint') { if(k==='a'||k==='start')continueLevel(); }
   else if (mode === 'card') { if (k === 'a') startCard(); }
-  else if (mode === 'over') { if (k === 'a') { hearts = 3; begin(); } else if (k === 'b') { report('quit'); mode = 'title'; audio?.state('title');run = null; } }
-  else if (mode === 'done') { if (k === 'a' || k === 'start') {report('win');mode='title';audio?.state('title');} }
+  else if (mode === 'over') { if (k === 'a') { hearts = 3; begin(); } else if (k === 'b') requestExit() }
+  else if (mode === 'done') { if(['up','down','left','right'].includes(k))finishChoice=1-finishChoice;else if(k==='a'||k==='start'){if(finishChoice){extendShift();begin();}else endShift()} }
 }
 
 /* ---------- drawing ---------- */
@@ -148,25 +164,25 @@ function seatBar(x,total,tilt=0,bounce=0){const seat=FLOOR-9-rise(x)-bounce,half
 function hud() {
   for (let i = 0; i < 3; i++) text(i < hearts ? '♥' : '♡', 6 + i * 8, 11, 16, '#b0283f');
   text(score + '', 156, 11, 16, INK, 'right');
-  text('CHAIR ' + (n + 1) + '/' + shift.length, 82, 11);
+  text(n<SHIFT_TARGET?'CHAIR '+(n+1)+'/'+SHIFT_TARGET:'BONUS '+(n+1-SHIFT_TARGET),82,11);
 }
 function draw() {
   if (mode === 'title') {
     scene(clock * 12);
     const x = 84; chair(x, 62); sprite('blake', x - 16, FLOOR - 6); sprite('tom', x + 12, FLOOR - 5); seatBar(x, 62);
-    panel(10, 28, 140, 46); text('LIFT OPERATOR', 80, 43); text('B: SLOW CHAIR', 80, 56); text('A: HOLD CHAIR', 80, 68);
+    panel(10, 28, 140, 46); text('LIFT OPERATOR', 80, 43); text('B: SLOW CHAIR', 80, 56); text('A: BUMP CHAIR', 80, 68);
     if (best) text('BEST ' + best, 80, 140);
   } else if(mode==='checkpoint'){
     scene(0);panel(8,22,144,98);
     text('CHECKPOINT!',80,40);text('LEVEL '+(tierOf(n)+1)+' OF '+TIERS.length,80,55);
-    text('SHIFT IN PROGRESS',80,70,14,'#b0283f');
+    text(n>=SHIFT_TARGET?'BONUS SHIFT':'SHIFT IN PROGRESS',80,70,14,'#b0283f');
     text('HEARTS REFILLED',80,86,13);text('A: CONTINUE',80,106);
   } else if (mode === 'done' || mode === 'over') {
     scene(0);
     panel(8, 22, 144, 88);
     text(mode === 'done' ? 'SHIFT COMPLETE!' : 'LIFT CLOSED', 80, 40);
-    text('SCORE ' + score, 80, 58); text('PERFECT LOADS ' + stars + '/' + shift.length, 80, 72);
-    if (mode === 'over') { text('A: RETRY THIS CHAIR', 80, 90); text('B: QUIT', 80, 103); } else text('A: DONE', 80, 98);
+    text('SCORE ' + score, 80, 58); text('PERFECT LOADS '+Math.min(stars,n)+'/'+n,80,72);
+    if (mode === 'over') { text('A: RETRY THIS CHAIR', 80, 90); text(n>=SHIFT_TARGET?'B: END SHIFT':'B: QUIT',80,103); } else {text((finishChoice===0?'▶ ':'  ')+'End shift',18,87,16,INK,'left');text((finishChoice===1?'▶ ':'  ')+'Keep playing',18,102,16,INK,'left');}
   } else if (run) {
     scene(run.lift);
     const riding = run.state === 'ride';
@@ -191,15 +207,16 @@ function draw() {
       // coaching only for the first two chairs
       if (n < 2 && mode === 'play') {
         if (!ready() && run.chair > 16) text('HOLD B!', 80, 40, 16, '#b0283f');
-        else if (Math.abs(run.chair - LINE) <= run.grabWindow && ready()) text('PRESS A!', 80, 40, 16, '#b0283f');
+        else if (Math.abs(run.chair - LINE) <= run.grabWindow && ready()) text('A: BUMP!', 80, 40, 16, '#b0283f');
       }
     }
     if (mode === 'card') { const names=shift[n][1].map(id=>C[id].name);const h=22+12*names.length;panel(4,19,152,h);text('NEXT CHAIR',80,33,14,'#b0283f');names.forEach((name,i)=>text((i?'+ ':'')+name,80,46+i*12,14)); }
     if (riding) {text(run.perfect ? 'PERFECT!' : 'LOADED!', 46, 40);if(run.perfect){box(73,34,2,7,'#d59c22');box(70,37,8,2,'#d59c22');box(72,36,4,4,'#ffdb57')}}
     if (run.state === 'oops') { panel(6, 30, 148, 18); text(run.why, 80, 43, 16, '#b0283f'); }
-    if (mode === 'pause') { panel(24, 47, 112, 43); text('PAUSED', 80, 62);text('B: QUIT',80,80); }
+    if (mode === 'pause') { panel(24, 47, 112, 43); text('PAUSED', 80, 62);text(n>=SHIFT_TARGET?'B: END SHIFT':'B: QUIT',80,80); }
   }
-  const h = { title: 'Hold B: slow · A: hold chair', play: 'Hold B: slow · A: hold chair', card: 'A: ready', checkpoint: 'A: continue · hearts refilled', pause: 'START: resume', over: 'A retry · B quit', done: 'Nice shift' }[mode];
+  if(mode==='exit-confirm'){panel(6,32,148,80);text('ARE YOU SURE?',80,48);text(n>=SHIFT_TARGET?'Shift complete.':'Progress will be lost.',80,62,14);text((exitChoice===0?'▶ ':'  ')+'Keep playing',18,83,16,INK,'left');text((exitChoice===1?'▶ ':'  ')+(n>=SHIFT_TARGET?'End shift':'Leave shift'),18,101,16,INK,'left')}
+  const h = { 'exit-confirm':'↑ ↓ Choose · A Confirm · B Stay',title: 'Hold B to slow · Bump (A) when riders ready at line', play: 'Hold B to slow · Bump (A) when riders ready at line', card: 'A: ready', checkpoint: 'A: continue · hearts refilled', pause: 'START: resume · B '+(n>=SHIFT_TARGET?'end shift':'quit'), over: 'A retry · B '+(n>=SHIFT_TARGET?'end shift':'quit'), done: '↑ ↓ Choose · A Confirm' }[mode];
   if (hint.textContent !== h) hint.textContent = h;
 }
 const MAP = { ' ': 'a', Enter: 'start', z: 'a', x: 'b', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'a', b: 'b' };

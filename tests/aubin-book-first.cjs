@@ -12,10 +12,10 @@ r("pickAubinId()");assert.ok(r("foundItems['aubin-id']"));
 for(const state of [0,1]){
  // An older save that already holds the ID and the cards.
  r("close();bookState="+state+";foundItems.book=false;foundItems['aubin-id']=true;purchased['gift-playing-cards']=true;enter('cafe',104,137);aubinTalk()");
- assert.equal(r('dialogue[0]'),'Aubin: Hey, babe!');assert.ok(r("responses.some(x=>x.label==='Chat')"));assert.ok(r("responses.some(x=>x.label==="+JSON.stringify(state===0?'Talk about your day':'About your book')+")"));
+ assert.equal(r('dialogue[0]'),'Aubin: Hey, babe!');r("responses.find(q=>q.label==='Talk').action()");assert.ok(r("responses.some(x=>x.label==='Chat')"));assert.ok(r("responses.some(x=>x.label==="+JSON.stringify(state===0?'Talk about your day':'About your book')+")"));
  assert.ok(!r("responses.some(x=>/ID|Owl Bar|cards|Gin/.test(x.label))"),'no premature quest');
- r("kenzieQuest={offered:true,stage:1,asked:[],heard:[],date:null};aubinTalk()");assert.ok(r("responses.some(x=>x.label==='Ask about Targhee')"));r("responses.find(x=>x.label==='Ask about Targhee').action()");assert.ok(r("kenzieQuest.asked.includes('aubin')"));assert.equal(r('bookState'),state);r("close();aubinTalk()");assert.ok(r("responses.some(x=>x.label==='Ask about Targhee again')"));
- r("kenzieQuest.stage=2;kenzieQuest.heard=[];close();aubinTalk()");assert.ok(r("responses.some(x=>x.label==='About Targhee')"));r("responses.find(x=>x.label==='About Targhee').action()");assert.ok(r("kenzieQuest.heard.includes('aubin')"));r("close();aubinTalk()");assert.ok(!r("responses.some(x=>x.label==='About Targhee')"));assert.equal(r('bookState'),state);r("kenzieQuest.stage=0");
+ r("kenzieQuest={offered:true,stage:1,asked:[],heard:[],date:null};aubinTalk('topics')");assert.ok(r("responses.some(x=>x.label==='Ask about Targhee')"));r("responses.find(x=>x.label==='Ask about Targhee').action();for(let i=0;i<25&&screen==='dialog';i++)select()");assert.ok(r("kenzieQuest.asked.includes('aubin')"));assert.equal(r('bookState'),state);r("close();aubinTalk('topics')");assert.ok(r("responses.some(x=>x.label==='Ask about Targhee again')"));
+ r("kenzieQuest.stage=2;kenzieQuest.heard=[];close();aubinTalk('topics')");assert.ok(r("responses.some(x=>x.label==='About Targhee')"));r("responses.find(x=>x.label==='About Targhee').action()");assert.ok(r("kenzieQuest.heard.includes('aubin')"));r("close();aubinTalk('topics')");assert.ok(!r("responses.some(x=>x.label==='About Targhee')"));assert.equal(r('bookState'),state);r("kenzieQuest.stage=0");
  r("close();returnAubinId();giveAubinCards();aubinInvite()");
  assert.ok(r("foundItems['aubin-id']&&!foundItems.aubinIdReturned&&purchased['gift-playing-cards']&&!foundItems.aubinCardsGift"));
  r("foundItems.aubinCardsGift=true");assert.equal(r("startGin()"),false);r("delete foundItems.aubinCardsGift");
@@ -23,16 +23,16 @@ for(const state of [0,1]){
 // An older save that returned the ID first still gets asked for the book.
 r("close();bookState=0;delete foundItems['aubin-id'];foundItems.aubinIdReturned=true;enter('cafe',104,137)");
 assert.equal(r("aubinEntities(entities).filter(x=>x.type==='aubin').length"),1);
-r("aubinTalk()");assert.ok(!r("responses.some(x=>/Owl Bar/.test(x.label))"));
+r("aubinTalk('topics')");assert.ok(!r("responses.some(x=>/Owl Bar/.test(x.label))"));
 // A player who found the book before asking may either keep the original first scene
 // or choose the direct return topic; opening either does not award anything.
-r("close();bookState=0;foundItems.book=true;aubinTalk()");
+r("close();bookState=0;foundItems.book=true;aubinTalk('topics')");
 assert.ok(r("responses.some(x=>x.label==='Talk about your day')&&responses.some(x=>x.label==='Return her book')"));
 r("responses.find(x=>x.label==='Return her book').action()");
 assert.equal(r("responses[0].label"),'Already on top of it.');assert.equal(r('bookState'),0);assert.equal(r('coins'),10);
 r("close();foundItems.book=false");
 // Once the book is done the lost ID and the cards work as before.
-r("close();delete foundItems.aubinIdReturned;bookState=2;foundItems['aubin-id']=true;enter('cafe',104,137);aubinTalk()");
+r("close();delete foundItems.aubinIdReturned;bookState=2;foundItems['aubin-id']=true;enter('cafe',104,137);aubinTalk('topics')");
 assert.equal(r("responses[0].label"),'Return her ID');
 assert.ok(r("responses.some(x=>x.label==='Give playing cards')"));
 r("close();enter('giftInterior',205,160);delete foundItems['aubin-id']");

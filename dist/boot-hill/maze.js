@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const W=11,H=41,STAGES=['Boot Hill','Roundup','Stampede','Lower Stampede','Ray’s Run'],MAX_LEVEL=STAGES.length,clampLevel=n=>Math.max(1,Math.min(MAX_LEVEL,Math.floor(Number(n)||1))),DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]},KEYS=Object.keys(DIR),START={x:5,y:1};
+const W=11,H=41,STAGES=['Marmot Gulch','Roundup','Stampede','Lower Stampede','Ray’s Run'],MAX_LEVEL=STAGES.length,clampLevel=n=>Math.max(1,Math.min(MAX_LEVEL,Math.floor(Number(n)||1))),DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]},KEYS=Object.keys(DIR),START={x:5,y:1};
 const key=(x,y)=>y*W+x, same=(a,b)=>a.x===b.x&&a.y===b.y, step=(p,d)=>({x:p.x+DIR[d][0],y:p.y+DIR[d][1]});
 function seeded(seed){let s=(seed>>>0)||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296}}
 function makeMaze(seed,requestedLevel=1){

@@ -152,20 +152,20 @@ console.log('PASS cocoa quest, no duplicate payouts, contextual item use, both k
 run('close()');walkTo('exit');travel('left','ticketApproach');
 let bookCar=run("entities.find(e=>e.id==='car1')");for(let [x,y,f] of [[259,131,'d'],[259,164,'u'],[235,150,'r'],[282,150,'l']]){run("player.x="+x+";player.y="+y+";player.facing='"+f+"'");assert.equal(run('nearest()?.id'),'car1');run('select();close()')}
 run("inspectCar(entities.find(e=>e.id==='car1'));select()");assert.equal(run('foundItems.book'),true);let beforeBook=run('coins');
-travel('up','schoolApproach');walkTo('cafe');walkTo('aubin');run("responses.find(q=>q.label==='Talk about your day').action();select();select()");assert.equal(run('responses[0].label'),'Already on top of it.');
+travel('up','schoolApproach');walkTo('cafe');walkTo('aubin');run("responses.find(q=>q.label==='Talk').action();responses.find(q=>q.label==='Talk about your day').action();select();select()");assert.equal(run('responses[0].label'),'Already on top of it.');
 const handInPages=['Thanks! Let me buy you a beer.','Oh no, I forgot my ID.','Here. Grab a beer if you want. I’ll pay.'];
 run('select();if(screen==="bag")select()');assert.equal(run('screen'),'item');for(const page of handInPages){run('select()');assert.equal(run('dialogue[0]'),page)}run('select()');assert.equal(run('screen'),'world');
 assert.equal(run('bookState'),2);assert.equal(run('coins'),beforeBook+10);assert.equal(run('foundItems.book'),false);assert.equal(run('food.beer'),undefined);
-walkTo('aubin');run('cursor=1;select();close()');assert.equal(run('coins'),beforeBook+10);
+walkTo('aubin');run("responses.find(q=>q.label==='Talk').action();cursor=1;select();close()");assert.equal(run('coins'),beforeBook+10);
 // Late 1984 route: accept, return empty-handed, then hand in after finding the book.
 const lateCache=new Map(),lateContext=vm.createContext({document,localStorage:{getItem:k=>lateCache.get(k),setItem:(k,v)=>lateCache.set(k,v)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
 vm.runInContext(source,lateContext);const late=s=>vm.runInContext(s,lateContext);
-late("aubinTalk();responses.find(q=>q.label==='Talk about your day').action();select();select()");assert.equal(late('responses[0].label'),'I’ll grab it');
+late("aubinTalk('topics');responses.find(q=>q.label==='Talk about your day').action();select();select()");assert.equal(late('responses[0].label'),'I’ll grab it');
 late('select()');assert.equal(late('bookState'),1);assert.equal(late('coins'),0);
-late("aubinTalk();responses.find(q=>q.label==='About your book').action()");assert.equal(late('dialogue[0]'),'Aubin: I think it’s in the van.');assert.equal(late("foundItems['aubinNag-book']"),true);
-late("close();enter('cafe',120,120);{const a=entities.find(e=>e.type==='aubin');player.x=a.x;player.y=a.y+14;player.facing='u'}foundItems.book=true;aubinTalk();responses.find(q=>q.label==='Return her book').action()");assert.equal(late('responses[0].label'),'Already on top of it.');
+late("aubinTalk('topics');responses.find(q=>q.label==='About your book').action()");assert.equal(late('dialogue[0]'),'Aubin: I think it’s in the van.');assert.equal(late("foundItems['aubinNag-book']"),true);
+late("close();enter('cafe',120,120);{const a=entities.find(e=>e.type==='aubin');player.x=a.x;player.y=a.y+14;player.facing='u'}foundItems.book=true;aubinTalk('topics');responses.find(q=>q.label==='Return her book').action()");assert.equal(late('responses[0].label'),'Already on top of it.');
 late('select();if(screen==="bag")select()');assert.equal(late('screen'),'item');for(const page of handInPages){late('select()');assert.equal(late('dialogue[0]'),page)}late('select()');assert.equal(late('screen'),'world');
-late('aubinTalk();cursor=1;select()');assert.equal(late('bookState'),2);assert.equal(late('coins'),10);assert.equal(late('foundItems.book'),false);assert.equal(late('food.beer'),undefined);
+late("aubinTalk('topics');cursor=1;select()");assert.equal(late('bookState'),2);assert.equal(late('coins'),10);assert.equal(late('foundItems.book'),false);assert.equal(late('food.beer'),undefined);
 
 walkTo('cafeStaff');run('select();cursor=1;select();select();select()');assert.equal(run('food.hotcocoa'),1);assert.equal(run('coins'),beforeBook+7);run('back();close()');
 walkTo('stairs');assert.equal(run('area'),'rentals');walkTo('rentalStaff');run('coins=0;select();cursor=0;select();openBuy(null);cursor=0;select();cursor=0;select()');assert.equal(run('purchased.ski_helmet'),undefined);run('close()');
@@ -668,11 +668,11 @@ run("applyRunHealth(2);render()");assert.equal(run("document.querySelector('.hea
 walkTo('summitPatroller');assert.ok(run('dialogue').includes('You’re beat up. Head inside.'));while(run('dialogueMore()'))run('select()');assert.equal(run('responses[0].label'),'Will do.');run('select()');assert.equal(run('patrolChatterStage'),0);
 run("openMenu();renderOverlay()");assert.match(overlay.innerHTML,/Health: 2 of 5/);assert.equal((overlay.innerHTML.match(/health-heart filled/g)||[]).length,2);
 run("cursor=mainItems.indexOf('Trick Log');select();renderOverlay()");
-assert.match(overlay.innerHTML,/TRICK LOG.*Learned 2.*Locked 12.*Best.*Ollie.*Nose Press/);
+assert.match(overlay.innerHTML,/TRICK LOG.*Learned 2.*Locked 16.*Best.*Nose Press.*Ollie.*Locked trick/);
 assert.doesNotMatch(overlay.innerHTML,/Frontside 180|Tame Dog/);
-run("change('r');renderOverlay()");
-assert.match(overlay.innerHTML,/TRICK LOG.*Frontside 180.*Not learned yet.*Tame Dog/);
-assert.doesNotMatch(overlay.innerHTML,/<strong>Ollie<\/strong>/);
+run("change('d');change('d');renderOverlay()");
+assert.match(overlay.innerHTML,/Keep exploring to unlock more tricks/);
+assert.match(overlay.innerHTML,/<strong>Ollie<\/strong>/);assert.doesNotMatch(overlay.innerHTML,/Frontside 180|Tame Dog|Full Moon/);
 run("back();close();player.x=summitDoor.x;player.y=summitDoor.y+8;move(0,-1,4);render()");
 assert.equal(run('area'),'raySummit');assert.equal(run('screen'),'world','patrol door heals without an interior or dialogue');
 assert.equal(run('health'),2);assert.equal(run('player.y'),run('summitDoor.exitY'));assert.equal(run('player.facing'),'d');
@@ -822,15 +822,14 @@ assert.equal(run('downhillSession.route.id'),'boot-hill');assert.ok(run('valid(p
 run("enter('mandanHikeBase',96,88);talk(entities[0]);select();hikeSession.frame.contentWindow={postMessage:m=>hikeEmits.push(m)};hikeMsg('sundance-hike-ready');reach(0);hikeMsg('sundance-hike-quit')");assert.equal(run('area'),'mandanHikeBase');assert.equal(run('player.x'),96);assert.equal(run('player.y'),88);
 run("talk(entities[0]);select();hikeSession.frame.contentWindow={postMessage:m=>hikeEmits.push(m)};hikeMsg('sundance-hike-ready');reach(0);hikeScore(100,0,'stop');hikeMsg('sundance-hike-complete')");assert.equal(run('area'),'mandan');assert.ok(run('valid(player.x,player.y)'));assert.ok(run("entities.some(e=>e.route==='mandan')"));
 assert.equal(run('coins'),hikeMoney+2);assert.equal(run('health'),hikeHealth);assert.equal(run('JSON.stringify(runSunAwards)'),hikeSun);
-run("enter('mandan',120,88);launchDownhill('','mandan');downhillSession.frame.contentWindow={postMessage:()=>{}};offerBootHillEncounter(downhillSession)");
-assert.equal(run('responses[0].label'),'Relive the chase');run('cursor=1;select()');assert.equal(run('screen'),'downhill');assert.equal(run('downhillSession.paused'),false);
-run("leaveDownhill();enter('mandan',120,88);player.facing='l';startBootHillChase();chaseSession.frame.contentWindow={postMessage:()=>{}}");
+run("enter('mandan',120,88);launchDownhill('','mandan');downhillSession.frame.contentWindow={postMessage:()=>{}};downhillSession.ready=true;beginDownhillGear(downhillSession);offerMarmotEncounter(downhillSession,'marmot-gulch')");
+assert.equal(run('chaseSession'),null);assert.equal(run('screen'),'downhill');run("leaveDownhill();enter('mandan',120,88);player.facing='l';launchDownhill('','marmot-gulch',null,true);downhillSession.frame.contentWindow={postMessage:()=>{}};downhillSession.ready=true;beginDownhillGear(downhillSession);offerMarmotEncounter(downhillSession,'marmot-gulch');chaseSession.frame.contentWindow={postMessage:()=>{}}");
 const quitMoney=run('coins');run('pauseChase();cursor=1;select()');assert.equal(run('area'),'schoolApproach');assert.equal(run('player.x'),344);assert.equal(run('player.y'),105);assert.equal(run('coins'),quitMoney);assert.equal(run('chasePatrolAtBase'),true);run('close()');
 run('startBootHillChase();chaseSession.frame.contentWindow={postMessage:()=>{}}');
 const chaseMoney=run('coins'),chaseHealth=run('health');
 run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{session:chaseSession.session,type:'sundance-chase-complete',outcome:'caught',stage:1}})");
 assert.equal(run('area'),'schoolApproach');assert.equal(run('coins'),chaseMoney);assert.equal(run('health'),chaseHealth);assert.equal(run('chaseSession'),null);
-run("close();startBootHillChase();chaseSession.frame.contentWindow={postMessage:()=>{}}");let noFine=run('coins');run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{session:chaseSession.session,type:'sundance-chase-complete',outcome:'escaped',stage:1,mazeCoins:0,totalMazeCoins:0}})");assert.ok(run('chaseSession'));for(const [i,name] of ['Boot Hill','Roundup','Stampede','Lower Stampede'].entries())run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{session:chaseSession.session,mazeCoins:0,totalMazeCoins:0,type:'sundance-chase-stage',cleared:"+ (i+1)+",name:"+JSON.stringify(name)+"}})");run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{session:chaseSession.session,type:'sundance-chase-complete',outcome:'escaped',stage:5,mazeCoins:0,totalMazeCoins:0}})");assert.match(run('dialogue[0]'),/You win, but don’t duck ropes/);assert.equal(run('responses[0].label'),'Okay.');run('select();select()');assert.equal(run('screen'),'world');assert.equal(run('coins'),noFine);
+run("close();startBootHillChase();chaseSession.frame.contentWindow={postMessage:()=>{}}");let noFine=run('coins');run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{session:chaseSession.session,type:'sundance-chase-complete',outcome:'escaped',stage:1,mazeCoins:0,totalMazeCoins:0}})");assert.ok(run('chaseSession'));for(const [i,name] of ['Marmot Gulch','Roundup','Stampede','Lower Stampede'].entries())run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{session:chaseSession.session,mazeCoins:0,totalMazeCoins:0,type:'sundance-chase-stage',cleared:"+ (i+1)+",name:"+JSON.stringify(name)+"}})");run("handleChaseMessage({source:chaseSession.frame.contentWindow,origin:'',data:{session:chaseSession.session,type:'sundance-chase-complete',outcome:'escaped',stage:5,mazeCoins:0,totalMazeCoins:0}})");assert.match(run('dialogue[0]'),/Made it through the maze/);assert.equal(run('responses.length'),0);run('select()');assert.equal(run('screen'),'world');assert.equal(run('coins'),noFine);
 console.log('PASS expansion: all seven hubs, four lift rides and reloads, station-specific results/saves, both Mandan hike directions, and Boot Hill return without reward duplication.');
 
 // Check every terminal's bank, exact arrival coordinates, collision, and persisted location with

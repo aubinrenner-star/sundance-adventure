@@ -42,13 +42,13 @@ run('select()');assert.equal(run('screen'),'browseDetail');run('select()');
 assert.match(run('responses[0].label'),/6 coins/);run('select()');assert.equal(run('coins'),0);
 assert.ok(run("inventory().some(it=>it.id==='gift-playing-cards')"));
 assert.equal(status(),undefined);
-run("close();enter('cafe',104,151);aubinTalk()");
+run("close();enter('cafe',104,151);aubinTalk('topics')");
 deny("responses.find(x=>x.label==='Give playing cards').action()");
 assert.equal(status(),undefined);
-run("close();aubinTalk()");choose('Give playing cards');assert.equal(status(),'Active');
+run("close();aubinTalk('topics')");choose('Give playing cards');assert.equal(status(),'Active');
 assert.ok(run("notices.some(n=>n.title==='New Quest: Beat Aubin at Gin Rummy')"));choose('Later');resume();
 assert.equal(status(),'Active');
-run("aubinTalk()");choose('Play Gin Rummy');
+run("aubinTalk('topics')");choose('Play Gin Rummy');
 let frame=frames.at(-1);
 function deliver(frame,data,o=origin){for(const fn of receive)fn({source:frame.contentWindow,origin:o,data})}
 // The child reports only a match win, not a hand. Nonwinning and invalid messages do not advance.
@@ -66,7 +66,7 @@ deliver(frame,{type:'sundance-gin-result',winner:'blake',score:[100,10]},'https:
 assert.equal(status(),'Active');
 // Exit and enter, then attempt old-source result; it must be ignored.
 deliver(frame,{type:'sundance-gin-exit'});assert.equal(status(),'Active');resume();
-run('aubinTalk()');choose('Play Gin Rummy');let oldFrame=frame;frame=frames.at(-1);
+run("aubinTalk('topics')");choose('Play Gin Rummy');let oldFrame=frame;frame=frames.at(-1);
 deliver(oldFrame,{type:'sundance-gin-result',winner:'blake',score:[100,20]});assert.equal(status(),'Active');
 // A real child-engine match finish from a staged legal hand, then bridge result through source+origin checks.
 child=start();child.stage([0,1,2,3,4,5,6,7,8,9],48);child.run('score[0]=99');child.key('a');child.seek('Gin');child.key('a');
@@ -83,6 +83,6 @@ assert.equal(run('coins'),0);assert.ok(run("notices.some(n=>n.title==='Quest Com
 let n=run("notices.filter(n=>n.title==='Quest Completed: Beat Aubin at Gin Rummy').length");
 deliver(frame,data);assert.equal(run("notices.filter(n=>n.title==='Quest Completed: Beat Aubin at Gin Rummy').length"),n);
 deliver(frame,{type:'sundance-gin-exit'});resume();assert.equal(status(),'Completed');assert.equal(run('coins'),0);
-run('aubinTalk()');choose('Play Gin Rummy');assert.equal(run('screen'),'replay');assert.equal(run('replaySession.id'),'gin-rummy');assert.match(run('replaySession.frame.src'),/gin-rummy\/index\.html\?replay=1/);let questBefore=cache.get('sundance-v10-progress');run('handleReplayMessage({source:replaySession.frame.contentWindow,origin:location.origin,data:{type:"sundance-gin-result",won:true}})');assert.equal(cache.get('sundance-v10-progress'),questBefore,'practice cannot award quest again');run('leaveReplay()');
+run("aubinTalk('topics')");choose('Play Gin Rummy');assert.equal(run('screen'),'replay');assert.equal(run('replaySession.id'),'gin-rummy');assert.match(run('replaySession.frame.src'),/gin-rummy\/index\.html\?replay=1/);let questBefore=cache.get('sundance-v10-progress');run('handleReplayMessage({source:replaySession.frame.contentWindow,origin:location.origin,data:{type:"sundance-gin-result",won:true}})');assert.equal(cache.get('sundance-v10-progress'),questBefore,'practice cannot award quest again');run('leaveReplay()');
 assert.equal(status(),'Completed');
 console.log('PASS real gift shelf clickthrough/cancel/6 coin purchase, failed gift rollback, durable legacy friendly quest and rematches, genuine child win result, denied save retry, invalid/foreign/stale rejection, no duplicates or new coins, leave and reload');

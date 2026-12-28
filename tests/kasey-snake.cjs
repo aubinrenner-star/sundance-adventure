@@ -16,5 +16,5 @@ assert.equal(r('state.catches'),4);assert.equal(r('state.snake.length'),5);asser
 r('state.coin={x:0,y:0}');{let t=r('last');for(let i=0;i<200&&r('state.phase')==='play';i++)raf(t+=60)}
 assert.equal(r('state.phase'),'finish');assert.match(el('overlay').innerHTML,/NEW HIGH SCORE/);assert.equal(store.has('ski-utah-demo-record-v1'),false);
 assert.equal(posts.filter(p=>p.m.type==='sundance-ski-utah-score').length,1);assert.equal(posts.at(-1).m.catches,4);
-const key=k=>msg({type:'sundance-rj-key',session:'actual',key:k,down:true});key('a');key('a');assert.equal(posts.filter(p=>p.m.type==='sundance-rj-complete').length,1);assert.equal(posts.at(-1).m.catches,4);assert.equal(posts.at(-1).m.outcome,'rescued');
-console.log('PASS embedded endless Snake: keeps going past four, crash completes, one high score report, validated host key & single result, no standalone record mutation');
+const key=k=>msg({type:'sundance-rj-key',session:'actual',key:k,down:true});key('a');key('a');assert.equal(posts.filter(p=>p.m.type==='sundance-rj-complete').length,1);assert.equal(posts.at(-1).m.catches,4);assert.equal(posts.at(-1).m.outcome,'quit','four catches is below the eight-child goal');
+console.log('PASS embedded endless Snake: keeps going past four, below-goal crash safely exits without rescue, one high score report, validated host key & single result, no standalone record mutation');

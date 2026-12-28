@@ -55,13 +55,13 @@ for(const accept of [false,true]){
  assert.equal(r('downhillSession.id'),id);assert.equal(r('downhillSession.paused'),false);r('detachDownhill()');
 }
 console.log('PASS authenticated gate, visible Brett dialogue, no hub teleport, supervised practice and same-frame resume with mastery');
-// Trick Log is grouped by actual unlock state; left/right moves between visible tabs.
+// Trick log shows one sorted list; all unlearned names and points remain hidden.
 r("downhillProgress.learned=['ollie','tamedog'];downhillProgress.slots=['ollie','tamedog',null,null];openMenu();cursor=mainItems.indexOf('Trick Log');select()");
-assert.equal(r('trickView'),0);assert.equal(r('count()'),2);assert.match(r('trickLogHTML()'),/Learned 2/);assert.match(r('trickLogHTML()'),/Locked 12/);assert.doesNotMatch(r('trickLogHTML()'),/Nose Press/);
-r("change('d')");assert.equal(r('cursor'),1);r("change('r')");assert.equal(r('trickView'),1);assert.equal(r('cursor'),0);assert.equal(r('count()'),12);assert.doesNotMatch(r('trickLogHTML()'),/Tame Dog/);assert.match(r('trickLogHTML()'),/Nose Press/);
-r("change('l')");assert.equal(r('count()'),2);r("back();cursor=mainItems.indexOf('Trick Log');select()");assert.equal(r('trickView'),0);
-r("downhillProgress.learned=[]");assert.equal(r('count()'),0);assert.match(r('trickLogHTML()'),/No tricks learned yet/);
-console.log('PASS Learned/Locked tabs, real D-pad filtering, empty group, correct count, default learned and no mixed rows.');
+assert.equal(r('screen'),'tricks');assert.equal(r('count()'),18);assert.match(r('trickLogHTML()'),/Learned 2/);assert.match(r('trickLogHTML()'),/Locked 16/);assert.ok(r("trickLogHTML().indexOf('Tame Dog')<trickLogHTML().indexOf('Ollie')"));assert.doesNotMatch(r('trickLogHTML()'),/Nose Press|Full Moon|Quadruple Cork/);
+r("change('d')");assert.equal(r('cursor'),1);r("change('d')");assert.match(r('trickLogHTML()'),/Keep exploring to unlock more tricks/);r("change('r')");assert.equal(r('cursor'),2);
+r("back();cursor=mainItems.indexOf('Trick Log');select()");assert.equal(r('cursor'),0);
+r("downhillProgress.learned=[]");assert.equal(r('count()'),18);assert.match(r('trickLogHTML()'),/Learned 0/);assert.doesNotMatch(r('trickLogHTML()'),/Ollie|Tame Dog/);
+console.log('PASS one sorted Trick Log with generic locked placeholders, no secret spoilers, D-pad and fresh default selection.');
 // Explicit advanced legacy Brett phase must not disappear from the active quest list.
 for(const phase of ['celebrate','lessonDone','oweBeer']){
  cache.set('sundance-v10-progress',JSON.stringify({brettQuest:{phase,venue:'bearclaw'}}));

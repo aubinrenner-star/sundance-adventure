@@ -36,7 +36,7 @@ assert.equal(run('mode'),'fork');assert.match(el('ui').innerHTML,/Left branch/);
 assert.ok(el('ui').innerHTML.includes('→'));assert.ok(el('ui').innerHTML.includes('←'));
 run('chooseFork(1)');assert.equal(run('segment.id'),'right');assert.equal(run('run.score'),120);assert.equal(run('run.elapsed'),25);assert.equal(run('run.coins'),1);assert.equal(run('run.y'),0);assert.equal(run('run.routeNames.join(",")'),'Upper,Right branch');
 run('checkTerrain(80,0,80,10);run.y=89;run.speed=32;last=0;loop(50)');
-assert.equal(run('segment.id'),'merge','one way on never stops the ride');assert.equal(run('mode'),'ride');assert.match(run('run.message'),/Lower/);assert.equal(run('run.coins'),2);
+assert.equal(run('mode'),'fork','one way on waits for explicit selection');run('chooseFork(0)');assert.equal(run('segment.id'),'merge');assert.equal(run('mode'),'ride');assert.match(run('run.message'),/Lower/);assert.equal(run('run.coins'),2);
 run('checkTerrain(80,0,80,10);run.y=79;run.speed=32;run.trickScore=300;last=50;loop(100);finish()');
 assert.equal(run('mode'),'finish');assert.equal(run('run.coins'),3);complete=events.filter(e=>e.type==='sundance-run-complete'&&e.runId==='r2');assert.equal(complete.length,1);assert.equal(complete[0].result.sunEligible,true);assert.equal(complete[0].result.stats.visited.join(','),'upper,right,merge');
 setup();t=500;run('maybeFork(90,97,500)');msg({type:'sundance-run-pause',paused:true});assert.equal(run('paused'),true);
@@ -70,8 +70,8 @@ if(fs.existsSync('dist/assets/trail-routes-v35.js')){
     run('index=pickerSlots().indexOf('+JSON.stringify(id)+');commit(500);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())');count++;
    }
    if(run('segment.fork!==null')){
-    const single=run('segment.fork.options.length')===1;run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');assert.equal(run('mode'),single?'ride':'fork');
-    if(!single){run('chooseFork('+branch+')');assert.equal(run('segment.id'),branch===0?'stampede-main':'center-aisle')}
+    const single=run('segment.fork.options.length')===1;run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');assert.equal(run('mode'),'fork');
+    if(single)run('chooseFork(0)');else{run('chooseFork('+branch+')');assert.equal(run('segment.id'),branch===0?'stampede-main':'center-aisle')}
    }else if(run('segment.next!==null'))run('travelTo(segment.next)');else run('run.elapsed=29;finish()');
   }
   assert.equal(count,branch===0?9:8);assert.equal(run('mode'),'finish');assert.ok(run('run.score>=360'));assert.equal(run('run.sunEarned'),1);
@@ -106,8 +106,8 @@ assert.equal(run('trickValue(get("ollie"))'),49);
 assert.equal(run('peakHeight({kind:"jump"},64)'),17);
 run('start();wipeout("tree")');assert.equal(run('run.crash'),880);assert.equal(run('run.penalties'),12);
 run('run.crash=0;checkTerrain(96,80,96,88)');assert.equal(run('run.coins'),1);
-run('run.speed=64;press("down")');assert.ok(run('run.speed')>64);
-run('woozy=true;run.speed=64;press("down")');assert.ok(Math.abs(run('run.speed')-run('boostTarget()'))<.001&&run('run.speed')<73,'Baileys detriment persists with wax');
+run('run.speed=64;press("b")');assert.ok(run('run.speed')>64);
+run('woozy=true;run.speed=64;press("b")');assert.ok(Math.abs(run('run.speed')-run('boostTarget()'))<.001&&run('run.speed')<73,'Baileys detriment persists with wax');
 assert.ok(events.some(e=>e.type==='sundance-run-start'&&e.runId==='gear37'));
 assert.equal(run('ridingStats({}).coinRadius'),8);
 console.log('PASS equipped-only stat effects, wax speed, and Baileys handicap');
@@ -146,7 +146,8 @@ for(let branch=0;branch<2;branch++){
   if(run('segment.fork!==null')){
    const before=run('run.score'),only=run('segment.fork.options.length')===1&&run('segment.fork.options[0].target');
    run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');
-   assert.equal(run('mode'),only?'ride':'fork');
+   assert.equal(run('mode'),'fork');
+   if(only)run('chooseFork(0)');
    if(current==='outlaw-trail'){
     assert.equal(run('segment.id'),'stampede-merge');
    }else if(only)assert.equal(run('segment.id'),only);else{assert.equal(run('forkChoice.options.length'),2);run('chooseFork('+branch+')')}
@@ -207,11 +208,11 @@ console.log('PASS empty/loaded sled mirrored with direction, continuous trailing
 // Last-heart injury reduces regular and boosted downhill speed 10%, not steering.
 injuredRun(1,'last-heart-speed');
 assert.equal(run('injurySpeed()'),.9);
-run('run.speed=60;press("down")');assert.ok(Math.abs(run('boostTarget()')-65.7)<.001);assert.ok(run('run.speed')<=65.7);
+run('run.speed=60;press("b")');assert.ok(Math.abs(run('boostTarget()')-65.7)<.001);assert.ok(run('run.speed')<=65.7);
 run('run.speed=32;run.y=0;last=1000;loop(1050)');assert.ok(Math.abs(run('run.speed')-28.8)<.001);
 run('held.add("right");run.vx=0;last=1050;loop(1100)');assert.equal(run('run.vx'),12.25);
 injuredRun(2,'two-heart-speed');assert.equal(run('injurySpeed()'),1);
-run('run.speed=60;press("down")');assert.equal(run('boostTarget()'),73);assert.ok(run('run.speed')>64&&run('run.speed')<=73);
+run('run.speed=60;press("b")');assert.equal(run('boostTarget()'),73);assert.ok(run('run.speed')>64&&run('run.speed')<=73);
 console.log('PASS last-heart 10% speed handicap, normal steering and 2+ hearts unchanged');
 // Compare actual rounded projected render rectangles across camera positions,
 // not merely the route-space coordinates. No gate covers an authored item.
@@ -246,7 +247,7 @@ for(let branch=0;branch<2;branch++){
    run('run.crash=0;run.speed=48;enterFeature(FEATURES['+i+'],0)');const ok=JSON.parse(run('JSON.stringify(pickerSlots().filter(pickable))')),move=ok[n++%ok.length];
    run('index=pickerSlots().indexOf('+JSON.stringify(move)+');commit(400);landTrick(jump.at+performDuration()*(landingBounds()[0]+landingBounds()[1])/2);updateChoice(jump.at+performDuration())');
   }
-  if(run('segment.fork!==null')){const only=run('segment.fork.options.length')===1&&run('segment.fork.options[0].target');run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');if(only){assert.equal(run('mode'),'ride');assert.equal(run('segment.id'),only);if(seg==='navajo-cat-track')assert.equal(only,'outlaw-upper');if(seg==='outlaw-trail')assert.equal(only,'stampede-merge')}else{assert.equal(run('mode'),'fork');run('chooseFork('+branch+')')}}
+  if(run('segment.fork!==null')){const only=run('segment.fork.options.length')===1&&run('segment.fork.options[0].target');run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');if(only){assert.equal(run('mode'),'fork');run('chooseFork(0)');assert.equal(run('segment.id'),only);if(seg==='navajo-cat-track')assert.equal(only,'outlaw-upper');if(seg==='outlaw-trail')assert.equal(only,'stampede-merge')}else{assert.equal(run('mode'),'fork');run('chooseFork('+branch+')')}}
   else if(run('segment.next!==null'))run('travelTo(segment.next)');
   else run('run.elapsed=58;finish()');
  }
@@ -256,13 +257,13 @@ for(let branch=0;branch<2;branch++){
  console.log('PASS Navajo full branch '+branch+' route '+n+' trick opportunities, fair score '+result.score+', shared coin cap 3');
 }
 navajoRun('navajo-no-repeat','snowboard',{'navajo-cat-track':true});run('start();run.trickScore=500;finish()');assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='navajo-no-repeat').result.sunEligible,false);
-navajoRun('navajo-ski','ski');assert.match(el('ui').innerHTML,/SKI DESCENT/);run('press("a")');assert.equal(run('mode'),'ride');assert.equal(run('sport'),'ski');
-run('run.crash=0;enterFeature(FEATURES[0],0)');assert.equal(run('mode'),'ride');
+navajoRun('navajo-ski','ski');assert.match(el('ui').innerHTML,/TRICK PICKER/);run('press("b")');assert.equal(run('mode'),'ride');assert.equal(run('sport'),'ski');
+run('run.crash=0;enterFeature(FEATURES[0],0)');assert.equal(run('mode'),'air');run('skipFeature()');
 let skiPose; c.SundanceSprites.blake=(_g,key)=>{skiPose=key};run('drawRider("downhill",80,58)');assert.equal(skiPose,'ski-glide');run('drawRider("turn-left",80,58)');assert.equal(skiPose,'ski-turn-left');
 run('run.crash=0;wipeout("rock")');assert.equal(run('health'),4);run('run.crash=0;travelTo("outlaw-upper");travelTo("outlaw-trail");travelTo("stampede-merge");travelTo("stampede-main");travelTo("lower-stampede");travelTo("rays-run");run.elapsed=55;finish()');
 assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='navajo-ski').result.sunEligible,false);
 assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='navajo-ski').result.health,4);
-console.log('PASS Navajo ski-only safe exit (no snowboard trick picker), dynamic ski poses, health/currency compatibility');
+console.log('PASS Navajo ski safe exit (cross-sport trick picker), dynamic ski poses, health/currency compatibility');
 // Overnight regression: side-to-side swept motion must use the nearest
 // point on the whole movement segment, including horizontal movement.
 assert.equal(run('contactAt({x:69,y:0},60,0,70,2,3)'),true);
@@ -289,11 +290,11 @@ console.log('PASS overnight: accurate swept collisions, valid fallback pose keys
 // Exercise the actual RAF-driven physics rather than directly changing route
 // segments: a basic ski descent follows a collision-aware path and confirms
 // junctions via the same public input bridge.
-navajoRun('raf-ski-return','ski');msg({type:'sundance-run-key',key:'a',down:true,runId:'raf-ski-return'});msg({type:'sundance-run-key',key:'a',down:false,runId:'raf-ski-return'});
+navajoRun('raf-ski-return','ski');msg({type:'sundance-run-key',key:'b',down:true,runId:'raf-ski-return'});msg({type:'sundance-run-key',key:'b',down:false,runId:'raf-ski-return'});
 t=1000;run('last=1000');
 for(let frame=0;frame<2600&&run('mode')!=='finish'&&run('mode')!=='rescue';frame++){
  const modeNow=run('mode');
- if(modeNow==='fork'){t+=300;msg({type:'sundance-run-key',key:'left',down:true,runId:'raf-ski-return'});msg({type:'sundance-run-key',key:'left',down:false,runId:'raf-ski-return'});}
+ if(modeNow==='fork'){t+=300;for(const k of JSON.parse(run('JSON.stringify([...forkBlocked])')))msg({type:'sundance-run-key',key:k,down:false,runId:'raf-ski-return'});const key=run('forkArrows(forkChoice.options.length)[0][0]');msg({type:'sundance-run-key',key,down:true,runId:'raf-ski-return'});msg({type:'sundance-run-key',key,down:false,runId:'raf-ski-return'});}
  // An autopilot uses the same held steering state as the D-pad; unlike the
  // other graph tests it never mutates rider coordinates or completes a segment.
  if(run('mode')==='ride')run(`{held.clear();
@@ -394,17 +395,17 @@ console.log('PASS all ten ordinary-run real D-pad/A/B trick landings, graded tim
 
 // Kelsie's Tripod is a grounded advanced trick, not a cliff trick or a free aerial score.
 assert.equal(run('get("tripod").points'),75);assert.match(run('get("tripod").desc'),/Handplant/);assert.equal(run('get("tripod").type'),'PRESS');
-for(const kind of ['jump','bump','cliff','rail','box'])assert.equal(run('canUseMove("tripod",{kind:'+JSON.stringify(kind)+'})'),['jump','bump'].includes(kind));
-assert.equal(run('canUseMove("tripod",{kind:"jump",art:"snow-stump"})'),false);
+run("state.learned.push('tripod')");for(const kind of ['jump','bump','cliff','rail','box'])assert.equal(run('canUseMove("tripod",{kind:'+JSON.stringify(kind)+'})'),true);
+assert.equal(run('canUseMove("tripod",{kind:"jump",art:"snow-stump"})'),true);
 landingSetup('tripod');padTap('a');assert.equal(run('jump.clean'),false);landingClock(.79);padTap('b');landingClock(1);assert.equal(run('run.peakAir'),0);assert.equal(run('run.trickScore'),75);assert.equal(run('state.landings.tripod'),1);
 landingSetup('tripod');padTap('b');assert.equal(run('run.attempts'),0);assert.equal(run('health'),5);assert.equal(run('run.trickScore'),0);
 landingSetup('tripod');padTap('a');landingClock(1);assert.equal(run('health'),4);assert.equal(run('state.landings.tripod'),0);
 run('state=cleanProgress({version:8,learned:["ollie","nollie","nosepress","tailpress","tripod"],slots:["ollie","nollie","nosepress","tailpress"]});mode="set";index=0;openLibrary();libraryIndex=MOVES.findIndex(m=>m.id==="tripod")');assert.equal(run('equip()'),true);assert.equal(run('state.slots.length'),4);assert.equal(run('state.learned.length'),5);assert.ok(run('state.slots.includes("tripod")'));
 console.log('PASS Tripod grounded 75 points, ordinary snow only, learned-library swap, timed B, optional skip and missed recovery penalty');
 
-for(const kind of ['jump','bump','cliff','rail','box'])assert.equal(run('canUseMove(\"spin2160\",{kind:'+JSON.stringify(kind)+'})'),false);for(const kind of ['jump','bump','cliff','rail','box'])assert.equal(run('canUseMove(\"back360\",{kind:'+JSON.stringify(kind)+'})'),['jump','cliff'].includes(kind));console.log('PASS 2160 unavailable on ordinary features; 360 on jumps and cliff launches only.');
+run("state.learned.push('spin2160','back360')");for(const kind of ['jump','bump','cliff','rail','box'])for(const id of ['spin2160','back360'])assert.equal(run('canUseMove('+JSON.stringify(id)+',{kind:'+JSON.stringify(kind)+'})'),true);assert.equal(run('canUseMove("spin2160",null)'),false);assert.equal(run('canUseMove("fullmoon",{kind:"jump"})'),false);console.log('PASS learned 2160 and 360 on all actual features; no unlearned or flat-snow trick.');
 // A skier with purchased poles starts faster; snowboards are unaffected.
-navajoRun('navajo-poles','ski');run("eq.ski_poles=true;press('a')");assert.equal(run('run.speed'),28);assert.equal(run('run.topSpeed'),28);
+navajoRun('navajo-poles','ski');run("eq.ski_poles=true;press('b')");assert.equal(run('run.speed'),28);assert.equal(run('run.topSpeed'),28);
 run("run.crash=0;health=5;run.penalties=0;wipeout('mogul')");assert.equal(run('run.penalties'),4);assert.equal(run('run.crash'),390);assert.equal(run('health'),4);
 navajoRun('navajo-board-poles','snowboard');run("eq.ski_poles=true;start()");assert.equal(run('run.speed'),22);
 console.log('PASS ski poles initial speed, ski mogul recovery, snowboard isolation');

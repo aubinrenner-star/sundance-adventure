@@ -29,14 +29,17 @@ function moonLayers(view,eq){
  if(!rear)out.push({path:'moon/profile-base.png',id:null});
  for(const slot of moonOrder){
   if(slot==='body'){if(rear)out.push({path:'../outfits/downhill/default-body.png',id:null});continue}
-  let selected=chosen(slot,eq);
+  // The default pants atlas is also the source for the existing bare/shorts layer.
+  // A real equipment snapshot without outer pants must not silently re-equip it.
+  const bare=slot==='pants'&&eq!=null&&Object.keys(eq).length>0&&!options.pants.some(id=>eq[id]);
+  let selected=bare?defs.pants:chosen(slot,eq);
   if(slot==='bindings'&&eq?.jib_saw)selected='snowboard_bindings';
   if(!selected)continue;
   const branded=slot==='board'&&selected.startsWith('board_');
   if(slot==='board'&&selected==='jib_saw'){out.push({path:'moon/'+view+'-layer-jib_saw.png',id:null});continue}
   const id=branded?'all_mountain_snowboard':selected;
   const file=rear?(slot==='bindings'?'moon/rear-layer-'+id+'.png':'../outfits/downhill/'+(id===defs[slot]?'default-'+slot:'option-'+(moonAlias[id]||id.replace(/_/g,'-')))+'.png'):'moon/profile-layer-'+id+'.png';
-  out.push({path:file,id,slot,look:branded?selected:design(id,eq)});
+  out.push({path:file,id,slot,bare,look:branded?selected:design(id,eq)});
  }
  return out
 }
@@ -57,19 +60,42 @@ function moonFold(g,im,pantsArt){
  for(let n=0;n<d.data.length;n+=4)if(d.data[n+3]){const col=d.data[n]>80?light:dark;d.data[n]=col[0];d.data[n+1]=col[1];d.data[n+2]=col[2]}
  q.putImageData(d,0,0);g.drawImage(c,0,0)
 }
+// Use the already approved navy/berry clothing palettes on the original
+// reveal mask. No new body pixels or silhouette are drawn. The fold remains outer fabric.
+function moonUnderwear(g,mask,eq){
+ const id=root.SundanceBare?.underwear(eq);
+ if(!id){g.drawImage(mask,0,0);return}
+ const pal=root.SundanceBare.shorts(id),c=canvas();c.width=mask.naturalWidth;c.height=mask.naturalHeight;
+ const q=c.getContext('2d');q.drawImage(mask,0,0);const d=q.getImageData(0,0,c.width,c.height);
+ for(let i=0;i<d.data.length;i+=4)if(d.data[i+3]){
+  const col=pal[d.data[i]<210?0:d.data[i]<237?1:2];
+  d.data[i]=col[0];d.data[i+1]=col[1];d.data[i+2]=col[2]
+ }
+ q.putImageData(d,0,0);g.drawImage(c,0,0)
+}
 function drawMoon(ctx,actor,t,x,y,w,eq,view){
  const phase=t>=.40&&t<=.60?'full':t>=.29&&t<=.71?'peek':'covered';
  if(actor==='aubin'){const im=phase==='covered'?neutral:get('moon/aubin-goofy-'+phase+'.png');if(!ready(im))return false;const width=w*.9,scale=width/112;ctx.imageSmoothingEnabled=false;ctx.drawImage(im,Math.round(x-width/2),Math.round(y+w*.35-110*scale),Math.round(width),Math.round(120*scale));return true}
  const rear=view==='rear',paths=needed(actor,moonId,view,eq);if(!paths.map(get).every(ready))return false;
+ if((eq?.['gift-panties']||eq?.['gift-boxers'])&&!root.SundanceBare)return false;
  const key=['moon-regular',actor,phase,view,...paths,JSON.stringify(eq||{}),root.SundanceRentals?.lookKey?.()||''].join('|');let c=frames.get(key);
  if(!c){c=canvas();c.width=rear?112:80;c.height=rear?120:80;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
-  let pantsArt=null;for(const l of moonLayers(view,eq)){const im=get(l.path),shown=l.look&&root.SundanceRentals?.DESIGNS?.[l.look]?root.SundanceRentals.recolor(l.look,im):im;g.drawImage(shown,0,0);if(l.slot==='pants')pantsArt=shown}
+  let pantsArt=null,jacketArt=null;
+  for(const l of moonLayers(view,eq)){
+   const im=get(l.path),shown=l.bare?root.SundanceBare?.layer(im,'pants',jacketArt,canvas,eq):l.look&&root.SundanceRentals?.DESIGNS?.[l.look]?root.SundanceRentals.recolor(l.look,im):im;
+   if(!shown)return false;
+   g.drawImage(shown,0,0);
+   if(l.slot==='jacket')jacketArt=im;
+   if(l.slot==='pants'&&!l.bare)pantsArt=shown
+  }
   if(phase!=='covered'){
    // Rotate only the isolated distal forearm toward the waistband; actual
    // composed cloth/glove pixels and the shoulder remain registered.
    const [bx,by,bw,bh,px,py]=rear?[69,46,13,19,69,48]:[51,36,10,10,51,36],arm=canvas();arm.width=bw;arm.height=bh;
    const a=arm.getContext('2d');a.imageSmoothingEnabled=false;a.drawImage(c,bx,by,bw,bh,0,0,bw,bh);g.clearRect(bx,by,bw,bh);g.save();g.translate(px,py);g.rotate((phase==='full'?45:35)*Math.PI/180);g.drawImage(arm,bx-px,by-py);g.restore();
-   g.drawImage(get('moon/blake-'+view+'-'+phase+'-skin.png'),0,0);moonFold(g,get('moon/blake-'+view+'-'+phase+'-fold.png'),pantsArt)
+   // With no outer pants, retain the equipped shorts throughout the gesture.
+   // There is nothing to fold, and no additional exposure is introduced.
+   if(pantsArt){moonUnderwear(g,get('moon/blake-'+view+'-'+phase+'-skin.png'),eq);moonFold(g,get('moon/blake-'+view+'-'+phase+'-fold.png'),pantsArt)}
   }
   if(frames.size>=192)frames.clear();frames.set(key,c);
  }

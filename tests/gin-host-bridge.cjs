@@ -23,6 +23,7 @@ function deny(action){
 }
 function choose(label){
  let i=run('responses.findIndex(x=>x.label==='+JSON.stringify(label)+')');
+ if(i<0&&run("dialogue.topicHubView==='root'")){let t=run("responses.findIndex(x=>x.label==='Talk')");assert.ok(t>=0);run('cursor='+t+';select()');assert.equal(run('dialogue.topicHubView'),'topics');i=run('responses.findIndex(x=>x.label==='+JSON.stringify(label)+')')}
  assert.ok(i>=0,label+' should be present');run('cursor='+i+';select()')
 }
 run("gotReady=true;saveFlag('sundance-v10-ready');equipped.jacket=true;equipped.blackpants=true;saveGear();coins=6;bookState=2;foundItems.aubinBeerMoney=true;saveProgress();enter('giftInterior',205,160);close()");
@@ -35,7 +36,7 @@ run("openGiftBrowse('gifts');cursor=browseList().findIndex(it=>it.id==='gift-pla
 resume();assert.ok(run("coins===0 && purchased['gift-playing-cards'] && foundItems['aubin-id']"));
 console.log('PASS early ID before quest, denied pickup and retry, unique inventory, exact six-coin purchase and reload');
 run("kidsCheck=2;rjState=2;rjDeparted=true;ollieWormStage=4;foundItems.ollieShadowStage=4;foundItems.kidsSentOff=true;foundItems.ollieSentOff=true;enter('cafe',104,151);select()");
-assert.equal(run('responses[0].label'),'Return her ID');
+choose('Talk');assert.equal(run('responses[0].label'),'Return her ID');
 run('select();select();select()');deny('select()');assert.ok(run("foundItems['aubin-id'] && !foundItems.aubinIdReturned"));
 run('close();select()');choose('Return her ID');choose('Here you go!');run('select();select()');
 assert.ok(run("!foundItems['aubin-id'] && foundItems.aubinIdReturned && foundItems.aubinIdQuest"));
@@ -46,7 +47,7 @@ console.log('PASS failed ID return and the Creekside invitation');
 // End the optional outing through the existing dismissal action before the
 // separate café card-game bridge test.
 resume();assert.ok(run("crewIds().includes('aubin')"));assert.ok(run("crewLeave('aubin')"));run("close();enter('cafe',104,151);select()");
-assert.equal(run('nearest()?.type'),'aubin');assert.ok(run("responses.some(q=>q.label==='Give playing cards')"));
+assert.equal(run('nearest()?.type'),'aubin');choose('Talk');assert.ok(run("responses.some(q=>q.label==='Give playing cards')"));
 run("cursor=responses.findIndex(q=>q.label==='Give playing cards')");
 deny('select()');assert.ok(run("purchased['gift-playing-cards'] && !foundItems.aubinCardsGift"));
 resume();run('select()');choose('Give playing cards');choose('Later');

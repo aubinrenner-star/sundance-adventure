@@ -40,7 +40,7 @@ assert.strictEqual(q().kids,'found');assert(d.paused);c.cancel();assert.strictEq
 // Leaving Snake keeps the students waiting; winning starts the escort, not before.
 c.r={run:d};run("kaseyFinishSnake(r,'quit')");finish();assert.strictEqual(q().kids,'found');assert.strictEqual(d.paused,false);
 assert.strictEqual(run('kaseyFollowers().length'),0);
-run("kaseyFinishSnake(r,'rescued')");assert.strictEqual(q().kids,'escort');assert.strictEqual(sent.at(-1).type,'sundance-kasey-joined');
+run("kaseyFinishSnake(r,'rescued')");finish();assert.strictEqual(q().kids,'found','no escort on unproved goal');c.r.snakeBest=8;run("kaseyFinishSnake(r,'rescued')");assert.strictEqual(q().kids,'escort');assert.strictEqual(sent.at(-1).type,'sundance-kasey-joined');
 assert.strictEqual(run('kaseyRunState()'),'follow');
 
 // Exactly four followers, in a line, surviving a save and reload.

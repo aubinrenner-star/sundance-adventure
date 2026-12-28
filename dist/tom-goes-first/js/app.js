@@ -34,6 +34,8 @@
     assets[n] = i;
   }
   const renderer = T.createRenderer(g, assets);
+  // Standalone original demo retains its gag; embedded/replay uses the host's actual gear state.
+  renderer.k2BreakEligible = !embedded && !/[?&]replay=1(?:&|$)/.test(location.search);
 
   // The main game can hand in Blake wearing the current outfit (URL, image or canvas).
   function setRider(source) {
@@ -75,6 +77,8 @@
   let session, run, mode, practice = false, levelIndex = 0, line = '', lineT = 0, acc = 0, last = 0, markup = '';
   // A scripted memory, not a real collision. No simulation, inventory or reward changes.
   let swapSeen = false, swapTime = 0, resumeMode = 'play';
+  // Half-speed playback for the two animated beats only; race physics, input and loading are unchanged.
+  const SWAP_PLAYBACK_RATE = 0.5;
   const isSwap = (m) => ['swap-load', 'swap-crash', 'swap-dialog', 'swap-boards'].includes(m);
 
   function emitResult(result) {
@@ -118,7 +122,8 @@
       at = (at + (k === 'up' ? buttons.length - 1 : 1)) % buttons.length;
       buttons[at].classList.add('selected');
     } else if (k === 'a') act(buttons[at].dataset.cmd);
-    else if (k === 'b' && embedded && mode === 'title') act('quit');
+    else if (k === 'b' && mode === 'exit-confirm') act('stay');
+    else if (k === 'b' && embedded && mode === 'title') { if(session.level>0&&!session.done)setMode('exit-confirm');else act('quit'); }
   }
 
   // ---- flow ----
@@ -144,6 +149,7 @@
     else if (cmd === 'retry') load(levelIndex);
     else if (cmd === 'next') load(session.level);
     else if (cmd === 'title') { practice = false; setMode('title'); }
+    else if (cmd === 'stay' && mode === 'exit-confirm') setMode('title');
     else if (cmd === 'quit') { if(leaveReplayGame()){if(mode==='swap-dialog')window.SundanceAudio?.stopMurmur?.();return;} session.quit(); setMode('closed'); if (embedded) hostDone('quit'); }
     else if (cmd === 'again') { if (embedded && session.done && session.result.success) hostDone('rescued'); else newSession(); }
   }
@@ -169,6 +175,9 @@
     let hint = 'D-pad chooses · A confirms';
     if (mode === 'title') {
       panel('TOM GOES FIRST', ['He picks the line. You follow.'], [['story', session.level ? 'Continue: level ' + (session.level + 1) : 'Start'], ['practice', 'Practice a level'], ['quit', embedded ? 'Back to Sundance' : 'Quit']]);
+    } else if (mode === 'exit-confirm') {
+      panel('ARE YOU SURE?', ['Run progress will be lost.'], [['stay', 'Keep playing'], ['quit', 'Leave game']]);
+      hint = '↑ ↓ Choose · A Confirm · B Stay';
     } else if (mode === 'practice') {
       panel('PRACTICE', ['Just for fun. No reward.'], T.LEVELS.map((l, i) => ['p' + i, 'Level ' + (i + 1)]).concat([['title', 'Back']]), 'tight');
     } else if (mode === 'intro') {
@@ -245,13 +254,13 @@
       return;
     }
     if (mode === 'swap-crash') {
-      const before = swapTime; swapTime += dt;
+      const before = swapTime; swapTime += dt * SWAP_PLAYBACK_RATE;
       if (before < 0.31 && swapTime >= 0.31) sfx('land');
       if (swapTime >= 0.95) setMode('swap-dialog');
       return;
     }
     if (mode === 'swap-boards') {
-      swapTime += dt;
+      swapTime += dt * SWAP_PLAYBACK_RATE;
       if (swapTime >= 1.7) setMode('play');
       return;
     }
@@ -291,14 +300,14 @@
     quit: () => act('quit'),
     result: () => session.result,
     setRider,
-    debug: { act, tick, state: () => ({ mode, practice, levelIndex, swapSeen, swapTime, held: [...sources.values()], ...run.state }), run: () => run },
+    debug: { act, tick, state: () => ({ mode, practice, levelIndex, swapSeen, swapTime, k2BreakEligible:renderer.k2BreakEligible, held: [...sources.values()], ...run.state }), run: () => run },
   };
   newSession();
   if (embedded) {
     window.addEventListener('message', (e) => {
       const m = e.data;
       if (e.source !== window.parent || e.origin !== location.origin || !m || typeof m !== 'object') return;
-      if (m.type === 'sundance-rj-init' && !hostSession && typeof m.session === 'string') { hostSession = m.session; if(m.rider)setRider(m.rider); return; }
+      if (m.type === 'sundance-rj-init' && !hostSession && typeof m.session === 'string') { hostSession = m.session; renderer.k2BreakEligible = m.k2BreakEligible === true; if(m.rider)setRider(m.rider); return; }
       if (!hostSession || m.session !== hostSession) return;
       if (m.type === 'sundance-rj-key') {
         if (m.down) press('host:' + m.key, m.key); else release('host:' + m.key);

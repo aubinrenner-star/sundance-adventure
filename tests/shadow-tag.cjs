@@ -24,7 +24,12 @@ const assert=require('node:assert/strict'),fs=require('fs'),path=require('path')
  assert.equal(r('CFG.rounds'),1);assert.equal(r('mode'),'card');r("press('a');step(1/60);draw()");fs.writeFileSync('/tmp/shadow-tag-riders227.png',canvas.toBuffer('image/png'));
  for(let i=0;i<2200&&r("mode==='play'");i++){r("keys={left:Math.sin(t*1.4)>0,right:Math.sin(t*1.4)<0};if(Math.floor(t*60)%60===0)wantJump=true;step(1/60)");if(i%120===0)r('draw()')}
  assert.equal(r('mode'),'end');r("press('a');draw()");assert.equal(events.length,1);r("press('a')");assert.equal(events.length,2);assert.equal(events[1].session,'one');assert.ok(['win','loss'].includes(events[1].status));assert.equal(events[1].rounds,1);r("report('win')");assert.equal(events.length,2);
- r("start();press('a');press('start');press('b')");assert.equal(events.at(-1).status,'quit');assert.equal(events.length,3);
+ r("start();press('a');press('b');step(1/60)");assert.ok(r('me.air>0'),'B still jumps live');
+ r("press('start')");const pausedState=r('JSON.stringify([time,round,wins,me,ol,things,dist,t])');
+ r("press('b');draw()");assert.equal(r('mode'),'exit-confirm');assert.equal(events.length,2);
+ r("for(let i=0;i<120;i++)step(1/60);press('b')");assert.equal(r('mode'),'pause');assert.equal(r('JSON.stringify([time,round,wins,me,ol,things,dist,t])'),pausedState);
+ r("press('b');press('a')");assert.equal(r('mode'),'pause','default A stays');
+ r("press('b');press('down');press('a');press('b')");assert.equal(events.at(-1).status,'quit');assert.equal(events.length,3);
  fs.writeFileSync('/tmp/shadow-tag-render.png',canvas.toBuffer('image/png'));
  console.log('PASS actual supplied Shadow Tag physics 35-second round, native canvas, outfit crop, authenticated one-round host, win/loss and quit results.');
 })().catch(e=>{console.error(e);process.exitCode=1});

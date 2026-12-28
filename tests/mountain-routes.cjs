@@ -63,10 +63,10 @@ for(const [key,route] of Object.entries(defs)){
    if(i===path.length-1){run('run.elapsed=26;finish();finish()');break;}
    if(run('!!segment.physicalFork')){
     run('run.x=center(segment.physicalFork.at)'+(path[i+1]===run('segment.physicalFork.left')?'-12':'+12')+';maybeFork(segment.physicalFork.at-1,segment.physicalFork.at+1,1000)');
-    assert.equal(run('mode'),'ride');
+    assert.equal(run('mode'),'fork');run('chooseFork(forkChoice.options.findIndex(o=>o.target==='+JSON.stringify(path[i+1])+'))');
    }else if(run('!!segment.fork')){
     const only=run('segment.fork.options.length')===1;run('maybeFork(segment.fork.at-1,segment.fork.at+1,1000)');
-    if(only){assert.equal(run('segment.id'),path[i+1],'one way on rides straight through');continue}
+    if(only){assert.equal(run('mode'),'fork');run('chooseFork(0)');assert.equal(run('segment.id'),path[i+1],'single continuation waits for choice');continue}
     assert.equal(run('mode'),'fork');
     const opts=path[i]&&route.segments.find(s=>s.id===path[i]).fork?.options;
     if(opts){assert.deepEqual(JSON.parse(run('JSON.stringify(forkChoice.options)')),[...opts].sort((a,b)=>['left','straight','right'].indexOf(a.direction)-['left','straight','right'].indexOf(b.direction)));for(const o of opts){assert.ok(el('ui').innerHTML.includes(o.label.replace(/&/g,'&amp;')),'missing displayed option '+o.label);assert.ok(o.hike?el('ui').innerHTML.includes('aria-label="Hike"'):el('ui').innerHTML.includes('difficulty-'+o.difficulty+'.png'),'missing difficulty '+o.label)}}
@@ -82,14 +82,14 @@ for(const [key,route] of Object.entries(defs)){
 // Score bank uses one named award, even if route variant starts somewhere new.
 setup(defs['navajo-green'],'sun-lock');run('state.sunAwards["navajo-cat-track"]=true;run.trickScore=500;finish()');
 assert.equal(events.find(e=>e.type==='sundance-run-complete'&&e.runId==='sun-lock').result.sunEligible,false);
-// Normal Boot Hill route still works; offer replay only once when riding.
-setup(defs['boot-hill'],'boot-offer');run('loop(1000);loop(1050);loop(1100)');
-assert.equal(events.filter(e=>e.type==='sundance-boot-hill-encounter'&&e.runId==='boot-offer').length,1);
+// Boot Hill and all other non-Marmot routes do not trigger. Marmot triggers once for each sport and each new ride.
+for(const [key,expected] of [['boot-hill',0],['mandan',0],['roundup',0],['marmot-gulch',1]]){setup(defs[key],key+'-encounter');run('loop(1000);loop(1050);loop(1100)');assert.equal(events.filter(e=>e.type==='sundance-marmot-encounter'&&e.runId===key+'-encounter').length,expected)}
+for(const sport of ['ski','snowboard']){setup(defs['marmot-gulch'],sport+'-marmot');run('sport='+JSON.stringify(sport)+';loop(1200);loop(1250);loop(1300)');assert.equal(events.filter(e=>e.type==='sundance-marmot-encounter'&&e.runId===sport+'-marmot'&&e.segmentId==='marmot-gulch').length,1)}
 // Pipeline bank trick opportunity leaves its center untriggered.
 setup(defs['bishops-bowl'],'pipe');run('travelTo("pipeline-upper")');
 assert.equal(run('segment.halfpipe'),true);const fy=run('FEATURES[0].y');
 assert.equal(run('run.x=center('+fy+');checkFeature('+(fy-6)+','+(fy-4)+',1000)'),false);
-console.log('PASS '+tested+' complete expanded route paths, attainable goals, 3-coin cap, no duplicate payout, physical Bear Claw fork, normal Boot Hill offer, Pipeline center bypass');
+console.log('PASS '+tested+' complete expanded route paths, attainable goals, 3-coin cap, no duplicate payout, physical Bear Claw fork, Marmot-only surprise event, Pipeline center bypass');
 // Actual RAF-driven descent through the published child engine and controls,
 // no direct segment transitions; steer around hazards and confirm route forks.
 for(const key of ['diamondback','bear-claw','bishops-bowl','grizzly-ridge','mandan']){
@@ -99,11 +99,11 @@ for(const key of ['diamondback','bear-claw','bishops-bowl','grizzly-ridge','mand
  msg({type:'sundance-run-key',key:'b',down:true,runId:id});msg({type:'sundance-run-key',key:'b',down:false,runId:id});
  t=1000;run('last=1000');
  for(let frame=0;frame<5000&&!['finish','rescue'].includes(run('mode'));frame++){
-  if(run('mode')==='fork'){t+=300;msg({type:'sundance-run-key',key:'left',down:true,runId:id});msg({type:'sundance-run-key',key:'left',down:false,runId:id});}
+  if(run('mode')==='fork'){t+=300;for(const k of JSON.parse(run('JSON.stringify([...forkBlocked])')))msg({type:'sundance-run-key',key:k,down:false,runId:id});const key=run('forkArrows(forkChoice.options.length)[0][0]');msg({type:'sundance-run-key',key,down:true,runId:id});msg({type:'sundance-run-key',key,down:false,runId:id});}
   if(run('mode')==='ride')run(`{held.clear();let desired=center(run.y+20),h=HAZARDS.find(v=>v.y-run.y>=-8&&v.y-run.y<45);
    if(h)desired=h.x<80?110:40;
    if(segment.physicalFork&&segment.physicalFork.at-run.y<40)desired=center(segment.physicalFork.at)-10;
-   if(trailPace()<1)held.add('down');let delta=desired-run.x,stopDistance=Math.abs(run.vx)**2/700;
+   if(trailPace()<1)held.add('b');let delta=desired-run.x,stopDistance=Math.abs(run.vx)**2/700;
    if(Math.abs(delta)>Math.max(2,stopDistance))held.add(delta>0?'right':'left');}`);
   t+=50;run('loop('+t+')');
  }

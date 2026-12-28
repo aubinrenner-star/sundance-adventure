@@ -36,12 +36,12 @@ const parent={postMessage:m=>downEvents.push(m)};
 const c=vm.createContext({document:{getElementById:el,querySelectorAll:()=>[],querySelector:()=>null},SundanceSprites:{blake(){}},Image:class{},parent,window:{},location:{origin},addEventListener:(k,h)=>listener[k]=h,requestAnimationFrame(){},performance:{now:()=>time},console});
 vm.runInContext(vmSource,c);const d=s=>vm.runInContext(s,c),send=m=>listener.message({source:parent,origin,data:m});
 const make=(grade,single=false)=>({id:'risk-route',name:'risk route',difficulty:'blue',segments:[{id:'start',name:'start',length:100,difficulty:'blue',fork:{at:90,confirm:single,options:[{label:'Hard run',difficulty:grade,target:'hard',direction:'right'},...(!single?[{label:'Easy run',difficulty:'blue',target:'easy',direction:'left'}]:[])],defaultTarget:'hard'}},{id:'hard',name:'Hard run',difficulty:grade,length:100},{id:'easy',name:'Easy run',difficulty:'blue',length:100}]});
-function fork(grade,hp,single=false){d('initialized=false;exitSent=false;paused=false;run=null;mode="set"');time=1000;downEvents.length=0;send({type:'sundance-run-init',runId:'risk',route:make(grade,single),health:hp});d('start();maybeFork(88,93,1000)');assert.equal(d('mode'),single?'ride':'fork');}
+function fork(grade,hp,single=false){d('initialized=false;exitSent=false;paused=false;run=null;mode="set"');time=1000;downEvents.length=0;send({type:'sundance-run-init',runId:'risk',route:make(grade,single),health:hp});d('start();maybeFork(88,93,1000)');assert.equal(d('mode'),'fork');}
 function tap(key){send({type:'sundance-run-key',runId:'risk',key,down:true});send({type:'sundance-run-key',runId:'risk',key,down:false})}
 for(const grade of ['black','double-black'])for(const hp of [1,2,3]){
  fork(grade,hp);time+=300;tap('a');assert.equal(d('mode'),'fork');tap('right');assert.equal(d('paused'),false);assert.equal(d('segment.id'),'hard');assert.equal(downEvents.filter(e=>e.type==='sundance-trail-risk').length,0);
 }
 fork('black',2);time=90000;d('loop(90000)');assert.equal(d('mode'),'fork','never chooses for him');assert.equal(d('segment.id'),'start');
-fork('double-black',1,true);assert.equal(d('paused'),false);assert.equal(d('health'),1);assert.equal(d('segment.id'),'hard');
+fork('double-black',1,true);time+=300;tap('down');assert.equal(d('mode'),'fork');tap('a');assert.equal(d('paused'),false);assert.equal(d('health'),1);assert.equal(d('segment.id'),'hard');
 fork('black',2);time+=300;tap('left');assert.equal(d('segment.id'),'easy');
-console.log('PASS real D-pad forks at 1/2/3 hearts, no timeout, no A/B selection; a single way on rides straight through');
+console.log('PASS real D-pad forks at 1/2/3 hearts, no timeout, no A/B selection; a single way on waits for A');

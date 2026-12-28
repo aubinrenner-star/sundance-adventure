@@ -7,7 +7,7 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
 
 
 
-let p=boot(),r=p.run;const names=['Boot Hill','Roundup','Stampede','Lower Stampede','Ray’s Run'];
+let p=boot(),r=p.run;const names=['Marmot Gulch','Roundup','Stampede','Lower Stampede','Ray’s Run'];
 r("gotReady=true;saveFlag('sundance-v10-ready');coins=20;saveProgress();enter('schoolApproach',344,105)");
 function start(){r('close();startBootHillChase()');return {frame:frames.at(-1),session:r('chaseSession.session')}}
 function msg(q,m,origin){p.msg('handleChaseMessage',q.frame,{session:q.session,...m},origin)}

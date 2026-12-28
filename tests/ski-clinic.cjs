@@ -14,17 +14,17 @@ for(const [skis,boots,ok] of [[false,false,false],[true,false,false],[false,true
  const said=[],c=vm.createContext({hasSkis:()=>skis,hasSkiBoots:()=>boots,say:x=>said.push(x),dialogueText:k=>k});
  vm.runInContext(gear,c);assert.equal(vm.runInContext('jerryGear()',c),ok);assert.equal(said.length,ok?0:1);
 }
-// Downhill keeps learned ski tricks and their landings, and never puts them in board slots.
+// Downhill keeps learned ski tricks and their landings, and assigns them to common slots.
 const down=read('downhill/game.js'),clean=down.slice(down.indexOf('const defaultProgress='),down.indexOf('let state=cleanProgress()'));
 const c=vm.createContext({SundanceSkiTricks:T,Image:class{},MOVES:[{id:'ollie'},{id:'indy'}]});vm.runInContext(clean,c);
 const p=vm.runInContext("cleanProgress({version:8,learned:['spreadeagle','ollie','ski360'],slots:['ollie',null,null,null],landings:{spreadeagle:3}})",c);
-assert.equal(JSON.stringify(p.slots),'["ollie",null,null,null]');assert.deepEqual([...p.learned],['spreadeagle','ollie','ski360']);assert.equal(p.landings.spreadeagle,3);
+assert.equal(JSON.stringify(p.slots),'["ollie","spreadeagle","ski360",null]');assert.deepEqual([...p.learned],['spreadeagle','ollie','ski360']);assert.equal(p.landings.spreadeagle,3);
 // Park: a skier picks, jumps and lands each ski trick.
 globalThis.SundanceSkiTricks=T;
 const Park=require('../dist/terrain-park/park-engine.js');
 assert.deepEqual(Park.SKI.map(t=>t.id),ids);
 const s=Park.create(1,[]);s.ski=true;s.available=Park.SKI.slice();Park.prepare(s);assert.deepEqual(s.slots,[...ids,null],'fixed arrows, ↓ empty');
-Park.openLibrary(s);assert.equal(s.mode,'prepare','board library stays closed on skis');Park.start(s);assert.ok(s.run);
+Park.openLibrary(s);assert.equal(s.mode,'library','common library opens on skis');Park.press(s,'b');Park.start(s);assert.ok(s.run);
 // Pipeline: same three tricks are valid and score.
 const Pipe=require('../dist/pipeline/engine.js');
 assert.deepEqual(Pipe.SKI.map(t=>t.id),ids);

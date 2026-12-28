@@ -47,18 +47,18 @@ for(const id of ids){
  r("handleDownhillMessage({source:downhillSession.frame.contentWindow,origin:location.origin,data:"+message+"})");
  assert.equal(r("downhillProgress.learned.includes("+JSON.stringify(id)+")"),true,id);
  assert.equal(r("clinicLandings["+JSON.stringify(id)+"]"),2);assert.equal(r("downhillSession.paid"),true);
- assert.equal(r("JSON.stringify(downhillProgress.slots)"),'["ollie",null,null,null]');
+ assert.deepEqual(JSON.parse(r("JSON.stringify(downhillProgress.slots)")),['ollie',...ids.slice(0,ids.indexOf(id)+1),...Array(3-ids.indexOf(id)-1).fill(null)]);
  r("handleDownhillMessage({source:downhillSession.frame.contentWindow,origin:location.origin,data:"+message+"});leaveDownhill();close()");
  assert.equal(r("area"),'rentals');assert.equal(r("coins"),20);assert.equal(r("health"),5);
 }
 r("saveProgress()");const q=boot().run;for(const id of ids)assert.equal(q("downhillProgress.learned.includes("+JSON.stringify(id)+")"),true);
-assert.equal(q("JSON.stringify(downhillProgress.slots)"),'["ollie",null,null,null]');
+assert.deepEqual(JSON.parse(q("JSON.stringify(downhillProgress.slots)")),['ollie',...ids]);
 r("close();enter('raySummit',210,117);launchDownhill('','maverick',null,true)");
 assert.ok(r("downhillSession"));r("downhillSession.ready=true;downhillSession.started=true;downhillSession.frame.contentWindow={postMessage:()=>{}}");
 assert.equal(r("offerMaverickPark(downhillSession,{gate:true,segmentId:'maverick-upper'})"),true);
 assert.ok(r("parkSession&&parkSession.sport==='ski'&&!parkSession.practice"));
 r("finishTerrainPark('leave')");assert.ok(r("downhillSession&&!downhillSession.paused"));
-console.log('PASS three actual Jerry clinic child victories and host rewards, ski gear gate, exact three learned, board slots, saves, no health/coin change, skier park entry and return');
+console.log('PASS three actual Jerry clinic child victories and host rewards, ski gear gate, exact three learned, common slots, saves, no health/coin change, skier park entry and return');
 // Play each ski trick on a real park approach and a real Pipeline wall.
 globalThis.SundanceSkiTricks=T;
 const P=require('../dist/terrain-park/park-engine.js'),Pipe=require('../dist/pipeline/engine.js');

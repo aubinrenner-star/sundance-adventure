@@ -8,6 +8,6 @@ for(let level=0;level<3;level++){let first=0,moves=0;for(let seed=1;seed<=60;see
  console.log('PASS '+E.LEVELS[level].name+': 60 rescues at a slow .6s per action, '+first+' before any slide, '+(moves/60).toFixed(2)+' slides on average')}
 // Doing nothing: he keeps sliding to a new, snow-covered spot inside the field.
 const s=E.create(9,1);E.start(s);let last={...s.goal};for(let i=1;i<=8;i++){tick(s,E.LEVELS[1].search+.05);assert.equal(s.moves,i);assert.ok(Math.abs(s.goal.x-last.x)+Math.abs(s.goal.y-last.y)>=3);assert.ok(s.grid[s.goal.y][s.goal.x]>0);assert.ok(s.goal.x!==s.x||s.goal.y!==s.y);assert.ok(E.target(s,s.goal.x,s.goal.y));assert.ok(path(s));last={...s.goal}}
-// Once found, waiting never moves him again.
-const f=E.create(3,1);E.start(f);f.x=f.goal.x;f.y=f.goal.y+1;f.facing='up';f.grid[f.y][f.x]=0;f.grid[f.goal.y][f.goal.x]=1;assert.ok(E.dig(f,true));assert.equal(f.discovered,true);const at={...f.goal};tick(f,60);assert.deepEqual(f.goal,at);assert.equal(f.moves,0);
-console.log('PASS slides relocate beacon and RJ together to reachable spots; none after he is found');
+// Exposure alone is not rescue: five-second clock still runs while digging around RJ.
+const f=E.create(3,1);E.start(f);f.x=f.goal.x;f.y=f.goal.y+1;f.facing='up';f.grid[f.y][f.x]=0;f.grid[f.goal.y][f.goal.x]=1;assert.ok(E.dig(f,true));assert.equal(f.discovered,true);const at={...f.goal};tick(f,5);assert.notDeepEqual(f.goal,at);assert.equal(f.moves,1);assert.equal(f.discovered,false);assert.equal(f.grid[at.y][at.x],0);
+console.log('PASS slides relocate beacon and RJ together to reachable spots; exposure alone does not stop relocation');

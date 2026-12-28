@@ -34,7 +34,7 @@ root.ParkCourse={
  // Worn when this browser has no story save, so nobody rides in long johns.
  outfit:{jacket:true,pants:true,gloves:true,board:true,boots:true,bindings:true},
  length:LENGTH,ride:36,boost:64,lip:.09,hike:70,
- fits:(move,f)=>move.type==='air'&&(!['spin2160','quadcork1800grab','laidoutwildcat','fullmoon'].includes(move.id)||f.id>=BIG),
+ fits:(move,f)=>!!move&&['jump','rail','box'].includes(f?.type),
  clean:12, // points before the jump multiplier for landing in the gold center
  // The C: the trail keeps bending to the right, tightest in the middle.
  bend(y){const t=Math.max(0,Math.min(1,y/LENGTH));return .0044*Math.sin(Math.PI*(.2+.6*t))},
