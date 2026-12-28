@@ -144,10 +144,17 @@
     else if (cmd === 'retry') load(levelIndex);
     else if (cmd === 'next') load(session.level);
     else if (cmd === 'title') { practice = false; setMode('title'); }
-    else if (cmd === 'quit') { if(leaveReplayGame())return; session.quit(); setMode('closed'); if (embedded) hostDone('quit'); }
+    else if (cmd === 'quit') { if(leaveReplayGame()){if(mode==='swap-dialog')window.SundanceAudio?.stopMurmur?.();return;} session.quit(); setMode('closed'); if (embedded) hostDone('quit'); }
     else if (cmd === 'again') { if (embedded && session.done && session.result.success) hostDone('rescued'); else newSession(); }
   }
-  function setMode(m) { if (m === 'play' && mode !== 'pause') sfx('game-start'); mode = m; releaseAll(); acc = 0; show(); }
+  function setMode(m) {
+    const was = mode;
+    if (was === 'swap-dialog' && m !== was) window.SundanceAudio?.stopMurmur?.();
+    if (m === 'play' && was !== 'pause') sfx('game-start');
+    mode = m; releaseAll(); acc = 0; show();
+    // One spoken panel, not an audio loop; resume after pause keeps the same beat.
+    if (m === 'swap-dialog' && was !== m && was !== 'pause') sfx('murmur-b');
+  }
 
   const btn = (cmd, label, i) => `<button data-cmd="${cmd}" class="${i ? '' : 'selected'}">${label}</button>`;
   function panel(title, lines, buttons, extra = '') {

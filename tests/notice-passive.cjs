@@ -31,7 +31,7 @@ assert.equal(cache.get('sundance-fun-facts-v1'),'["legacy fact already shown"]',
 assert.match(run('sneakLine()'),/Blake \(thinking\):/);
 // Normal quest/item notices remain passive, timed and available in the log.
 run("enter('ticketApproach',PARKING_SPAWN.x,PARKING_SPAWN.y);close();notices.length=0;noticeHistory.length=0;activeNotice=null;renderNotice(performance.now());queueNotice('New Quest: Report to Ski School','Reward: 1 coin','q-clipboard');queueNotice('Granola Bar added to Bag','','granola_bar');renderNotice(performance.now())");
-assert.equal(notice.hidden,false);assert.match(notice.innerHTML,/New Quest/);assert.ok(run('noticeUntil')>clock);
+assert.equal(notice.hidden,false);assert.doesNotMatch(notice.innerHTML,/New Quest/);assert.match(notice.innerHTML,/Report to Ski School/);assert.ok(run('noticeUntil')>clock);
 assert.match(run('noticeHTML(activeNotice,true)'),/Reward: 1 coin/);
 press('b');assert.equal(run('activeNotice.title'),'New Quest: Report to Ski School');press('r');assert.equal(run('activeNotice.title'),'New Quest: Report to Ski School');
 press('m');assert.equal(run('screen'),'menu');assert.equal(notice.hidden,true);assert.ok(run('notices.some(n=>n.title==="New Quest: Report to Ski School")'));
