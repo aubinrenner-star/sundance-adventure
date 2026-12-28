@@ -17,7 +17,7 @@ const MOVES=[
 {id:'back360',name:'Backside 360',type:'SPIN',points:115,window:1.1,desc:'One full spin.'},
 {id:'spin2160',name:'2160 Grab',type:'SPIN',points:180,window:.85,desc:'Expert Park big jumps or Pipeline only.'},
 {id:'helicopter',name:'Helicopter',type:'SPIN',points:95,window:1.25,desc:'Arms out, one full spin.'},
-{id:'cattrackflap',name:'Cat Track Flap',type:'AIR',points:50,window:1.6,desc:'Flap your arms. Go faster.',secret:true},{id:'quadcork1800grab',name:'Quad Cork 1800 Grab',type:'SPIN',points:200,window:.85,desc:'Earned at Baby Park. Large expert jumps only.',secret:true},{id:'laidoutwildcat',name:'Laid-out Wildcat',type:'FLIP',points:150,window:.95,desc:'Earned at Baby Park. Big expert jumps only.',secret:true},{id:'fullmoon',name:'Full Moon',type:'AIR',points:90,window:1.1,desc:'Aubin’s optional Baby Park trick. Jump and moon!',secret:true}];
+{id:'cattrackflap',name:'Cat Track Flap',type:'AIR',points:50,window:1.6,desc:'Flap your arms. Go faster.',secret:true},{id:'quadcork1800grab',name:'Quadruple Cork',type:'SPIN',points:200,window:.85,desc:'Earned at Baby Park. Large expert jumps only.',secret:true},{id:'laidoutwildcat',name:'Laid-out Wildcat',type:'FLIP',points:150,window:.95,desc:'Earned at Baby Park. Big expert jumps only.',secret:true},{id:'fullmoon',name:'Full Moon',type:'AIR',points:90,window:1.1,desc:'Aubin’s optional Baby Park trick. Jump and moon!',secret:true}];
 // A secret trick never shows as LOCKED: it appears in the list once it is learned.
 const libraryMoves=()=>MOVES.filter(m=>!m.secret||unlocked(m));
 const FLAP_SECONDS=2,flapping=()=>!!run&&!finaleRide&&run.crash<=0&&(run.flapUntil||0)>run.elapsed;
@@ -68,8 +68,8 @@ function featureHasMove(f){return rideIds().some(id=>canUseMove(id,f))}
 function pickerSlots(){return mode==='air'&&clinicMove?[clinicMove]:[...rideIds()]}
 const pickable=id=>!!id&&(!!clinicMove||canUseMove(id,jump?.feature));
 function directionLabel(i){return trickArrows[i]+' '+['UP','LEFT','RIGHT','DOWN'][i]}
-function directionTile(id,i){const m=get(id);return '<button class="dir-tile dir-'+trickDirections[i]+'" data-row="'+i+'" type="button"><b>'+trickArrows[i]+'</b><span>'+esc(id==='quadcork1800grab'?'Cork Grab':m.name)+'</span></button>'}
-function airDirectionRow(id,i){const m=get(id),ok=pickable(id);return '<button class="move priced '+(ok?'':'dir-unavailable')+'" data-row="'+i+'" type="button" '+(ok?'':'disabled')+'><span>'+trickArrows[i]+'</span><span>'+esc(id==='quadcork1800grab'?'Cork Grab':m.name)+'</span><span class="move-points">'+(ok?trickValue(m):'–')+'</span></button>'}
+function directionTile(id,i){const m=get(id);return '<button class="dir-tile dir-'+trickDirections[i]+'" data-row="'+i+'" type="button"><b>'+trickArrows[i]+'</b><span'+(id==='quadcork1800grab'?' class="cork-name"':'')+'>'+esc(m.name)+'</span></button>'}
+function airDirectionRow(id,i){const m=get(id),ok=pickable(id);return '<button class="move priced '+(ok?'':'dir-unavailable')+'" data-row="'+i+'" type="button" '+(ok?'':'disabled')+'><span>'+trickArrows[i]+'</span><span'+(id==='quadcork1800grab'?' class="cork-name"':'')+'>'+esc(m.name)+'</span><span class="move-points">'+(ok?trickValue(m):'–')+'</span></button>'}
 function selectedMove(){return get(pickerSlots()[index])}
 const varietyBonus=()=>Math.max(0,Math.min(18,(Object.keys(run.landCounts).length-1)*6));
 function peakHeight(feature,speed){const base=feature.legendaryAir?feature.legendaryAir===2?22:18:feature.art==='snow-stump'?18:({jump:12,bump:6,cliff:18,rail:3,box:3}[feature.kind]||10);return Math.round(base*(.72+speed/128)*gearStats.air)}
@@ -351,7 +351,14 @@ function handlePipeEvent(e){
 let babyParkEnabled=false;
 function maybeBabyPark(oldY,newY,now){
  if(!babyParkEnabled||mode!=='ride'||clinicMove||finaleRide||segment?.id!=='rollers'||run.babyOffered||newY<250)return false;
- run.babyOffered=true;run.y=250;run.forwardHop=null;run.vx=0;held.clear();show();pauseRun(true,now);send('sundance-baby-park',{segmentId:'rollers'});return true
+ run.babyOffered=true;run.y=250;run.forwardHop=null;
+ return openFork({babyJunction:true,note:'Beginner terrain for new snowboarders practicing their bunny hops.',options:[{label:'Rollers',difficulty:segment.difficulty,direction:'straight',target:'baby-continue'},{label:'Baby Park',difficulty:'green',direction:'right',target:'baby-enter',park:true}]},now);
+}
+function chooseBabyFork(opt){
+ if(!run?.babyOffered||segment?.id!=='rollers')return false;
+ forkChoice=null;index=0;held.clear();padKey=null;run.upHeldAt=null;mode='ride';show();
+ if(opt.target==='baby-enter'){run.babyGateWaiting=true;pauseRun(true);send('sundance-baby-park',{segmentId:'rollers',gate:true});return true}
+ run.y=250.1;tell('Continuing on Rollers');return true
 }
 function maybeParkEntry(oldY,newY,now){
  if(mode!=='ride'||clinicMove||(sport!=='snowboard'&&!rideIds().length)||parkBypass||!Number.isFinite(segment.parkEntry)||newY<segment.parkEntry||run.parkOffered)return false;
@@ -427,6 +434,7 @@ function maybeFork(oldY,newY,now){
 function chooseFork(i){
  if(mode!=='fork'||!forkChoice)return false;const opt=forkChoice.options[i];if(!opt)return false;
  if(forkChoice.parkJunction)return chooseParkFork(opt);
+ if(forkChoice.babyJunction)return chooseBabyFork(opt);
  // She stays put: say so and let him pick again.
  if(tooHard(opt.difficulty)){requestOllieRefusal(opt,forkChoice.options);return false}
  return followTrail(opt.target);
@@ -962,14 +970,18 @@ function updateCamCompanion(dt){
  else{const a=1-Math.exp(-Math.max(0,dt)*6);r.x+=(preferred.x-r.x)*a;r.y+=(behind-r.y)*a}
 }
 const crewRiderPaths={dottie:'assets/characters/finale/dottie-sled.png',aubin:'assets/characters/finale/aubin-ride.png',rj:'assets/characters/finale/rj-ride.png',ollie:'assets/characters/finale/ollie-ride.png',cam:'assets/world/cam.png',brett:'assets/characters/student-motion/brett-glide.png',rob:'assets/characters/finale/rob-ride.png',caleb:'assets/characters/finale/caleb-ride.png',kelsie:'assets/characters/finale/kelsie-ride.png',tom:'assets/characters/finale/tom-ride.png',kasey:'assets/characters/finale/kasey-ride.png',kenzie:'assets/characters/finale/kenzie-ride.png'};
-const crewRiderArt={};let crewRiders=[];
-function initCrewRiders(ids){crewRiders=[...new Set((Array.isArray(ids)?ids:[]).filter(id=>typeof id==='string'&&Object.hasOwn(crewRiderPaths,id)&&(id!=='dottie'||finaleRide)))];for(const id of crewRiders)if(!crewRiderArt[id]){const im=new Image();im.src=crewRiderPaths[id];crewRiderArt[id]=im}}
-function drawCrewSprite(id,x,y,h){const im=crewRiderArt[id];if(!im?.complete||!im.naturalWidth)return;const w=Math.max(6,Math.round(h*im.naturalWidth/(im.naturalHeight||h)));g.fillStyle='#bbd6e4';g.fillRect(Math.round(x-w*.45),Math.round(y+1),Math.round(w*.9),2);g.imageSmoothingEnabled=false;
- // Aubin's approved 71×60 art is already authored at the backing-raster size.
- // Resizing to 60×50 discarded fine eye, hair and jacket pixels. Keep the
- // same logical feet and lane; snap the native image to integer device pixels.
- if(id==='aubin'&&!finaleRide){g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(im,Math.round(x*2-im.naturalWidth/2),Math.round(y*2-im.naturalHeight));g.restore();return}
- g.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h)}
+const crewRiderArt={};let crewRiders=[],aubinNormalRide=null;
+function initCrewRiders(ids){crewRiders=[...new Set((Array.isArray(ids)?ids:[]).filter(id=>typeof id==='string'&&Object.hasOwn(crewRiderPaths,id)&&(id!=='dottie'||finaleRide)))];if(!finaleRide&&crewRiders.includes('aubin')&&!aubinNormalRide){aubinNormalRide=new Image();aubinNormalRide.src='assets/characters/family-v2/aubin-downhill-native.png'}for(const id of crewRiders)if(!crewRiderArt[id]){const im=new Image();im.src=crewRiderPaths[id];crewRiderArt[id]=im}}
+function drawCrewSprite(id,x,y,h){
+ // Normal downhill uses a separate, true 2x game-size companion. Finale and
+ // park/demo art remain their approved originals.
+ const native=id==='aubin'&&!finaleRide&&aubinNormalRide?.complete&&aubinNormalRide.naturalWidth;
+ const im=native?aubinNormalRide:crewRiderArt[id];if(!im?.complete||!im.naturalWidth)return;
+ const targetH=native?Math.min(h,im.naturalHeight/2):h,w=Math.max(6,Math.round(targetH*im.naturalWidth/(im.naturalHeight||targetH)));
+ g.fillStyle='#bbd6e4';g.fillRect(Math.round(x-w*.45),Math.round(y+1),Math.round(w*.9),2);g.imageSmoothingEnabled=false;
+ if(native&&targetH*2===im.naturalHeight){g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(im,Math.round(x*2-im.naturalWidth/2),Math.round(y*2-im.naturalHeight));g.restore();return}
+ g.drawImage(im,Math.round(x-w/2),Math.round(y-targetH),w,targetH)
+}
 
 // Each friend keeps a lane, and slides beside Blake when he rides into it so nobody is hidden behind him.
 function crewLane(i,lane,c){
@@ -1121,7 +1133,7 @@ function pauseRun(value,now=performance.now()){
  paused=false;last=now;
 }
 function initialize(m){
- if(initialized)return false;finaleRide=m.finale===true&&m.route?.id==='one-more-run';kaseyQuestActive=m.kaseyQuestActive===true&&!m.clinicMove&&!finaleRide;initKasey(m.kaseyMode);initCrewRiders(m.crew);calebRunTrail=['jamies','juniors'].includes(m.companionCaleb)?m.companionCaleb:null;calebRunFollowing=!!calebRunTrail&&m.calebFollowing===true;calebJoined=false;calebWaitingSent=false;calebRiderPos=null;kelsieOfferedTasks=new Set();kelsieTasks=kelsieTrailList(m.kelsieTasks);kelsieSnowTasks=kelsieTrailList(m.kelsieSnowTasks).filter(x=>kelsieTasks.includes(x));kelsieGroomProps=kelsieTrailList(m.kelsieGroomProps);kelsieGroomReplayTasks=kelsieTrailList(m.kelsieGroomReplayTasks).filter(x=>kelsieGroomProps.includes(x));lostToastUntil=0;lostReceiptHTML=null;const toast=$('lost-toast');if(toast){toast.hidden=true;toast.classList.remove('found')}initialized=true;runId=String(m.runId);babyParkEnabled=m.babyParkEnabled===true;packReady=m.pack===true;health=m.health==null?5:Math.max(0,Math.min(5,Math.round(Number(m.health)||0)));rescue=null;state=cleanProgress(m.progress);brettChallengeActive=m.brettChallengeActive===true;tamedogLocked=m.tamedogLocked===true;pipelineEnabled=m.pipelineEnabled===true;avalancheEnabled=m.avalancheEnabled===true;parkBypass=m.parkBypass===true;brettAtPark=m.brettAtPark===true;rjEncounterEnabled=m.rjEncounterEnabled===true;rjRescuedThisRun=false;rjCompanion=null;ollieCompanionEnabled=m.companionOllie===true;ollieCompanion=null;brettRiding=m.companionBrett===true&&!m.companionCam;kelsieRiding=m.companionKelsie===true&&!m.companionCam&&!brettRiding;camCompanionEnabled=m.companionCam===true||brettRiding||kelsieRiding;camCompanion=null;course=normalizeRoute(m.route);downhillAudioScene();sport=m.sport==='ski'?'ski':'snowboard';segments=course.segments;reward={...ECONOMY[bucket(course.difficulty)],coinCap:course.coinCap??ECONOMY[bucket(course.difficulty)].coinCap,target:course.goal||ECONOMY[bucket(course.difficulty)].target};
+ if(initialized)return false;finaleRide=m.finale===true&&m.route?.id==='one-more-run';globalThis.FinaleRide?.setLessonCompleted?.(finaleRide&&m.bunnyHopLessonCompleted===true);kaseyQuestActive=m.kaseyQuestActive===true&&!m.clinicMove&&!finaleRide;initKasey(m.kaseyMode);initCrewRiders(m.crew);calebRunTrail=['jamies','juniors'].includes(m.companionCaleb)?m.companionCaleb:null;calebRunFollowing=!!calebRunTrail&&m.calebFollowing===true;calebJoined=false;calebWaitingSent=false;calebRiderPos=null;kelsieOfferedTasks=new Set();kelsieTasks=kelsieTrailList(m.kelsieTasks);kelsieSnowTasks=kelsieTrailList(m.kelsieSnowTasks).filter(x=>kelsieTasks.includes(x));kelsieGroomProps=kelsieTrailList(m.kelsieGroomProps);kelsieGroomReplayTasks=kelsieTrailList(m.kelsieGroomReplayTasks).filter(x=>kelsieGroomProps.includes(x));lostToastUntil=0;lostReceiptHTML=null;const toast=$('lost-toast');if(toast){toast.hidden=true;toast.classList.remove('found')}initialized=true;runId=String(m.runId);babyParkEnabled=m.babyParkEnabled===true;packReady=m.pack===true;health=m.health==null?5:Math.max(0,Math.min(5,Math.round(Number(m.health)||0)));rescue=null;state=cleanProgress(m.progress);brettChallengeActive=m.brettChallengeActive===true;tamedogLocked=m.tamedogLocked===true;pipelineEnabled=m.pipelineEnabled===true;avalancheEnabled=m.avalancheEnabled===true;parkBypass=m.parkBypass===true;brettAtPark=m.brettAtPark===true;rjEncounterEnabled=m.rjEncounterEnabled===true;rjRescuedThisRun=false;rjCompanion=null;ollieCompanionEnabled=m.companionOllie===true;ollieCompanion=null;brettRiding=m.companionBrett===true&&!m.companionCam;kelsieRiding=m.companionKelsie===true&&!m.companionCam&&!brettRiding;camCompanionEnabled=m.companionCam===true||brettRiding||kelsieRiding;camCompanion=null;course=normalizeRoute(m.route);downhillAudioScene();sport=m.sport==='ski'?'ski':'snowboard';segments=course.segments;reward={...ECONOMY[bucket(course.difficulty)],coinCap:course.coinCap??ECONOMY[bucket(course.difficulty)].coinCap,target:course.goal||ECONOMY[bucket(course.difficulty)].target};
  if(m.equipment&&typeof m.equipment==='object')eq={...m.equipment};if(state.learned.some(k=>LEGENDARY.includes(k)))globalThis.BabyTrickArt?.preloadBlake(eq,'profile');woozy=!!m.woozy;woozyUntil=Number(m.woozyUntil)||0;clinicMove=['ollie','front180','tailpress'].includes(m.clinicMove)||isSkiMove(m.clinicMove)?m.clinicMove:null;clinicNeeded=Math.min(2,Math.max(1,Number(m.clinicNeeded)||2));if(clinicMove&&(sport==='ski')!==isSkiMove(clinicMove))clinicMove=null;if(clinicMove&&!isSkiMove(clinicMove))clinicPose.src=daniPose(clinicMove);gearStats=(globalThis.SundanceRentals?.ride||((f,...a)=>f(...a)))(globalThis.SundanceGear?.stats(ridingStats,sport)||ridingStats,sport==='ski'?{...eq,snowboard_boots:false,snowboard_bindings:false,all_mountain_snowboard:false}:eq,!!m.wax,sport==='snowboard'&&m.bindingTune===true,m.rental);lostPlan=normalizeLostPlan(m.lostFind);tomIpod=m.tomIpod===true;setSegment(course.startSegment);show();relayHint();return true;
 }
 addEventListener('message',handlePipeEvent);
@@ -1138,7 +1150,7 @@ addEventListener('message',event=>{if(event.source!==parent||event.origin!==loca
  else if(m.type==='sundance-run-ipod-gone')tomIpod=false;  else if(m.type==='sundance-run-pack-used')packReady=false;
  else if(m.type==='sundance-run-key'&&initialized&&(!m.runId||String(m.runId)===runId)&&['up','down','left','right','a','b'].includes(m.key)){if(m.down===false){if(m.cancel&&m.key==='up'&&run)run.upHeldAt=null;up(m.key)}else down(m.key)}
  else if(m.type==='sundance-run-exit-request'&&initialized)exitRun();
- else if(m.type==='sundance-baby-resume'&&initialized&&m.runId===runId&&run?.babyOffered&&segment?.id==='rollers'&&paused){if(Number.isInteger(m.health)&&m.health>0&&m.health<=health)health=m.health;pauseRun(false)}
+ else if(m.type==='sundance-baby-resume'&&initialized&&m.runId===runId&&run?.babyOffered&&segment?.id==='rollers'&&paused){run.babyGateWaiting=false;run.y=Math.max(run.y,250.1);if(Number.isInteger(m.health)&&m.health>0&&m.health<=health)health=m.health;pauseRun(false)}
  else if(['sundance-ollie-refusal-result','sundance-aubin-refusal-result'].includes(m.type)&&initialized&&m.runId===runId)resolveOllieRefusal(m);
  else if(m.type==='sundance-run-pause'&&initialized)pauseRun(!!m.paused);
  else if(m.type==='sundance-run-release'){held.clear();padKey=null;if(mode==='avalanche')avalanchePost('sundance-avalanche-release');}

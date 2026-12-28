@@ -10,7 +10,7 @@ const rows=id=>JSON.parse(r(`JSON.stringify(itemActionRows(inventory().find(i=>i
 const use=(id,label)=>{r(`screen='item';selected='${id}';cursor=itemMenuRows(inventory().find(i=>i.id==='${id}')).indexOf('${label}');select()`)};
 const flush=()=>{for(let i=0;i<12&&r("screen")!=='world';i++)r('revealUntil=0;select()')};
 r("gotReady=true;saveFlag('sundance-v10-ready');equipped.jacket=true;equipped.blackpants=true;saveGear();coins=10;saveProgress();enter('landmarks',152,186);move(0,-1,22)");
-assert.equal(r('area'),'landmarks','no ID, no entry');assert.match(r("dialogue.join(' ')"),/Bouncer: ID, please/);
+assert.equal(r('area'),'landmarks','no ID, no entry');assert.equal(r('dialogue[0]'),'Bouncer: Hello!');assert.match(r("dialogue.join(' ')"),/Bouncer: ID, please/);
 r("close();enter('lockerYurt',118,62);lockerMenu();while(screen==='dialog'){revealUntil=0;select()}");assert.equal(r('screen'),'combo');r("lockerUI.digits=[1,4,2,3];select();while(screen==='dialog'){revealUntil=0;select()}");assert.equal(r('screen'),'locker');
 assert.equal(r("!!foundItems['blake-wallet-id']"),false,'wallet stays in locker until chosen');
 r("lockerUI.sel='wallet';select();back()");assert.equal(r("!!foundItems['blake-wallet-id']"),false,'decline leaves wallet');
@@ -19,7 +19,7 @@ assert.deepEqual(rows('blake-wallet-id'),['Show ID']);assert.equal(r("canToss(in
 use('blake-wallet-id','Show ID');assert.match(r("dialogue.join(' ')"),/Nobody here/);
 r("close();enter('landmarks',152,186)");use('blake-wallet-id','Show ID');assert.match(r("dialogue.join(' ')"),/Twenty-one/);
 r("close();move(0,-1,22)");assert.equal(r('area'),'owlInterior','shown ID gets in');
-r("leaveOwl();move(0,-1,22)");assert.equal(r('area'),'owlInterior','ID is only checked once');r('leaveOwl()');
+r("leaveOwl();move(0,-1,22)");assert.equal(r('area'),'owlInterior','ID is only checked once');r('leaveOwl();owlBouncerTalk()');assert.equal(r('dialogue[0]'),'Bouncer: Hello!');assert.match(r('dialogue[1]'),/You’re good/);r('close()');
 r("close();enter('owlInterior',97,84);player.facing='u'");assert.equal(r('nearest().exploreId'),'owl-rosewood');assert.equal(r('valid(97,84)'),true);
 r('talk(nearest())');assert.match(r("dialogue.join(' ')"),/bullet hole/);
 // snacks and flask

@@ -83,7 +83,7 @@ walkTo('kelly');run('select();close()');assert.equal(run('pantsLearned'),true);
 walkTo('lockerYurt');walkTo('locker');run('select()');assert.equal(run('pantsOwned'),false);run("close();lockerUnlocked=true;lockerTake('pants');lockerTake('skis');lockerTake('photo');close()");assert.equal(run('pantsOwned'),true);assert.equal(run('equipped.pants'),false);
 run("openWardrobe();cursor=dressItems().findIndex(i=>i.id==='pants');select();select();back()");assert.equal(run('equipped.pants'),true);assert.equal(run('equipped.blackpants'),false);
 walkTo('otherLocker');run('select()');assert.equal(run('foundItems.yurtDollar'),true);assert.equal(run('coins'),3);walkTo('exit');walkTo('yurt');walkTo('roster');run('close()');walkTo('warmKid');assert.equal(run('responses.length'),2);run('select()');assert.match(run('dialogue[0]'),/marshmallows/);run('select()');walkTo('warmKid');run('cursor=1;select()');assert.match(run('dialogue[0]'),/squishy/);run('select()');walkTo('warmKid');run('back()');assert.equal(run('cocoaState'),0);walkTo('yurtMom');run('back();select()');assert.equal(run('cocoaState'),0);
-walkTo('exit');walkTo('kelly');if(/Loaner skis/.test(run('dialogue[0]')))run('select()');if(run("screen==='choice'"))run('select()');assert.match(run('dialogue[0]'),/grab a student/);assert.equal(run('lessonKnown'),true);assert.equal(run('lessonCleared'),true);run('close()');
+walkTo('exit');walkTo('kelly');for(let i=0;i<12&&!/grab a student/.test(run('dialogue.join(" ")'));i++)run('select()');assert.match(run('dialogue.join(" ")'),/grab a student/);assert.equal(run('lessonKnown'),true);assert.equal(run('lessonCleared'),true);run('close()');
 function walkToPoint(x,y){let path=run(`(()=>{let start=[Math.round(player.x),Math.round(player.y)],q=[start],seen=new Map([[start.join(','),null]]),end=null;for(let i=0;i<q.length;i++){let [x,y]=q[i];if(Math.abs(x-${x})<=2&&Math.abs(y-${y})<=2){end=[x,y];break}for(let [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&valid(a,b)&&!(area==='schoolApproach'&&dx<0&&entities.some(e=>['yurt','lockerYurt'].includes(e.type)&&x>=e.x-8&&x<=e.x+6&&y>=e.y-16&&y<=e.y+12))){seen.set(k,[x,y]);q.push([a,b])}}}if(!end)return null;let out=[];while(seen.get(end.join(','))){out.push(end);end=seen.get(end.join(','))}return out.reverse()})()`);assert.ok(path,'reachable '+x+','+y);for(let [x,y] of path)run('move('+x+'-player.x,'+y+'-player.y,Math.hypot('+x+'-player.x,'+y+'-player.y))')}
 walkToPoint(121,73);assert.equal(run("nearest().sport"),'ski');run('select()');assert.match(run('dialogue[0]'),/try snowboarding/);run('close()');
 walkToPoint(121,139);assert.equal(run("nearest().sport"),'snowboard');run('select()');assert.equal(run('responses[0].label'),'One-on-one');run('cursor=1;select();back();cursor=0;select();back();cursor=0;select();select()');assert.equal(run('coins'),3);run('advanceTravel(performance.now()+300)');assert.equal(run('area'),'bunnyLesson');assert.equal(run('activeLesson.n'),1);
@@ -114,7 +114,7 @@ assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,'schoolApproach
 run("beginLesson('snowboard',1);advanceTravel(performance.now()+300)");
 let solo=rideLesson();assert.equal(run('lessonDone'),true);assert.equal(run('lessonCount'),1);let firstPay=run('coins');assert.ok(firstPay>=4&&firstPay<=5);assert.equal(run('studentsUsed.snowboard'),1);
 assert.equal(run('knownQuests().filter(q=>q.title==="Teach One Lesson"&&q.status==="Completed").length'),1);
-walkTo('kelly');assert.match(run('dialogue[0]'),/pass|Blake|student/i);run('cursor=0;select();close()');
+walkTo('kelly');assert.match(run('dialogue.join(" ")'),/pass|Blake|student/i);run('cursor=0;select();close()');
 walkToPoint(121,139);run('select();cursor=1;select();cursor=1;select();select()');run('advanceTravel(performance.now()+300)');assert.equal(run('activeLesson.n'),3);assert.equal(run('coins'),firstPay);
 assert.equal(run('activeLesson.level'),0);assert.equal(run('activeLesson.plan.gates.length'),2);let group=rideLesson();assert.equal(group.pay,3);assert.equal(group.falls,0);assert.equal(run('lessonPayout(4,23,25,100)'),6);assert.equal(run('lessonPayout(4,23,25,0)'),0);assert.equal(run('lessonPayout(3,1,3,6)'),2);assert.equal(run('lessonPayout(4,0,2,0)'),4);assert.deepEqual(JSON.parse(cache.get('sundance-v10-progress')).lessonProgress,{solo:1,group:1});assert.equal(run('lessonPlan(1).gates.length'),3);assert.ok(run('lessonPlan(1).gates[0][0]!==lessonPlan(1).gates[1][0]'));assert.ok(run('lessonPlan(2).end>lessonPlan(1).end'));assert.ok(run('lessonPlan(2).gates[0][2]<lessonPlan(1).gates[0][2]'));assert.equal(run('lessonCount'),2);assert.equal(run('coins'),firstPay+group.pay);assert.equal(run('studentsUsed.snowboard'),4);assert.equal(run('knownQuests().filter(q=>q.title!==OLD_RENTAL_QUEST).length'),2);assert.ok(run('[...notices,activeNotice].filter(Boolean).filter(x=>x.title==="Quest Completed: Teach One Lesson").length')<=1);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).lessonDone,true);assert.equal(JSON.parse(cache.get('sundance-v10-progress')).coins,firstPay+group.pay);
 console.log('PASS solo and group lesson, fall/catch-up, automatic finish and atomic payouts',solo,group);
@@ -126,7 +126,7 @@ let finalCoins=run('coins');
 run("screen='quests';questView=0;cursor=0");assert.equal(run('groupedQuests().length'),1);run("change('r')");assert.equal(run('groupedQuests().length'),2);run("cursor=1;select()");assert.equal(run('screen'),'questDetail');run('back()');assert.equal(run('cursor'),1);run('close()');
 travel('down','landmarks');for(let dest of ['owl','deli','gift']){if(dest==='owl')run('foundItems.owlIdShown=true');walkTo(dest);run('close()');assert.equal(run('area'),dest+'Interior');run('move(0,1,30)');assert.equal(run('area'),'landmarks')}travel('left','schoolApproach');
 assert.equal(run('links.schoolApproach.up'),undefined);run("enter('rayBase',24,132)");run("toggleGear(starterItems[1])");assert.equal(run('equipped.pants'),false);
-walkTo('lift');assert.doesNotMatch(run('dialogue.join(" ")'),/bike helmet/i);run('back()');run("toggleGear(starterItems[6])");walkTo('lift');assert.match(run('dialogue[0]'),/snowboard/);run('close();toggleGear(starterItems[6])');
+walkTo('lift');assert.doesNotMatch(run('dialogue.join(" ")'),/bike helmet/i);run('back()');run("toggleGear(starterItems[6])");walkTo('lift');assert.match(run('dialogue.join(" ")'),/snowboard/);run('close();toggleGear(starterItems[6])');
 run("screen='bag';bagCategory=2;cursor=1;select();select();back();back();close()");assert.equal(run('equipped.helmet'),true);
 walkTo('lift');assert.match(run('dialogue.join(" ")'),/Is that a bike helmet/);run('back()');walkTo('lift');assert.doesNotMatch(run('dialogue.join(" ")'),/bike helmet/i);run('back()');
 run("screen='bag';bagCategory=3;cursor=bagItems().findIndex(x=>x.id==='bindings');select();select()");assert.equal(run('equipped.bindings'),true);assert.match(run('dialogue[0]'),/Can’t swap gear here/);run("close();enter('lockerYurt',118,62);toggleGear(ownedGear().find(it=>it.id==='bindings'));enter('rayBase',24,132);close()");assert.equal(run('equipped.bindings'),false);
@@ -143,7 +143,7 @@ walkTo('warmKid');assert.match(run('dialogue[0]'),/toes/);run('select()');walkTo
 run("screen='bag';bagCategory=categories.indexOf('Items');cursor=bagItems().findIndex(i=>i.id==='cocoa');select();select()");assert.equal(run('cocoaState'),1);assert.equal(run('screen'),'item');run('close()');
 travel('left','schoolApproach');walkTo('yurt');walkTo('warmKid');assert.match(run('dialogue[0]'),/found it/);run('select()');walkTo('yurtMom');assert.equal(run('responses[0].label'),'Talk');assert.equal(run('responses[1].label'),'Use item');run('select()');assert.match(run('dialogue[0]'),/hand it here/);run('select()');
 run("screen='bag';bagCategory=categories.indexOf('Items');cursor=bagItems().findIndex(i=>i.id==='cocoa');select();select();back()");assert.equal(run('cocoaState'),1);assert.equal(run('screen'),'item');run('select();select();select()');assert.equal(run('cocoaState'),3);assert.equal(run('sunTotal()'),cocoaSunBefore+1);assert.equal(run('foundItems.cocoaQuestDollar'),true);assert.equal(run('coins'),finalCoins-3);run('cursor=responses.findIndex(x=>x.label==="No, thanks.");select();select()');
-walkTo('warmKid');assert.match(run('dialogue[0]'),/marshmallows/);run('select()');walkTo('yurtMom');for(let j=0;j<6;j++){assert.equal(run('screen'),'choice');assert.equal(run('dialogue[0]'),run('dialogueText("yurtMomOffer.story.line.'+(j+1)+'")'));assert.deepEqual(Array.from(run('responses.map(x=>x.label)')),['Uh-huh.','Sure.']);assert.equal(run('cocoaStory'),false);run('cursor='+(j%2)+';select()')}assert.equal(run('cocoaStory'),true);walkTo('yurtMom');assert.match(run('dialogue[0]'),/Stay warm/);run('select();close()');assert.equal(run('coins'),finalCoins-3);
+walkTo('warmKid');assert.match(run('dialogue[0]'),/marshmallows/);run('select()');walkTo('yurtMom');for(let j=0;j<6;j++){assert.equal(run('screen'),'choice');assert.ok(run('dialogue').includes(run('dialogueText("yurtMomOffer.story.line.'+(j+1)+'")')));assert.deepEqual(Array.from(run('responses.map(x=>x.label)')),['Uh-huh.','Sure.']);assert.equal(run('cocoaStory'),false);run('cursor='+(j%2)+';select()')}assert.equal(run('cocoaStory'),true);walkTo('yurtMom');assert.match(run('dialogue.join(" ")'),/Stay warm/);run('select();close()');assert.equal(run('coins'),finalCoins-3);
 run('openMenu();newGameFromMenu(false)');assert.equal(run('cursor'),0);assert.equal(run('responses.map(o=>o.label).join()'),'Start new game');run('back();back();saveLocation()');
 let resumedContext=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});vm.runInContext(source,resumedContext);const resume=s=>vm.runInContext(s,resumedContext);
 assert.equal(resume('screen'),'world');assert.equal(resume('area'),'yurt');assert.equal(resume('player.x'),run('player.x'));assert.equal(resume('coins'),finalCoins-3);assert.equal(resume('pantsOwned'),true);assert.equal(resume('cocoaState'),3);assert.equal(resume('sunTotal()'),cocoaSunBefore+1);assert.equal(resume('lessonDone'),true);
@@ -152,7 +152,7 @@ console.log('PASS cocoa quest, no duplicate payouts, contextual item use, both k
 run('close()');walkTo('exit');travel('left','ticketApproach');
 let bookCar=run("entities.find(e=>e.id==='car1')");for(let [x,y,f] of [[259,131,'d'],[259,164,'u'],[235,150,'r'],[282,150,'l']]){run("player.x="+x+";player.y="+y+";player.facing='"+f+"'");assert.equal(run('nearest()?.id'),'car1');run('select();close()')}
 run("inspectCar(entities.find(e=>e.id==='car1'));select()");assert.equal(run('foundItems.book'),true);let beforeBook=run('coins');
-travel('up','schoolApproach');walkTo('cafe');walkTo('aubin');run('select();select()');assert.equal(run('responses[0].label'),'Already on top of it.');
+travel('up','schoolApproach');walkTo('cafe');walkTo('aubin');run("responses.find(q=>q.label==='Talk about your day').action();select();select()");assert.equal(run('responses[0].label'),'Already on top of it.');
 const handInPages=['Thanks! Let me buy you a beer.','Oh no, I forgot my ID.','Here. Grab a beer if you want. I’ll pay.'];
 run('select();if(screen==="bag")select()');assert.equal(run('screen'),'item');for(const page of handInPages){run('select()');assert.equal(run('dialogue[0]'),page)}run('select()');assert.equal(run('screen'),'world');
 assert.equal(run('bookState'),2);assert.equal(run('coins'),beforeBook+10);assert.equal(run('foundItems.book'),false);assert.equal(run('food.beer'),undefined);
@@ -160,10 +160,10 @@ walkTo('aubin');run('cursor=1;select();close()');assert.equal(run('coins'),befor
 // Late 1984 route: accept, return empty-handed, then hand in after finding the book.
 const lateCache=new Map(),lateContext=vm.createContext({document,localStorage:{getItem:k=>lateCache.get(k),setItem:(k,v)=>lateCache.set(k,v)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
 vm.runInContext(source,lateContext);const late=s=>vm.runInContext(s,lateContext);
-late('aubinTalk();select();select()');assert.equal(late('responses[0].label'),'I’ll grab it');
+late("aubinTalk();responses.find(q=>q.label==='Talk about your day').action();select();select()");assert.equal(late('responses[0].label'),'I’ll grab it');
 late('select()');assert.equal(late('bookState'),1);assert.equal(late('coins'),0);
-late('aubinTalk()');assert.equal(late('dialogue[0]'),'Aubin: Have you got my book yet?');assert.equal(late('responses[0].label'),'Not yet');
-late("close();enter('cafe',120,120);{const a=entities.find(e=>e.type==='aubin');player.x=a.x;player.y=a.y+14;player.facing='u'}foundItems.book=true;aubinTalk()");assert.equal(late('responses[0].label'),'Already on top of it.');
+late("aubinTalk();responses.find(q=>q.label==='About your book').action()");assert.equal(late('dialogue[0]'),'Aubin: I think it’s in the van.');assert.equal(late("foundItems['aubinNag-book']"),true);
+late("close();enter('cafe',120,120);{const a=entities.find(e=>e.type==='aubin');player.x=a.x;player.y=a.y+14;player.facing='u'}foundItems.book=true;aubinTalk();responses.find(q=>q.label==='Return her book').action()");assert.equal(late('responses[0].label'),'Already on top of it.');
 late('select();if(screen==="bag")select()');assert.equal(late('screen'),'item');for(const page of handInPages){late('select()');assert.equal(late('dialogue[0]'),page)}late('select()');assert.equal(late('screen'),'world');
 late('aubinTalk();cursor=1;select()');assert.equal(late('bookState'),2);assert.equal(late('coins'),10);assert.equal(late('foundItems.book'),false);assert.equal(late('food.beer'),undefined);
 
@@ -665,7 +665,7 @@ assert.match(run('mapHTML()'),/Center Aisle completed/);run('back();back();close
 walkTo('summitBench');assert.match(run('dialogue[0]'),/view/);run('close()');
 walkTo('summitPatroller');assert.equal(run('dialogue[0]'),'Hey there!');assert.equal(run('responses[0].label'),'Thanks!');run('back()');assert.equal(run('patrolChatterStage'),0);
 run("applyRunHealth(2);render()");assert.equal(run("document.querySelector('.health-hud').hidden"),true,'overworld hearts are hidden when no refill');
-walkTo('summitPatroller');assert.equal(run('dialogue[0]'),'You’re beat up. Head inside.');assert.equal(run('responses[0].label'),'Will do.');run('select()');assert.equal(run('patrolChatterStage'),0);
+walkTo('summitPatroller');assert.ok(run('dialogue').includes('You’re beat up. Head inside.'));while(run('dialogueMore()'))run('select()');assert.equal(run('responses[0].label'),'Will do.');run('select()');assert.equal(run('patrolChatterStage'),0);
 run("openMenu();renderOverlay()");assert.match(overlay.innerHTML,/Health: 2 of 5/);assert.equal((overlay.innerHTML.match(/health-heart filled/g)||[]).length,2);
 run("cursor=mainItems.indexOf('Trick Log');select();renderOverlay()");
 assert.match(overlay.innerHTML,/TRICK LOG.*Learned 2.*Locked 12.*Best.*Ollie.*Nose Press/);
@@ -692,12 +692,12 @@ now+=run('patrolFullHold');run('advancePatrolTreatment(performance.now());render
 assert.equal(run('health'),5);assert.equal(run('patrolTreatment'),null);assert.equal(run('player.y'),run('summitDoor.exitY'));
 assert.equal(run("JSON.parse(localStorage.getItem('sundance-v10-progress')).health"),5);
 for(const [i,line] of ['All better?','Stay inside the ropes.','Watch the resort boundaries.','Have fun!','Have fun!'].entries()){
- walkTo('summitPatroller');assert.equal(run('dialogue[0]'),line);
+ walkTo('summitPatroller');assert.ok(run('dialogue').includes(line));while(run('dialogueMore()'))run('select()');
  assert.equal(run('responses.length'),i<3?1:0);
  run('select()');assert.equal(run('patrolChatterStage'),Math.min(i+1,3));
 }
 assert.equal(JSON.parse(cache.get('sundance-v10-progress')).patrolChatterStage,3);
-run("applyRunHealth(4)");walkTo('summitPatroller');assert.equal(run('dialogue[0]'),'You’re beat up. Head inside.');
+run("applyRunHealth(4)");walkTo('summitPatroller');assert.ok(run('dialogue').includes('You’re beat up. Head inside.'));while(run('dialogueMore()'))run('select()');
 run('select();health=5;saveProgress()');assert.equal(run('patrolChatterStage'),3);
 assert.equal(run("scenes.raySummit.entities.some(e=>/return|onward/i.test(e.type))"),false);
 run('continueToReds()');assert.equal(run('area'),'raySummit','cannot reboard Ray’s after unloading');

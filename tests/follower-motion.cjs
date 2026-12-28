@@ -27,7 +27,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  assert.equal(c.followerActorId({type:'crew',who:'rob'}),'rob');assert.equal(c.followerActorId({type:'cam'}),'cam');assert.equal(c.followerActorId({type:'rj-farewell',leaving:true}),'rj');assert.equal(c.followerActorId({type:'rj-mom'}),null);assert.equal(c.followerActorId({type:'kelly'}),null);assert.equal(c.followerActorId({type:'aubin'}),null,'Aubin sits at Creekside unless she is riding');
  let i=0;
  for(const id of Object.keys(map).filter(x=>x!=='caleb-ski')){
-  setArea('schoolApproach');let p=pose(id,40,0);assert.equal(p.frame,0);assert.equal(p.mode,'stand');
+  setArea(id==='aubin'?'cafe':'schoolApproach');let p=pose(id,40,0);assert.equal(p.frame,0);assert.equal(p.mode,'stand');
   p=pose(id,42,30);assert.equal(p.frame,1);assert.equal(p.side,1);assert.equal(p.mode,'walk');
   for(let t=60;t<=330;t+=30)p=pose(id,42+t/40,t);
   assert.equal(p.frame,2,id);
@@ -37,15 +37,22 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
   const x=50+(i%4)*170,y=100+Math.floor(i/4)*160;i++;
   // Render direct world frames at 2x raster, on a snow-colored surface, not pre-shrunken files.
   ctx.save();ctx.translate(x-30,y-75);ctx.scale(2,2);
-  setArea('schoolApproach');assert.equal(c.drawFollowerSide({motionId:id,x:15,y:34},0),true);assert.equal(c.drawFollowerSide({motionId:id,x:17,y:34},30),true);
+  setArea(id==='aubin'?'cafe':'schoolApproach');assert.equal(c.drawFollowerSide({motionId:id,x:15,y:34},0),true);assert.equal(c.drawFollowerSide({motionId:id,x:17,y:34},30),true);
   ctx.restore();
   setArea('raySummit');p=pose(id,40,0);
   assert.equal(p.mode,id==='caleb'?'ski':'glide');
   p=pose(id,42,30);assert.equal(p.mode,id==='caleb'?'ski':'scooch');assert.equal(p.frame,id==='caleb'?0:3);
   for(let t=60;t<=310;t+=30)p=pose(id,42+t/40,t);
-  assert.equal(p.frame,id==='caleb'?0:4);
+  assert.equal(p.frame,id==='caleb'?0:id==='aubin'?3:4);
   ctx.save();ctx.translate(x+30,y-75);ctx.scale(2,2);setArea('raySummit');assert.equal(c.drawFollowerSide({motionId:id,x:15,y:34},0),true);ctx.restore();
   ctx.fillStyle='#203147';ctx.font='14px sans-serif';ctx.fillText(id,x-30,y+15);
+ }
+ // Real outdoor lift approaches must display Aubin's native kick and glide, not indoor footsteps.
+ for(const area of ['schoolApproach','rayBase','landmarks','raySummit']){
+  setArea(area);assert.equal(pose('aubin',40,0).frame,4);
+  assert.equal(pose('aubin',41,50).frame,3);
+  for(let t=80;t<=430;t+=30)pose('aubin',41+t/40,t);
+  assert.equal(pose('aubin',53,440).frame,4);
  }
  assert.ok(host.includes('motionId:followerActorId(e)'));assert.match(host,/if\(drawFriendDrink\(p\)\|\|drawFollowerSide\(p\)\)continue;/,'world draws active drinking pose before normal moving follower');
  const png=canvas.toBuffer('image/png');if(process.env.MOTION_QA)fs.writeFileSync(process.env.MOTION_QA,png);

@@ -18,7 +18,7 @@ r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;wornPass='pass';sav
 assert.equal(r('finaleReady()'),true);assert.equal(r('!!foundItems.aubinGinWon||!!foundItems.aubinCardsGift'),false,'Gin is not a finale requirement');
 assert.equal(r('finaleInviteNotice();foundItems.finaleInvited'),true);assert.equal(r('rjDeparted'),true,'a missed goodbye never hides RJ from the finale');
 assert.equal(r("knownQuests().find(q=>q.title==='One More Run').status"),'Active');
-r("close();kidsCheck=1;ollieChecked=false;enter('cafe',85,160);talk({type:'ollie-kid',x:85,y:148},true)");assert.equal(r('responses[0].label'),'Invite to ride','Ollie can be invited on the first talk');assert.equal(r('ollieChecked'),true,'and that talk is the check-in');r('close();kidsCheck=2;saveProgress()');
+r("close();kidsCheck=1;ollieChecked=false;enter('cafe',85,160);talk({type:'ollie-kid',x:85,y:148},true)");assert.ok(r("responses.some(q=>q.label==='Invite to ride')"),'Ollie can be invited on the first talk');assert.equal(r('ollieChecked'),true,'and that talk is the check-in');r('close();kidsCheck=2;saveProgress()');
 r('openCrewMenu()');assert.equal(r("responses.some(q=>q.label==='One More Run')"),true);
 r("foundItems.crewIds=['rob','ollie']");assert.equal(r('finaleGathered()'),false);r('finaleRideOffer()');assert.match(r('dialogue.join(" ")'),/I want everybody here/);assert.equal(r('launchFinale()'),false,'the finale waits for everyone');r('foundItems.crewIds=FINALE_RIDERS.slice()');assert.equal(r('crewIds().length'),11,'all eleven can ride');assert.equal(r('finaleGathered()'),true);
 // Collecting Aubin with the kids already along: they can wait outside instead of leaving the crew.

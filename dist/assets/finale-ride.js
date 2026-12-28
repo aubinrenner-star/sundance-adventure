@@ -3,7 +3,7 @@
 (function(){
 // [progress 0-1, speaker id, line]. Every callback comes from that person's own quest or everyday lines.
 const BEATS=[
- [.015,'aubin','I’m really here. Riding with you.'],
+ [.015,'aubin','I’m glad we got to ride together.'],
  [.05,'cam','Nobody rides alone. Ever.'],
  [.085,'brett','Look at us, queen.'],
  [.12,'rob','Second breakfast tomorrow. All of us.'],
@@ -23,11 +23,11 @@ const BEATS=[
  [.63,'kasey','I’ll make sure you all drink water.'],
  [.665,'kenzie','I love you guys!'],
  [.70,'ollie','Is forever a really long time?'],
- [.735,'aubin','The longest. You’re stuck with us.'],
+ [.735,'aubin','The longest.'],
  [.78,'kasey','So who’s bunking with who tonight?'],
  [.815,'tom','Me, Kels, and Blake share a bed tonight.'],
- [.855,'aubin','So, this snowboarding thing. Any tips?'],
- [.89,'blake','Yeah. Stay right here beside me.'],
+ [.855,'aubin','Can I ride right next to you?'],
+ [.89,'blake','Yes, stay right beside me.'],
  [.93,'all','BEST FRIENDS FOREVER!']
 ];
 const NAMES={blake:'Blake',aubin:'Aubin',rj:'RJ',ollie:'Ollie',cam:'Cam',brett:'Brett',rob:'Rob',caleb:'Caleb',kelsie:'Kelsie',tom:'Tom',kasey:'Kasey',kenzie:'Kenzie',all:'Everyone'};
@@ -160,5 +160,8 @@ function reset(){
  preload();drift={};last=0;signatureIndex=0;signatureActive=null;signatureDone=[];signatureNextAt=0;shown=-1;shownAt=-1e9;if(box)box.hidden=true;
  const el=g.canvas;if(el&&el.width!==640){el.width=640;el.height=576;g.setTransform(4,0,0,4,0,0);g.imageSmoothingEnabled=false}
 }
-globalThis.FinaleRide={BEATS,reset,sky,riders,frame,progress,RIDE_ART,SIGNATURES,signatureHistory};
+// The host sends a boolean only if the actual optional two-trick lesson is
+// complete. Keep a neutral line for declined, partial, legacy or missing data.
+function setLessonCompleted(completed){BEATS[0][2]=completed===true?'Thanks for teaching me the bunny hop.':'I’m glad we got to ride together.'}
+globalThis.FinaleRide={BEATS,reset,sky,riders,frame,progress,RIDE_ART,SIGNATURES,signatureHistory,setLessonCompleted};
 })();

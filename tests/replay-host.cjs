@@ -62,7 +62,7 @@ assert.equal(r("robWorldEntities([]).filter(e=>e.type==='rob-parking').length"),
 r("close();enter('schoolApproach',352,112);tomQuest={stage:3,rode:true};delete foundItems.tomIndyTaught;talk({type:'tom',name:'Tom',x:361,y:112},true)");
 for(let i=0;i<15&&r("screen==='dialog'");i++)r('select()');
 assert.equal(r('foundItems.tomIndyTaught'),true);assert.ok(r("downhillProgress.learned.includes('indy')"));
-r("talk({type:'tom',name:'Tom',x:361,y:112},true)");want('Talk / replay');r("responses.find(q=>q.label==='Talk / replay').action()");want('Replay Tom Goes First');
+r("talk({type:'tom',name:'Tom',x:361,y:112},true)");want('Replay Tom Goes First');
 r("responses.find(q=>q.label==='Replay Tom Goes First').action()");assert.equal(r("replaySession.id"),'tom-goes-first');r("leaveReplay()");assert.equal(r('area'),'schoolApproach');
 
 r("close();enter('schoolApproach',326,104);camTripState='none';camTripCompleted=true;camTrickTaught=true;camDitched=false;camMeetTalk()");want('Replay Mandan Hike');want('Replay Boot Hill Chase');
@@ -71,7 +71,7 @@ r("close();enter('bearclawInterior',128,160);nachoRecord.best=30;bearclawTalk()"
 r("close();enter('flatheadLower',153,136);kaseyQuest={...freshKasey(),stage:2};foundItems.kaseyGifts=true;kaseyTalk()");want('Replay Ski Utah');
 r("close();enter('jakesLower',264,193);kelsieQuest={stage:4,snow:['no-excuse','snow-stake'],groom:['no-excuse','snow-stake']};downhillProgress.learned=downhillProgress.learned.filter(k=>k!=='tripod');talk({type:'kelsie',name:'Kelsie',x:264,y:193},true)");
 assert.equal(r("downhillProgress.learned.includes('tripod')"),false);r("downhillProgress.learned.push('tripod');foundItems.looseBootWon=true");
-r("close();talk({type:'kelsie',name:'Kelsie',x:264,y:193},true)");want('Talk / replay');r("responses.find(q=>q.label==='Talk / replay').action()");want('Replay Snow Cannon');want('Replay Snowcat Grooming');want('Replay Carve Runner');
+r("close();talk({type:'kelsie',name:'Kelsie',x:264,y:193},true)");want('Replay Snow Cannon');want('Replay Snowcat Grooming');want('Replay Carve Runner');
 r("saveProgress()");const migratedTricks=boot().run;assert.ok(migratedTricks("downhillProgress.learned.includes('indy')&&downhillProgress.learned.includes('tripod')"));
 
 r("close();enter('raySummit',212,152);mandanHikeMenu()");want('Replay Mandan Hike');

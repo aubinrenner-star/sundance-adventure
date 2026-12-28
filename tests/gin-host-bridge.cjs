@@ -25,7 +25,7 @@ function choose(label){
  let i=run('responses.findIndex(x=>x.label==='+JSON.stringify(label)+')');
  assert.ok(i>=0,label+' should be present');run('cursor='+i+';select()')
 }
-run("gotReady=true;saveFlag('sundance-v10-ready');equipped.jacket=true;equipped.blackpants=true;saveGear();coins=6;bookState=2;foundItems.aubinBeerMoney=true;saveProgress();enter('giftInterior',119,123);close()");
+run("gotReady=true;saveFlag('sundance-v10-ready');equipped.jacket=true;equipped.blackpants=true;saveGear();coins=6;bookState=2;foundItems.aubinBeerMoney=true;saveProgress();enter('giftInterior',205,160);close()");
 assert.equal(run('nearest()?.type'),'aubinIdPickup');
 deny('select()');assert.ok(!run("foundItems['aubin-id']"));
 run('close();select();close();select();close()');
@@ -36,8 +36,8 @@ resume();assert.ok(run("coins===0 && purchased['gift-playing-cards'] && foundIte
 console.log('PASS early ID before quest, denied pickup and retry, unique inventory, exact six-coin purchase and reload');
 run("kidsCheck=2;rjState=2;rjDeparted=true;ollieWormStage=4;foundItems.ollieShadowStage=4;foundItems.kidsSentOff=true;foundItems.ollieSentOff=true;enter('cafe',104,151);select()");
 assert.equal(run('responses[0].label'),'Return her ID');
-run('select();select()');deny('select()');assert.ok(run("foundItems['aubin-id'] && !foundItems.aubinIdReturned"));
-run('close();select()');choose('Return her ID');run('select();select()');
+run('select();select();select()');deny('select()');assert.ok(run("foundItems['aubin-id'] && !foundItems.aubinIdReturned"));
+run('close();select()');choose('Return her ID');choose('Here you go!');run('select();select()');
 assert.ok(run("!foundItems['aubin-id'] && foundItems.aubinIdReturned && foundItems.aubinIdQuest"));
 run("close();kidsCheck=2;rjState=2;ollieChecked=true;saveProgress();aubinInvite();select()");assert.match(run("dialogue.join(' ')"),/Let’s ride!/);assert.match(run("dialogue.join(' ')"),/wait here with your hot chocolate/);assert.ok(run("crewIds().includes('aubin')"),'invitation actually joins Aubin');assert.doesNotMatch(run("dialogue.join(' ')"),/Gin Rummy/);run('close()');assert.equal(run('area'),'cafe');
 console.log('PASS failed ID return and the Creekside invitation');
@@ -46,11 +46,11 @@ console.log('PASS failed ID return and the Creekside invitation');
 // End the optional outing through the existing dismissal action before the
 // separate café card-game bridge test.
 resume();assert.ok(run("crewIds().includes('aubin')"));assert.ok(run("crewLeave('aubin')"));run("close();enter('cafe',104,151);select()");
-assert.equal(run('nearest()?.type'),'aubin');choose('Talk / replay');assert.ok(run("responses.some(q=>q.label==='Give playing cards')"));
+assert.equal(run('nearest()?.type'),'aubin');assert.ok(run("responses.some(q=>q.label==='Give playing cards')"));
 run("cursor=responses.findIndex(q=>q.label==='Give playing cards')");
 deny('select()');assert.ok(run("purchased['gift-playing-cards'] && !foundItems.aubinCardsGift"));
-resume();run('select()');choose('Talk / replay');choose('Give playing cards');choose('Later');
-resume();run('select()');choose('Talk / replay');choose('Play Gin Rummy');assert.equal(run('screen'),'gin-rummy');
+resume();run('select()');choose('Give playing cards');choose('Later');
+resume();run('select()');choose('Play Gin Rummy');assert.equal(run('screen'),'gin-rummy');
 // Connect the parent and child at message boundaries. Timers and delivery
 // are stepped by the test. This is not a browser or a touch screen.
 const start=require('./gin-regression-helpers/frame.cjs');
@@ -84,20 +84,20 @@ for(const room of ['cafe','cafe']){
  assert.equal(run('screen'),'gin-rummy','A while Aubin thinks must keep the game open in '+room);
  assert.ok(!frame.removed);
  child.advance();
- press('Escape');
+ press('Escape');assert.ok(!frame.removed);assert.equal(child.run('confirmExit'),true);press('ArrowRight');press('Enter');
  assert.ok(frame.removed);
  assert.ok(run("ginSession===null && screen==='world' && coins===0 && foundItems.aubinCardsGift && !purchased['gift-playing-cards']"));
  resume();
  assert.ok(run('foundItems.aubinCardsGift && coins===0'));
  run("player.x=104;player.y=151");
- run('select()');choose('Talk / replay');choose('Play Gin Rummy');
+ run('select()');choose('Play Gin Rummy');
  sendToParent(frame,'sundance-gin-exit');
  assert.equal(run('screen'),'gin-rummy','old iframe must not close a fresh match');
  const repeat=connect();
  assert.equal(repeat.child.run('score.join()'),'0,0');
- repeat.press('m');
+ repeat.press('m');assert.ok(!repeat.frame.removed);assert.equal(repeat.child.run('confirmExit'),true);repeat.press('ArrowRight');repeat.press('Enter');
  assert.ok(repeat.frame.removed);
  assert.equal(run('screen'),'world');
- {run('select()');choose('Talk / replay');choose('Play Gin Rummy')}
+ {run('select()');choose('Play Gin Rummy')}
  console.log('PASS',room,'extra A, opponent response, deliberate exit, reload, gift retention, stale frame and MENU');
 }

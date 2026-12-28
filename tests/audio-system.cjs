@@ -43,3 +43,12 @@ console.log('PASS attached same-origin child validation, nested relay, no child 
  q.listeners.keydown({isTrusted:true});await Promise.resolve();assert.equal(attempts,2);assert.equal(a.status().activeTrack.playing,true);
  a.setPreferences({muted:true});assert.equal(v.paused,true);console.log('PASS autoplay rejection caught, next gesture can safely retry');
 })().catch(e=>{console.error(e);process.exitCode=1})
+
+{const h=harness({configured:true}),child={};h.m.effects['murmur-a']='effects/speech.wav';h.addFrame(child);h.a.unlock();
+ const cue={type:'sundance-audio-event',kind:'effect',id:'murmur-a'},stop={type:'sundance-audio-event',kind:'stop-murmur',id:'dialogue'};
+ h.msg(cue,child);assert.equal(h.a.status().activeEffects,1);
+ h.msg(stop,{},ORIGIN);assert.equal(h.a.status().activeEffects,1,'unattached frame cannot stop speech');
+ h.msg(stop,child,'https://untrusted.test');assert.equal(h.a.status().activeEffects,1,'wrong origin cannot stop speech');
+ h.msg(stop,child);assert.equal(h.a.status().activeEffects,0);
+ const em=harness({configured:true,embedded:true});assert.equal(em.a.stopMurmur(),true);assert.deepEqual(plain(em.messages.at(-1)),{d:stop,o:ORIGIN});
+ console.log('PASS child speech cancellation uses authenticated same-origin audio relay') }

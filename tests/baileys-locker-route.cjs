@@ -1,0 +1,21 @@
+// Build 350 world audit: verify eligible stationary interactions using actual movement.
+// Setup uses fresh/legacy-shaped save fixtures, not a personal player save.
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const source=['dialogue-sheet','trail-routes-v35','mountain-hubs-v50','bearclaw-rooms-v85','bearclaw-market-v87','tom-quest','caleb-quest','kenzie-quest','kasey-quest'].map(x=>fs.readFileSync('dist/assets/'+x+'.js','utf8')).join('\n')+'\n'+(process.env.LIVE_BASE?require('node:child_process').execFileSync('git',['show',process.env.LIVE_BASE+':dist/index.html'],{encoding:'utf8'}):fs.readFileSync('dist/index.html','utf8')).split('<script>')[1].split('</script>')[0];
+let now=1000;const cache=new Map(),origin='https://game.local',frames=[],events=[],noop=()=>{},ctxCanvas=new Proxy({}, {get:(o,k)=>o[k]||noop,set:(o,k,v)=>(o[k]=v,true)});
+function elem(tag){const classes=new Set();let el={style:{},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>{if(on===undefined)on=!classes.has(k);if(on)classes.add(k);else classes.delete(k);return on}},getContext:()=>ctxCanvas,toDataURL:()=>'',append:noop,querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:120,height:120}),setPointerCapture:noop,hasPointerCapture:()=>true};if(tag==='iframe'){el.contentWindow={postMessage:(m,o)=>{assert.equal(o,origin);events.push({frame:el,m})}};el.remove=()=>el.removed=true;frames.push(el)}return el}
+function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||elements.set(k,elem()).get(k),querySelectorAll:()=>[],createElement:elem,getElementById:elem,addEventListener:noop};
+ const c=vm.createContext({document:doc,localStorage:{getItem:k=>cache.get(k)||null,setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k),get length(){return cache.size},key:i=>[...cache.keys()][i]},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},location:{origin,search:'',pathname:'/index.html'},console});vm.runInContext(source,c);return {run:s=>vm.runInContext(s,c),msg:(fn,frame,data,o=origin)=>{c.evt={source:frame?.contentWindow,origin:o,data};vm.runInContext(fn+'(evt)',c)}}}
+
+
+
+
+let p=boot(),r=p.run;
+r("gotReady=true;saveFlag('sundance-v10-ready');enter('schoolApproach',24,192);close();enterBuilding('lockerYurt');close()");
+const approach=()=>r(`(()=>{const start=[player.x,player.y],q=[start],seen=new Map([[start.join(','),null]]);let end;for(let i=0;i<q.length;i++){const [x,y]=q[i];player.x=x;player.y=y;for(const facing of ['u','d','l','r']){player.facing=facing;if(nearest()?.type==='baileysLocker'){end=[x,y,facing];break}}if(end)break;for(const [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){const a=x+dx,b=y+dy,k=a+','+b;const auto=(dx>0&&a>=150&&a<=155&&b>=105&&b<=118)||(dy<0&&a>=148&&a<=155&&b>=112&&b<=120);if(!auto&&!seen.has(k)&&valid(a,b)&&valid(a-.03,b-.03)&&valid(a+.03,b+.03)){seen.set(k,[x,y]);q.push([a,b])}}}player.x=start[0];player.y=start[1];player.facing='u';if(!end)return null;let path=[],c=end.slice(0,2);while(seen.get(c.join(','))){path.push(c);c=seen.get(c.join(','))}path.reverse();for(const [x,y] of path){move(x-player.x,y-player.y,Math.hypot(x-player.x,y-player.y));if(area!=='lockerYurt'||screen!=='world')throw Error('unexpected transition')}player.facing=end[2];return JSON.stringify({start,end,path,nearest:nearest()?.type})})()`);
+const result=JSON.parse(approach());assert.equal(result.nearest,'baileysLocker');assert.equal(r("nearest().y"),process.env.LIVE_BASE?34:62);console.log('Actual path from entrance:',JSON.stringify(result));
+r('select()');assert.match(r('dialogue.join(" ")'),/bottle of Baileys/i);assert.equal(r("responses[0].label"),'Add to Bag');
+r("back()");assert.equal(r('!!foundItems.baileys'),false);r('select();responses[0].action()');
+assert.equal(r('foundItems.baileys'),true);assert.ok(r("inventory().some(x=>x.id==='baileys')"));
+r('select()');assert.match(r('dialogue.join(" ")'),/Nothing else/);assert.equal(r("inventory().filter(x=>x.id==='baileys').length"),1);
+p=boot();r=p.run;assert.equal(r('foundItems.baileys'),true);assert.ok(r("inventory().some(x=>x.id==='baileys')"));console.log('PASS actual locker movement, decline, collect, repeat, reload and Bag.');

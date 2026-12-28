@@ -2,7 +2,7 @@
 // Independent Rollers park. No Brett/Maverick ledger, coin awards or crew mutations.
 const BABY_MOVES=['quadcork1800grab','laidoutwildcat'];
 const BABY_MOON='fullmoon';
-const BABY_NAMES={'quadcork1800grab':'Quad Cork 1800 Grab','laidoutwildcat':'Laid-out Wildcat',fullmoon:'Full Moon'};
+const BABY_NAMES={'quadcork1800grab':'Quadruple Cork','laidoutwildcat':'Laid-out Wildcat',fullmoon:'Full Moon'};
 let babySession=null,babySequence=0;
 function babyProgress(){const b=foundItems.babyPark||{};const clean=BABY_MOVES.filter(k=>Array.isArray(b.clean)&&b.clean.includes(k));return {found:b.found===true,accepted:b.accepted===true,join:b.join==='join'?'join':'meet',clean,done:b.accepted===true&&b.done===true&&clean.length===2,moonAccepted:b.accepted===true&&b.done===true&&clean.length===2&&b.moonAccepted===true,moonDone:b.accepted===true&&b.done===true&&clean.length===2&&b.moonAccepted===true&&b.moonDone===true}}
 function babyEligible(){return bookState===2&&!!foundItems.aubinIdReturned&&aubinKidsSafe()}
@@ -11,22 +11,23 @@ function babySave(next,roster=null){const prior=foundItems.babyPark,priorRoster=
  if(next.moonDone&&!downhillProgress.learned.includes(BABY_MOON))downhillProgress.learned.push(BABY_MOON);
  if(saveProgress())return true;
  if(prior===undefined)delete foundItems.babyPark;else foundItems.babyPark=prior;if(roster){if(priorRoster===undefined)delete foundItems.crewIds;else foundItems.crewIds=priorRoster}downhillProgress=old;return false}
-function babyQuestRows(){const b=babyProgress();return b.accepted?[{giver:'Aubin',title:'Baby Park',desc:'Ride with Aubin to the Baby Park off Rollers and land both of her tricks cleanly.',requirement:b.clean.length+'/2 clean landings',reward:'Quad Cork 1800 Grab · Laid-out Wildcat',status:b.done?'Completed':'Active'},...(b.moonAccepted?[{giver:'Aubin',title:'Learn another trick',desc:'Ride with Aubin to Baby Park off Rollers and land her next trick cleanly.',requirement:b.moonDone?'1/1 clean landing':'0/1 clean landing',status:b.moonDone?'Completed':'Active'}]:[])]:[]}
+function babyQuestRows(){const b=babyProgress();return b.accepted?[{giver:'Aubin',title:'Teach Aubin a Bunny Hop',desc:'Ride with Aubin to Baby Park off Rollers, show her a bunny hop, and cleanly land both tricks she teaches you.',requirement:b.clean.length+'/2 clean landings',reward:'Quadruple Cork · Laid-out Wildcat',status:b.done?'Completed':'Active'},...(b.moonAccepted?[{giver:'Aubin',title:'Learn another trick',desc:'Ride with Aubin to Baby Park off Rollers and land her next trick cleanly.',requirement:b.moonDone?'1/1 clean landing':'0/1 clean landing',status:b.moonDone?'Completed':'Active'}]:[])]:[]}
 function babyAubinAlong(){return crewIds().includes('aubin')}
 function babyOutingPending(){const b=babyProgress();return babyAubinAlong()&&babyEligible()&&b.accepted&&(!b.done||b.moonAccepted&&!b.moonDone)}
-function babyAubinOptions(){const b=babyProgress();return [...(babyEligible()&&!b.done?[{label:b.accepted?'Baby Park lesson':'Talk about riding',action:()=>babyAubinOffer()}]:[]),...(babyEligible()&&b.done&&!b.moonDone?[{label:'Learn another trick',action:()=>babyMoonInvite(null)}]:[])]}
-function babyAubinOffer(){if(!babyEligible())return false;const b=babyProgress();if(b.done)return false;
- if(b.accepted){say(['Aubin: Still up for the Baby Park?'],[{label:'Let’s go together',action:()=>babyAccept('join')},{label:'Maybe later.',keep:true,action:close}],false,null,close);return true}
- const pitch=()=>say(['Aubin: What’s the Baby Park?','Blake: Beginner terrain. I’ll help you.','Blake: Do you need a pillow for your butt?'],[{label:'Let’s go',action:()=>babyAccept('join')},{label:'Maybe later.',keep:true,action:close}],false,null,close);
- say(['Aubin: Will you give me a few pointers?','Aubin: I’ve always wanted to learn a bunny hop off a jump in the terrain park.'],[{label:'Let’s go to the Baby Park.',action:pitch},{label:'Maybe later.',keep:true,action:close}],false,null,close);return true
+function babyAubinOptions(){const b=babyProgress();return [...(babyEligible()&&!b.done&&area==='cafe'&&(!babyAubinAlong()||!b.accepted)?[{label:'Do a run with Aubin',action:()=>babyAubinOffer()}]:[]),...(babyEligible()&&b.done&&!b.moonDone?[{label:'Learn another trick',action:()=>babyMoonInvite(null)}]:[])]}
+function babyAubinOffer(){if(!babyEligible()||area!=='cafe')return false;const b=babyProgress();if(b.done||b.accepted&&babyAubinAlong())return false;
+ const decline=()=>{const old=foundItems.babyLessonDeclined;foundItems.babyLessonDeclined=true;if(!saveProgress()){if(old===undefined)delete foundItems.babyLessonDeclined;else foundItems.babyLessonDeclined=old;return say(['Could not save your choice. Try again.'])}close()};
+ if(b.accepted){say(['Aubin: Still up for the Baby Park?'],[{label:'Let’s go together',action:()=>babyAccept('join')},{label:'Maybe later.',keep:true,action:decline}],false,null,close);return true}
+ const pitch=()=>say(['Aubin: What’s the Baby Park?','Blake: It’s beginner terrain off Rollers. I’ll help you.','Blake: Do you need a pillow for your butt?'],[{label:'Let’s go',action:()=>babyAccept('join')},{label:'Maybe later.',keep:true,action:decline}],false,null,decline);
+ say(['Aubin: Will you give me a few pointers?','Aubin: Can you teach me a bunny hop?'],[{label:'Let’s go to the Baby Park.',action:pitch},{label:'Of course!',action:pitch},{label:'Maybe later.',keep:true,action:decline}],false,null,close);return true
 }
-function babyAccept(join){if(!babyEligible()||babyProgress().done)return false;const b=babyProgress(),fresh=!b.accepted;
+function babyAccept(join){if(!babyEligible()||area!=='cafe')return false;const b=babyProgress(),fresh=!b.accepted;if(b.done||b.accepted&&babyAubinAlong())return false;
  // Agreeing to ride together uses the existing optional crew system, so she
  // walks, rides the lift and reaches Rollers normally. No children move.
  join='join';const roster=[...new Set([...crewRoster(),'aubin'])];
  if(!babySave({...b,accepted:true,join},roster)){say(['Could not save the quest. Try again.']);return false}
- if(fresh)queueNotice('New Quest: Baby Park','Aubin · Off Rollers','star');
- say([fresh&&join==='join'?'Aubin: Haha, let’s go!':join==='join'?'Aubin: Let’s ride down Rollers together.':'Aubin: I’ll meet you at the entrance off Rollers.',...(typeof aubinKidsWaitLines==='function'?aubinKidsWaitLines():[])],[],false,close,close);return true
+ if(fresh)queueNotice('New Quest: Teach Aubin a Bunny Hop','Aubin · Off Rollers','q-bunny');
+ say(['Aubin: I’ll follow you.',...(typeof aubinKidsWaitLines==='function'?aubinKidsWaitLines():[])],[],false,close,close);return true
 }
 function babyRideCrew(d,ids){return ids} // Normal crew movement is authoritative.
 // Only genuine admitted followers. The nested run's active scripted companions
@@ -39,17 +40,21 @@ function parkRideCrew(d=null){
 function babySend(m){const s=babySession;s?.frame.contentWindow?.postMessage({...m,runId:s.id},location.origin)}
 function babyResume(d){if(d!==downhillSession)return false;clear();d.paused=false;d.frame.hidden=false;overlay.classList.remove('downhill-choice');screen='downhill';overlay.hidden=true;sendRun({type:'sundance-baby-resume',runId:d.id,health});render();return true}
 function babyOffer(d,m){if(d!==downhillSession||d.clinic||d.finale||!d.started||d.paid||d.paused||d.babyOffered||d.segmentAt!=='rollers'||m.segmentId!=='rollers'||!d.route.segments.some(x=>x.id==='rollers'))return false;
+ if(screen!=='downhill'||babySession||parkSession||(typeof calebSession!=='undefined'&&calebSession))return false;
  d.babyOffered=true;clear();d.paused=true;sendRun({type:'sundance-run-pause',paused:true});d.frame.hidden=true;overlay.classList.add('downhill-choice');
- say(['BABY PARK — Beginner terrain for new snowboarders practicing their bunny hops.','Blake: Those jumps are huge!'],[{label:'Enter Baby Park',action:()=>babyFound(d)},{label:'Continue Rollers',action:()=>babyResume(d)}],false,null,()=>babyResume(d));render();return true}
-function babyFound(d){const b=babyProgress();if(!b.found&&!babySave({...b,found:true})){say(['Could not save discovery. Try again.'],[{label:'Enter Baby Park',action:()=>babyFound(d)},{label:'Continue Rollers',action:()=>babyResume(d)}]);return false}
- const task=babyAubinAlong()&&babyEligible()&&b.accepted&&!b.done;const encore=babyAubinAlong()&&babyEligible()&&b.done&&b.moonAccepted&&!b.moonDone;if(task&&hasSkis()){say(['Aubin: These tricks need a snowboard.'],[{label:'Practice on skis',action:()=>startBabyPark(d,false)},{label:'Continue Rollers',action:()=>babyResume(d)}],false,null,()=>babyResume(d));return false}
+ // Current downhill frame already displayed the shared arrow fork. Its
+ // selected gate enters this exact park; retain old-frame compatibility.
+ if(m.gate===true){const entered=babyFound(d);render();return entered}
+ say(['BABY PARK — Beginner terrain for new snowboarders practicing their bunny hops.'],[{label:'Enter Baby Park',action:()=>babyFound(d)},{label:'Continue Rollers',action:()=>babyResume(d)}],false,null,()=>babyResume(d));render();return true}
+function babyFound(d){if(!d||d!==downhillSession||!d.paused||d.segmentAt!=='rollers'||!d.babyOffered||babySession||parkSession)return false;const b=babyProgress();if(!b.found&&!babySave({...b,found:true})){say(['Could not save discovery. Try again.'],[{label:'Enter Baby Park',action:()=>babyFound(d)},{label:'Continue Rollers',action:()=>babyResume(d)}]);return false}
+ const task=babyAubinAlong()&&babyEligible()&&b.accepted&&!b.done;const encore=babyAubinAlong()&&babyEligible()&&b.done&&b.moonAccepted&&!b.moonDone;if((task||encore)&&hasSkis()){say(['Aubin: These tricks need a snowboard.'],[{label:'Continue Rollers',action:()=>babyResume(d)},{label:'I’ll change gear later',action:()=>babyResume(d)},{label:'Practice on skis',action:()=>startBabyPark(d,false)}],false,null,()=>babyResume(d));return false}
  if(task){say(['Blake: All right. I’ll show you how to do a bunny hop.'],[{label:'Show her a bunny hop',action:()=>startBabyPark(d,true)},{label:'Ride Baby Park without the lesson',action:()=>startBabyPark(d,false)},{label:'Maybe later.',keep:true,action:()=>babyResume(d)}],false,null,()=>babyResume(d));return true}
  if(encore&&!hasSkis()){say(['Aubin: Ready to learn another trick?'],[{label:'Let’s do it',action:()=>startBabyPark(d,'moon')},{label:'Ride Baby Park without the lesson',action:()=>startBabyPark(d,false)},{label:'Maybe later.',keep:true,action:()=>babyResume(d)}],false,null,()=>babyResume(d));return true}
  // The optional encore is offered at the end of her lesson or when Blake explicitly talks to Aubin. Ordinary later park entry never launches or offers a scripted lesson.
  return startBabyPark(d,false)
 }
 function babyMoonInvite(){const b=babyProgress();if(!babyEligible()||!b.done||b.moonDone)return false;
- say(['Aubin: I have one more trick to show you. Want to go back to the Baby Park?'],[{label:'Let’s go!',action:()=>{const next=babyProgress();if(!babySave({...next,moonAccepted:true,join:'join'},[...new Set([...crewRoster(),'aubin'])])){say(['Could not save your lesson. Try again.']);return false}say(['Aubin: Haha, let’s go!',...aubinKidsWaitLines()],[],false,close,close);return true}},{label:'Maybe later.',keep:true,action:close}],false,null,close);return true}
+ say(['Aubin: I have one more trick. Want to go back to Baby Park?'],[{label:'Let’s go',action:()=>{const next=babyProgress();if(!babySave({...next,moonAccepted:true,join:'join'},[...new Set([...crewRoster(),'aubin'])])){say(['Could not save your lesson. Try again.']);return false}say(['Aubin: I’ll follow you to Rollers.',...aubinKidsWaitLines()],[],false,close,close);return true}},{label:'Maybe later.',keep:true,action:close}],false,null,close);return true}
 function babyCanReachRollers(route,from){const seen=new Set();function visit(id){if(!id||seen.has(id))return false;if(id==='rollers')return true;seen.add(id);const x=route.segments.find(q=>q.id===id);return !!x&&[x.next,x.physicalFork?.left,x.physicalFork?.right,...(x.fork?.options||[]).map(o=>o.target)].some(visit)}return visit(from)}
 function babyWrongWay(d,segmentId){if(d!==downhillSession||d.clinic||d.finale||d.paused||!d.started||d.paid||d.babyOffered||d.aubinWrongWay||!babyOutingPending()||babyCanReachRollers(d.route,segmentId))return false;d.aubinWrongWay=true;clear();d.paused=true;sendRun({type:'sundance-run-pause',paused:true});d.frame.hidden=true;overlay.classList.add('downhill-choice');say([['Aubin: This doesn’t seem like the Baby Park.','Aubin: Where are we going, babe?','Aubin: I thought we were heading to the Baby Park.'][babyWrongWayCount++%3]],[],false,()=>resumeAubinRun(d),()=>resumeAubinRun(d));render();return true}
 function resumeAubinRun(d){if(d!==downhillSession)return false;clear();d.paused=false;d.frame.hidden=false;overlay.classList.remove('downhill-choice');screen='downhill';overlay.hidden=true;sendRun({type:'sundance-run-pause',paused:false});render();return true}
@@ -75,7 +80,7 @@ function handleBabyMessage(e){const p=babySession,m=e.data;if(!p||e.source!==p.f
  if(m.type==='sundance-baby-lesson-attempt'){if(m.attempt<=(p.lastLessonAttempt||0))return false;p.lastLessonAttempt=m.attempt;p.lessonAttempt={move:expected,feature,attempt:m.attempt};return true}
  if(m.clean!==true||p.lessonAttempt?.move!==expected||p.lessonAttempt.attempt!==m.attempt)return false;p.lessonAttempt=null;
  const clean=p.moonLesson?b.clean:[...b.clean,expected],done=clean.length===2,ok=babySave({...b,clean,done,moonDone:p.moonLesson?true:b.moonDone});const offer=ok&&!p.moonLesson&&done&&!b.moonDone;
- if(offer)p.moonOffer=true;if(ok)ding('trick-learned');babySend({type:'sundance-baby-lesson-saved',move:m.move,ok,offer});return ok}
+ if(offer)p.moonOffer=true;if(ok){ding('trick-learned');if(!p.moonLesson&&done&&!b.done)queueNotice('Quest Completed: Teach Aubin a Bunny Hop','','q-bunny')}babySend({type:'sundance-baby-lesson-saved',move:m.move,ok,offer});return ok}
  if(m.type==='sundance-baby-moon-choice'&&p.moonOffer&&p.sport==='snowboard'&&typeof m.accept==='boolean'){const b=babyProgress();if(!b.done||b.moonDone||!babyEligible())return false;if(!m.accept){p.moonOffer=false;babySend({type:'sundance-baby-moon-declined'});return true}if(!babySave({...b,moonAccepted:true})){babySend({type:'sundance-baby-moon-error'});return false}p.moonOffer=false;p.moonLesson=true;p.lessonAttempt=null;babySend({type:'sundance-baby-moon-start'});return true}
  if(m.type==='sundance-baby-line-start'&&Number.isSafeInteger(m.lineRunId)&&m.lineRunId===p.lastLine+1){p.lastLine=m.lineRunId;p.lines.add(m.lineRunId);return true}
  if(m.type==='sundance-baby-health'&&p.lines.has(m.lineRunId)&&m.lineRunId===p.lastLine){if(!Number.isInteger(m.health)||m.health<0||m.health>p.localHealth)return false;p.localHealth=m.health;if(!p.practiceReplay)applyRunHealth(m.health);return true}

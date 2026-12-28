@@ -27,7 +27,7 @@ for(const expr of ['bookState','kidsCheck','rjState','ollieChecked','foundItems.
 const actor="aubinEntities(entities).find(e=>e.type==='aubin')";
 r("talk("+actor+",true)");
 assert.ok(r("responses.some(x=>x.label==='Invite to ride')"));
-r("responses.find(x=>x.label==='Talk / replay').action()");
+assert.ok(r("responses.some(x=>x.label==='Chat')"));
 assert.equal(r("responses.some(x=>x.label==='Play Gin Rummy')"),false,'no gift means no Gin option');r("close();foundItems.aubinCardsGift=true;aubinTalk()");assert.ok(r("responses.some(x=>x.label==='Play Gin Rummy')"));assert.equal(gate(),true,'gift does not require a win');
 r("close();talk("+actor+",true);responses.find(x=>x.label==='Invite to ride').action();close()");
 assert.equal(r("crewIds().join(',')"),'aubin');

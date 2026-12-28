@@ -28,7 +28,7 @@ test('Keyboard Enter during opponent turn cannot exit',()=>{
 test('B, MENU, Escape and the explicit Leave button each allow an intentional exit',()=>{
  for(const route of ['b','m','Escape','button']){
   const x=start();if(route==='button')x.get('leave').click();else if(route==='Escape')x.input('Escape');else x.key(route);
-  assert.deepEqual(x.messages,['sundance-gin-exit']);assert.equal(x.timers.size,0);
+  assert.deepEqual(x.messages,[]);assert.equal(x.timers.size,0);assert.equal(x.run('confirmExit'),true);assert.equal(x.current()?.textContent,'Keep playing');x.key('r');x.key('a');assert.deepEqual(x.messages,['sundance-gin-exit']);assert.equal(x.timers.size,0);
  }
 });
 test('Wrong origin and wrong frame do not close the game',()=>{
@@ -42,7 +42,7 @@ test('After a normal AI turn, focus starts on a legal action and stock draws onc
 });
 test('No Leave button to land on; B leaves on the player turn',()=>{
  const x=start();x.stage(scattered,22);for(let i=0;i<30;i++){x.key('l');assert.notEqual(x.current()?.id,'leave')}
- x.key('b');x.key('b');assert.deepEqual(x.messages,['sundance-gin-exit']);
+ x.key('b');x.key('b');assert.deepEqual(x.messages,[]);assert.equal(x.run('confirmExit'),false);x.key('b');x.key('r');x.key('a');assert.deepEqual(x.messages,['sundance-gin-exit']);
 });
 test('Moving the pad during AI does not shift the next active selection',()=>{
  const x=start();for(const k of ['u','l','u','u','d','r','a'])x.key(k);
@@ -134,5 +134,14 @@ test('Display unsorted run and set in sequence without reordering the dealt hand
  x.key('a');verify();assert.equal(x.run('state.hands[0].join()'),hand.concat(13).join());
 });
 test('Leaving a scored match asks once before the score is lost',()=>{
- const x=start();x.stage(scattered,22);x.run('score[0]=40');x.key('b');assert.deepEqual(x.messages,[]);x.key('b');assert.equal(x.messages.length,1);
+ const x=start();x.stage(scattered,22);x.run('score[0]=40');const before=x.run('JSON.stringify({state,score,round,phase,selected,forbid,focus})');x.key('b');assert.deepEqual(x.messages,[]);x.key('a');assert.equal(x.run('confirmExit'),false);assert.equal(x.run('JSON.stringify({state,score,round,phase,selected,forbid,focus})'),before);x.key('b');x.key('r');x.key('a');assert.equal(x.messages.length,1);
+});
+
+test('Cancel while Aubin is deciding pauses her timer and resumes the exact same match',()=>{
+ const x=start(),before=x.run('JSON.stringify({state,score,round,phase,selected,forbid})');assert.equal(x.timers.size,1);
+ x.key('b');assert.equal(x.run('confirmExit'),true);assert.equal(x.timers.size,0);
+ x.key('a');assert.equal(x.run('confirmExit'),false);assert.equal(x.timers.size,1);assert.equal(x.run('JSON.stringify({state,score,round,phase,selected,forbid})'),before);x.advance();assert.ok(['opening-second','draw','end'].includes(x.run('phase')));assert.deepEqual(x.messages,[]);
+});
+test('Card flick on deal, draw, discard and changed AI cards; not on focus or exit cancellation',()=>{
+ const x=start();assert.ok(x.effects.includes('card'));x.stage(scattered,22);const count=()=>x.effects.filter(v=>v==='card').length;let n=count();x.key('r');x.key('l');assert.equal(count(),n);x.key('a');assert.equal(count(),++n);x.seek('Discard');x.key('a');assert.equal(count(),++n);x.key('b');x.key('a');assert.equal(count(),n);x.advance();assert.ok(count()>n);assert.deepEqual(x.messages,[]);
 });

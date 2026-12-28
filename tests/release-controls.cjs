@@ -11,9 +11,9 @@ run("gameFontsReady=true;gotReady=true;saveWritesPaused=false;enter('schoolAppro
 // 1. A quest banner must not swallow the A press that talks to someone.
 run("player.x=entities.find(e=>e.type==='kelly').x;player.y=entities.find(e=>e.type==='kelly').y+12");assert.ok(run('!!nearest()'));
 run("queueNotice('New Quest: Dig RJ out','','star');renderNotice(1000)");assert.equal(run('!!activeNotice'),true);
-run("setHeld('t','a');release('t')");assert.equal(run('activeNotice'),null);assert.notEqual(run('screen'),'world','A dismisses the banner and still talks');
+run("setHeld('t','a');release('t')");assert.equal(run('activeNotice'),null);assert.notEqual(run('screen'),'world','A talks normally while banner defers');
 run("close();enter('schoolApproach',24,192);close();notices.length=0;activeNotice=null;queueNotice('New Quest: Dig RJ out','','star');renderNotice(1000);setHeld('t','a');release('t')");
-assert.equal(run('screen'),'world');assert.equal(run('activeNotice'),null,'with nobody near, A only dismisses');
+assert.equal(run('screen'),'world');assert.equal(run('activeNotice.title'),'New Quest: Dig RJ out','with nobody near, A does not dismiss a passive banner');
 // 2. A direction held while walking must not move the cursor of the menu it opens.
 run("lastDirection='d';setHeld('w','d')");clock=2000;run('tick(2000)');run("say(['Trail'],[{label:'Start downhill',action(){}},{label:'Keep exploring',action(){}}])");
 for(clock=2100;clock<4000;clock+=100)run('tick('+clock+')');assert.equal(run('cursor'),0,'held walking direction does not scroll');

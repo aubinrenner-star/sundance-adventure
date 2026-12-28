@@ -15,7 +15,7 @@ function boot(path='index.html',search='',fail=null){
 
 let p=boot(),r=p.run;
 r("gotReady=true;saveFlag('sundance-v10-ready');coins=21;equipped.jacket=true;equipped.blackpants=true;saveGear();enter('ticketApproach',64,350);close()");
-assert.deepEqual(JSON.parse(r("JSON.stringify(mainItems)")),['Bag','Quest Log','Trick Log','Stats','Map','Save Game','Load Game','Options','Return to Title','Replay Minigames']);
+assert.deepEqual(JSON.parse(r("JSON.stringify(mainItems)")),['Bag','Quest Log','Trick Log','Notices','Stats','Map','Save Game','Load Game','Options','Return to Title','Replay Minigames']);
 function choose(label){if(r('screen')==='title'&&r('titleSplash'))r('select()');const i=r(`(screen==='menu'?mainItems:screen==='title'?titleItems():screen==='options'?optionItems():responses.map(q=>q.label)).indexOf(${JSON.stringify(label)})`);assert.ok(i>=0,label+' missing');r('cursor='+i+';select()')}
 
 r('openMenu()');r('openMenu()');choose('Save Game');assert.equal(r('namedSaveName'),'Save 1');r('select()');assert.equal(r('namedSlots()[0].name'),'Save 1');
@@ -25,7 +25,7 @@ r('cursor=1;select()');choose('Delete save');choose('Cancel');assert.equal(r('na
 r('cursor=1;select()');choose('Delete save');choose('Delete');assert.equal(r('namedSlots().length'),1);
 r('close();coins=55');assert.equal(r('writeAutosave()'),true);const old=cache.get('sundance-autosave-v1'),manual=cache.get('sundance-named-saves-v1');
 r("kenzieQuest={stage:1,asked:['cam'],heard:[],date:null}");assert.equal(r('writeAutosave()'),true);assert.equal(cache.get('sundance-autosave-prev-v1'),old);assert.equal(cache.get('sundance-named-saves-v1'),manual);assert.ok(cache.get('sundance-autosave-v1').includes('cam'));const latest=cache.get('sundance-autosave-v1');cache.set('sundance-autosave-v1','bad');assert.equal(r('readAutosave().coins'),55);assert.equal(r('JSON.parse(readAutosave().data["sundance-v10-progress"]).kenzieQuest.asked.length'),0);cache.set('sundance-autosave-v1',latest);
-r('openMenu()');choose('Options');assert.equal(r('screen'),'options');assert.equal(r('optionItems().join()'),'Sound,How to play,Back up saves');r('close()');
+r('openMenu()');choose('Options');assert.equal(r('screen'),'options');assert.equal(r('optionItems().join()'),'Sound,How to play,Back up saves,Offline audio');r('close()');
 p=boot();r=p.run;assert.equal(r('gameOptions.leftHanded'),false);assert.equal(r('gameOptions.autosave'),true);
 assert.equal(cache.get('sundance-named-saves-v1'),manual);
 r('close();enter("chair",80,80)');assert.equal(r('canAutosave()'),false);assert.equal(r('writeAutosave()'),false);

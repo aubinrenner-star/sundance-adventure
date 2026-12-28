@@ -56,7 +56,7 @@ function check(label,where,xy=starts[where]){
 const fresh={};for(const [where,xy] of Object.entries(starts))fresh[where]=check('fresh',where,xy);
 assert.ok(fresh.jakesLower.some(k=>k.startsWith('kelsie|')));
 assert.ok(fresh.flatheadUpper.some(k=>k.startsWith('rob-hide|')));
-assert.ok(!fresh.giftInterior.some(k=>k.startsWith('aubinIdPickup|')));
+assert.ok(fresh.giftInterior.some(k=>k.startsWith('aubinIdPickup|')));
 
 r("foundItems.looseBootWon=true;robQuestStage=2;robDeparted=true;rjState=2;rjDeparted=true;bookState=2;saveProgress()");
 // Legacy-shaped progress/location: omit later quest fields unrelated to this fixture.

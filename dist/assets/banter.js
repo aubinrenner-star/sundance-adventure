@@ -163,6 +163,7 @@ function banterLine(pool,original){
 
 // Shows one exchange, then calls next. Returns false when there is nothing to say right now.
 function banterChat(pool,next){
+ if(typeof npcBusinessDepth==='number'&&npcBusinessDepth>0)return false;
  const list=BANTER_CHATS[pool];if(!list)return false;
  const m=banterMemory(),now=typeof playSeconds==='number'?playSeconds:0;
  if(m.at[pool]!==undefined&&now>=m.at[pool]&&now-m.at[pool]<BANTER_COOLDOWN)return false;

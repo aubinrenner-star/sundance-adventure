@@ -6,8 +6,8 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
  const c=vm.createContext({document:doc,localStorage:{getItem:k=>cache.get(k)||null,setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k),get length(){return cache.size},key:i=>[...cache.keys()][i]},requestAnimationFrame:noop,navigator:{},performance:{now:()=>1000},location:{origin,search:'',pathname:'/index.html'},console});vm.runInContext(source,c);return {run:s=>vm.runInContext(s,c),msg:(fn,frame,data,o=origin)=>{c.evt={source:frame?.contentWindow,origin:o,data};vm.runInContext(fn+'(evt)',c)}}}
 const G=require('../dist/gin-rummy/engine.js');
 let p=boot(),r=p.run;
-r("gotReady=true;bookState=2;coins=10;enter('giftInterior',119,111);close()");
-assert.equal(r('valid(119,111)'),true);
+r("gotReady=true;bookState=2;coins=10;enter('giftInterior',205,160);close()");
+assert.equal(r('valid(205,160)'),true);
 assert.equal(r('nearest()?.type'),'aubinIdPickup');
 r("select()");assert.equal(r("inventory().filter(i=>i.id==='aubin-id').length"),1);
 assert.equal(r("knownQuests().some(q=>q.title==='Find Aubin’s ID')"),false);
@@ -17,15 +17,15 @@ r("purchase(browseList().find(x=>x.id==='gift-playing-cards'),null)");
 assert.equal(r('coins'),4);assert.equal(r("inventory().some(i=>i.id==='gift-playing-cards')"),true);
 r("close();enter('cafe',104,137);startAubinId();kidsCheck=2;rjState=2;rjDeparted=true;ollieWormStage=4;foundItems.ollieShadowStage=4;foundItems.kidsSentOff=true;foundItems.ollieSentOff=true;aubinTalk()");
 assert.equal(r("responses[0].label"),'Return her ID');
-r("select()");assert.equal(r('screen'),'bag');r("select();select()");assert.equal(r("knownQuests().find(q=>q.title==='Find Aubin’s ID').status"),'Completed');
+r("select();select()");assert.equal(r('screen'),'bag');r("select();select()");assert.equal(r("knownQuests().find(q=>q.title==='Find Aubin’s ID').status"),'Completed');
 assert.equal(r("inventory().some(i=>i.id==='aubin-id')"),false);
-r("close();kidsCheck=2;rjState=2;ollieChecked=true;aubinInvite()");assert.match(r("dialogue.join(' ')"),/kids are okay/);assert.match(r("dialogue.join(' ')"),/get my boots/);assert.doesNotMatch(r("dialogue.join(' ')"),/Gin Rummy/);assert.equal(r('area'),'cafe');r("responses.find(x=>x.label==='Maybe later').action()");
+r("close();kidsCheck=2;rjState=2;ollieChecked=true;aubinInvite()");assert.doesNotMatch(r("dialogue.join(' ')"),/kids are okay/);assert.match(r("dialogue.join(' ')"),/love to go riding/);assert.doesNotMatch(r("dialogue.join(' ')"),/Gin Rummy/);assert.equal(r('area'),'cafe');r("responses.find(x=>x.label==='Maybe later').action()");
 r("close();enter('owlInterior',150,137)");assert.equal(r("aubinEntities(entities).some(e=>e.type==='aubin')"),false,'no Owl Bar scene');
 r("close();enter('cafe',104,137);aubinTalk()");assert.ok(!r("responses.some(x=>/Owl Bar|Caleb/.test(x.label))"));r("responses.find(x=>x.label==='Give playing cards').action()");
 assert.ok(r('foundItems.aubinCardsGift'));assert.equal(r("inventory().some(i=>i.id==='gift-playing-cards')"),false);
 r('select()');assert.equal(r('screen'),'gin-rummy');r('endGin()');assert.equal(r('screen'),'world');
 p=boot();r=p.run;assert.ok(r('foundItems.aubinCardsGift'));assert.ok(r('foundItems.aubinIdReturned'));
-r("enter('giftInterior',119,111);pickAubinId();openGiftBrowse('gifts')");
+r("enter('giftInterior',205,160);pickAubinId();openGiftBrowse('gifts')");
 assert.equal(r("inventory().some(i=>i.id==='aubin-id')"),false);assert.equal(r("buyAvailable(giftGoodsById['gift-playing-cards'])"),false);
 assert.equal(G.best([0,1,2,3,13,26,39,10,11,12]).points,0);
 assert.equal(G.best([0,1,2,13,26]).points,2); // overlapping run or set, choose lower deadwood
@@ -57,9 +57,9 @@ assert.ok(normal('bookState===2 && !foundItems.book && foundItems.aubinIdQuest &
 normal("select();close();aubinTalk()");
 assert.notEqual(normal("dialogue[0]"),normal('dialogueText("bookOffer.line.4")'));
 normal=boot().run;
-normal("gotReady=true;bookState=2;enter('giftInterior',119,111);close();select();close();openGiftBrowse('gifts');cursor=browseList().findIndex(i=>i.id==='gift-playing-cards');select();select();select();select();select()");
+normal("gotReady=true;bookState=2;enter('giftInterior',205,160);close();select();close();openGiftBrowse('gifts');cursor=browseList().findIndex(i=>i.id==='gift-playing-cards');select();select();select();select();select()");
 assert.ok(normal("foundItems['aubin-id'] && purchased['gift-playing-cards'] && coins===5"));
-normal("close();enter('cafe',104,137);aubinTalk();for(let i=0;i<20&&!(screen==='choice'&&!dialogueMore());i++)select();select();select();select();for(let i=0;i<20&&(!responses.length||dialogueMore());i++)select();cursor=1;select()");
+normal("close();enter('cafe',104,137);aubinTalk();responses.find(x=>x.label==='Return her ID').action();responses.find(x=>x.label==='Here you go!').action();select();select();close()");
 assert.ok(normal("area==='cafe' && foundItems.aubinIdReturned"));
 normal=boot().run;
 const upTo=label=>{for(let i=0;i<30&&!(normal('responses.some(x=>x.label==='+JSON.stringify(label)+')')&&!normal('dialogueMore()'));i++)normal('select()');normal('responses.find(x=>x.label==='+JSON.stringify(label)+').action()')};

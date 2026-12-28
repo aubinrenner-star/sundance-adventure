@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const dir=path.resolve(__dirname,'../dist/assets/audio'),read=f=>fs.readFileSync(path.join(dir,f),'utf8');
 const ORIGIN='https://game.test',BASE=ORIGIN+'/assets/audio/';
-function harness({storage=new Map(),iphone=false,edit,production=false}={}){
+function harness({storage=new Map(),iphone=false,edit,production=false,noAudio=false}={}){
  const listeners={},docL={},audios=[],timers=new Map(),gains=[];let id=0;
  class FakeAudio{constructor(src){this._src=src;this.currentTime=0;this.duration=100;this.loop=false;this.paused=true;this.events={};this.blessed=false;this.v=1;audios.push(this)}
   set src(v){this._src=v;this.currentTime=0}get src(){return this._src}
@@ -12,7 +12,7 @@ function harness({storage=new Map(),iphone=false,edit,production=false}={}){
  let inGesture=false;
  class FakeContext{constructor(){this.state='running';this.destination={}}createMediaElementSource(a){return{connect:g=>g.element=a}}createGain(){const g={gain:{value:1},connect(){}};gains.push(g);return g}resume(){}}
  const document={hidden:false,currentScript:{src:BASE+'audio.js'},addEventListener:(k,f)=>docL[k]=f,querySelectorAll:()=>[]};
- const window={location:{origin:ORIGIN,href:ORIGIN+'/index.html',search:''},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},addEventListener:(k,f)=>listeners[k]=f,Audio:FakeAudio,
+ const window={location:{origin:ORIGIN,href:ORIGIN+'/index.html',search:''},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},addEventListener:(k,f)=>listeners[k]=f,Audio:noAudio?undefined:FakeAudio,
   setInterval:f=>{timers.set(++id,f);return id},clearInterval:i=>timers.delete(i),navigator:iphone?{userAgent:'iPhone'}:{},AudioContext:iphone?FakeContext:undefined};
  window.parent=window;
  const c=vm.createContext({window,document,URL,URLSearchParams});vm.runInContext(read('manifest.js'),c);
@@ -126,3 +126,16 @@ console.log('PASS one retry, persisted next track, bounded failures, online reco
  h.document.hidden=false;h.docL.visibilitychange();h.listeners.pageshow();assert.equal(on(),1);
  h.audios.find(a=>!a.paused&&a.src.includes('village')).pause();assert.equal(on(),0);h.tap();assert.equal(on(),1);
  console.log('PASS music returns after switching apps and after a system pause.')}
+
+// Regression: mute a fading outgoing music track immediately, and never leak a failed voice.
+{const h=harness();h.tap();h.A.scene('village');h.run();h.A.scene('downhill');assert.ok(h.A.status().fading>0);h.A.setPreferences({musicOn:false});assert.deepEqual(h.playing(),[],'music off stops BOTH tracks before fading timer runs');h.A.setPreferences({musicOn:true});h.run();assert.ok(h.playing().includes('run'));console.log('PASS music mute during crossfade and resume')}
+{const h=harness({noAudio:true});h.tap();assert.equal(h.A.effect('quest-new'),false);assert.equal(h.A.status().activeEffects,0,'failed element creation removes voice and duck state');console.log('PASS failed voice cannot leak an active entry')}
+
+{const h=harness({production:true}),A=h.A;h.tap();A.scene('village');h.run();
+ const talk=()=>h.audios.filter(a=>!a.paused&&a.src.includes('Murmur-'));
+ assert.ok(A.effect('murmur-a'));assert.equal(talk().length,1);
+ const first=talk()[0];assert.ok(A.effect('dialogue-confirm'));assert.ok(A.effect('murmur-b'));assert.ok(first.paused);assert.equal(talk().length,1);
+ const second=talk()[0];assert.ok(A.effect('murmur-b'));assert.ok(second.paused);assert.equal(talk().length,1,'same variant replays on a rapid A press, not layered');
+ assert.ok(A.effect('murmur-c'));assert.equal(talk().length,1);assert.equal(A.stopMurmur(),true);assert.equal(talk().length,0,'leaving dialogue cuts off speech');assert.ok(h.audios.some(a=>!a.paused&&a.src.includes('UI-SFX-03')),'click is separate');
+ A.effect('murmur-c');A.setPreferences({sfxOn:false});assert.equal(talk().length,0);assert.equal(A.effect('murmur-c'),false);
+ console.log('PASS longer murmur: rapid A restarts same/different variants, no overlapping murmurs, independent confirm click, close/mute immediate') }

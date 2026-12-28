@@ -139,7 +139,14 @@ function tryPlay(m,allowed){
  catch{m.pending=false;m.playing=false}
 }
 /* ---------- iPod library ---------- */
-const installed=new Set(list(win.SundanceInstalledSongs).filter(word));
+const installed=new Set(list(win.SundanceInstalledSongs).filter(word)),localSongs=new Map();
+function setLocalSongs(entries){
+ if(embedded||!Array.isArray(entries))return false;const ids=new Set((manifest.playlist||[]).map(t=>t.id)),next=new Map();
+ for(const row of entries)if(Array.isArray(row)&&ids.has(row[0])&&typeof row[1]==='string'&&row[1].startsWith('blob:'+origin+'/'))next.set(row[0],row[1]);
+ if(next.size===localSongs.size&&[...next].every(([id,u])=>localSongs.get(id)===u))return true;
+ for(const u of localSongs.values()){failed.delete(u);strikes.delete(u)}for(const u of next.values()){failed.delete(u);strikes.delete(u)}
+ localSongs.clear();for(const [id,u] of next)localSongs.set(id,u);order=null;misses=0;blockedByFailures=false;updateMusic();return true
+}
 // Only the private, locally supplied recordings listed by the installer are playable.
 function loadInstalledSongs(){if(embedded||typeof win.fetch!=='function'||!base||installed.size>=(manifest.playlist||[]).length)return;try{Promise.resolve(win.fetch(new URL('songs/installed.json',base).href,{cache:'no-store',credentials:'same-origin'})).then(r=>r.ok?r.json():[]).then(ids=>{if(Array.isArray(ids))for(const id of ids)if(word(id))installed.add(id);order=null;updateMusic()}).catch(()=>{})}catch{}}
 const strikes=new Map();let misses=0,blockedByFailures=false;
@@ -151,7 +158,7 @@ function library(){
  let seen=new Set(),p=[];
  for(const t of Array.isArray(manifest.playlist)?manifest.playlist:[]){
   if(!t||typeof t.id!=='string'||!t.id||seen.has(t.id))continue;
-  const a=own(assets,t.asset)?assets[t.asset]:null,file=t.src??a?.file??(installed.has(t.id)&&t.localFile==='songs/'+t.id+'.mp3'?t.localFile:null),url=source(file);
+  const a=own(assets,t.asset)?assets[t.asset]:null,file=localSongs.get(t.id)??t.src??a?.file??(installed.has(t.id)&&t.localFile==='songs/'+t.id+'.mp3'?t.localFile:null),url=source(file);
   seen.add(t.id);p.push({id:t.id,title:t.title||a?.title||t.id,artist:t.artist||a?.artist||'',album:t.album||a?.album||'',src:file||'',volume:Number.isFinite(t.volume)?t.volume:Number.isFinite(a?.volume)?a.volume:1,available:!!url&&!failed.has(url)&&a?.available!==false,retry:!!url&&failed.has(url)&&a?.available!==false})
  }return p
 }
@@ -275,7 +282,7 @@ function removeVoice(v){
 function stopVoices(){for(const v of [...voiceSet])removeVoice(v)}
 function voiceLevel(v){return prefs.masterVolume*(v.voice?prefs.voiceVolume:prefs.sfxVolume)*v.volume}
 function startElement(v){
- const a=takeElement(v.src);if(!a)return false;v.audio=a;a.loop=false;setLevel(a,voiceLevel(v));
+ const a=takeElement(v.src);if(!a){removeVoice(v);return false}v.audio=a;a.loop=false;setLevel(a,voiceLevel(v));
  v.onended=()=>removeVoice(v);v.onerror=()=>{failed.add(v.src);note('missing-file',v.src);removeVoice(v)};a._owner=v;
  if(!a._bound){a._bound=true;bind(a,'ended',()=>a._owner?.onended?.());bind(a,'error',()=>a._owner?.onerror?.())}
  try{let p=a.play();if(p&&typeof p.then==='function')p.then(()=>{if(!voiceSet.has(v))pause(a)},()=>removeVoice(v));return true}catch{removeVoice(v);return false}
@@ -294,9 +301,14 @@ function startBuffer(v){
  });return true
 }
 function stopEffect(id){for(const v of [...voiceSet])if(v.id===id)removeVoice(v)}
+const murmurIds=['murmur-a','murmur-b','murmur-c'];
+function stopMurmur(){if(embedded)return relay('stop-murmur','dialogue');for(const v of [...voiceSet])if(murmurIds.includes(v.id))removeVoice(v);return true}
+
 function preloadEffect(id){if(!own(effects,id)||!unlocked||hidden||silent()||prefs.muted||!prefs.sfxOn||typeof win.fetch!=='function'||!graph())return false;for(const ref of list(effects[id])){const a=asset(ref);if(a&&!a.src.startsWith('blob:'))loadBuffer(a.src)}return true}
 function effect(id){
  if(!own(effects,id))return false;if(embedded)return relay('effect',id);
+ // New speech supersedes the previous line, even on a very fast A press.
+ if(murmurIds.includes(id))stopMurmur();
  const own_=manifest.sceneEffects?.[sceneId]?.[id];
  const voice=list(manifest.voiceEffects).includes(id),a=(own_&&pick('fx:'+own_,own_))||pick('fx:'+id,effects[id]);
  if(silent()||!a||!unlocked||hidden||prefs.muted||!prefs.sfxOn)return false;
@@ -332,8 +344,9 @@ function scene(id,force=false){
 }
 /* A one-off scream dropped for loading late is never heard again, so fetch it as the run begins. */
 function preloadVoices(id){
- if(!/^(downhill|carve-runner|run-)/.test(id)||!unlocked||hidden||prefs.muted||!prefs.sfxOn||prefs.masterVolume<=0||prefs.voiceVolume<=0||typeof win.fetch!=='function'||!graph())return;
- for(const fx of list(manifest.voiceEffects))for(const ref of list(effects[fx])){const a=asset(ref);if(a&&!a.src.startsWith('blob:'))loadBuffer(a.src)}
+ if(!unlocked||hidden||prefs.muted||!prefs.sfxOn||prefs.masterVolume<=0||typeof win.fetch!=='function'||!graph())return;
+ const ready=[...(prefs.sfxVolume>0?murmurIds:[]),...(/^(downhill|carve-runner|run-)/.test(id)&&prefs.voiceVolume>0?list(manifest.voiceEffects):[])];
+ for(const fx of new Set(ready))for(const ref of list(effects[fx])){const a=asset(ref);if(a&&!a.src.startsWith('blob:'))loadBuffer(a.src)}
 }
 /* The master game describes what is happening: {area, activity, with:[..], talking, quest:[..]} */
 let hostKey='';
@@ -357,6 +370,8 @@ function companions(ids){
 function listener(area,x,y){if(embedded||!list(manifest.emitters).length)return false;listenerAt={area,x,y};updateAmbience();return true}
 function setPreferences(p){
  if(embedded||forcedCall)return prefCopy();prefs=safePrefs(p,prefs);writeJSON(KEY,prefs);if(silent()){shutdownAudio();return prefCopy()}
+ // Outgoing decks are still audible until their fade ends. Apply channel toggles immediately.
+ for(const m of [...fading]){const enabled=m.kind==='ipod'?prefs.ipodVolume>0:m.kind==='ambience'?prefs.sfxOn&&prefs.ambienceVolume>0:prefs.musicOn&&prefs.musicVolume>0;if(!enabled){fading.delete(m);if(m.timer)win.clearInterval(m.timer);m.timer=null;if(m.audio._owner===m)freeElement(m.audio)}else apply(m);}
  if(prefs.muted||!prefs.sfxOn||prefs.masterVolume===0)stopVoices();
  else for(const v of [...voiceSet]){if(voiceLevel(v)<=0)removeVoice(v);else if(v.gainNode)v.gainNode.gain.value=voiceLevel(v);else if(v.audio)setLevel(v.audio,voiceLevel(v))}
  if(!unlocked&&nav.userActivation?.isActive)unlock(true);else updateMusic();return {...prefs}
@@ -440,6 +455,7 @@ function receive(e){
   // child event is still a fresh request; nested frames forward it once.
   if(embedded){sceneId=d.id;relay('scene',d.id)}else scene(d.id)
  }else if(d.kind==='effect'&&own(effects,d.id))effect(d.id);
+ else if(d.kind==='stop-murmur'&&d.id==='dialogue')stopMurmur();
  else if(d.kind==='phase'&&word(d.id)){if(embedded)relay('phase',d.id);else state(d.id)}
  else if(d.kind==='with'&&typeof d.id==='string'&&d.id.length<200){if(embedded)relay('with',d.id);else companions(d.id.split(',').filter(x=>x&&x!=='-'))}
 }
@@ -456,5 +472,5 @@ try{win.addEventListener('message',receive);if(!embedded){
  win.addEventListener('online',()=>{recover();if(!installed.size)loadInstalledSongs();updateMusic()});
 }}catch{}
 loadInstalledSongs();
-return Object.freeze({unlock,scene,effect,stopEffect,preloadEffect,setPreferences,preferences:prefCopy,callMode:()=>forcedCall,silent,library,setAutoIpod,autoIpod,restIpod,seekIpod,setClicker,tick,playlist,playlists,playIpod,pauseIpod,stopIpod,nextIpod,previousIpod,setShuffle,setRepeat,setPlaylist,toggleFavorite,ipodState,status,context,setContext,state,companions,listener,stopAll,refresh});
+return Object.freeze({unlock,scene,effect,stopEffect,stopMurmur,preloadEffect,setPreferences,preferences:prefCopy,callMode:()=>forcedCall,silent,library,setLocalSongs,setAutoIpod,autoIpod,restIpod,seekIpod,setClicker,tick,playlist,playlists,playIpod,pauseIpod,stopIpod,nextIpod,previousIpod,setShuffle,setRepeat,setPlaylist,toggleFavorite,ipodState,status,context,setContext,state,companions,listener,stopAll,refresh});
 });

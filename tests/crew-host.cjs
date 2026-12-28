@@ -35,7 +35,7 @@ assert.equal(r("crewRunIds({clinic:'ollie'}).length"),0);
 r("close();robQuestStage=3;robDeparted=true;enter('ticketApproach',262,331);kenzieQuest.heard=[...KENZIE_IDS];");
 const crewRob="("+areaList+").find(e=>e.type==='crew'&&e.who==='rob')";
 assert.equal(r("!!"+crewRob),true);assert.equal(r("("+areaList+").filter(e=>crewId(e)==='rob').length"),1);
-r("talk("+crewRob+",true)");choose('Talk / replay');assert.ok(choices().includes('Replay Race Rob'));r('close()');
+r("talk("+crewRob+",true)");assert.ok(choices().includes('Talk'));assert.ok(choices().includes('Replay Race Rob'));r('close()');
 
 assert.equal(r("crewRunIds({companionCam:true,companionCaleb:'jamies'}).length"),6);
 r("kelsieOuting=1");assert.equal(r("crewRunIds({}).includes('kelsie')"),false);r("kelsieOuting=0");

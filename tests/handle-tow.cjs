@@ -23,12 +23,13 @@ function approach(type){
 assert.equal(run("entities.some(e=>e.type==='handleTowGate')"),false);run("enter('schoolApproach',400,200);move(1,0,16)");assert.equal(run('area'),'handleTow');assert.equal(run('valid(player.x,player.y)'),true);
 assert.equal(run('scenes.handleTow.entities.some(e=>e.type==="ollie-kid")'),true);
 approach('ollie-kid');run('select()');assert.equal(run('ollieChecked'),true);assert.equal(run('coins'),10);
-run('close()');approach('handleTowLift');run('select()');assert.match(run('dialogue.join(" ")'),/Grab a handle/);run('select()');
+run('close()');assert.equal(run("entities.some(e=>e.type==='handleTowLift')"),false,'obsolete sign removed');assert.equal(run('valid(45,212)'),true,'old sign footprint walkable');approach('handleTowLifty');run('select()');assert.match(run('dialogue.join(" ")'),/Grab a handle/);while(run('screen')==='dialogue')run('select()');assert.equal(run('responses[0].label'),'Ride the tow');run('responses[0].action()');
 assert.equal(run('handleTowPhase'),'tow');assert.equal(run('validPass()'),false,'free historic tow requires no pass');
 for(let i=0;i<180;i++)frame();assert.equal(run('area'),'handleTow');assert.ok(run('player.y')<90);
 let at=JSON.parse(cache.get('sundance-v10-location'));assert.equal(at.area,'handleTow');assert.equal(at.y,216,'reload mid-tow safely returns to base');
 for(let i=0;i<50;i++)frame();assert.equal(run('handleTowPhase'),'');assert.equal(run('screen'),'choice');assert.equal(run('responses[0].label'),'Ride down');
 run('select()');assert.equal(run('handleTowPhase'),'run');
+const pace=keys=>{run("clear();player.y=65;handleTowSpeed=35;");for(const k of keys)run(`setHeld('${k}','${k}')`);for(let i=0;i<30;i++)frame();let speed=run('handleTowSpeed');assert.equal(run('screen'),'world');run('clear()');return speed};const ordinary=pace([]),boost=pace(['b']),brake=pace(['u']),both=pace(['b','u']);assert.ok(boost>ordinary+10,'B boosts practice descent');assert.ok(Math.abs(brake-both)<.01,'brake wins over B');run('player.y=53');
 let before=run('player.x');run('setHeld("left","l")');for(let i=0;i<8;i++)frame();run('release("left")');assert.ok(run('player.x')<before);
 run('setHeld("menu","m")');let y=run('player.y');for(let i=0;i<30;i++)frame();assert.equal(run('player.y'),y);run('release("menu");select()');
 for(let i=0;i<500&&run('handleTowPhase');i++)frame();assert.equal(run('handleTowPhase'),'');assert.equal(run('player.y'),216);assert.equal(run('coins'),10);assert.equal(run('lessonCount'),0);

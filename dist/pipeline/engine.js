@@ -9,7 +9,7 @@ const COINS=Array.from({length:24},(_,i)=>{
  if(i%3===2){const n=Math.floor(i/3);return{id:i,d,x:n%2===0?-.96:.96,h:n%3===0?1.25:.8}}
  const n=i-Math.floor(i/3);return{id:i,d,x:[0,-.44,.48,-.26,.26,-.52,0,.43][n%8],h:0}
 });
-const LEGENDARY=['quadcork1800grab','laidoutwildcat','fullmoon'];TRICKS.push({id:'quadcork1800grab',name:'Quad Cork 1800 Grab',points:200,secret:true},{id:'laidoutwildcat',name:'Laid-out Wildcat',points:150,secret:true},{id:'fullmoon',name:'Full Moon',points:90,secret:true});const bigEnough=(id,peak)=>id==='quadcork1800grab'?peak>=2.1:id==='laidoutwildcat'?peak>=1.5:true;
+const LEGENDARY=['quadcork1800grab','laidoutwildcat','fullmoon'];TRICKS.push({id:'quadcork1800grab',name:'Quadruple Cork',points:200,secret:true},{id:'laidoutwildcat',name:'Laid-out Wildcat',points:150,secret:true},{id:'fullmoon',name:'Full Moon',points:90,secret:true});const bigEnough=(id,peak)=>id==='quadcork1800grab'?peak>=2.1:id==='laidoutwildcat'?peak>=1.5:true;
 const LAND_MS={quadcork1800grab:205,laidoutwildcat:285,fullmoon:390,ollie:528,nosepress:508,tailpress:508,tripod:373,penguinslide:432,tamedog:237,back360:257,spin2160:180,indy:470,front180:360,helicopter:305,cattrackflap:480};
 function configureScoring(s,p={}){
  s.basePoints=Object.fromEntries([...TRICKS,...SKI].map(t=>[t.id,Number.isFinite(p.basePoints?.[t.id])?p.basePoints[t.id]:t.points+15*Math.min(2,Math.floor((Number(p.landings?.[t.id])||0)/3))]));
