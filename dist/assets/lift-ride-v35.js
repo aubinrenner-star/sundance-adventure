@@ -54,6 +54,8 @@ const SundanceLiftRide = (() => {
     pines: ['pine-tall.png', 'pine-medium.png', 'pine-small.png'].map(n => load(winter + n)),
     beadsTree: load(root + 'mardi-gras-beads-tree.png'),
     braTree: load(root + 'bra-tree.png'),
+    throwBeads: load('assets/items/lost-found/mardi-gras-beads.png'),
+    throwBra: load('assets/items/lost-found/bra.png'),
     board: load(root + 'yard-sale-special-dangling.png'),
     all_mountain_snowboard: load(root + 'all-mountain-snowboard-dangling.png'),
     splitboard: load(root + 'splitboard-dangling.png'),
@@ -183,6 +185,21 @@ const SundanceLiftRide = (() => {
     // Foreground tree is slightly larger so the tiny ornaments are readable.
     rect(ctx,'#c3dbef',x+9,y+Math.round(h*.89),22,2);
     pic(ctx,im,x,y,w,h);
+  }
+  function treeToss(ctx,phase,elapsed,duration,throwing,chairY){
+    if(!throwing)return;
+    const im=phase==='reds-up'&&throwing.id==='found-mardi-gras-beads'?assets.throwBeads:phase==='flathead-up'&&throwing.id==='found-bra'?assets.throwBra:null;
+    if(!ready(im))return;
+    const u=clamp((Number(throwing.progress)||0)/.88),treeY=Math.round(53+300*(clamp(elapsed/duration)-.5));
+    const x0=phase==='reds-up'?66:94,x1=phase==='reds-up'?20:140;
+    const y0=chairY+12,y1=treeY+20;
+    // Upward arc from the side of the occupied chair to the moving tree canopy.
+    const x=x0+(x1-x0)*u,y=y0+(y1-y0)*u-Math.sin(Math.PI*u)*26;
+    // Larger, high-contrast item sprite, with a four-sided dark silhouette
+    // edge. Hold briefly over the canopy so the tiny ornament reads clearly.
+    ctx.save();ctx.shadowColor='#142434';ctx.shadowBlur=0;
+    for(const [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){ctx.shadowOffsetX=dx;ctx.shadowOffsetY=dy;pic(ctx,im,x-10,y-10,20,20)}
+    ctx.restore();pic(ctx,im,x-10,y-10,20,20);
   }
   function students(ctx, worldMs, spriteRenderer) {
     if (!spriteRenderer?.student) return;
@@ -398,6 +415,7 @@ const SundanceLiftRide = (() => {
     // behind it as the rider ascends after choosing to stay aboard.
     const bob = (phase.includes('midway') || phase==='summit' || phase==='reds-base' || phase.endsWith('-arrival')) || elapsed===0 || elapsed>=duration ? 0 : Math.round(Math.sin(pose.worldMs / 1000));
     chair(ctx, 80, pose.chairY + bob, options.equipped, options.spriteRenderer, passengerList(options), Array.isArray(options.studentPassengers)?options.studentPassengers:[]);
+    treeToss(ctx,phase,elapsed,duration,options.treeThrow,pose.chairY+bob);
     if (typeof options.dizzyDrawer === 'function') options.dizzyDrawer(80, pose.chairY - 2);
     ctx.restore();
     return true;

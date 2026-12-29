@@ -20,3 +20,9 @@ for(const [phase,arrival,sprite] of [['continue','summit','rays-summit'],['jakes
  const stopped=get(arrival,10000);assert.equal(stopped.length,1,arrival+' visible at unloading terminal');assert.equal(stopped[0][1],31);assert.equal(stopped[0][2],17);
 }
 console.log('PASS all summit attendants enter with their actual upper terminal and remain at the stopped arrival');
+
+for(const [phase,id,name,side] of [['reds-up','found-mardi-gras-beads','mardi-gras-beads',-1],['flathead-up','found-bra','bra',1]]){
+ const points=[0,.25,.5,.75,1].map(progress=>{calls=[];vm.runInContext('SundanceLiftRide.draw(ctx,'+JSON.stringify({phase,elapsed:5000+progress*1300,duration:10000,treeThrow:{id,progress}})+')',ctx);const draw=calls.filter(x=>x[0].endsWith('/lost-found/'+name+'.png'));assert.equal(draw.length,5,'four outline shadows plus crisp visible item');assert.deepEqual(draw.at(-1).slice(-2),[20,20]);return draw.at(-1).slice(1,3)});
+ assert.ok((points.at(-1)[0]-points[0][0])*side>30,'toward correct tree');assert.ok(points[1][1]<points[0][1],'visible upward arc');assert.ok(points.at(-1)[1]>points[1][1],'landing onto canopy');
+}
+console.log('PASS both high-contrast 20×20 native throw arcs, outline passes, matching tree directions and canopy endpoint.');
