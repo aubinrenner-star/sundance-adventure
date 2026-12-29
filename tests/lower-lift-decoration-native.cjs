@@ -7,7 +7,7 @@ const server=http.createServer((q,r)=>{const f=path.resolve(root,'.'+decodeURICo
  const c=await b.newContext({...devices['iPhone 13'],serviceWorkers:'block'}),p=await c.newPage(),errors=[],missing=new Set();
  p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)missing.add(new URL(r.url()).pathname)});
  await p.addInitScript(()=>{if(!localStorage.getItem('sundance-v10-ready')){localStorage.setItem('sundance-v10-ready','yes');localStorage.setItem('sundance-v10-location',JSON.stringify({area:'jakesLower',x:300,y:410,jakesLayoutVersion:10,facing:'u'}));localStorage.setItem('sundance-v10-progress',JSON.stringify({pantsOwned:true,coins:120}));localStorage.setItem('sundance-v10-equipment',JSON.stringify({jacket:true,pants:true,boots:true,gloves:true}));sessionStorage.setItem('sundance-skip-title-once','yes')}});
- await p.goto('http://127.0.0.1:'+server.address().port+'/index.html');const run=s=>p.evaluate(s);
+ await p.goto('http://127.0.0.1:'+server.address().port+'/'+(process.env.LIFT_HOST||'index.html'));const run=s=>p.evaluate(s);
  await p.waitForFunction("typeof gameFontsReady!=='undefined'&&gameFontsReady",null,{timeout:30000});await p.waitForTimeout(1000);
  assert.ok(await run("SundanceSprites.unifiedWalk(document.createElement('canvas').getContext('2d'),gearLook(equipped),80,72,1,false,'u',BLAKE_WORLD_DRAW)"));
  assert.equal(await run("mountainHub('jakesLower').art.every(a=>readyImage(mountainHubImages.get(a.file)))"),true);
@@ -25,7 +25,7 @@ const server=http.createServer((q,r)=>{const f=path.resolve(root,'.'+decodeURICo
   // overriding the decoration's sample time to produce equal frame intervals.
   const dir=path.join(out,name);fs.mkdirSync(dir,{recursive:true});
   for(let i=0;i<24;i++){
-   const raw=await p.evaluate(t=>{const f=drawLowerLiftChairs;drawLowerLiftChairs=(id)=>f(id,t);try{render();return document.querySelector('canvas').toDataURL('image/png')}finally{drawLowerLiftChairs=f}},anchor+i*period/24);
+   const raw=await p.evaluate(t=>{const f=drawLowerLiftChairs,r=drawRayLowerLift;drawLowerLiftChairs=(id)=>f(id,t);drawRayLowerLift=(id,s)=>r(id,s,t);try{render();return document.querySelector('canvas').toDataURL('image/png')}finally{drawLowerLiftChairs=f;drawRayLowerLift=r}},anchor+i*period/24);
    fs.writeFileSync(path.join(dir,String(i).padStart(2,'0')+'.png'),Buffer.from(raw.split(',')[1],'base64'));
   }
   await p.screenshot({path:path.join(out,name+'-native.png')});console.log('PASS actual native camera',name,animated?'animated':'unchanged',calls.length);
@@ -33,7 +33,7 @@ const server=http.createServer((q,r)=>{const f=path.resolve(root,'.'+decodeURICo
  await frames('jakes-base','jakesLower',198,160,true);
  await frames('jakes-mid-load','jakesLower',204,70,true);
  await frames('reds-base','redsBase',182,75,true);
- await frames('rays-base-current','schoolApproach',344,75,false);
+ await frames('rays-base','schoolApproach',344,75,true);
  await frames('flathead-lower-unchanged','flatheadLower',229,116,false);
  // Verify dialog and menu presentation while no game-progress mutation occurs.
  await go('jakesLower',198,160);await run("say(['Liftie: Ready to ride?']);window.liftCalls=[]");

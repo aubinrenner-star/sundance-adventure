@@ -1,0 +1,26 @@
+const {chromium,devices}=require('playwright'),fs=require('node:fs'),http=require('node:http'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'../dist'),out=path.resolve(process.env.LIFT_PROOF_DIR||path.join(__dirname,'../ray-proof'));fs.mkdirSync(out,{recursive:true});
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.ttf':'font/ttf','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.mp3':'audio/mpeg'};
+const server=http.createServer((q,r)=>{const f=path.resolve(root,'.'+decodeURIComponent(new URL(q.url,'http://localhost').pathname.replace(/\/$/,'/index.html')));if(!f.startsWith(root+path.sep)){r.writeHead(403).end();return}fs.readFile(f,(e,d)=>{if(e){r.writeHead(404).end();return}r.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'}).end(d)})});
+(async()=>{await new Promise(f=>server.listen(0,'127.0.0.1',f));const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/tmp/chromium',args:['--no-sandbox','--mute-audio']});try{
+for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale-preview.html']){
+ const c=await b.newContext({...devices['iPhone 13'],serviceWorkers:'block'}),p=await c.newPage(),errors=[],missing=new Set();p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)missing.add(new URL(r.url()).pathname)});
+ await p.addInitScript(()=>{if(!localStorage.getItem('sundance-v10-ready')){localStorage.setItem('sundance-v10-ready','yes');localStorage.setItem('sundance-v10-location',JSON.stringify({area:'schoolApproach',x:344,y:75,facing:'u'}));localStorage.setItem('sundance-v10-progress',JSON.stringify({pantsOwned:true,coins:120}));localStorage.setItem('sundance-v10-equipment',JSON.stringify({jacket:true,pants:true,boots:true,gloves:true}));sessionStorage.setItem('sundance-skip-title-once','yes')}});
+ await p.goto('http://127.0.0.1:'+server.address().port+'/'+host);const run=s=>p.evaluate(s);
+ await p.waitForFunction("typeof gameFontsReady!=='undefined'&&gameFontsReady&&scenes.schoolApproach.bg.rayLowerArtReady",null,{timeout:30000});
+ await run("enter('schoolApproach',344,75);close();render()");assert.equal(await run('valid(player.x,player.y)'),true);
+ const state=await run("JSON.stringify([coins,health,foundItems,downhillProgress.learned,runMarks])");
+ await run("window.rayCalls=[];window.nativeChair=drawLowerLiftChair;drawLowerLiftChair=(g,x,y,up,scale)=>{rayCalls.push({x,y,up,scale});nativeChair(g,x,y,up,scale)}");
+ await p.waitForTimeout(900);const calls=await run('rayCalls');assert(calls.some(c=>c.up)&&calls.some(c=>!c.up));assert(new Set(calls.map(c=>Math.round(c.y*10))).size>4);
+ // Compare exact unchanged lower terminal/baked chair below the approved clip.
+ const comparison=await p.evaluate(()=>{const s=scenes[area],ox=Math.round(Math.max(0,Math.min(s.w-160,player.x-80))),oy=Math.round(Math.max(0,Math.min(s.h-144,player.y-72)));const cv=document.querySelector('canvas'),f=drawRayLowerLift;drawRayLowerLift=()=>{};render();const a=cv.toDataURL(),base=ctx.getImageData(0,0,cv.width,cv.height);drawRayLowerLift=(id,scene)=>f(id,scene,1200);render();const b=cv.toDataURL(),anim=ctx.getImageData(0,0,cv.width,cv.height);drawRayLowerLift=f;
+ const sx=cv.width/160,sy=cv.height/144;let changed=0,terminalChanges=0;for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++){const i=(y*cv.width+x)*4;if(base.data[i]===anim.data[i]&&base.data[i+1]===anim.data[i+1]&&base.data[i+2]===anim.data[i+2])continue;const wx=x/sx+ox,wy=y/sy+oy;if(wx>=329&&wx<371&&wy<36)changed++;if(wx>=319&&wx<371&&wy>=36&&wy<70)terminalChanges++}
+ return {a,b,changed,terminalChanges,backing:[cv.width,cv.height]}});
+ assert.deepEqual(comparison.backing,[320,288]);assert(comparison.changed>0);assert.equal(comparison.terminalChanges,0,'original roof and loaded chair pixels intact');
+ const folder=path.join(out,host.replace('.html',''));fs.mkdirSync(folder,{recursive:true});for(const [key,val] of Object.entries({original:comparison.a,animated:comparison.b}))fs.writeFileSync(path.join(folder,key+'.png'),Buffer.from(val.split(',')[1],'base64'));
+ if(host==='index.html'){for(let i=0;i<24;i++){const raw=await p.evaluate(t=>{const f=drawRayLowerLift;drawRayLowerLift=(id,s)=>f(id,s,t);try{render();return document.querySelector('canvas').toDataURL()}finally{drawRayLowerLift=f}},i*(30/7.4*1000)/24);fs.writeFileSync(path.join(folder,String(i).padStart(2,'0')+'.png'),Buffer.from(raw.split(',')[1],'base64'))}}
+ await p.screenshot({path:path.join(folder,'native.png')});assert.equal(await run("JSON.stringify([coins,health,foundItems,downhillProgress.learned,runMarks])"),state);
+ await run("enter('raySummit',80,100);close();window.rayCalls=[];render()");await p.waitForTimeout(200);assert.equal(await run('rayCalls.length'),0);
+ assert(![...missing].includes('/assets/world/winter/rays-lift-historical.png'));assert.deepEqual(errors,[]);console.log('PASS',host,'actual Ray render, animation both directions, roof+baked chair unchanged, state unchanged, summit static; unrelated missing:',missing.size);await c.close();
+ }
+ }finally{await b.close();server.close()}})().catch(e=>{console.error(e);process.exit(1)});

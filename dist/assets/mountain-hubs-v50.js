@@ -2208,6 +2208,10 @@ function drawJakeLayoutMidload(a){
  // including one uninterrupted phase through mid-load, and Red's diagonal art.
  // Flathead's machinery lines, upper/summit stations and Handle Tow are intentionally excluded.
  const LOWER_LIFT_CHAIRS=Object.freeze({
+  schoolApproach:{speed:7.4,spacing:30,scale:.76,clip:[329,0,42,36],lanes:[
+   {from:[340,37],to:[345,0],up:true,offset:0},
+   {from:[358,0],to:[355,37],up:false,offset:13}
+  ]},
   jakesLower:{speed:1000/135,spacing:39,scale:1,clip:[145,0,40,171],lanes:[
    {from:[154,171],to:[154,0],up:true,offset:0},
    {from:[176,0],to:[176,171],up:false,offset:18}
@@ -2252,6 +2256,20 @@ function drawJakeLayoutMidload(a){
   for(const c of lowerLiftChairSamples(id,now))drawLowerLiftChair(ctx,c.x,c.y,c.up,c.scale);
   ctx.restore();
  }
+
+// Ray's original artwork is baked into the shared village background. The
+// approved return strand and upper extension occupy only exposed snow above its
+// roof. Clip chairs at the roof edge, leaving the baked loading chair unchanged.
+function drawRayLowerLift(id,scene,now=performance.now()){
+ if(id!=='schoolApproach'||!scene?.bg?.rayLowerArtReady)return;
+ const cfg=LOWER_LIFT_CHAIRS.schoolApproach;
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.beginPath();ctx.rect(...cfg.clip);ctx.clip();
+ ctx.strokeStyle='#485461';ctx.lineWidth=1;
+ ctx.beginPath();ctx.moveTo(345,0);ctx.lineTo(343,17);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(358,0);ctx.lineTo(355,37);ctx.stroke();
+ for(const c of lowerLiftChairSamples(id,now))drawLowerLiftChair(ctx,c.x,c.y,c.up,c.scale);
+ ctx.restore();
+}
 
 function drawMountainHub(id){
  const h=SUNDANCE_HUBS[id];if(!h)return;

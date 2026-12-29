@@ -396,7 +396,7 @@ function worldArt(s,file,x,y,w,h,physical=false,source=null){
  if(typeof Image==='undefined')return;
  const im=new Image();
  im.onload=()=>{
-  const g=s.bg.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,...(source||[]),x,y,w,h);s.worldArtReady=true;settled();
+  const g=s.bg.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,...(source||[]),x,y,w,h);s.worldArtReady=true;if(file==='winter/rays-lift-historical')s.bg.rayLowerArtReady=true;settled();
   if(!physical)return;
   const c=document.createElement('canvas');c.width=s.w*2;c.height=s.h*2;
   const detail=c.getContext('2d');detail.imageSmoothingEnabled=false;
@@ -5293,7 +5293,7 @@ function village(){
  if(area==='chair'){chairView(performance.now());signLayer.innerHTML='';shownArea='chair';return}
  const s=scenes[area],arrivalView=runArrivalPose()||player;let ox=Math.round(Math.max(0,Math.min(s.w-160,arrivalView.x-80))),oy=Math.round(Math.max(0,Math.min(s.h-144,arrivalView.y-((area==='bunnyLesson'||area==='bunnyLong')?90:72))));
  if(area==='raySummit'&&patrolTreatment)oy=Math.min(oy,summitDoor.roofY-20);if(area==='redsSummit'&&patrolTreatment)oy=0;
- paintRoom(ctx,s,ox,oy);ctx.save();ctx.translate(-ox,-oy);drawShuttlePullout();parkingPathGrain();mapExitArrows(s);
+ paintRoom(ctx,s,ox,oy);ctx.save();ctx.translate(-ox,-oy);if(typeof drawRayLowerLift==='function')drawRayLowerLift(area,s);drawShuttlePullout();parkingPathGrain();mapExitArrows(s);
  if(area==='midway'){drawMidwayLanding();if(screen==='world')nadiaFacingBlake=false;}
  if(area==='raySummit')drawSummitLanding();
  if(mountainHub())drawMountainHub(area);else if(area==='redsBase')drawRedsLanding();if(area==='raySummit'||area===robSummitHide.area)drawRobHidingTree();
