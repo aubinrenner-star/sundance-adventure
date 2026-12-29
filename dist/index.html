@@ -482,7 +482,7 @@ const creek20={x:350,y:240,w:126,h:78,lodgeX:365,lodgeY:261,lodgeW:96,lodgeH:37,
 const fire20={x:592,y:281,r:38};
 // The approved fork starts beside the existing grove, continuing straight east to Handle Tow,
 // with a separate southeast spur into East Village. Coordinates remain on the current village grid.
-const fireForkPoints=[[664,200],[677,224],[692,256],[708,302],[711,336],[711,383]];
+const fireForkPoints=[[664,200],[677,224],[692,256],[706,302],[711,326],[735,326]];
 function forkDistance(x,y,segments){return Math.min(...segments.map(([ax,ay,bx,by])=>{const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));return Math.hypot(x-ax-t*dx,y-ay-t*dy)}))}
 const fireForkSegments=fireForkPoints.slice(1).map(([x,y],i)=>[...fireForkPoints[i],x,y]);
 function fireForkClear(x,y){return forkDistance(x,y,[[605,200,735,200],...fireForkSegments])<18}
@@ -623,9 +623,9 @@ function parkingActors(){return area==='ticketApproach'?parkingImages.filter(o=>
 const ollieCheckArt=typeof Image==='function'?new Image():null;if(ollieCheckArt)ollieCheckArt.src='assets/characters/Ollie-Standing-on-Skis.png';
 const ollieSadArt=typeof Image==='function'?new Image():null;if(ollieSadArt)ollieSadArt.src='assets/characters/Ollie-Sad-On-Skis.png';
 links.ticketApproach={up:{to:'schoolApproach',at:163,x:24,y:192}};
-links.schoolApproach={left:{to:'ticketApproach',at:192,x:163,y:26},right:{to:'handleTow',at:200,x:24,y:239},down:{to:'landmarks',at:391,x:16,y:305}};
+links.schoolApproach={left:{to:'ticketApproach',at:192,x:163,y:26},right:{to:'handleTow',at:200,x:24,y:239},eastVillage:{side:'right',to:'landmarks',at:326,x:16,y:305}};
 links.rayBase.left={to:'schoolApproach',at:132,x:344,y:105};
-links.landmarks.left={to:'schoolApproach',at:305,x:391,y:365};
+links.landmarks.left={to:'schoolApproach',at:305,x:392,y:326};
 function towRect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
 function towWheel(x,y,drive=false){
  // Low bullwheel housing: no aerial chairs. Steel hub and both rope grooves.
@@ -1273,7 +1273,7 @@ function parkingRoadCheck(dx,dy){
  if(!roadHonkLatched){roadHonkLatched=true;clear();audioFx('shuttle-honk');say(["Shuttle Driver: That's a long walk, buddy! Hop on. I'll take you up."],[{label:'Ride to Jake’s',action:()=>takeShuttle('jakesLower',true)},{label:'No thanks',action:close}],false,null,close);}
  return true;
 }
-function checkTravel(dx,dy){if(parkingRoadCheck(dx,dy))return true;let s=scenes[area],l=links[area];if(!l)return false;let side=dx<0&&player.x<=12?'left':dx>0&&player.x>=s.w-12?'right':dy<0&&player.y<=20?'up':dy>0&&player.y>=s.h-8?'down':null,p=l[side];if(p&&Math.abs((side==='left'||side==='right'?player.y:player.x)-p.at)<16){if(p.to==='wardrobe'){openWardrobe(true);return true}if((area==='ticketApproach'&&p.to==='schoolApproach')||(area==='schoolApproach'&&p.to==='ticketApproach'))beginTravel(p);else enter(p.to,p.x,p.y,true);return true}return false}
+function checkTravel(dx,dy){if(parkingRoadCheck(dx,dy))return true;let s=scenes[area],l=links[area];if(!l)return false;let side=dx<0&&player.x<=12?'left':dx>0&&player.x>=s.w-12?'right':dy<0&&player.y<=20?'up':dy>0&&player.y>=s.h-8?'down':null,p=Object.entries(l).find(([key,link])=>(link.side||key)===side&&Math.abs((side==='left'||side==='right'?player.y:player.x)-link.at)<16)?.[1];if(p){if(p.to==='wardrobe'){openWardrobe(true);return true}if((area==='ticketApproach'&&p.to==='schoolApproach')||(area==='schoolApproach'&&p.to==='ticketApproach'))beginTravel(p);else enter(p.to,p.x,p.y,true);return true}return false}
 
 let screen='world', cursor=0, dialogue=[], responses=[], selected=0, questSelected=0, mapZoom='mountain', fontTrial=false;
 // Explicit fresh-start link: back up and remove only this game's saved state,
@@ -4567,7 +4567,7 @@ function talkInteraction(e,skipOutfit=false,skipK2=false){
  if(vehicleSearchMenu(e))return;
  if(e.exploreId&&inspectExploration(e))return;
 
- if(e.type==='eastVillageSign'){say(['East Village. Follow the path down and to the right.']);return}
+ if(e.type==='eastVillageSign'){say(['East Village. Follow the path down, then turn right.']);return}
 
  switch(e.type){
  case 'ticket': ticket();break;case 'shuttle':shuttleMenu();break;case 'kelsie':kelsieTalk();break;
@@ -5525,7 +5525,7 @@ function finishChair(){if(['reds-arrival','jakes-arrival','flathead-arrival','re
 }
 // Painted blue arrows mark only actual walkable map transitions. The shape
 // is native logical pixels, flat on the snow and behind characters.
-function mapExitArrows(s){if(!outside.includes(area))return;const exits=links[area]||{};for(const [side,p] of Object.entries(exits)){if(!scenes[p.to])continue;const x=side==='left'?22:side==='right'?s.w-22:p.at,y=side==='up'?30:side==='down'?s.h-18:p.at;
+function mapExitArrows(s){if(!outside.includes(area))return;const exits=links[area]||{};for(const [key,p] of Object.entries(exits)){const side=p.side||key;if(!scenes[p.to])continue;const x=side==='left'?22:side==='right'?s.w-22:p.at,y=side==='up'?30:side==='down'?s.h-18:p.at;
  ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate({up:-Math.PI/2,left:Math.PI,right:0,down:Math.PI/2}[side]);ctx.fillStyle='#8fb9d5';ctx.fillRect(-7,-2,9,5);ctx.fillStyle='#377bab';ctx.fillRect(-6,-1,9,3);for(let i=0;i<6;i++){ctx.fillRect(i,-5+i,1,11-2*i)}ctx.restore();
  }}
 function parkingPathGrain(){if(area!=='ticketApproach')return;packedSnowGrain(145,0,42,115,(x,y)=>{let center=y<24?169:y<44?169-(y-24)*.55:y<60?158:y<96?158+(y-60)*.14:163+(y-96)*.22;return Math.abs(x-center)<8});}

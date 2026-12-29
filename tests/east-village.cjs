@@ -12,7 +12,7 @@ assert.equal(r("entities.some(e=>e.type==='cam')&&entities.some(e=>e.type==='fir
 // branch are omitted before rendering: no clipped canopy/stump or hidden
 // collision remains. Ordinary perimeter trees on either side are kept.
 const skipped=JSON.parse(r('JSON.stringify((()=>{let trees=[];for(let x=0;x<736;x+=16)if(fireForkTreeOverlap(x,368))trees.push([x,368]);for(let y=16;y<368;y+=16)if(fireForkTreeOverlap(720,y))trees.push([720,y]);return trees})())'));
-assert.ok(skipped.some(([x,y])=>y===368&&x===704));assert.ok(skipped.some(([x,y])=>x===720&&y>=288));
+assert.ok(!skipped.some(([x,y])=>y===368));assert.ok(skipped.some(([x,y])=>x===720&&y>=304&&y<=336));
 for(const [x,y] of skipped){assert.equal(r('villageScene.obstacles.some(o=>o.x==='+(y===368?x:721)+'&&o.y==='+(y===368?371:y)+'&&o.w==='+ (y===368?16:15)+')'),false)}
 assert.equal(r('villageScene.obstacles.some(o=>o.x===672&&o.y===371&&o.w===16)'),true,'unaffected bottom pine boundary retained');
 assert.equal(r('villageScene.obstacles.some(o=>o.x===721&&o.y===64&&o.w===15)'),true,'unaffected right pine boundary retained');
@@ -26,28 +26,29 @@ walk(340,196);
 // A straight traverse of the actual diagonal packed-snow centreline, not
 // merely a BFS detour around the sign. Its full 11px central corridor stays open.
 r("enter('schoolApproach',344,200);close()");
-for(const [x,y] of [[357,224],[372,256],[388,302],[391,336],[391,369]]){
+for(const [x,y] of [[357,224],[372,256],[386,302],[391,326],[400,326]]){
  assert.equal(r('valid('+x+','+y+')'),true);
- for(const dx of [-5,5])assert.equal(r('valid('+(x+dx)+','+y+')'),true,'open diagonal corridor');
+ for(const offset of [-5,5])assert.equal(r('valid('+(x===400?x:x+offset)+','+(x===400?y+offset:y)+')'),true,'open corridor');
  r('move('+x+'-player.x,'+y+'-player.y,Math.hypot('+x+'-player.x,'+y+'-player.y))');
  assert.ok(Math.hypot(r('player.x')-x,r('player.y')-y)<1,'uninterrupted walk to '+x+','+y);
 }
-r("move(0,1,16)");assert.equal(r('area'),'landmarks');
+r("move(1,0,16)");assert.equal(r('area'),'landmarks');
 walk(16,305);r('move(-1,0,16)');assert.equal(r('area'),'schoolApproach');
 walk(372,259);assert.equal(r('nearest()?.type'),'eastVillageSign');r('select()');assert.match(r('dialogue[0]'),/East Village/);r('close()');
 walk(340,196);
-
+// The former south exit is removed: the bottom boundary is solid and cannot travel.
+r("enter('schoolApproach',391,356);close();move(0,1,30)");assert.equal(r('area'),'schoolApproach');assert.equal(r('links.schoolApproach.down'),undefined);
 walk(400,200);r('move(1,0,16)');assert.equal(r('area'),'handleTow');assert.equal(r('valid(player.x,player.y)'),true);
 walk(20,239);r('move(-1,0,16)');assert.equal(r('area'),'schoolApproach');assert.equal(r('player.x'),392);
 walk(400,200);r('move(1,0,16)');assert.equal(r('area'),'handleTow');walk(96,240);r('move(0,1,16)');assert.equal(r('area'),'handleTow','no East Village connection');walk(20,239);r('move(-1,0,16)');assert.equal(r('area'),'schoolApproach');
-walk(391,369);r('move(0,1,16)');assert.equal(r('area'),'landmarks');assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('scenes.landmarks.w'),480);
+walk(400,326);r('move(1,0,16)');assert.equal(r('area'),'landmarks');assert.equal(r('valid(player.x,player.y)'),true);assert.equal(r('scenes.landmarks.w'),480);
 for(const [x,y] of [[170,225],[250,310]])assert.equal(r('valid('+x+','+y+')'),true,'bridge walkable');
 assert.equal(r('valid(200,225)'),false,'river blocked');
 for(const [name,inside] of [['owl','owlInterior'],['deli','deliInterior'],['gift','giftInterior']]){
  let [x,y]=r("(()=>{let e=entities.find(z=>z.type==='"+name+"');return [e.x,e.y]})()");walk(x,y+13);if(name==='owl')r('foundItems.owlIdShown=true');r('move(0,-1,14)');assert.equal(r('area'),inside);assert.equal(r('valid(player.x,player.y)'),true);if(name==='gift'){walk(175,80);r('select()');assert.ok(r("responses.some(x=>x.label==='View store items')"));r('close()');walk(128,178)}
  r('move(0,1,24)');assert.equal(r('area'),'landmarks');assert.equal(r('player.x'),x);assert.equal(r('player.y'),y+13);assert.equal(r('valid(player.x,player.y)'),true);
 }
-walk(16,305);r('move(-1,0,16)');assert.equal(r('area'),'schoolApproach');assert.equal(r('player.x'),391);
+walk(16,305);r('move(-1,0,16)');assert.equal(r('area'),'schoolApproach');assert.equal(r('player.x'),392);assert.equal(r('player.y'),326);
 cache.set('sundance-v10-location',JSON.stringify({area:'landmarks',x:100,y:100,facing:'d'}));assert.equal(r('restoreLocation()'),true);assert.equal(r('area'),'landmarks');assert.equal(r('player.x'),115);assert.equal(r('valid(player.x,player.y)'),true);
 r("enter('landmarks',228,133);saveLocation()");p=boot();r=p.run;assert.equal(r('restoreLocation()'),true);assert.equal(r('player.x'),228);assert.equal(r('player.y'),133);
 console.log('PASS actual new fire fork, Handle Tow and East Village walking, bridges/river, all three doors/counter and returns, old save migration/new location persistence.');

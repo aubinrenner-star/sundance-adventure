@@ -478,7 +478,7 @@ const creek20={x:350,y:240,w:126,h:78,lodgeX:365,lodgeY:261,lodgeW:96,lodgeH:37,
 const fire20={x:592,y:281,r:38};
 // The approved fork starts beside the existing grove, continuing straight east to Handle Tow,
 // with a separate southeast spur into East Village. Coordinates remain on the current village grid.
-const fireForkPoints=[[664,200],[677,224],[692,256],[708,302],[711,336],[711,383]];
+const fireForkPoints=[[664,200],[677,224],[692,256],[706,302],[711,326],[735,326]];
 function forkDistance(x,y,segments){return Math.min(...segments.map(([ax,ay,bx,by])=>{const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));return Math.hypot(x-ax-t*dx,y-ay-t*dy)}))}
 const fireForkSegments=fireForkPoints.slice(1).map(([x,y],i)=>[...fireForkPoints[i],x,y]);
 function fireForkClear(x,y){return forkDistance(x,y,[[605,200,735,200],...fireForkSegments])<18}
@@ -602,9 +602,9 @@ scenes.ticketApproach=villagePart('ticketApproach',0,villageSplit);scenes.school
 const ollieCheckArt=typeof Image==='function'?new Image():null;if(ollieCheckArt)ollieCheckArt.src='assets/characters/Ollie-Standing-on-Skis.png';
 const ollieSadArt=typeof Image==='function'?new Image():null;if(ollieSadArt)ollieSadArt.src='assets/characters/Ollie-Sad-On-Skis.png';
 links.ticketApproach={down:{to:'wardrobe',at:64,x:64,y:350},right:{to:'schoolApproach',at:200,x:24,y:192}};
-links.schoolApproach={left:{to:'ticketApproach',at:200,x:296,y:200},right:{to:'handleTow',at:200,x:24,y:239},down:{to:'landmarks',at:391,x:16,y:305}};
+links.schoolApproach={left:{to:'ticketApproach',at:200,x:296,y:200},right:{to:'handleTow',at:200,x:24,y:239},eastVillage:{side:'right',to:'landmarks',at:326,x:16,y:305}};
 links.rayBase.left={to:'schoolApproach',at:132,x:344,y:105};
-links.landmarks.left={to:'schoolApproach',at:305,x:391,y:365};
+links.landmarks.left={to:'schoolApproach',at:305,x:392,y:326};
 function towRect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
 function towWheel(x,y,drive=false){
  // Low bullwheel housing: no aerial chairs. Steel hub and both rope grooves.
@@ -1078,7 +1078,7 @@ const DOOR_AREAS=['cafe','rentals','yurt','lockerYurt','bearclawInterior','bearc
 function doorBuffer(){if(held.size)doorHoldUntil=performance.now()+220;if(typeof travelShade.animate==='function')travelShade.animate([{opacity:1},{opacity:1,offset:.45},{opacity:0}],{duration:300})}
 function beginTravel(p){pendingTravel={...p,door:DOOR_AREAS.includes(p.to)||DOOR_AREAS.includes(area),started:performance.now(),arrived:false};travelShade.style.opacity=0}
 function advanceTravel(t){let p=pendingTravel;if(!p)return;let elapsed=Math.max(0,t-p.started);const [fadeOut,hold,fadeIn]=p.door?[110,70,120]:[105,0,115];if(elapsed>=fadeOut&&!p.arrived){p.arrived=true;enter(p.to,p.x,p.y,true)}travelShade.style.opacity=String(elapsed<fadeOut?elapsed/fadeOut:Math.max(0,1-Math.max(0,elapsed-fadeOut-hold)/fadeIn));if(elapsed>=fadeOut+hold+fadeIn){pendingTravel=null;travelShade.style.opacity=0;if(p.after)p.after();saveLocation()}}
-function checkTravel(dx,dy){let s=scenes[area],l=links[area];if(!l)return false;let side=dx<0&&player.x<=12?'left':dx>0&&player.x>=s.w-12?'right':dy<0&&player.y<=20?'up':dy>0&&player.y>=s.h-8?'down':null,p=l[side];if(p&&Math.abs((side==='left'||side==='right'?player.y:player.x)-p.at)<16){if(p.to==='wardrobe'){openWardrobe(true);return true}if((area==='ticketApproach'&&p.to==='schoolApproach')||(area==='schoolApproach'&&p.to==='ticketApproach'))beginTravel(p);else enter(p.to,p.x,p.y,true);return true}return false}
+function checkTravel(dx,dy){let s=scenes[area],l=links[area];if(!l)return false;let side=dx<0&&player.x<=12?'left':dx>0&&player.x>=s.w-12?'right':dy<0&&player.y<=20?'up':dy>0&&player.y>=s.h-8?'down':null,p=Object.entries(l).find(([key,link])=>(link.side||key)===side&&Math.abs((side==='left'||side==='right'?player.y:player.x)-link.at)<16)?.[1];if(p){if(p.to==='wardrobe'){openWardrobe(true);return true}if((area==='ticketApproach'&&p.to==='schoolApproach')||(area==='schoolApproach'&&p.to==='ticketApproach'))beginTravel(p);else enter(p.to,p.x,p.y,true);return true}return false}
 
 let screen='world', cursor=0, dialogue=[], responses=[], selected=0, questSelected=0, mapZoom='mountain', fontTrial=false;
 // Explicit fresh-start link: back up and remove only this game's saved state,
@@ -4179,7 +4179,7 @@ function talkInteraction(e,skipOutfit=false,skipK2=false){
  if(vehicleSearchMenu(e))return;
  if(e.exploreId&&inspectExploration(e))return;
 
- if(e.type==='eastVillageSign'){say(['East Village. Follow the path down and to the right.']);return}
+ if(e.type==='eastVillageSign'){say(['East Village. Follow the path down, then turn right.']);return}
 
  switch(e.type){
  case 'ticket': ticket();break;case 'shuttle':shuttleMenu();break;case 'kelsie':kelsieTalk();break;
