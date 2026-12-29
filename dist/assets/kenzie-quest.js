@@ -185,7 +185,7 @@ function kenzieNormalTalk(e){
 let kenziePending=null;
 // Friends with nothing else to say (kq-friend) go straight to the question.
 function kenzieAfter(e,question,label,action){
- const offer=()=>kzSay([question],[{label,action},{label:'Not now',action:close}],false,null,close);
+ const offer=()=>kzSay([question],[{label,action},{label:'Not now',keep:true,action:close}],false,null,close);
  if(e.type==='kq-friend'){offer();return true}
  kenzieNormalTalk(e);kenziePending={area,offer,frames:0};return true;
 }

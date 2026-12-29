@@ -42,7 +42,7 @@ function kaseyPages(lines,choices=[],done=close,cancel=close){
  const page=i=>{const last=i===all.length-1;say([all[i]],last?choices:[],false,last?(choices.length?null:done):()=>page(i+1),cancel)};page(0);
 }
 // A line with Blake's replies: each answer is a label and what follows it.
-const kaseyAsk=(lines,answers)=>kaseyPages(lines,answers.map(([label,after])=>({label,action:after})));
+const kaseyAsk=(lines,answers)=>kaseyPages(lines,answers.map(([label,after])=>({label,keep:label==='Maybe later.',action:after})));
 const kaseyReply=(answer,next)=>()=>answer?kaseyPages([answer],[],next):next();
 
 // --- Kasey ---

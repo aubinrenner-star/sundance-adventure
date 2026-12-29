@@ -41,7 +41,7 @@ function spawn(s){
 function start(s){if(s.phase==='intro'){s.phase='ride';spawn(s)}}
 function input(s,k,down){if(down){if(!s.held.has(k)&&s.phase==='intro'&&k==='a')start(s);s.held.add(k)}else s.held.delete(k)}
 function tick(s,dt){if(s.phase!=='ride')return;dt=clamp(dt,0,.06);s.time+=dt;s.messageTime=Math.max(0,s.messageTime-dt);
- let dir=Number(s.held.has('right'))-Number(s.held.has('left'));s.x=clamp(s.x+dir*205*dt,37,W-37);
+ let dir=Number(s.held.has('right'))-Number(s.held.has('left'));s.x=clamp(s.x+dir*256*dt,37,W-37);
  let target=Math.min(0,topY(top(s))-112);s.camera+=(target-s.camera)*Math.min(1,dt*8);
  if(!s.falling){s.wait-=dt;if(s.wait<=0)spawn(s);return}
  let f=s.falling,prev=f.y,proposed=prev+s.speed*dt,limit=contactY(s,f)+15;

@@ -1989,7 +1989,8 @@ const SUNDANCE_HUBS={
  h.paths.push([15,2,19,6]);
  h.art.push({file:'lift-v35/ski-patrol-shack.png',x:239,y:8,w:65,h:43,block:[243,29,57,23]});
  h.landmarks.push({type:'summitPatrolDoor',name:'Ski Patrol first aid',x:271,y:59,reach:17});
- h.landmarks.push({type:'summitPatroller',name:'Ski Patrol',x:241,y:65,reach:16});
+ // Place the patroller on open snow beside the relocated Bearclaw bench.
+ h.landmarks.push({type:'summitPatroller',name:'Ski Patrol',x:279,y:82,reach:16});
 }
 // Approved historical Flathead lower clearing; paths are schematic of the
 // Ray’s-era map and the 2015 A-frame, operator hut and tension shed photographs.

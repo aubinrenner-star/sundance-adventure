@@ -21,7 +21,7 @@ line(d,2,'green',true,0);assert.equal(r('brettQuest.wins.length'),0,'box cannot 
 line(d,3,'green',true,1);assert.ok(r("[activeNotice,...notices].some(n=>n?.title==='Perfect Tame Dog!'&&n.icon==='star'&&n.detail.includes('Easy ✓'))"));line(d,3,'blue',true,1);assert.equal(r('brettQuest.wins.join(",")'),'green','replayed result rejected');
 line(d,4,'blue',true,1);assert.equal(r('brettQuest.phase'),'active');assert.equal(r('downhillProgress.learned.includes("tamedog")'),false);line(d,5,'black',true,6);assert.equal(r('brettQuest.phase'),'return');assert.equal(r('downhillProgress.learned.includes("tamedog")'),true);assert.equal(r('coins'),13);assert.equal(r('downhillProgress.landings.tamedog'),4);assert.equal(r('downhillProgress.total'),4);
 p.msg('handleParkMessage',d.f,{type:'sundance-park-exit',runId:d.id,reason:'continue',health:5});assert.equal(r('area'),'terrainParkBase');assert.equal(r('screen'),'world');assert.equal(r('player.y'),103);
-r('brettTalk()');pages();assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(x=>x.label))')),['Creekside','Bearclaw Cabin','Owl Bar']);
+r('brettTalk()');pages();assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(x=>x.label))')),['Creekside','Bearclaw Cabin','Owl Bar','Maybe later.']);
 const beforeWin=JSON.parse(cache.get('sundance-v10-progress'));
 for(const [i,venue,where] of [[0,'creekside','cafe'],[1,'bearclaw','bearclawInterior'],[2,'owl','owlInterior']]){
  cache.set('sundance-v10-progress',JSON.stringify(beforeWin));p=boot();r=p.run;r("enter('terrainParkBase',96,103);brettTalk()");pages();r('cursor='+i+';select()');assert.equal(r('brettQuest.phase'),'celebrate');assert.equal(r('brettQuest.venue'),venue);pages();
@@ -92,7 +92,7 @@ console.log('PASS supervised practice only, global learned/slot lock in ordinary
 cache.clear();p=boot();r=p.run;enterOffer();pages();r('select()');pages();r('select()');pages();
 r("enter('jakesUpper',180,120);launchDownhill('','maverick')");let gateFrame=frames.at(-1),gateId=r('downhillSession.id');p.msg('handleDownhillMessage',gateFrame,{type:'sundance-run-ready'});p.msg('handleDownhillMessage',gateFrame,{type:'sundance-run-start',runId:gateId});p.msg('handleDownhillMessage',gateFrame,{type:'sundance-maverick-park',runId:gateId,segmentId:'maverick-upper',gate:true});
 assert.equal(r('parkSession'),null);r('select()');d=launchPark();for(const [i,grade] of ['green','blue','black'].entries())line(d,i+1,grade,true,1);
-assert.equal(r('brettQuest.phase'),'return');p.msg('handleParkMessage',d.f,{type:'sundance-park-exit',runId:d.id,reason:'leave',health:5});assert.equal(r('area'),'jakesUpper');assert.equal(gateFrame.hidden,false);pages();assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(q=>q.label))')),['Creekside','Bearclaw Cabin','Owl Bar']);r('cursor=1;select()');pages();assert.equal(r('brettQuest.phase'),'celebrate');assert.equal(r('brettQuest.venue'),'bearclaw');assert.equal(r('screen'),'downhill');assert.equal(r('downhillSession.id'),gateId);assert.equal(events.at(-1).m.tamedogEarned,true);assert.equal(events.at(-1).m.companionBrett,true);r('detachDownhill()');
+assert.equal(r('brettQuest.phase'),'return');p.msg('handleParkMessage',d.f,{type:'sundance-park-exit',runId:d.id,reason:'leave',health:5});assert.equal(r('area'),'jakesUpper');assert.equal(gateFrame.hidden,false);pages();assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(q=>q.label))')),['Creekside','Bearclaw Cabin','Owl Bar','Maybe later.']);r('cursor=1;select()');pages();assert.equal(r('brettQuest.phase'),'celebrate');assert.equal(r('brettQuest.venue'),'bearclaw');assert.equal(r('screen'),'downhill');assert.equal(r('downhillSession.id'),gateId);assert.equal(events.at(-1).m.tamedogEarned,true);assert.equal(events.at(-1).m.companionBrett,true);r('detachDownhill()');
 console.log('PASS three verified lines at gate, success dialogue, chosen venue and earned Tame Dog/Brett follow resume without terrainParkBase.');
 
 // Old detached park saves are migrated on load and never drop the saved challenge tally.
@@ -102,7 +102,7 @@ for(const [phase,y,expected] of [['active',103,'jakesUpper'],['return',103,'jake
 // Explicitly verify each short penalty beat, then only the concise reply labels on the fourth.
 r("brettQuest.phase='active';brettQuest.attempted=true;enter('terrainParkBase',96,103);brettTalk()");
 for(const text of ['Oop.','Gravity wins.','Ready to buy me a beer?','And take my lesson?']){assert.equal(r('dialogue[0]'),text);assert.equal(r('screen'),'dialog');r('select()')}
-assert.equal(r('dialogue[0]'),'Or are you going again?');assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(x=>x.label))')),['No, I’m going again.','I’ll buy the beer.']);r('cursor=1;select()');assert.equal(r('brettQuest.phase'),'lesson');
+assert.equal(r('dialogue[0]'),'Or are you going again?');assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(x=>x.label))')),['No, I’m going again.','I’ll buy the beer.','Maybe later.']);r('cursor=1;select()');assert.equal(r('brettQuest.phase'),'lesson');
 console.log('PASS old park tile save migrations, preserved saved line tally/coins, safe Maverick entrance and exact four-beat Brett retry/concede.');
 
 // Build204: paying after the concession makes a later voluntary lesson available,
