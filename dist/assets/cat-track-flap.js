@@ -35,6 +35,11 @@ function gearTint(id,c,e){if(!id||!c)return c;
  return root.SundanceRentals?.tint(id,c)||c;
 }
 const SKIN=['#ce976b','#e2a977','#ecbc8b'].map(rgb);
+// Downhill cameras face uphill toward the approaching rider. Use the
+// existing forward art for a straight descent, angled/profile for lateral
+// travel, and mirror the approved right-facing cels for leftward travel.
+// Rear art is reserved for a rear-view camera, not a downhill turn.
+function downhillHeading(vx=0){const speed=Math.abs(vx);return {view:speed>35?'profile':speed>8?'three-quarter':'front',mirror:vx< -8}}
 function frameIndex(elapsed){let m=((Math.max(0,Number(elapsed)||0)*1000)%500+500)%500;return m<140?0:m<250?1:m<390?2:3}
 function active(until,time,ground=true,crash=0){return !!ground&&!(Number(crash)>0)&&Number(until)>Number(time)}
 const elapsed=(until,time)=>Math.max(0,Math.min(2,2-(Number(until)-Number(time))));
@@ -85,6 +90,6 @@ function create(prefix,makeImage=src=>{const i=new root.Image();i.src=src;return
  function draw(g,view,x,y,scale,phase,equip,actor='blake',mirror=false){const v=views[view],im=image(view,frameIndex(phase),equip,actor);if(!im)return false;g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(x*2)/2,Math.round(y*2)/2);if(mirror)g.scale(-1,1);g.drawImage(im,-v.anchor[0]*scale,-v.anchor[1]*scale,v.w*scale,v.h*scale);g.restore();return true}
  return{image,draw};
 }
-const api={views,COLORS,selected,frameIndex,active,elapsed,readEquipment,create};
+const api={views,COLORS,selected,downhillHeading,frameIndex,active,elapsed,readEquipment,create};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else{const path=(()=>{try{return root.document.currentScript.src.replace(/[^/]*$/,'')}catch{return 'assets/'}})();const renderer=typeof root.Image!=='undefined'?create(path):null;root.SundanceCatTrackFlap={...api,...renderer}}
 })(typeof globalThis!=='undefined'?globalThis:this);

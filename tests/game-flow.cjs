@@ -67,8 +67,8 @@ function mapFromBag(){run("screen='bag';bagCategory=categories.indexOf('Items');
 let baseMarker=mapFromBag();run('select();back();back()');assert.equal(run('screen'),'bag');assert.equal(run('bagItems()[cursor].id'),'map');run('close()');
 for(let id of ['car1','car1','car3']){run("inspectCar(entities.find(e=>e.id==='"+id+"'));close()")}assert.equal(run('coins'),2);
 run("talk(entities.find(e=>e.id==='car2'));cursor=1;select()");assert.equal(run('foundItems.pole'),undefined);
-run("talk(entities.find(e=>e.id==='car2'));select()");assert.equal(run('foundItems.pole'),true);
-run("talk(entities.find(e=>e.id==='car4'));select();talk(entities.find(e=>e.type==='sunDollar'));select()");assert.equal(run('foundItems.mitten&&foundItems.sundollar'),true);assert.match(run('dialogue[0]'),/working hard at Sundance/);run('select();select();select()');assert.equal(run('sunTutorialSeen'),true);assert.equal(run('coins'),2);assert.equal(run('Object.keys(carChecked).length'),4);
+run("talk(entities.find(e=>e.id==='car2'));select();select()");assert.equal(run('foundItems.pole'),true);
+run("talk(entities.find(e=>e.id==='car4'));select();select();talk(entities.find(e=>e.type==='sunDollar'));select()");assert.equal(run('foundItems.mitten&&foundItems.sundollar'),true);assert.match(run('dialogue[0]'),/working hard at Sundance/);run('select();select();select()');assert.equal(run('sunTutorialSeen'),true);assert.equal(run('coins'),2);assert.equal(run('Object.keys(carChecked).length'),4);
 run('ticket();cursor=1;select();back()');assert.equal(run('responses[1].label'),'Buddy Pass 50');assert.equal(run('responses[1].coin'),true);run('cursor=1;select();select()');assert.match(run('dialogue[0]'),/enough coins/);run('select();cursor=3;select()');assert.equal(run('coins'),2);
 run('coins=52;ticket();cursor=1;select();select();select()');assert.equal(run('coins'),2);assert.equal(run('buddyPassCount'),1);assert.ok(run("inventory().some(x=>x.id==='buddy')"));
 

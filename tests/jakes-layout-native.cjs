@@ -42,8 +42,8 @@ const server=http.createServer((q,r)=>{const f=path.resolve(root,'.'+decodeURICo
   await run("enter('jakesLower',300,410);close()");
   const type=await p.evaluate(id=>entities.find(e=>e.exploreId===id)?.type,id);
   assert.ok(type,id);await approach(type,id);
-  // Unique finds are collected by the genuine A-button inspection; capture pickup icon pages.
-  await tap('a');assert.ok(['dialog','choice'].includes(await run('screen')),id);
+  // Unique finds are collected by choosing the exterior search with genuine A-button input; capture pickup icon pages.
+  await tap('a');assert.equal(await run('screen'),'choice',id);await tap('a');
   const expected=id==='boneyard-west-1'?'jakes-found-flask':id==='boneyard-south-2'?'jakes-coffee-voucher':null;
   if(expected){
    assert.equal(await p.evaluate(id=>!!foundItems[id],expected),true);

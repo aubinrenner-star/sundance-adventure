@@ -2,7 +2,7 @@ const assert=require('assert/strict'),fs=require('fs'),path=require('path'),vm=r
 const dir=path.resolve('dist/terrain-park'),images=[],store=new Map();
 function LocalImage(){const im=new NativeImage();let src='';Object.defineProperty(im,'src',{set(v){src=v;const f=path.resolve(dir,v.split('?')[0]);if(fs.existsSync(f)){Object.getOwnPropertyDescriptor(NativeImage.prototype,'src').set.call(im,fs.readFileSync(f));images.push(im)}},get(){return src}});return im}
 const ctx=vm.createContext({Image:LocalImage,document:{createElement:()=>createCanvas(80,80),currentScript:{src:'../assets/rentals.js'}},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},console,Date});ctx.window=ctx;ctx.globalThis=ctx;
-for(const f of ['assets/bare-layers.js','assets/rentals.js','assets/gear-catalog.js','assets/spin-outfit.js','terrain-park/rear-suitcase.js'])vm.runInContext(fs.readFileSync('dist/'+f,'utf8'),ctx,{filename:f});
+for(const f of ['assets/bare-layers.js','assets/rentals.js','assets/gear-catalog.js','terrain-park/rear-suitcase.js','assets/spin-outfit.js'])vm.runInContext(fs.readFileSync('dist/'+f,'utf8'),ctx,{filename:f});
 const r=s=>vm.runInContext(s,ctx),base={jacket:true,pants:true,gloves:true,boots:true,bindings:true,board:true};
 const hash=im=>{const c=createCanvas(80,80),g=c.getContext('2d');g.drawImage(im,0,0);return crypto.createHash('sha256').update(g.getImageData(0,0,80,80).data).digest('hex')};
 const canvasFor=im=>{const c=createCanvas(80,80);c.getContext('2d').drawImage(im,0,0);return c};
@@ -31,12 +31,26 @@ for(const f of ['park.js','baby-park.js']){
 const sets=[['Default',base],['Olive hoodie / black pants / Custom board',{...base,'gift-hoodie-olive':true,blackpants:true,riding_gloves:true,snowboard_boots:true,snowboard_bindings:true,all_mountain_snowboard:true,board_burton_custom:true,ski_helmet:true,ski_goggles:true}],['Navy hoodie / Ripcord / beanie',{...base,'gift-hoodie-navy':true,snow_pants:true,all_mountain_snowboard:true,'gift-beanie':true}],['Teal tee / knit gloves / splitboard / cap',{...base,jacket:false,gloves:false,'gift-tee-teal':true,'gift-knit-gloves':true,splitboard:true,'gift-cap':true}],['Jib Saw',{...base,jib_saw:true}],['Skate Banana / helmet',{...base,all_mountain_snowboard:true,board_skate_banana:true,helmet:true}]];
 
 // Real approved wardrobe states: garment remains opaque, exact game covering palettes.
-const underwearStates=[['Shirtless / staff reds',{...base,jacket:false}],['Default white shorts',{...base,jacket:false,pants:false}],['Rose panties',{...base,jacket:false,pants:false,'gift-panties':true}],['Navy boxers',{...base,jacket:false,pants:false,'gift-boxers':true}],['Jacket and panties',{...base,pants:false,'gift-panties':true}],['Teal tee / boxers',{...base,jacket:false,pants:false,'gift-tee-teal':true,'gift-boxers':true}]];
-const data=im=>canvasFor(im).getContext('2d').getImageData(0,0,80,80).data,ref=data(canonical),hashes=new Set();
-for(const [label,eq] of underwearStates){
+const underwearStates=[['Shirtless / staff reds',{...base,jacket:false},'shirtless-red-pants'],['Default white shorts',{...base,jacket:false,pants:false},'shirtless-white-cover'],['Rose panties',{...base,jacket:false,pants:false,'gift-panties':true},'shirtless-panties'],['Navy boxers',{...base,jacket:false,pants:false,'gift-boxers':true},'shirtless-boxers'],['Jacket and panties',{...base,pants:false,'gift-panties':true},'jacket-panties'],['Teal tee / boxers',{...base,jacket:false,pants:false,'gift-tee-teal':true,'gift-boxers':true},'shirtless-boxers']];
+// The five approved native bases deliberately have independent silhouettes.
+// The old pixel-identical dressed alpha/palette assumption is no longer valid.
+// Compare to the corresponding approved cel, not to the dressed rider.
+const data=im=>canvasFor(im).getContext('2d').getImageData(0,0,80,80).data,hashes=new Set();
+for(const [label,eq,variant] of underwearStates){
  const actual=draw(eq),pixels=data(actual);assert.notEqual(hash(actual),plain,label);
- hashes.add(hash(actual));for(let i=3;i<pixels.length;i+=4)assert.equal(pixels[i],ref[i],label+' opaque silhouette preserved');
- if(!eq.pants){const pal=r('SundanceBare.shorts('+JSON.stringify(eq)+')');let garment=0,skinPixels=0;for(let i=0;i<pixels.length;i+=4){if(!pixels[i+3])continue;const rgb=Array.from(pixels.slice(i,i+3));if(pal.some(c=>c.join(',')===rgb.join(',')))garment++;if(r('SundanceBare.SKIN').some(c=>c.join(',')===rgb.join(',')))skinPixels++}assert.ok(garment>15&&skinPixels>50,label+' modest covering garment '+garment+' / skin '+skinPixels);}
+ assert.equal(actual.suitcaseNative,variant,label+' approved native path');
+ const approved=new NativeImage();approved.src=fs.readFileSync(dir+'/assets/rear-suitcase/variants/'+variant+'/base.png');await approved.decode();
+ const ref=data(approved);hashes.add(hash(actual));let alphaDelta=0;const old=data(canonical);for(let i=3;i<ref.length;i+=4)if(ref[i]!==old[i])alphaDelta++;assert.ok(alphaDelta>0,'approved independent silhouette');console.log(label,variant,'approved alpha differs from dressed by',alphaDelta,'pixels');
+ for(let i=3;i<pixels.length;i+=4)assert.equal(pixels[i],ref[i],label+' approved native silhouette preserved');
+ if(!eq['gift-tee-teal'])assert.deepEqual(pixels,ref,label+' exact approved native pixels including covering');
+ else{
+  const mask=new NativeImage();mask.src=fs.readFileSync(dir+'/assets/rear-suitcase/variants/'+variant+'/ownership.png');await mask.decode();
+  const ownership=data(mask);let changed=0;
+  for(let i=0;i<pixels.length;i+=4){const slot=Math.round(ownership[i]/30);
+   if(ownership[i+3]&&(slot===2||slot===7)){if(pixels.slice(i,i+4).some((n,j)=>n!==ref[i+j]))changed++}
+   else assert.deepEqual(pixels.slice(i,i+4),ref.slice(i,i+4),label+' non-shirt pixels preserved');
+  }assert.ok(changed>0,label+' tee affects shirt pixels');
+ }
 }
 assert.equal(hashes.size,underwearStates.length);
 const fullWardrobe={...base,all_mountain_snowboard:true,board_burton_custom:true,ski_helmet:true,ski_goggles:true};

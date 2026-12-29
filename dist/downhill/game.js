@@ -1069,7 +1069,7 @@ function setCrewSignatures(offers){
 function crewSignatureCandidates(){return crewSignatureOffers.filter(v=>crewRiders.includes(v.id)&&state.learned.includes(v.move))}
 function crewSignatureReady(v){
  if(crewSignatureSpecialReady.has(v.key))return true;
- if(v.special==='flap'){const art=globalThis.SundanceCatTrackFlap;if(art?.image?.('profile',0,null,'kasey')){crewSignatureSpecialReady.add(v.key);return true}return false}
+ if(v.special==='flap'){const art=globalThis.SundanceCatTrackFlap;if(['front','three-quarter','profile'].every(view=>art?.image?.(view,0,null,'kasey'))){crewSignatureSpecialReady.add(v.key);return true}return false}
  if(v.special==='aubin'){const art=globalThis.BabyTrickArt,c=document.createElement?.('canvas');if(!art?.drawFrame||!c?.getContext)return false;c.width=c.height=48;if(art.drawFrame(c.getContext('2d'),'aubin',v.move,0,24,24,32,{},v.view)){crewSignatureSpecialReady.add(v.key);return true}return false}
  const im=crewSignatureArt[v.id];return !!(im?.complete&&im.naturalWidth>=576&&im.naturalHeight>=112)
 }
@@ -1115,19 +1115,19 @@ function crewSignatureTick(rows){
  if(s.active&&s.time>=s.active.start+1.3+s.active.move.seconds+.9){s.active=null;s.next=s.time+4.6+(s.index%4)*.4}
  if(riding&&!s.active&&s.time>=s.next&&mode==='ride'&&run.speed>8&&candidates.length){
   for(let i=0;i<candidates.length;i++){const v=candidates[(s.index+i)%candidates.length],anchor=crewSignatureAnchor(rows,v);
-   if(anchor&&crewSignatureReady(v)&&rows.some(r=>r.id===v.id)){s.index+=i+1;s.active={move:v,start:s.time,x:anchor.x,y:anchor.y,seat:anchor.seat,turn:rows.find(r=>r.id===v.id).p.x>rows.find(r=>r.id===anchor.seat).p.x?-1:1};break}}
+   if(anchor&&crewSignatureReady(v)&&rows.some(r=>r.id===v.id)){s.index+=i+1;s.active={move:v,start:s.time,x:anchor.x,y:anchor.y,seat:anchor.seat,vx:0,turn:rows.find(r=>r.id===v.id).p.x>rows.find(r=>r.id===anchor.seat).p.x?-1:1};break}}
   if(!s.active)s.next=s.time+.6;
  }
  if(!s.active)return null;const a=s.active,age=s.time-a.start,anchor=crewSignatureAnchor(rows,a.move,a.seat),ease=q=>{q=Math.max(0,Math.min(1,q));return q*q*(3-2*q)};
  // If Blake steers into the slot, ease the performer into a clearer lateral lane.
- if(anchor&&riding){const amount=Math.min(1,dt*5);a.x+=Math.max(-52*dt,Math.min(52*dt,(anchor.x-a.x)*amount));a.y+=Math.max(-25*dt,Math.min(25*dt,(anchor.y-a.y)*amount))}
+ if(riding&&dt>0){const prevX=a.x;if(anchor){const amount=Math.min(1,dt*5);a.x+=Math.max(-52*dt,Math.min(52*dt,(anchor.x-a.x)*amount));a.y+=Math.max(-25*dt,Math.min(25*dt,(anchor.y-a.y)*amount))}a.vx=(a.x-prevX)/dt}
  const q=Math.max(0,Math.min(.999,(age-1.3)/a.move.seconds)),blend=age<1.3?ease(age/1.3):age>1.3+a.move.seconds?ease((1.3+a.move.seconds+.9-age)/.9):1;
- return {id:a.move.id,move:a.move,seat:a.seat,turn:a.turn,q,blend,x:a.x,y:a.y,perform:age>=1.3&&age<1.3+a.move.seconds}
+ return {id:a.move.id,move:a.move,seat:a.seat,turn:a.turn,vx:a.vx,q,blend,x:a.x,y:a.y,perform:age>=1.3&&age<1.3+a.move.seconds}
 }
 function drawCrewSignature(sig,x,y,h){
  const v=sig.move,arc=Math.sin(Math.PI*sig.q)*Math.min(7,v.air*.45);
  groundShadow('#bbd6e4',Math.round(x-h*.32),Math.round(y+1),Math.round(h*.64),2);
- if(v.special==='flap')return !!globalThis.SundanceCatTrackFlap?.draw?.(g,'profile',x,y,Math.max(.25,h/72),sig.q*2,null,'kasey');
+ if(v.special==='flap'){const art=globalThis.SundanceCatTrackFlap,heading=art?.downhillHeading?.(sig.vx);return !!(heading&&art.draw?.(g,heading.view,x,y,Math.max(.25,h/72),sig.q*2,null,'kasey',heading.mirror))}
  if(v.special==='aubin')return !!globalThis.BabyTrickArt?.drawFrame?.(g,'aubin',v.move,sig.q,x,y-arc-h*.45,h*1.25,{},v.view);
  const im=crewSignatureArt[v.id];if(!im?.complete||!im.naturalWidth)return false;
  const scale=h/84,frame=v.frames[Math.floor(sig.q*v.frames.length)];g.imageSmoothingEnabled=false;g.drawImage(im,frame*144,0,144,112,Math.round(x-72*scale),Math.round(y-arc-104*scale),144*scale,112*scale);return true

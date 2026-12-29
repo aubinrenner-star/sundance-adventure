@@ -86,7 +86,7 @@ function advanceSignature(t,p){
  return {id:move.id,move:move.move,view:move.view,q,frame:move.frames?.[Math.floor(q*move.frames.length)],lift:Math.sin(Math.PI*q)*move.air};
 }
 function signatureHistory(){return [...signatureDone,...(signatureActive?[signatureActive.move.id]:[])]}
-let drift={},last=0;
+let drift={},last=0,kaseyVx=0;
 // Where rocks and trees are just below a rider, pick the closest clear line instead.
 function clearLine(x,y){
  const solid=[];
@@ -106,6 +106,7 @@ function riders(sceneY){
   const gap=want-run.x,near=y-run.y;if(Math.abs(near)<20&&Math.abs(gap)<19)want=run.x+(gap<0?-19:19);
   want=clearLine(want,y);
   const was=drift[id]??want-mid,step=(want-mid-was)*Math.min(1,dt*5),off=was+Math.max(-48*dt,Math.min(48*dt,step));drift[id]=off;
+  if(id==='kasey'&&dt>0)kaseyVx=(off-was)/dt;
   const c=project(mid+off,y,sceneY),x=Math.max(11,Math.min(149,c.x));
   let lift=0,flip=1,turn=0;
   // Each on their own clock, so tricks never happen in a row.
@@ -155,7 +156,7 @@ function rider(id,x,y,h,move){
  if(typeof groundShadow==='function')groundShadow('rgba(60,60,110,.2)',px-h*.3,py+.5,Math.max(h*.6,id==='dottie'?16:0),2);else{g.fillStyle='rgba(60,60,110,.2)';g.fillRect(px-h*.3,py+.5,Math.max(h*.6,id==='dottie'?16:0),2);}
  const sig=move?.performing, sheet=signatureArt[id];
  if(sig?.move&&id==='aubin'&&globalThis.BabyTrickArt?.drawFrame?.(g,'aubin',sig.move,sig.q,px,py-lift-h*.45,h*1.25,{},sig.view))return;
- if(sig&&id==='kasey'&&globalThis.SundanceCatTrackFlap?.draw?.(g,'profile',px,py,Math.max(.25,Math.round(h*4/72)/4),sig.q*2,null,'kasey'))return;
+ if(sig&&id==='kasey'){const art=globalThis.SundanceCatTrackFlap,heading=art?.downhillHeading?.(kaseyVx);if(heading&&art.draw?.(g,heading.view,px,py,Math.max(.25,Math.round(h*4/72)/4),sig.q*2,null,'kasey',heading.mirror))return}
  if(sig&&id!=='kasey'&&sheet?.complete&&sheet.naturalWidth){const scale=h/84;g.imageSmoothingEnabled=false;g.drawImage(sheet,sig.frame*144,0,144,112,px-72*scale,py-lift-104*scale,144*scale,112*scale);return}
  g.save();g.translate(px,py-lift-h/2);g.rotate(move?.turn||0);const f=move?.flip??1;g.scale(Math.sign(f||1)*Math.max(.15,Math.abs(f)),1);g.translate(-px,-(py-h/2));
  // Approved sprite art includes the actual board, skis or sled.
@@ -165,7 +166,7 @@ function rider(id,x,y,h,move){
 function reset(){
  preload();
  // Prime the approved demonstration atlases without drawing on the slope.
- if(lessonCompleted&&crewRiders.includes('aubin')&&globalThis.BabyTrickArt?.drawFrame){const c=document.createElement('canvas');c.width=c.height=48;const ctx=c.getContext('2d');if(ctx)for(const m of SIGNATURES)if(m.move&&state.learned.includes(m.move))BabyTrickArt.drawFrame(ctx,'aubin',m.move,0,24,24,32,{},m.view)}drift={};last=0;signatureIndex=0;signatureActive=null;signatureDone=[];signatureNextAt=0;shown=-1;shownAt=-1e9;if(box)box.hidden=true;
+ if(lessonCompleted&&crewRiders.includes('aubin')&&globalThis.BabyTrickArt?.drawFrame){const c=document.createElement('canvas');c.width=c.height=48;const ctx=c.getContext('2d');if(ctx)for(const m of SIGNATURES)if(m.move&&state.learned.includes(m.move))BabyTrickArt.drawFrame(ctx,'aubin',m.move,0,24,24,32,{},m.view)}drift={};last=0;kaseyVx=0;signatureIndex=0;signatureActive=null;signatureDone=[];signatureNextAt=0;shown=-1;shownAt=-1e9;if(box)box.hidden=true;
  const el=g.canvas;if(el&&el.width!==640){el.width=640;el.height=576;g.setTransform(4,0,0,4,0,0);g.imageSmoothingEnabled=false}
 }
 // The host sends a boolean only if the actual optional two-trick lesson is
