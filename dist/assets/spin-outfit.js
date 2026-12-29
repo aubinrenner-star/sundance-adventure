@@ -38,8 +38,46 @@ function extraSlot(pose,x,y,r,g,b){
  if((purple||teal)&&y>.30&&y<.63)return 'jacket';
  return null;
 }
+// Registered native suitcase compositor. Each approved altered apparel silhouette
+// owns its own mask, headgear alignment, and board projection.
+function createNativeSuitcase(prefix,makeImage=src=>{const i=new Image();i.src=src;return i},makeCanvas=()=>document.createElement('canvas'),variant='dressed'){
+ const boards=['jib_saw','board_burton_custom','board_burton_fish','board_capita_doa','board_fiction_swallow','board_jones_flagship','board_skate_banana','splitboard','all_mountain_snowboard'];
+ const heads=['bike-helmet','ski-helmet','gift-cap','gift-beanie','fog-machines-goggles','ski-goggles','gift-sunglasses'];
+ const imgs=Object.fromEntries(['base','ownership',...boards,...heads].map(n=>[n,makeImage(prefix+n+'.png')])),cache=new Map();
+ const ready=i=>i?.complete&&i.naturalWidth===80&&i.naturalHeight===80,baseIds={board:'all_mountain_snowboard',jacket:'insulated_jacket',pants:'snow_pants',gloves:'riding_gloves',boots:'snowboard_boots',bindings:'snowboard_bindings',helmet:'ski_helmet',goggles:'ski_goggles'},slotNames=['','board','jacket','pants','gloves','boots','bindings','jacket'];
+ const styleFor=(slot,eq)=>root.SundanceGear?.ITEMS?.find(v=>v.base===baseIds[slot]&&eq[v.id])?.id||root.SundanceRentals?.look?.()?.[baseIds[slot]]||null;
+ const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),designRamp=id=>root.SundanceRentals?.DESIGNS?.[id]?.ramp?.map(rgb)||null;
+ function draw(eq={}){
+  const target=selected(eq),off=root.SundanceBare?.missing?.(eq)||{},underwear=root.SundanceBare?.underwear?.(eq)||'';
+  // Only dressed front art is owner-approved. Keep existing legacy bare-front
+  // rendering for now rather than silently deploy an unapproved redraw.
+  if(variant==='dressed'&&(off.pants||(off.jacket&&!target.jacket)))return null;
+  if(!ready(imgs.base)||!ready(imgs.ownership))return null;
+  const style=Object.fromEntries(Object.keys(baseIds).map(k=>[k,styleFor(k,eq)])),explicit=boards.find(k=>eq[k]);
+  const board=explicit&&explicit!=='all_mountain_snowboard'?explicit:boards.includes(style.board)?style.board:explicit||target.board?.replace(/-/g,'_')||null;
+  const boardImage=boards.includes(board)&&(!designRamp(style.board)||boards.includes(style.board)||board==='jib_saw')?imgs[board]:null;
+  const headOptions=[target.helmet,target.goggles].filter(k=>heads.includes(k));
+  if((boardImage&&!ready(boardImage))||headOptions.some(k=>!ready(imgs[k])))return null;
+  const key=JSON.stringify([target,style,board,off,underwear,root.SundanceRentals?.lookKey?.()||'']);if(cache.has(key))return cache.get(key);
+  const c=makeCanvas();c.width=c.height=80;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(imgs.base,0,0);
+  const m=makeCanvas();m.width=m.height=80;const mg=m.getContext('2d',{willReadFrequently:true});mg.drawImage(imgs.ownership,0,0);
+  const data=g.getImageData(0,0,80,80),p=data.data,mask=mg.getImageData(0,0,80,80).data,ext={};
+  for(let i=0;i<p.length;i+=4){let n=Math.round(mask[i]/30);if(!mask[i+3]||!n)continue;let l=.3*p[i]+.59*p[i+1]+.11*p[i+2],a=ext[n]||(ext[n]=[255,0]);a[0]=Math.min(a[0],l);a[1]=Math.max(a[1],l)}
+  for(let i=0;i<p.length;i+=4){let n=Math.round(mask[i]/30),slot=slotNames[n];if(!mask[i+3]||!slot||!p[i+3]||slot==='board'&&boardImage)continue;
+   if(variant.startsWith('shirtless')&&slot==='jacket'&&!target.jacket)continue;
+   if(variant!=='dressed'&&slot==='pants'&&off.pants)continue;
+   if(n===7&&target.jacket?.startsWith('gift-tee')&&variant.startsWith('shirtless'))continue;
+   let ramp=(n===7&&target.jacket?.startsWith('gift-tee'))?skin:(off[slot]&&!target[slot]?.startsWith('gift-')&&['boots','gloves'].includes(slot))?skin:designRamp(style[slot])||ramps[target[slot]];
+   if(!ramp)continue;const l=.3*p[i]+.59*p[i+1]+.11*p[i+2],lim=ext[n],u=(l-lim[0])/Math.max(1,lim[1]-lim[0]),col=ramp[Math.min(ramp.length-1,Math.floor(u*ramp.length))];p[i]=col[0];p[i+1]=col[1];p[i+2]=col[2];
+  }
+  g.putImageData(data,0,0);if(boardImage)g.drawImage(boardImage,0,0);
+  for(const n of headOptions){const slot=n.includes('goggle')||n==='gift-sunglasses'?'goggles':'helmet',im=imgs[n],d=style[slot];g.drawImage(designRamp(d)&&root.SundanceRentals?.recolor?root.SundanceRentals.recolor(d,im):im,0,0)}
+  c.complete=true;c.naturalWidth=80;c.naturalHeight=80;c.suitcaseNative=variant;if(cache.size>48)cache.clear();cache.set(key,c);return c;
+ }
+ return {draw,ready:()=>ready(imgs.base)&&ready(imgs.ownership)};
+}
 function create(prefix,makeImage=src=>{const i=new Image();i.src=src;return i},makeCanvas=()=>document.createElement('canvas'),rearPrefix=null){
- const imgs={},cache=new Map(),rearHeads=rearPrefix?Object.fromEntries(['bike-helmet','ski-helmet','fog-machines-goggles','ski-goggles','gift-cap','gift-beanie','gift-sunglasses'].map(k=>[k,makeImage(rearPrefix+'option-'+k+'.png')])):null;
+ const registeredFront=createNativeSuitcase(prefix+'front-suitcase/',makeImage,makeCanvas),imgs={},cache=new Map(),rearHeads=rearPrefix?Object.fromEntries(['bike-helmet','ski-helmet','fog-machines-goggles','ski-goggles','gift-cap','gift-beanie','gift-sunglasses'].map(k=>[k,makeImage(rearPrefix+'option-'+k+'.png')])):null;
  for(const pose of poses){imgs[pose]={};for(const key of [...slots.map(s=>'default-'+s),...opt.map(o=>'option-'+o)])imgs[pose][key]=makeImage(prefix+pose+'/'+key+'.png')}
  const ready=i=>i?.complete&&i.naturalWidth===80&&i.naturalHeight===80;
  function drawExtra(pose,eq,base,rear=false){
@@ -64,11 +102,11 @@ function create(prefix,makeImage=src=>{const i=new Image();i.src=src;return i},m
    if(headgearReady)cache.set(key,c);return c;
   }catch{return base}
  }
- function draw(pose,eq,base,options={}){if(extraPoses.includes(pose))return drawExtra(pose,eq,base,!!options.rear);if(!imgs[pose])return base;const target=selected(eq),off=root.SundanceBare?.missing(eq)||{};if(!Object.values(target).some(Boolean)&&!Object.keys(off).length)return base;const key=pose+'|'+JSON.stringify(target)+'|'+Object.keys(off).join(',')+'|'+(root.SundanceRentals?.lookKey()||'');if(cache.has(key))return cache.get(key);
+ function draw(pose,eq,base,options={}){if(pose==='indy'&&!options.rear&&base?.indySource!=='indy-rear'){const native=registeredFront.draw(eq);if(native)return native}if(extraPoses.includes(pose))return drawExtra(pose,eq,base,!!options.rear);if(!imgs[pose])return base;const target=selected(eq),off=root.SundanceBare?.missing(eq)||{};if(!Object.values(target).some(Boolean)&&!Object.keys(off).length)return base;const key=pose+'|'+JSON.stringify(target)+'|'+Object.keys(off).join(',')+'|'+(root.SundanceRentals?.lookKey()||'');if(cache.has(key))return cache.get(key);
  const layers=slots.map(slot=>imgs[pose][target[slot]?'option-'+target[slot]:'default-'+slot]);if(!layers.every(ready))return base;try{const c=makeCanvas();c.width=80;c.height=80;const g=c.getContext('2d');g.imageSmoothingEnabled=false;layers.forEach((i,n)=>{const w=target[slots[n]],art=w&&root.SundanceRentals?.paint(w.replace(/-/g,'_'),i)||i;g.drawImage(off[slots[n]]&&!w?.startsWith('gift-')?root.SundanceBare.layer(art,slots[n],imgs[pose]['default-jacket'],makeCanvas,eq):art,0,0)});cache.set(key,c);return c}catch{return base}}
  return {draw};
 }
 const indyCache=new WeakMap();
 function indyFrame(im,rear=false,makeCanvas=()=>document.createElement('canvas')){if(!im?.complete||!im.naturalWidth)return null;if(indyCache.has(im))return indyCache.get(im);try{const c=makeCanvas();c.width=c.height=80;c.indySource=rear?'indy-rear':'indy-front';const g=c.getContext('2d');g.imageSmoothingEnabled=false;const crop=rear?[212,206,772,846]:[256,244,824,735],scale=Math.min(70/crop[2],68/crop[3]),w=Math.round(crop[2]*scale),h=Math.round(crop[3]*scale);g.drawImage(im,...crop,Math.round((80-w)/2),72-h,w,h);indyCache.set(im,c);return c}catch{return null}}
-const api={create,selected,slots,opt,poses,indyFrame};if(typeof module!=='undefined')module.exports=api;else root.SundanceSpinOutfit=api;
+const api={create,createNativeSuitcase,selected,slots,opt,poses,indyFrame};if(typeof module!=='undefined')module.exports=api;else {root.SundanceSpinOutfit=api;root.SundanceRearSuitcase?.preloadNative?.()}
 })(typeof window!=='undefined'?window:globalThis);

@@ -15,7 +15,23 @@ function styleFor(slot,eq){const base=baseIds[slot];return root.SundanceGear?.IT
 function rgb(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))}
 function designRamp(id){const design=root.SundanceRentals?.DESIGNS?.[id];return design?.ramp?.map(rgb)||null}
 function selectedBoard(eq,target){const explicit=boards.find(id=>eq[id]);if(explicit&&explicit!=='all_mountain_snowboard')return explicit;const remembered=styleFor('board',eq);return boards.includes(remembered)?remembered:explicit||target.board?.replace(/-/g,'_')||null}
+// Only owner-approved non-jacketed redraws. Previously shipped jacketed
+// variants remain intact until their corrected artwork is approved.
+const nativeVariants=new Map();
+function preloadNative(){if(!root.SundanceSpinOutfit?.createNativeSuitcase)return;for(const n of ['shirtless-red-pants','shirtless-panties','shirtless-boxers','shirtless-white-cover'])if(!nativeVariants.has(n))nativeVariants.set(n,root.SundanceSpinOutfit.createNativeSuitcase(prefix+'variants/'+n+'/',undefined,undefined,n))}
+function nativeVariant(eq){
+ const off=root.SundanceBare?.missing?.(eq)||{},underwear=root.SundanceBare?.underwear?.(eq)||'';
+ if(!off.jacket)return null;
+ if(!off.pants)return 'shirtless-red-pants';
+ return 'shirtless-'+(underwear==='gift-panties'?'panties':underwear==='gift-boxers'?'boxers':'white-cover');
+}
 function draw(eq={}){
+ const variant=nativeVariant(eq);
+ if(variant&&root.SundanceSpinOutfit?.createNativeSuitcase){
+  if(!nativeVariants.has(variant))nativeVariants.set(variant,root.SundanceSpinOutfit.createNativeSuitcase(prefix+'variants/'+variant+'/',undefined,undefined,variant));
+  const native=nativeVariants.get(variant).draw(eq);if(native)return native;
+ }
+
  const base=load('base'),mask=load('ownership');if(!ready(base)||!ready(mask))return ready(base)?base:null;
  const target=root.SundanceSpinOutfit?.selected?.(eq)||{},off=root.SundanceBare?.missing?.(eq)||{},underwear=root.SundanceBare?.underwear?.(eq)||'',style=Object.fromEntries(Object.keys(baseIds).map(slot=>[slot,styleFor(slot,eq)])),board=selectedBoard(eq,target);
  const selectedHead=[target.helmet,target.goggles].filter(n=>head.includes(n));
@@ -46,5 +62,5 @@ function draw(eq={}){
  for(const h of selectedHead){const slot=h.includes('goggle')||h==='gift-sunglasses'?'goggles':'helmet',art=load(h),d=style[slot];g.drawImage(designRamp(d)&&root.SundanceRentals?.recolor?root.SundanceRentals.recolor(d,art):art,0,0)}
  c.complete=true;c.naturalWidth=80;c.naturalHeight=80;c.suitcaseRear=true;if(cache.size>48)cache.clear();cache.set(key,c);return c
 }
-root.SundanceRearSuitcase={draw,boards,head,ready:()=>ready(load('base'))&&ready(load('ownership'))};
+root.SundanceRearSuitcase={draw,nativeVariant,preloadNative,boards,head,ready:()=>ready(load('base'))&&ready(load('ownership'))};
 })(typeof window!=='undefined'?window:globalThis);
