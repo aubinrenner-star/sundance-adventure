@@ -2203,23 +2203,61 @@ function drawJakeLayoutMidload(a){
  r(10,16,2,6,'#54636a');r(40,16,2,6,'#54636a');r(9,15,5,2,'#54636a');r(38,15,5,2,'#54636a');
  for(let x=13;x<=38;x+=4)r(x,23,2,1,'#d2ae65');
 }
-function drawJakeLayoutChairs(){
- const fill=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
- // Two separate lines, four evenly spaced original-style double chairs.
- // Uphill chairs show the rear backrest; downhill chairs show the seat and bar.
- function chair(cx,cy,up){
-  fill(cx-1,cy-8,2,6,'#3a4650');fill(cx,cy-7,1,5,'#9aabb6');
-  fill(cx-7,cy-3,15,8,'#26333c');fill(cx-6,cy-2,13,5,'#56636d');
-  fill(cx-5,cy-2,11,2,up?'#6f8187':'#afbdc4');
-  if(up){fill(cx-6,cy+1,13,3,'#37434d');fill(cx-5,cy+1,11,1,'#91a2aa');fill(cx-6,cy+5,2,1,'#26333c');fill(cx+5,cy+5,2,1,'#26333c')}
-  else{fill(cx-5,cy,11,2,'#73848c');fill(cx-5,cy+2,11,1,'#252f36');fill(cx-6,cy+5,13,1,'#98a6ae')}
+// Decorative chairs on the two approved, exposed lower passenger cable lines.
+ // Coordinates are native logical game pixels. Preserve the approved Jake geometry,
+ // including one uninterrupted phase through mid-load, and Red's diagonal art.
+ // Flathead's machinery lines, upper/summit stations and Handle Tow are intentionally excluded.
+ const LOWER_LIFT_CHAIRS=Object.freeze({
+  jakesLower:{speed:1000/135,spacing:39,scale:1,clip:[145,0,40,171],lanes:[
+   {from:[154,171],to:[154,0],up:true,offset:0},
+   {from:[176,0],to:[176,171],up:false,offset:18}
+  ]},
+  // The original Red's lower artwork has a pair of shallow, parallel lines
+  // from local image pixels (4,5)/(4,8) to the terminal's sheave housing.
+  // The original loading chair is under the mechanism, not an exposed chair.
+  redsBase:{speed:1000/135,spacing:23,scale:.76,clip:[194,7,42,39],lanes:[
+   {from:[232,28],to:[198,12],up:true,offset:0},
+   {from:[198,15],to:[230,32],up:false,offset:11.5}
+  ]}
+ });
+ function lowerLiftChairSamples(id,now=performance.now()){
+  const cfg=LOWER_LIFT_CHAIRS[id];if(!cfg)return [];
+  const mod=(n,m)=>(n%m+m)%m,chairs=[];
+  for(const lane of cfg.lanes){
+   const [x,y]=lane.from,[xx,yy]=lane.to,len=Math.hypot(xx-x,yy-y);
+   const phase=mod(now*cfg.speed/1000+lane.offset,cfg.spacing);
+   for(let d=phase;d<len;d+=cfg.spacing){
+    const q=d/len;chairs.push({x:x+(xx-x)*q,y:y+(yy-y)*q,up:lane.up,scale:cfg.scale,distance:d});
+   }
+  }
+  return chairs.sort((a,b)=>a.y-b.y);
  }
- const t=performance.now()/135;for(let i=0;i<5;i++){const y=((i*39-t)%195+195)%195;if(y>9&&y<160)chair(154,y,true);const z=(i*39+t+18)%195;if(z>9&&z<160)chair(176,z,false)}
-}
+ // One upright native-pixel chair silhouette for all exposed lines. The approved
+ // Jake's backrest and return-seat silhouettes are retained; project smaller
+ // native Red's chairs without rotating or stretching their vertical hangers.
+ function drawLowerLiftChair(g,x,y,up,scale=1){
+  const fill=(a,b,w,h,c)=>{g.fillStyle=c;const xx=Math.round(x+a*scale),yy=Math.round(y+b*scale);g.fillRect(xx,yy,Math.max(1,Math.round(x+(a+w)*scale)-xx),Math.max(1,Math.round(y+(b+h)*scale)-yy))};
+  fill(-1,0,2,6,'#3a4650');fill(0,1,1,5,'#9aabb6');
+  fill(-7,5,15,8,'#26333c');fill(-6,6,13,5,'#56636d');
+  fill(-5,6,11,2,up?'#6f8187':'#afbdc4');
+  if(up){fill(-6,9,13,3,'#37434d');fill(-5,9,11,1,'#91a2aa');fill(-6,13,2,1,'#26333c');fill(5,13,2,1,'#26333c')}
+  else{fill(-5,8,11,2,'#73848c');fill(-5,10,11,1,'#252f36');fill(-6,13,13,1,'#98a6ae')}
+ }
+ function drawLowerLiftChairs(id,now=performance.now()){
+  const cfg=LOWER_LIFT_CHAIRS[id];if(!cfg)return;
+  // The Red's cable is part of the terminal PNG. Never show a floating chair
+  // before that exact approved asset has loaded. Jake's cables are in the ground scene.
+  if(id==='redsBase'){const im=mountainHubImages.get('mountain-v50/Reds-2017-Alpinstar-Bottom-Terminal.png');if(!im?.complete||!im.naturalWidth)return}
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.beginPath();ctx.rect(...cfg.clip);ctx.clip();
+  for(const c of lowerLiftChairSamples(id,now))drawLowerLiftChair(ctx,c.x,c.y,c.up,c.scale);
+  ctx.restore();
+ }
 
 function drawMountainHub(id){
  const h=SUNDANCE_HUBS[id];if(!h)return;
  ctx.imageSmoothingEnabled=false;
+ // Draw chairs before terminal artwork: opaque roofs and machinery naturally occlude them.
+ drawLowerLiftChairs(id);
  for(const a of h.art){
   if(id==='redsBase'&&a.file.endsWith('/Reds-Liftie.png')&&typeof liftOpsAway==='function'&&liftOpsAway({type:'mountainLiftie'}))continue;
   const im=mountainHubImages.get(a.file);
@@ -2232,7 +2270,6 @@ function drawMountainHub(id){
    else ctx.drawImage(im,a.x,a.y,a.w,a.h);
   }
  }
- if(id==='jakesLower'&&h.nativeLayout)drawJakeLayoutChairs();
 }
 
 // Flathead Upper shows no lift terminal.
