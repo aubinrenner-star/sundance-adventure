@@ -27,10 +27,22 @@ r('run.speed=32');key('down',true);assert.equal(r('run.speed'),32);assert.equal(
 r('maybeFork(179,181,1000)');assert.equal(r('mode'),'fork');assert.ok(r("forkBlocked.has('down')"));time+=500;key('down',true);assert.equal(r('mode'),'fork','held Down repeated cannot select middle');key('down',false);tap('down');assert.equal(r('segment.id'),'middle');assert.equal(r('mode'),'ride');
 setup(three);r('maybeFork(179,181,1000)');tap('right');assert.equal(r('mode'),'fork','immediate incidental input ignored');time+=300;tap('right');assert.equal(r('segment.id'),'right');
 const one=make(seg('first',{next:'later'}),seg('later'));
-setup(one);assert.deepEqual(JSON.parse(r('JSON.stringify(choicePostPositions())')),[200]);r('maybeFork(199,201,1000)');assert.equal(r('mode'),'fork');assert.match(el('ui').innerHTML,/hot-arrow">A/);time+=90000;r('loop(91000)');assert.equal(r('mode'),'fork');tap('down');tap('b');assert.equal(r('mode'),'fork');tap('a');assert.equal(r('segment.id'),'later');
+setup(one);assert.deepEqual(JSON.parse(r('JSON.stringify(choicePostPositions())')),[200]);r('maybeFork(199,201,1000)');assert.equal(r('mode'),'fork');assert.match(el('ui').innerHTML,/hot-arrow">↓/);time+=90000;r('loop(91000)');assert.equal(r('mode'),'fork');tap('a');tap('b');tap('left');tap('right');tap('up');assert.equal(r('mode'),'fork');tap('down');assert.equal(r('segment.id'),'later');
+// The real Sunnyside Cat Track -> Maverick path generates a single
+// straight continuation. In both sports, actual held Down is blocked until
+// released; a fresh Down after the guard enters Maverick, not A.
+for(const sport of ['snowboard','ski']){
+ setup({...current.sunnyside,startSegment:'sunnyside'},{sport});
+ assert.equal(r('segment.id'),'sunnyside');assert.equal(r('segment.fork.options.length'),1);
+ assert.equal(r('segment.fork.options[0].target'),'maverick-middle');
+ r('run.y=segment.fork.at-1;run.x=center(run.y);run.speed=30;run.crash=0;last=1000');
+ key('down',true);time=1050;r('loop(1050)');assert.equal(r('mode'),'fork');assert.match(el('ui').innerHTML,/hot-arrow">↓/);assert.match(el('ui').innerHTML,/Maverick/);
+ assert.ok(r("forkBlocked.has('down')"));time+=300;key('down',true);assert.equal(r('mode'),'fork');key('down',false);
+ tap('a');tap('b');assert.equal(r('mode'),'fork');tap('down');assert.equal(r('segment.id'),'maverick-middle');assert.equal(r('mode'),'ride');
+}
 const physical=make(seg('start',{physicalFork:{at:180,left:'inner',right:'outer'}}),seg('inner',{name:'Bear Claw'}),seg('outer',{name:'Bear Claw'}));
 setup(physical);r('run.x=30;maybeFork(179,181,1000)');assert.equal(r('mode'),'fork');assert.match(el('ui').innerHTML,/Bear Claw \(left\)/);assert.match(el('ui').innerHTML,/Bear Claw \(right\)/);time+=300;tap('right');assert.equal(r('segment.id'),'outer','select rather than steering automatically');
 setup(make(seg('rollers',{length:400,next:'finish'}),seg('finish')),{babyParkEnabled:true});let p=JSON.parse(r('JSON.stringify(choicePostPositions())'));assert.deepEqual(p,[250]);draws=[];r('run.y=220;snow(220)');assert.equal(draws.filter(([src])=>src?.includes('trail-fork-world-marker')).length,1);r('maybeBabyPark(249,251,1000)');assert.deepEqual(JSON.parse(r('JSON.stringify(choicePostPositions())')),[250]);time+=300;tap('left');assert.equal(r('mode'),'ride');assert.ok(!r('choicePostPositions().includes(250)'));assert.ok(r('choicePostPositions().includes(400)'));
 setup(make(seg('maverick-upper',{length:420,parkEntry:215})),{});assert.ok(r('choicePostPositions().includes(215)'));r('maybeParkEntry(214,216,1000)');time+=300;tap('left');assert.equal(r('mode'),'ride');assert.ok(!r('choicePostPositions().includes(215)'));
 setup(make(seg('start',{next:'pipe'}),seg('pipe',{name:'Pipeline',halfpipe:true,next:'finish'}),seg('finish')),{pipelineEnabled:true});assert.ok(r('segment.fork.options[0].target==="pipe"'));assert.ok(r('choicePostPositions().includes(200)'));
-console.log('PASS actual child input bridge: B-only boost, held/duplicate Down rejection, fresh deliberate middle choice, single A waits forever, physical split selection, shared post on Rollers/Maverick and named Pipeline entry');
+console.log('PASS actual child input bridge: B-only boost, held/duplicate Down rejection, fresh deliberate middle choice, single Down waits for deliberate input, physical split selection, shared post on Rollers/Maverick and named Pipeline entry');

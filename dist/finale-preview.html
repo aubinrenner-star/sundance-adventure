@@ -3557,7 +3557,7 @@ function aubinTalk(view='root',returning=false){
   if(crewRoster().includes('aubin'))ride.push({label:'Keep riding.',action:close},{label:'Stop riding together',action:()=>crewLeave('aubin')});
   else if(crewGates.aubin())ride.push({label:'Ride together',said:'Want to ride with me?',action:()=>crewJoin('aubin')});
  }
- opts.push(...aubinTargheeOptions(),{label:'Chat',action:()=>say([aubinSmallTalk()],[],false,topics,topics)});
+ opts.push(...aubinTargheeOptions(),{label:'Catch up',action:()=>say([aubinSmallTalk()],[],false,topics,topics)});
  if(view==='topics'){say(['Aubin: What’s on your mind?'],opts,false,null,root);dialogue.topicHubView='topics';return}
  say(returning?['Aubin: What else, babe?']:aubinGreeting(),[...ride,{label:'Talk',action:topics}],false,null,close);dialogue.topicHubView='root'
 }
@@ -3791,15 +3791,25 @@ function camRideDown(){
  const at=camDescentLocation;if(!at)return [];const junction=Object.values(mandanJunctions).flat().find(j=>j.route&&j.area===at.area&&j.x===at.x&&j.y===at.y);
  return junction?[{label:camText('cam.trip.ride'),action:()=>{if(!camTripReady()){say([camReadinessLine()]);return}close();launchDownhill('',junction.route)}}]:[]
 }
+function camActiveTopics(){
+ let line,options;
+ if(camTripState==='lift'){line=camText('cam.trip.lift');options=area==='schoolApproach'?[{label:camText('cam.trip.ride'),action:()=>startRun('ray',{id:'cam'})}]:[]}
+ else if(camTripState==='summit'&&area==='raySummit'){line=camText(camDitched?'cam.trip.ditched':'cam.trip.summit');options=[{label:camText('cam.trip.hike'),action:()=>startMandanHike('tour')}]}
+ else if(camTripState==='descending'&&area===camDescentLocation?.area){line=camText('cam.trip.descend');options=camRideDown()}
+ else return null;
+ return {line,options:[...options,{label:camText('cam.trip.cancel'),action:cancelCamTrip},{label:camText('camFire.later'),keep:true,action:close}]}
+}
 function camMeetTalk(){
- const aid=[];
- if(camTripState==='lift')say([camText('cam.trip.lift')],[...(area==='schoolApproach'?[{label:camText('cam.trip.ride'),action:()=>startRun('ray',{id:'cam'})}]:[]),{label:camText('cam.trip.cancel'),action:cancelCamTrip},{label:camText('camFire.later'),keep:true,action:close}],false,null,close);
- else if(camTripState==='summit'&&area==='raySummit')say([camText(camDitched?'cam.trip.ditched':'cam.trip.summit')],[{label:camText('cam.trip.hike'),action:()=>startMandanHike('tour')},...aid,{label:camText('cam.trip.cancel'),action:cancelCamTrip},{label:camText('camFire.later'),keep:true,action:close}],false,null,close);
- else if(camTripState==='descending'&&area===camDescentLocation?.area)say([camText('cam.trip.descend')],[...camRideDown(),{label:camText('cam.trip.cancel'),action:cancelCamTrip},{label:camText('camFire.later'),keep:true,action:close}],false,null,close);else camFire();
+ const active=camActiveTopics();
+ if(active)say([active.line],active.options,false,null,close);
+ else camFire();
 }
 function camFire(){
  if(camTripCompleted&&camTrickTaught&&typeof banterChat==='function'&&banterChat('cam',camFire))return;
  if(camTripCompleted&&!camTrickTaught){camFarewellPending=true;showCamFarewell();return}
+ camFireMenu();
+}
+function camFireInvite(){
  const returnLater=()=>say([dialogueText("camFire.no")]);
  const offer=()=>{if(!camGearQuestStarted){camGearQuestStarted=true;if(!saveProgress()){camGearQuestStarted=false;say(['Could not save your new quest. Talk to Cam to try again.']);return}queueNotice('New Quest: Obtain Splitboard','From Cam','splitboard')}refreshCamGearQuest();if(camTripGear()){acceptCamTrip();return}say([dialogueText("camFire.gear")],[],false,()=>{
   if(purchased.avalanche_pack_kit){say([dialogueText("camFire.already")]);return}
@@ -3809,7 +3819,10 @@ function camFire(){
    refreshCamGearQuest();if(camTripGear()){acceptCamTrip();return}say([dialogueText("camFire.received")]);
   }},{label:dialogueText("camFire.later"),keep:true,action:returnLater}]);
  });};
- say([dialogueText("camFire.greeting")],[{label:dialogueText("camFire.hey"),action:()=>say([dialogueText("camFire.invite")],[{label:dialogueText("camFire.yes"),action:offer},{label:dialogueText("camFire.later"),keep:true,action:returnLater}])},...localReplayOptions(['mandan-rhythm','boot-hill'],camMeetTalk),{label:dialogueText("camFire.later"),keep:true,action:close}]);
+ say([dialogueText("camFire.invite")],[{label:dialogueText("camFire.yes"),action:offer},{label:dialogueText("camFire.later"),keep:true,action:returnLater}]);
+}
+function camFireMenu(){
+ say([dialogueText("camFire.greeting")],[{label:dialogueText("camFire.hey"),action:camFireInvite},...localReplayOptions(['mandan-rhythm','boot-hill'],camMeetTalk),{label:dialogueText("camFire.later"),keep:true,action:close}]);
 }
 let nadiaBarked=false,nadiaFacingBlake=false;
 function daniTalk(){say([dialogueText("dani.clinic.greeting")],[{label:'Yeah, teach me!',said:dialogueText("dani.clinic.yes"),action:()=>say([dialogueText("dani.clinic.choose")],[...Object.entries(clinicMoves).map(([id,name])=>({label:name+(downhillProgress.learned.includes(id)?' ✓':(' '+(clinicLandings[id]||0)+'/2')),action:()=>launchClinic(id)})),{label:'Leave',action:close}])},{label:dialogueText("dani.clinic.later"),keep:true,action:close}])}
@@ -4219,21 +4232,27 @@ function npcTopicRouter(e,view='root',returning=false){
  if(id==='ollie'&&!ollieMarkChecked())return true;
  const active=crewRoster().includes(id),eligible=crewGates[id]()&&!crewScripted(id)&&e.type!=='kq-friend'&&!(id==='tom'&&tomQuest.stage===3&&!foundItems.tomIndyTaught),hasBusiness=e.type!=='kq-friend'&&(e.type!=='crew'||!!e.home||id==='tom'&&tomQuest.stage===3&&!foundItems.tomIndyTaught);
  const opts=[],ride=[],add=(label,action)=>opts.push({label,action});
+ const hubLines=[];
  const root=()=>npcTopicRouter(e,'root',true),hub=()=>npcTopicRouter(e,'topics',true);
  const business=()=>{close();npcBusinessDepth++;try{
   switch(id){
   case 'cam':return camMeetTalk();case 'brett':return brettTalk();case 'rob':return robTalk();case 'caleb':return calebTalk();case 'kelsie':return kelsieTalk();case 'tom':return tomTalk();case 'kasey':return kaseyTalk();case 'kenzie':return kenzieTalk();case 'ollie':return ollieCheckIn();case 'rj':return say([dialogueText('rj.with.mom')],localReplayOptions(['rj-rescue'],hub));
   }
  }finally{npcBusinessDepth--}};
- add('Chat',()=>{if(eligible&&typeof banterChat==='function'&&banterChat(id,hub))return;say(typeof crewTalkLines==='function'?crewTalkLines(id,crewIds()):[CREW_NAMES[id]+': Hey, Blake!'],[],false,hub,hub)});
+ add('Catch up',()=>{if(eligible&&typeof banterChat==='function'&&banterChat(id,hub))return;say(typeof crewTalkLines==='function'?crewTalkLines(id,crewIds()):[CREW_NAMES[id]+': Hey, Blake!'],[],false,hub,hub)});
  if(id==='kelsie'&&crewScripted(id)){ride.push({label:'Keep riding',action:close},{label:'Stop riding together',action:()=>exitKelsieOuting()})}
  else if(hasBusiness){
   const title={
-   cam:camTripCompleted&&!camTrickTaught?'Learn a trick':camTripState!=='none'?'About our ride':camGearQuestStarted?'About the splitboard trip':'What’s new?',
-   brett:brettQuest.phase==='unoffered'?'What’s new?':'Tame Dog challenge',rob:robQuestStage===0?'What’s new?':'About our race',caleb:calebShift===0?'About your shift':calebShift===1?'Covering your shift':calebShift===2?'Report rentals sorted':calebRide?.phase==='completed'?'Helicopter trick':'Ride with Caleb',
-   kelsie:'About your quest',tom:tomQuest.stage===3&&!foundItems.tomIndyTaught?'Learn the trick':tomQuest.stage===0?'What’s new?':tomQuest.stage===1?'About the iPod':'About our run',kasey:kaseyQuest?.stage===0&&!kaseyQuest.offered?'What’s new?':'About the rumors',kenzie:kenzieQuest.stage===0?'Plan Targhee trip':kenzieQuest.stage===1?(kenzieMissing().length?'Targhee progress':'Choose Targhee date'):'About the Targhee trip',ollie:'Talk about skiing',rj:'Talk about the rescue'
+   cam:camTripCompleted&&!camTrickTaught?'Learn a trick':'Splitboard run',
+   brett:'Tame Dog challenge',rob:robQuestStage===0?'What’s the secret?':robQuestStage===1?'About the surprise':robQuestStage===2?'Parking lot meetup':'About our race',caleb:calebShift===0?'About your shift':calebShift===1?'Covering your shift':calebShift===2?'Report rentals sorted':calebRide?.phase==='completed'?'Helicopter trick':'Ride with Caleb',
+   kelsie:'About the snow',tom:tomQuest.stage===3&&!foundItems.tomIndyTaught?'Learn the trick':tomQuest.stage===0?'Today’s runs':tomQuest.stage===1?'About the iPod':tomQuest.stage===2?'One more run':'About our run',kasey:'About the rumors',kenzie:kenzieQuest.stage===0?'Plan Targhee trip':kenzieQuest.stage===1?(kenzieMissing().length?'Targhee progress':'Choose Targhee date'):'About the Targhee trip',ollie:'Talk about skiing',rj:'Talk about the rescue'
   }[id];
-  if(!(id==='caleb'&&calebShift===3&&!calebRide))add(title,business);
+  if(id==='cam'){
+   const active=camActiveTopics();
+   if(active){hubLines.push(active.line);opts.push(...active.options)}
+   else if(camTripCompleted){if(!camTrickTaught)add('Learn a trick',business)}
+   else opts.push({label:'Splitboard run',said:dialogueText('camFire.hey'),action:camFireInvite});
+  }else if(!(id==='caleb'&&calebShift===3&&!calebRide))add(title,business);
   if(id==='caleb'&&calebShift===3&&!calebRide){const choice=()=>say([CALEB_LINES.thanks[1]],calebRunChoices(),false,null,close);ride.push({label:'Ride together',action:choice});add('About our ride',choice)}
   if(id==='caleb'&&calebRide&&calebRide.phase!=='completed'){ride.push({label:'Keep riding',action:close},{label:'Stop riding together',action:calebStopRide})}
   // Existing local replay gates and reward conditions remain authoritative.
@@ -4251,7 +4270,7 @@ function npcTopicRouter(e,view='root',returning=false){
   else ride.push({label:'Ride together',action:()=>crewJoin(id)});
   if(id==='kelsie'){add('Race Loose Boot',foundItems.looseBootWon?offerKelsieLooseBoot:offerKelsieOuting);if(area==='lockerYurt'&&foundItems.looseBootWon)add('Talk about the yurt',()=>say(['Kelsie: The yurt is a mess.','Kelsie: I swear stuff keeps going missing from my locker.','Blake: Crazy. No idea who would take it.'],[],false,hub,hub))}
  }
- if(view==='topics')say([CREW_NAMES[id]+': What’s on your mind?'],opts,false,null,root);
+ if(view==='topics')say(hubLines.length?hubLines:[CREW_NAMES[id]+': What’s on your mind?'],opts,false,null,root);
  else say([returning?CREW_NAMES[id]+': What else?':id==='ollie'?'Ollie: Hi, Dad!':id==='rj'?'RJ: Hey, Dad!':id==='tom'?'Tom: Hey, man. Good to see you.':CREW_NAMES[id]+': Hey, Blake!'],[...ride,{label:'Talk',action:hub}],false,null,close);
  dialogue.topicHubView=view;return true;
 }
@@ -5136,6 +5155,20 @@ const transformMap=([x,y])=>[x*.304-2.36,y*.218+5.892];
 const rayBaseAnchor=transformMap(mapData.lifts['Ray’s Lift'].base),raySummitAnchor=transformMap(mapData.lifts['Ray’s Lift'].summit),redsBaseAnchor=transformMap(mapData.lifts['Red’s Lift'].base);
 const boardAnchor=transformMap(mapData.markers.lowerVillageBoardPreview);
 const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+// Name the current station without moving the original historical-map marker.
+function currentMapStation(){
+ const named={rayBase:'Ray’s Lift Base',midway:'Ray’s Midway',raySummit:'Ray’s Summit',redsBase:'Red’s Lift Base',redsSummit:'Red’s Summit',jakesUpper:'Jake’s Upper Station',flatheadLower:'Flathead Lower Station',flatheadUpper:'Flathead Upper Station'};
+ if(area==='schoolApproach'){
+  const lift=entities.find(e=>e.type==='lift');
+  return lift&&Math.hypot(player.x-lift.x,player.y-lift.y)<=56?'Ray’s Lift Base':'';
+ }
+ if(area==='jakesLower'){
+  const mid=entities.find(e=>e.type==='mountainLift'&&e.lift==='jakes-mid');
+  if(mid&&[[mid.x,mid.y],...(mid.anchors||[])].some(([x,y])=>Math.hypot(player.x-x,player.y-y)<=50))return 'Jake’s Mid-load';
+  return 'Jake’s Lower Station';
+ }
+ return named[area]||'';
+}
 function currentMapMarker(){
  if(area==='handleTow'&&mapData.lifts['Handle Tow']){const t=mapData.lifts['Handle Tow'];return lerp(transformMap(t.summit),transformMap(t.base),Math.max(0,Math.min(1,(player.y-35)/181)))}
  if(typeof bearclawRoom==='function'&&bearclawRoom())return mountainHub('redsSummit').mapAnchor;
@@ -5159,7 +5192,7 @@ function boardOptions(){if(hasBrochure){openMap('board');return}say([dialogueTex
 const inlineMap=typeof SundanceInlineMap!=='undefined'?SundanceInlineMap:null;
 function inlineMapCompleted(l){return l.kind==='trail'&&inlineMap.keys(l).some(k=>runMarks[k]||(k==='navajo-cat-track'&&runMarks['navajo-blue']))}
 function inlineMapStar(l){return l.kind==='trail'&&inlineMap.keys(l).some(k=>trailStar(k))}
-function drawInlineTrailMap(){const c=overlay.querySelector('.inline-trail-map');if(c&&inlineMap)inlineMap.render(c,{marker:currentMapMarker(),completed:inlineMapCompleted,starred:inlineMapStar,onRedraw:()=>{if(screen==='map')drawInlineTrailMap()}})}
+function drawInlineTrailMap(){const c=overlay.querySelector('.inline-trail-map');if(c&&inlineMap)inlineMap.render(c,{marker:currentMapMarker(),station:currentMapStation(),completed:inlineMapCompleted,starred:inlineMapStar,onRedraw:()=>{if(screen==='map')drawInlineTrailMap()}})}
 function openMap(caller){if(caller==='menu'&&!hasBrochure){say(['Pick up a trail map brochure to unlock the Map.'],[],false,openMenu,openMenu);return false}mapCaller=caller;mapMode='overview';mapRegion=0;mapRunIndex=0;mapPicked=-1;screen='map';cursor=0;if(inlineMap)inlineMap.reset();clear()}
 function mapLabels(){let [x,y,w,h]=mapRegions[mapRegion].zoomRect;return mapData.labels.filter(l=>['trail','lift','hub'].includes(l.kind)&&l.squareAnchor[0]>=x&&l.squareAnchor[0]<=x+w&&l.squareAnchor[1]>=y&&l.squareAnchor[1]<=y+h).sort((a,b)=>a.name.localeCompare(b.name))}
 function mapSelectRegion(i){mapRegion=i;mapMode='detail';mapRunIndex=0;mapPicked=-1;cursor=0}
@@ -5171,7 +5204,7 @@ function trailBadge(key){const star=trailStar(key);return '<span class="trail-do
 function trailPassportMarkers(rect){const [x,y,w,h]=rect;return mapData.labels.filter(l=>trailCompleted(l)&&l.squareAnchor[0]>=x&&l.squareAnchor[0]<=x+w&&l.squareAnchor[1]>=y&&l.squareAnchor[1]<=y+h).map(l=>{const star=trailStar(trailMarkKey(l.name)),status=star?' completed, Sun Dollar earned':' completed';return '<span class="trail-done-mark'+(star?' trail-star-mark':'')+'" title="'+htmlEscape(l.name)+status+'" aria-label="'+htmlEscape(l.name)+status+'" style="left:'+Math.min(96,(l.squareAnchor[0]-x)/w*100+3)+'%;top:'+Math.min(96,(l.squareAnchor[1]-y)/h*100-2)+'%">'+(star?'★':'✓')+'</span>'}).join('')}
 function runCheckHTML(){const entries=[['navajo-cat-track','Green Navajo Cat Track'],['outlaw-trail','Outlaw Trail'],['stampede','Stampede'],['center-aisle','Center Aisle'],['lower-stampede','Lower Stampede'],['rays-run','Ray’s Run'],['ray','Ray’s run'],['practice','Practice run']].filter(([k])=>runMarks[k]);const listed=new Set(entries.map(([k])=>k));for(const l of mapData.labels){let k=trailMarkKey(l.name);if(l.kind==='trail'&&runMarks[k]&&!listed.has(k)){entries.push([k,l.name]);listed.add(k)}}if(typeof SUNDANCE_TRAIL_ROUTES_V35!=='undefined')for(const route of Object.values(SUNDANCE_TRAIL_ROUTES_V35)){for(const v of [route,...route.segments]){const k=v.mark||v.id;if(runMarks[k]&&!listed.has(k)){entries.push([k,v.name]);listed.add(k)}}}return entries.length?'<div class="map-run-checks">'+entries.map(([k,label])=>'<span aria-label="'+label+(trailStar(k)?' completed, Sun Dollar earned':' completed')+'">'+(trailStar(k)?trailBadge(k):'✓')+' '+label+'</span>').join('')+'</div>':''}
 function mapHTML(){
- if(inlineMap)return '<div class="map-screen"><canvas class="inline-trail-map" width="320" height="288" aria-label="Vintage Sundance trail map. D-pad pan, A zoom, B zoom out, Menu trail index."></canvas><span class="inline-map-summary" role="img" aria-label="You Are Here"></span><span class="inline-map-summary">'+inlineMap.labels().filter(l=>inlineMapCompleted(l)||inlineMapStar(l)).map(l=>htmlEscape(l.name)+(inlineMapStar(l)?' ★ score goal reached':' ✓ completed')).join(' • ')+'</span></div>';
+ if(inlineMap)return '<div class="map-screen"><canvas class="inline-trail-map" width="320" height="288" aria-label="Vintage Sundance trail map. D-pad pan, A zoom, B zoom out, Menu trail index."></canvas><span class="inline-map-summary" role="img" aria-label="You Are Here'+(currentMapStation()?': '+htmlEscape(currentMapStation()):'')+'"></span><span class="inline-map-summary">'+inlineMap.labels().filter(l=>inlineMapCompleted(l)||inlineMapStar(l)).map(l=>htmlEscape(l.name)+(inlineMapStar(l)?' ★ score goal reached':' ✓ completed')).join(' • ')+'</span></div>';
  if(mapMode==='overview'){
   let [mx,my]=currentMapMarker();
   return '<div class="map-screen"><div class="map-overview"><img src="assets/maps/sundance-square-overview.png" alt="Sundance mountain trail overview">'+mapRegions.map((r,i)=>{let [x,y,w,h]=r.hitRect;return '<button class="region-hit'+(mapRegion===i?' chosen':'')+'" data-region="'+i+'" aria-label="'+htmlEscape(r.label)+'" style="left:'+x/2.56+'%;top:'+y/2.56+'%;width:'+w/2.56+'%;height:'+h/2.56+'%"></button>'}).join('')+'<span class="trail-dot" role="img" aria-label="You Are Here" style="left:'+mx/2.56+'%;top:'+my/2.56+'%"></span>'+trailPassportMarkers([0,0,256,256])+runCheckHTML()+'</div></div>'

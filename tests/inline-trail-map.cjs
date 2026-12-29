@@ -12,6 +12,10 @@ function frame(){now+=16;run('tick('+now+')')}
 assert.equal(run('screen'),'dress');assert.equal(run('inventory().length'),8);assert.equal(run('Object.values(equipped).some(Boolean)'),false);assert.equal(run('hasBrochure'),false);
 overlay.querySelector=s=>s==='.inline-trail-map'?elem():null;
 run("area='raySummit';openMap('menu');renderOverlay()");
+assert.equal(run('screen'),'dialog','menu map remains locked without a brochure');
+run("close();boardOptions();responses.find(r=>r.label===dialogueText('boardOptions.reply.3')).action()");
+assert.equal(run('hasBrochure'),true,'take the actual brochure from the board');
+run("close();openMap('menu');renderOverlay()");
 assert.equal(run('screen'),'map');assert.match(overlay.innerHTML,/inline-trail-map/);
 assert.deepEqual(JSON.parse(run('JSON.stringify(currentMapMarker())')),JSON.parse(run('JSON.stringify(raySummitAnchor)')));
 assert.equal(run('inlineMap.labels().length'),77);
@@ -29,7 +33,7 @@ let names=JSON.parse(run('JSON.stringify(inlineMap.labels().map(l=>l.name))'));f
 run('select();renderOverlay()');assert.equal(sig()[5],'Wonderboy');
 assert.equal(run('inlineMap.labels().find(l=>l.name==="Wonderboy").difficulty'),'double-black');
 while(sig()[0])run('back()');run('back()');assert.equal(run('screen'),'menu');assert.equal(run('cursor'),run('mainItems.indexOf("Map")'));
-run("openMap('bag');back()");assert.equal(run('screen'),'bag');run("openMap('board');back()");assert.equal(run('screen'),'choice');
+run("openMap('bag');back()");assert.equal(run('screen'),'bag');run("openMap('board');back()");assert.equal(run('screen'),'world','board closes with brochure already owned');
 console.log('PASS actual game menu, board, Bag caller; 77 entries, 68 max-zoom stable positions, actual D-pad hold/release all axes, A/B zoom, Menu index selection');
 run("runMarks={};runSunAwards={};health=5;downhillSession={id:'wonder-demo',route:SUNDANCE_TRAIL_ROUTES_V35['bishops-bowl'],paid:false,started:true};");
 let score=run('downhillSession.route.goal');assert.equal(run('bankDownhill({routeId:"bishops-bowl",score:'+score+',coins:0,health:5,sunEligible:true,stats:{visited:["wonderboy"],terminalId:"wonderboy"}})'),true);

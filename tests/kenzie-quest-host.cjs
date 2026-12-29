@@ -27,7 +27,7 @@ approach('rob');r('select()');click('Ask about Targhee');r('back()');assert.equa
 for(const id of ['brett','cam','tom','kasey','rob','caleb','aubin','kelsie']){
  approach(id);r('select()');
  const ask=r(`KENZIE_FRIENDS.${id}.ask||KENZIE_ASK`);
- {assert.equal(r('dialogue.topicHubView'),'root');click('Talk');assert.equal(r('dialogue.topicHubView'),'topics');assert.ok(r(id==='aubin'?"responses.some(x=>x.label==='Chat')&&responses.some(x=>x.label==='Talk about your day')":"responses.some(x=>x.label==='Chat')")&&r("responses.some(x=>x.label==='Ask about Targhee')"));assert.equal(r('kenziePending'),null);assert.ok(!r("kenzieQuest.asked.includes('"+id+"')"))}click('Ask about Targhee');pages();if(id==='aubin'){click('Check with everyone');pages()}
+ {assert.equal(r('dialogue.topicHubView'),'root');click('Talk');assert.equal(r('dialogue.topicHubView'),'topics');assert.ok(r(id==='aubin'?"responses.some(x=>x.label==='Catch up')&&responses.some(x=>x.label==='Talk about your day')":"responses.some(x=>x.label==='Catch up')")&&r("responses.some(x=>x.label==='Ask about Targhee')"));assert.equal(r('kenziePending'),null);assert.ok(!r("kenzieQuest.asked.includes('"+id+"')"))}click('Ask about Targhee');pages();if(id==='aubin'){click('Check with everyone');pages()}
  assert.ok(r(`kenzieQuest.asked.includes('${id}')`));assert.ok(r(`kenzieQuestRows()[0].availabilityNotes.some(n=>n.name===KENZIE_FRIENDS.${id}.name)`));assert.match(r('kenzieDetailHTML(kenzieQuestRows()[0])'),/Availability notes/);r('close();saveLocation()');
  p=boot();r=p.run;assert.ok(r(`kenzieQuest.asked.includes('${id}')`));assert.ok(r(`kenzieQuestRows()[0].availabilityNotes.some(n=>n.name===KENZIE_FRIENDS.${id}.name)`));console.log('PASS actual interaction and reload: '+id)
 }
@@ -63,10 +63,10 @@ console.log('PASS no Targhee option for Ollie or RJ, before/during/after quest a
 // Open actual NPC menu without crediting unrelated quests, then exercise alternate topics.
 r("close();enter('jakesUpper',150,184);kenzieQuest={offered:true,stage:1,asked:[],heard:[],date:null};calebShift=2;calebRide=null;coins=37;saveProgress();talk({type:'caleb',name:'Caleb'},true)");
 assert.match(r('dialogue[0]'),/^Caleb: Hey/);
-click('Talk');for(const label of ['Chat','Report rentals sorted','Ask about Targhee'])assert.ok(r('responses.some(q=>q.label==='+JSON.stringify(label)+')'),label);
+click('Talk');for(const label of ['Catch up','Report rentals sorted','Ask about Targhee'])assert.ok(r('responses.some(q=>q.label==='+JSON.stringify(label)+')'),label);
 assert.equal(r('coins'),37);assert.equal(r('calebShift'),2);click('Ask about Targhee');pages();assert.equal(r('calebShift'),2);assert.equal(r('coins'),37);
 r("close();talk({type:'caleb',name:'Caleb'},true)");click('Report rentals sorted');pages();assert.equal(r('calebShift'),3);assert.equal(r('coins'),r('37+SUNDANCE_ECONOMY.calebShiftReward'));
-r("close();talk({type:'caleb',name:'Caleb'},true)");assert.ok(r("responses.some(q=>q.label==='Ride together')"));click('Talk');for(const label of ['Chat','About our ride','Ask about Targhee again'])assert.ok(r('responses.some(q=>q.label==='+JSON.stringify(label)+')'),label);click('About our ride');for(const label of ['Jamie’s','Junior’s','Maybe later.'])assert.ok(r('responses.some(q=>q.label==='+JSON.stringify(label)+')'),label);click('Maybe later.');assert.equal(r('calebRide'),null);
+r("close();talk({type:'caleb',name:'Caleb'},true)");assert.ok(r("responses.some(q=>q.label==='Ride together')"));click('Talk');for(const label of ['Catch up','About our ride','Ask about Targhee again'])assert.ok(r('responses.some(q=>q.label==='+JSON.stringify(label)+')'),label);click('About our ride');for(const label of ['Jamie’s','Junior’s','Maybe later.'])assert.ok(r('responses.some(q=>q.label==='+JSON.stringify(label)+')'),label);click('Maybe later.');assert.equal(r('calebRide'),null);
 assert.equal(r('kenziePending'),null);
 r("close();calebRide={trail:'jamies',phase:'completed',finish:null};foundItems.calebHelicopterTaught=true;talk({type:'caleb',name:'Caleb'},true)");
 assert.ok(r("responses.some(q=>q.label==='Ride together')"));click('Talk');assert.ok(r("responses.some(q=>q.label==='Ask about Targhee again')"));r('back()');

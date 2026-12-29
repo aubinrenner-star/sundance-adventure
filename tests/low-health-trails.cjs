@@ -42,6 +42,6 @@ for(const grade of ['black','double-black'])for(const hp of [1,2,3]){
  fork(grade,hp);time+=300;tap('a');assert.equal(d('mode'),'fork');tap('right');assert.equal(d('paused'),false);assert.equal(d('segment.id'),'hard');assert.equal(downEvents.filter(e=>e.type==='sundance-trail-risk').length,0);
 }
 fork('black',2);time=90000;d('loop(90000)');assert.equal(d('mode'),'fork','never chooses for him');assert.equal(d('segment.id'),'start');
-fork('double-black',1,true);time+=300;tap('down');assert.equal(d('mode'),'fork');tap('a');assert.equal(d('paused'),false);assert.equal(d('health'),1);assert.equal(d('segment.id'),'hard');
+fork('double-black',1,true);time+=300;tap('a');assert.equal(d('mode'),'fork');tap('down');assert.equal(d('paused'),false);assert.equal(d('health'),1);assert.equal(d('segment.id'),'hard');
 fork('black',2);time+=300;tap('left');assert.equal(d('segment.id'),'easy');
-console.log('PASS real D-pad forks at 1/2/3 hearts, no timeout, no A/B selection; a single way on waits for A');
+console.log('PASS real D-pad forks at 1/2/3 hearts, no timeout, no A/B selection; a single way on waits for Down');

@@ -453,8 +453,8 @@ function resumeParkEntry(m){
 let ollieLines=null,ollieSaid=0,ollieRefusalPending=null,ollieRefusalSeq=0,aubinRefusesBlack=false;
 const tooHard=d=>(!!ollieLines||aubinRefusesBlack)&&/black/.test(d||'');
 function ollieSays(grade){return grade==='double-black'?ollieLines[ollieLines.length-1]:ollieLines[ollieSaid++%(ollieLines.length-1)]}
-// Top to bottom runs left to right down the mountain: ← is always the top trail and → the bottom one. ↓ takes the middle of three.
-const FORK_SIDE={left:0,straight:1,right:2},forkArrows=n=>n===1?[['a','A']]:n>2?[['left','←'],['down','↓'],['right','→']]:[['left','←'],['right','→']];
+// Top to bottom runs left to right down the mountain: ← is always the top trail and → the bottom one. ↓ takes the middle of three or the sole continuation.
+const FORK_SIDE={left:0,straight:1,right:2},forkArrows=n=>n===1?[['down','↓']]:n>2?[['left','←'],['down','↓'],['right','→']]:[['left','←'],['right','→']];
 const inForkOrder=opts=>[...opts].sort((a,b)=>FORK_SIDE[a.direction]-FORK_SIDE[b.direction]).slice(0,3);
 // A press right as the sign appears is still steering, so it never picks a trail.
 const FORK_GUARD_MS=250;

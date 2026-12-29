@@ -150,3 +150,30 @@ run("s.available=P.TRICKS.filter(t=>['quadcork1800grab','ollie'].includes(t.id))
 assert.match(el('ui').innerHTML,/cork-name">Quadruple Cork/);assert.equal(run('s.slots[0]'),'quadcork1800grab');
 run("P.start(s);s.run.feature=P.LINES[2].features[1];s.mode='trick';renderUI()");
 assert.match(el('ui').innerHTML,/cork-name">Quadruple Cork/);console.log('PASS Quadruple Cork exact name in ordinary Terrain Park prepare and air picker; unchanged learned slot ID.');
+
+// First-two contextual teaching prompts are UI-only, keyed to actual unique
+// approaches rather than frame count; every difficulty retains the same A jump.
+for(const line of [0,1,2]){
+ run('clearPhysical();Object.assign(s,P.create(10,["ollie","front180","nosepress","tailpress"]));P.chooseLine(s,'+line+');P.prepare(s);s.slots=["ollie","front180","nosepress","tailpress"];P.start(s);renderUI()');
+ assert.doesNotMatch(el('ui').innerHTML,/takeoff-prompt|<strong>JUMP/,'flat snow has no prompt');
+ const visited=new Set();
+ for(let frame=0;frame<3500&&run('s.mode')!=='results';frame++){
+  const mode=run('s.mode');
+  if(mode==='ride'){
+   run('s.held.clear();{const f=P.LINES[s.line].features.find(f=>!s.run.used.has(f.id)),delta=(f?.x??80)-s.run.x,stop=s.run.vx**2/560;if(Math.abs(delta)>Math.max(2,stop))s.held.add(delta>0?"right":"left")}');
+   if(run('s.run.feature&&!s.run.takeoffArmed')){
+    const feature=run('s.run.feature.id');visited.add(feature);run('renderUI();renderUI();renderUI()');
+    const prompt=el('ui').innerHTML;
+    assert.equal(/takeoff-prompt/.test(prompt),visited.size<=2,'line '+line+' feature '+feature);
+    if(line===0)assert.equal(/<strong>JUMP/.test(prompt),visited.size<=2,'Easy rider-side cue matches prompt');
+    press('a');run('renderUI()');assert.equal(run('s.mode'),'trick');assert.doesNotMatch(el('ui').innerHTML,/takeoff-prompt|<strong>JUMP/);
+   }
+  }else if(mode==='trick'){run('P.select(s,P.choices(s).findIndex(t=>t?.type===(s.run.feature.type==="jump"?"air":"press")))')}
+  else if(mode==='balance')run('s.held.clear();if(s.run.balance>.13)s.held.add("left");if(s.run.balance<-.13)s.held.add("right")');
+  else if(mode==='land'&&run('s.run.stage>=.92'))press('b');
+  run('P.tick(s,.05)');
+ }
+ assert.equal(visited.size,P.LINES[line].features.length);
+ assert.equal(run('s.mode'),'results');assert.equal(run('s.run.passes'),P.LINES[line].features.length);assert.equal(run('s.run.falls'),0);
+}
+console.log('PASS first two unique real A-jump approaches on all three lines, no flat snow or later feature prompt, no repeat-frame consumption, actual A opens trick and all subsequent features still ride');
