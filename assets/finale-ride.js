@@ -3,7 +3,7 @@
 (function(){
 // [progress 0-1, speaker id, line]. Every callback comes from that person's own quest or everyday lines.
 const BEATS=[
- [.015,'aubin','I’m really here. Riding with you.'],
+ [.015,'aubin','I’m glad we got to ride together.'],
  [.05,'cam','Nobody rides alone. Ever.'],
  [.085,'brett','Look at us, queen.'],
  [.12,'rob','Second breakfast tomorrow. All of us.'],
@@ -23,11 +23,11 @@ const BEATS=[
  [.63,'kasey','I’ll make sure you all drink water.'],
  [.665,'kenzie','I love you guys!'],
  [.70,'ollie','Is forever a really long time?'],
- [.735,'aubin','The longest. You’re stuck with us.'],
+ [.735,'aubin','The longest.'],
  [.78,'kasey','So who’s bunking with who tonight?'],
  [.815,'tom','Me, Kels, and Blake share a bed tonight.'],
- [.855,'aubin','So, this snowboarding thing. Any tips?'],
- [.89,'blake','Yeah. Stay right here beside me.'],
+ [.855,'aubin','Can I ride right next to you?'],
+ [.89,'blake','Yes, stay right beside me.'],
  [.93,'all','BEST FRIENDS FOREVER!']
 ];
 const NAMES={blake:'Blake',aubin:'Aubin',rj:'RJ',ollie:'Ollie',cam:'Cam',brett:'Brett',rob:'Rob',caleb:'Caleb',kelsie:'Kelsie',tom:'Tom',kasey:'Kasey',kenzie:'Kenzie',all:'Everyone'};
@@ -68,21 +68,25 @@ const SIGNATURES=[
  {id:'caleb',name:'Helicopter',at:.38,seconds:1.15,frames:[0,1,2,3,0],air:11},
  {id:'kenzie',name:'2160 Grab',at:.46,seconds:3.2,frames:Array.from({length:24},(_,i)=>i%4),air:18},
  {id:'kasey',name:'Cat Track Flap',at:.55,seconds:2,frames:[0,1,2,3,0,1,2,3],air:0},
- {id:'tom',name:'Indy Grab',at:.64,seconds:1.45,frames:[0,1,2,2,3,0],air:12}
+ {id:'tom',name:'Suitcase Grab',at:.64,seconds:1.45,frames:[0,1,2,2,3,0],air:12},
+ {id:'aubin',name:'Quadruple Cork',move:'quadcork1800grab',at:.70,seconds:2.35,view:'profile',air:12},
+ {id:'aubin',name:'Laid-out Wildcat',move:'laidoutwildcat',at:.79,seconds:1.48,view:'rear',air:10}
 ];
-const signatureArt={};let signatureIndex=0,signatureActive=null,signatureDone=[],signatureNextAt=0;
+const signatureArt={};let lessonCompleted=false,signatureIndex=0,signatureActive=null,signatureDone=[],signatureNextAt=0;
 function advanceSignature(t,p){
  if(signatureActive&&t>=signatureActive.started+signatureActive.move.seconds){signatureDone.push(signatureActive.move.id);signatureActive=null;signatureNextAt=t+.45}
  if(!signatureActive&&signatureIndex<SIGNATURES.length&&t>=signatureNextAt){
-  const move=SIGNATURES[signatureIndex];
-  if(p>=move.at&&crewRiders.includes(move.id)){signatureActive={move,started:t};signatureIndex++}
+  let move=SIGNATURES[signatureIndex];
+  // Only the two optional covered lesson moves require an earned lesson.
+  while(move?.move&&(!lessonCompleted||!crewRiders.includes(move.id)||!state.learned.includes(move.move))){signatureIndex++;move=SIGNATURES[signatureIndex]}
+  if(move&&p>=move.at&&crewRiders.includes(move.id)){signatureActive={move,started:t};signatureIndex++}
  }
  if(!signatureActive)return null;
  const {move,started}=signatureActive,q=Math.max(0,Math.min(.999,(t-started)/move.seconds));
- return {id:move.id,q,frame:move.frames[Math.floor(q*move.frames.length)],lift:Math.sin(Math.PI*q)*move.air};
+ return {id:move.id,move:move.move,view:move.view,q,frame:move.frames?.[Math.floor(q*move.frames.length)],lift:Math.sin(Math.PI*q)*move.air};
 }
 function signatureHistory(){return [...signatureDone,...(signatureActive?[signatureActive.move.id]:[])]}
-let drift={},last=0;
+let drift={},last=0,kaseyVx=0;
 // Where rocks and trees are just below a rider, pick the closest clear line instead.
 function clearLine(x,y){
  const solid=[];
@@ -96,12 +100,13 @@ function riders(sceneY){
  const t=run.elapsed,talking=speaker(),forever=talking==='all',signature=advanceSignature(t,progress()),dt=Math.max(0,Math.min(.1,t-last));last=t;
  const list=[...new Set(crewRiders)].map((id,i)=>{
   const [lane,ahead,style,wide,speed]=LINES[id]||[(i%3-1)*34,(i%4)*18-20,'carve',8,1],phase=i*2.3;
-  const performing=signature?.id===id?signature:null,sway=Math.sin(t*speed+phase),y=run.y+(performing?8:ahead)+Math.sin(t*(.23+i%4*.06)+phase)*5,mid=center(Math.max(0,y));
-  let want=mid+(performing?(lane<0?-38:38):lane)+sway*(performing?2:wide);
+  const performing=signature?.id===id?signature:null,sway=Math.sin(t*speed+phase),y=run.y+(performing?(id==='aubin'?ahead+(44-ahead)*Math.min(1,performing.q*8,(1-performing.q)*8):8):ahead)+Math.sin(t*(.23+i%4*.06)+phase)*5,mid=center(Math.max(0,y));
+  let want=mid+(performing?(id==='aubin'?-8:(lane<0?-38:38)):lane)+sway*(performing?2:wide);
   // Blake threads between them: a friend he gets close to eases aside.
   const gap=want-run.x,near=y-run.y;if(Math.abs(near)<20&&Math.abs(gap)<19)want=run.x+(gap<0?-19:19);
   want=clearLine(want,y);
   const was=drift[id]??want-mid,step=(want-mid-was)*Math.min(1,dt*5),off=was+Math.max(-48*dt,Math.min(48*dt,step));drift[id]=off;
+  if(id==='kasey'&&dt>0)kaseyVx=(off-was)/dt;
   const c=project(mid+off,y,sceneY),x=Math.max(11,Math.min(149,c.x));
   let lift=0,flip=1,turn=0;
   // Each on their own clock, so tricks never happen in a row.
@@ -142,14 +147,16 @@ function frame(){
 // The ride uses each friend's full-size art (the small glide frames break up), drawn at four pixels per point.
 const RIDE_ART={"aubin":"assets/characters/finale/aubin-ride.png","cam":"assets/characters/finale/cam-ride.png","brett":"assets/characters/finale/brett-ride.png","rob":"assets/characters/finale/rob-ride.png","tom":"assets/characters/finale/tom-ride.png","kelsie":"assets/characters/finale/kelsie-ride.png","kasey":"assets/characters/finale/kasey-ride.png","kenzie":"assets/characters/finale/kenzie-ride.png","rj":"assets/characters/finale/rj-ride.png","caleb":"assets/characters/finale/caleb-ride.png","dottie":"assets/characters/finale/dottie-sled.png","ollie":"assets/characters/finale/ollie-ride.png"};
 const art={};
-function preload(){for(const [id,src] of Object.entries(RIDE_ART))if(!art[id]){art[id]=new Image();art[id].src=src}for(const m of SIGNATURES)if(m.id!=='kasey'&&!signatureArt[m.id]){const im=new Image();im.src='assets/characters/finale/tricks/'+m.id+'.png';signatureArt[m.id]=im}}
+function preload(){for(const [id,src] of Object.entries(RIDE_ART))if(!art[id]){art[id]=new Image();art[id].src=src}for(const m of SIGNATURES)if(m.id!=='kasey'&&!m.move&&!signatureArt[m.id]){const im=new Image();im.src='assets/characters/finale/tricks/'+m.id+'.png';signatureArt[m.id]=im}}
 function rider(id,x,y,h,move){
  const im=art[id];if(!im?.complete||!im.naturalWidth)return;
- const c=FinaleArt.fit(im,h*4,undefined,id==='dottie'||id==='ollie');if(!c)return;
+ // Ollie's approved 45x46 art is already pixel-perfect; preserve its source palette when enlarging.
+ const c=FinaleArt.fit(im,h*4,undefined,id==='dottie');if(!c)return;
  const px=Math.round(x*4)/4,py=Math.round(y*4)/4,w=c.width/4,lift=move?.lift||0;
- g.fillStyle='rgba(60,60,110,.2)';g.fillRect(px-h*.3,py+.5,Math.max(h*.6,id==='dottie'?16:0),2);
+ if(typeof groundShadow==='function')groundShadow('rgba(60,60,110,.2)',px-h*.3,py+.5,Math.max(h*.6,id==='dottie'?16:0),2);else{g.fillStyle='rgba(60,60,110,.2)';g.fillRect(px-h*.3,py+.5,Math.max(h*.6,id==='dottie'?16:0),2);}
  const sig=move?.performing, sheet=signatureArt[id];
- if(sig&&id==='kasey'&&globalThis.SundanceCatTrackFlap?.draw?.(g,'profile',px,py,Math.max(.25,Math.round(h*4/72)/4),sig.q*2,null,'kasey'))return;
+ if(sig?.move&&id==='aubin'&&globalThis.BabyTrickArt?.drawFrame?.(g,'aubin',sig.move,sig.q,px,py-lift-h*.45,h*1.25,{},sig.view))return;
+ if(sig&&id==='kasey'){const art=globalThis.SundanceCatTrackFlap,heading=art?.downhillHeading?.(kaseyVx);if(heading&&art.draw?.(g,heading.view,px,py,Math.max(.25,Math.round(h*4/72)/4),sig.q*2,null,'kasey',heading.mirror))return}
  if(sig&&id!=='kasey'&&sheet?.complete&&sheet.naturalWidth){const scale=h/84;g.imageSmoothingEnabled=false;g.drawImage(sheet,sig.frame*144,0,144,112,px-72*scale,py-lift-104*scale,144*scale,112*scale);return}
  g.save();g.translate(px,py-lift-h/2);g.rotate(move?.turn||0);const f=move?.flip??1;g.scale(Math.sign(f||1)*Math.max(.15,Math.abs(f)),1);g.translate(-px,-(py-h/2));
  // Approved sprite art includes the actual board, skis or sled.
@@ -157,8 +164,13 @@ function rider(id,x,y,h,move){
  g.restore();
 }
 function reset(){
- preload();drift={};last=0;signatureIndex=0;signatureActive=null;signatureDone=[];signatureNextAt=0;shown=-1;shownAt=-1e9;if(box)box.hidden=true;
+ preload();
+ // Prime the approved demonstration atlases without drawing on the slope.
+ if(lessonCompleted&&crewRiders.includes('aubin')&&globalThis.BabyTrickArt?.drawFrame){const c=document.createElement('canvas');c.width=c.height=48;const ctx=c.getContext('2d');if(ctx)for(const m of SIGNATURES)if(m.move&&state.learned.includes(m.move))BabyTrickArt.drawFrame(ctx,'aubin',m.move,0,24,24,32,{},m.view)}drift={};last=0;kaseyVx=0;signatureIndex=0;signatureActive=null;signatureDone=[];signatureNextAt=0;shown=-1;shownAt=-1e9;if(box)box.hidden=true;
  const el=g.canvas;if(el&&el.width!==640){el.width=640;el.height=576;g.setTransform(4,0,0,4,0,0);g.imageSmoothingEnabled=false}
 }
-globalThis.FinaleRide={BEATS,reset,sky,riders,frame,progress,RIDE_ART,SIGNATURES,signatureHistory};
+// The host sends a boolean only if the actual optional two-trick lesson is
+// complete. Keep a neutral line for declined, partial, legacy or missing data.
+function setLessonCompleted(completed){lessonCompleted=completed===true;BEATS[0][2]=completed===true?'Thanks for teaching me the bunny hop.':'I’m glad we got to ride together.'}
+globalThis.FinaleRide={BEATS,reset,sky,riders,frame,progress,RIDE_ART,SIGNATURES,signatureHistory,setLessonCompleted};
 })();

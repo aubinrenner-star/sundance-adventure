@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const W=10,H=10,STEP_MS=245,TWEEN_MS=105,DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]},OPPOSITE={up:'down',down:'up',left:'right',right:'left'};
+const W=10,H=10,GOAL=8,STEP_MS=245,TWEEN_MS=105,DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]},OPPOSITE={up:'down',down:'up',left:'right',right:'left'};
 const same=(a,b)=>a&&b&&a.x===b.x&&a.y===b.y,key=p=>p.y*W+p.x;
 function rng(s){let x=s.seed||1;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0;return s.seed/4294967296}
 function spawn(s){let used=new Set(s.snake.map(key)),free=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!used.has(y*W+x))free.push({x,y});if(!free.length){s.coin=null;return false}s.coin=free[Math.floor(rng(s)*free.length)];return true}
@@ -31,5 +31,6 @@ function tick(s,ms){if(s.phase!=='play')return;s.time+=Math.max(0,ms);s.elapsed+
 function visualPosition(s,index){const p=s.snake[index];if(!p||s.phase!=='play'||!s.previous)return p;const a=s.previous[index]||s.previous.at(-1)||p;const t=Math.max(0,Math.min(1,s.elapsed/Math.min(TWEEN_MS,stepDuration(s)*.55)));return {...p,x:a.x+(p.x-a.x)*t,y:a.y+(p.y-a.y)*t}}
 function cleanRecord(r){return {best:Math.max(0,Math.floor(Number(r?.best)||0)),demoCoins:Math.max(0,Math.floor(Number(r?.demoCoins)||0)),sunDollars:Math.max(0,Math.floor(Number(r?.sunDollars)||0))}}
 function bankRecord(r,catches){const v=cleanRecord(r),score=Math.max(0,Math.floor(Number(catches)||0));if(score<=v.best)return {...v,earned:0};return {best:score,demoCoins:v.demoCoins,sunDollars:v.sunDollars+1,earned:1}}
-const api={W,H,STEP_MS,TWEEN_MS,stepDuration,level,LEVEL_EVERY,MIN_STEP_MS,DIR,visualPosition,create,start,turn,step,tick,spawn,bankRecord,cleanRecord};if(typeof module!=='undefined')module.exports=api;else root.SkiUtah=api;
+const goalReached=s=>s.catches>=GOAL;
+const api={W,H,GOAL,goalReached,STEP_MS,TWEEN_MS,stepDuration,level,LEVEL_EVERY,MIN_STEP_MS,DIR,visualPosition,create,start,turn,step,tick,spawn,bankRecord,cleanRecord};if(typeof module!=='undefined')module.exports=api;else root.SkiUtah=api;
 })(typeof window==='undefined'?globalThis:window);

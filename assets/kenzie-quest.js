@@ -12,22 +12,30 @@ const kzWeekday=d=>new Date(KENZIE_YEAR,0,d).getDay(),kzDays=ok=>Array.from({len
 // Exactly one date is shared by everyone (tests/kenzie-quest.cjs checks it).
 const KENZIE_FRIENDS={
  brett:{name:'Brett',dates:kzDays(d=>d>1),ask:'What days work for Targhee?',
+  clueLine:0,
   lines:['Brett: Any day’s fine after the 1st. I’ll be asleep on the 1st.','Brett: As long as we’re actually riding and not spending half the trip deciding where to eat.'],after:'Finally. That only took forever.'},
  cam:{name:'Cam',dates:kzDays(d=>d<28),
+  clueLine:0,
   lines:['Cam: In January? Just not the last weekend, or anything after it.','Cam: Just tell me when we’re going.'],after:'So we’re actually doing this?'},
  tom:{name:'Tom',dates:kzDays(d=>d>7),
+  clueLine:0,
   lines:['Tom: Skip the whole first week. I’m still recovering from New Year’s.','Tom: After that, I’m easy. Don’t quote me.'],after:'Everybody better be ready when it’s time to leave.'},
  kasey:{name:'Kasey',dates:kzDays(d=>d!==16),
+  clueLine:1,
   lines:['Kasey: January? I’m pretty wide open.','Kasey: Except the third Monday. Dentist. Don’t ask.'],after:'Targhee’s on! I’m in.'},
  rob:{name:'Rob',dates:kzDays(d=>d!==23),
-  lines:['Rob: Targhee? Any day but one.','Rob: I’m out exactly one week after Kasey’s dentist thing.'],after:'The 9th. Got it. Probably.'},
+  clueLine:1,
+  lines:['Rob: Targhee? Any day but one.','Rob: Kenzie already knows I’m out the fourth Monday.'],after:'The 9th. Got it. Probably.'},
  caleb:{name:'Caleb',dates:kzDays(d=>kzWeekday(d)>0&&kzWeekday(d)<6),
+  clueLine:2,
   lines:['Caleb: Honestly, February’s better.','Blake: We’re going in January.','Caleb: Oh. Then a weekday. Weekends I’m at the shop.'],after:'Wait, what day did we decide on again?'},
  aubin:{name:'Aubin',dates:kzDays(d=>kzWeekday(d)===1||d===21),ask:'When can we go to Targhee?',
+  clueLine:0,
   lines:['Aubin: My mom can watch the kids any Monday. Or Saturday the 21st.'],
-  askAgain:'When can we go to Targhee again?',replies:[['Check with everyone','I’ll see what everyone else says.','Aubin: Good. Let me know before the sitters book up.'],['Mention the kids','Should we just bring the kids?','Aubin: Then who’s going to carry all the snacks?'],['Reminisce','Remember when we could just leave?','Aubin: Barely. I think it was a Tuesday.']],after:'Great. Now I just need a babysitter.'},
+  askAgain:'When can we go to Targhee again?',replies:[['Check with everyone','I’ll see what everyone else says.','Aubin: Good, let me know.'],['Mention the kids','Should we just bring the kids?','Aubin: No, I want a trip with just you and me.'],['Reminisce','Remember when we could just leave?','Aubin: Barely. I think it was a Tuesday.']],after:'Great. Now I just need to ask my mom.'},
  kelsie:{name:'Kelsie',dates:kzDays(d=>d!==15&&d!==31),
-  lines:['Kelsie: Not the 15th or the 31st. Those are my paydays.','Kelsie: Pencil me in. Lightly.'],after:'Targhee in January. Don’t let anyone flake.'}
+  clueLine:0,
+  lines:['Kelsie: Not the 15th or the 31st. I’ve already got plans those days.','Kelsie: Pencil me in. Lightly.'],after:'Targhee in January. Don’t let anyone flake.'}
 };
 const KENZIE_IDS=Object.keys(KENZIE_FRIENDS);
 function kenzieCommonDates(friends=KENZIE_FRIENDS){const lists=Object.values(friends).map(f=>f.dates);return lists[0].filter(d=>lists.every(l=>l.includes(d)))}
@@ -58,7 +66,7 @@ const KENZIE_DIALOGUE_KEYS={
   "Kasey: Hey, Blake.": "kenzie.quest.023",
   "Kasey: Hey, Blake!": "kenzie.quest.024",
   "Rob: Targhee? Any day but one.": "kenzie.quest.025",
-  "Rob: I’m out exactly one week after Kasey’s dentist thing.": "kenzie.quest.026",
+  "Rob: Kenzie already knows I’m out the fourth Monday.": "kenzie.quest.026",
   "Rob: The 9th. Got it. Probably.": "kenzie.quest.027",
   "Rob: Hey, Blake.": "kenzie.quest.028",
   "Rob: Hey, Blake!": "kenzie.quest.029",
@@ -69,18 +77,18 @@ const KENZIE_DIALOGUE_KEYS={
   "Caleb: Hey, Blake.": "kenzie.quest.034",
   "Caleb: Hey, Blake!": "kenzie.quest.035",
   "Aubin: My mom can watch the kids any Monday. Or Saturday the 21st.": "kenzie.quest.036",
-  "Aubin: Great. Now I just need a babysitter.": "kenzie.quest.037",
+  "Aubin: Great. Now I just need to ask my mom.": "kenzie.quest.037",
   "Aubin: Hey, Blake.": "kenzie.quest.038",
   "Aubin: Hey, Blake!": "kenzie.quest.039",
   "When can we go to Targhee?": "kenzie.quest.040",
   "Blake: When can we go to Targhee?": "kenzie.quest.041",
   "I’ll see what everyone else says.": "kenzie.quest.042",
-  "Aubin: Good. Let me know before the sitters book up.": "kenzie.quest.043",
+  "Aubin: Good, let me know.": "kenzie.quest.043",
   "Should we just bring the kids?": "kenzie.quest.044",
-  "Aubin: Then who’s going to carry all the snacks?": "kenzie.quest.045",
+  "Aubin: No, I want a trip with just you and me.": "kenzie.quest.045",
   "Remember when we could just leave?": "kenzie.quest.046",
   "Aubin: Barely. I think it was a Tuesday.": "kenzie.quest.047",
-  "Kelsie: Not the 15th or the 31st. Those are my paydays.": "kenzie.quest.048",
+  "Kelsie: Not the 15th or the 31st. I’ve already got plans those days.": "kenzie.quest.048",
   "Kelsie: Pencil me in. Lightly.": "kenzie.quest.049",
   "Kelsie: Targhee in January. Don’t let anyone flake.": "kenzie.quest.050",
   "Kelsie: Hey, Blake.": "kenzie.quest.051",
@@ -138,9 +146,9 @@ function sanitizeKenzie(v){
  if(q.stage===2&&q.asked.length===KENZIE_IDS.length&&v.date===KENZIE_ANSWER)q.date=KENZIE_ANSWER;else if(q.stage===2){q.stage=1;q.heard=[]}return q;
 }
 const kenzieMissing=()=>KENZIE_IDS.filter(k=>!kenzieQuest.asked.includes(k));
-const kenzieNames=ids=>ids.map(k=>KENZIE_FRIENDS[k].name).join(', ');
+const kenzieNames=ids=>{const names=ids.map(k=>KENZIE_FRIENDS[k].name);return names.length<2?names.join(''):names.length===2?names.join(' and '):names.slice(0,-1).join(', ')+', and '+names.at(-1)};
 function kenzieSave(next){const old=kenzieQuest;kenzieQuest=next;if(saveProgress())return true;kenzieQuest=old;kzSay(['Could not save. Try again.'],[],false,close,close);return false}
-function kenziePages(lines,choices=[],done=close){const page=i=>{const last=i===lines.length-1;kzSay([lines[i]],last?choices:[],false,last?(choices.length?null:done):()=>page(i+1),close)};page(0)}
+function kenziePages(lines,choices=[],done=close,beforePage=null){const page=i=>{if(beforePage&&beforePage(i)===false)return;const last=i===lines.length-1;kzSay([lines[i]],last?choices:[],false,last?(choices.length?null:done):()=>page(i+1),close)};page(0)}
 
 // --- Kenzie ---
 function kenzieTalk(){
@@ -210,12 +218,15 @@ function kenzieIntercept(e){
 }
 function kenzieAsk(id){
  const f=KENZIE_FRIENDS[id],again=kenzieQuest.asked.includes(id);
- if(!again){
-  if(!kenzieSave({...kenzieQuest,asked:[...kenzieQuest.asked,id]}))return;
+ // The question alone is not a clue. Mark the friend only when their actual availability line appears.
+ const record=i=>{
+  if(i!==f.clueLine+1||kenzieQuest.asked.includes(id))return true;
+  if(kenzieQuest.stage!==1||!kenzieSave({...kenzieQuest,asked:[...kenzieQuest.asked,id]}))return false;
   if(!kenzieMissing().length)queueNotice('Quest Updated: '+KENZIE_TITLE,'','star');
- }
+  return true;
+ };
  const replies=f.replies?f.replies.map(([label,line,answer])=>({label,action:()=>kenziePages(['Blake: '+kzText(line),answer])})):[];
- kenziePages(['Blake: '+kzText(again?f.askAgain||KENZIE_ASK_AGAIN:f.ask||KENZIE_ASK),...f.lines],replies);
+ kenziePages(['Blake: '+kzText(again?f.askAgain||KENZIE_ASK_AGAIN:f.ask||KENZIE_ASK),...f.lines],replies,close,record);
 }
 
 const kenzieArt={};
@@ -251,8 +262,10 @@ function kenzieQuestRows(){
  if(!kenzieQuest.stage)return [];const done=kenzieQuest.stage===2,left=kenzieMissing();
  const objective=done?'Targhee trip scheduled!':'Find a January date that works for everyone.';
  return [{giver:'Kenzie',title:KENZIE_TITLE,desc:objective,requirement:'Friends consulted: '+kenzieQuest.asked.length+'/'+KENZIE_IDS.length,reward:done?'2160 Grab':'',status:done?'Completed':'Active',
-  checklist:KENZIE_IDS.map(k=>({label:KENZIE_FRIENDS[k].name,done:kenzieQuest.asked.includes(k)})),hint:''}];
+  checklist:KENZIE_IDS.map(k=>({label:KENZIE_FRIENDS[k].name,done:kenzieQuest.asked.includes(k)})),availabilityNotes:KENZIE_IDS.filter(k=>kenzieQuest.asked.includes(k)).map(k=>({name:KENZIE_FRIENDS[k].name,clue:kzText(KENZIE_FRIENDS[k].lines[KENZIE_FRIENDS[k].clueLine]).replace(/^[^:]+:\s*/,'')})),hint:''}];
 }
 function kenzieDetailHTML(q){
- return full(heading(q.title)+'<div style="font-size:17px;line-height:1.05;display:flex;flex-direction:column;gap:2px"><p>From '+htmlEscape(q.giver)+' · '+htmlEscape(q.status)+'</p><p>'+htmlEscape(q.desc)+'</p><div style="display:grid;grid-template-columns:repeat('+(q.columns||3)+',1fr);gap:2px 4px">'+q.checklist.map(c=>'<span>'+(c.done?'✓':'○')+' '+htmlEscape(c.label)+'</span>').join('')+'</div>'+(q.requirement?'<p>'+htmlEscape(q.requirement)+'</p>':'')+(q.hint?'<p>Next: '+htmlEscape(q.hint)+'</p>':'')+(q.reward?'<p>Reward: '+htmlEscape(q.reward)+'</p>':'')+'</div><div class="bottom secondary">B Back</div>');
+ const notes=Array.isArray(q.availabilityNotes)?'<div style="display:flex;flex-direction:column;gap:4px"><p style="margin:5px 0 1px"><strong>Availability notes</strong></p><p class="secondary" style="margin:0">↑ ↓ or swipe to read</p>'+(q.availabilityNotes.length?q.availabilityNotes.map(n=>'<p style="margin:0;overflow-wrap:anywhere"><strong>'+htmlEscape(n.name)+':</strong> '+htmlEscape(n.clue)+'</p>').join(''):'<p style="margin:0">Ask each friend about Targhee to record their clue.</p>')+'</div>':'';
+
+ return full(heading(q.title)+'<div style="font-size:17px;line-height:1.05;display:flex;flex-direction:column;gap:2px"><p>From '+htmlEscape(q.giver)+' · '+htmlEscape(q.status)+'</p><p>'+htmlEscape(q.desc)+'</p><div style="display:grid;grid-template-columns:repeat('+(q.columns||3)+',1fr);gap:2px 4px">'+q.checklist.map(c=>'<span>'+(c.done?'✓':'○')+' '+htmlEscape(c.label)+'</span>').join('')+'</div>'+(q.requirement?'<p>'+htmlEscape(q.requirement)+'</p>':'')+notes+(q.hint?'<p>Next: '+htmlEscape(q.hint)+'</p>':'')+(q.reward?'<p>Reward: '+htmlEscape(q.reward)+'</p>':'')+'</div><div class="bottom secondary">'+(notes?'↑ ↓ Read · ':'')+'B Back</div>');
 }

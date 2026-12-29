@@ -26,18 +26,22 @@ function fmt(t){return Math.floor(t/1000)+'s'}
 function panelChoices(){
  if(state.phase==='intro')return [{id:'start',label:'Start chase',action:begin},...(embedded?[{id:'quit',label:'Leave',action:leavePanel}]:[])];
  if(state.phase==='escaped'&&level<M.MAX_LEVEL)return [{id:'continue',label:'Next: '+M.STAGES[level],action:advanceStage},{id:'leave',label:'Leave chase',action:leavePanel}];
- if(state.phase==='escaped')return embedded?[{id:'continue',label:'Talk to Ski Patrol',action:finalEscape}]:[{id:'again',label:'Play again',action:finalEscape},{id:'leave',label:'Leave',action:leavePanel}];
+ if(state.phase==='escaped')return embedded?[{id:'continue',label:'Return to village',action:finalEscape}]:[{id:'again',label:'Play again',action:finalEscape},{id:'leave',label:'Leave',action:leavePanel}];
  if(state.phase==='caught'){
   if(embedded)return [{id:'continue',label:'Return to village',action:()=>complete('caught')}];
-  return [{id:'again',label:'Retry from Boot Hill',action:()=>{reset(true,true);begin()}},{id:'another',label:'New chase',action:()=>{reset(true,true);begin()}},{id:'leave',label:'Leave',action:leavePanel}];
+  return [{id:'again',label:'Retry from Marmot',action:()=>{reset(true,true);begin()}},{id:'another',label:'New chase',action:()=>{reset(true,true);begin()}},{id:'leave',label:'Leave',action:leavePanel}];
  }
  return [];
 }
 function choosePanel(){panelChoices()[panelCursor]?.action()}
+let exitConfirm=false,exitChoice=0;
+function resolveExit(leave){if(!exitConfirm)return;exitConfirm=false;shown='';if(leave)leavePanel();else renderOverlay()}
+function askExit(){exitConfirm=true;exitChoice=0;state.held.clear();renderOverlay()}
 function renderOverlay(){
+ if(exitConfirm){const key='exit-'+exitChoice;if(shown===key)return;shown=key;const o=$('overlay');o.hidden=false;o.innerHTML='<div class="panel"><h1>Are you sure?</h1><p>'+(embedded?'Leaving counts as caught.':'Chase progress will be lost.')+'</p>'+(embedded?'<p class="secondary">Patrol keeps your Sun Dollars.</p>':'')+['Keep playing','Leave chase'].map((label,i)=>'<button id="exit-'+i+'" class="'+(exitChoice===i?'current':'')+'">'+(exitChoice===i?'▶ ':'　')+label+'</button>').join('')+'</div>';for(let i=0;i<2;i++)$('exit-'+i).onclick=()=>resolveExit(i===1);setHint('↑ ↓ Choose · A Confirm · B Stay');return}
  if(localMenu)return;if(panelPhase!==state.phase){panelPhase=state.phase;panelCursor=0}if(shown===state.phase)return;shown=state.phase;const o=$('overlay');o.hidden=state.phase==='ride';if(state.phase==='ride'){setHint('Steer · B boost · A brake');return}
  const rows=panelChoices(),buttons=rows.map((v,i)=>'<button id="'+v.id+'" class="'+(i===panelCursor?'current':'')+'" aria-current="'+(i===panelCursor?'true':'false')+'">'+(i===panelCursor?'▶ ':'　')+v.label+'</button>').join('');
- if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>BOOT HILL CHASE</h1><p>Level '+level+' / '+M.MAX_LEVEL+' · '+M.STAGES[level-1]+'</p><p>'+(withCam?'Uh oh! Ski Patrol saw Blake and Cam!':'Uh oh. Ski Patrol saw you!')+'</p><p class="secondary">'+(withCam?'Escape together! Cam follows your path.':'Escape through the snowy maze. Follow the paths downhill. Hide in snowy pockets.')+'</p>'+buttons+'<p class="secondary">D-pad: steer · B boost · A brake</p></div>';
+ if(state.phase==='intro')o.innerHTML='<div class="panel"><h1>MARMOT CHASE</h1><p>Level '+level+' / '+M.MAX_LEVEL+' · '+M.STAGES[level-1]+'</p><p>'+(withCam?'Uh oh! Ski Patrol saw Blake and Cam!':'Uh oh. Ski Patrol saw you!')+'</p><p class="secondary">'+(withCam?'Escape together! Cam follows your path.':'Escape through the snowy maze. Follow the paths downhill. Hide in snowy pockets.')+'</p>'+buttons+'<p class="secondary">D-pad: steer · B boost · A brake</p></div>';
  if(state.phase==='caught'||state.phase==='escaped'){const caught=state.phase==='caught',intermediate=!caught&&level<M.MAX_LEVEL;const title=caught?'BUSTED!':intermediate?'LEVEL PASSED!':'YOU ESCAPED!';const message=caught?(withCam?'Patrol caught you both!':'Patrol caught Blake!'):intermediate?'Patrol is still coming! Keep going toward the village.':(withCam?'Cam: We made it to the bottom!':'Blake: Made it to the bottom!');o.innerHTML='<div class="panel results"><h1>'+title+'</h1><p>'+M.STAGES[level-1]+' · Level '+level+'/'+M.MAX_LEVEL+'</p><p>'+message+'</p><p>Maze coins: '+(priorCoins+state.collected)+' &nbsp; Time: '+fmt(priorTime+state.time)+'</p>'+buttons+'<p class="secondary">'+(caught?(embedded?'Patrol keeps any Sun Dollars you had. Your coins are safe.':''):!intermediate&&embedded?'Escape reward: <img src="assets/coin.png" style="width:1em;height:1em;vertical-align:middle;image-rendering:pixelated" alt="coin"> +'+Math.min(3,Math.floor((priorCoins+state.collected)/10))+' to Bag':'')+'</p></div>'}
  for(let i=0;i<rows.length;i++)$(rows[i].id).onclick=()=>{panelCursor=i;choosePanel()};
  setHint(rows.length>1?'↑ ↓ Select · A Confirm · B Back':'A Confirm · B Back');
@@ -81,6 +85,7 @@ function drawLocalMenu(){const o=$('overlay');o.hidden=false;o.innerHTML='<div c
 function closeLocalMenu(){localMenu=false;paused=false;last=performance.now();shown='';renderOverlay()}
 function toggleLocalMenu(){if(embedded)return;if(localMenu){closeLocalMenu();return}if(state.phase==='intro')return;localMenu=true;paused=true;state.held.clear();menuCursor=0;drawLocalMenu()}
 function control(k,down){
+ if(exitConfirm){if(!down)return;if(k==='b'||k==='menu'){resolveExit(false);return}if(['up','down','left','right'].includes(k)){exitChoice=1-exitChoice;renderOverlay()}else if(k==='a')resolveExit(exitChoice===1);return}
  if(!embedded&&localMenu){if(!down)return;if(k==='b'||k==='menu')closeLocalMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawLocalMenu()}else if(k==='a'){if(menuCursor===0)closeLocalMenu();else if(menuCursor===3&&leaveReplayGame())return;else{localMenu=false;paused=false;reset(true,true);if(menuCursor!==3)begin()}}return}
  if(!embedded&&k==='menu'&&down){toggleLocalMenu();return}
  if(paused||sentOutcome)return;
@@ -89,7 +94,7 @@ function control(k,down){
   const rows=panelChoices();
   if(['up','down','left','right'].includes(k)&&rows.length>1){panelCursor=(panelCursor+(k==='up'||k==='left'?rows.length-1:1))%rows.length;shown='';renderOverlay()}
   else if(k==='a')choosePanel();
-  else if(k==='b'){if(embedded||state.phase!=='intro')leavePanel()}
+  else if(k==='b'){if(embedded&&state.phase==='intro'||state.phase==='escaped'&&level<M.MAX_LEVEL)askExit();else if(embedded||state.phase!=='intro')leavePanel()}
   return;
  }
  M.input(state,k,down);

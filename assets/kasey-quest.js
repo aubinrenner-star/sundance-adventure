@@ -182,7 +182,7 @@ function kaseyStartSnake(d){
 function kaseyFinishSnake(r,outcome){
  const d=r.run,resume=()=>resumeRJRun(d);
  if(kaseyQuest.kids==='done')return resume();
- if(outcome==='rescued'&&kaseyQuest.stage===1&&kaseyQuest.kids==='found'){
+ if(outcome==='rescued'&&(r.snakeBest||0)>=8&&kaseyQuest.stage===1&&kaseyQuest.kids==='found'){
   if(!kaseySave({kids:'escort'}))return resume();
   kaseyUpdate('Get the students back.');sendRun({type:'sundance-kasey-joined',runId:d.id});return resume();
  }

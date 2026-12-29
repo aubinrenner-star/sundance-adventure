@@ -89,7 +89,7 @@ function tick(s,dt){
  if(s.phase==='between'){s.between+=dt;if(s.between>=1.15)beginSection(s);return}
  if(s.phase!=='play')return;
  s.time+=dt;s.total+=dt;s.flash=Math.max(0,s.flash-dt);s.recover=Math.max(0,s.recover-dt);
- const base=baseSpeed(s.section,s.y),target=s.recover>0?base*.78:s.held.has('down')||s.held.has('b')?base+12+(s.section-1)*2:s.held.has('up')?base*.60:base;
+ const base=baseSpeed(s.section,s.y),target=s.recover>0?base*.78:s.held.has('up')?base*.60:s.held.has('b')?base+12+(s.section-1)*2:base;
  s.speed+=(target-s.speed)*Math.min(1,dt*6);
  const dir=Number(s.held.has('right'))-Number(s.held.has('left'));
  s.vx+=(dir*96-s.vx)*Math.min(1,dt*11);

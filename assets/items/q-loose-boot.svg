@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges">
+<!-- Recognisable single snowboard boot, side on, toe to the left. -->
+<path d="M11 1h8v2h2v13h1v5h-2v2H3v-1H1v-2H0v-4h2v-2h4v-2h3V5h1V2h1z" fill="#24313a"/>
+<path d="M11 2h7v1h1v12h1v4h-1v1H3v-1H2v-3h2v-1h4v-2h3V5h1z" fill="#4a5359"/>
+<path d="M11 2h7v2h-7z" fill="#94a4a7"/>
+<path d="M12 3h5v1h-5z" fill="#242b32"/>
+<path d="M10 5h3v8h-2v2H8v2H4v-1h4v-2h2z" fill="#74868b"/>
+<path d="M13 5h4v1h-4zM12 7h5v1h-5zM12 9h5v1h-5zM11 11h5v1h-5z" fill="#dedbd1"/>
+<path d="M18 5h1v9h-1zM16 14h3v3h-3z" fill="#a59b57"/>
+<path d="M3 17h8v-1h3v2H3z" fill="#68777d"/>
+<path d="M2 20h18v1H2z" fill="#d0b05f"/>
+<path d="M4 21h15v1H4z" fill="#828d89"/>
+<path d="M5 21h1v1H5zm4 0h1v1H9zm4 0h1v1h-1zm4 0h1v1h-1z" fill="#24313a"/>
+</svg>

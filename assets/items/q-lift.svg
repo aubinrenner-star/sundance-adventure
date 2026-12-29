@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges">
+<!-- Open chairlift with two small seated riders, cable and hanging skis. -->
+<path d="M0 4h6V3h6V2h6V1h6v2h-6v1h-6v1H6v1H0zM12 4h2v5h2v1h4v1H5v-1h4V9h3z" fill="#243746"/>
+<path d="M13 5h1v4h-1zM6 10h13v1H6z" fill="#8aa8b8"/>
+<path d="M5 8h4v1h1v4H4V9h1zM15 8h4v1h1v4h-6V9h1z" fill="#243746"/>
+<path d="M5 9h4v2H5zM15 9h4v2h-4z" fill="#476e83"/>
+<path d="M6 11h2v1H6zM16 11h2v1h-2z" fill="#efc49c"/>
+<path d="M4 13h6v4H4zM14 13h6v4h-6z" fill="#243746"/>
+<path d="M5 13h4v3H5zM15 13h4v3h-4z" fill="#648c9f"/>
+<path d="M3 16h18v3H3z" fill="#243746"/>
+<path d="M4 16h16v1H4z" fill="#a8c5d0"/>
+<path d="M5 18h2v2H5zM8 18h2v2H8zM15 18h2v2h-2zM18 18h2v2h-2z" fill="#ce5551"/>
+<path d="M5 20h2v1H5zM8 20h2v1H8zM15 20h2v1h-2zM18 20h2v1h-2z" fill="#243746"/>
+<path d="M3 21h8v1H3zM13 21h8v1h-8zM2 20h1v1H2zM12 20h1v1h-1z" fill="#6e9ab0"/>
+</svg>
