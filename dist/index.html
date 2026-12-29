@@ -1210,7 +1210,7 @@ const explicitNewGame=false;
 const gameSaveKeys=["sundance-v10-location","sundance-v10-bike-comment","sundance-v10-equipment","sundance-v10-lesson-cleared","sundance-v10-lesson-done","sundance-v10-lesson-known","sundance-v10-met-instructor","sundance-v10-pants-learned","sundance-v10-pass","sundance-v10-progress","sundance-v10-ready","sundance-v10-report-done","sundance-v10-trail-brochure","sundance-v10-upgrade-comment"];
 // Recovery records are independent immutable snapshots. Legacy backup keys
 // stay untouched; the recovery browser reads them alongside newer snapshots.
-const titlePauseKey='sundance-title-v1',recoveryIndexKey='sundance-recovery-index-v1',recoveryPrefix='sundance-recovery-v1-';
+const titlePauseKey='sundance-title-v1',recoveryIndexKey='sundance-recovery-index-v1',recoveryPrefix='sundance-recovery-v1-',replacementKey='sundance-active-replacement-v1';
 let saveGeneration=0,saveWritesPaused=false,saveStartupWarning='',titleNotice='',titleSplash=false;
 function activeData(){return Object.fromEntries(gameSaveKeys.map(k=>[k,localStorage.getItem(k)]).filter(([,v])=>typeof v==='string'))}
 function knownData(data){if(!data||typeof data!=='object'||Array.isArray(data))return {};return Object.fromEntries(gameSaveKeys.filter(k=>typeof data[k]==='string').map(k=>[k,data[k]]))}
@@ -1222,21 +1222,57 @@ function recoverySlots(){
  return list
 }
 function archiveActive(data,reason){
- if(!Object.keys(data).length)return true;
+ if(!Object.keys(data).length)return null;
  const list=readRecoveryIndex(),updated=Date.now();let n=0,id;
  do{id=recoveryPrefix+updated+'-'+n++}while(localStorage.getItem(id)!=null);
  const item={name:reason,updated,coins:dataCoins(data),data};
  const raw=JSON.stringify(item);localStorage.setItem(id,raw);if(localStorage.getItem(id)!==raw)throw Error('Snapshot not verified');
  // Append index only after durable snapshot was written; do not prune older entries.
  const indexRaw=JSON.stringify([id,...list]);localStorage.setItem(recoveryIndexKey,indexRaw);if(localStorage.getItem(recoveryIndexKey)!==indexRaw)throw Error('Index not verified');
- return true
+ return id
 }
 function writeActive(data){for(const k of gameSaveKeys){if(typeof data[k]==='string')localStorage.setItem(k,data[k]);else localStorage.removeItem(k)}for(const k of gameSaveKeys){if(typeof data[k]==='string'?localStorage.getItem(k)!==data[k]:localStorage.getItem(k)!=null)throw Error('Active save not verified')}}
+// A save switch spans several localStorage keys. Journal the verified recovery
+// archive BEFORE changing any active key, so a refused rollback or killed page
+// cannot silently resume a mixture of two games.
+function replacementPending(){try{return localStorage.getItem(replacementKey)!=null}catch{return true}}
+function replacementOriginal(raw){
+ const record=JSON.parse(raw);
+ if(!record||!Object.hasOwn(record,'archive')||!(record.paused===null||typeof record.paused==='string'))throw Error('Invalid replacement record');
+ let data={};
+ if(record.archive!==null){
+  if(typeof record.archive!=='string'||!record.archive.startsWith(recoveryPrefix))throw Error('Invalid archive reference');
+  const archive=JSON.parse(localStorage.getItem(record.archive));data=knownData(archive?.data);if(!Object.keys(data).length)throw Error('Missing recovery copy');
+ }
+ return {data,paused:record.paused}
+}
+function restoreReplacement(original){
+ writeActive(original.data);
+ if(original.paused===null)localStorage.removeItem(titlePauseKey);else localStorage.setItem(titlePauseKey,original.paused);
+ if((localStorage.getItem(titlePauseKey)??null)!==original.paused)throw Error('Title state not verified');
+ localStorage.removeItem(replacementKey);if(replacementPending())throw Error('Replacement record not cleared')
+}
+function replacementBlocked(){saveWritesPaused=true;saveStartupWarning='Recovery paused. Your archived game was kept. Reopen when storage is available.';return 'blocked'}
+function recoverInterruptedReplacement(){
+ let raw;try{raw=localStorage.getItem(replacementKey)}catch{saveWritesPaused=true;saveStartupWarning='Saving is blocked. Allow website data in your browser settings, then reopen.';return 'blocked'}
+ if(raw==null)return 'none';
+ try{restoreReplacement(replacementOriginal(raw));saveStartupWarning='Interrupted save change: your previous game was restored.';return 'recovered'}
+ catch{return replacementBlocked()}
+}
 function replaceActive(data,reason){
+ if(replacementPending()){replacementBlocked();throw Error('Recovery pending')}
  saveGeneration++;
- const before=activeData();archiveActive(before,reason);
- try{writeActive(knownData(data));localStorage.removeItem(titlePauseKey)}
- catch(error){try{writeActive(before)}catch{}throw error}
+ const before=activeData(),paused=localStorage.getItem(titlePauseKey)??null,archive=archiveActive(before,reason);
+ const marker=JSON.stringify({archive,paused});
+ try{localStorage.setItem(replacementKey,marker);if(localStorage.getItem(replacementKey)!==marker)throw Error('Replacement record not verified')}
+ catch(error){if(replacementPending())replacementBlocked();throw error}
+ try{
+  writeActive(knownData(data));localStorage.removeItem(titlePauseKey);localStorage.removeItem(replacementKey);
+  if(replacementPending())throw Error('Replacement record not cleared')
+ }catch(error){
+  try{restoreReplacement({data:before,paused})}catch{replacementBlocked()}
+  throw error
+ }
  return true
 }
 function activeBuildUrl(){const stamp=document.querySelector('.console-build')?.textContent?.match(/\bBUILD\s+(\d+)\b/)?.[1];return './index.html'+(stamp?'?build='+stamp:'')+(globalThis.SundanceAudio?.callMode?.()?(stamp?'&call=1':'?call=1'):'')}
@@ -1244,13 +1280,15 @@ function freshStart(){
  const explicit=explicitNewGame||(typeof location!=='undefined'&&(/\/new-game\.html$/.test(location.pathname||'')||/(?:^|[?&])fresh=1(?:&|$)/.test(location.search||'')));
  if(!explicit)return false;
  let success=false;
- try{replaceActive({},'Before new game');success=true}catch{saveStartupWarning='Could not safely archive the previous game. Your current save was kept.'}
+ try{replaceActive({},'Before new game');success=true}catch{if(!saveWritesPaused)saveStartupWarning='Could not safely archive the previous game. Your current save was kept.'}
  try{history.replaceState(null,'',activeBuildUrl())}catch{}
  return success
 }
-const newGameThisLoad=freshStart();
+const replacementRecovery=recoverInterruptedReplacement();
+if(replacementRecovery!=='none')try{history.replaceState(null,'',activeBuildUrl())}catch{}
+const newGameThisLoad=replacementRecovery==='none'&&freshStart();
  // Preserve damaged progress before default state can overwrite it.
- try{const raw=newGameThisLoad?null:localStorage.getItem('sundance-v10-progress');if(raw!=null){let bad=false;try{const data=JSON.parse(raw);bad=!data||typeof data!=='object'||Array.isArray(data)}catch{bad=true}if(bad){archiveActive(activeData(),'Damaged save');saveStartupWarning='Save unreadable. A recovery copy was kept.';restoreLastAutosave()}}}catch{saveWritesPaused=true;let blocked=false;try{localStorage.getItem('sundance-v10-progress')}catch{blocked=true}saveStartupWarning=blocked?'Saving is blocked. Allow website data in your browser settings, then reopen.':'Save unreadable. Your original was kept.'}
+ try{const raw=newGameThisLoad||replacementRecovery==='blocked'?null:localStorage.getItem('sundance-v10-progress');if(raw!=null){let bad=false;try{const data=JSON.parse(raw);bad=!data||typeof data!=='object'||Array.isArray(data)}catch{bad=true}if(bad){archiveActive(activeData(),'Damaged save');saveStartupWarning='Save unreadable. A recovery copy was kept.';restoreLastAutosave()}}}catch{saveWritesPaused=true;let blocked=false;try{localStorage.getItem('sundance-v10-progress')}catch{blocked=true}saveStartupWarning=blocked?'Saving is blocked. Allow website data in your browser settings, then reopen.':'Save unreadable. Your original was kept.'}
 function restoreLastAutosave(){
  const object=v=>v&&typeof v==='object'&&!Array.isArray(v),read=k=>{try{const item=JSON.parse(localStorage.getItem(k)),data=knownData(item?.data);return object(JSON.parse(data['sundance-v10-progress']))?{data,updated:Number(item.updated)||0}:null}catch{return null}};
  const best=['sundance-autosave-v1','sundance-autosave-prev-v1'].map(read).filter(Boolean).sort((a,b)=>b.updated-a.updated)[0];if(!best)return false;
@@ -2107,7 +2145,7 @@ function snapshotMeta(){return {done:completedQuestCount()}}
 const coinCount=n=>n+(n===1?' coin':' coins');
 function slotSummary(item){const p=parseSafe(item.data['sundance-v10-progress']),l=parseSafe(item.data['sundance-v10-location']);return [l.area?placeLabel(l.area):'',coinCount(item.coins??p.coins??0),timeForSave(p)?elapsedLabel(timeForSave(p))+' played':'0:00:00 played',item.meta?item.meta.done+' quests':'',dateLabel(item.updated)].filter(Boolean).join(' · ')}
 function shortSummary(item){const l=parseSafe(item.data['sundance-v10-location']);return [l.area?placeLabel(l.area):'',coinCount(item.coins??dataCoins(item.data))].filter(Boolean).join(' · ')}
-function readAutosave(){for(const k of [autosaveKey,autosavePrevKey]){try{const x=JSON.parse(localStorage.getItem(k)||'null');if(validSaveItem(x))return {...x,name:'Autosave',auto:true}}catch{}}return null}
+function readAutosave(){for(const k of [autosaveKey,autosavePrevKey]){try{const x=JSON.parse(localStorage.getItem(k)||'null');if(validSaveItem(x))return {...x,name:'Autosave',auto:true,autoKey:k}}catch{}}return null}
 function loadList(){const a=readAutosave();return a?[...namedSlots(),a]:namedSlots()}
 function canAutosave(){return gameOptions.autosave&&gotReady&&screen==='world'&&area!=='chair'&&!saveWritesPaused&&!pendingTravel&&!pendingKelly&&!activeLesson&&!handleTowPhase&&!downhillSession&&!parkSession&&!ginSession&&!patrolTreatment&&!drinkAnimationPhase()&&!roomPending()}
 function autosaveState(data){const copy={...data},p=parseSafe(copy['sundance-v10-progress']);delete p.playSeconds;delete p.totalPlaySeconds;copy['sundance-v10-progress']=JSON.stringify(p);return JSON.stringify(copy)}
@@ -2163,9 +2201,11 @@ function deleteRevealedSlot(){
  confirmDeleteSave(row.item,row.kind,()=>{openTitleSlots('loadSlots');cursor=Math.max(0,Math.min(at,loadEntries().length-1))})
 }
 function deleteSave(item,kind){
+ // The journal still needs its verified original archive. Never allow recovery copies to be deleted until the interrupted replacement is resolved.
+ if(kind==='recovery'&&replacementPending()){savesNotice='Recovery is pending. Reopen before deleting recovery copies.';previousKey='';return false}
  if(kind==='named')return deleteNamedSlot(item.name);
  try{const gone=[];
-  if(kind==='auto')gone.push(autosaveKey,autosavePrevKey);else if(kind==='previous')gone.push(autosavePrevKey);else{gone.push(item.id);if(item.id.startsWith(recoveryPrefix)){const rest=JSON.stringify(readRecoveryIndex().filter(id=>id!==item.id));localStorage.setItem(recoveryIndexKey,rest)}}
+  if(kind==='auto')gone.push(item.autoKey===autosavePrevKey?autosavePrevKey:autosaveKey);else if(kind==='previous')gone.push(autosavePrevKey);else{gone.push(item.id);if(item.id.startsWith(recoveryPrefix)){const rest=JSON.stringify(readRecoveryIndex().filter(id=>id!==item.id));localStorage.setItem(recoveryIndexKey,rest)}}
   for(const k of gone){localStorage.removeItem(k);if(localStorage.getItem(k)!=null)throw Error('not removed')}
   cursor=0;savesNotice='Deleted “'+item.name+'”.';previousKey='';return true}
  catch{savesNotice='Could not delete. The save was kept.';previousKey='';return false}
@@ -2176,7 +2216,8 @@ function deleteNamedSlot(name){
 }
 function buildBackup(){
  if(!saveWritesPaused)flushActive();
- return JSON.stringify({game:'sundance-adventure',format:1,exported:Date.now(),current:{data:activeData(),coins:dataCoins(activeData()),updated:Date.now()},autosave:readAutosave(),slots:namedSlots()});
+ const pending=localStorage.getItem(replacementKey),data=pending==null?activeData():replacementOriginal(pending).data;
+ return JSON.stringify({game:'sundance-adventure',format:1,exported:Date.now(),current:{data,coins:dataCoins(data),updated:Date.now()},autosave:readAutosave(),slots:namedSlots()});
 }
 function validSaveItem(x){if(!x||typeof x!=='object'||!x.data)return null;const data=knownData(x.data);try{const p=JSON.parse(data['sundance-v10-progress']);if(!p||typeof p!=='object'||Array.isArray(p))return null}catch{return null}return {data,coins:dataCoins(data),updated:Number(x.updated)||0,meta:x.meta&&Number.isFinite(x.meta.done)?{done:x.meta.done}:undefined}}
 function restoreBackup(text){
@@ -2186,7 +2227,7 @@ function restoreBackup(text){
  if(!file||file.game!=='sundance-adventure'||file.format!==1)return fail('That file is not a Sundance backup.');
  let all;try{all=JSON.parse(localStorage.getItem(namedSaveKey)||'[]');if(!Array.isArray(all)||all.some(x=>!x||typeof x.name!=='string'||!x.data||typeof x.data!=='object'))throw 0}catch{return fail('The save list on this device is damaged, so nothing was changed.')}
  const incoming=[{...file.current,name:'Backup game'},...(Array.isArray(file.slots)?file.slots:[]),{...file.autosave,name:'Backup autosave'}];
- const seen=new Set(all.map(x=>JSON.stringify(x.data)));let added=0,skipped=0;
+ const seen=new Set(all.map(x=>JSON.stringify(knownData(x.data))));let added=0,skipped=0;
  for(const x of incoming){const item=validSaveItem(x);if(!item)continue;const sig=JSON.stringify(item.data);if(seen.has(sig))continue;if(all.length>=8){skipped++;continue}
   const base=String(x.name||'Backup').trim().replace(/\s+/g,' ').slice(0,20)||'Backup';let name=base,n=2;while(all.some(y=>String(y.name).toLowerCase()===name.toLowerCase()))name=base+' '+n++;
   all.push({name,...item});seen.add(sig);added++}
@@ -2275,7 +2316,7 @@ function titleFailure(message){titleNotice=message;titleSplash=false;screen='tit
 function restoreSnapshot(item,reload=true,fromTitle=false){
  if(!item||!Object.keys(knownData(item.data)).length)return false;
  try{flushActive();replaceActive(item.data,'Before loading '+String(item.name||'save').slice(0,48));if(reload)navigateActive();return true}
- catch{if(fromTitle)return titleFailure('Could not safely load. Your current save and named saves were kept.');screen='saves';setSaveNotice('Could not safely load. Your current save was kept.');return false}
+ catch{if(saveWritesPaused&&replacementPending())return titleFailure(saveStartupWarning||'Recovery paused. Reopen to recover your previous game.');if(fromTitle)return titleFailure('Could not safely load. Your current save and named saves were kept.');screen='saves';setSaveNotice('Could not safely load. Your current save was kept.');return false}
 }
 function restoreNamedSlot(i,reload=true){return restoreSnapshot(namedSlots()[i],reload,saveWritesPaused)}
 function confirmNamedLoad(i,fromTitle=false){openSlotActions(i,screen==='saves'?'saves':fromTitle?'title':'menu')}
@@ -2308,17 +2349,18 @@ function endGame(){audioApi()?.stopIpod?.();
  catch{saveWritesPaused=false;say(['Could not save safely. Keep playing or try Return to Title again.'],[],false,openMenu,openMenu)}
 }
 function continueActive(){
- try{localStorage.removeItem(titlePauseKey);navigateActive();return true}
+ try{if(recoverInterruptedReplacement()==='blocked')return titleFailure(saveStartupWarning);localStorage.removeItem(titlePauseKey);navigateActive();return true}
  catch{return titleFailure('Could not reopen the current game.')}
 }
 function newGameFromMenu(fromTitle=false){
+ if(replacementPending()){replacementBlocked();return titleFailure(saveStartupWarning)}
  if(fromTitle&&!gotReady&&!hasSomethingToLoad()){saveWritesPaused=false;titleSplash=false;try{localStorage.removeItem(titlePauseKey)}catch{}openWardrobe(true);return}
  const cancel=()=>{if(fromTitle)openTitle();else openMenu()};
  say(['Start a new game? Your current game will be recoverable. Named saves stay.'],[{label:'Back / keep playing',action:cancel},{label:'Start new game',action:()=>startNewSession(fromTitle)}],false,null,cancel)
 }
 function startNewSession(fromTitle=false){
  try{flushActive();replaceActive({},'Before new game');try{sessionStorage.setItem('sundance-skip-title-once','yes')}catch{}navigateActive();return true}
- catch{if(fromTitle)return titleFailure('Could not archive safely. Current progress was not cleared.');say(['Could not archive safely. Current progress was not cleared.'],[],false,openMenu,openMenu);return false}
+ catch{if(saveWritesPaused&&replacementPending())return titleFailure(saveStartupWarning||'Recovery paused. Reopen to recover your previous game.');if(fromTitle)return titleFailure('Could not archive safely. Current progress was not cleared.');say(['Could not archive safely. Current progress was not cleared.'],[],false,openMenu,openMenu);return false}
 }
 function openTitleSlots(kind){screen=kind;cursor=0;slotReveal=-1;savesNotice='';previousKey='';titleNotice='';clear()}
 function confirmRecovery(i){

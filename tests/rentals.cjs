@@ -71,7 +71,7 @@ assert.equal(R.ride(stats,{},false,true,{package:'stomp',active:true,ids:[]}).la
 assert.deepEqual(R.ride(stats,all,false,false,null),stats(all,false,false));ok('package stats apply, no stacking, unchanged without a rental');
 // counter menu through the real dialogue
 fresh();run('rentalCounter()');assert.deepEqual(JSON.parse(run('JSON.stringify(responses.map(r=>r.label))')),['Ski setup','Snowboard setup','Only what I need']);
-run('responses[1].action();responses[1].action();responses[0].action()');assert.ok(run('dialogue[0]').includes('4 coins'));run('var yes=responses[0].action;yes();yes()');assert.equal(run('coins'),16);assert.equal(run('rental.package'),'treasure');
+run('responses[1].action()');assert.equal(run('screen'),'rental-compare');run("change('d');select()");assert.ok(run('dialogue[0]').includes('4 coins'));run('var yes=responses[0].action;yes();yes()');assert.equal(run('coins'),16);assert.equal(run('rental.package'),'treasure');
 run('close();rentalCounter()');assert.deepEqual(JSON.parse(run('JSON.stringify(responses.map(r=>r.label))')),['My rental','Return rental']);run('responses[1].action()');assert.equal(run('rental'),null);ok('counter menu: browse, rent once, inspect, return');
 console.log(n+' rental checks passed');
 // What child games receive includes rented pieces.
@@ -121,11 +121,12 @@ assert.ok(run("equipped.board&&equipped.bindings"));assert.equal(run("inventory(
 run("rentalReturn()");assert.equal(run('equipped.bindings'),false);
 console.log('PASS rental board and attached bindings charged/equipped/toggled together; owning an incomplete board rents the complete setup for one coin');
 fresh();run("rentalShelf('snowboard',3)");
-assert.equal(run("dialogue.rentalPreview.kind"),'showtime');
-assert.match(run("rentalArtHTML(dialogue.rentalPreview)"),/assets\/rentals\/showtime\/items\/all_mountain_snowboard.png/);
-assert.doesNotMatch(run("rentalArtHTML(dialogue.rentalPreview)"),/snowboard_bindings.png/);
-run("responses[1].action()");
-assert.equal(run("dialogue.rentalPreview.kind"),'cruiser');
+assert.equal(run('screen'),'rental-compare');assert.equal(run('cursor'),3);
+assert.match(run('rentalCompareHTML()'),/data-rental-row="3" class="rental-card selected"/);
+assert.match(run('rentalCompareHTML()'),/assets\/rentals\/showtime\/items\/all_mountain_snowboard.png/);
+assert.doesNotMatch(run('rentalCompareHTML()'),/snowboard_bindings.png/);
+run("change('u');change('u');change('u')");
+assert.equal(run('cursor'),0);assert.match(run('rentalCompareHTML()'),/data-rental-row="0" class="rental-card selected"/);
 console.log('PASS pictured gear preview follows selected package and attached bindings are not a separate item');
 // Selling the separately owned copy must not unequip the identically shaped rental.
 fresh();run("purchased.all_mountain_snowboard=true;basis.all_mountain_snowboard=14;equipped.board=false;equipped.all_mountain_snowboard=true;area='smoInterior';rentalRent('stomp','snowboard');area='rentals'");
@@ -163,3 +164,4 @@ assert.equal(run('equipped.jib_saw'),true);
 assert.ok(run('!equipped.bindings&&!equipped.snowboard_bindings&&hasBindings()'),'return does not equip a second set of bindings over Tom’s integrated pair');
 assert.equal(run('missingGear().length'),0);
 console.log('PASS Tom reward replaces rental board and its binding pair, preserves boots temporarily, survives reload/failed write and returns rental.');
+
