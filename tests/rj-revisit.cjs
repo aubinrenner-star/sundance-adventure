@@ -30,7 +30,7 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
  d.ticks(120);assert.ok(d.cr('run.y>rjPosition().y+30'));assert.equal(d.cr('run.rjVisit'),1);r('setHeld("long","u")');d.pump();d.ticks(25);r('release("long")');d.pump();assert.equal(d.cr('run.hop'),null);assert.equal(d.cr('run.rjVisit'),1);
  const previous=JSON.parse(d.cr('JSON.stringify({coins:run.coins,score:run.score})'));hopBack(r,d);assert.equal(d.cr('run.rjVisit'),2);assert.equal(r('rjQuestAccepted'),false);assert.equal(r('downhillSession.rjLastVisit'),2);assert.deepEqual(JSON.parse(d.cr('JSON.stringify({coins:run.coins,score:run.score})')),previous);
  // B is also a decline. Stale callback from first offer may not dismiss this one.
- r('staleDecline()');assert.equal(r('screen'),'choice');r('back()');d.pump();assert.equal(r('screen'),'downhill');hopBack(r,d);assert.equal(d.cr('run.rjVisit'),3);
+ r('staleDecline()');assert.equal(r('screen'),'choice');r('back()');assert.equal(r('dialogue[0]'),'Leave RJ for now?');choose(r,'Leave RJ');d.pump();assert.equal(r('screen'),'downhill');hopBack(r,d);assert.equal(d.cr('run.rjVisit'),3);
  // Accept, enter actual authenticated rescue iframe, quit it and hop back again.
  choose(r,'I’ll help you.');choose(r,'I have one');assert.equal(r('screen'),'rj-rescue');assert.equal(r('rjQuestAccepted'),true);const child=frames.at(-1);p.msg('handleRJMessage',child,{type:'sundance-rj-ready'});let session=r('rjSession.session');p.msg('handleRJMessage',child,{type:'sundance-rj-complete',session,outcome:'quit'});d.pump();assert.equal(r('screen'),'downhill');assert.equal(r('rjState'),1);hopBack(r,d);assert.equal(d.cr('run.rjVisit'),4);
  // Host storage failure rolls back rescue. A further uphill return remains eligible.

@@ -26,7 +26,7 @@ function control(k,down){
  if(sent||hostPaused||document.hidden)return;if(k==='menu'){if(down)toggle();return}if(!down){E.input(state,k,false);return}
  if(instructions){if(k==='b'||k==='a'){instructions=false;shown='';panel()}return}
  if(menu){if(k==='b'){toggle();return}if(k==='up'||k==='down'){menuIndex=(menuIndex+(k==='up'?3:1))%4;panel();return}if(k==='a'){if(menuIndex===0)toggle();else if(menuIndex===1){instructions=true;panel()}else if(menuIndex===2){reset();E.start(state);panel()}else finish('quit')}return}
- if(state.phase==='intro'){if(!embedded&&['left','right','up','down'].includes(k)){chosenLevel=Math.max(0,Math.min(2,chosenLevel+(['right','down'].includes(k)?1:-1)));state=E.create(undefined,chosenLevel);panel();return}if(k==='a'&&(!embedded||session)){if(gearReady()){E.start(state);panel()}else startQueued=true}else if(k==='b')finish('quit');return}
+ if(state.phase==='intro'){if(!embedded&&['left','right','up','down'].includes(k)){chosenLevel=Math.max(0,Math.min(2,chosenLevel+(['right','down'].includes(k)?1:-1)));state=E.create(undefined,chosenLevel);panel();return}if(k==='a'&&(!embedded||session)){if(gearReady()){E.start(state);panel()}else startQueued=true}else if(k==='b'){if(embedded)toggle();else finish('quit')}return}
  if(state.phase==='finish'){if(k==='a'){if(embedded)finish('rescued');else reset()}else if(k==='b'){if(embedded)finish('rescued');else finish('quit')}return}
  if(state.phase==='exited'){if(k==='a')reset();return}
  if(state.phase==='dig'&&k==='b'){toggle();return}E.input(state,k,true)

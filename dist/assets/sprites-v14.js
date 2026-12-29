@@ -171,14 +171,16 @@ const SundanceSprites = (() => {
  function unifiedWalk(g,eq,x,y,elapsed,boost,facing,size=32){
   const row={d:0,u:1,r:2,l:3}[facing];if(row===undefined||!ready(unifiedAtlas)||!ready(unifiedUV))return false;
   const key=['s-idle','n-idle','e-idle','w-idle'][row],rect=poses[key].rect,walk=visible(key,eq),piece=s=>walk.find(n=>layerRules[n]?.slot===s),gear=['torso','legs','boots','hands'].map(piece),head=piece('helmet'),eyes=piece('goggles');
-  if(gear.some(n=>!n)||walk.some(n=>!ready(layers[n])))return false;
+  // Approved run poses can sample existing bare hands/feet from the base atlas.
+  // Leave missing body garments and ordinary partial walking on their existing renderer.
+  if(!gear[0]||!gear[1]||(!boost||elapsed<=0)&&gear.some(n=>!n)||walk.some(n=>!ready(layers[n])))return false;
   const col=elapsed>0?(boost?7+Math.floor(elapsed*16)%6:1+Math.floor(elapsed*10)%6):0,variant=globalThis.SundanceRentals?.lookKey()||'',sig=[row,col,...walk,variant].join('|');let c=unifiedCache.get(sig);
   if(!c){
    c=document.createElement('canvas');c.width=c.height=72;const q=c.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(unifiedAtlas,col*72,row*72,72,72,0,0,72,72);
    const scratch=document.createElement('canvas');scratch.width=scratch.height=72;const z=scratch.getContext('2d');z.imageSmoothingEnabled=false;z.drawImage(unifiedUV,col*72,row*72,72,72,0,0,72,72);const map=z.getImageData(0,0,72,72).data;
    const paint=n=>globalThis.SundanceRentals?.paint(Object.keys(names).find(id=>names[id]===n),layers[n])||layers[n];
    const ordinary=['ski-swap-jacket','staff-issued-reds','rental-retirees','lost-and-founds-gloves'];
-   const samples=gear.map((n,i)=>{if(n===ordinary[i]&&!variant)return null;z.clearRect(0,0,72,72);if(n.startsWith('gift-tee-'))z.drawImage(layers.base,...rect,0,0,64,64);z.drawImage(paint(n),...rect,0,0,64,64);return z.getImageData(0,0,64,64).data});
+   const samples=gear.map((n,i)=>{if(n===ordinary[i]&&!variant)return null;z.clearRect(0,0,72,72);if(!n||n.startsWith('gift-tee-'))z.drawImage(layers.base,...rect,0,0,64,64);if(n)z.drawImage(paint(n),...rect,0,0,64,64);return z.getImageData(0,0,64,64).data});
    const pix=q.getImageData(0,0,72,72),d=pix.data;for(let i=0;i<d.length;i+=4){if(!map[i+3])continue;const sample=samples[map[i+2]-1];if(!sample)continue;const at=(map[i+1]*64+map[i])*4;if(sample[at+3]!==255){if(gear[map[i+2]-1]?.startsWith('gift-tee-')){d[i]=d[i+1]=d[i+2]=d[i+3]=0;continue}return false}d[i]=sample[at];d[i+1]=sample[at+1];d[i+2]=sample[at+2]}
    q.putImageData(pix,0,0);const [hx,hy]=unifiedHead[row][col];for(const n of [head,eyes])if(n)q.drawImage(paint(n),...rect,hx,hy,64,64);
    if(unifiedCache.size>=192)unifiedCache.delete(unifiedCache.keys().next().value);unifiedCache.set(sig,c)

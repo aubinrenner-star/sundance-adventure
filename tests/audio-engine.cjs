@@ -138,7 +138,7 @@ console.log('PASS one retry, persisted next track, bounded failures, online reco
  const second=talk()[0];assert.ok(A.effect('murmur-b'));assert.ok(second.paused);assert.equal(talk().length,1,'same variant replays on a rapid A press, not layered');
  assert.ok(A.effect('murmur-c'));assert.equal(talk().length,1);assert.equal(A.stopMurmur(),true);assert.equal(talk().length,0,'leaving dialogue cuts off speech');assert.ok(h.audios.some(a=>!a.paused&&a.src.includes('UI-SFX-03')),'click is separate');
  A.effect('murmur-c');A.setPreferences({sfxOn:false});assert.equal(talk().length,0);assert.equal(A.effect('murmur-c'),false);
- console.log('PASS longer murmur: rapid A restarts same/different variants, no overlapping murmurs, independent confirm click, close/mute immediate') }
+ console.log('PASS short murmur: rapid A restarts same/different variants, no overlapping murmurs, independent confirm click, close/mute immediate') }
 
 {const h=harness({production:true}),A=h.A;h.tap();A.scene('map-owlInterior');h.run();
  const laughing=()=>h.audios.filter(a=>!a.paused&&/HAILEY-SFX-(?:04|03)/.test(a.src));

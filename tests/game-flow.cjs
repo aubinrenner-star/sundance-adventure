@@ -156,7 +156,14 @@ travel('up','schoolApproach');walkTo('cafe');walkTo('aubin');run("responses.find
 const handInPages=['Thanks! Let me buy you a beer.','Oh no, I forgot my ID.','Here. Grab a beer if you want. I’ll pay.'];
 run('select();if(screen==="bag")select()');assert.equal(run('screen'),'item');for(const page of handInPages){run('select()');assert.equal(run('dialogue[0]'),page)}run('select()');assert.equal(run('screen'),'world');
 assert.equal(run('bookState'),2);assert.equal(run('coins'),beforeBook+10);assert.equal(run('foundItems.book'),false);assert.equal(run('food.beer'),undefined);
-walkTo('aubin');run("responses.find(q=>q.label==='Talk').action();cursor=1;select();close()");assert.equal(run('coins'),beforeBook+10);
+walkTo('aubin');
+// Returning with her ID still outstanding now triggers Aubin’s approved per-visit Moon scene
+// before the conversation hub. Finish it through the authored branch, then revisit a topic.
+for(let i=0;i<30&&run("screen==='dialog'");i++)run('revealUntil=0;select()');
+assert.equal(run('screen'),'moon');assert.equal(run('coins'),beforeBook+10);
+run('aubinMoonEnd()');assert.equal(run('responses[0].label'),'What was that?');run('back()');
+assert.ok(run("responses.some(q=>q.label==='Talk')"));
+run("responses.find(q=>q.label==='Talk').action();responses.find(q=>q.label==='Catch up').action();close()");assert.equal(run('coins'),beforeBook+10);
 // Late 1984 route: accept, return empty-handed, then hand in after finding the book.
 const lateCache=new Map(),lateContext=vm.createContext({document,localStorage:{getItem:k=>lateCache.get(k),setItem:(k,v)=>lateCache.set(k,v)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
 vm.runInContext(source,lateContext);const late=s=>vm.runInContext(s,lateContext);
@@ -165,7 +172,7 @@ late('select()');assert.equal(late('bookState'),1);assert.equal(late('coins'),0)
 late("aubinTalk('topics');responses.find(q=>q.label==='About your book').action()");assert.equal(late('dialogue[0]'),'Aubin: I think it’s in the van.');assert.equal(late("foundItems['aubinNag-book']"),true);
 late("close();enter('cafe',120,120);{const a=entities.find(e=>e.type==='aubin');player.x=a.x;player.y=a.y+14;player.facing='u'}foundItems.book=true;aubinTalk('topics');responses.find(q=>q.label==='Return her book').action()");assert.equal(late('responses[0].label'),'Already on top of it.');
 late('select();if(screen==="bag")select()');assert.equal(late('screen'),'item');for(const page of handInPages){late('select()');assert.equal(late('dialogue[0]'),page)}late('select()');assert.equal(late('screen'),'world');
-late("aubinTalk('topics');cursor=1;select()");assert.equal(late('bookState'),2);assert.equal(late('coins'),10);assert.equal(late('foundItems.book'),false);assert.equal(late('food.beer'),undefined);
+late("aubinTalk('topics');responses.find(q=>q.label==='Catch up').action()");assert.equal(late('bookState'),2);assert.equal(late('coins'),10);assert.equal(late('foundItems.book'),false);assert.equal(late('food.beer'),undefined);
 
 walkTo('cafeStaff');run('select();cursor=1;select();select();select()');assert.equal(run('food.hotcocoa'),1);assert.equal(run('coins'),beforeBook+7);run('back();close()');
 walkTo('stairs');assert.equal(run('area'),'rentals');walkTo('rentalStaff');run('coins=0;select();cursor=0;select();openBuy(null);cursor=0;select();cursor=0;select()');assert.equal(run('purchased.ski_helmet'),undefined);run('close()');
@@ -521,7 +528,10 @@ run("close();downhillProgress={version:8,slots:[null,null,null,null],learned:[],
 assert.equal(run("scenes.schoolApproach.entities.some(e=>e.type==='dani')"),true);
 run("daniTalk()");assert.match(run('dialogue[0]'),/^Hey Blake! Are you here for my clinic\?$/);
 run("select();select()");assert.match(run('responses[0].label'),/Ollie/);run("select()");
-assert.equal(run('downhillSession.clinic'),'ollie');assert.match(run("itemIcon('star')"),/<svg.*aria-label="Star"/);let beforeClinicMoney=run('coins'),beforeClinicSun=run('sunTotal()');
+// The newly approved first-clinic explanation precedes the existing trick setup.
+assert.equal(run('downhillSession'),null);assert.match(run('dialogue.join(" ")'),/left and right on the D-pad to carve/);assert.match(run('dialogue.join(" ")'),/Hold B to go faster/);
+for(let i=0;i<12&&run("screen==='dialog'");i++)run('revealUntil=0;select()');
+assert.equal(run('foundItems.daniCarveLesson'),true);assert.equal(run('downhillSession.clinic'),'ollie');assert.match(run("itemIcon('star')"),/<svg.*aria-label="Star"/);let beforeClinicMoney=run('coins'),beforeClinicSun=run('sunTotal()');
 run("bankDownhill({routeId:'clinic-ollie',clinicMove:'ollie',clinicLandings:1});leaveDownhill();close()");
 assert.equal(run("clinicLandings.ollie"),1);assert.equal(run("downhillProgress.learned.includes('ollie')"),false);
 run("launchClinic('ollie');bankDownhill({routeId:'clinic-ollie',clinicMove:'ollie',clinicLandings:1});leaveDownhill();close()");
