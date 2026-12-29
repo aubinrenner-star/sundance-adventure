@@ -90,15 +90,15 @@ function tripodPixel(e,x,y,rgb){
  if(x<39&&y<60&&jacket&&source)return parkTripodPalettes[jacket]?.[source]||null;
  return null
 }
-const parkTripodHeads=Object.fromEntries(['bike-helmet','ski-helmet','fog-machines-goggles','ski-goggles'].map(id=>{const im=new Image();im.src='../downhill/assets/tamedog/invert/option-'+id+'.png';return[id,im]})),parkTripodCache=new Map(),parkTripodReady=im=>!!(im?.complete&&im.naturalWidth===80&&im.naturalHeight===80);
+const parkTripodHeads=Object.fromEntries(['blackhawk-flight-helmet','bike-helmet','ski-helmet','fog-machines-goggles','ski-goggles'].map(id=>{const im=new Image();im.src='../downhill/assets/tamedog/invert/option-'+id+'.png';return[id,im]})),parkTripodCache=new Map(),parkTripodReady=im=>!!(im?.complete&&im.naturalWidth===80&&im.naturalHeight===80);
 function dressedParkTripod(){
  let eq=parkEquipment||{};if(!embeddedPark&&typeof ParkOutfit!=='undefined')try{eq=ParkOutfit.readEquipment(localStorage)||{}}catch{}
  const im=tripodBase,ids=Object.keys(eq).filter(k=>eq[k]).sort();if(!im||!im.complete||!im.naturalWidth||!ids.length)return im;
- const helmet=eq.ski_helmet?'ski-helmet':eq.helmet?'bike-helmet':null,goggles=eq.ski_goggles?'ski-goggles':eq.goggles?'fog-machines-goggles':null;
+ const helmet=eq['blackhawk-flight-helmet']?'blackhawk-flight-helmet':eq.ski_helmet?'ski-helmet':eq.helmet?'bike-helmet':null,goggles=eq['blackhawk-flight-helmet']?null:eq.ski_goggles?'ski-goggles':eq.goggles?'fog-machines-goggles':null;
  // These are existing approved inverted headgear sprites, re-registered to
  // the slightly smaller head on the Tripod pose (not upright overlays).
  const head=[
-  helmet?{id:eq.ski_helmet?'ski_helmet':'helmet',im:parkTripodHeads[helmet],src:helmet==='ski-helmet'?[25,54,27,20]:[25,59,27,15],dst:helmet==='ski-helmet'?[16,51,15,11]:[16,54,15,8]}:null,
+  helmet?{id:helmet==='blackhawk-flight-helmet'?helmet:eq.ski_helmet?'ski_helmet':'helmet',im:parkTripodHeads[helmet],src:helmet==='blackhawk-flight-helmet'?[25,50,27,24]:helmet==='ski-helmet'?[25,54,27,20]:[25,59,27,15],dst:helmet==='blackhawk-flight-helmet'?[16,47,15,15]:helmet==='ski-helmet'?[16,51,15,11]:[16,54,15,8]}:null,
   goggles?{im:parkTripodHeads[goggles],src:[26,54,24,7],dst:[17,49,14,5]}:null
  ].filter(Boolean);
  const R=globalThis.SundanceRentals,without=Object.keys(R?.look()||{}).filter(id=>eq[id]).map(id=>[id,{...eq,[id]:false}]);

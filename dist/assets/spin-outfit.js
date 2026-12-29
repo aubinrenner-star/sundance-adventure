@@ -1,8 +1,8 @@
 (function(root){'use strict';
 const slots=['body','jacket','pants','gloves','boots','bindings','board','helmet','goggles'];
-const opt=['gift-hoodie','gift-hoodie-navy','gift-hoodie-olive','insulated-jacket','blackpants','snow-pants','riding-gloves','snowboard-boots','snowboard-bindings','all-mountain-snowboard','splitboard','bike-helmet','ski-helmet','fog-machines-goggles','ski-goggles','gift-cap','gift-beanie','gift-sunglasses','gift-knit-gloves','gift-long-sleeve','gift-tee-teal','gift-tee-pine'];
+const opt=['blackhawk-flight-helmet','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive','insulated-jacket','blackpants','snow-pants','riding-gloves','snowboard-boots','snowboard-bindings','all-mountain-snowboard','splitboard','bike-helmet','ski-helmet','fog-machines-goggles','ski-goggles','gift-cap','gift-beanie','gift-sunglasses','gift-knit-gloves','gift-long-sleeve','gift-tee-teal','gift-tee-pine'];
 const poses=['back360','spin2160'];
-function selected(e={}){return {jacket:['gift-hoodie-olive','gift-hoodie-navy','gift-hoodie'].find(k=>e[k])||(e.insulated_jacket?'insulated-jacket':e.jacket?null:['gift-long-sleeve','gift-tee-teal','gift-tee-pine'].find(k=>e[k])),pants:e.snow_pants?'snow-pants':e.blackpants?'blackpants':null,gloves:e.riding_gloves?'riding-gloves':e.gloves?null:e['gift-knit-gloves']?'gift-knit-gloves':null,boots:e.snowboard_boots?'snowboard-boots':null,bindings:e.snowboard_bindings?'snowboard-bindings':null,board:e.splitboard?'splitboard':e.all_mountain_snowboard?'all-mountain-snowboard':null,helmet:e.ski_helmet?'ski-helmet':e.helmet?'bike-helmet':e['gift-cap']?'gift-cap':e['gift-beanie']?'gift-beanie':null,goggles:e.ski_goggles?'ski-goggles':e.goggles?'fog-machines-goggles':e['gift-sunglasses']?'gift-sunglasses':null}}
+function selected(e={}){return {jacket:['gift-hoodie-olive','gift-hoodie-navy','gift-hoodie'].find(k=>e[k])||(e.insulated_jacket?'insulated-jacket':e.jacket?null:['gift-long-sleeve','gift-tee-teal','gift-tee-pine'].find(k=>e[k])),pants:e.snow_pants?'snow-pants':e.blackpants?'blackpants':null,gloves:e.riding_gloves?'riding-gloves':e.gloves?null:e['gift-knit-gloves']?'gift-knit-gloves':null,boots:e.snowboard_boots?'snowboard-boots':null,bindings:e.snowboard_bindings?'snowboard-bindings':null,board:e.splitboard?'splitboard':e.all_mountain_snowboard?'all-mountain-snowboard':null,helmet:e['blackhawk-flight-helmet']?'blackhawk-flight-helmet':e.ski_helmet?'ski-helmet':e.helmet?'bike-helmet':e['gift-cap']?'gift-cap':e['gift-beanie']?'gift-beanie':null,goggles:e['blackhawk-flight-helmet']?null:e.ski_goggles?'ski-goggles':e.goggles?'fog-machines-goggles':e['gift-sunglasses']?'gift-sunglasses':null}}
 // The two later approved poses are single transparent PNGs. Reuse their
 // silhouettes and the existing headgear art; recolour clothing/board masks
 // at render time so these moves don't reset Blake to a default outfit.
@@ -42,7 +42,7 @@ function extraSlot(pose,x,y,r,g,b){
 // owns its own mask, headgear alignment, and board projection.
 function createNativeSuitcase(prefix,makeImage=src=>{const i=new Image();i.src=src;return i},makeCanvas=()=>document.createElement('canvas'),variant='dressed'){
  const boards=['jib_saw','board_burton_custom','board_burton_fish','board_capita_doa','board_fiction_swallow','board_jones_flagship','board_skate_banana','splitboard','all_mountain_snowboard'];
- const heads=['bike-helmet','ski-helmet','gift-cap','gift-beanie','fog-machines-goggles','ski-goggles','gift-sunglasses'];
+ const heads=['blackhawk-flight-helmet','bike-helmet','ski-helmet','gift-cap','gift-beanie','fog-machines-goggles','ski-goggles','gift-sunglasses'];
  const imgs=Object.fromEntries(['base','ownership',...boards,...heads].map(n=>[n,makeImage(prefix+n+'.png')])),cache=new Map();
  const ready=i=>i?.complete&&i.naturalWidth===80&&i.naturalHeight===80,baseIds={board:'all_mountain_snowboard',jacket:'insulated_jacket',pants:'snow_pants',gloves:'riding_gloves',boots:'snowboard_boots',bindings:'snowboard_bindings',helmet:'ski_helmet',goggles:'ski_goggles'},slotNames=['','board','jacket','pants','gloves','boots','bindings','jacket'];
  const styleFor=(slot,eq)=>root.SundanceGear?.ITEMS?.find(v=>v.base===baseIds[slot]&&eq[v.id])?.id||root.SundanceRentals?.look?.()?.[baseIds[slot]]||null;
@@ -76,7 +76,7 @@ function createNativeSuitcase(prefix,makeImage=src=>{const i=new Image();i.src=s
  return {draw,ready:()=>ready(imgs.base)&&ready(imgs.ownership)};
 }
 function create(prefix,makeImage=src=>{const i=new Image();i.src=src;return i},makeCanvas=()=>document.createElement('canvas'),rearPrefix=null){
- const registeredFront=createNativeSuitcase(prefix+'front-suitcase/',makeImage,makeCanvas),frontVariants=Object.fromEntries(['shirtless-red-pants','shirtless-panties','shirtless-boxers','shirtless-white-cover'].map(n=>[n,createNativeSuitcase(prefix+'front-suitcase/variants/'+n+'/',makeImage,makeCanvas,n)])),imgs={},cache=new Map(),rearHeads=rearPrefix?Object.fromEntries(['bike-helmet','ski-helmet','fog-machines-goggles','ski-goggles','gift-cap','gift-beanie','gift-sunglasses'].map(k=>[k,makeImage(rearPrefix+'option-'+k+'.png')])):null;
+ const registeredFront=createNativeSuitcase(prefix+'front-suitcase/',makeImage,makeCanvas),frontVariants=Object.fromEntries(['shirtless-red-pants','shirtless-panties','shirtless-boxers','shirtless-white-cover'].map(n=>[n,createNativeSuitcase(prefix+'front-suitcase/variants/'+n+'/',makeImage,makeCanvas,n)])),imgs={},cache=new Map(),rearHeads=rearPrefix?Object.fromEntries(['blackhawk-flight-helmet','bike-helmet','ski-helmet','fog-machines-goggles','ski-goggles','gift-cap','gift-beanie','gift-sunglasses'].map(k=>[k,makeImage(rearPrefix+'option-'+k+'.png')])):null;
  for(const pose of poses){imgs[pose]={};for(const key of [...slots.map(s=>'default-'+s),...opt.map(o=>'option-'+o)])imgs[pose][key]=makeImage(prefix+pose+'/'+key+'.png')}
  const ready=i=>i?.complete&&i.naturalWidth===80&&i.naturalHeight===80;
  function drawExtra(pose,eq,base,rear=false){
@@ -93,7 +93,7 @@ function create(prefix,makeImage=src=>{const i=new Image();i.src=src;return i},m
     let art=useRear?rearHeads[target[k]]:imgs.back360['option-'+target[k]];
     if(!(useRear?art?.complete&&art.naturalWidth===112&&art.naturalHeight===120:ready(art))){headgearReady=false;continue}
     art=root.SundanceRentals?.paint(target[k].replace(/-/g,'_'),art)||art;
-    if(useRear){const [sx,sy,sw,sh,dx,dy,dw,dh]=k==='helmet'?[47,3,32,17,27,4,29,16]:[51,18,25,3,30,18,23,3];g.drawImage(art,sx,sy,sw,sh,Math.round(dx*w/80),Math.round(dy*h/80),Math.round(dw*w/80),Math.round(dh*h/80))}
+    if(useRear){const [sx,sy,sw,sh,dx,dy,dw,dh]=k==='helmet'?(target[k]==='blackhawk-flight-helmet'?[47,3,32,28,27,4,29,25]:[47,3,32,17,27,4,29,16]):[51,18,25,3,30,18,23,3];g.drawImage(art,sx,sy,sw,sh,Math.round(dx*w/80),Math.round(dy*h/80),Math.round(dw*w/80),Math.round(dh*h/80))}
     else{const [x,y]=headgearAt[pose][k];g.drawImage(art,Math.round(x*w/80),Math.round(y*h/80),w,h)}
    }
    // Image decoding is asynchronous. Never cache the bare-head intermediate

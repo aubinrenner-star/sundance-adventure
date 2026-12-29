@@ -3,7 +3,7 @@
 (function(root){'use strict';
 const prefix='assets/rear-suitcase/',imgs={},cache=new Map(),load=n=>{if(!imgs[n]){const im=new Image();im.src=prefix+n+'.png';imgs[n]=im}return imgs[n]},ready=i=>i?.complete&&i.naturalWidth===80&&i.naturalHeight===80;
 const boards=['jib_saw','board_burton_custom','board_burton_fish','board_capita_doa','board_fiction_swallow','board_jones_flagship','board_skate_banana','splitboard','all_mountain_snowboard'];
-const head=['bike-helmet','ski-helmet','gift-cap','gift-beanie','fog-machines-goggles','ski-goggles','gift-sunglasses'];
+const head=['blackhawk-flight-helmet','bike-helmet','ski-helmet','gift-cap','gift-beanie','fog-machines-goggles','ski-goggles','gift-sunglasses'];
 for(const n of ['base','ownership',...boards,...head])load(n);
 const ramps={
  'gift-long-sleeve':[[121,121,128],[229,219,202],[252,245,229]],'gift-tee-teal':[[45,76,80],[80,115,120],[131,165,165]],'gift-tee-pine':[[32,55,40],[60,87,67],[102,133,96]],'gift-knit-gloves':[[73,46,65],[118,73,98],[188,126,141]],

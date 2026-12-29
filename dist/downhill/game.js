@@ -836,13 +836,14 @@ const actionPalettes={
  snowboard_boots:palette([[60,52,89],[137,115,172],[224,216,184]],[[52,51,57],[154,152,86],[107,112,81]])
 };
 const actionHeadgear={
+ 'blackhawk-flight-helmet':'blackhawk-flight-helmet',
  snowboard_bindings:'snowboard-bindings',splitboard:'splitboard-seam',helmet:'bike-helmet',ski_helmet:'ski-helmet',goggles:'fog-machines-goggles',ski_goggles:'ski-goggles','gift-cap':'gift-cap','gift-beanie':'gift-beanie','gift-sunglasses':'gift-sunglasses','gift-knit-gloves':'gift-knit-gloves','gift-long-sleeve':'gift-long-sleeve','gift-tee-teal':'gift-tee-teal','gift-tee-pine':'gift-tee-pine'
 };
 const actionGearFrames=Object.fromEntries(ACTIONS.map(pose=>[pose,Object.fromEntries(Object.entries(actionHeadgear).map(([id,name])=>{const im=new Image();im.src='downhill/assets/'+pose+'-'+name+'.png';return [id,im]}))]));
 const normalRidingArt=Object.fromEntries(['jacket','shirtless'].map(k=>{const im=new Image();im.src='assets/normal-riding/front-'+k+'.png';return [k,im]}));
 const actionCache=new Map();
 function actionEquipment(e){
- return [e.snow_pants?'snow_pants':e.blackpants?'blackpants':null,(['gift-hoodie-olive','gift-hoodie-navy','gift-hoodie'].find(k=>e[k])||(e.insulated_jacket?'insulated_jacket':e.jacket?null:['gift-long-sleeve','gift-tee-teal','gift-tee-pine'].find(k=>e[k]))),e.splitboard?'splitboard':e.all_mountain_snowboard?'all_mountain_snowboard':null,e.riding_gloves?'riding_gloves':e.gloves?null:e['gift-knit-gloves']?'gift-knit-gloves':null,e.snowboard_boots?'snowboard_boots':null,e.snowboard_bindings?'snowboard_bindings':null,e.ski_helmet?'ski_helmet':e.helmet?'helmet':e['gift-cap']?'gift-cap':e['gift-beanie']?'gift-beanie':null,e.ski_goggles?'ski_goggles':e.goggles?'goggles':e['gift-sunglasses']?'gift-sunglasses':null].filter(Boolean);
+ return [e.snow_pants?'snow_pants':e.blackpants?'blackpants':null,(['gift-hoodie-olive','gift-hoodie-navy','gift-hoodie'].find(k=>e[k])||(e.insulated_jacket?'insulated_jacket':e.jacket?null:['gift-long-sleeve','gift-tee-teal','gift-tee-pine'].find(k=>e[k]))),e.splitboard?'splitboard':e.all_mountain_snowboard?'all_mountain_snowboard':null,e.riding_gloves?'riding_gloves':e.gloves?null:e['gift-knit-gloves']?'gift-knit-gloves':null,e.snowboard_boots?'snowboard_boots':null,e.snowboard_bindings?'snowboard_bindings':null,e['blackhawk-flight-helmet']?'blackhawk-flight-helmet':e.ski_helmet?'ski_helmet':e.helmet?'helmet':e['gift-cap']?'gift-cap':e['gift-beanie']?'gift-beanie':null,e['blackhawk-flight-helmet']?null:e.ski_goggles?'ski_goggles':e.goggles?'goggles':e['gift-sunglasses']?'gift-sunglasses':null].filter(Boolean);
 }
 function dressedAction(pose){
  const base=actionFrames[pose],ids=actionEquipment(eq),off=(typeof SundanceBare!=='undefined'?SundanceBare.missing(eq):{});
@@ -865,11 +866,11 @@ function dressedAction(pose){
 // Approved revised 80 × 80 frames, registered gear layers. The full rider
 // and board rotate together, not separate sprites.
 const TAME_DOG_SLOTS=['body','jacket','pants','gloves','boots','bindings','board','helmet','goggles'];
-const TAME_DOG_OPTIONS=['gift-hoodie','gift-hoodie-navy','gift-hoodie-olive','insulated-jacket','blackpants','snow-pants','riding-gloves','snowboard-boots','snowboard-bindings','all-mountain-snowboard','splitboard','bike-helmet','ski-helmet','fog-machines-goggles','ski-goggles','gift-cap','gift-beanie','gift-sunglasses','gift-knit-gloves','gift-long-sleeve','gift-tee-teal','gift-tee-pine'];
+const TAME_DOG_OPTIONS=['blackhawk-flight-helmet','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive','insulated-jacket','blackpants','snow-pants','riding-gloves','snowboard-boots','snowboard-bindings','all-mountain-snowboard','splitboard','bike-helmet','ski-helmet','fog-machines-goggles','ski-goggles','gift-cap','gift-beanie','gift-sunglasses','gift-knit-gloves','gift-long-sleeve','gift-tee-teal','gift-tee-pine'];
 const loadTameDog=(phase,name)=>{const im=new Image();im.src='downhill/assets/tamedog/'+phase+'/'+name+'.png';return im};
 const tameDogArt=Object.fromEntries(['pop','invert','land','penguin'].map(phase=>[phase,{base:loadTameDog(phase,'base'),defaults:Object.fromEntries(TAME_DOG_SLOTS.map(slot=>[slot,loadTameDog(phase,'default-'+slot)])),options:Object.fromEntries(TAME_DOG_OPTIONS.map(id=>[id,loadTameDog(phase,'option-'+id)]))}]));
 const tameDogCache=new Map(),tameDogReady=im=>!!(im?.complete&&im.naturalWidth===80&&im.naturalHeight===80);
-function tameDogOutfit(e){return {jacket:(['gift-hoodie-olive','gift-hoodie-navy','gift-hoodie'].find(k=>e[k])||(e.insulated_jacket?'insulated-jacket':e.jacket?null:['gift-long-sleeve','gift-tee-teal','gift-tee-pine'].find(k=>e[k]))),pants:e.snow_pants?'snow-pants':e.blackpants?'blackpants':null,gloves:e.riding_gloves?'riding-gloves':e.gloves?null:e['gift-knit-gloves']?'gift-knit-gloves':null,boots:e.snowboard_boots?'snowboard-boots':null,bindings:e.snowboard_bindings?'snowboard-bindings':null,board:e.splitboard?'splitboard':e.all_mountain_snowboard?'all-mountain-snowboard':null,helmet:e.ski_helmet?'ski-helmet':e.helmet?'bike-helmet':e['gift-cap']?'gift-cap':e['gift-beanie']?'gift-beanie':null,goggles:e.ski_goggles?'ski-goggles':e.goggles?'fog-machines-goggles':e['gift-sunglasses']?'gift-sunglasses':null}}
+function tameDogOutfit(e){return {jacket:(['gift-hoodie-olive','gift-hoodie-navy','gift-hoodie'].find(k=>e[k])||(e.insulated_jacket?'insulated-jacket':e.jacket?null:['gift-long-sleeve','gift-tee-teal','gift-tee-pine'].find(k=>e[k]))),pants:e.snow_pants?'snow-pants':e.blackpants?'blackpants':null,gloves:e.riding_gloves?'riding-gloves':e.gloves?null:e['gift-knit-gloves']?'gift-knit-gloves':null,boots:e.snowboard_boots?'snowboard-boots':null,bindings:e.snowboard_bindings?'snowboard-bindings':null,board:e.splitboard?'splitboard':e.all_mountain_snowboard?'all-mountain-snowboard':null,helmet:e['blackhawk-flight-helmet']?'blackhawk-flight-helmet':e.ski_helmet?'ski-helmet':e.helmet?'bike-helmet':e['gift-cap']?'gift-cap':e['gift-beanie']?'gift-beanie':null,goggles:e['blackhawk-flight-helmet']?null:e.ski_goggles?'ski-goggles':e.goggles?'fog-machines-goggles':e['gift-sunglasses']?'gift-sunglasses':null}}
 function dressedTameDog(phase){
  const a=tameDogArt[phase];if(!a)return null;const wanted=tameDogOutfit(eq),off=(typeof SundanceBare!=='undefined'?SundanceBare.missing(eq):{});if(!Object.values(wanted).some(Boolean)&&!Object.keys(off).length)return a.base;
  const key=phase+'|'+JSON.stringify(wanted)+'|'+Object.keys(off).join(',')+'|'+(globalThis.SundanceRentals?.lookKey()||'');if(tameDogCache.has(key))return tameDogCache.get(key);
@@ -915,11 +916,11 @@ function tripodPixel(e,x,y,rgb){
 }
 function dressedTripod(detailed=false){
  const simple=!detailed&&tripodArt.complete&&tripodArt.naturalWidth,im=simple?tripodArt:tripodDetailedArt,ids=actionEquipment(eq),off=(typeof SundanceBare!=='undefined'?SundanceBare.missing(eq):{});if(!im||!im.complete||!im.naturalWidth||(!ids.length&&!Object.keys(off).length))return im;
- const helmet=eq.ski_helmet?'ski-helmet':eq.helmet?'bike-helmet':eq['gift-cap']?'gift-cap':eq['gift-beanie']?'gift-beanie':null,goggles=eq.ski_goggles?'ski-goggles':eq.goggles?'fog-machines-goggles':eq['gift-sunglasses']?'gift-sunglasses':null;
+ const helmet=eq['blackhawk-flight-helmet']?'blackhawk-flight-helmet':eq.ski_helmet?'ski-helmet':eq.helmet?'bike-helmet':eq['gift-cap']?'gift-cap':eq['gift-beanie']?'gift-beanie':null,goggles=eq['blackhawk-flight-helmet']?null:eq.ski_goggles?'ski-goggles':eq.goggles?'fog-machines-goggles':eq['gift-sunglasses']?'gift-sunglasses':null;
  // These are existing approved inverted headgear sprites, re-registered to
  // the slightly smaller head on the Tripod pose (not upright overlays).
  const head=[
-  helmet?{id:eq.ski_helmet?'ski_helmet':eq.helmet?'helmet':helmet,im:tameDogArt.invert.options[helmet],src:helmet==='ski-helmet'?[25,54,27,20]:[25,59,27,15],dst:helmet==='ski-helmet'?[16,51,15,11]:[16,54,15,8]}:null,
+  helmet?{id:helmet==='blackhawk-flight-helmet'?helmet:eq.ski_helmet?'ski_helmet':eq.helmet?'helmet':helmet,im:tameDogArt.invert.options[helmet],src:helmet==='blackhawk-flight-helmet'?[25,50,27,24]:helmet==='ski-helmet'?[25,54,27,20]:[25,59,27,15],dst:helmet==='blackhawk-flight-helmet'?[16,47,15,15]:helmet==='ski-helmet'?[16,51,15,11]:[16,54,15,8]}:null,
   goggles?{im:tameDogArt.invert.options[goggles],src:[26,54,24,7],dst:[17,49,14,5]}:null
  ].filter(Boolean);
  const R=globalThis.SundanceRentals,rented=Object.keys(R?.look()||{}).filter(id=>eq[id]),without=rented.map(id=>[id,{...eq,[id]:false}]);

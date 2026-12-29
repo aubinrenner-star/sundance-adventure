@@ -55,8 +55,10 @@ function fitted(source,rect,key,eq){
  }catch{return null}
 }
 // Headgear is layered from Blake's actual equipped wardrobe art rather than baked into the park base.
+const flightAtlas=typeof Image==='undefined'?null:new Image();if(flightAtlas)flightAtlas.src=(root.SKI_ART_BASE||'')+'assets/characters/layers-crew-v27/blackhawk-flight-helmet.png';
 function drawParkHeadgear(g,pose,eq,xx,yy,scale){
  const a=HEAD_ANCHORS[pose],im=art('headGear');if(!a||!im||!eq)return;
+ if(eq['blackhawk-flight-helmet']){const [x0,y0,x1,y1,dir]=a;const flight=flightAtlas;if(!flight?.complete||!flight.naturalWidth)return;const rect={s:[18,1,29,24],n:[210,1,29,24],e:[83,65,26,24],w:[275,65,26,24]}[dir];if(rect){const w=(x1-x0)*1.12,h=w*rect[3]/rect[2];g.drawImage(flight,...rect,Math.round(xx+((x0+x1-w)/2)*scale),Math.round(yy+(y0-3)*scale),Math.round(w*scale),Math.round(h*scale))}return}
  const [x0,y0,x1,y1,dir]=a,center=(x0+x1)/2,helmet=eq.ski_helmet?'ski-helmet':eq.helmet?'bike-helmet':null,goggle=eq.ski_goggles?'ski-goggles':eq.goggles?'fog-machines-goggles':null;
  for(const [key,dy,mul] of [[helmet,-3,1.12],[goggle,Math.max(12,(y1-y0)*.60),.93]]){if(!key)continue;const r=HEAD_GEAR[key][dir],w=(x1-x0)*mul,h=w*r[3]/r[2];
   g.drawImage(im,...r,Math.round(xx+(center-w/2)*scale),Math.round(yy+(y0+dy)*scale),Math.round(w*scale),Math.round(h*scale))}
@@ -127,7 +129,7 @@ function drawPose(g,pose,x,y,w,{actor='blake',view='front',eq,cells}={}){
  if(park&&actor==='blake'){
   drawParkHeadgear(g,pose,eq,xx,yy,scale);
   if(eq){
-   const ids=[!['helmet','ski_helmet'].some(k=>eq[k])&&(eq['gift-beanie']?'gift-beanie':eq['gift-cap']?'gift-cap':null),!['goggles','ski_goggles'].some(k=>eq[k])&&eq['gift-sunglasses']&&'gift-sunglasses',!['jacket','insulated_jacket','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive'].some(k=>eq[k])&&['gift-long-sleeve','gift-tee-teal','gift-tee-pine'].find(k=>eq[k]),!['gloves','riding_gloves'].some(k=>eq[k])&&eq['gift-knit-gloves']&&'gift-knit-gloves'];
+   const ids=[!['helmet','ski_helmet','blackhawk-flight-helmet'].some(k=>eq[k])&&(eq['gift-beanie']?'gift-beanie':eq['gift-cap']?'gift-cap':null),!['goggles','ski_goggles','blackhawk-flight-helmet'].some(k=>eq[k])&&eq['gift-sunglasses']&&'gift-sunglasses',!['jacket','insulated_jacket','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive'].some(k=>eq[k])&&['gift-long-sleeve','gift-tee-teal','gift-tee-pine'].find(k=>eq[k]),!['gloves','riding_gloves'].some(k=>eq[k])&&eq['gift-knit-gloves']&&'gift-knit-gloves'];
    for(const id of ids){const layer=id&&art('apparel-'+pose+'-'+id);if(layer)g.drawImage(layer,xx,yy,tw,th)}
   }
  }

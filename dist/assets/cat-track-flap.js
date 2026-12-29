@@ -25,7 +25,8 @@ const ramps={
 const defaultEq=()=>({jacket:true,pants:true,gloves:true,boots:true,board:true,bindings:true});
 function readEquipment(storage=root.localStorage){try{const x=JSON.parse(storage?.getItem('sundance-v10-equipment')||'null');return x&&typeof x==='object'&&!Array.isArray(x)?x:null}catch{return null}}
 const has=(e,...ids)=>ids.some(k=>e[k]);
-function selected(e){return{jacket:['gift-hoodie-olive','gift-hoodie-navy','gift-hoodie','insulated_jacket','jacket','gift-long-sleeve','gift-tee-teal','gift-tee-pine'].find(id=>e[id]),pants:['snow_pants','blackpants','pants'].find(id=>e[id]),gloves:['riding_gloves','gloves','gift-knit-gloves'].find(id=>e[id]),boots:['snowboard_boots','boots','gift-socks'].find(id=>e[id]),board:['jib_saw','splitboard','all_mountain_snowboard','board'].find(id=>e[id]),bindings:e.jib_saw?'snowboard_bindings':['snowboard_bindings','bindings'].find(id=>e[id]),helmet:e.ski_helmet?'ski_helmet':e.helmet?'helmet':e['gift-beanie']?'gift-beanie':e['gift-cap']?'gift-cap':null,goggles:e.ski_goggles?'ski_goggles':e.goggles?'goggles':e['gift-sunglasses']?'gift-sunglasses':null}}
+const flightAtlas=typeof Image==='undefined'?null:new Image();if(flightAtlas)flightAtlas.src=(root.document?.currentScript?.src||'assets/cat-track-flap.js').replace(/cat-track-flap\.js(?:\?.*)?$/,'characters/layers-crew-v27/blackhawk-flight-helmet.png');
+function selected(e){return{jacket:['gift-hoodie-olive','gift-hoodie-navy','gift-hoodie','insulated_jacket','jacket','gift-long-sleeve','gift-tee-teal','gift-tee-pine'].find(id=>e[id]),pants:['snow_pants','blackpants','pants'].find(id=>e[id]),gloves:['riding_gloves','gloves','gift-knit-gloves'].find(id=>e[id]),boots:['snowboard_boots','boots','gift-socks'].find(id=>e[id]),board:['jib_saw','splitboard','all_mountain_snowboard','board'].find(id=>e[id]),bindings:e.jib_saw?'snowboard_bindings':['snowboard_bindings','bindings'].find(id=>e[id]),helmet:e['blackhawk-flight-helmet']?'blackhawk-flight-helmet':e.ski_helmet?'ski_helmet':e.helmet?'helmet':e['gift-beanie']?'gift-beanie':e['gift-cap']?'gift-cap':null,goggles:e['blackhawk-flight-helmet']?null:e.ski_goggles?'ski_goggles':e.goggles?'goggles':e['gift-sunglasses']?'gift-sunglasses':null}}
 function gearTint(id,c,e){if(!id||!c)return c;
  // Explicit host equipment variant takes precedence over stale localStorage.
  const variant=(root.SundanceGear?.ITEMS||[]).find(v=>v.base===id&&e[v.id]);
@@ -46,7 +47,7 @@ function create(prefix,makeImage=src=>{const i=new root.Image();i.src=src;return
  const canvas=(w,h)=>{const c=makeCanvas();c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;return[c,g]};
  function image(view,index,equip,actor='blake'){
   const v=views[view],im=art[actor+'-'+view];if(!v||!ready(im))return null;
-  const e=equip==null?defaultEq():equip,index0=((index|0)%4+4)%4,sel=selected(e),hReady=ready(head),options=[sel.jacket,sel.gloves,sel.boots,sel.helmet,sel.goggles].filter(id=>casualIds.includes(id)),cReady=options.every(id=>ready(casual[view+'|'+id])),sig=actor+'|'+view+'|'+index0+'|'+JSON.stringify(e)+'|'+(root.SundanceRentals?.lookKey?.()||'')+'|'+hReady+'|'+cReady;
+  const e=equip==null?defaultEq():equip,index0=((index|0)%4+4)%4,sel=selected(e),hReady=ready(head),options=[sel.jacket,sel.gloves,sel.boots,sel.helmet,sel.goggles].filter(id=>casualIds.includes(id)),cReady=options.every(id=>ready(casual[view+'|'+id])),sig=actor+'|'+view+'|'+index0+'|'+JSON.stringify(e)+'|'+(root.SundanceRentals?.lookKey?.()||'')+'|'+hReady+'|'+cReady+'|'+ready(flightAtlas);
   if(cache.has(sig))return cache.get(sig);
   const [c,g]=canvas(v.w,v.h);g.drawImage(im,index0*v.w,0,v.w,v.h,0,0,v.w,v.h);
   if(actor==='blake'){
@@ -71,7 +72,7 @@ function create(prefix,makeImage=src=>{const i=new root.Image();i.src=src;return
    // Existing directional helmet/goggle art. Rear strap replaces, never reuses, the front amber lens.
    // Do not cache half-loaded helmet/goggle composites.
    if(hReady)for(const slot of ['helmet','goggles']){
-    const id=sel[slot];if(!id||!gearRows[id])continue;const src=gearRows[id][v.rear?'n':'s'],dst=v[slot].slice();
+    const id=sel[slot];if(id==='blackhawk-flight-helmet'&&ready(flightAtlas)){const dst=v.helmet,src=v.rear?[210,1,29,24]:view==='profile'||view==='three-quarter'?[83,65,26,24]:[18,1,29,24];g.drawImage(flightAtlas,...src,dst[0],dst[1],dst[2],Math.round(dst[2]*src[3]/src[2]));continue}if(!id||!gearRows[id])continue;const src=gearRows[id][v.rear?'n':'s'],dst=v[slot].slice();
     if(slot==='helmet'&&id==='helmet')dst[3]=Math.round(dst[3]*14/18);
     const [layer,q]=canvas(dst[2],dst[3]);q.drawImage(head,...src,0,0,dst[2],dst[3]);
     const p=q.getImageData(0,0,dst[2],dst[3]),a=p.data;for(let i=0;i<a.length;i+=4)if(a[i+3]&&lum(a[i],a[i+1],a[i+2])>40){const col=gearTint(id,[a[i],a[i+1],a[i+2]],e);a[i]=col[0];a[i+1]=col[1];a[i+2]=col[2]}q.putImageData(p,0,0);
