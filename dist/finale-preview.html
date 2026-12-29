@@ -2148,7 +2148,63 @@ const SundanceSprites = (() => {
    return slotOrder.map(slot=>slot==='base'?'base':active.get(slot)).filter(Boolean)
  }
  function underwearId(eq){return eq?.['gift-panties']?'gift-panties':eq?.['gift-boxers']?'gift-boxers':''}
- function paintUnderwear(g,frame,eq){const id=underwearId(eq);if(!id)return;const d=g.getImageData(0,0,64,64),p=d.data,rows=frame.index===0?[34,41]:[36,45],ramp=id==='gift-panties'?[[103,31,54],[158,45,76],[211,78,109]]:[[26,38,65],[44,67,111],[78,103,154]];for(let y=rows[0];y<=rows[1];y++)for(let x=24;x<=40;x++){const i=(y*64+x)*4,r=p[i],b=p[i+2],v=p[i+1];if(p[i+3]<200||Math.min(r,v,b)<185||Math.max(r,v,b)-Math.min(r,v,b)>45)continue;const rgb=ramp[y===rows[0]?0:Math.min(r,v,b)>244?2:1];p[i]=rgb[0];p[i+1]=rgb[1];p[i+2]=rgb[2]}g.putImageData(d,0,0)}
+ function paintUnderwear(g,frame,eq){
+ const id=underwearId(eq);if(!id)return;
+ const image=g.getImageData(0,0,64,64),p=image.data;
+ const pink=id==='gift-panties',ramp=pink?[[75,20,43],[161,34,76],[218,79,116],[245,133,161]]:[[18,30,58],[39,63,114],[79,107,162],[145,188,221]];
+ const first=frame.index===0?34:([3,6,9].includes(frame.index)?37:([15,19].includes(frame.index)?38:36));
+ const end=frame.index===0?41:([3,6,9].includes(frame.index)?45:44);
+ const white=(x,y)=>{const i=(y*64+x)*4;return p[i+3]>=200&&Math.min(p[i],p[i+1],p[i+2])>=185&&Math.max(p[i],p[i+1],p[i+2])-Math.min(p[i],p[i+1],p[i+2])<=45};
+ const sets=[];for(let y=first;y<=end;y++){const xs=[];for(let x=24;x<=40;x++)if(white(x,y))xs.push(x);sets.push(xs)}
+ const mainXs=sets.flat();if(!mainXs.length)return;
+ const mid=(Math.min(...mainXs)+Math.max(...mainXs))/2;
+ const put=(x,y,rgb)=>{const i=(y*64+x)*4;p[i]=rgb[0];p[i+1]=rgb[1];p[i+2]=rgb[2]};
+ const skin=(x,y)=>{for(let t=end+2;t<=Math.min(end+7,51);t++){const i=(t*64+x)*4;if(p[i+3]>180&&p[i]>150&&p[i]>p[i+1]+15&&p[i+1]>p[i+2]+10)return [p[i],p[i+1],p[i+2]];}return [234,180,135]};
+ const side=frame.facing==='E'||frame.facing==='W',rear=frame.facing==='N';
+ // Rear thong: continuous waistband and a narrow covered center panel.
+ if(pink&&rear){
+  for(let y=first;y<=end;y++){
+   const xs=sets[y-first];if(!xs.length)continue;const lo=Math.min(...xs),hi=Math.max(...xs),t=y-first;
+   const half=[7,7,5,4,3,2,1.5,1.5,1.5,1.5][Math.min(t,9)];
+   const left=Math.max(lo,Math.ceil(mid-half)),right=Math.min(hi,Math.floor(mid+half));
+   for(let x=lo;x<=hi;x++){
+    const i=(y*64+x)*4;if(p[i+3]<200)continue;
+    if(x>=left&&x<=right){put(x,y,t===0?ramp[0]:t===1?ramp[3]:x===left||x===right?ramp[0]:ramp[1]);}
+    else if(white(x,y)||Math.max(p[i],p[i+1],p[i+2])<95)put(x,y,[234,180,135]);
+   }
+  }
+  // Replace the old horizontal boxer hem where upper legs continue; never touch the surrounding outline.
+  const xs=sets.at(-1);if(xs.length){const lo=Math.min(...xs),hi=Math.max(...xs),y=end+1;for(let x=lo;x<=hi;x++){const i=(y*64+x)*4;if(p[i+3]>=200&&Math.max(p[i],p[i+1],p[i+2])<95){if(Math.abs(x-mid)<=1.5)put(x,y,ramp[0]);else put(x,y,[234,180,135]);}}}
+  g.putImageData(image,0,0);return;
+ }
+
+ for(let y=first;y<=end;y++){
+  const xs=sets[y-first],lo=Math.min(...xs),hi=Math.max(...xs);
+  // Brief leg openings: leave full seat coverage, only taper lower outer corners.
+  const taper=pink?(rear?(y>=end-4?Math.min(4,1+y-(end-4)):0):(y>=end-3?(y===end-3?1:y===end-2?2:3):0)):0;
+  const safeTaper=rear?Math.min(taper,Math.max(0,Math.floor((hi-lo-4)/2))):taper;const cutL=lo+safeTaper,cutR=hi-safeTaper;
+  for(const x of xs){
+   if(taper&&hi-lo>=6&&((x<cutL)||(x>cutR))){put(x,y,[234,180,135]);continue}
+   const waistband=y===first||y===first+1;
+   const edge=taper&&(x===cutL||x===cutR);
+   let color=waistband?ramp[y===first?0:3]:edge?ramp[0]:ramp[1];
+   if(!waistband&&!edge&&y!==end&&x===lo)color=ramp[2];
+   put(x,y,color);
+  }
+  // Briefs have a continuous fabric panel. Only replace the old internal seam,
+  // never exterior silhouette, skin, transparent pixels or the lower hem.
+  if(pink&&hi-lo>=4)for(let x=cutL+1;x<cutR;x++){
+   const i=(y*64+x)*4;
+   if(p[i+3]>=200&&Math.max(p[i],p[i+1],p[i+2])<95)put(x,y,y===first?ramp[0]:y===first+1?ramp[3]:ramp[1]);
+  }
+ }
+ if(pink){
+  const xs=sets.at(-1);if(xs.length){let lo=Math.min(...xs),hi=Math.max(...xs);for(const x of (rear?[lo,lo+1,lo+2,lo+3,hi-3,hi-2,hi-1,hi]:[lo,lo+1,lo+2,hi-2,hi-1,hi])){const y=end+1,i=(y*64+x)*4;if(p[i+3]>180&&Math.max(p[i],p[i+1],p[i+2])<85)put(x,y,skin(x,y));}}
+ }
+ // Tiny Sundance sun mark; deliberately just a gold pixel pair, not illegible text.
+ 
+ g.putImageData(image,0,0);
+}
  function composite(key,eq){
    const frame=poses[key];if(!frame)return null;
    const list=visible(key,eq),signature=key+'|'+list.join(',')+'|'+underwearId(eq)+'|'+(globalThis.SundanceRentals?.lookKey()||'');
