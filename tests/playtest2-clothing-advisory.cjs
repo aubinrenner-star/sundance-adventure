@@ -41,9 +41,9 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
   const wanted=[];for(let i=0;i<8&&r('screen')==='dialog';i++){wanted.push(r('dialogue[0]'));if(r('dialogue[0]').includes('Don’t forget your'))break;r('select()')}
   assert.ok(wanted.some(x=>/Don’t forget your boots/.test(x)),wanted.join(' '));
  }
- reset();r("enter('smoInterior',128,120);equipped.jacket=equipped['gift-panties']=true;purchased['gift-panties']=true;talk({type:'smoRentalStaff',name:'Rental guy'})");
- assert.equal(r('appropriatelyDressed()'),false);assert.match(r('dialogue[0]'),/Hello/);r('select()');assert.match(r('dialogue[0]'),/underdressed/i);
- reset();r("equipped.jacket=equipped.blackpants=true;talk({type:'smoRentalStaff',name:'Rental guy'})");
+ reset();r("enter('rentals',128,120);equipped.jacket=equipped['gift-panties']=true;purchased['gift-panties']=true;talk({type:'rentalStaff',name:'Shopkeeper'})");
+ assert.equal(r('appropriatelyDressed()'),false);assert.match(r('dialogue[0]'),/Hey|Hello/);r('select()');assert.match(r('dialogue[0]'),/underdressed|clothes/i);
+ reset();r("equipped.jacket=equipped.blackpants=true;talk({type:'rentalStaff',name:'Shopkeeper'})");
  assert.equal(r('appropriatelyDressed()'),true);assert.doesNotMatch(r('dialogue.join(" ")'),/underdressed|Don’t forget your|Where your clothes/);
- console.log('PASS',host,'32 outer clothing/accessory combinations; both yurt moms advisory and greeting; SMO notices underwear-only but not missing accessories');
+ console.log('PASS',host,'32 outer clothing/accessory combinations; both yurt moms advisory and greeting; Ski Shop notices underwear-only but not missing accessories');
 }

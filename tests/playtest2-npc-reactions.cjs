@@ -19,7 +19,7 @@ const contexts=[
  ['schoolApproach','kelly'],['schoolApproach','dani'],['schoolApproach','cam'],['schoolApproach','lift'],['schoolApproach','student'],
  ['handleTow','handleTowLifty'],['handleTow','ollie-kid'],['rayBase','lift'],
  ['landmarks','owlBouncer'],['giftInterior','giftStaff'],['owlInterior','hailey'],['owlInterior','owlStaff'],['deliInterior','deliStaff'],['deliInterior','kenzie'],
- ['cafe','cafeStaff'],['cafe','aubin'],['rentals','rentalStaff'],['rentals','jerry'],['smoInterior','smoRentalStaff'],
+ ['cafe','cafeStaff'],['cafe','aubin'],['rentals','rentalStaff'],['rentals','jerry'],
  ['yurt','yurtMom'],['yurt','yurtCareMom'],['yurt','warmKid'],['midway','nadia'],['midway','nadia-student'],['raySummit','summitPatroller'],['raySummit','tom'],
  ['redsBase','mountainLiftie'],['redsSummit','summitPatroller'],['jakesUpper','summitLiftie'],['jakesLower','jakesLiftie'],['jakesLower','ticket'],['jakesLower','jakesMidLiftie'],['jakesLower','shuttle'],['flatheadUpper','summitLiftie'],['flatheadLower','flatheadLiftie'],['flatheadLower','kasey'],['bearclawInterior','bearclawCounter'],['bearclawDeck','brett'],['jakesUpper','caleb'],['jakesLower','kelsie'],['flatheadUpper','rob-hide']
 ];

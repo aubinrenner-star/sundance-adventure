@@ -15,7 +15,7 @@ expected("screen='title'",'Sundance');
 expected("screen='world';area='cafe'",'Creekside Café');
 const sceneIds=JSON.parse(r("JSON.stringify(Object.keys(scenes))"));
 for(const id of sceneIds){r("area="+JSON.stringify(id));assert.ok(r("consoleLocationLabel()").trim());}
-for(const [key,label] of Object.entries({landmarks:'East Village',ticketApproach:'Parking Lot',schoolApproach:'Ski School',rentals:'Ski Shop',giftInterior:'General Store',deliInterior:'East Village Deli',bearclawInterior:'Bearclaw Cabin',bearclawDeck:'Bearclaw Deck',owlInterior:'Owl Bar',smoInterior:'SMO',raySummit:'Ray’s Summit',redsSummit:'Red’s Summit',terrainParkBase:'Terrain Park',bunnyLesson:'Bunny Hill',lockerYurt:'Locker Yurt'}))expected("area="+JSON.stringify(key),label);
+for(const [key,label] of Object.entries({landmarks:'East Village',ticketApproach:'Parking Lot',schoolApproach:'Ski School',rentals:'Ski Shop',giftInterior:'General Store',deliInterior:'East Village Deli',bearclawInterior:'Bearclaw Cabin',bearclawDeck:'Bearclaw Deck',owlInterior:'Owl Bar',raySummit:'Ray’s Summit',redsSummit:'Red’s Summit',terrainParkBase:'Terrain Park',bunnyLesson:'Bunny Hill',lockerYurt:'Locker Yurt'}))expected("area="+JSON.stringify(key),label);
 expected("area='chair';chairPhase='jakes-up'",'Jake’s Lift');
 expected("chairPhase='continue'",'Ray’s Lift');
 expected("area='landmarks';downhillSession={id:'run-1',ready:true,frame:document.createElement('iframe'),route:{name:'Rollers',startSegment:'rollers',segments:[{id:'rollers',name:'Rollers'},{id:'roundup',name:'Roundup'},{id:'wonderboy',name:'Wonderboy'}]}}",'Rollers');

@@ -77,7 +77,7 @@ console.log(n+' rental checks passed');
 // What child games receive includes rented pieces.
 {fresh();run("rentalRent('cruiser','ski')");const got=JSON.parse(run('JSON.stringify(wornIds())'));for(const id of ['shop_skis','ski_boots','ski_helmet','ski_poles','jacket'])assert.ok(got.includes(id),id);assert.ok(!got.includes('board'));assert.ok(run('statusHTML()').includes('RENTED'));console.log('PASS rented gear reaches the runs and the status page')}
 {const R=require('../dist/assets/rentals.js');assert.deepEqual(Object.keys(R.DESIGNS).sort(),[...Object.keys(R.PACKAGES),'basic'].sort(),'every rental has a look');assert.equal(new Set(Object.values(R.DESIGNS).map(d=>d.ramp.join())).size,5);assert.ok(R.SETUPS.ski.includes('ski_helmet')&&R.SETUPS.snowboard.includes('ski_helmet'));
-fresh();run("rentalRent('stomp','snowboard')");assert.ok(run("rental.worn.includes('ski_helmet')"),'helmet worn');run('smoRentalMenu()');console.log('PASS every rental has its own look, helmets included, SMO attendant connected')}
+fresh();run("rentalRent('stomp','snowboard')");assert.ok(run("rental.worn.includes('ski_helmet')"),'helmet worn');run("enter('rentals',128,100);shopTalk()");assert.ok(run("responses.some(q=>q.label==='My rental')"));console.log('PASS every rental has its own look, helmets included, Ski Shop attendant connected')}
 fresh();run("equipped.ski_helmet=true;rentalRent('cruiser','ski')");assert.ok(run('equipped.ski_helmet'));assert.ok(!run("rental.worn.includes('ski_helmet')"));assert.equal(run('rentalReturn()'),true);assert.ok(run('equipped.ski_helmet'));console.log('PASS his own ski helmet stays on')
 // Real production art overrides preserve source paths, render cache invalidation, and all offline paths.
 {
@@ -103,7 +103,7 @@ fresh();run("equipped.ski_helmet=true;rentalRent('cruiser','ski')");assert.ok(ru
 for(const hub of ['flatheadLower','redsBase']){fresh();run("rentalRent('cruiser','ski');playSeconds+=SundanceRentals.SECONDS+1;area='"+hub+"';rentalTick()");assert.equal(run('rental'),null,hub)}
 console.log('PASS rental expiry at both remote base stations');
 // Rental boards include bindings, not a separately rented or separately charged article.
-fresh();run("area='smoInterior';rentalRent('cruiser','snowboard')");
+fresh();run("area='rentals';rentalRent('cruiser','snowboard')");
 assert.ok(run("equipped.all_mountain_snowboard&&equipped.snowboard_bindings"));
 assert.ok(run("inventory().some(x=>x.rental==='all_mountain_snowboard'&&x.name.includes('with bindings'))"));
 assert.ok(!run("inventory().some(x=>x.rental==='snowboard_bindings')"));
@@ -114,7 +114,7 @@ assert.ok(run("equipped.all_mountain_snowboard&&equipped.snowboard_bindings"));
 run("useGear(ownedGear().find(x=>x.id==='bindings'))");
 assert.ok(run("equipped.bindings&&!equipped.all_mountain_snowboard&&!equipped.snowboard_bindings"));
 run("rentalReturn()");assert.deepEqual(on(),start);
-fresh();run("sold.bindings=true;equipped.bindings=false;area='smoInterior'");
+fresh();run("sold.bindings=true;equipped.bindings=false;area='rentals'");
 assert.deepEqual(JSON.parse(run("JSON.stringify(SundanceRentals.missing('snowboard',rentalOwnedIds()))")),['board','bindings']);
 assert.equal(run("rentalRent('basic','snowboard')"),'ok');assert.equal(run('coins'),19);
 assert.ok(run("equipped.board&&equipped.bindings"));assert.equal(run("inventory().filter(x=>x.rental).length"),1);
@@ -129,14 +129,14 @@ run("change('u');change('u');change('u')");
 assert.equal(run('cursor'),0);assert.match(run('rentalCompareHTML()'),/data-rental-row="0" class="rental-card selected"/);
 console.log('PASS pictured gear preview follows selected package and attached bindings are not a separate item');
 // Selling the separately owned copy must not unequip the identically shaped rental.
-fresh();run("purchased.all_mountain_snowboard=true;basis.all_mountain_snowboard=14;equipped.board=false;equipped.all_mountain_snowboard=true;area='smoInterior';rentalRent('stomp','snowboard');area='rentals'");
+fresh();run("purchased.all_mountain_snowboard=true;basis.all_mountain_snowboard=14;equipped.board=false;equipped.all_mountain_snowboard=true;area='rentals';rentalRent('stomp','snowboard');area='rentals'");
 assert.equal(run("gearWorn('all_mountain_snowboard')"),false,'the owned copy is not the rented copy');
 assert.equal(run("commitSell(ownedGear().find(x=>x.id==='all_mountain_snowboard'))"),true);
 assert.ok(run("!purchased.all_mountain_snowboard&&equipped.all_mountain_snowboard&&equipped.snowboard_bindings&&SundanceRentals.active(rental)"),'sold owned board must preserve rental board and attached bindings');
 again=reload();assert.ok(again("equipped.all_mountain_snowboard&&equipped.snowboard_bindings&&SundanceRentals.active(rental)"),'reload retains rental outfit and package');
 assert.equal(run('rentalReturn()'),true);assert.ok(run('equipped.board&&!equipped.all_mountain_snowboard'),'return restores spare owned board, not sold board');
 console.log('PASS independent owned sale while matching active rental remains worn until return');
-fresh();run("purchased.shop_skis=purchased.ski_boots=purchased.ski_poles=true;area='smoInterior';rentalRent('cruiser','ski');area='rentals'");
+fresh();run("purchased.shop_skis=purchased.ski_boots=purchased.ski_poles=true;area='rentals';rentalRent('cruiser','ski');area='rentals'");
 for(const id of ['shop_skis','ski_boots','ski_poles']){assert.equal(run("gearWorn('"+id+"')"),false);assert.equal(run("commitSell(ownedGear().find(x=>x.id==='"+id+"'))"),true);assert.ok(run("equipped['"+id+"']"),id)}
 assert.equal(run('missingGear().length'),0);assert.ok(run('SundanceRentals.active(rental)'));again=reload();assert.equal(again('missingGear().length'),0);assert.ok(again('SundanceRentals.active(rental)'));
 console.log('PASS separately owned skis/boots/poles can be sold without disabling matching rented riding gear');

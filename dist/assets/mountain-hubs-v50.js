@@ -2024,11 +2024,98 @@ const SUNDANCE_HUBS={
 }
 /* All coordinates remain at native game scale. Art is drawn at the designed sizes with
    interpolation disabled; loading is deferred until the host installs the scenes. */
+// Approved Jake’s native historical layout. Existing quest, camera and dialogue engine.
+const JAKES_LAYOUT={"width":448,"height":576,"trees":[[159,14],[179,13],[198,9],[214,9],[238,13],[252,16],[277,10],[292,10],[310,13],[330,15],[353,15],[388,17],[404,11],[423,13],[158,32],[180,29],[194,33],[236,36],[259,33],[310,33],[328,36],[352,34],[367,36],[392,35],[408,32],[156,55],[181,52],[236,53],[253,53],[278,51],[295,50],[315,47],[334,55],[349,49],[373,54],[385,55],[405,50],[429,49],[237,74],[308,68],[329,73],[346,69],[369,74],[388,72],[409,68],[428,70],[329,85],[353,87],[368,89],[385,90],[404,86],[311,111],[331,110],[348,111],[369,107],[386,104],[409,111],[429,110],[256,129],[289,127],[313,129],[334,126],[347,127],[372,124],[387,126],[409,127],[7,145],[27,144],[251,150],[294,143],[309,150],[328,147],[352,145],[369,143],[392,144],[408,143],[9,162],[24,163],[295,169],[315,167],[332,167],[353,166],[370,161],[388,163],[403,167],[273,188],[333,184],[354,181],[371,186],[384,187],[403,181],[424,180],[5,199],[27,206],[313,201],[334,207],[350,201],[366,203],[385,201],[405,200],[425,207],[12,221],[31,221],[352,226],[373,220],[392,222],[406,223],[429,224],[11,240],[24,240],[48,245],[365,238],[411,242],[31,261],[50,262],[67,258],[373,257],[392,262],[408,261],[6,283],[30,281],[48,279],[68,277],[86,277],[350,276],[6,294],[29,302],[49,301],[67,301],[85,299],[102,300],[7,314],[46,319],[62,320],[87,320],[107,313],[124,317],[4,339],[24,334],[45,335],[86,340],[102,337],[122,335],[164,339],[12,354],[28,353],[42,356],[63,353],[80,355],[102,358],[124,354],[143,357],[162,353],[176,351],[12,376],[24,378],[66,373],[104,374],[120,374],[141,375],[162,378],[181,372],[196,371],[11,397],[30,392],[45,390],[67,397],[85,397],[105,396],[119,393],[140,395],[163,395],[183,393],[196,390],[5,412],[26,414],[42,411],[68,416],[81,415],[99,411],[138,408],[160,416],[177,408],[197,409],[422,414],[11,433],[23,429],[44,430],[67,431],[86,429],[119,432],[144,429],[156,428],[5,454],[26,453],[44,450],[65,454],[80,446],[104,449],[122,450],[142,453],[11,468],[48,473],[104,472],[118,468],[142,465],[391,473],[408,470],[12,485],[25,487],[86,489],[101,491],[144,488],[158,492],[289,490],[5,503],[23,504],[46,503],[67,505],[87,506],[101,505],[144,511],[161,508],[291,504],[4,524],[48,528],[86,529],[106,525],[120,530],[145,527],[159,525],[289,526],[313,530],[118,542],[163,542],[181,541],[255,542],[291,541],[43,236],[62,236],[83,236],[104,236],[182,236],[381,236],[402,236],[423,236],[43,255],[62,255],[83,255],[104,255],[182,255],[381,255],[402,255],[423,255],[43,274],[62,274],[83,274],[104,274],[182,274],[381,274],[402,274],[423,274],[43,293],[62,293],[83,293],[104,293],[182,293],[381,293],[402,293],[423,293],[43,312],[62,312],[83,312],[104,312],[182,312],[381,312],[402,312],[423,312],[43,331],[62,331],[83,331],[104,331],[182,331],[381,331],[402,331],[423,331],[43,350],[62,350],[83,350],[104,350],[182,350],[381,350],[402,350],[423,350],[43,369],[62,369],[83,369],[104,369],[182,369],[381,369],[402,369],[423,369],[43,388],[62,388],[83,388],[104,388],[182,388],[381,388],[402,388],[423,388],[43,407],[62,407],[83,407],[104,407],[182,407],[381,407],[402,407],[423,407],[43,426],[62,426],[83,426],[104,426],[182,426],[381,426],[402,426],[423,426],[43,445],[62,445],[83,445],[104,445],[182,445],[381,445],[402,445],[423,445],[43,464],[62,464],[83,464],[104,464],[182,464],[381,464],[402,464],[423,464],[43,483],[62,483],[83,483],[104,483],[182,483],[381,483],[402,483],[423,483],[43,502],[62,502],[83,502],[104,502],[182,502],[381,502],[402,502],[423,502],[43,521],[62,521],[83,521],[104,521],[182,521],[381,521],[402,521],[423,521],[43,540],[62,540],[83,540],[104,540],[182,540],[381,540],[402,540],[423,540]],"cars":[{"id":"boneyard-east-1","x":224,"y":248,"w":32,"h":24,"cx":240,"cy":260,"angle":90},{"id":"boneyard-east-2","x":286,"y":248,"w":32,"h":24,"cx":302,"cy":260,"angle":90},{"id":"boneyard-east-3","x":224,"y":280,"w":32,"h":24,"cx":240,"cy":292,"angle":90},{"id":"boneyard-east-4","x":286,"y":280,"w":32,"h":24,"cx":302,"cy":292,"angle":90},{"id":"boneyard-west-1","x":33,"y":336,"w":24,"h":32,"cx":45,"cy":352,"angle":0},{"id":"boneyard-west-2","x":82,"y":336,"w":24,"h":32,"cx":94,"cy":352,"angle":0},{"id":"boneyard-west-3","x":33,"y":389,"w":24,"h":32,"cx":45,"cy":405,"angle":0},{"id":"boneyard-west-4","x":82,"y":389,"w":24,"h":32,"cx":94,"cy":405,"angle":0},{"id":"boneyard-south-1","x":220,"y":460,"w":32,"h":24,"cx":236,"cy":472,"angle":90},{"id":"boneyard-south-2","x":269,"y":460,"w":32,"h":24,"cx":285,"cy":472,"angle":90}]};
+{
+ const h=SUNDANCE_HUBS.jakesLower;
+ Object.assign(h,{w:448,h:576,road:false,paths:[],parking:[],spawn:{x:300,y:410},nativeLayout:true});
+ const a=(file,x,y,w,h,block,angle=0)=>({file,x,y,w,h,block,angle});
+ h.art=[
+  a('mountain-v50/jakes-crosswalk-dirty-snow.png',194,97,32,22,null),
+  a('mountain-v50/jakes-historic-base.png',127,145,68,61,[131,178,60,27]),
+  a('mountain-v50/midload.png',139,30,52,36,[151,42,28,17]),
+  a('mountain-v50/jakes-lower-base.png',189,138,68,31,[220,161,6,8]),
+  a('mountain-v50/jakes-lower-mid-load.png',188,8,68,31,[219,30,6,8]),
+  a('mountain-v50/map-board.png',289,139,58,44,[292,155,52,23]),
+  a('mountain-v50/bench.png',366,167,30,14,[367,174,28,7]),
+  a('booth.png',354,336,48,56,[358,356,40,34]),
+  a('tickets.png',309,354,48,20,[331,368,5,5]),
+  ...JAKES_LAYOUT.cars.map((c,i)=>a('car'+(i%4+1)+'.png',c.cx-12,c.cy-16,24,32,[c.x+3,c.y+6,c.w-6,c.h-7],c.angle))
+ ];
+ h.landmarks=[
+  {type:'mountainLift',name:'Board Jake’s Lift – base',x:161,y:215,lift:'jakes',reach:27,anchors:[[161,215],[199,200],[158,143]]},
+  {type:'jakesLiftie',name:'Jake’s lift operator',x:205,y:203,lift:'jakes',reach:19},
+  {type:'mountainLift',name:'Board Jake’s Lift – mid-load',x:165,y:71,lift:'jakes-mid',reach:23,anchors:[[165,70],[143,69],[165,35]]},
+  {type:'jakesMidLiftie',name:'Mid-load lift operator',x:194,y:71,lift:'jakes-mid',reach:17},
+  {type:'ticket',name:'Jake’s Tickets',x:378,y:399,reach:21},
+  {type:'board',name:'Trail Map',x:318,y:190,reach:20},
+  {type:'summitBench',name:'Bench',x:381,y:185},
+  {type:'mountainInfo',name:'Road crossing',x:210,y:108,lines:['Walk across the marked crossing.','Look both ways!']}
+ ];
+ h.exits=[];
+ h.arrivalLanes=[{route:'maverick',difficulty:'blue',side:'R',edgeTile:[28,28],x:300,y:410,aliases:['sunnyside']}];
+ h.arrivals={maverick:{x:300,y:410},sunnyside:{x:300,y:410}};
+}
+function drawJakesLayoutGround(s,h) {
+ // Real game palette and packed snow, native ground canvas, native tree sprite routine.
+ const road=[[468,108],[85,108],[77,113],[73,128],[73,165],[78,188],[94,207],[110,223],[134,242],[150,254],[150,580]];
+ const main=[[214,244],[336,244],[336,308],[214,308]],secondary=[[18,334],[115,334],[115,426],[18,426]],south=[[211,456],[308,456],[308,548],[211,548]];
+ const circle=[258,380], radius=54, drives=[[[105,380],[211,380]]],northConnector=[[242,308],[274,308],[274,336],[242,336]],southConnector=[[242,424],[274,424],[274,456],[242,456]];
+ const walks=[[[309,410],[378,399]],[[227,244],[227,210],[161,210]],[[227,210],[227,190],[273,202],[318,190],[381,185]],[[165,70],[210,86],[210,145],[161,210]],[[165,71],[194,71]],[[378,399],[438,444]],[[211,456],[308,456]]];
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const nearLine=(x,y,line)=>{let d=Infinity;for(let i=1;i<line.length;i++){const [a,b]=line[i-1],[c,e]=line[i],vx=c-a,vy=e-b,u=clamp(((x-a)*vx+(y-b)*vy)/(vx*vx+vy*vy||1),0,1);d=Math.min(d,Math.hypot(x-a-u*vx,y-b-u*vy))}return d};
+ const within=(x,y,poly)=>{let a=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,yi]=poly[i],[xj,yj]=poly[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)a=!a}return a};
+ const round=(x,y)=>Math.hypot(x-circle[0],y-circle[1]);
+ const avoid=(x,y)=>nearLine(x,y,road)<24||round(x,y)<radius+10||within(x,y,main)||within(x,y,secondary)||within(x,y,south)||within(x,y,northConnector)||within(x,y,southConnector)||drives.some(l=>nearLine(x,y,l)<15)||walks.some(l=>nearLine(x,y,l)<11)||h.art.some(a=>x>a.x-14&&x<a.x+a.w+14&&y>a.y-14&&y<a.y+a.h+18)||h.landmarks.some(e=>Math.hypot(x-e.x,y-e.y)<22);
+ snow(s,(x,y)=>nearLine(x+8,y+8,road)<27||(x>=s.w-16&&Math.abs(y-440)<24));
+ // Keep the irregular woodland clearings from the previously marked aerial,
+ // but make actual native grove collision footprints instead of baking actors.
+ // Do not clip any native tree canopy or trunk against the south lot or its connector.
+ const southTreeOverlap=(x,y)=>[[208,453,103,98],[239,421,38,38]].some(([a,b,w,h])=>x-2<a+w&&x+18>a&&y-8<b+h&&y+16>b);
+ const pts=JAKES_LAYOUT.trees.filter(([x,y],i)=>!southTreeOverlap(x,y)&&i%7!==0&&x>15&&y>15&&x<s.w-31&&y<s.h-30&&![-6,8,20].some(dx=>[-9,7,20].some(dy=>avoid(x+dx,y+dy))));
+ grove(s,pts);
+ const stroke=(line,w,color,curve=false)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...line[0]);if(curve){for(let i=1;i<line.length-1;i++){const [x,y]=line[i], [u,v]=line[i+1];ctx.quadraticCurveTo(x,y,(x+u)/2,(y+v)/2)}ctx.lineTo(...line.at(-1))}else for(let i=1;i<line.length;i++)ctx.lineTo(...line[i]);ctx.stroke();ctx.restore()};
+ const poly=(points,fill,edge)=>{ctx.save();ctx.beginPath();ctx.moveTo(...points[0]);for(let p of points.slice(1))ctx.lineTo(...p);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(edge){ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.stroke()}ctx.restore()};
+ // Curved road and two compact parking lots from the approved-in-principle mockup.
+ stroke(road,33,'#c4d0ce');stroke(road,29,'#edf5fc');stroke(road,22,'#aaa79e');
+ for(const d of drives){stroke(d,27,'#c4d0ce');stroke(d,23,'#b1bebd')}
+ poly(main,'#b1bebd','#c4d0ce');poly(secondary,'#b1bebd','#c4d0ce');poly(south,'#b1bebd','#c4d0ce');poly(northConnector,'#b1bebd','#c4d0ce');poly(southConnector,'#b1bebd','#c4d0ce');
+ // A truly circular turnaround, width unchanged; paint the road underneath.
+ ctx.save();ctx.fillStyle='#b1bebd';ctx.strokeStyle='#c4d0ce';ctx.lineWidth=3;ctx.beginPath();ctx.arc(...circle,radius,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
+ // Old-game centerline tones and parking stripes, clipped to their lot surfaces.
+ let dist=0,next=9;for(let i=1;i<road.length;i++){const [x,y]=road[i-1],[xx,yy]=road[i],dx=xx-x,dy=yy-y,dd=Math.hypot(dx,dy);while(next<=dist+dd){let t=(next-dist)/dd,px=x+t*dx,py=y+t*dy;if(round(px,py)>radius+6){ctx.fillStyle='#e9dfc5';ctx.fillRect(Math.round(px),Math.round(py),2,2)}next+=15}dist+=dd}
+ function marks(p,start,dir,norm,offs,num,space,depth){ctx.save();ctx.beginPath();ctx.moveTo(...p[0]);for(const q of p.slice(1))ctx.lineTo(...q);ctx.closePath();ctx.clip();for(const o of offs)for(let i=0;i<num;i++){const x=start[0]+i*space*dir[0]+o*norm[0],y=start[1]+i*space*dir[1]+o*norm[1];if(round(x,y)>radius+4)stroke([[x-norm[0]*depth/2,y-norm[1]*depth/2],[x+norm[0]*depth/2,y+norm[1]*depth/2]],1,'#e7e8d6')}ctx.restore()}
+ marks(main,[240,244],[0,1],[1,0],[0,62],3,32,43);
+ marks(secondary,[18,352],[1,0],[0,1],[0,53],4,27,31);
+ marks(south,[236,456],[0,1],[1,0],[0,49],3,32,40);
+ // Original game packed snow / footprint grain; no foreign navigation overlay.
+ // Open, walkable snow corridors only. No blue trail or footprints over road or parking.
+ // The original approved muddy-crosswalk PNG is drawn by the native art renderer.
+ // Protect real roads from pedestrian movement. The north/south skier crossing and
+ // the east/west lot entrance are intentionally open; no walkable blue path cuts roads.
+ const crossing=(x,y)=>(x>=194&&x<226&&y>=91&&y<=125)||(y>=362&&y<=399&&x>=133&&x<=167);
+ for(let y=95;y<h.h;y+=3){
+  let left=null;
+  for(let x=0;x<=h.w;x++){
+   const solid=x<h.w&&nearLine(x+.5,y+1.5,road)<11.5&&!crossing(x+.5,y+1.5);
+   if(solid&&left===null)left=x;
+   if(!solid&&left!==null){block(s,left,y,x-left,3);left=null;}
+  }
+ }
+ // Genuine cables and signage, always grounded in snow, no baked lifties or shuttle.
+ ctx.strokeStyle='#476d66';ctx.lineWidth=1;
+ for(const x of [154,176]){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,171);ctx.stroke()}
+ // Parking lot labels deliberately removed per review.
+ for(const a of h.art)if(a.block)block(s,...a.block);
+ for(const e of h.landmarks){add(s,e.x,e.y,e.type,e.name);Object.assign(s.entities.at(-1),e)}
+}
+
 const mountainHubImages = new Map();
 // Summit operators stand beside the unload station: no uphill boarding prompt.
 for(const [id,x,y] of [['jakesUpper',130,60],['flatheadUpper',221,60]])SUNDANCE_HUBS[id].landmarks.push({type:'summitLiftie',name:'Summit liftie',x,y,reach:16});
 function installMountainHubs(){
  for (const [id,h] of Object.entries(SUNDANCE_HUBS)){
+  if(id==='jakesLower'&&h.nativeLayout){scene(id,h.w,h.h,s=>drawJakesLayoutGround(s,h));if(typeof Image!=='undefined')for(const a of h.art){if(mountainHubImages.has(a.file))continue;const im=new Image();im.src='assets/world/'+a.file;mountainHubImages.set(a.file,im)}continue;}
   // The source artwork uses one-based 16px tiles; inclusive path rectangles.
   const rects=h.paths.map(([x1,y1,x2,y2])=>[(x1-1)*16,(y1-1)*16,(x2-x1+1)*16,(y2-y1+1)*16]);
   scene(id,h.w,h.h,s=>{
@@ -2104,6 +2191,32 @@ function installMountainHubs(){
   }
  }
 }
+function drawJakeLayoutMidload(a){
+ const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(a.x+x,a.y+y,w,h)};
+ // Raised loading apron, two supports, cable crossbeam/sheave wheels.
+ r(5,19,42,12,'#566771');r(4,16,44,10,'#bdc8cc');r(5,15,42,8,'#e4edf0');
+ r(8,23,36,3,'#879ca3');r(8,27,36,3,'#687b81');
+ r(8,24,2,7,'#394850');r(42,24,2,7,'#394850');
+ r(7,7,4,17,'#35454b');r(9,8,2,15,'#8f9fa4');r(41,7,4,17,'#35454b');r(42,8,2,15,'#8f9fa4');
+ r(7,5,38,5,'#37454d');r(8,6,36,2,'#9aabb0');
+ for(const xx of [15,37]){r(xx-3,3,7,8,'#33434c');r(xx-2,4,5,6,'#819096');r(xx,5,2,4,'#414e55')}
+ r(10,16,2,6,'#54636a');r(40,16,2,6,'#54636a');r(9,15,5,2,'#54636a');r(38,15,5,2,'#54636a');
+ for(let x=13;x<=38;x+=4)r(x,23,2,1,'#d2ae65');
+}
+function drawJakeLayoutChairs(){
+ const fill=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
+ // Two separate lines, four evenly spaced original-style double chairs.
+ // Uphill chairs show the rear backrest; downhill chairs show the seat and bar.
+ function chair(cx,cy,up){
+  fill(cx-1,cy-8,2,6,'#3a4650');fill(cx,cy-7,1,5,'#9aabb6');
+  fill(cx-7,cy-3,15,8,'#26333c');fill(cx-6,cy-2,13,5,'#56636d');
+  fill(cx-5,cy-2,11,2,up?'#6f8187':'#afbdc4');
+  if(up){fill(cx-6,cy+1,13,3,'#37434d');fill(cx-5,cy+1,11,1,'#91a2aa');fill(cx-6,cy+5,2,1,'#26333c');fill(cx+5,cy+5,2,1,'#26333c')}
+  else{fill(cx-5,cy,11,2,'#73848c');fill(cx-5,cy+2,11,1,'#252f36');fill(cx-6,cy+5,13,1,'#98a6ae')}
+ }
+ const t=performance.now()/135;for(let i=0;i<5;i++){const y=((i*39-t)%195+195)%195;if(y>9&&y<160)chair(154,y,true);const z=(i*39+t+18)%195;if(z>9&&z<160)chair(176,z,false)}
+}
+
 function drawMountainHub(id){
  const h=SUNDANCE_HUBS[id];if(!h)return;
  ctx.imageSmoothingEnabled=false;
@@ -2112,10 +2225,14 @@ function drawMountainHub(id){
   const im=mountainHubImages.get(a.file);
   if(im&&im.complete&&im.naturalWidth){
    const kind=({'mountain-v50/jakes-lower-base.png':'base','mountain-v50/jakes-lower-mid-load.png':'mid','mountain-v50/jakes-upper-station.png':'upper'})[a.file];
-   if(kind&&typeof SundanceLiftRide!=='undefined'&&SundanceLiftRide.drawJakeSign)SundanceLiftRide.drawJakeSign(ctx,im,a.x,a.y,a.w,a.h,kind);
+   if(id==='jakesLower'&&h.nativeLayout&&a.file==='mountain-v50/midload.png')drawJakeLayoutMidload(a);
+   else if(id==='jakesLower'&&h.nativeLayout&&a.file==='mountain-v50/jakes-historic-base.png'){ctx.drawImage(im,0,23,68,38,a.x,a.y+23,a.w,a.h-23)}
+   else if(kind&&typeof SundanceLiftRide!=='undefined'&&SundanceLiftRide.drawJakeSign)SundanceLiftRide.drawJakeSign(ctx,im,a.x,a.y,a.w,a.h,kind);
+   else if(a.angle){ctx.save();ctx.translate(a.x+a.w/2,a.y+a.h/2);ctx.rotate(a.angle*Math.PI/180);ctx.drawImage(im,-a.w/2,-a.h/2,a.w,a.h);ctx.restore()}
    else ctx.drawImage(im,a.x,a.y,a.w,a.h);
   }
  }
+ if(id==='jakesLower'&&h.nativeLayout)drawJakeLayoutChairs();
 }
 
 // Flathead Upper shows no lift terminal.
