@@ -35,6 +35,13 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
   select('Catch up');assert.equal(r('screen'),'dialog');assert.match(r("dialogue.join(' ')"),new RegExp(id,'i'));assert.equal(snap(),prior);
   r('back()');choice();assert.ok(labels().includes('Catch up'));r('back()');choice();assert.ok(labels().includes('Talk'));r('back()');assert.equal(r('screen'),'world')
  }
+ // A fresh Kelly conversation must not require staff check-in at the ticket booth.
+ r("close();staffSent=false;reportDone=false;hasPass=false;lessonDone=false;loanerReminded=true");const kellyCoins=r('coins');talk('schoolApproach','kelly','Kelly');choice();assert.ok(r('reportDone&&lessonKnown&&foundItems.kellyDirectCheckIn'));assert.equal(r('coins'),kellyCoins);
+ assert.ok(labels().some(x=>/ready|lesson/i.test(x)),host+' Kelly check-in choices '+labels());r('back()');
+ talk('schoolApproach','npc','Kelly');choice();assert.equal(r('coins'),kellyCoins);r('back()');
+ talk('ticketApproach','ticket','Ticket clerk');choice();assert.ok(!labels().some(x=>/staff member|I’m staff/i.test(x)),host+' staff offer returned after direct check-in');r('back()');r('staffPickup()');choice();assert.equal(r('staffSent'),false);r('back()');
+ // A save that did check in at the ticket booth still receives its existing once-only reward.
+ r("close();staffSent=true;reportDone=false;delete foundItems.kellyDirectCheckIn;lessonKnown=false");talk('schoolApproach','kelly','Kelly');choice();assert.equal(r('coins'),kellyCoins+r('SUNDANCE_ECONOMY.checkIn'));r('back()');talk('schoolApproach','kelly','Kelly');choice();assert.equal(r('coins'),kellyCoins+r('SUNDANCE_ECONOMY.checkIn'));r('back()');
  // The children keep their actual earned topic menus; no generic Chat prompt, no adult Targhee or Polaroid advertisement.
  r("ollieWormStage=4;foundItems.ollieShadowStage=4;rjState=2;rjDeparted=true;kenzieQuest.stage=1;kenzieQuest.offered=true");
  for(const [id,type,topic] of [['ollie','ollie-kid','Talk about skiing'],['rj','rj-mom','Talk about the rescue']]){

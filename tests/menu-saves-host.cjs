@@ -18,9 +18,9 @@ r("gotReady=true;saveFlag('sundance-v10-ready');coins=21;equipped.jacket=true;eq
 assert.deepEqual(JSON.parse(r("JSON.stringify(mainItems)")),['Bag','Quest Log','Trick Log','Notices','Stats','Map','Save Game','Load Game','Options','Return to Title','Replay Minigames']);
 function choose(label){if(r('screen')==='title'&&r('titleSplash'))r('select()');const i=r(`(screen==='menu'?mainItems:screen==='title'?titleItems():screen==='options'?optionItems():responses.map(q=>q.label)).indexOf(${JSON.stringify(label)})`);assert.ok(i>=0,label+' missing');r('cursor='+i+';select()')}
 
-r('openMenu()');r('openMenu()');choose('Save Game');assert.equal(r('namedSaveName'),'Save 1');r('select()');assert.equal(r('namedSlots()[0].name'),'Save 1');
-r('coins=30;openNamedSaves();select()');assert.equal(r('namedSlots()[0].name'),'Save 2');
-r('coins=99;cursor=2;select()');choose('Overwrite');choose('Keep old save');assert.equal(r("namedSlots().find(x=>x.name==='Save 1').coins"),21);
+r('openMenu()');r('openMenu()');choose('Save Game');assert.equal(r('namedSaveName'),'Save 1');r('select();select()');assert.equal(r('namedSlots()[0].name'),'Save 1');
+r('coins=30;openNamedSaves();select();select()');assert.equal(r('namedSlots()[0].name'),'Save 2');
+r('coins=99;cursor=2;select()');choose('Overwrite this save');choose('Cancel');assert.equal(r("namedSlots().find(x=>x.name==='Save 1').coins"),21);
 r('cursor=1;select()');choose('Delete save');choose('Cancel');assert.equal(r('namedSlots().length'),2);
 r('cursor=1;select()');choose('Delete save');choose('Delete');assert.equal(r('namedSlots().length'),1);
 r('close();coins=55');assert.equal(r('writeAutosave()'),true);const old=cache.get('sundance-autosave-v1'),manual=cache.get('sundance-named-saves-v1');

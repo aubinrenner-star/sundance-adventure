@@ -25,9 +25,9 @@ const wait=ms=>new Promise(f=>setTimeout(f,ms));
  const at=await run('[player.x,player.y]');await run("setHeld('hold','d')");await wait(300);await run("release('hold')");assert.deepEqual(await run('[player.x,player.y]'),at,'menu pauses walking');
  await run('cursor=0');
  // Save with D-pad only, two slots, overwrite cancel, delete cancel and confirm
- await choose('Save Game');assert.equal(await run('namedSaveName'),'Save 1');await press('a');assert.deepEqual(await slots(),['Save 1']);
- await run("coins=30;openNamedSaves()");await wait(200);await press('a');assert.deepEqual(await slots(),['Save 2','Save 1']);await shot('04-save');
- await run("coins=99");await press('d');await press('d');await press('a');await choose('Overwrite');assert.equal(await run('screen'),'choice');await choose('Keep old save');
+ await choose('Save Game');assert.equal(await run('namedSaveName'),'Save 1');await press('a');assert.equal(await run('screen'),'renameSave');await press('a');assert.deepEqual(await slots(),['Save 1']);
+ await run("coins=30;openNamedSaves()");await wait(200);await press('a');await press('a');assert.deepEqual(await slots(),['Save 2','Save 1']);await shot('04-save');
+ await run("coins=99");await press('d');await press('d');await press('a');await choose('Overwrite this save');assert.equal(await run('screen'),'choice');await choose('Cancel');
  assert.equal(await run("namedSlots().find(x=>x.name==='Save 1').coins"),21);
  await run('cursor=1');await press('a');await choose('Delete save');await choose('Cancel');assert.equal((await slots()).length,2);
  await run('cursor=1');await press('a');await choose('Delete save');await choose('Delete');assert.deepEqual(await slots(),['Save 1']);
@@ -47,7 +47,7 @@ const wait=ms=>new Promise(f=>setTimeout(f,ms));
  await load();assert.equal(await run('screen'),'title');if(await run('titleSplash'))await press('a');await choose('Load Game');assert.equal(await run('screen'),'loadSlots');await reloaded(()=>page.locator('[data-title-slot]').filter({hasText:'Last game'}).tap());assert.equal(await run('coins'),21);
  // Dialogue uses original B behavior, instant text, and A advances.
  await run("say(['A long line so the reveal can be seen on screen.'],[],false,()=>{window.done=1;close()});render()");
- await press('a');assert.equal(await run('window.done'),1);
+ while(await run('dialogueMore()')){await press('a');assert.equal(await run('window.done'),undefined,'intermediate dialogue pages must not run completion')}await press('a');assert.equal(await run('window.done'),1);
  // options changes keep saves
  await press('m');await choose('Options');assert.deepEqual(await run('gameOptions'),{textSpeed:'instant',leftHanded:false,autosave:true});assert.deepEqual(await slots(),['Save 1']);
  await choose('How to play');await shot('08-help');await press('b');
