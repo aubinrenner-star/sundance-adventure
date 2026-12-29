@@ -43,8 +43,74 @@ function moonLayers(view,eq){
  }
  return out
 }
-function needed(actor,move,view,eq){if(move===moonId&&actor==='aubin')return ['moon/aubin-goofy-peek.png','moon/aubin-goofy-full.png'];if(move===moonId)return [...new Set([...moonLayers(view,eq).map(v=>v.path),...['peek','full'].flatMap(f=>['moon/blake-'+view+'-'+f+'-skin.png','moon/blake-'+view+'-'+f+'-fold.png'])])];if(actor==='blake'&&move==='quadcork1800grab')return layerPaths(view==='rear'?'rear':'three-quarter',eq);if(actor==='blake'&&move==='laidoutwildcat')return [actorPath(actor,move,view),...wildPaths(eq,view).map(o=>o.path)];return [actorPath(actor,move,view)]}
-function drawFrame(ctx,actor,move,progress,x,y,w,eq,view='rear'){if(move===moonId)return drawMoon(ctx,actor,progress,x,y,w,eq,view);const paths=needed(actor,move,view,eq),imgs=paths.map(get);if(!imgs.every(ready))return false;const size=move==='quadcork1800grab'?96:112,n=move==='quadcork1800grab'?48:32,i=Math.max(0,Math.min(n-1,Math.round(progress*(n-1)))),sx=i%8*size,sy=Math.floor(i/8)*size;const pivot=move==='quadcork1800grab'?[48,47]:[56,55];const key=[actor,move,view,i,...paths,JSON.stringify(eq||{}),root.SundanceRentals?.lookKey?.()||''].join('|');let c=frames.get(key);if(c){ctx.drawImage(c,Math.round(x-w*pivot[0]/size),Math.round(y-w*pivot[1]/size),w,w);return true}c=canvas();c.width=c.height=size;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+// A distinct player-only sequence. The picker and learned list are checked at the
+// actual gameplay call sites; tutorials and unassigned/locked previews use the legacy art.
+function moonEquipped(learned,slots){
+ const has=a=>Array.isArray(a)&&a.some(v=>(typeof v==='string'?v:v?.id)===moonId);
+ return has(learned)&&has(slots);
+}
+function specialMoonOutfit(eq){return !!(eq?.['gift-panties']&&options.pants.some(id=>eq[id]))}
+function moonRedrawPaths(view){return [0,1,2,3].map(i=>'moon/redraw/'+(view==='rear'?'rear':'profile')+'-'+i+'.png')}
+function moonUnderwearOnly(eq){return !!(root.SundanceBare?.underwear(eq)&&!options.pants.some(id=>eq[id]))}
+function moonUnderwearPath(eq,view){return 'moon/redraw/'+(view==='rear'?'rear':'profile')+'-'+(eq['gift-panties']?'panties':'boxers')+'-only.png'}
+
+function moonRedrawFrame(t){return t<.23?0:t<.40?1:t<=.63?2:t<.80?1:3}
+function moonPalette(im){
+ if(!ready(im)&&!im?.getContext)return null;const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,c=canvas();c.width=w;c.height=h;const q=c.getContext('2d');q.drawImage(im,0,0);const d=q.getImageData(0,0,w,h).data,colors=[];
+ for(let i=0;i<d.length;i+=4)if(d[i+3]>180&&Math.max(d[i],d[i+1],d[i+2])>48)colors.push([d[i],d[i+1],d[i+2]]);
+ if(!colors.length)return null;const lum=a=>.3*a[0]+.59*a[1]+.11*a[2];colors.sort((a,b)=>lum(a)-lum(b));return [.14,.38,.65,.88].map(t=>colors[Math.min(colors.length-1,Math.floor(t*colors.length))]);
+}
+function moonBounds(im,topOnly=false){
+ const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,c=canvas();c.width=w;c.height=h;const q=c.getContext('2d');q.drawImage(im,0,0);const d=q.getImageData(0,0,w,h).data;let x0=w,x1=-1,y0=h,y1=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>150){if(topOnly&&y>h*.38)continue;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ return x1<0?null:{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};
+}
+function moonRedrawComposite(im,eq,view,n){
+ const w=im.naturalWidth,h=im.naturalHeight,c=canvas();c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0);
+ const b=moonBounds(im);if(!b)return c;
+ const rows=moonLayers(view,eq),palettes={},skin=root.SundanceBare?.SKIN||[[206,151,107],[226,169,119],[236,188,139]],clothes={jacket:options.jacket.find(id=>eq[id]),pants:options.pants.find(id=>eq[id]),gloves:options.gloves.find(id=>eq[id]),boots:options.boots.find(id=>eq[id]),board:options.board.find(id=>eq[id]),bindings:options.bindings.find(id=>eq[id])};if(eq.jib_saw){clothes.board='jib_saw';clothes.bindings='snowboard_bindings'}
+ for(const l of rows){
+  const slot=l.slot||(l.path.includes('jib_saw')?'board':null);if(!slot||!Object.hasOwn(clothes,slot)||slot==='pants'&&!clothes.pants)continue;
+  if(!clothes[slot]&&['jacket','gloves','boots'].includes(slot)){palettes[slot]=[skin[0],skin[1],skin[1],skin[2]];continue}
+  if(clothes[slot]===defs[slot]&&!l.look)continue; // preserve exact approved default pixels
+  const source=get(l.path),shown=l.look&&root.SundanceRentals?.DESIGNS?.[l.look]?root.SundanceRentals.recolor(l.look,source):source;palettes[slot]=moonPalette(shown);
+ }
+ const image=g.getImageData(0,0,w,h),p=image.data;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(p[i+3]<128)continue;const r=p[i],gg=p[i+1],bb=p[i+2],hi=Math.max(r,gg,bb),lo=Math.min(r,gg,bb),t=(y-b.y)/b.h,u=(x-b.x)/b.w;if(hi<36)continue;let slot=null;
+  const isSkin=r>gg+15&&gg>bb+10&&r>160&&gg>95,berry=r>gg*1.7&&bb>gg*1.3&&bb>r*.37;
+  const red=r>gg*1.5&&r>bb*1.55&&r>68;
+  if(t>.80&&gg>r*1.25&&bb>r*1.22)slot='board';
+  else if(t>.76&&!isSkin&&!red)slot='boots';
+  else if(t>.45&&t<.88&&red&&!berry&&!isSkin)slot='pants';
+  else if(t>.44&&t<.68&&!isSkin&&!red&&(u<.27||u>.73||n===1&&t>.48&&(u<.45||u>.55))&&hi<125)slot='gloves';
+  else if(t>.20&&t<.57&&!isSkin&&!red&&(t<.51||!berry))slot='jacket';
+  if(!slot||!palettes[slot])continue;
+  const lum=.3*r+.59*gg+.11*bb,tone=lum<60?0:lum<105?1:lum<155?2:3,col=palettes[slot][tone]||palettes[slot][2];if(col){p[i]=col[0];p[i+1]=col[1];p[i+2]=col[2]}
+ }
+ g.putImageData(image,0,0);
+ // Keep the actual equipped headgear rather than baking the no-helmet preview
+ // into every outfit. Map original registered head region onto the new head.
+ const bodyRow=rows.find(v=>v.path.endsWith('default-body.png')||v.path.endsWith('profile-base.png'));
+ if(bodyRow){
+  const source=get(bodyRow.path),old=moonBounds(source,true);
+  let x0=w,y0=h,x1=-1,y1=-1;for(let y=b.y;y<Math.min(h,b.y+Math.round(b.h*.23));y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(p[i+3]>150){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}}
+  if(old&&x1>=0){const nw=x1-x0+1,nh=y1-y0+1,sx=nw/old.w,sy=nh/old.h;
+   for(const l of rows.filter(v=>v.slot==='helmet'||v.slot==='goggles')){
+    const source=get(l.path),shown=l.look&&root.SundanceRentals?.DESIGNS?.[l.look]?root.SundanceRentals.recolor(l.look,source):source,bb=moonBounds(shown);if(!bb)continue;
+    g.drawImage(shown,bb.x,bb.y,bb.w,bb.h,Math.round(x0+(bb.x-old.x)*sx),Math.round(y0+(bb.y-old.y)*sy),Math.max(1,Math.round(bb.w*sx)),Math.max(1,Math.round(bb.h*sy)));
+   }
+  }
+ }
+ return c
+}
+function drawMoonRedraw(ctx,t,x,y,w,eq,view){
+ const only=moonUnderwearOnly(eq),n=only?4:moonRedrawFrame(t),path=only?moonUnderwearPath(eq,view):moonRedrawPaths(view)[n],im=get(path);if(!ready(im))return false;
+ const layers=moonLayers(view,eq);if(!layers.map(l=>get(l.path)).every(ready))return false;
+ const key=['moon-approved-redraw',view,n,JSON.stringify(eq),root.SundanceRentals?.lookKey?.()||''].join('|');let c=frames.get(key);if(!c){c=moonRedrawComposite(im,eq,view,n);if(frames.size>=192)frames.clear();frames.set(key,c)}
+ ctx.imageSmoothingEnabled=false;if(view==='rear'){const width=w*.9,scale=width/112;ctx.drawImage(c,Math.round(x-width/2),Math.round(y+w*.35-110*scale),Math.round(width),Math.round(120*scale))}else ctx.drawImage(c,Math.round(x-w/2),Math.round(y-w*.5),w,w);return true
+}
+function needed(actor,move,view,eq){if(move===moonId&&actor==='aubin')return ['moon/aubin-goofy-peek.png','moon/aubin-goofy-full.png'];if(move===moonId)return [...new Set([...moonLayers(view,eq).map(v=>v.path),...(specialMoonOutfit(eq)?moonRedrawPaths(view):moonUnderwearOnly(eq)?[moonUnderwearPath(eq,view)]:[]),...['peek','full'].flatMap(f=>['moon/blake-'+view+'-'+f+'-skin.png','moon/blake-'+view+'-'+f+'-fold.png'])])];if(actor==='blake'&&move==='quadcork1800grab')return layerPaths(view==='rear'?'rear':'three-quarter',eq);if(actor==='blake'&&move==='laidoutwildcat')return [actorPath(actor,move,view),...wildPaths(eq,view).map(o=>o.path)];return [actorPath(actor,move,view)]}
+function drawFrame(ctx,actor,move,progress,x,y,w,eq,view='rear',equippedMoon=false){if(move===moonId)return drawMoon(ctx,actor,progress,x,y,w,eq,view,equippedMoon);const paths=needed(actor,move,view,eq),imgs=paths.map(get);if(!imgs.every(ready))return false;const size=move==='quadcork1800grab'?96:112,n=move==='quadcork1800grab'?48:32,i=Math.max(0,Math.min(n-1,Math.round(progress*(n-1)))),sx=i%8*size,sy=Math.floor(i/8)*size;const pivot=move==='quadcork1800grab'?[48,47]:[56,55];const key=[actor,move,view,i,...paths,JSON.stringify(eq||{}),root.SundanceRentals?.lookKey?.()||''].join('|');let c=frames.get(key);if(c){ctx.drawImage(c,Math.round(x-w*pivot[0]/size),Math.round(y-w*pivot[1]/size),w,w);return true}c=canvas();c.width=c.height=size;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
  if(actor==='blake'&&move==='laidoutwildcat'){g.drawImage(imgs[0],sx,sy,size,size,0,0,size,size);for(const patch of wildPaths(eq,view)){g.globalCompositeOperation=patch.clear?'destination-out':'source-over';const im=get(patch.path);g.drawImage(patch.clear?im:tint(im,patch.id,eq),sx,sy,size,size,0,0,size,size)}g.globalCompositeOperation='source-over';}
  else for(let j=0;j<imgs.length;j++){const id=paths[j].split('/').at(-1).replace('.png','');g.drawImage(actor==='blake'?tint(imgs[j],id,eq):imgs[j],sx,sy,size,size,0,0,size,size);}
  if(frames.size>=192)frames.clear();frames.set(key,c);ctx.drawImage(c,Math.round(x-w*pivot[0]/size),Math.round(y-w*pivot[1]/size),w,w);return true}
@@ -73,7 +139,8 @@ function moonUnderwear(g,mask,eq){
  }
  q.putImageData(d,0,0);g.drawImage(c,0,0)
 }
-function drawMoon(ctx,actor,t,x,y,w,eq,view){
+function drawMoon(ctx,actor,t,x,y,w,eq,view,equippedMoon=false){
+ if(actor==='blake'&&equippedMoon===true&&(specialMoonOutfit(eq)||moonUnderwearOnly(eq))&&drawMoonRedraw(ctx,t,x,y,w,eq,view))return true;
  const phase=t>=.40&&t<=.60?'full':t>=.29&&t<=.71?'peek':'covered';
  if(actor==='aubin'){const im=phase==='covered'?neutral:get('moon/aubin-goofy-'+phase+'.png');if(!ready(im))return false;const width=w*.9,scale=width/112;ctx.imageSmoothingEnabled=false;ctx.drawImage(im,Math.round(x-width/2),Math.round(y+w*.35-110*scale),Math.round(width),Math.round(120*scale));return true}
  const rear=view==='rear',paths=needed(actor,moonId,view,eq);if(!paths.map(get).every(ready))return false;
@@ -105,7 +172,7 @@ function drawMoon(ctx,actor,t,x,y,w,eq,view){
 }
 function preload(eq){const paths=['aubin','blake'].flatMap(a=>moveIds.flatMap(m=>needed(a,m,'rear',eq)));return ready(neutral)&&paths.map(get).every(ready)}
 function preloadBlake(eq,view='rear'){return moveIds.flatMap(m=>needed('blake',m,view,eq)).map(get).every(ready)}
-function drawAir(ctx,move,progress,x,y,w,eq,view='rear'){if(move===moonId)return drawMoon(ctx,'blake',progress,x,y,w,eq,view);const quad=move==='quadcork1800grab',from=quad?.04:.08,to=quad?.94:.88;if(!moveIds.includes(move)||progress<=from||progress>=to)return false;return drawFrame(ctx,'blake',move,(progress-from)/(to-from),x,y,w,eq,view)}
+function drawAir(ctx,move,progress,x,y,w,eq,view='rear',equippedMoon=false){if(move===moonId)return drawMoon(ctx,'blake',progress,x,y,w,eq,view,equippedMoon);const quad=move==='quadcork1800grab',from=quad?.04:.08,to=quad?.94:.88;if(!moveIds.includes(move)||progress<=from||progress>=to)return false;return drawFrame(ctx,'blake',move,(progress-from)/(to-from),x,y,w,eq,view)}
 function preview(actor,move,eq,view='rear'){const c=canvas();c.width=c.height=112;const g=c.getContext('2d');g.imageSmoothingEnabled=false;drawFrame(g,actor,move,move===moonId?.5:.35,56,56,112,eq,view);return c.toDataURL('image/png')}
-root.BabyTrickArt={moveIds,drawFrame,drawAir,drawNeutral,preload,preloadBlake,preview,needed,options};
+root.BabyTrickArt={moveIds,moonEquipped,drawFrame,drawAir,drawNeutral,preload,preloadBlake,preview,needed,options};
 })(typeof window!=='undefined'?window:globalThis);

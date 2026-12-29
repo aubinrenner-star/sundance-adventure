@@ -935,7 +935,7 @@ function drawRider(pose,x,y){
  if(sport==='ski'){if(isSkiMove(pose)&&SundanceSkiTricks.draw(g,pose,skierCanvas(),x,y,32,pose==='ski360'?Math.min(1,Math.max(0,(performance.now()-jump.at)/600)):skiProgress(),{eq}))return;const motion=pose==='wipeout'||pose==='brake'?'brake':pose==='turn-left'||pose==='turn-right'?pose:'glide';SundanceSprites.blake(g,'ski-'+motion,eq,x,y,32);return}
  if(isSkiMove(pose))pose='ollie';
  if(pose==='cattrackflap'&&globalThis.SundanceCatTrackFlap?.draw?.(g,Math.abs(run?.vx||0)>35?'profile':Math.abs(run?.vx||0)>8?'three-quarter':'front',x,y,.5,SundanceCatTrackFlap.elapsed(run.flapUntil,run.elapsed),eq,'blake',run.vx< -8))return;
- if(mode==='perform'&&LEGENDARY.includes(pose)){const p=Math.min(1,landingProgress()/landingBounds()[0]);if(globalThis.BabyTrickArt?.drawAir(g,pose,p,x,y-14,48,eq,'profile'))return;pose='ollie'}
+ if(mode==='perform'&&LEGENDARY.includes(pose)){const p=Math.min(1,landingProgress()/landingBounds()[0]);if(globalThis.BabyTrickArt?.drawAir(g,pose,p,x,y-14,48,eq,'profile',BabyTrickArt.moonEquipped?.(state.learned,state.slots)))return;pose='ollie'}
  const im=pose==='tripod'?dressedTripod():dressedSpin(pose)||dressedAction(pose);
  if(pose==='front180'&&mode==='perform'&&globalThis.SundanceFrontside180?.draw?.(g,{view:'profile',equipment:eq,x,y,w:40,progress:Math.min(1,landingProgress()/landingBounds()[0])}))return;
  if(isSpin(pose)&&mode==='perform'&&typeof SundanceTrickMotion!=='undefined'&&SundanceTrickMotion.draw(g,im,x,y,40,pose,Math.min(1,landingProgress()/landingBounds()[0])))return;
