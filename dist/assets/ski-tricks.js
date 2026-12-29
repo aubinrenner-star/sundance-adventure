@@ -10,7 +10,8 @@ const LIST=Object.freeze([
 const dir='assets/characters/ski-clinic/';
 const PARK_POSES=['rear-ski-glide','rear-ski-spread-eagle','rear-ski-mute-grab','rear-ski360-right','rear-ski360-front','rear-ski360-left'];
 const PARK_CASUAL=['gift-cap','gift-beanie','gift-sunglasses','gift-knit-gloves','gift-long-sleeve','gift-tee-teal','gift-tee-pine'];
-const ART=Object.freeze({...Object.fromEntries(PARK_POSES.flatMap(p=>PARK_CASUAL.map(id=>['apparel-'+p+'-'+id,dir+'apparel-'+p+'-'+id+'.png']))),jerry:dir+'jerry-standing.png',jerrySki:dir+'jerry-ski.png',atlas:dir+'ski-trick-atlas.png',jerryAtlas:dir+'jerry-trick-atlas.png',headGear:dir+'park-head-gear.png',...Object.fromEntries(['rear-ski-glide','rear-ski-spread-eagle','rear-ski-mute-grab','rear-ski360-right','rear-ski360-front','rear-ski360-left'].map(n=>[n,dir+n+'.png']))});
+const PARK_BARE=['shirtless','boxers','panties','white','shirtless-boxers','shirtless-panties','shirtless-white'];
+const ART=Object.freeze({...Object.fromEntries(PARK_POSES.flatMap(p=>PARK_BARE.map(id=>['bare-'+p+'-'+id,dir+'bare-'+p+'-'+id+'.png']))),...Object.fromEntries(PARK_POSES.flatMap(p=>PARK_CASUAL.map(id=>['apparel-'+p+'-'+id,dir+'apparel-'+p+'-'+id+'.png']))),jerry:dir+'jerry-standing.png',jerrySki:dir+'jerry-ski.png',atlas:dir+'ski-trick-atlas.png',jerryAtlas:dir+'jerry-trick-atlas.png',headGear:dir+'park-head-gear.png',...Object.fromEntries(['rear-ski-glide','rear-ski-spread-eagle','rear-ski-mute-grab','rear-ski360-right','rear-ski360-front','rear-ski360-left'].map(n=>[n,dir+n+'.png']))});
 const ATLAS={"jerry":{"front-spread":[0,0,80,72],"front-mute":[80,0,80,72],"rear-neutral":[160,0,80,72],"right":[240,0,80,72],"front-neutral":[320,0,80,72],"left":[400,0,80,72],"rear-crouch":[480,0,80,72],"rear-spread":[560,0,80,72],"rear-mute":[640,0,80,72]},"blake":{"front-spread":[0,72,80,72],"front-mute":[80,72,80,72],"rear-neutral":[160,72,80,72],"right":[240,72,80,72],"front-neutral":[320,72,80,72],"left":[400,72,80,72],"rear-crouch":[480,72,80,72],"rear-spread":[560,72,80,72],"rear-mute":[640,72,80,72]}};
 const ANIM={"spreadEagle":{"front":["front-neutral","front-spread","front-neutral"],"rear":["rear-crouch","rear-spread","rear-crouch","rear-neutral"]},"muteGrab":{"front":["front-neutral","front-mute","front-neutral"],"rear":["rear-crouch","rear-mute","rear-crouch","rear-neutral"]},"ski360":{"front":["front-neutral","left","rear-neutral","right","front-neutral"],"rear":["rear-neutral","right","front-neutral","left","rear-neutral"],"durationMs":600,"frameMs":[80,130,130,130,130]},"durationMs":960,"note":"Frames hold at apex, movement uses the same jump arc for front clinic and rear Terrain Park. The atlas is native physical 2x. Outfit layer integration is separate."};
 const HEAD_GEAR={"ski-helmet":{"s":[0,0,29,18],"n":[32,0,29,18],"e":[64,0,26,18],"w":[96,0,26,18]},"bike-helmet":{"s":[0,20,29,14],"n":[32,20,29,14],"e":[64,20,26,14],"w":[96,20,26,14]},"ski-goggles":{"s":[0,40,24,7],"n":[32,40,22,2],"e":[64,40,22,7],"w":[96,40,22,7]},"fog-machines-goggles":{"s":[0,60,24,7],"n":[32,60,22,2],"e":[64,60,22,7],"w":[96,60,22,7]}};
@@ -109,6 +110,16 @@ function dressedPose(pose,eq){
  }catch{return null}
  if(dressed.size>=96)dressed.delete(dressed.keys().next().value);dressed.set(sig,c);return c;
 }
+// Explicit equipment snapshots select the approved native bare-clothing overlays.
+// Unspecified equipment keeps legacy dressed art, not an undressed default.
+function parkBareVariant(eq){
+ if(!eq||!Object.keys(eq).length)return null;
+ const top=['jacket','insulated_jacket','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive','gift-long-sleeve','gift-tee-teal','gift-tee-pine'].some(k=>eq[k]);
+ const bottom=['pants','blackpants','snow_pants'].some(k=>eq[k]);
+ if(top&&bottom)return null;
+ const uid=eq['gift-panties']?'panties':eq['gift-boxers']?'boxers':'white';
+ return top?uid:bottom?'shirtless':'shirtless-'+uid;
+}
 // Stable anchor for native 2x clinic atlas and separately approved rear park poses.
 function drawPose(g,pose,x,y,w,{actor='blake',view='front',eq,cells}={}){
  if(view!=='park'){
@@ -121,12 +132,15 @@ function drawPose(g,pose,x,y,w,{actor='blake',view='front',eq,cells}={}){
  }
  const park=view==='park',source=art(park?pose:'atlas'),rect=park?[0,0,112,120]:ATLAS[actor]?.[pose];
  if(!source||!rect)return false;
+ const variant=park&&actor==='blake'?parkBareVariant(eq):null,bare=variant?art('bare-'+pose+'-'+variant):null;
+ if(variant&&!bare)return false;
  const scale=park?w/112:w/64,ax=park?56:40,ay=park?110:68,tw=Math.round(rect[2]*scale),th=Math.round(rect[3]*scale);
  g.imageSmoothingEnabled=false;
  const fit=actor==='blake'?fitted(source,rect,view+'|'+pose,eq):null;
  const xx=Math.round(x-ax*scale),yy=Math.round(y-ay*scale);
  if(fit)g.drawImage(fit,xx,yy,tw,th);else g.drawImage(source,...rect,xx,yy,tw,th);
  if(park&&actor==='blake'){
+  if(bare)g.drawImage(bare,xx,yy,tw,th);
   drawParkHeadgear(g,pose,eq,xx,yy,scale);
   if(eq){
    const ids=[!['helmet','ski_helmet','blackhawk-flight-helmet'].some(k=>eq[k])&&(eq['gift-beanie']?'gift-beanie':eq['gift-cap']?'gift-cap':null),!['goggles','ski_goggles','blackhawk-flight-helmet'].some(k=>eq[k])&&eq['gift-sunglasses']&&'gift-sunglasses',!['jacket','insulated_jacket','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive'].some(k=>eq[k])&&['gift-long-sleeve','gift-tee-teal','gift-tee-pine'].find(k=>eq[k]),!['gloves','riding_gloves'].some(k=>eq[k])&&eq['gift-knit-gloves']&&'gift-knit-gloves'];

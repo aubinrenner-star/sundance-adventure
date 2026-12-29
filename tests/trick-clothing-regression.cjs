@@ -42,7 +42,7 @@ function setGear(b,eq,mode){b.store.set('sundance-v10-equipment',JSON.stringify(
  for(const mode of (process.env.MODE?[process.env.MODE]:['downhill','pipeline','park','baby'])){
   const b=mode==='downhill'?down:await boot(mode),{r,time,ready}=b;
   for(const sport of sports)for(const id of moves){
-   if(!process.env.FULL_MATRIX&&!(sport==='snowboard'?['quadcork1800grab','fullmoon','tripod','cattrackflap','front180'].includes(id):['downhill','pipeline'].includes(mode)&&['spreadeagle','mutegrab','ski360'].includes(id)))continue;
+   if(!process.env.FULL_MATRIX&&!(sport==='snowboard'?['quadcork1800grab','fullmoon','tripod','cattrackflap','front180','laidoutwildcat'].includes(id):['spreadeagle','mutegrab','ski360'].includes(id)))continue;
    for(const [key,clothes] of Object.entries(outfits)){
     try{
      const eq=gear(sport,clothes);setGear(b,eq,mode);await ready();time(1000);
@@ -92,8 +92,14 @@ function setGear(b,eq,mode){b.store.set('sundance-v10-equipment',JSON.stringify(
  console.log('TOTAL',rows.length,'errors',errors.length,'missing paths',missing.size);
  assert.equal(errors.length,0,JSON.stringify(errors));assert.equal(missing.size,0,[...missing].join(','));
  // Every repaired applicable host must show seven distinct outfit images.
- for(const mode of (process.env.MODE?[process.env.MODE]:Object.keys(modes)))for(const id of ['quadcork1800grab','fullmoon','tripod','front180','cattrackflap']){
+ for(const mode of (process.env.MODE?[process.env.MODE]:Object.keys(modes)))for(const id of ['quadcork1800grab','fullmoon','tripod','front180','cattrackflap','laidoutwildcat']){
   const group=rows.filter(v=>v.mode===mode&&v.sport==='snowboard'&&v.id===id);
+  assert.equal(group.length,7,mode+' '+id);
+  assert.equal(new Set(group.map(v=>v.captures.join('|'))).size,7,mode+' '+id+' ignored outfit');
+ }
+ // Six registered upright/rotated ski cels in both parks must respect actual clothes.
+ for(const mode of (process.env.MODE?[process.env.MODE]:['park','baby']).filter(m=>m==='park'||m==='baby'))for(const id of ['spreadeagle','mutegrab','ski360']){
+  const group=rows.filter(v=>v.mode===mode&&v.sport==='ski'&&v.id===id);
   assert.equal(group.length,7,mode+' '+id);
   assert.equal(new Set(group.map(v=>v.captures.join('|'))).size,7,mode+' '+id+' ignored outfit');
  }

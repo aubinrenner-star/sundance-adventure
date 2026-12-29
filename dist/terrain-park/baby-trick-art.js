@@ -18,9 +18,22 @@ function chosen(slot,eq){if(slot==='goggles'&&eq?.['blackhawk-flight-helmet'])re
 function design(id,eq){return root.SundanceGear?.ITEMS?.find(v=>v.base===id&&eq?.[v.id])?.id||root.SundanceRentals?.look?.()?.[id]||null}
 function tint(im,id,eq){if(!id||id.startsWith('board_')||id==='jib_saw')return im;const d=design(id,eq);return d&&root.SundanceRentals?.DESIGNS?.[d]?root.SundanceRentals.recolor(d,im):im}
 function layerPaths(view,eq){return order.flatMap(slot=>{const k=alias[slot]||slot,id=slot==='body'?'body':chosen(k,eq);return id?['quad-blake/'+view+'/'+slot+'/'+id+'.png']:[]})}
-function wildPaths(eq,view='rear'){const profile=view!=='rear',manifest=profile?wildProfileOptions:wildOptions,prefix=profile?'wildcat/profile/':'wildcat/';const keys=[],h=chosen('helmet',eq),g=chosen('goggles',eq);for(const slot of ['board','pants','boots','bindings','jacket','gloves']){const id=chosen(slot,eq);if(id&&id!==defs[slot])keys.push(['options/'+id,id]);}
+// Only a real nonempty equipment snapshot indicates missing outer layers.
+function wildPaths(eq,view='rear'){
+ const profile=view!=='rear',manifest=profile?wildProfileOptions:wildOptions,prefix=profile?'wildcat/profile/':'wildcat/';
+ const keys=[],bare=[],h=chosen('helmet',eq),g=chosen('goggles',eq);
+ const known=!!eq&&Object.keys(eq).length>0,top=known&&!options.jacket.some(id=>eq[id]),bottom=known&&!options.pants.some(id=>eq[id]);
+ if(top||bottom){
+  const uid=eq['gift-panties']?'panties':eq['gift-boxers']?'boxers':'white';
+  const name=top?(bottom?'shirtless-'+uid:'shirtless'):uid;
+  bare.push({path:prefix+'bare/'+name+'.png',id:null});
+ }
+ for(const slot of ['board','pants','boots','bindings','jacket','gloves']){
+  if(slot==='jacket'&&top||slot==='pants'&&bottom)continue;
+  const id=chosen(slot,eq);if(id&&id!==defs[slot])keys.push(['options/'+id,id]);
+ }
  if(h||g){if(design(h,eq)||design(g,eq)){if(h)keys.push(['head/'+h+'-none',h]);if(g)keys.push(['head/none-'+g,g]);}else keys.push(['head/'+(h||'none')+'-'+(g||'none'),null]);}
- return keys.flatMap(([k,id])=>{const o=manifest[k];return o?[...(o.clear?[{path:prefix+o.clear,clear:true,id}]:[]),{path:prefix+o.png,id}]:[]})}
+ return [...bare,...keys.flatMap(([k,id])=>{const o=manifest[k];return o?[...(o.clear?[{path:prefix+o.clear,clear:true,id}]:[]),{path:prefix+o.png,id}]:[]})]}
 const neutral=new Image();neutral.src=resolve('../assets/characters/family-v2/aubin-rear-glide.png','../assets/characters/family-v2/aubin-rear-glide.png');
 function drawNeutral(ctx,x,y,w){if(!ready(neutral))return false;ctx.drawImage(neutral,Math.round(x-w/2),Math.round(y-w*110/112),w,w*120/112);return true}
 function actorPath(actor,move,view){return move==='quadcork1800grab'?'aubin/cork-'+(view==='rear'?'rear':'side')+'-native.png':actor==='blake'&&view!=='rear'?'wildcat/profile/blake-profile-backflip-native.png':'wildcat/'+actor+'-rear-backflip-native.png'}
