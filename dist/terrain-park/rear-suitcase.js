@@ -15,13 +15,13 @@ function styleFor(slot,eq){const base=baseIds[slot];return root.SundanceGear?.IT
 function rgb(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))}
 function designRamp(id){const design=root.SundanceRentals?.DESIGNS?.[id];return design?.ramp?.map(rgb)||null}
 function selectedBoard(eq,target){const explicit=boards.find(id=>eq[id]);if(explicit&&explicit!=='all_mountain_snowboard')return explicit;const remembered=styleFor('board',eq);return boards.includes(remembered)?remembered:explicit||target.board?.replace(/-/g,'_')||null}
-// Only owner-approved non-jacketed redraws. Previously shipped jacketed
-// variants remain intact until their corrected artwork is approved.
+// Approved independent silhouettes, including the corrected jacket/pink variant.
+// Other jacketed combinations continue using the earlier fallback.
 const nativeVariants=new Map();
-function preloadNative(){if(!root.SundanceSpinOutfit?.createNativeSuitcase)return;for(const n of ['shirtless-red-pants','shirtless-panties','shirtless-boxers','shirtless-white-cover'])if(!nativeVariants.has(n))nativeVariants.set(n,root.SundanceSpinOutfit.createNativeSuitcase(prefix+'variants/'+n+'/',undefined,undefined,n))}
+function preloadNative(){if(!root.SundanceSpinOutfit?.createNativeSuitcase)return;for(const n of ['shirtless-red-pants','shirtless-panties','shirtless-boxers','shirtless-white-cover','jacket-panties'])if(!nativeVariants.has(n))nativeVariants.set(n,root.SundanceSpinOutfit.createNativeSuitcase(prefix+'variants/'+n+'/',undefined,undefined,n))}
 function nativeVariant(eq){
  const off=root.SundanceBare?.missing?.(eq)||{},underwear=root.SundanceBare?.underwear?.(eq)||'';
- if(!off.jacket)return null;
+ if(!off.jacket)return off.pants&&underwear==='gift-panties'?'jacket-panties':null;
  if(!off.pants)return 'shirtless-red-pants';
  return 'shirtless-'+(underwear==='gift-panties'?'panties':underwear==='gift-boxers'?'boxers':'white-cover');
 }

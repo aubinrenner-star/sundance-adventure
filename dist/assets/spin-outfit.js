@@ -49,8 +49,7 @@ function createNativeSuitcase(prefix,makeImage=src=>{const i=new Image();i.src=s
  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),designRamp=id=>root.SundanceRentals?.DESIGNS?.[id]?.ramp?.map(rgb)||null;
  function draw(eq={}){
   const target=selected(eq),off=root.SundanceBare?.missing?.(eq)||{},underwear=root.SundanceBare?.underwear?.(eq)||'';
-  // Only dressed front art is owner-approved. Keep existing legacy bare-front
-  // rendering for now rather than silently deploy an unapproved redraw.
+  // Unreviewed jacket + no-pants front combinations retain prior fallback.
   if(variant==='dressed'&&(off.pants||(off.jacket&&!target.jacket)))return null;
   if(!ready(imgs.base)||!ready(imgs.ownership))return null;
   const style=Object.fromEntries(Object.keys(baseIds).map(k=>[k,styleFor(k,eq)])),explicit=boards.find(k=>eq[k]);
@@ -77,7 +76,7 @@ function createNativeSuitcase(prefix,makeImage=src=>{const i=new Image();i.src=s
  return {draw,ready:()=>ready(imgs.base)&&ready(imgs.ownership)};
 }
 function create(prefix,makeImage=src=>{const i=new Image();i.src=src;return i},makeCanvas=()=>document.createElement('canvas'),rearPrefix=null){
- const registeredFront=createNativeSuitcase(prefix+'front-suitcase/',makeImage,makeCanvas),imgs={},cache=new Map(),rearHeads=rearPrefix?Object.fromEntries(['bike-helmet','ski-helmet','fog-machines-goggles','ski-goggles','gift-cap','gift-beanie','gift-sunglasses'].map(k=>[k,makeImage(rearPrefix+'option-'+k+'.png')])):null;
+ const registeredFront=createNativeSuitcase(prefix+'front-suitcase/',makeImage,makeCanvas),frontVariants=Object.fromEntries(['shirtless-red-pants','shirtless-panties','shirtless-boxers','shirtless-white-cover'].map(n=>[n,createNativeSuitcase(prefix+'front-suitcase/variants/'+n+'/',makeImage,makeCanvas,n)])),imgs={},cache=new Map(),rearHeads=rearPrefix?Object.fromEntries(['bike-helmet','ski-helmet','fog-machines-goggles','ski-goggles','gift-cap','gift-beanie','gift-sunglasses'].map(k=>[k,makeImage(rearPrefix+'option-'+k+'.png')])):null;
  for(const pose of poses){imgs[pose]={};for(const key of [...slots.map(s=>'default-'+s),...opt.map(o=>'option-'+o)])imgs[pose][key]=makeImage(prefix+pose+'/'+key+'.png')}
  const ready=i=>i?.complete&&i.naturalWidth===80&&i.naturalHeight===80;
  function drawExtra(pose,eq,base,rear=false){
@@ -102,7 +101,7 @@ function create(prefix,makeImage=src=>{const i=new Image();i.src=src;return i},m
    if(headgearReady)cache.set(key,c);return c;
   }catch{return base}
  }
- function draw(pose,eq,base,options={}){if(pose==='indy'&&!options.rear&&base?.indySource!=='indy-rear'){const native=registeredFront.draw(eq);if(native)return native}if(extraPoses.includes(pose))return drawExtra(pose,eq,base,!!options.rear);if(!imgs[pose])return base;const target=selected(eq),off=root.SundanceBare?.missing(eq)||{};if(!Object.values(target).some(Boolean)&&!Object.keys(off).length)return base;const key=pose+'|'+JSON.stringify(target)+'|'+Object.keys(off).join(',')+'|'+(root.SundanceRentals?.lookKey()||'');if(cache.has(key))return cache.get(key);
+ function draw(pose,eq,base,options={}){if(pose==='indy'&&!options.rear&&base?.indySource!=='indy-rear'){const off=root.SundanceBare?.missing?.(eq)||{},u=root.SundanceBare?.underwear?.(eq)||'',variant=off.jacket?(off.pants?'shirtless-'+(u==='gift-panties'?'panties':u==='gift-boxers'?'boxers':'white-cover'):'shirtless-red-pants'):null;const native=(variant?frontVariants[variant]:registeredFront).draw(eq);if(native)return native}if(extraPoses.includes(pose))return drawExtra(pose,eq,base,!!options.rear);if(!imgs[pose])return base;const target=selected(eq),off=root.SundanceBare?.missing(eq)||{};if(!Object.values(target).some(Boolean)&&!Object.keys(off).length)return base;const key=pose+'|'+JSON.stringify(target)+'|'+Object.keys(off).join(',')+'|'+(root.SundanceRentals?.lookKey()||'');if(cache.has(key))return cache.get(key);
  const layers=slots.map(slot=>imgs[pose][target[slot]?'option-'+target[slot]:'default-'+slot]);if(!layers.every(ready))return base;try{const c=makeCanvas();c.width=80;c.height=80;const g=c.getContext('2d');g.imageSmoothingEnabled=false;layers.forEach((i,n)=>{const w=target[slots[n]],art=w&&root.SundanceRentals?.paint(w.replace(/-/g,'_'),i)||i;g.drawImage(off[slots[n]]&&!w?.startsWith('gift-')?root.SundanceBare.layer(art,slots[n],imgs[pose]['default-jacket'],makeCanvas,eq):art,0,0)});cache.set(key,c);return c}catch{return base}}
  return {draw};
 }
