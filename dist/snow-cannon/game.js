@@ -9,7 +9,7 @@ let state=S.create(MODE,QUEST?null:resume,!!QUEST),last=performance.now(),shown=
 try{best=S.record(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{}
 const blake=new Image();blake.src='assets/blake.png';
 function saveCheckpoint(){if(QUEST){savedWave=state.checkpoint.wave;return}try{localStorage.setItem(CHECKPOINT_KEY,JSON.stringify(state.checkpoint))}catch{}savedWave=state.checkpoint.wave}
-function reset(fresh=false){state=S.create(MODE,QUEST||fresh?null:state.checkpoint,!!QUEST);banked=false;earned=0;shown='';menuOpen=false;introCursor=0;saveCheckpoint();updatePanel()}
+function reset(fresh=false){state=S.create(MODE,QUEST||fresh?null:state.checkpoint,!!QUEST);observeArcadeAudio();banked=false;earned=0;shown='';menuOpen=false;introCursor=0;saveCheckpoint();updatePanel()}
 function start(){if(!blake.complete||!blake.naturalWidth)return;S.start(state);last=performance.now();shown='';updatePanel()}
 function bank(){if(QUEST)return;if(banked)return;banked=true;let r=S.bankRecord(best,state.score);earned=r.earned;best={best:r.best,demoCoins:r.demoCoins,sunDollars:r.sunDollars};try{localStorage.setItem(KEY,JSON.stringify(best))}catch{}}
 function updatePanel(){if(menuOpen)return;let o=$('overlay');if(shown===state.phase)return;shown=state.phase;o.hidden=state.phase==='play';o.classList.toggle('full-screen',state.phase==='finish');
@@ -92,6 +92,6 @@ function observeArcadeAudio(){
  for(const [key,event] of Object.entries(counters)){const n=Number(current[key])||0;if(n>audioCounters[key])globalThis.SundanceAudio?.effect(event);audioCounters[key]=n}
  if(phase!==audioPhase&&transitions[phase])globalThis.SundanceAudio?.effect(current.message==='PATCHES REACHED THE BASE'?'game-fail':transitions[phase]);audioPhase=phase;globalThis.SundanceAudio?.state?.(phase);
 }
-function frame(t){let dt=Math.min(60,Math.max(0,t-last));last=t;if(!menuOpen)S.tick(state,dt);observeArcadeAudio();if(savedWave!==state.checkpoint.wave)saveCheckpoint();updatePanel();render();requestAnimationFrame(frame)}updatePanel();requestAnimationFrame(frame);
+function frame(t){let dt=Math.min(60,Math.max(0,t-last));last=t;if(!menuOpen)S.tick(state,dt);observeArcadeAudio();if(savedWave!==state.checkpoint.wave)saveCheckpoint();updatePanel();render();requestAnimationFrame(frame)}updatePanel();observeArcadeAudio();requestAnimationFrame(frame);
 
 if(QUEST){window.addEventListener('message',e=>{let m=e.data;if(e.source!==parent||e.origin!==location.origin||m?.session!==SESSION)return;if(m.type==='sundance-kelsie-init'){globalThis.ArcadeOutfit?.set(m.equipment);return}if(m.type==='sundance-kelsie-key')control(m.key,m.down!==false)});parent.postMessage({type:'sundance-kelsie-ready',session:SESSION},location.origin)}

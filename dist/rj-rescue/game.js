@@ -11,7 +11,7 @@ function send(type,extra={}){if(embedded)window.parent.postMessage({type,session
 function finish(outcome){if(embedded){if(sent||!session)return;sent=true;send('sundance-rj-complete',{outcome});return}
  if(outcome==='quit'){if(leaveReplayGame())return;state.phase='exited';state.held.clear();menu=false;instructions=false;shown='';panel()}
 }
-function reset(){startQueued=false;state=E.create(undefined,chosenLevel);menu=false;instructions=false;shown='';last=performance.now();panel()}
+function reset(){startQueued=false;state=E.create(undefined,chosenLevel);observeArcadeAudio();menu=false;instructions=false;shown='';last=performance.now();panel()}
 function panel(){
  let s=state.phase,signature=[s,menu,menuIndex,instructions,session,sent,chosenLevel,gearReady()].join('|');if(signature===shown)return;shown=signature;let o=$('overlay');o.hidden=!menu&&s==='dig'||!menu&&s==='pop';
  if(o.hidden)return;
@@ -26,7 +26,7 @@ function control(k,down){
  if(sent||hostPaused||document.hidden)return;if(k==='menu'){if(down)toggle();return}if(!down){E.input(state,k,false);return}
  if(instructions){if(k==='b'||k==='a'){instructions=false;shown='';panel()}return}
  if(menu){if(k==='b'){toggle();return}if(k==='up'||k==='down'){menuIndex=(menuIndex+(k==='up'?3:1))%4;panel();return}if(k==='a'){if(menuIndex===0)toggle();else if(menuIndex===1){instructions=true;panel()}else if(menuIndex===2){reset();E.start(state);panel()}else finish('quit')}return}
- if(state.phase==='intro'){if(!embedded&&['left','right','up','down'].includes(k)){chosenLevel=Math.max(0,Math.min(2,chosenLevel+(['right','down'].includes(k)?1:-1)));state=E.create(undefined,chosenLevel);panel();return}if(k==='a'&&(!embedded||session)){if(gearReady()){E.start(state);panel()}else startQueued=true}else if(k==='b'){if(embedded)toggle();else finish('quit')}return}
+ if(state.phase==='intro'){if(!embedded&&['left','right','up','down'].includes(k)){chosenLevel=Math.max(0,Math.min(2,chosenLevel+(['right','down'].includes(k)?1:-1)));state=E.create(undefined,chosenLevel);observeArcadeAudio();panel();return}if(k==='a'&&(!embedded||session)){if(gearReady()){E.start(state);panel()}else startQueued=true}else if(k==='b'){if(embedded)toggle();else finish('quit')}return}
  if(state.phase==='finish'){if(k==='a'){if(embedded)finish('rescued');else reset()}else if(k==='b'){if(embedded)finish('rescued');else finish('quit')}return}
  if(state.phase==='exited'){if(k==='a')reset();return}
  if(state.phase==='dig'&&k==='b'){toggle();return}E.input(state,k,true)
@@ -111,4 +111,4 @@ function observeArcadeAudio(){
  for(const [key,event] of Object.entries(counters)){const n=Number(current[key])||0;if(n>audioCounters[key])globalThis.SundanceAudio?.effect(event);audioCounters[key]=n}
  if(phase!==audioPhase&&transitions[phase])globalThis.SundanceAudio?.effect(transitions[phase]);audioPhase=phase;globalThis.SundanceAudio?.state?.(phase);
 }
-function frame(t){let dt=Math.min(.08,Math.max(0,(t-last)/1000));last=t;if(startQueued&&!document.hidden&&!menu&&!hostPaused&&!sent&&state.phase==='intro'&&gearReady()&&(!embedded||session)){startQueued=false;E.start(state)}if(!document.hidden&&!menu&&!hostPaused&&!sent)E.tick(state,dt);observeArcadeAudio();panel();render();requestAnimationFrame(frame)}panel();render();requestAnimationFrame(frame);
+function frame(t){let dt=Math.min(.08,Math.max(0,(t-last)/1000));last=t;if(startQueued&&!document.hidden&&!menu&&!hostPaused&&!sent&&state.phase==='intro'&&gearReady()&&(!embedded||session)){startQueued=false;E.start(state)}if(!document.hidden&&!menu&&!hostPaused&&!sent)E.tick(state,dt);observeArcadeAudio();panel();render();requestAnimationFrame(frame)}panel();render();observeArcadeAudio();requestAnimationFrame(frame);

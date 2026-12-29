@@ -9,7 +9,7 @@ function send(type,extra={}){if(embedded)window.parent.postMessage({type,session
 function finish(outcome){if(embedded){if(sent||!session||outcome==='complete'&&!state.done)return;sent=true;send('sundance-ollie-complete',{outcome,score:state.score});return}
  if(outcome==='quit'){if(leaveReplayGame())return;state.phase='exited';menu=false;instructions=false;state.held.clear();panel()}else reset()
 }
-function reset(){state=E.create();menu=false;instructions=false;shown='';last=performance.now();panel()}
+function reset(){state=E.create();observeArcadeAudio();menu=false;instructions=false;shown='';last=performance.now();panel()}
 function panel(){const s=state.phase,o=$('overlay');let signature=[s,menu,menuIndex,instructions,!!session,sent].join('|');if(signature===shown)return;shown=signature;o.hidden=!menu&&!instructions&&!['intro','finish','exited'].includes(s);if(o.hidden)return;
  if(instructions){o.innerHTML='<div class="panel"><h1>HOW TO PLAY</h1><p>Watch Blake’s calls. Then copy them in the same order.</p><div class="key-help"><span>A · Pizza<br>Skis in a wedge</span><span>B · Fries<br>Skis parallel</span></div><p>4 rounds. Each correct call = 10 points. Goal: '+E.GOAL+' points.</p><p class="secondary">A or B · Back</p></div>';return}
  if(menu){o.innerHTML='<div class="panel"><h1>PAUSED</h1>'+['Resume','Instructions','Leave'].map((x,i)=>'<div class="row '+(i===menuIndex?'current':'')+'">'+(i===menuIndex?'▶ ':'　')+x+'</div>').join('')+'<p class="secondary">A · Confirm</p></div>';return}
@@ -112,4 +112,4 @@ function observeArcadeAudio(){
  if(phase==='show'&&current.cue){const key=current.round+':'+current.index;if(audioCue!==key){audioCue=key;globalThis.SundanceAudio?.effect(current.cue==='a'?'pace-pizza':'pace-fries')}}
 }
 function frame(t){let dt=Math.max(0,Math.min(.08,(t-last)/1000));last=t;if(!menu&&!instructions&&!hostPaused&&!sent)E.tick(state,dt);observeArcadeAudio();panel();render();requestAnimationFrame(frame)}
-panel();render();requestAnimationFrame(frame);
+panel();render();observeArcadeAudio();requestAnimationFrame(frame);

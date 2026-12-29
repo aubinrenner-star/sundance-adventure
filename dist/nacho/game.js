@@ -20,7 +20,7 @@ function hostMessage(e){const m=e.data;if(!embedded||e.origin!==location.origin|
 if(embedded){window.addEventListener('message',hostMessage);sendHost({type:'sundance-nacho-ready'})}
 const art=Object.fromEntries(Object.keys(N.ART).map(id=>{let im=new Image();im.src='assets/'+id+'.png';return[id,im]}));
 function loaded(){return Object.values(art).every(im=>im.complete&&im.naturalWidth>0)}
-function reset(){roundNumber++;waitingRound=0;hostError='';state=N.create(Date.now());shown='';menuOpen=false;lastPreview='';updatePanel()}
+function reset(){roundNumber++;waitingRound=0;hostError='';state=N.create(Date.now());observeArcadeAudio();shown='';menuOpen=false;lastPreview='';updatePanel()}
 function start(){if(embedded&&!hostSession)return;if(!loaded()){state.message='Loading ingredients…';state.messageTime=1;return}N.start(state);shown='';updatePanel()}
 function remember(){if(finishedRounds.has(state))return finishedRounds.get(state);
  if(embedded){if(!waitingRound&&!hostError){waitingRound=roundNumber;sendHost({type:'sundance-nacho-score',round:roundNumber,score:state.score,caught:state.caught,perfect:state.perfect,height:state.bestHeight,misses:state.misses,streak:state.bestStreak})}return false}
@@ -81,4 +81,4 @@ function observeArcadeAudio(){
  for(const [key,event] of Object.entries(counters)){const n=Number(current[key])||0;if(n>audioCounters[key])globalThis.SundanceAudio?.effect(event);audioCounters[key]=n}
  if(phase!==audioPhase&&transitions[phase])globalThis.SundanceAudio?.effect(transitions[phase]);audioPhase=phase;globalThis.SundanceAudio?.state?.(phase);
 }
-function frame(t){let dt=Math.min(.06,Math.max(0,(t-last)/1000));if(!menuOpen)N.tick(state,dt);last=t;observeArcadeAudio();updatePanel();render();requestAnimationFrame(frame)}updatePanel();requestAnimationFrame(frame);
+function frame(t){let dt=Math.min(.06,Math.max(0,(t-last)/1000));if(!menuOpen)N.tick(state,dt);last=t;observeArcadeAudio();updatePanel();render();requestAnimationFrame(frame)}updatePanel();observeArcadeAudio();requestAnimationFrame(frame);
