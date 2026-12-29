@@ -31,8 +31,8 @@ function moonLayers(view,eq){
   if(slot==='body'){if(rear)out.push({path:'../outfits/downhill/default-body.png',id:null});continue}
   // The default pants atlas is also the source for the existing bare/shorts layer.
   // A real equipment snapshot without outer pants must not silently re-equip it.
-  const bare=slot==='pants'&&eq!=null&&Object.keys(eq).length>0&&!options.pants.some(id=>eq[id]);
-  let selected=bare?defs.pants:chosen(slot,eq);
+  const bare=(slot==='pants'||slot==='jacket')&&eq!=null&&Object.keys(eq).length>0&&!options[slot].some(id=>eq[id]);
+  let selected=bare?defs[slot]:chosen(slot,eq);
   if(slot==='bindings'&&eq?.jib_saw)selected='snowboard_bindings';
   if(!selected)continue;
   const branded=slot==='board'&&selected.startsWith('board_');
@@ -112,7 +112,21 @@ function drawMoonRedraw(ctx,t,x,y,w,eq,view){
 function needed(actor,move,view,eq){if(move===moonId&&actor==='aubin')return ['moon/aubin-goofy-peek.png','moon/aubin-goofy-full.png'];if(move===moonId)return [...new Set([...moonLayers(view,eq).map(v=>v.path),...(specialMoonOutfit(eq)?moonRedrawPaths(view):moonUnderwearOnly(eq)?[moonUnderwearPath(eq,view)]:[]),...['peek','full'].flatMap(f=>['moon/blake-'+view+'-'+f+'-skin.png','moon/blake-'+view+'-'+f+'-fold.png'])])];if(actor==='blake'&&move==='quadcork1800grab')return layerPaths(view==='rear'?'rear':'three-quarter',eq);if(actor==='blake'&&move==='laidoutwildcat')return [actorPath(actor,move,view),...wildPaths(eq,view).map(o=>o.path)];return [actorPath(actor,move,view)]}
 function drawFrame(ctx,actor,move,progress,x,y,w,eq,view='rear',equippedMoon=false){if(move===moonId)return drawMoon(ctx,actor,progress,x,y,w,eq,view,equippedMoon);const paths=needed(actor,move,view,eq),imgs=paths.map(get);if(!imgs.every(ready))return false;const size=move==='quadcork1800grab'?96:112,n=move==='quadcork1800grab'?48:32,i=Math.max(0,Math.min(n-1,Math.round(progress*(n-1)))),sx=i%8*size,sy=Math.floor(i/8)*size;const pivot=move==='quadcork1800grab'?[48,47]:[56,55];const key=[actor,move,view,i,...paths,JSON.stringify(eq||{}),root.SundanceRentals?.lookKey?.()||''].join('|');let c=frames.get(key);if(c){ctx.drawImage(c,Math.round(x-w*pivot[0]/size),Math.round(y-w*pivot[1]/size),w,w);return true}c=canvas();c.width=c.height=size;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
  if(actor==='blake'&&move==='laidoutwildcat'){g.drawImage(imgs[0],sx,sy,size,size,0,0,size,size);for(const patch of wildPaths(eq,view)){g.globalCompositeOperation=patch.clear?'destination-out':'source-over';const im=get(patch.path);g.drawImage(patch.clear?im:tint(im,patch.id,eq),sx,sy,size,size,0,0,size,size)}g.globalCompositeOperation='source-over';}
- else for(let j=0;j<imgs.length;j++){const id=paths[j].split('/').at(-1).replace('.png','');g.drawImage(actor==='blake'?tint(imgs[j],id,eq):imgs[j],sx,sy,size,size,0,0,size,size);}
+ else {
+  // The approved cork atlas is already split into registered garment masks.
+  // Work on one cell at a time: the bare-layer waist radius is cell-relative,
+  // not atlas-relative. Never recolor the board, boots, bindings or body.
+  const quad=actor==='blake'&&move==='quadcork1800grab'&&eq!=null&&Object.keys(eq).length>0&&root.SundanceBare;
+  const cut=im=>{const c=canvas();c.width=c.height=size;c.getContext('2d').drawImage(im,sx,sy,size,size,0,0,size,size);return c};
+  const bareJacket=quad&&!options.jacket.some(id=>eq[id]),barePants=quad&&!options.pants.some(id=>eq[id]);
+  const jacket=barePants?cut(imgs[paths.findIndex(p=>p.endsWith('/jacket/jacket.png')||p.includes('/jacket/'))]):null;
+  for(let j=0;j<imgs.length;j++){
+   const parts=paths[j].split('/'),id=parts.at(-1).replace('.png',''),slot=parts.at(-2);
+   const bare=bareJacket&&['jacket','far-sleeve','near-sleeve'].includes(slot)?'jacket':barePants&&slot==='pants'?'pants':null;
+   if(bare){g.drawImage(root.SundanceBare.layer(cut(imgs[j]),bare,jacket,canvas,eq),0,0);continue}
+   g.drawImage(actor==='blake'?tint(imgs[j],id,eq):imgs[j],sx,sy,size,size,0,0,size,size);
+  }
+ }
  if(frames.size>=192)frames.clear();frames.set(key,c);ctx.drawImage(c,Math.round(x-w*pivot[0]/size),Math.round(y-w*pivot[1]/size),w,w);return true}
 
 // Native normal stance on all phases: the side profile uses the already
@@ -149,7 +163,7 @@ function drawMoon(ctx,actor,t,x,y,w,eq,view,equippedMoon=false){
  if(!c){c=canvas();c.width=rear?112:80;c.height=rear?120:80;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
   let pantsArt=null,jacketArt=null;
   for(const l of moonLayers(view,eq)){
-   const im=get(l.path),shown=l.bare?root.SundanceBare?.layer(im,'pants',jacketArt,canvas,eq):l.look&&root.SundanceRentals?.DESIGNS?.[l.look]?root.SundanceRentals.recolor(l.look,im):im;
+   const im=get(l.path),shown=l.bare?root.SundanceBare?.layer(im,l.slot,jacketArt,canvas,eq):l.look&&root.SundanceRentals?.DESIGNS?.[l.look]?root.SundanceRentals.recolor(l.look,im):im;
    if(!shown)return false;
    g.drawImage(shown,0,0);
    if(l.slot==='jacket')jacketArt=im;

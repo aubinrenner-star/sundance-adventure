@@ -73,6 +73,11 @@ const tripodPurple=['109,62,131','93,55,110','128,84,154'],tripodTeal=['64,181,1
 function tripodPixel(e,x,y,rgb){
  // Never recolor the face, hair, outline or transparent pixels.
  if(x>=16&&x<=30&&y>=46&&y<=60)return null
+ if(typeof SundanceBare!=='undefined'){const off=SundanceBare.missing(e),skin=SundanceBare.SKIN[1],shade=SundanceBare.SKIN[0];
+  if(off.pants&&x>=26&&y<46&&['169,59,84','126,42,70'].includes(rgb))return x<40?SundanceBare.shorts(e)[rgb==='126,42,70'?0:2]:rgb==='126,42,70'?shade:skin;
+  if(off.jacket&&x<44&&tripodColorSource[rgb]&&!tripodPurple.includes(rgb))return skin;
+  if(off.jacket&&x<39&&y<60&&tripodColorSource[rgb])return e['gift-long-sleeve']?(rgb==='93,55,110'?[121,121,128]:[229,219,202]):e['gift-tee-teal']?(rgb==='93,55,110'?[45,76,80]:[80,115,120]):e['gift-tee-pine']?(rgb==='93,55,110'?[32,55,40]:[60,87,67]):skin;
+ }
  if(x>=26&&y<46&&['169,59,84','126,42,70'].includes(rgb)){
   const dark=rgb==='126,42,70';if(e.snow_pants)return dark?[61,75,97]:[115,127,147];if(e.blackpants)return dark?[70,71,78]:[101,102,108];return null
  }

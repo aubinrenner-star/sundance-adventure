@@ -69,7 +69,7 @@ function dressedPose(pose,eq){
  const S=typeof SundanceSprites!=='undefined'?SundanceSprites:root.SundanceSprites;
  if(!eq||!S?.composite||!S.ski||typeof document==='undefined')return null;
  const base=S.composite('ski-glide',eq);if(!base)return null;
- const sig=pose+'|'+S.visible('ski-glide',eq).join(',')+'|'+(root.SundanceRentals?.lookKey?.()||'');if(dressed.has(sig))return dressed.get(sig);
+ const sig=pose+'|'+S.visible('ski-glide',eq).join(',')+'|'+(eq['gift-panties']?'gift-panties':eq['gift-boxers']?'gift-boxers':'')+'|'+(root.SundanceRentals?.lookKey?.()||'');if(dressed.has(sig))return dressed.get(sig);
  const c=document.createElement('canvas');c.width=CELL.w;c.height=CELL.h;const g=c.getContext('2d');if(!g?.getImageData)return null;g.imageSmoothingEnabled=false;
  const view={'front-neutral':'d',left:'l',right:'r','rear-neutral':'u'}[pose];
  try{

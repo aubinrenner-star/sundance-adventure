@@ -14,13 +14,18 @@
   const base=blake[view],u=uv[view];if(!ready(base)||!ready(u)||!(w>0))return false;
   const frame=index(progress),eq=equipment;if(eq===null||eq===undefined){g.imageSmoothingEnabled=false;g.drawImage(base,frame*80,0,80,80,Math.round(x-w/2),Math.round(y-w*.8),w,w);return true}
   const ids=groups.map(a=>a.filter(k=>eq[k]).at(-1)),head=eq.ski_helmet?'ski_helmet':eq.helmet?'helmet':eq['gift-cap']?'gift-cap':eq['gift-beanie']?'gift-beanie':null,eyes=eq.ski_goggles?'ski_goggles':eq.goggles?'goggles':eq['gift-sunglasses']?'gift-sunglasses':null;if(eq.jib_saw){ids[4]='snowboard_bindings';ids[5]='all_mountain_snowboard'}
-  if(ids.some(k=>!k)||[...ids,head,eyes].filter(Boolean).some(k=>!gearReady(gearArt[k])))return false; // true layered fallback for partial/bare/unready equipment
-  const variant=root.SundanceRentals?.lookKey()||'',looks=root.SundanceRentals?.look?.()||{},key=[view,frame,...ids,head,eyes,variant].join('|');let c=cache.get(key);
+  const bare=ids.map((id,i)=>!id&&i<2);
+  if(ids.some((k,i)=>!k&&!bare[i])||[...ids,head,eyes].filter(Boolean).some(k=>!gearReady(gearArt[k]))||bare.some(Boolean)&&(!root.SundanceBare||!gearReady(gearArt.jacket)||!gearReady(gearArt.pants)))return false;
+  const variant=root.SundanceRentals?.lookKey()||'',looks=root.SundanceRentals?.look?.()||{},key=[view,frame,...ids,head,eyes,root.SundanceBare?.underwear(eq)||'',variant].join('|');let c=cache.get(key);
   if(!c){try{
    c=canvas();const q=c.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(base,frame*80,0,80,80,0,0,80,80);
    const scratch=canvas(),z=scratch.getContext('2d');z.imageSmoothingEnabled=false;z.drawImage(u,frame*80,0,80,80,0,0,80,80);const map=z.getImageData(0,0,80,80).data;
    const [pose,hx,hy,scale]=reg[view][frame],paint=k=>root.SundanceRentals?.paint(k,gearArt[k])||gearArt[k];
-   const samples=ids.map((k,i)=>{if(k===['jacket','pants','gloves','boots','bindings','board'][i]&&!looks[k])return null;z.clearRect(0,0,80,80);if(k.startsWith('gift-tee-')){if(!gearReady(gearArt.base))return null;z.drawImage(gearArt.base,...rect(pose),0,0,64,64)}z.drawImage(paint(k),...rect(i>=3?16:pose),0,0,64,64);return z.getImageData(0,0,64,64).data});
+   // Reuse the approved UV registration and existing bare-garment mask
+   // compositor. Only garment pixels are replaced; the six poses and gear
+   // registration remain exactly the same.
+   const cut=k=>{const c=canvas();c.width=c.height=64;c.getContext('2d').drawImage(gearArt[k],...rect(pose),0,0,64,64);return c};
+   const samples=ids.map((k,i)=>{if(bare[i]){const slot=i===0?'jacket':'pants',im=root.SundanceBare.layer(cut(slot),slot,i===1?cut('jacket'):null,canvas,eq);return im.getContext('2d').getImageData(0,0,64,64).data}if(k===['jacket','pants','gloves','boots','bindings','board'][i]&&!looks[k])return null;z.clearRect(0,0,80,80);if(k.startsWith('gift-tee-')){if(!gearReady(gearArt.base))return null;z.drawImage(gearArt.base,...rect(pose),0,0,64,64)}z.drawImage(paint(k),...rect(i>=3?16:pose),0,0,64,64);return z.getImageData(0,0,64,64).data});
    const image=q.getImageData(0,0,80,80),d=image.data;for(let i=0;i<d.length;i+=4){if(!map[i+3])continue;const sample=samples[map[i+2]-1];if(!sample)continue;const at=(map[i+1]*64+map[i])*4;if(sample[at+3]!==255)return false;d[i]=sample[at];d[i+1]=sample[at+1];d[i+2]=sample[at+2]}
    q.putImageData(image,0,0);for(const k of [head,eyes])if(k)q.drawImage(paint(k),...rect(pose),Math.round(hx),Math.round(hy),Math.round(64*scale),Math.round(64*scale));
    if(cache.size>=160)cache.delete(cache.keys().next().value);cache.set(key,c)

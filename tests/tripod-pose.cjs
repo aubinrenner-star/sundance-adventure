@@ -1,6 +1,7 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),{createCanvas,Image}=require('@napi-rs/canvas');
-assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync('dist/downhill/assets/tripod.png')).digest('hex'),'2866703753865ba4d56c9632492ad50f25021daa28adece6d3ccb633eb12facc');
+// Build 349 (92a94a2) approved Blake's brown hair update; retain exact current asset.
+assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync('dist/downhill/assets/tripod.png')).digest('hex'),'37d367ab690e3b610cece3cefbe3f92cae0503ef9c0db1c27520e0a45e4aaa57');
 const canvas=createCanvas(320,288),g=canvas.getContext('2d'),els=new Map(),events=[];let t=1000;
 const el=id=>els.get(id)||els.set(id,{style:{},getContext:()=>g,querySelectorAll:()=>[],querySelector:()=>null,classList:{add(){},remove(){},toggle(){}}}).get(id);
 class LocalImage extends Image{set src(v){try{super.src=fs.readFileSync('dist/'+v)}catch{}}}
