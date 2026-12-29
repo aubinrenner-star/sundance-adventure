@@ -3,6 +3,15 @@
 const E=AvalancheGame,s=E.create(),canvas=document.getElementById('screen'),g=canvas.getContext('2d'),ui=document.getElementById('ui'),hint=document.getElementById('hint');
 g.imageSmoothingEnabled=false;
 const embedded=typeof location!=='undefined'&&typeof parent!=='undefined'&&parent!==window&&new URLSearchParams(location.search).get('embedded')==='1';
+// Full downhill activity uses its authenticated embedded protocol. A practice
+// replay is a different iframe: leaving it must return to the existing host
+// menu/entrance without posting an activity completion or changing rewards.
+const replay=!embedded&&typeof location!=='undefined'&&typeof parent!=='undefined'&&parent!==window&&new URLSearchParams(location.search).get('replay')==='1';
+let replayDone=false;
+function leaveReplayGame(){
+ if(!replay||replayDone)return false;
+ replayDone=true;clear();parent.postMessage({type:'sundance-replay-leave'},location.origin);return true
+}
 let session=null,parentPaused=false,embeddedDone=false,resultAge=0,gameSport='snowboard',lastSentHint='';
 if(embedded)document.documentElement.classList.add('embedded');
 const post=(type,detail={})=>{if(embedded)parent.postMessage({type,session,...detail},location.origin)};
@@ -114,35 +123,44 @@ function draw(){
  if(s.phase==='between'){R('#263747',17,56,126,31);label('#fff3d7','KEEP MOVING!',80,60,15,'center');label('#fee4a1','SLOPE '+(s.section+1)+' AHEAD',80,76,9,'center')}
 }
 const but=(id,str,sel=false)=>'<button data-action="'+id+'" class="'+(sel?'selected':'')+'">'+(sel?'▶ ':'　')+str+'</button>';
+function menuActions(){
+ if(s.phase==='title')return replay?['start','leave']:['start'];
+ if(s.phase==='paused')return replay?['resume','restart','leave']:['resume','restart'];
+ if(s.phase==='result'){const exit=replay?'leave':'title';return s.result.won?[exit,'restart']:['restart',exit]}
+ return []
+}
+function menuButton(action,label){return but(action,label,menuActions()[menuChoice]===action)}
 function render(){
  const phase=s.phase;if(phase!==prevPhase){menuChoice=0;prevPhase=phase}
  let out='',msg='';
  if(phase==='title'&&embedded){msg='The slope begins to shake…'}
- else if(phase==='title'){out='<div class="panel"><h1>AVALANCHE!</h1><p>Snowboard away from the avalanche.</p><p>Hop logs, rocks and ice. Carve around wildlife.</p><p class="muted">D-pad: steer · ↑ brake<br>A: jump · B: boost · MENU: pause</p>'+but('start','Start',true)+'</div>';msg='Downhill escape · Three slopes'}
+ else if(phase==='title'){out='<div class="panel"><h1>AVALANCHE!</h1><p>Snowboard away from the avalanche.</p><p>Hop logs, rocks and ice. Carve around wildlife.</p><p class="muted">D-pad: steer · ↑ brake<br>A: jump · B: boost · MENU: pause</p>'+menuButton('start','Start')+(replay?menuButton('leave','Leave replay'):'')+'</div>';msg=replay?'A: select · B: leave':'Downhill escape · Three slopes'}
  else if(phase==='intro')msg='The slope begins to shake…';
  else if(phase==='between')msg='Safe bench! Keep going!';
  else if(phase==='rescue')msg='Ski Patrol is coming to help.';
  else if(phase==='play')msg=s.flash>0?'Wipeout! Keep moving!':'Steer · A: jump · B: boost';
- else if(phase==='paused'){out='<div class="panel"><h1>PAUSED</h1>'+but('resume','Resume',menuChoice===0)+but('restart','Restart',menuChoice===1)+'</div>';msg='↑ ↓ Select · A confirm'}
+ else if(phase==='paused'){out='<div class="panel"><h1>PAUSED</h1>'+menuButton('resume','Resume')+menuButton('restart','Restart')+(replay?menuButton('leave','Leave replay'):'')+'</div>';msg='↑ ↓ Select · A confirm'}
  else if(phase==='result'&&embedded){
   const w=s.result.won;msg=w?'Phew! You survived!':'Ski Patrol returned you to the top. Try again…';
   out='<div class="panel"><h1>'+(w?'ESCAPED!':'BACK AT THE TOP')+'</h1><p>'+msg+'</p></div>';
  }
  else if(phase==='result'){
   const w=s.result.won;
-  out='<div class="panel"><h1>'+(w?'ESCAPED!':'SKI PATROL')+'</h1><p>'+s.result.reason+'</p><p>Slopes: '+Math.min(3,Math.floor(s.result.progress/E.END))+'/3 · '+s.result.time.toFixed(1)+'s</p>'+(w?but('title','Back to title',menuChoice===0)+but('restart','Ride again',menuChoice===1):'<p>Back at the top. Ready?</p>'+but('restart','Try again',menuChoice===0)+but('title','Back to title',menuChoice===1))+'</div>';
-  msg=w?'Blake made it!':'A: retry · D-pad: select';
+  out='<div class="panel"><h1>'+(w?'ESCAPED!':'SKI PATROL')+'</h1><p>'+s.result.reason+'</p><p>Slopes: '+Math.min(3,Math.floor(s.result.progress/E.END))+'/3 · '+s.result.time.toFixed(1)+'s</p>'+(w?menuButton(replay?'leave':'title',replay?'Leave replay':'Back to title')+menuButton('restart','Ride again'):'<p>Back at the top. Ready?</p>'+menuButton('restart','Try again')+menuButton(replay?'leave':'title',replay?'Leave replay':'Back to title'))+'</div>';
+  msg=replay?'↑ ↓ Select · B: leave':w?'Blake made it!':'A: retry · D-pad: select';
  }
  if(out!==markup){markup=out;ui.innerHTML=out;for(const b of ui.querySelectorAll('[data-action]'))b.onclick=()=>select(b.dataset.action)}
  if(hint.textContent!==msg)hint.textContent=msg;if(embedded&&session&&msg!==lastSentHint){lastSentHint=msg;post('sundance-avalanche-hint',{text:msg})}
 }
-function select(action){if(action==='title'){s.phase='title';s.y=0;s.section=1;s.x=80;s.hop=null;s.flash=0;s.held.clear()}else if(action==='start'||action==='restart')E.start(s);else if(action==='resume')E.pause(s);render()}
+function select(action){if(replayDone)return;if(action==='leave'){leaveReplayGame();return}if(action==='title'){s.phase='title';s.y=0;s.section=1;s.x=80;s.hop=null;s.flash=0;s.held.clear()}else if(action==='start'||action==='restart')E.start(s);else if(action==='resume')E.pause(s);render()}
 function act(k,on){
- if(embedded&&(!session||embeddedDone||parentPaused))return;
+ if(replayDone||embedded&&(!session||embeddedDone||parentPaused))return;
  if(embedded&&s.phase==='result'){if(on&&k==='a'&&!s.result.won){resultAge=0;E.start(s);render()}return}
- if(on&&(s.phase==='paused'||s.phase==='result')){
-  if(['up','down','left','right'].includes(k)){menuChoice=1-menuChoice;render();return}
-  if(k==='a'){select(s.phase==='paused'?(menuChoice?'restart':'resume'):(s.result.won?(menuChoice?'restart':'title'):(menuChoice?'title':'restart')));return}
+ if(on&&(s.phase==='paused'||s.phase==='result'||replay&&s.phase==='title')){
+  const choices=menuActions();
+  if(['up','down','left','right'].includes(k)){menuChoice=(menuChoice+(['up','left'].includes(k)?choices.length-1:1))%choices.length;render();return}
+  if(k==='a'){select(choices[menuChoice]);return}
+  if(replay&&(s.phase==='title'||s.phase==='result')&&(k==='b'||k==='menu')){leaveReplayGame();return}
   if(k==='b'&&s.phase==='result'){select('title');return}
  }
  E.input(s,k,on);render();
@@ -182,12 +200,12 @@ document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;if(dirs.
 document.addEventListener('touchmove',e=>{let active=false;for(const t of e.changedTouches){const id='t'+t.identifier,control=touchIds.get(id);if(!control)continue;active=true;if(control.k==='pad')slide(id,direction(t))}if(active)e.preventDefault()},{passive:false});
 function touchEnd(e){let active=false;for(const t of e.changedTouches){const id='t'+t.identifier,control=touchIds.get(id);if(!control)continue;active=true;touchIds.delete(id);if(control.k==='pad')slide(id,null);else{control.el.classList.remove('on');release(id)}}if(active)e.preventDefault()}
 document.addEventListener('touchend',touchEnd,{passive:false});document.addEventListener('touchcancel',touchEnd,{passive:false});
-document.getElementById('menu').onclick=()=>{if(s.phase==='result')select('title');else{E.pause(s);render()}};
+document.getElementById('menu').onclick=()=>{if(replayDone)return;if(s.phase==='result')select(replay?'leave':'title');else{E.pause(s);render()}};
 let avHeard={phase:s.phase,hearts:s.hearts,hop:false};
 function avSound(){const A=window.SundanceAudio;if(A){if(s.phase!==avHeard.phase){if(s.phase==='rescue')A.effect('patrol-rescue');else if(s.phase==='between')A.effect('game-round');else if(s.phase==='result'&&s.result)A.effect(s.result.won?'game-success':'game-fail')}
  if(s.hearts<avHeard.hearts)A.effect('health-loss');if(s.hop&&!avHeard.hop)A.effect('jump')}avHeard={phase:s.phase,hearts:s.hearts,hop:!!s.hop}}
 window.SundanceAudio?.scene('avalanche');
-function frame(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+function frame(now){if(replayDone)return;const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
  if(!embedded||session&&!parentPaused&&!embeddedDone){E.tick(s,dt);
   if(embedded&&s.phase==='result'){resultAge+=dt;if(s.result.won&&resultAge>=1.3){embeddedDone=true;post('sundance-avalanche-complete',{won:true,progress:s.result.progress,time:s.result.time,hearts:s.result.hearts})}else if(!s.result.won&&resultAge>=1.6){resultAge=0;E.start(s)}}
   else resultAge=0;
