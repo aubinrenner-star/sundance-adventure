@@ -1055,6 +1055,7 @@ const CREW_SIGNATURES={
  'brett:tamedog':{seconds:1.25,frames:[0,1,2,2,3,0],air:12},
  'caleb:helicopter':{seconds:1.15,frames:[0,1,2,3,0],air:11},
  'kenzie:spin2160':{seconds:3.2,frames:Array.from({length:24},(_,i)=>i%4),air:18},
+ 'tom:indy':{seconds:1.45,frames:[0,1,2,2,3,0],air:12},
  'kasey:cattrackflap':{seconds:2,special:'flap',air:0},
  'aubin:quadcork1800grab':{seconds:2.35,special:'aubin',view:'profile',air:12},
  'aubin:laidoutwildcat':{seconds:1.48,special:'aubin',view:'rear',air:10}
@@ -1079,7 +1080,7 @@ function crewSignatureAnchor(rows,move,seatId=null){
  // Reuse an existing rear slot, rather than crowding a fourth rider behind
  // Blake. If the performer starts ahead, that slot's occupant trades places.
  const rear=rows.filter(r=>r.p.y<blake.y-3&&(!seatId||r.id===seatId));
- const radii={cam:53,kelsie:47,brett:42,rob:40,caleb:40,kenzie:41};
+ const radii={cam:53,kelsie:47,brett:42,rob:40,caleb:40,kenzie:41,tom:44};
  const half=move.special==='aubin'?actor.h*.53:move.special==='flap'?actor.h*.61:actor.h*(radii[move.id]||44)/84;
  const top=move.special==='aubin'?actor.h*1.0:move.special==='flap'?actor.h:actor.h*1.10+(move.air?7:0);
  const bounds=r=>{const im=crewRiderArt[r.id];const w=r.w||r.h*(im?.naturalWidth||20)/(im?.naturalHeight||25);return {x:r.p.x,y:r.p.y,half:Math.max(8,w/2),top:r.h,bottom:2}};

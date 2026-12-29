@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),{Image:NativeImage,createCanvas}=require('@napi-rs/canvas');
 const {pathToFileURL,fileURLToPath}=require('node:url'),root=path.resolve('dist');
 let now=1000;
-const pairs=[['rob','back360'],['cam','penguinslide'],['kelsie','tripod'],['brett','tamedog'],['caleb','helicopter'],['kenzie','spin2160'],['kasey','cattrackflap'],['aubin','quadcork1800grab'],['aubin','laidoutwildcat']].map(([id,move])=>({id,move}));
+const pairs=[['rob','back360'],['cam','penguinslide'],['kelsie','tripod'],['brett','tamedog'],['caleb','helicopter'],['kenzie','spin2160'],['tom','indy'],['kasey','cattrackflap'],['aubin','quadcork1800grab'],['aubin','laidoutwildcat']].map(([id,move])=>({id,move}));
 const eq={jacket:true,pants:true,gloves:true,board:true,boots:true,bindings:true};
 async function boot(crew,offers,learned,options={}){
  const canvas=createCanvas(320,288),elements=new Map(),images=[],events=[],listeners={},noop=()=>{};
@@ -50,10 +50,10 @@ function audit(p,seconds,crewCount){
  assert.equal(seen.size,pairs.length);assert.ok(multi.every(f=>f.y<58&&f.x>=20&&f.x<=140));
  assert.equal(new Set(multi.map(f=>f.t)).size,multi.length,'at most one simultaneous signature');
  assert.equal(all.run('JSON.stringify([state.learned,state.landings,run.score,run.coins,run.attempts,health])'),before);
- console.log('PASS eleven-rider ordinary downhill, all nine existing covered trick variants reached, no duplicate/disappearing actors or simultaneous performance, no score/health mutation');
+ console.log('PASS eleven-rider ordinary downhill, all ten covered trick variants reached, no duplicate/disappearing actors or simultaneous performance, no score/health mutation');
  all.run("crewRiders=crewRiders.filter(id=>id!=='aubin');drawProof=[]");assert.ok(audit(all,18,10).every(f=>f.id!=='aubin'),'departed rider never performs again');
  console.log('PASS removed companion does not perform after leaving crew');
- const locked=await boot(['rob','tom','aubin'],[...pairs,{id:'tom',move:'indy'},{id:'aubin',move:'fullmoon'}],['ollie','indy','fullmoon']);
+ const locked=await boot(['rob','tom','aubin'],[...pairs,{id:'tom',move:'indy'},{id:'aubin',move:'fullmoon'}],['ollie','fullmoon']);
  assert.deepEqual(audit(locked,10,3),[]);
  const clinic=await boot(['rob'],pairs,['back360','ollie'],{clinicMove:'ollie'});assert.deepEqual(audit(clinic,8,1),[]);
  const finale=await boot(['rob'],pairs,['back360','ollie'],{finale:true,route:{id:'one-more-run',difficulty:'green'}});assert.deepEqual(audit(finale,8,1),[]);

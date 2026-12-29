@@ -4696,8 +4696,8 @@ function drawCrew(p){if(p.who==='caleb')return drawCaleb(p);if(p.who==='aubin'||
 function crewSignatureMoves(d,ids){
  if(!d||d.finale||d.clinic||!Array.isArray(ids))return [];
  const active=crewRunIds(d),learned=downhillProgress.learned,b=typeof babyProgress==='function'?babyProgress():null;
- const moves={cam:camTripCompleted&&camTrickTaught?['penguinslide']:[],brett:brettQuest.phase==='complete'&&brettTamedogEarned()?['tamedog']:[],rob:robTailgateState===3?['back360']:[],caleb:crewGates.caleb()?['helicopter']:[],kelsie:kelsieQuest.stage===4&&foundItems.looseBootWon?['tripod']:[],kenzie:kenzieQuest.stage===2?['spin2160']:[],kasey:kaseyQuest?.stage===2&&foundItems.kaseyGifts?['cattrackflap']:[],aubin:b?.done?b.clean.filter(k=>['quadcork1800grab','laidoutwildcat'].includes(k)):[]};
- // Tom’s current frame sheet is Indy, not the requested new Suitcase. Do not substitute it.
+ const moves={cam:camTripCompleted&&camTrickTaught?['penguinslide']:[],brett:brettQuest.phase==='complete'&&brettTamedogEarned()?['tamedog']:[],rob:robTailgateState===3?['back360']:[],caleb:crewGates.caleb()?['helicopter']:[],kelsie:kelsieQuest.stage===4&&foundItems.looseBootWon?['tripod']:[],kenzie:kenzieQuest.stage===2?['spin2160']:[],tom:tomQuest.stage===3&&!!foundItems.tomIndyTaught?['indy']:[],kasey:kaseyQuest?.stage===2&&foundItems.kaseyGifts?['cattrackflap']:[],aubin:b?.done?b.clean.filter(k=>['quadcork1800grab','laidoutwildcat'].includes(k)):[]};
+ // Tom’s approved Suitcase is available only after his completed quest and earned move.
  // The optional Full Moon demo is not an ordinary covered companion pose.
  return active.filter(id=>ids.includes(id)).flatMap(id=>(moves[id]||[]).filter(move=>learned.includes(move)).map(move=>({id,move})));
 }

@@ -13,7 +13,7 @@ function boot(path='index.html',search='',fail=null){
  return {run:s=>vm.runInContext(s,ctx),frame:()=>{time+=50;vm.runInContext('tick('+time+')',ctx)},overlay};
 }
 
-const expected=['cam:penguinslide','brett:tamedog','rob:back360','caleb:helicopter','kelsie:tripod','kasey:cattrackflap','kenzie:spin2160','aubin:quadcork1800grab','aubin:laidoutwildcat'];
+const expected=['cam:penguinslide','brett:tamedog','rob:back360','caleb:helicopter','kelsie:tripod','kasey:cattrackflap','kenzie:spin2160','tom:indy','aubin:quadcork1800grab','aubin:laidoutwildcat'];
 for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale-preview.html']){
  cache.clear();const {run:r}=boot(host);
  const sig=(d='{}',ids='crewRunIds({})')=>JSON.parse(r('JSON.stringify(crewSignatureMoves('+d+','+ids+').map(v=>v.id+":"+v.move))')).sort();
@@ -37,6 +37,8 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
  // Actual run ready bridge: no cosmetic reward; no duplicate crew/move records.
  r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;health=5;enter('midway',44,86);equipped.board=equipped.bindings=equipped.boots=equipped.jacket=equipped.blackpants=true;close();launchDownhill('','stampede',null,true);var signatureMessages=[];downhillSession.frame.contentWindow={postMessage:m=>signatureMessages.push(m)};handleDownhillMessage({source:downhillSession.frame.contentWindow,origin:location.origin,data:{type:'sundance-run-ready'}})");
  assert.deepEqual(JSON.parse(r("JSON.stringify(signatureMessages.find(m=>m.type==='sundance-run-init').crewSignatures.map(v=>v.id+':'+v.move))")).sort(),sig('downhillSession'));
- assert.equal(r("signatureMessages.find(m=>m.type==='sundance-run-init').crewSignatures.some(v=>v.id==='tom'||v.move==='fullmoon')"),false);
+ assert.equal(r("signatureMessages.find(m=>m.type==='sundance-run-init').crewSignatures.some(v=>v.id==='tom'&&v.move==='indy')"),true);
+ assert.equal(r("signatureMessages.find(m=>m.type==='sundance-run-init').crewSignatures.some(v=>v.move==='fullmoon')"),false);
+ r('foundItems.tomIndyTaught=false');assert.ok(!sig().includes('tom:indy'),'unearned Tom lesson cannot appear');
  console.log('PASS '+host+' actual host gates, missing learned state, scripted/waiting companions, partial/complete Aubin lesson, no finale/clinic, authenticated run-init payload');
 }
