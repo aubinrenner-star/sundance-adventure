@@ -657,7 +657,7 @@ const worldForkMarker=new Image();worldForkMarker.src='downhill/assets/trail-for
 // A modest diagonal projection, with the boarder's body never stretched.
 // Turns: shift the picture, not the physics. The offset is zero at the rider's own row.
 function bendShift(y){const b=segment?.bend;if(!b||!b.length)return 0;let v=b[b.length-1].x;if(y<=b[0].y)v=b[0].x;else for(let i=1;i<b.length;i++)if(y<=b[i].y){const p=b[i-1],q=b[i];v=p.x+(q.x-p.x)*(y-p.y)/Math.max(1,q.y-p.y);break}return v-(center(y)-80)}
-function project(x,y,sceneY){const d=y-sceneY;return {x:Math.round(x+d*.23+(segment?.bend?bendShift(y)-bendShift(sceneY):0)),y:Math.round(58+d*.91),scale:1}}
+function project(x,y,sceneY){const d=y-sceneY,z=segment?.id==='bishop-bowl'?0.78:1;return {x:Math.round(80+(x+d*.23+(segment?.bend?bendShift(y)-bendShift(sceneY):0)-80)*z),y:Math.round(58+d*.91*z),scale:z}}
 function sprite(im,x,y,w,h){if(im.complete&&im.naturalWidth)g.drawImage(im,Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
 const stumpArt=new Image();stumpArt.src='downhill/assets/snow-stump.png';
 const snowCannonArt=new Image();snowCannonArt.src='downhill/assets/snow-cannon-fan.png';
@@ -778,11 +778,66 @@ function choicePostPositions(){
  // Show only the next unresolved decision; later signed choices get their own post after it is resolved.
  return positions.sort((a,b)=>a-b).slice(0,1);
 }
+let bowlRaster=null;
+function bowlTerrainRaster(){
+ if(bowlRaster!==null)return bowlRaster||null;
+ try{const canvas=document.createElement('canvas');canvas.width=160;canvas.height=144;const ctx=canvas.getContext('2d'),pixels=ctx?.createImageData?.(160,144);if(!pixels?.data){bowlRaster=false;return null}const buf=new Uint32Array(pixels.data.buffer,pixels.data.byteOffset,160*144);bowlRaster={canvas,ctx,pixels,buf};return bowlRaster}catch{bowlRaster=false;return null}
+}
 function snow(sceneY){
  if(run?.parkApproach){parkGateVisual(sceneY,run.parkApproach||run.parkJunction);return}
  const dusk=finaleRide&&typeof FinaleRide!=='undefined'?FinaleRide.sky():null;g.fillStyle=dusk?dusk.bg:finaleRide?'#e5bed3':'#edf4f7';g.fillRect(0,0,160,144);
  const strip=(y,c,w)=>{let p=project(c-w,y,sceneY),q=project(c+w,y,sceneY);g.fillStyle=dusk?dusk.edge:finaleRide?'#aa94bc':'#b9d4e4';g.fillRect(p.x,p.y,q.x-p.x,8);g.fillStyle=dusk?dusk.snow:finaleRide?'#eed1db':'#d9e8ef';g.fillRect(p.x+3,p.y,q.x-p.x-6,8);if(y%3===0){g.fillStyle='#ecf4f6';g.fillRect(p.x+13,p.y+3,3,1);g.fillRect(q.x-17,p.y+1,6,1)}};
- for(let y=Math.floor((sceneY-68)/7)*7;y<sceneY+105;y+=7){
+ if(segment.id==='bishop-bowl'){
+ const zoom=.78,half=segment.trailHalfWidth||43;
+ // Broad, rounded snowy walls. The contour field is visual only and all its
+ // values are based on world position: no spikes, no flicker, no collision.
+ const frost=['#f8fbfc','#eff6f8','#e6f0f4','#d9e8ef','#c7dce6','#b0cbd9','#96b5c7','#7d9eb3','#65869d'];
+ const {sin,cos,exp,pow,abs,round,max,min,PI}=Math;
+ const raster=bowlTerrainRaster();
+ const palette=raster?frost.map(hex=>{const b=new Uint8Array(4);b[0]=parseInt(hex.slice(1,3),16);b[1]=parseInt(hex.slice(3,5),16);b[2]=parseInt(hex.slice(5,7),16);b[3]=255;return new Uint32Array(b.buffer)[0]}):null;
+ const lerp=(a,b,t)=>a+(b-a)*t,clamp=t=>max(0,min(1,t));
+ const ease=t=>{t=clamp(t);return t*t*(3-2*t)};
+ for(let sy=0;sy<144;sy++){
+  const wy=sceneY+(sy-58)/(.91*zoom),c=project(center(wy),wy,sceneY).x;
+  const basin=sin(PI*clamp(wy/515));
+  // The two shoulder profiles are constant for a whole scanline. Compute
+  // them once, rather than repeating the same trigonometry per pixel.
+  const bank=side=>{
+    const broad=sin(wy*.041+side*1.5),soft=cos(wy*.066+side*1.9);
+    const swell=11*broad+3.5*soft,toe=half-5+2*broad,crest=75+6*basin+swell;
+    return {toe,crest,span:max(18,crest-toe),light:side<0?.5:1.4,broad,
+      shoulder:.58+.10*sin(wy*.038+side*2),capLight:ease(.5+.5*cos(wy*.037+side*1.8)),
+      facePhase:wy*.054+side*1.4,outerShade:1.15*sin(wy*.038+side)};
+  };
+  const left=bank(-1),right=bank(1);
+  let start=0,last=-1;
+  for(let sx=0;sx<=160;sx++){
+   let col=-1;
+   if(sx<160){
+    const q=sx<c?left:right,u=abs(sx-c)/zoom,t=clamp((u-q.toe)/q.span),roll=ease(t);
+    let shade;
+    if(u<=q.toe){
+      shade=.25+1.1*ease(u/q.toe);
+      if(u>19&&abs(sin((wy-u*u*.013)*.047))<.045)shade+=.45;
+    }else if(u<q.crest){
+      shade=1.5+(4.2+q.light+1.1*q.broad)*pow(sin(PI*roll),.75);
+      const arc=sin(PI*t);
+      shade+=1.15*sin(q.facePhase+t*5.2)*arc;
+      const cap=exp(-pow((t-q.shoulder)/.19,2));
+      shade-=2.0*cap*q.capLight;
+      shade+=.32*cos(wy*.025-t*5)*arc;
+      if(t>.68)shade-=.65*ease((t-.68)/.32);
+    }else{
+      const outer=ease((u-q.crest)/30);
+      shade=lerp(.9,3.8,outer)+q.outerShade*outer;
+    }
+    col=max(0,min(8,round(shade)));
+   }
+   if(col!==last){if(sx>start&&last>=0){if(raster)raster.buf.fill(palette[last],sy*160+start,sy*160+sx);else{g.fillStyle=frost[last];g.fillRect(start,sy,sx-start,1)}}start=sx;last=col}
+  }
+ }
+ if(raster){raster.ctx.putImageData(raster.pixels,0,0);const smooth=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.drawImage(raster.canvas,0,0,160,144);g.imageSmoothingEnabled=smooth}
+ }else for(let y=Math.floor((sceneY-68)/7)*7;y<sceneY+105;y+=7){
   const physical=segment.physicalFork;
   if(physical&&y>=physical.at-45&&y<=physical.at+28){const d=Math.max(0,y-physical.at+45);let c=center(physical.at);strip(y,c-Math.min(34,d*.65),23);strip(y,c+Math.min(34,d*.65),23);continue}
   const fork=segment.fork;
@@ -795,7 +850,7 @@ function snow(sceneY){
   const step=37;
   for(let y=Math.floor((sceneY-70)/step)*step;y<sceneY+105;y+=step){for(const side of [-1,1]){const p=project(center(y)+side*45,y,sceneY);sprite(expansionArt[side<0?'pipeline-left':'pipeline-right'],p.x-16,p.y-32,32,44)}}
  }
- const treeStep=segment.halfpipe?90:segment.wooded?(segment.bend?13:15):segment.bend?17:29;for(let y=Math.floor((sceneY-72)/treeStep)*treeStep;y<sceneY+105;y+=treeStep){if(inCliff(y))continue;for(let x of segment.wooded?[center(y)-56,center(y)+53,center(y)-76,center(y)+73,...(segment.bend?[center(y)-108,center(y)+105]:[])]:[center(y)-64,center(y)+60,...(segment.bend?[center(y)-102,center(y)+98]:[])]){const r=backgroundTreeRect(x,y,sceneY);if(gateVisualClearance(r,sceneY)&&stumpVisualClearance(r,sceneY)&&cannonVisualClearance(r,sceneY)&&snowcatVisualClearance(r,sceneY))sprite(pine,r.x,r.y,r.w,r.h)}}
+ const treeStep=segment.halfpipe?90:segment.wooded?(segment.bend?13:15):segment.bend?17:29;for(let y=Math.floor((sceneY-(segment.id==='bishop-bowl'?100:72))/treeStep)*treeStep;y<sceneY+(segment.id==='bishop-bowl'?140:105);y+=treeStep){if(inCliff(y))continue;for(let x of segment.id==='bishop-bowl'?((Math.round(y/treeStep)%3===0)?[center(y)-83,center(y)+84]:[]):segment.wooded?[center(y)-56,center(y)+53,center(y)-76,center(y)+73,...(segment.bend?[center(y)-108,center(y)+105]:[])]:[center(y)-64,center(y)+60,...(segment.bend?[center(y)-102,center(y)+98]:[])]){const r=backgroundTreeRect(x,y,sceneY);if(gateVisualClearance(r,sceneY)&&stumpVisualClearance(r,sceneY)&&cannonVisualClearance(r,sceneY)&&snowcatVisualClearance(r,sceneY))sprite(pine,r.x,r.y,r.w,r.h)}}
  drawKelsieCannons(sceneY);drawKelsieGroomingProps(sceneY);
  for(const at of choicePostPositions()){const p=project(center(at)+38,at,sceneY);if(p.y>-20&&p.y<160)sprite(worldForkMarker,p.x-7,p.y-18,14,22)}
  for(const f of FEATURES){let p=project(center(f.y)+f.offset,f.y,sceneY);if(p.y>160||p.y<-18)continue;let x=p.x,sy=p.y,w=Math.round(f.width*p.scale);

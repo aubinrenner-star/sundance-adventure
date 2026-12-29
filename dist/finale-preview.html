@@ -948,7 +948,7 @@ function drawShuttlePullout(){
 function shuttleActors(){const p=shuttleStops[area];return p&&readyImage(shuttleArt)?[{type:'shuttle-prop',im:shuttleArt,x:p.x,y:p.y,xx:p.x-36,top:p.y-40,w:72,h:42}]:[]}
 function shuttleMenu(){
  if(!shuttleStops[area]||pendingTravel)return false;
- say(['Free Sundance shuttle','Where to?'],[...Object.entries(shuttleStops).filter(([name])=>name!==area&&scenes[name]).map(([name,p])=>({label:p.name,action:()=>takeShuttle(name)})),{label:'Leave',action:close}],false,null,close);return true;
+ say(['Free Sundance shuttle','Where to?',...(!appropriatelyDressed()?['Shuttle Driver: Guess you’re really committed to traveling light!']:[])],[...Object.entries(shuttleStops).filter(([name])=>name!==area&&scenes[name]).map(([name,p])=>({label:p.name,action:()=>takeShuttle(name)})),{label:'Leave',action:close}],false,null,close);return true;
 }
 function takeShuttle(to){
  const current=shuttleStops[area],dest=shuttleStops[to];
