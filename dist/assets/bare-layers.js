@@ -37,6 +37,45 @@ function layer(image,slot,jacket,makeCanvas,eq){
   const ramp=torso&&nearer(torso,w,h,n%w,n/w|0,waist(w))?shorts(uid):SKIN;paint(p,i,tone(ramp,p[i],p[i+1],p[i+2]))}
  g.putImageData(data,0,0);by[cacheSlot]=c;return c
 }
-const api={GROUPS,COLORS,SKIN,SHORTS,shorts,underwear,missing,any,flat,layer};
+// The approved normal-run drawings are separate from the Full Moon frames.
+function normalRidingVariant(eq){
+ if(!eq?.['gift-panties']||eq['gift-boxers']||GROUPS.pants.some(k=>eq[k])||eq.skis||eq.shop_skis)return null;
+ return GROUPS.jacket.some(k=>eq[k])?'jacket':'shirtless';
+}
+function normalRidingSlot(view,x,y,r,g,b){
+ const hi=Math.max(r,g,b),skin=r>g+15&&g>b+10&&r>125,pink=r>g*1.4&&b>g*1.1,teal=g>r*1.2&&b>r*1.15;
+ if(hi<65||skin)return null;
+ // Keep the approved underwear pixels out of every equipment tint.
+ if(r>g*1.35&&((view==='front'&&y>=38&&y<=46&&x>=27&&x<=43)||(view==='rear'&&y>=55&&y<=68&&x>=41&&x<=68)))return null;
+ if(view==='front'){
+  if(y>=30&&y<=39&&(x<=22||x>=48))return 'gloves';
+  if(y>=27&&y<=39&&x>=20&&x<=50)return 'jacket';
+  if(y>=40&&teal)return 'board';
+  if(y>=44&&!pink&&(b>r*.8||hi<125))return 'boots';
+ }else{
+  if((x<=40&&y>=50&&y<=57)||(x>=73&&y>=52&&y<=62))return 'gloves';
+  if(y>=28&&y<=58)return 'jacket';
+  if(y>=71&&teal)return 'board';
+  if(y>=72&&!pink&&(b>r*.8||hi<125))return 'boots';
+ }
+ return null;
+}
+function normalRidingTint(ctx,w,h,view,palettes){
+ if(!Object.values(palettes).some(p=>p?.length))return;
+ const im=ctx.getImageData(0,0,w,h),d=im.data;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3]<128)continue;
+  const r=d[i],g=d[i+1],b=d[i+2],slot=normalRidingSlot(view,x,y,r,g,b),p=palettes[slot];if(!p?.length)continue;
+  const lum=.3*r+.59*g+.11*b,n=Math.min(p.length-1,Math.floor(Math.min(.999,lum/220)*p.length));paint(d,i,p[n]);
+ }
+ ctx.putImageData(im,0,0);
+}
+function normalRidingPalette(im,canvasFactory){
+ if(!im||!(im.naturalWidth||im.width))return null;
+ const c=canvasFactory();c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;const q=c.getContext('2d');q.drawImage(im,0,0);
+ const d=q.getImageData(0,0,c.width,c.height).data,colors=[];
+ for(let i=0;i<d.length;i+=4)if(d[i+3]>180&&Math.max(d[i],d[i+1],d[i+2])>65)colors.push([d[i],d[i+1],d[i+2]]);
+ const lum=a=>.3*a[0]+.59*a[1]+.11*a[2];colors.sort((a,b)=>lum(a)-lum(b));return colors.length?[.12,.36,.64,.88].map(t=>colors[Math.min(colors.length-1,Math.floor(t*colors.length))]):null;
+}
+const api={GROUPS,COLORS,SKIN,SHORTS,shorts,underwear,missing,any,flat,layer,normalRidingVariant,normalRidingTint,normalRidingPalette};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SundanceBare=api;
 })(typeof window!=='undefined'?window:globalThis);

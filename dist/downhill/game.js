@@ -839,19 +839,26 @@ const actionHeadgear={
  snowboard_bindings:'snowboard-bindings',splitboard:'splitboard-seam',helmet:'bike-helmet',ski_helmet:'ski-helmet',goggles:'fog-machines-goggles',ski_goggles:'ski-goggles','gift-cap':'gift-cap','gift-beanie':'gift-beanie','gift-sunglasses':'gift-sunglasses','gift-knit-gloves':'gift-knit-gloves','gift-long-sleeve':'gift-long-sleeve','gift-tee-teal':'gift-tee-teal','gift-tee-pine':'gift-tee-pine'
 };
 const actionGearFrames=Object.fromEntries(ACTIONS.map(pose=>[pose,Object.fromEntries(Object.entries(actionHeadgear).map(([id,name])=>{const im=new Image();im.src='downhill/assets/'+pose+'-'+name+'.png';return [id,im]}))]));
+const normalRidingArt=Object.fromEntries(['jacket','shirtless'].map(k=>{const im=new Image();im.src='assets/normal-riding/front-'+k+'.png';return [k,im]}));
 const actionCache=new Map();
 function actionEquipment(e){
  return [e.snow_pants?'snow_pants':e.blackpants?'blackpants':null,(['gift-hoodie-olive','gift-hoodie-navy','gift-hoodie'].find(k=>e[k])||(e.insulated_jacket?'insulated_jacket':e.jacket?null:['gift-long-sleeve','gift-tee-teal','gift-tee-pine'].find(k=>e[k]))),e.splitboard?'splitboard':e.all_mountain_snowboard?'all_mountain_snowboard':null,e.riding_gloves?'riding_gloves':e.gloves?null:e['gift-knit-gloves']?'gift-knit-gloves':null,e.snowboard_boots?'snowboard_boots':null,e.snowboard_bindings?'snowboard_bindings':null,e.ski_helmet?'ski_helmet':e.helmet?'helmet':e['gift-cap']?'gift-cap':e['gift-beanie']?'gift-beanie':null,e.ski_goggles?'ski_goggles':e.goggles?'goggles':e['gift-sunglasses']?'gift-sunglasses':null].filter(Boolean);
 }
 function dressedAction(pose){
- const im=actionFrames[pose],ids=actionEquipment(eq),off=(typeof SundanceBare!=='undefined'?SundanceBare.missing(eq):{});
- if(!im||!im.complete||!im.naturalWidth||(!ids.length&&!Object.keys(off).length))return im;
- const R=globalThis.SundanceRentals,signature=pose+'|'+ids.join(',')+'|'+Object.keys(off).join(',')+'|'+(globalThis.SundanceRentals?.lookKey()||'');if(actionCache.has(signature))return actionCache.get(signature);
+ const base=actionFrames[pose],ids=actionEquipment(eq),off=(typeof SundanceBare!=='undefined'?SundanceBare.missing(eq):{});
+ const variant=pose==='downhill'&&globalThis.SundanceBare?.normalRidingVariant?.(eq),art=variant&&normalRidingArt[variant],redraw=!!(art?.complete&&art.naturalWidth),im=redraw?art:base;
+ if(!im||!im.complete||!im.naturalWidth||(!ids.length&&!Object.keys(off).length&&!redraw))return im;
+ const R=globalThis.SundanceRentals,signature=pose+'|'+(redraw?variant:'original')+'|'+ids.join(',')+'|'+Object.keys(off).join(',')+'|'+(globalThis.SundanceRentals?.lookKey()||'');if(actionCache.has(signature))return actionCache.get(signature);
  const overlays=ids.filter(id=>actionHeadgear[id]).map(id=>actionGearFrames[pose][id]);
- if(overlays.some(im=>!im.complete||!im.naturalWidth))return im;
+ if(overlays.some(im=>!im.complete||!im.naturalWidth))return base;
  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,0,0);
  const map=Object.assign({},...ids.filter(id=>actionPalettes[id]).map(id=>Object.fromEntries(Object.entries(actionPalettes[id]).map(([k,v])=>[k,R?.tint(id,v)||v]))));
- if(Object.keys(map).length||Object.keys(off).length){const d=ctx.getImageData(0,0,c.width,c.height),p=d.data;if(Object.keys(off).length)SundanceBare.flat(p,c.width,c.height,off);for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const rgb=map[[p[i],p[i+1],p[i+2]].join(',')];if(rgb){p[i]=rgb[0];p[i+1]=rgb[1];p[i+2]=rgb[2]}}ctx.putImageData(d,0,0)}
+ if(redraw){
+  const palettes={},slots={jacket:SundanceBare.GROUPS.jacket,gloves:SundanceBare.GROUPS.gloves,boots:SundanceBare.GROUPS.boots,board:['all_mountain_snowboard','splitboard']},lum=a=>.3*a[0]+.59*a[1]+.11*a[2];
+  for(const [slot,keys] of Object.entries(slots)){const id=ids.find(k=>keys.includes(k)&&actionPalettes[k]);if(id)palettes[slot]=Object.values(actionPalettes[id]).map(rgb=>R?.tint(id,rgb)||rgb).sort((a,b)=>lum(a)-lum(b));}
+  if(off.gloves&&!eq['gift-knit-gloves'])palettes.gloves=SundanceBare.SKIN;if(off.boots)palettes.boots=SundanceBare.SKIN;
+  SundanceBare.normalRidingTint(ctx,c.width,c.height,'front',palettes);
+ }else if(Object.keys(map).length||Object.keys(off).length){const d=ctx.getImageData(0,0,c.width,c.height),p=d.data;if(Object.keys(off).length)SundanceBare.flat(p,c.width,c.height,off);for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const rgb=map[[p[i],p[i+1],p[i+2]].join(',')];if(rgb){p[i]=rgb[0];p[i+1]=rgb[1];p[i+2]=rgb[2]}}ctx.putImageData(d,0,0)}
  for(const id of ids.filter(id=>actionHeadgear[id]))ctx.drawImage(R?.paint(id,actionGearFrames[pose][id])||actionGearFrames[pose][id],0,0);
  actionCache.set(signature,c);return c;
 }
