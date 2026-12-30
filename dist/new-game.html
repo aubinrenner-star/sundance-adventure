@@ -5530,11 +5530,21 @@ function mapExitArrows(s){if(!outside.includes(area))return;const exits=links[ar
  ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate({up:-Math.PI/2,left:Math.PI,right:0,down:Math.PI/2}[side]);ctx.fillStyle='#8fb9d5';ctx.fillRect(-7,-2,9,5);ctx.fillStyle='#377bab';ctx.fillRect(-6,-1,9,3);for(let i=0;i<6;i++){ctx.fillRect(i,-5+i,1,11-2*i)}ctx.restore();
  }}
 function parkingPathGrain(){if(area!=='ticketApproach')return;packedSnowGrain(145,0,42,115,(x,y)=>{let center=y<24?169:y<44?169-(y-24)*.55:y<60?158:y<96?158+(y-60)*.14:163+(y-96)*.22;return Math.abs(x-center)<8});}
+const riverCarParkingArt=typeof Image==='undefined'?null:new Image();
+if(riverCarParkingArt)riverCarParkingArt.src='assets/world/river-car-parking.png';
+function drawRiverCarParking(){
+ if(area!=='ticketApproach'||!readyImage(riverCarParkingArt))return;
+ // Approved scenery only; do not change collision, inventory, or interaction.
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ ctx.fillStyle='#b6c7cc';ctx.fillRect(272,121,13,2);ctx.fillRect(278,128,10,2);
+ ctx.fillStyle='#d9e5e9';ctx.fillRect(275,120,10,1);ctx.fillRect(282,127,7,1);
+ ctx.drawImage(riverCarParkingArt,286,105,42,42);ctx.restore();
+}
 function village(){
  if(area==='chair'){chairView(performance.now());signLayer.innerHTML='';shownArea='chair';return}
  const s=scenes[area],arrivalView=runArrivalPose()||player;let ox=Math.round(Math.max(0,Math.min(s.w-160,arrivalView.x-80))),oy=Math.round(Math.max(0,Math.min(s.h-144,arrivalView.y-((area==='bunnyLesson'||area==='bunnyLong')?90:72))));
  if(area==='raySummit'&&patrolTreatment)oy=Math.min(oy,summitDoor.roofY-20);if(area==='redsSummit'&&patrolTreatment)oy=0;
- paintRoom(ctx,s,ox,oy);ctx.save();ctx.translate(-ox,-oy);if(typeof drawRayLowerLift==='function')drawRayLowerLift(area,s);drawShuttlePullout();parkingPathGrain();mapExitArrows(s);
+ paintRoom(ctx,s,ox,oy);ctx.save();ctx.translate(-ox,-oy);if(typeof drawRayLowerLift==='function')drawRayLowerLift(area,s);drawShuttlePullout();parkingPathGrain();drawRiverCarParking();mapExitArrows(s);
  if(area==='midway'){drawMidwayLanding();if(screen==='world')nadiaFacingBlake=false;}
  if(area==='raySummit')drawSummitLanding();
  if(mountainHub())drawMountainHub(area);else if(area==='redsBase')drawRedsLanding();if(area==='raySummit'||area===robSummitHide.area)drawRobHidingTree();
