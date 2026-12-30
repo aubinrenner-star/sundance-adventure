@@ -161,6 +161,48 @@ function drawPose(g,pose,x,y,w,{actor='blake',view='front',eq,cells}={}){
  }
  return true;
 }
+
+// Cross-sport hop/press artwork uses the existing dressed ski cell, including
+// the selected wardrobe and headgear, before the approved whole-pixel pose warp.
+const hopPressCache=new Map();
+function drawRearHopPress(g,id,x,y,w,strength,eq){
+ if(typeof document==='undefined'||!['ollie','nosepress','tailpress'].includes(id))return false;
+ const t=Math.round(clamp(strength)*5)/5;if(!t)return false;
+ const key=id+'|'+t+'|'+JSON.stringify(eq||{});
+ let result=hopPressCache.get(key);
+ if(!result){
+  const pose='rear-ski360-right';
+  // Do not cache an early frame lacking an equipped layer while its image loads.
+  if(eq){const ids=[!['helmet','ski_helmet','blackhawk-flight-helmet'].some(k=>eq[k])&&(eq['gift-beanie']?'gift-beanie':eq['gift-cap']?'gift-cap':null),!['goggles','ski_goggles','blackhawk-flight-helmet'].some(k=>eq[k])&&eq['gift-sunglasses']&&'gift-sunglasses',!['jacket','insulated_jacket','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive'].some(k=>eq[k])&&['gift-long-sleeve','gift-tee-teal','gift-tee-pine'].find(k=>eq[k]),!['gloves','riding_gloves'].some(k=>eq[k])&&eq['gift-knit-gloves']&&'gift-knit-gloves'];
+   if(ids.some(v=>v&&!art('apparel-'+pose+'-'+v)))return false;
+   if(eq['blackhawk-flight-helmet']&&(!flightAtlas?.complete||!flightAtlas.naturalWidth))return false;
+   if(['helmet','ski_helmet','goggles','ski_goggles'].some(k=>eq[k])&&!art('headGear'))return false;
+   if(['insulated_jacket','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive'].some(k=>eq[k])&&!parkGarmentMask(pose,'shirtless'))return false;
+   if(['blackpants','snow_pants'].some(k=>eq[k])&&!parkGarmentMask(pose,'boxers'))return false;
+  }
+  const canvas=()=>{const c=document.createElement('canvas');c.width=112;c.height=120;return c},base=canvas(),warp=canvas(),bg=base.getContext('2d'),wg=warp.getContext('2d');bg.imageSmoothingEnabled=wg.imageSmoothingEnabled=false;
+  if(!drawPose(bg,'rear-ski360-right',56,110,112,{view:'park',eq}))return false;
+  if(id==='ollie'){
+   const lift=Math.round(10*t);
+   for(const [sy,sh,dy,dh] of [[0,58,0,58],[58,25,58,25-lift],[83,37,83-lift,37]])wg.drawImage(base,0,sy,112,sh,0,dy,112,dh);
+  }else{
+   const src=bg.getImageData(0,0,112,120),out=wg.createImageData(112,120),direction=(id==='nosepress'?1:-1)*t;
+   for(let py=0;py<120;py++)for(let px=0;px<112;px++){
+    let sx=px,sy=py;
+    for(let k=0;k<10;k++){const blend=clamp((84-sy)/34),pitch=clamp((sy-67)/25);sx=px-direction*13*blend;sy=py-direction*.27*(sx-59)*pitch}
+    sx=Math.round(sx);sy=Math.round(sy);if(sx<0||sx>=112||sy<0||sy>=120)continue;
+    const a=(sy*112+sx)*4,b=(py*112+px)*4;for(let j=0;j<4;j++)out.data[b+j]=src.data[a+j]
+   }
+   wg.putImageData(out,0,0);
+  }
+  const pixels=wg.getImageData(0,0,112,120).data;let minX=112,maxX=-1,maxY=-1;
+  for(let py=0;py<120;py++)for(let px=0;px<112;px++)if(pixels[(py*112+px)*4+3]){minX=Math.min(minX,px);maxX=Math.max(maxX,px);maxY=Math.max(maxY,py)}
+  if(maxY<0)return false;result=canvas();const q=result.getContext('2d');q.imageSmoothingEnabled=false;
+  const dx=id==='ollie'?0:56-Math.floor((minX+maxX+1)/2),dy=109-maxY;q.drawImage(warp,dx,dy);
+  if(hopPressCache.size>=80)hopPressCache.delete(hopPressCache.keys().next().value);hopPressCache.set(key,result)
+ }
+ const k=w/112;g.imageSmoothingEnabled=false;g.drawImage(result,Math.round(x-56*k),Math.round(y-110*k),w,Math.round(120*k));return true;
+}
 function draw(g,id,img,x,y,w,progress=0,options={}){
  if(!get(id))return false;
  const view=options.view||'front',pose=poseFor(id,progress,view);
@@ -186,7 +228,7 @@ function load(sent){
  for(const [k,src] of Object.entries(sent||{}))if(typeof src==='string'&&src.startsWith('data:image/png')){const im=new Image();im.src=src;out[k]=im}
  return out;
 }
-const api=Object.freeze({LIST,ART,get,is,known,art,draw,drawPose,poseFor,frames,load});
+const api=Object.freeze({LIST,ART,get,is,known,art,draw,drawPose,drawRearHopPress,poseFor,frames,load});
 root.SundanceSkiTricks=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
