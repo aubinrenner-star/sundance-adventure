@@ -17,5 +17,5 @@ for(const [id,area,x,y] of spots){
  failProgress=true;r('select()');failProgress=false;assert.equal(r('sunTotal()'),before);assert.ok(!r(`foundItems['${id}']`));r('close();select();select()');assert.equal(r('sunTotal()'),before+1);assert.equal(r(`collectSunDollar('${id}')`),false);r('saveLocation()');
  p=boot();r=p.run;assert.equal(r('sunTotal()'),before+1);assert.ok(r(`foundItems['${id}']`));console.log('PASS actual reachable pickup, failed-save retry, one-time balance, reload: '+id);
 }
-assert.equal(r('sunIds.length'),7);assert.equal(r('sunTotal()'),3);r("foundItems.sundollar=true;foundItems.yurtDollar=true;foundItems.fireDollar=true;foundItems.cocoaQuestDollar=true");assert.equal(r('sunTotal()'),7);
-console.log('PASS all seven one-time Sun Dollars total; no existing items/rewards removed');
+assert.deepEqual(JSON.parse(r('JSON.stringify(sunIds)')),['sundollar','yurtDollar','fireDollar','cocoaQuestDollar','jakesCarDollar','jakesDollar','deckDollar','midwayDollar']);assert.equal(r('sunTotal()'),3);r("foundItems.sundollar=true;foundItems.yurtDollar=true;foundItems.fireDollar=true;foundItems.cocoaQuestDollar=true");assert.equal(r('sunTotal()'),7);r("foundItems.jakesCarDollar=true");assert.equal(r('sunTotal()'),8);
+console.log('PASS all eight one-time Sun Dollars total; no existing items/rewards removed');

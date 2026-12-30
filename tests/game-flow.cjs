@@ -66,9 +66,12 @@ walkTo('board');run('select()');assert.equal(run('screen'),'map');assert.equal(r
 function mapFromBag(){run("screen='bag';bagCategory=categories.indexOf('Items');cursor=bagItems().findIndex(i=>i.id==='map');select()");assert.equal(run('screen'),'item');run('cursor=0;select()');assert.equal(run('screen'),'map');return run('currentMapMarker()').join(',')}
 let baseMarker=mapFromBag();run('select();back();back()');assert.equal(run('screen'),'bag');assert.equal(run('bagItems()[cursor].id'),'map');run('close()');
 for(let id of ['car1','car1','car3']){run("inspectCar(entities.find(e=>e.id==='"+id+"'));close()")}assert.equal(run('coins'),2);
-run("talk(entities.find(e=>e.id==='car2'));cursor=1;select()");assert.equal(run('foundItems.pole'),undefined);
-run("talk(entities.find(e=>e.id==='car2'));select();select()");assert.equal(run('foundItems.pole'),true);
-run("talk(entities.find(e=>e.id==='car4'));select();select();talk(entities.find(e=>e.type==='sunDollar'));select()");assert.equal(run('foundItems.mitten&&foundItems.sundollar'),true);assert.match(run('dialogue[0]'),/working hard at Sundance/);run('select();select();select()');assert.equal(run('sunTutorialSeen'),true);assert.equal(run('coins'),2);assert.equal(run('Object.keys(carChecked).length'),4);
+// Ordinary cars auto-collect once on inspection. They no longer offer a search or bag confirmation.
+run("talk(entities.find(e=>e.id==='car2'))");assert.equal(run('foundItems.pole'),true);assert.equal(run('responses.length'),0);
+const poleCount=run("lostFindCount('pole')");assert.equal(poleCount,1);
+run("close();talk(entities.find(e=>e.id==='car2'))");assert.equal(run("lostFindCount('pole')"),poleCount);assert.equal(run('responses.length'),0);
+run("close();talk(entities.find(e=>e.id==='car4'))");assert.equal(run('foundItems.mitten'),true);assert.equal(run('responses.length'),0);
+run("close();talk(entities.find(e=>e.type==='sunDollar'))");assert.equal(run('responses.length'),2);assert.equal(run('!!foundItems.sundollar'),false);run('select()');assert.equal(run('foundItems.mitten&&foundItems.sundollar'),true);assert.match(run('dialogue[0]'),/working hard at Sundance/);run('select();select();select()');assert.equal(run('sunTutorialSeen'),true);assert.equal(run('coins'),2);assert.equal(run('Object.keys(carChecked).length'),4);
 run('ticket();cursor=1;select();back()');assert.equal(run('responses[1].label'),'Buddy Pass 50');assert.equal(run('responses[1].coin'),true);run('cursor=1;select();select()');assert.match(run('dialogue[0]'),/enough coins/);run('select();cursor=3;select()');assert.equal(run('coins'),2);
 run('coins=52;ticket();cursor=1;select();select();select()');assert.equal(run('coins'),2);assert.equal(run('buddyPassCount'),1);assert.ok(run("inventory().some(x=>x.id==='buddy')"));
 
@@ -127,7 +130,7 @@ run("screen='quests';questView=0;cursor=0");assert.equal(run('groupedQuests().le
 travel('eastVillage','landmarks');for(let dest of ['owl','deli','gift']){if(dest==='owl')run('foundItems.owlIdShown=true');walkTo(dest);run('close()');assert.equal(run('area'),dest+'Interior');run('move(0,1,30)');assert.equal(run('area'),'landmarks')}travel('left','schoolApproach');
 assert.equal(run('links.schoolApproach.up'),undefined);run("enter('rayBase',24,132)");run("toggleGear(starterItems[1])");assert.equal(run('equipped.pants'),false);
 walkTo('lift');assert.doesNotMatch(run('dialogue.join(" ")'),/bike helmet/i);run('back()');run("toggleGear(starterItems[6])");walkTo('lift');assert.match(run('dialogue.join(" ")'),/snowboard/);run('close();toggleGear(starterItems[6])');
-run("screen='bag';bagCategory=2;cursor=1;select();select();back();back();close()");assert.equal(run('equipped.helmet'),true);
+run("screen='bag';bagCategory=categories.indexOf('Accessories');cursor=bagItems().findIndex(x=>x.id==='helmet');select();select();back();back();close()");assert.equal(run('equipped.helmet'),true);
 walkTo('lift');assert.match(run('dialogue.join(" ")'),/Is that a bike helmet/);run('back()');walkTo('lift');assert.doesNotMatch(run('dialogue.join(" ")'),/bike helmet/i);run('back()');
 run("screen='bag';bagCategory=3;cursor=bagItems().findIndex(x=>x.id==='bindings');select();select()");assert.equal(run('equipped.bindings'),true);assert.match(run('dialogue[0]'),/Can’t swap gear here/);run("close();enter('lockerYurt',118,62);toggleGear(ownedGear().find(it=>it.id==='bindings'));enter('rayBase',24,132);close()");assert.equal(run('equipped.bindings'),false);
 walkTo('lift');assert.match(run('dialogue.join(" ")'),/bindings/);run('close()');walkTo('practice');assert.match(run('dialogue.join(" ")'),/bindings/);run('close()');
@@ -195,7 +198,7 @@ assert.equal(fresh('wardrobeOpening'),true);fresh('select();select();back()');as
 run('close()');walkTo('exit');walkTo('lockerYurt');walkTo('locker');assert.ok(!run("responses.some(x=>/Change outfit/.test(x.label))"));run('close()');walkTo('changing');let lockerLocation=run('JSON.stringify([area,player.x,player.y,player.facing,coins,bookState,lessonDone,inventory().map(i=>i.id)])');
 assert.equal(run('screen'),'dress');assert.equal(run('wardrobeOpening'),false);run('back()');assert.equal(run('JSON.stringify([area,player.x,player.y,player.facing,coins,bookState,lessonDone,inventory().map(i=>i.id)])'),lockerLocation);
 walkTo('exit');walkTo('cafe');walkTo('stairs');walkTo('changing');let shopLocation=run('JSON.stringify([area,player.x,player.y,player.facing,coins,bookState,lessonDone,inventory().map(i=>i.id)])');
-assert.equal(run('screen'),'dress');assert.equal(run('wardrobeOpening'),false);run('select();select();back()');assert.equal(run('JSON.stringify([area,player.x,player.y,player.facing,coins,bookState,lessonDone,inventory().map(i=>i.id)])'),shopLocation);
+assert.equal(run('screen'),'dress');assert.equal(run('wardrobeOpening'),false);run("cursor=dressItems().findIndex(i=>i.id==='jacket');select();select();back()");assert.equal(run('JSON.stringify([area,player.x,player.y,player.facing,coins,bookState,lessonDone,inventory().map(i=>i.id)])'),shopLocation);
 assert.equal(run('equipped.jacket'),false);run('restoreLocation()');assert.equal(run('area'),'rentals');assert.equal(run('equipped.jacket'),false);
 assert.deepEqual(Array.from(run("SundanceSprites.visible('s-idle',{jacket:true,board:true,bindings:true,skis:true,ski_poles:true})")),['base','ski-swap-jacket']);
 assert.deepEqual(Array.from(run("SundanceSprites.visible('snowboard-glide',{board:true,bindings:true,skis:true,ski_poles:true,helmet:true})")),['yard-sale-special','base','k2-step-ins','bike-helmet']);
@@ -239,9 +242,9 @@ run("enter('rentals',128,100);player.facing='u';select()");
 if(run('screen')==='dialog'&&/Hey, Blake!|Shopkeeper: Hello!/.test(run('dialogue[0]')))run('select()');if(run('dialogue[0]').includes('underdressed'))run('select()');else if(run('dialogue[0]').includes('forgot your jacket'))run('select();select()');assert.match(run('dialogue.join(" ")'),/buying or selling/);
 console.log('PASS rack and shelf A reactions, rotation, purchased stock, and counter priority.');
 
-// All owned gear, including the equipped jacket, uniform and lodge loaners, can sell.
+// Resell ordinary gear, including equipped jacket, uniform and lodge loaners; keep the unique flight helmet.
 run("enter('rentals',128,100);close();pantsOwned=true;skisOwned=true;oldRentals=1;emergencyLoaned={};purchased.ski_helmet=true;sold={};toggleGear(ownedGear().find(it=>it.id==='jacket'));equipped.jacket=true");
-const sellTypes=run("ownedGear().every(it=>sellList().includes(it))");assert.equal(sellTypes,true);
+const sellTypes=run("ownedGear().filter(it=>it.id!==FLIGHT_HELMET).every(it=>sellList().includes(it))");assert.equal(sellTypes,true);assert.ok(run("ownedGear().some(it=>it.id===FLIGHT_HELMET)&&!sellList().some(it=>it.id===FLIGHT_HELMET)"));
 run("openBrowse('sell');cursor=browseList().findIndex(it=>it.id==='jacket');select();select()");
 assert.match(run('dialogue[0]'),/unequipped/);
 run("cursor=1;select()");assert.equal(run("equipped.jacket&&ownedGear().some(it=>it.id==='jacket')"),true);
@@ -253,8 +256,8 @@ assert.equal(run("sellOffer(starterItems.find(it=>it.id==='jacket'))"),null);
 run("openBrowse('buy');cursor=browseList().findIndex(it=>it.id==='jacket'&&it.buyback);select();select();cursor=0;select()");
 assert.equal(run('coins'),jacketStart);
 assert.equal(run("ownedGear().some(it=>it.id==='jacket')"),true);
-run("wouldStrand=()=>false; const sellAllTest=ownedGear().slice(); for(const it of sellAllTest){if(!commitSell(it)&&!sold[it.id])throw Error(it.id)}");
-assert.equal(run('ownedGear().length'),0);
+run("wouldStrand=()=>false; const sellAllTest=ownedGear().filter(it=>it.id!==FLIGHT_HELMET); for(const it of sellAllTest){if(!commitSell(it)&&!sold[it.id])throw Error(it.id)}");
+assert.deepEqual(Array.from(run('ownedGear().map(it=>it.id)')),Array.from(run('[FLIGHT_HELMET]')));
 assert.equal(run('Object.values(equipped).some(Boolean)'),false);
 assert.ok(run("buybackItems().some(it=>it.id==='pants') && !buybackItems().some(it=>it.id==='skis'||it.id==='loanerboots')"));
 assert.equal(run("sellList().some(it=>['book','cocoa','pass'].includes(it.id))"),false);
