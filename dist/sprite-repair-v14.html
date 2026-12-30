@@ -46,6 +46,16 @@ figure{margin:0 4%;background:#233749;padding:5%;border-radius:4cqw 4cqw 9cqw 4c
 .map-options{display:grid;gap:1px}.map-options .row-option{min-height:20px}
 .map-title{display:flex;justify-content:space-between;align-items:baseline;gap:5px}
 .map-title .secondary{font-size:10px;text-transform:none}
+.tune-work-panel.panel.full{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:3px;padding:8px;text-align:center}
+.tune-work-panel h2{font-size:28px;line-height:1;margin:0;padding:0}
+.tune-work-panel .tune-instruction{font-size:26px;line-height:1;margin:0;white-space:normal}
+.tune-work-panel .tune-art{min-height:0;overflow:hidden;background:#af774b;border:2px solid #67422e;box-shadow:inset 0 2px #db9f65;padding:1px;display:grid;place-items:center}
+.tune-work-panel .tune-art svg{display:block;width:100%;height:100%;min-height:0;max-height:100%;max-width:100%}
+.tune-work-panel .tune-steps{display:flex;justify-content:center;gap:5px;font-size:23px;line-height:1}
+.tune-work-panel .tune-controls{font-size:22px;line-height:1.05;display:grid;gap:2px;white-space:normal}
+@container(max-width:300px){.tune-work-panel.panel.full{gap:2px;padding:7px}.tune-work-panel h2{font-size:24px}.tune-work-panel .tune-instruction{font-size:24px}.tune-work-panel .tune-steps,.tune-work-panel .tune-controls{font-size:20px}}
+@container(max-width:230px){.tune-work-panel.panel.full{gap:1px;padding:5px}.tune-work-panel h2{font-size:22px}.tune-work-panel .tune-instruction{font-size:20px}.tune-work-panel .tune-steps,.tune-work-panel .tune-controls{font-size:18px}.tune-work-panel .tune-steps{gap:3px}}
+
 @media (max-width:360px){.panel{padding:8px}.panel.full{gap:3px}.row-option{min-height:20px}.bag-line{min-height:25px}.panel.options{gap:2px}.overlay{font-size:14px}.item-icon.large{width:48px;height:48px}}
 
 aside{color:#fff3d7;text-align:center;font-size:3.5cqw;margin:4cqw 0 0}
@@ -4099,7 +4109,7 @@ function tuneWorkHTML(){
  });
  }
  const steps=t.done.map((ok,i)=>'<span style="display:inline-block;padding:2px 6px;border:1px solid #695640;background:'+(ok?'#b8d4ad':i===t.part?'#ffda80':'#e0ccb2')+';color:#243752">'+(ok?'✓':i+1)+'</span>').join(' ');
- return full('<div class="map-title">'+heading(title)+coinHTML()+'</div><div style="background:#af774b;border:2px solid #67422e;box-shadow:inset 0 2px #db9f65;padding:1%;margin:1% 0"><svg viewBox="0 0 160 74" style="display:block;width:100%;height:auto;max-height:30cqw" role="img" aria-label="'+(binding?'Board with two bindings and four screws':'Board base with four wax sections')+'"><rect width="160" height="74" fill="#c88e59"/><path d="M0 11h160M0 63h160" stroke="#a76c42" stroke-width="2"/>'+art+'</svg></div><div style="text-align:center">'+steps+'</div><p style="text-align:center;margin:1% 0">'+(binding?'Turn each screw.':'Rub wax along the base.')+'</p><div class="secondary">← → Move · A '+(binding?'Tighten':'Wax')+' · B Cancel</div><div class="secondary">'+(binding?'Free tune-up':'Uses one Pocket Wax when finished')+'</div>');
+ return '<div class="panel full tune-work-panel">'+heading(title)+'<p class="tune-instruction">'+(binding?'Turn each screw.':'Wax each section.')+'</p><div class="tune-art"><svg viewBox="0 0 160 74" role="img" aria-label="'+(binding?'Board with two bindings and four screws':'Board base with four wax sections')+'"><rect width="160" height="74" fill="#c88e59"/><path d="M0 11h160M0 63h160" stroke="#a76c42" stroke-width="2"/>'+art+'</svg></div><div class="tune-steps">'+steps+'</div><div class="tune-controls"><div>← → Move · A '+(binding?'Tighten':'Wax')+'</div><div>B Cancel · '+(binding?'Free tune-up':'1 Pocket Wax')+'</div></div></div>';
 }
 function benchBindings(){const price=SUNDANCE_ECONOMY.benchBindings;if(bindingTuneArmed){say(['Bindings are already tightened.'],[],false,tuneBenchMenu,tuneBenchMenu);return false}if(!hasBoard()||!hasBindings()){say(['Equip your board and bindings first.'],[],false,tuneBenchMenu,tuneBenchMenu);return false}if(price>0&&coins<price){say(['You don’t have enough coins.'],[],false,tuneBenchMenu,tuneBenchMenu);return false}coins-=price;bindingTuneArmed=true;if(!saveProgress()){coins+=price;bindingTuneArmed=false;say(['Could not save. No coins spent.'],[],false,tuneBenchMenu,tuneBenchMenu);return false}ding('pickup');say(['Bindings tightened!','Easier landings on your next run.'],[],false,tuneBenchMenu,tuneBenchMenu);return true}
 function benchWax(){if(waxArmed){say(['You’re already waxed for your next run.'],[],false,tuneBenchMenu,tuneBenchMenu);return false}if(!purchased.pocket_wax){say(['You don’t have any wax.'],[],false,tuneBenchMenu,tuneBenchMenu);return false}const old=purchased.pocket_wax,paid=basis.pocket_wax;waxArmed=true;delete purchased.pocket_wax;delete basis.pocket_wax;if(!saveProgress()){waxArmed=false;purchased.pocket_wax=old;if(paid!==undefined)basis.pocket_wax=paid;say(['Could not save. Your wax is safe.'],[],false,tuneBenchMenu,tuneBenchMenu);return false}ding('pickup');say(['Waxed! Extra glide on your next run.'],[],false,tuneBenchMenu,tuneBenchMenu);return true}
