@@ -62,7 +62,7 @@ let babyWrongWayCount=0;
 function startBabyPark(d=null,lesson=false,returnTo=null){
  const b=babyProgress();if(babySession||parkSession||chaseSession||health<=0||!b.found||d&&d!==downhillSession||!d&&downhillSession)return false;
  if(!ridingCheck())return false;if(lesson&&(!d||d.segmentAt!=='rollers'||!babyAubinAlong()||!b.accepted||!babyEligible()||hasSkis()||(lesson==='moon'?(!b.done||!b.moonAccepted||b.moonDone):b.done)))return false;
- clear();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Baby Park';frame.src='terrain-park/baby-park.html?embed=1&v=356-final';frame.setAttribute?.('aria-label','Baby Park');
+ clear();const frame=document.createElement('iframe');frame.className='downhill-frame';frame.title='Baby Park';frame.src='terrain-park/baby-park.html?embed=1&v=357-release';frame.setAttribute?.('aria-label','Baby Park');
  if(d)d.frame.hidden=true;overlay.classList.remove('downhill-choice');babySession={id:'baby-'+Date.now()+'-'+(++babySequence),frame,run:d,lesson:!!lesson,moonLesson:lesson==='moon',moonOffer:false,ready:false,practiceReplay:!d,localHealth:!d?5:health,returnTo,lines:new Set(),seen:new Set(),lastLine:0,origin:{area,x:player.x,y:player.y,facing:player.facing},sport:hasSkis()?'ski':'snowboard'};
  screen='baby-park';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();render();return true
 }

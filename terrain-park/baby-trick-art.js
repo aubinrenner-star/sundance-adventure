@@ -17,7 +17,7 @@ const ready=im=>im?.complete&&im.naturalWidth>0;
 function chosen(slot,eq){if(slot==='goggles'&&eq?.['blackhawk-flight-helmet'])return null;const selected=options[slot]?.find(i=>eq?.[i])||defs[slot]||null;if(slot==='board'&&(selected==='all_mountain_snowboard'||selected==='board')){const remembered=root.SundanceRentals?.look?.()?.[selected];if(options.board.includes(remembered))return remembered}return selected}
 function design(id,eq){return root.SundanceGear?.ITEMS?.find(v=>v.base===id&&eq?.[v.id])?.id||root.SundanceRentals?.look?.()?.[id]||null}
 function tint(im,id,eq){if(!id||id.startsWith('board_')||id==='jib_saw')return im;const d=design(id,eq);return d&&root.SundanceRentals?.DESIGNS?.[d]?root.SundanceRentals.recolor(d,im):im}
-function layerPaths(view,eq){return order.flatMap(slot=>{const k=alias[slot]||slot,id=slot==='body'?'body':chosen(k,eq);return id?['quad-blake/'+view+'/'+slot+'/'+id+'.png']:[]})}
+function layerPaths(view,eq){return order.flatMap(slot=>{if(eq?.__skiQuad&&['board','bindings'].includes(slot))return [];const k=alias[slot]||slot,id=slot==='body'?'body':chosen(k,eq);return id?['quad-blake/'+view+'/'+slot+'/'+id+'.png']:[]})}
 // Only a real nonempty equipment snapshot indicates missing outer layers.
 function wildPaths(eq,view='rear'){
  const profile=view!=='rear',manifest=profile?wildProfileOptions:wildOptions,prefix=profile?'wildcat/profile/':'wildcat/';
@@ -29,6 +29,7 @@ function wildPaths(eq,view='rear'){
   bare.push({path:prefix+'bare/'+name+'.png',id:null});
  }
  for(const slot of ['board','pants','boots','bindings','jacket','gloves']){
+  if(eq?.__skiWildcat&&['board','boots','bindings'].includes(slot))continue;
   if(slot==='jacket'&&top||slot==='pants'&&bottom)continue;
   const id=chosen(slot,eq);if(id&&id!==defs[slot])keys.push(['options/'+id,id]);
  }
@@ -139,7 +140,8 @@ function drawFrame(ctx,actor,move,progress,x,y,w,eq,view='rear',equippedMoon=fal
    const parts=paths[j].split('/'),id=parts.at(-1).replace('.png',''),slot=parts.at(-2);
    const bare=bareJacket&&['jacket','far-sleeve','near-sleeve'].includes(slot)?'jacket':barePants&&slot==='pants'?'pants':null;
    if(bare){g.drawImage(root.SundanceBare.layer(cut(imgs[j]),bare,jacket,canvas,eq),0,0);continue}
-   g.drawImage(actor==='blake'?tint(imgs[j],id,eq):imgs[j],sx,sy,size,size,0,0,size,size);
+   const skiBoot=quad&&eq.__skiQuad&&slot==='boots'&&root.SundanceRentals?.look?.()?.ski_boots;
+   g.drawImage(skiBoot&&root.SundanceRentals?.DESIGNS?.[skiBoot]?root.SundanceRentals.recolor(skiBoot,imgs[j]):actor==='blake'?tint(imgs[j],id,eq):imgs[j],sx,sy,size,size,0,0,size,size);
   }
  }
  if(frames.size>=192)frames.clear();frames.set(key,c);ctx.drawImage(c,Math.round(x-w*pivot[0]/size),Math.round(y-w*pivot[1]/size),w,w);return true}

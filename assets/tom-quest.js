@@ -25,21 +25,21 @@ function tomPages(lines,choices=[],done=close){
  const page=i=>{const last=i===all.length-1;say([all[i]],last?choices:[],false,last?(choices.length?null:done):()=>page(i+1),close)};page(0);
 }
 const tomAsk=(lines,answers)=>tomPages(lines,answers.map(([label,action])=>({label,action})));
-function tomTalk(){
+function tomTalk(fromTopic=false){
  const q=tomQuest;
  if(q.stage===3&&!foundItems.tomIndyTaught)return tomIndyLesson();
  if(q.stage===3&&typeof banterChat==='function'&&banterChat('tom',tomTalk))return;
- if(q.stage===3)return tomPages(['Tom: Next time,|I’m going first again.'],[...tomLoanOptions().map(([label,action])=>({label,action})),...(typeof localReplayOptions==='function'?localReplayOptions(['tom-goes-first'],tomTalk):[])]);
- if(q.stage===2)return tomRideOffer(['Tom: Ready for that run?','Tom: I’ll go first.']);
+ if(q.stage===3)return tomPages(['Tom: That was a good run, man.'],[...tomLoanOptions().map(([label,action])=>({label,action})),...(typeof localReplayOptions==='function'?localReplayOptions(['tom-goes-first'],tomTalk):[])]);
+ if(q.stage===2)return tomRideOffer(['Tom: Ready for that run?']);
  if(q.stage===1){
-  if(ownsIpod())return tomAsk(['Tom: Hey, man. Any luck?'],[['Found your iPod.',tomReturn],['Not yet.',()=>tomPages(['Tom: All good. Keep an eye out.'])]]);
-  return tomAsk(['Tom: Hey, man. Any luck?'],[['Still looking.',()=>tomPages(['Tom: All good. Keep an eye out.'])],['Any idea where?',()=>tomPages(['Tom: I don’t remember which run.|I was going first. It’s a blur.'])]]);
+  if(ownsIpod())return tomAsk([fromTopic?'Tom: Any luck finding my iPod?':'Tom: Hey, man. Any luck?'],[['Found your iPod.',tomReturn],['Not yet.',()=>tomPages(['Tom: All good. Keep an eye out.'])]]);
+  return tomAsk([fromTopic?'Tom: Any luck finding my iPod?':'Tom: Hey, man. Any luck?'],[['Still looking.',()=>tomPages(['Tom: All good. Keep an eye out.'])],['Any idea where?',()=>tomPages(['Tom: I listened to it on a few different runs.|Could have dropped it anywhere.'])]]);
  }
- tomAsk(['Tom: Hey, man. Good to see you.'],[['Good to be back.',tomLost],['How’s the riding?',()=>tomPages(['Tom: Pretty good. I’ve been going first.'],[],tomLost)]]);
+ return tomLost([],!fromTopic);
 }
-function tomLost(){
- const ask=()=>tomAsk(['Tom: No idea where it is.','Tom: If you find it, can you please|bring it back to me?'],ownsIpod()?tomHaveIt():[['Yeah, sure.',()=>tomAccept()],['Any idea where?',tomWhere],['No, thanks.',tomDecline]]);
- tomPages(['Tom: I lost my iPod on a run.'],[],ask);
+function tomLost(extra=[],intro=false){
+ const answers=ownsIpod()?tomHaveIt():[['Yeah, sure.',()=>tomAccept()],['Any idea where?',tomWhere],['No, thanks.',tomDecline]];
+ return tomAsk([...(intro?['Tom: Hey, man!']:[]),'Tom: I lost my iPod on a run.','Tom: If you find it, can you please|bring it back to me?'],[...answers,...extra]);
 }
 const tomHaveIt=()=>[['Found your iPod.',()=>{if(tomAccept(true))tomReturn()}],['No, thanks.',tomDecline]];
 function tomWhere(){tomAsk(['Tom: I don’t remember|which run I lost it on.'],[['Yeah, sure.',()=>tomAccept()],['No, thanks.',tomDecline]])}
@@ -73,7 +73,7 @@ function borrowTomLoan(){
  queueNotice('Borrowed Tom’s iPod','Return it when you’re done.','lost-found/ipod-classic');tomPages(['Tom: Sure, man.|Use it for your runs today.']);return true
 }
 function tomLoanOptions(){return tomQuest.stage<2?[]:ownsIpod()?[['Return iPod',returnTomLoan]]:[['Borrow iPod',borrowTomLoan]]}
-function tomRideOffer(lines){tomAsk(lines,[['Lead the way.',tomStartRace],['What could possibly go wrong?',tomStartRace],...tomLoanOptions(),['Maybe later',()=>tomPages(['Tom: Sure. I’m not going anywhere.|Except first.'])]])}
+function tomRideOffer(lines){tomAsk(lines,[['Lead the way.',tomStartRace],['What could possibly go wrong?',tomStartRace],...tomLoanOptions(),['Maybe later',()=>tomPages(['Tom: No worries, man. Catch me later.'])]])}
 
 // --- The existing five-level game, opened over the world. ---
 // Only Blake’s own, actually worn K2s can break. Rental gear, skis,

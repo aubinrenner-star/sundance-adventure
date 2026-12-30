@@ -119,7 +119,10 @@ function tick(s,dt){if(!s.run||!['ride','trick','takeoff','balance','land','resc
   if(r.y>=l.length)finish(s);
  }else if(s.mode==='takeoff'){r.stage+=dt;const k=clamp(r.stage/takeoffDuration(s),0,1);r.y=r.feature.y-4+k*3;r.x=r.entryX+(railProfile(r.feature,0).x-r.entryX)*k;if(k>=1){s.mode='balance';r.stage=0;s.held.clear()}}else if(s.mode==='balance'){
   r.stage+=dt;const phase=Math.min(1,r.stage/balanceDuration(r.feature));r.y=r.feature.y-1+phase*16;r.x=railProfile(r.feature,phase).x;const dir=Number(s.held.has('right'))-Number(s.held.has('left')),drift=((r.feature.id%2?1:-1)*(r.feature.type==='rail'?.73:.45)+Math.sin(r.stage*4.7+r.feature.id*1.7)*.52)*l.balance*(r.move?.id===BASIC.id ? .50 : 1)*(1+.23*(moveDifficulty(s)-1));
-  r.balance=clamp(r.balance+(drift+dir*1.45)*dt,-1.4,1.4);
+  // Advanced rail drift must remain counterable even on the Expert line.
+  // Keep every other move, feature, and difficulty on its existing control strength.
+  const correction=s.line===2&&r.feature.type==='rail'&&moveDifficulty(s)===4?1.85:1.45;
+  r.balance=clamp(r.balance+(drift+dir*correction)*dt,-1.4,1.4);
   const safe=(s.line===0?1.13:.92)*challengeScale(s);r.unstable=Math.abs(r.balance)>safe?r.unstable+dt:Math.max(0,r.unstable-dt*2.5);
   if(r.unstable>(s.line===0?.4:.27)*Math.max(.65,challengeScale(s))){endFeature(s,false);return}
   if(r.stage>=balanceDuration(r.feature)){if(Math.abs(r.balance)>(s.line===0?1.0:.85)*challengeScale(s))endFeature(s,false);else beginLanding(s)}
