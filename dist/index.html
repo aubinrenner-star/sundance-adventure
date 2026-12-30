@@ -801,7 +801,7 @@ function haileyTalk(){
  if(haileyCanRepeatCookie()){say(['Hailey: Back for another?'],[{label:'Yes, thanks.',action:haileyRepeatCookie},{label:'Not now',keep:true,action:close}],false,null,close);return;}
 
  const visits=Math.max(0,Math.min(2,Math.floor(Number(foundItems.haileyVisits)||0)));audioApi()?.preloadEffect?.('hailey-laugh');audioApi()?.preloadEffect?.('hailey-bong-rip');
- const lines=visits===0?['Hailey: Come hang out!','Blake: Are you coming to lineup?','Hailey: I’ll be there in about 45 minutes.','Blake: It started fifteen minutes ago.','Hailey: Hehehehehe.']:visits===1?['Blake: I didn’t see you at lineup.','Hailey: Hehehehehe.']:['Hailey: Hehehehehe.'];
+ const lines=visits===0?['Hailey: Come hang out!','Blake: Are you coming to lineup?','Hailey: I’ll be there in about 45 minutes.','Blake: It started fifteen minutes ago.','Hailey: Hehehehehe.']:visits===1?['Hailey: Hey, Blake!','Blake: I didn’t see you at lineup.','Hailey: Hehehehehe.']:['Hailey: Hehehehehe.'];
  say(lines,[],false,()=>{if(area!=='owlInterior'||haileyAnimation)return;haileyAnimation={at:performance.now(),visits,rip:false};screen='hailey';clear();audioFx('hailey-laugh')},close);
 }
 function advanceHailey(t){
@@ -817,10 +817,20 @@ function advanceHailey(t){
  if(!a.rip&&elapsed>=haileyRipAt){a.rip=true;audioFx('hailey-bong-rip')}
  if(elapsed<haileyTotal)return;
  cancelHailey();if(a.visits>=2){close();return}
- const old=foundItems.haileyVisits,qty=food.hailey_cookie;foundItems.haileyVisits=a.visits+1;
- if(a.visits===1)food.hailey_cookie=1;
- if(!saveProgress()){if(old===undefined)delete foundItems.haileyVisits;else foundItems.haileyVisits=old;if(qty===undefined)delete food.hailey_cookie;else food.hailey_cookie=qty;say(['Could not save. Try again.']);return}
- close();if(a.visits===1){ding('pickup');queueNotice('Cookie added to Bag','','cookie')}
+ if(a.visits===1){
+  // Let Hailey actually offer the cookie before the automatic bag receipt.
+  // Cancelling or reloading here leaves the visit available to try again.
+  sayPickup('hailey_cookie',['Hailey: Here, have a cookie!'],[],false,()=>{
+   if(area!=='owlInterior'||Number(foundItems.haileyVisits)!==1)return;
+   const old=foundItems.haileyVisits,qty=food.hailey_cookie;
+   foundItems.haileyVisits=2;food.hailey_cookie=1;
+   if(!saveProgress()){foundItems.haileyVisits=old;if(qty===undefined)delete food.hailey_cookie;else food.hailey_cookie=qty;say(['Could not save. Try again.']);return}
+   ding('pickup');queueNotice('Cookie added to Bag','','cookie');close()
+  },close);return
+ }
+ const old=foundItems.haileyVisits;foundItems.haileyVisits=a.visits+1;
+ if(!saveProgress()){if(old===undefined)delete foundItems.haileyVisits;else foundItems.haileyVisits=old;say(['Could not save. Try again.']);return}
+ close()
 }
 function drawHailey(){
  if(area!=='owlInterior')return;
@@ -3219,7 +3229,7 @@ const explorationSpots=Object.freeze([
  {id:'deli-bottle-shelf',area:'deliInterior',x:38,y:119,reach:14,name:'Drink shelf',first:['Blake: That’s a lot of caffeine for one mountain.']},
  {id:'deli-table-note',area:'deliInterior',x:176,y:112,reach:13,name:'Table',first:['A scribbled lost-and-found note:','One scarf. The rest is smudged.'],after:()=>!!foundItems['spot-explore-jakes-scarf'],afterLines:['Blake: That must have been the scarf I found.']},
  {id:'owl-stage',area:'owlInterior',x:189,y:139,reach:14,name:'Stage',first:['Blake: A tiny stage. Bet it gets loud in here.']},
- {id:'owl-fireplace',area:'owlInterior',x:43,y:93,reach:13,name:'Fireplace',first:['Blake: Everyone wants the chair closest to the fire.']},
+ {id:'owl-fireplace',area:'owlInterior',x:33,y:95,reach:11,name:'Fireplace',first:['Blake: Everyone wants the chair closest to the fire.']},
  {id:'owl-rosewood',area:'owlInterior',x:100,y:72,reach:15,name:'Rosewood bar',first:['Blake: That’s a bullet hole in the rosewood.','The bar has stories about Butch Cassidy.','Nobody knows who fired that shot.'],repeat:['Still a bullet hole.','Blake: Not poking it.']},
  {id:'owl-table',area:'owlInterior',x:112,y:151,reach:13,name:'Table',first:['The table’s a little sticky.','Blake: I’m not touching that.']},
  {id:'rays-view',area:'raySummit',existing:'summitBench',first:['Blake: One of the few benches with a better view than the lift.']},
@@ -3996,7 +4006,7 @@ function aubinTalk(view='root',returning=false){
   else if(crewGates.aubin()&&(typeof babyProgress!=='function'||babyProgress().done||foundItems.babyLessonDeclined||finaleReady()||foundItems.finaleComplete))ride.push({label:'Ride together',said:'Want to ride with me?',action:()=>crewJoin('aubin')});
   else if(bunny)ride.push({label:'Ride together',action:bunny.action});
  }
- opts.push(...aubinTargheeOptions(),{label:'Catch up',action:()=>say([aubinSmallTalk()],[],false,topics,topics)});
+ opts.push(...aubinTargheeOptions(),{label:'How’s it going?',action:()=>say([aubinSmallTalk()],[],false,topics,topics)});
  if(view==='topics'){say(['Aubin: What’s on your mind?'],opts,false,null,root);dialogue.topicHubView='topics';return}
  say(returning?['Aubin: What else, babe?']:aubinGreeting(),[...ride,{label:'Talk',action:topics}],false,null,close);dialogue.topicHubView='root'
 }
@@ -4690,19 +4700,19 @@ function npcTopicRouter(e,view='root',returning=false){
   case 'cam':return camMeetTalk();case 'brett':return brettTalk();case 'rob':return robTalk();case 'caleb':return calebTalk();case 'kelsie':return kelsieTalk(true);case 'tom':return tomTalk();case 'kasey':return kaseyTalk();case 'kenzie':return kenzieTalk();case 'ollie':return ollieCheckIn();case 'rj':return say([dialogueText('rj.with.mom')],localReplayOptions(['rj-rescue'],hub));
   }
  }finally{npcBusinessDepth--}};
- add('Catch up',()=>{if(id==='kelsie'&&kelsieQuest.stage<4){say([dialogueText(kelsieQuest.stage<2?'kelsie.catchup.snow':'kelsie.catchup.groom')],[],false,hub,hub);return}if(eligible&&typeof banterChat==='function'&&banterChat(id,hub))return;say(typeof crewTalkLines==='function'?crewTalkLines(id,crewIds()):[CREW_NAMES[id]+': Hey, Blake!'],[],false,hub,hub)});
+ add('How’s it going?',()=>{if(id==='kelsie'&&kelsieQuest.stage<4){say([dialogueText(kelsieQuest.stage<2?'kelsie.catchup.snow':'kelsie.catchup.groom')],[],false,hub,hub);return}if(eligible&&typeof banterChat==='function'&&banterChat(id,hub))return;say(typeof crewTalkLines==='function'?crewTalkLines(id,crewIds()):[CREW_NAMES[id]+': Hey, Blake!'],[],false,hub,hub)});
  if(id==='kelsie'&&crewScripted(id)){ride.push({label:'Keep riding',action:close},{label:'Stop riding together',action:()=>exitKelsieOuting()})}
  else if(hasBusiness){
   const title={
    cam:camTripCompleted&&!camTrickTaught?'Learn a trick':'Splitboard run',
    brett:'Tame Dog challenge',rob:robQuestStage===0?'What’s the secret?':robQuestStage===1?'About the surprise':robQuestStage===2?'Parking lot meetup':'About our race',caleb:calebShift===0?'About your shift':calebShift===1?'Covering your shift':calebShift===2?'Report rentals sorted':calebRide?.phase==='completed'?'Helicopter trick':'Ride with Caleb',
-   kelsie:'About the snow',tom:tomQuest.stage===3&&!foundItems.tomIndyTaught?'Learn the trick':tomQuest.stage===0?'Today’s runs':tomQuest.stage===1?'About the iPod':tomQuest.stage===2?'One more run':'About our run',kasey:'About the rumors',kenzie:kenzieQuest.stage===0?'Catch up':kenzieQuest.stage===1?(kenzieMissing().length?'Targhee progress':'Choose Targhee date'):'About the Targhee trip',ollie:'Talk about skiing',rj:'Talk about the rescue'
+   kelsie:'About the snow',tom:tomQuest.stage===3&&!foundItems.tomIndyTaught?'Learn the trick':tomQuest.stage===0?'Today’s runs':tomQuest.stage===1?'About the iPod':tomQuest.stage===2?'One more run':'About our run',kasey:'About the rumors',kenzie:kenzieQuest.stage===0?'How’s it going?':kenzieQuest.stage===1?(kenzieMissing().length?'Targhee progress':'Choose Targhee date'):'About the Targhee trip',ollie:'Talk about skiing',rj:'Talk about the rescue'
   }[id];
   if(id==='cam'){
    const active=camActiveTopics();
    if(active){hubLines.push(active.line);opts.push(...active.options)}
    else if(camTripCompleted){if(!camTrickTaught)add('Learn a trick',business)}
-   else opts.push({label:'Splitboard run',said:dialogueText('camFire.hey'),action:camFireInvite});
+   else add('Splitboard run',camFireInvite); // The greeting already happened at the conversation hub.
   }else if(id==='caleb'&&calebShift===0){
    add('Offer to cover',()=>calebPages([...CALEB_LINES.hello.slice(1),'Blake: '+CALEB_LINES.cover],[],calebOffer));
   }else if(id==='caleb'&&calebShift===3&&!calebRide){

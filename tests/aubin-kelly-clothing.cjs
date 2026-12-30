@@ -22,7 +22,7 @@ for(const path of ['index.html','new-game.html','sprite-repair-v14.html']){
  const getLines=()=>JSON.parse(r('JSON.stringify(dialogue)'));
  const reset=()=>r("close();outfitWarnings=[];for(const k of Object.keys(equipped))equipped[k]=false;rental=null");
  const aubin=()=>r("talk(entities.find(e=>e.type==='aubin'))");
- const check=(pattern)=>{assert.equal(getLines()[0],'Aubin: Hey, babe!');assert.match(getLines().slice(1).join(' '),pattern);const n=getLines().length;r("responses.find(q=>q.label==='Talk').action()");assert.ok(r("responses.some(x=>x.label==='Catch up')&&responses.some(x=>x.label==='About your ID')"),'never force outfit change or remove dialogue options');assert.equal(r('screen'),'choice');return n};
+ const check=(pattern)=>{assert.equal(getLines()[0],'Aubin: Hey, babe!');assert.match(getLines().slice(1).join(' '),pattern);const n=getLines().length;r("responses.find(q=>q.label==='Talk').action()");assert.ok(r("responses.some(x=>x.label==='How’s it going?')&&responses.some(x=>x.label==='About your ID')"),'never force outfit change or remove dialogue options');assert.equal(r('screen'),'choice');return n};
  const dress=()=>r("equipped.jacket=equipped.blackpants=equipped.boots=equipped.gloves=equipped.helmet=equipped.goggles=true");
  reset();aubin();assert.equal(check(/Where your clothes at\?!/),2);
  reset();dress();r("equipped.jacket=false");aubin();check(/Where’s your shirt\?! It’s freezing!/);

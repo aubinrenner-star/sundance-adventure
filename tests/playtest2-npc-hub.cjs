@@ -28,7 +28,7 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html']){
   base(r);talk(r,area,type,id);assert.equal(r('dialogue.topicHubView'),'root',host+' '+id);
   assert.deepEqual(labels(r),['Talk'],host+' premature Ride together '+id);
   assert.equal(r('coins'),37);assert.equal(r('kenzieQuest.asked.length'),0);click(r,'Talk');assert.equal(r('dialogue.topicHubView'),'topics');
-  assert.ok(labels(r).includes('Catch up'),id);
+  assert.ok(labels(r).includes('How’s it going?'),id);
   if(id!=='kenzie'){assert.ok(labels(r).includes('Ask about Targhee'),id);assert.equal(r('kenziePending'),null)}
   else assert.ok(labels(r).includes('Targhee progress'));
   if(id==='aubin')assert.ok(labels(r).includes('Talk about your day'));
@@ -39,7 +39,7 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html']){
   base(r);earned(r);if(id==='kenzie')r("kenzieQuest.stage=2");
   assert.equal(r('crewGates['+JSON.stringify(id)+']()'),true,id);
   talk(r,area,type,id);assert.deepEqual(labels(r),['Ride together','Talk'],host+' '+id);
-  click(r,'Talk');assert.equal(r('dialogue.topicHubView'),'topics');assert.ok(labels(r).includes('Catch up'));
+  click(r,'Talk');assert.equal(r('dialogue.topicHubView'),'topics');assert.ok(labels(r).includes('How’s it going?'));
   if(!['kenzie','ollie','rj'].includes(id))assert.ok(labels(r).includes('Ask about Targhee'),id);
   if(id==='ollie'||id==='rj')assert.ok(!labels(r).some(x=>/Targhee/.test(x)));
   if(id==='aubin'){assert.ok(labels(r).includes('Ask about photos'));assert.ok(labels(r).includes('Learn another trick'))}

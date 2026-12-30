@@ -22,10 +22,10 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
  const snap=()=>r("JSON.stringify({coins,kelsieQuest,learned:downhillProgress.learned,crew:foundItems.crewIds})");
  for(let stage=0;stage<=4;stage++){
   r("kelsieQuest={stage:"+stage+",snow:"+(stage>=2?"['no-excuse','snow-stake']":"[]")+",groom:"+(stage===4?"['no-excuse','snow-stake']":"[]")+"}; kelsieOuting=0;banterMemory().at.kelsie=playSeconds");
-  talk();select('Talk');choice();const state=snap();select('Catch up');
+  talk();select('Talk');choice();const state=snap();select('How’s it going?');
   const line=r("dialogue.join(' ')");assert.match(line,stage<2?/run with you later if the snow gets better/:stage<4?/Once the runs are groomed/:/Glad we got to catch up/);
   assert.doesNotMatch(line,/wind|What\?/i);assert.equal(snap(),state,host+' catch-up does not advance quest or award reward');
-  r('back()');choice();assert.ok(labels().includes('Catch up'));
+  r('back()');choice();assert.ok(labels().includes('How’s it going?'));
   if(stage===0){select('About the snow');choice();assert.match(r("dialogue.join(' ')"),/The snow sucks this year/);assert.doesNotMatch(r("dialogue.join(' ')"),/Hey Kels/);assert.ok(labels().some(x=>/totally/.test(x)));assert.ok(labels().some(x=>/good time/.test(x)));assert.equal(snap(),state)}
  }
  r("close();kelsieQuest={stage:0,snow:[],groom:[]};kelsieTalk()");assert.match(r("dialogue.join(' ')"),/Hey Kels/);

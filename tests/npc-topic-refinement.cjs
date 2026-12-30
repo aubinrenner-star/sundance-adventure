@@ -30,15 +30,16 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
  for(const [id,a,type,topic] of cases){
   r("close();kenzieQuest={...kenzieQuest,offered:false,stage:0,asked:[],heard:[],date:null};foundItems['aubin-polaroid']=true");
   if(id==='kenzie'){
-   talk(a,type,id);assert.match(r('dialogue[0]'),/^Kenzie: Hey, Blake!/);assert.ok(!labels().some(x=>/Targhee|Talk|Catch up/.test(x)));r('revealUntil=0;select()');assert.match(r('dialogue[0]'),/trying to plan our next Targhee trip/);
+   talk(a,type,id);assert.match(r('dialogue[0]'),/^Kenzie: Hey, Blake!/);assert.ok(!labels().some(x=>/Targhee|Talk|How’s it going?/.test(x)));r('revealUntil=0;select()');assert.match(r('dialogue[0]'),/trying to plan our next Targhee trip/);
    choice();assert.ok(labels().includes('Not right now.'));select('Not right now.');assert.equal(r('kenzieQuest.stage'),0);
    r('close();kenzieQuest.stage=1;kenzieQuest.offered=true')
   }
   talk(a,type,id);choice();const prior=snap();select('Talk');choice();
   const menus=labels();assert.ok(menus.includes(legacy&&id==='caleb'?'About your shift':topic),host+' '+id+': '+menus);
-  assert.ok(menus.includes('Catch up'));assert.ok(!menus.includes('Chat'));assert.ok(!menus.includes('Talk'));assert.ok(!menus.includes('What’s new?'));assert.ok(!menus.includes('Show Polaroid'));assert.equal(snap(),prior);
-  select('Catch up');assert.equal(r('screen'),'dialog');assert.match(r("dialogue.join(' ')"),new RegExp(id,'i'));assert.equal(snap(),prior);
-  r('back()');choice();assert.ok(labels().includes('Catch up'));r('back()');choice();assert.ok(labels().includes('Talk'));r('back()');assert.equal(r('screen'),'world')
+  assert.ok(menus.includes('How’s it going?'));assert.ok(!menus.includes('Chat'));assert.ok(!menus.includes('Talk'));assert.ok(!menus.includes('What’s new?'));assert.ok(!menus.includes('Show Polaroid'));assert.equal(snap(),prior);
+  if(id==='cam'){select('Splitboard run');choice();assert.equal(r('dialogue[0]'),r("dialogueText('camFire.invite')"));assert.ok(!r("dialogue.join(' ').includes('Hey, Cam')"));assert.ok(labels().includes('Maybe later.'));select('Maybe later.');assert.equal(snap(),prior);talk(a,type,id);choice();select('Talk');choice()}
+  select('How’s it going?');assert.equal(r('screen'),'dialog');assert.match(r("dialogue.join(' ')"),new RegExp(id,'i'));assert.equal(snap(),prior);
+  r('back()');choice();assert.ok(labels().includes('How’s it going?'));r('back()');choice();assert.ok(labels().includes('Talk'));r('back()');assert.equal(r('screen'),'world')
  }
  // A fresh Kelly conversation must not require staff check-in at the ticket booth.
  r("close();staffSent=false;reportDone=false;hasPass=false;lessonDone=false;loanerReminded=true");const kellyCoins=r('coins');talk('schoolApproach','kelly','Kelly');choice();assert.ok(r('reportDone&&lessonKnown&&foundItems.kellyDirectCheckIn'));assert.equal(r('coins'),kellyCoins);
@@ -50,7 +51,7 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
  // The children keep their actual earned topic menus; no generic Chat prompt, no adult Targhee or Polaroid advertisement.
  r("ollieWormStage=4;foundItems.ollieShadowStage=4;rjState=2;rjDeparted=true;kenzieQuest.stage=1;kenzieQuest.offered=true");
  for(const [id,type,topic] of [['ollie','ollie-kid','Talk about skiing'],['rj','rj-mom','Talk about the rescue']]){
-  talk('cafe',type,id);select('Talk');choice();assert.ok(labels().includes(topic));assert.ok(labels().includes('Catch up'));assert.ok(!labels().some(x=>/Chat|Polaroid|Targhee/.test(x)));r('back();back()');
+  talk('cafe',type,id);select('Talk');choice();assert.ok(labels().includes(topic));assert.ok(labels().includes('How’s it going?'));assert.ok(!labels().some(x=>/Chat|Polaroid|Targhee/.test(x)));r('back();back()');
  }
  // Cam's direct topical invitation is one select from the topic list, not another generic greeting menu.
  r("camTripState='none';camTripCompleted=false;camTrickTaught=false;camGearQuestStarted=false;camPackClaimed=false;kenzieQuest.stage=1;kenzieQuest.offered=true");
@@ -58,10 +59,10 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
  const beforeCam=snap();select('Splitboard run');choice();assert.ok(labels().includes('Yeah, I’m down.'));assert.ok(labels().includes('Maybe later.'));assert.match(r("dialogue.join(' ')"),/splitboard Mandan together/);
  select('Maybe later.');assert.equal(snap(),beforeCam);assert.equal(r('camGearQuestStarted'),false);
  r("camTripState='summit'");talk('raySummit','cam','cam');select('Talk');choice();
- assert.ok(labels().includes('Let’s splitboard.'));assert.ok(labels().includes('Cancel the trip'));assert.ok(labels().includes('Catch up'));
+ assert.ok(labels().includes('Let’s splitboard.'));assert.ok(labels().includes('Cancel the trip'));assert.ok(labels().includes('How’s it going?'));
  if(labels().includes('Maybe later.')){const active=snap();select('Maybe later.');assert.equal(snap(),active);assert.equal(r('camTripState'),'summit')}else r('back();back()');
  r("camTripState='none';camTripCompleted=true;camTrickTaught=true;camTourUnlocked=true;camGearQuestStarted=true;camGearQuestCompleted=true");
- talk('landmarks','cam','cam');select('Talk');choice();assert.ok(!labels().includes('Splitboard run'));assert.ok(!labels().includes('Learn a trick'));assert.ok(labels().includes('Catch up'));
+ talk('landmarks','cam','cam');select('Talk');choice();assert.ok(!labels().includes('Splitboard run'));assert.ok(!labels().includes('Learn a trick'));assert.ok(labels().includes('How’s it going?'));
  // Actual Bag selection, not a conversation menu shortcut: target a real Cam actor, show the secret keepsake, retain item.
  r("close();camTripCompleted=false;camTrickTaught=false;camTripState='none';enter('schoolApproach',294,262);close();foundItems['aubin-polaroid']=true");
  const stand=r(`(()=>{const goal=entities.find(e=>e.type==='cam');if(!goal)return false;for(let y=goal.y-24;y<=goal.y+24;y+=2)for(let x=goal.x-24;x<=goal.x+24;x+=2){if(!valid(x,y))continue;player.x=x;player.y=y;for(const f of ['u','d','l','r']){player.facing=f;if(nearest()?.type==='cam')return true}}return false})()`);
@@ -70,5 +71,5 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
  r("cursor=itemMenuRows(inventory().find(i=>i.id===selected)).indexOf('Show photo');renderOverlay()");
  assert.ok(r('cursor>=0'));assert.match(overlay.innerHTML,/Show photo/);r('select()');
  assert.ok(r("dialogue.includes(PHOTO_LINES.cam)"));assert.equal(r("foundItems['aubin-polaroid']"),true);
- console.log('PASS',host,'11 contextual topic hubs; Catch up opens actual authored conversation, no advertised Polaroid; direct Cam invitation/active gates/decline preserved; Bag photo and exact response intact.');
+ console.log('PASS',host,'11 contextual topic hubs; How’s it going? opens actual authored conversation, no advertised Polaroid; direct Cam invitation/active gates/decline preserved; Bag photo and exact response intact.');
 }
