@@ -26,7 +26,7 @@ function fitFont(text,width){
 
 
 const lessons=['Nobody cried. Much.','Everyone cried. Including me.'];
-const replies={'Nobody cried. Much.':'Aubin: Only a little? I’d call that a win.','Everyone cried. Including me.':'Aubin: Oh no, babe. You earned a break.','Still in one piece.':'Aubin: Good! I like you in one piece.','Pretty good!':'Aubin: Nice! I’m glad you had a good run.','It’s been a day.':'Aubin: Oh, babe. Take a minute to warm up.'};
+const replies={'Haven’t taught one yet!':'Aubin: Oh! Good luck out there, babe.','Nobody cried. Much.':'Aubin: Only a little? I’d call that a win.','Everyone cried. Including me.':'Aubin: Oh no, babe. You earned a break.','Still in one piece.':'Aubin: Good! I like you in one piece.','Pretty good!':'Aubin: Nice! I’m glad you had a good run.','It’s been a day.':'Aubin: Oh, babe. Take a minute to warm up.'};
 function checkReply(r,label){assert.equal(r('dialogue[0]'),'Blake: '+label);assert.equal(r('dialogue[1]'),replies[label]);assert.match(r('dialogue.at(-1)'),/book/i)}
 const json=(r,s)=>JSON.parse(r('JSON.stringify('+s+')'));
 function choose(r,label){
@@ -35,6 +35,10 @@ function choose(r,label){
 for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale-preview.html']){
  cache.clear();let {run:r}=boot(host);
  r("gotReady=true;coins=10;bookState=0;foundItems.book=false;downhillProgress.total=0;enter('cafe',104,137);close()");
+ // Before teaching, show a truthful response; choosing it must still offer the book quest.
+ r("lessonDone=false;lessonCount=0;aubinTalk('topics');responses.find(q=>q.label==='Talk about your day').action()");
+ assert.deepEqual(json(r,'responses.map(x=>x.label)'),['Haven’t taught one yet!']);choose(r,'Haven’t taught one yet!');checkReply(r,'Haven’t taught one yet!');assert.equal(r('bookState'),0);assert.equal(r('coins'),10);r('back()');
+ r('lessonDone=true;lessonCount=1');
  const before=r("JSON.stringify({bookState,coins,kidsCheck,rjState,foundItems,downhillProgress})");
  function openLesson(){r("aubinTalk('topics');responses.find(q=>q.label==='Talk about your day').action()");assert.match(r("dialogue.join(' ')"),/How was your lesson/);assert.deepEqual(json(r,'responses.map(x=>x.label)'),lessons);r('while(dialogueMore())nextDialoguePage();revealUntil=0;render()');const rows=r('overlay.innerHTML');for(const label of lessons)assert.ok(rows.includes(label),host+' rendered visible choice '+label)}
  openLesson();r('back()');assert.equal(r('screen'),'world');assert.equal(r("JSON.stringify({bookState,coins,kidsCheck,rjState,foundItems,downhillProgress})"),before);
@@ -54,5 +58,5 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
  assert.deepEqual(json(r,'responses.map(x=>x.label)'),host==='finale-preview.html'?['Still in one piece.']:['Still in one piece.','Pretty good!','It’s been a day.']);
  const runs=json(r,'responses.map(x=>x.label)');for(const label of runs){r("close();aubinTalk('topics');responses.find(q=>q.label==='Talk about your day').action()");choose(r,label);checkReply(r,label);assert.equal(r('bookState'),0);assert.equal(r('coins'),10);r('back()')}
 
- console.log('PASS '+host+' both lesson jokes via actual select(), cancel/revisit, original book quest acceptance/early pickup, unchanged run replies and quest/reward state.');
+ console.log('PASS '+host+' honest pre-lesson reply and both completed-lesson jokes via actual select(), cancel/revisit, original book quest acceptance/early pickup, unchanged run replies and quest/reward state.');
 }
