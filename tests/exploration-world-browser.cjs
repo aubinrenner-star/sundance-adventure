@@ -10,7 +10,7 @@ const context=await browser.newContext({...devices['iPhone 13'],serviceWorkers:'
 await p.goto('http://127.0.0.1:'+server.address().port+'/index.html?build=236&call=1');await p.waitForTimeout(1000);
 const run=s=>p.evaluate(s);
 await run("if(titleSplash)openTitleMenu();if(screen==='title')newGameFromMenu(true);gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;saveFlag('sundance-v10-pass');equipped.jacket=true;equipped.blackpants=true;equipped.board=true;equipped.bindings=true;saveGear();close();saveProgress()");
-const defs=await run('explorationSpots.map(d=>({id:d.id,area:d.area,loot:d.loot,unique:d.unique}))');assert.equal(defs.length,30);
+const defs=await run('explorationSpots.map(d=>({id:d.id,area:d.area,loot:d.loot,unique:d.unique}))');assert.equal(defs.length,33);
 const visits=[];
 async function approach(d){return p.evaluate(({id,area:where})=>{
  close();enter(where,Math.round(scenes[where].w/2),scenes[where].h-22);close();

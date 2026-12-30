@@ -25,10 +25,10 @@ for(const host of hosts){
  function greet(){r("close();talk(entities.find(e=>e.type==='aubin'))");return JSON.parse(r('JSON.stringify(dialogue)'))}
  const state=()=>r("JSON.stringify({bag:inventory().map(i=>i.id),quests:knownQuests(),money:coins,sun:sunTotal(),stats:statsBlake(),bookState,kidsCheck})");
  const snapshot=state();const keys=Object.keys(JSON.parse(cache.get('sundance-v10-progress'))).sort();
- assert.match(greet().join(' '),/Don’t forget your gloves!/);
+ assert.deepEqual(greet(),['Aubin: Hey, babe!']);
  assert.equal(state(),snapshot,'private signature must not change Bag, visible stats, money, quests or quest state');
  assert.deepEqual(Object.keys(JSON.parse(cache.get('sundance-v10-progress'))).sort(),keys,'no top-level save schema changes');
- assert.equal(JSON.parse(cache.get('sundance-v10-progress')).foundItems.aubinMissingGearReminder,'v1:00:gloves');
+ assert.equal(JSON.parse(cache.get('sundance-v10-progress')).foundItems.aubinMissingGearReminder,undefined);
  assert.deepEqual(greet(),['Aubin: Hey, babe!']);r("responses.find(q=>q.label==='Talk').action()");assert.ok(r("responses.some(q=>q.label==='Talk about your day')"));
  // A normal leave/re-entry must not magically reset the advisory.
  r("close();exitBuilding();enter('cafe',104,137);close()");assert.deepEqual(greet(),['Aubin: Hey, babe!']);
@@ -38,26 +38,26 @@ for(const host of hosts){
  // A failed equipment write leaves the actual outfit and reminder unchanged.
  denied='sundance-v10-equipment';equip('gloves');denied=null;assert.equal(r('equipped.gloves'),false);assert.deepEqual(greet(),['Aubin: Hey, babe!']);
  // Real equip actions, fully dressed and then removed without speaking to her.
- equip('gloves');assert.equal(r('equipped.gloves'),true);assert.equal(r('foundItems.aubinMissingGearReminder'),undefined);equip('gloves');assert.equal(r('equipped.gloves'),false);assert.match(greet().join(' '),/Don’t forget your gloves!/);assert.deepEqual(greet(),['Aubin: Hey, babe!']);
+ equip('gloves');assert.equal(r('equipped.gloves'),true);assert.equal(r('foundItems.aubinMissingGearReminder'),undefined);equip('gloves');assert.equal(r('equipped.gloves'),false);assert.deepEqual(greet(),['Aubin: Hey, babe!']);assert.deepEqual(greet(),['Aubin: Hey, babe!']);
  // Different missing equipment, same text when appropriate, then silence.
- equip('goggles');assert.match(greet().join(' '),/Don’t forget your gloves and goggles!/);assert.deepEqual(greet(),['Aubin: Hey, babe!']);equip('goggles');assert.match(greet().join(' '),/Don’t forget your gloves!/);
+ equip('goggles');assert.deepEqual(greet(),['Aubin: Hey, babe!']);assert.deepEqual(greet(),['Aubin: Hey, babe!']);equip('goggles');assert.deepEqual(greet(),['Aubin: Hey, babe!']);
  // Same-category actual protective helmet replacement must not re-trigger.
  r("close();purchased.helm_bern_watts=true;saveProgress()");equip('helm_bern_watts');assert.deepEqual(greet(),['Aubin: Hey, babe!']);
  // Clothing reminders are also state-specific, without suppressing other NPCs.
- equip('jacket');assert.match(greet().join(' '),/Where’s your shirt\?! It’s freezing!.*Don’t forget your gloves!/);assert.deepEqual(greet(),['Aubin: Hey, babe!']);
- equip('jacket');assert.match(greet().join(' '),/Don’t forget your gloves!/);r("close();enter('yurt',104,135);talk(entities.find(e=>e.type==='yurtMom'))");assert.match(r("dialogue.join(' ')"),/Yurt Mom: Don’t forget your gloves/);
+ equip('jacket');assert.match(greet().join(' '),/Where’s your shirt\?! It’s freezing!/);assert.equal(r('foundItems.aubinMissingGearReminder'),'v2:10');assert.deepEqual(greet(),['Aubin: Hey, babe!']);equip('goggles');assert.deepEqual(greet(),['Aubin: Hey, babe!']);assert.equal(r('foundItems.aubinMissingGearReminder'),'v2:10');equip('goggles');assert.deepEqual(greet(),['Aubin: Hey, babe!']);
+ equip('jacket');assert.deepEqual(greet(),['Aubin: Hey, babe!']);r("close();enter('yurt',104,135);talk(entities.find(e=>e.type==='yurtMom'))");assert.doesNotMatch(r("dialogue.join(' ')"),/Don’t forget your/);r("close();talk(entities.find(e=>e.type==='yurtCareMom'))");assert.match(r("dialogue.join(' ')"),/Yurt Mom: Don’t forget your gloves/);
  // Actual rental transaction path re-arms when a relevant worn slot changes.
  r("close();enter('cafe',104,137);purchased.avalanche_pack_kit=true;coins=100;saveProgress()");
- assert.deepEqual(greet(),['Aubin: Hey, babe!']);equip('helm_bern_watts');assert.match(greet().join(' '),/Don’t forget your gloves and helmet!/);
+ assert.deepEqual(greet(),['Aubin: Hey, babe!']);equip('helm_bern_watts');assert.deepEqual(greet(),['Aubin: Hey, babe!']);
  r("close();enter('rentals',128,120);close()");denied='sundance-v10-progress';assert.equal(r("rentalRent('cruiser','snowboard')"),'save');denied=null;
- assert.ok(r('foundItems.aubinMissingGearReminder'));assert.equal(r('rental'),null);assert.equal(r("rentalRent('cruiser','snowboard')"),'ok');assert.equal(r('foundItems.aubinMissingGearReminder'),undefined);
- assert.equal(r('rentalReturn()'),true);r("enter('cafe',104,137);close()");assert.match(greet().join(' '),/Don’t forget your gloves and helmet!/);
+ assert.equal(r('foundItems.aubinMissingGearReminder'),undefined);assert.equal(r('rental'),null);assert.equal(r("rentalRent('cruiser','snowboard')"),'ok');assert.equal(r('foundItems.aubinMissingGearReminder'),undefined);
+ assert.equal(r('rentalReturn()'),true);r("enter('cafe',104,137);close()");assert.deepEqual(greet(),['Aubin: Hey, babe!']);
  // A successful real sale changes the worn protection state as well.
- equip('helm_bern_watts');assert.match(greet().join(' '),/Don’t forget your gloves!/);r("close();enter('rentals',128,120);close()");assert.equal(r("commitSell(inventory().find(i=>i.id==='helm_bern_watts'))"),true);assert.equal(r('foundItems.aubinMissingGearReminder'),undefined);r("enter('cafe',104,137);close()");assert.match(greet().join(' '),/Don’t forget your gloves and helmet!/);
+ equip('helm_bern_watts');assert.deepEqual(greet(),['Aubin: Hey, babe!']);r("close();enter('rentals',128,120);close()");assert.equal(r("commitSell(inventory().find(i=>i.id==='helm_bern_watts'))"),true);assert.equal(r('foundItems.aubinMissingGearReminder'),undefined);r("enter('cafe',104,137);close()");assert.deepEqual(greet(),['Aubin: Hey, babe!']);
  // Independent repeated unfinished-book interactions still moon, but do not repeat warning.
  r("close();if(rental)rentalReturn();enter('cafe',104,137);bookState=1;foundItems.book=false;saveProgress()");
  const moonCount=typeof r('aubinMoonTimes')==='number'?r('aubinMoonTimes'):0;
  for(let n=0;n<2;n++){const lines=greet();if(n===1)assert.deepEqual(lines,['Aubin: Hey, babe!']);if(host==='finale-preview.html'){r("responses.find(q=>q.label==='Talk').action();responses.find(q=>q.label==='About your book').action()")}for(let j=0;j<12&&r('screen')==='dialog';j++)r('select()');assert.equal(r('screen'),'moon',host+' unfinished quest still triggers moon');r('aubinMoonEnd();close()')}
  assert.equal(r('aubinMoonTimes'),moonCount+2);assert.equal(r('bookState'),1);
- console.log('PASS '+host+' unchanged advisory suppressed, actual Bag equip/unequip and rollback, full gear then remove without greeting, equivalent gear swap, rental/sale, leave and reload, no visible metadata, Yurt Mom unchanged, repeat unfinished quest mooning.');
+ console.log('PASS '+host+' major clothing advisory once; accessories never mentioned, actual Bag equip/unequip and rollback, full gear then remove without greeting, equivalent gear swap, rental/sale, leave and reload, no visible metadata, second Yurt Mom only, repeat unfinished quest mooning.');
 }

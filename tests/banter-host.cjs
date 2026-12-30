@@ -29,7 +29,7 @@ r("close();crewTalkLines('tom',['tom','brett'])");
 assert.match(r("crewTalkLines('tom',['tom','brett']).join(' ')"),/Tom: Me/);
 r("saveProgress()");
 p=boot();r=p.run;assert.ok(r("foundItems.banter.n['crew:tom']===2"));
-r("close();enter('smoInterior',96,96);coins=20");
+r("close();enter('rentals',96,96);coins=20");
 assert.equal(r("rentalRent('cruiser','ski')"),'ok');
 assert.equal(r("rental.package"),'cruiser');assert.equal(r("rentalReturn()"),true);
 console.log('PASS actual Flathead banter then original lift menu; cooldown, persistence, corrupt save recovery, paired crew exchange, and rental still works');

@@ -2892,6 +2892,7 @@ function lockerViewHTML(){
 // Exploration spots attach to visible objects. Unique rewards save atomically;
 // ordinary flavor is repeatable and never populates the Quest Log.
 const explorationSpots=Object.freeze([
+ {id:'parking-river-car',area:'ticketApproach',x:306,y:126,reach:24,name:'Car in the river',first:['Blake: Looks like somebody took the canyon a little too fast again.']},
  {id:'boneyard-east-1',area:'jakesLower',x:240,y:272,reach:14,name:'Parked car',loot:'found-lip-balm',first:[],findLine:'You found lip balm!',repeat:['Nothing else beside this car.']},
  {id:'boneyard-east-2',area:'jakesLower',x:302,y:272,reach:14,name:'Parked car',sunDollar:'jakesCarDollar',first:['Blake: Is that a Sun Dollar?'],repeat:['Just frost on the windshield now.']},
  {id:'boneyard-east-3',area:'jakesLower',x:240,y:304,reach:14,name:'Parked car',loot:'found-sunglasses',first:[],findLine:'You found sunglasses!',repeat:['The snow has been checked here.']},
@@ -3558,8 +3559,8 @@ function aubinMoons(next=close){if(kidsWithBlake()||ollieCompanion||crewIds().so
 function aubinMoonEnd(){const m=aubinMoon;aubinMoon=null;if(!m||screen!=='moon'||area!==m.area){render();return}const n=aubinMoonTimes++,done=m.next;say([dialogueText('aubin.moon.after')],[{label:dialogueText('aubin.moon.what'),action:()=>say([dialogueText('aubin.moon.blake'),dialogueText('aubin.moon.reply.'+(n%3+1))],[],false,done,done)},{label:dialogueText('aubin.moon.nothing'),action:done}],false,null,done);render()}
 // Aubin's advisory is tied to what is missing, not the particular brand of
 // equipped gear. Persist the last shown signature as private progress metadata.
-function aubinMissingState(c=outfitClothingState(),gear=missingProtectiveGear()){
- return 'v1:'+Number(!c.jacket&&!c.shirt)+Number(!c.pants)+':'+gear.join(',');
+function aubinMissingState(c=outfitClothingState()){
+ return 'v2:'+Number(!c.jacket&&!c.shirt)+Number(!c.pants);
 }
 function invalidateAubinReminder(){
  if(foundItems.aubinMissingGearReminder!==undefined&&foundItems.aubinMissingGearReminder!==aubinMissingState()){
@@ -3567,12 +3568,11 @@ function invalidateAubinReminder(){
  }
 }
 function aubinGreeting(){
- const c=outfitClothingState(),gear=missingProtectiveGear(),lines=['Aubin: Hey, babe!'],state=aubinMissingState(c,gear);
+ const c=outfitClothingState(),lines=['Aubin: Hey, babe!'],state=aubinMissingState(c);
  if(foundItems.aubinMissingGearReminder===state)return lines;
  if(!c.jacket&&!c.shirt&&!c.pants)lines.push('Aubin: Where your clothes at?!');
  else if(!c.jacket&&!c.shirt)lines.push('Aubin: Where’s your shirt?! It’s freezing!');
  else if(!c.pants)lines.push('Aubin: Did you forget your pants, babe?');
- if(gear.length)lines.push('Aubin: Don’t forget your '+protectiveGearNames(gear)+'!')
  if(lines.length>1){foundItems.aubinMissingGearReminder=state;saveProgress()}
  else invalidateAubinReminder();
  return lines;
@@ -4106,7 +4106,7 @@ function missingProtectiveGear(){const slots=new Set(wornIds().map(gearSlotOf)),
 function protectiveGearNames(gear){return gear.length===1?gear[0]:gear.slice(0,-1).join(', ')+' and '+gear.at(-1)}
 function yurtGearReminder(){const gear=missingProtectiveGear();return gear.length?'Yurt Mom: Don’t forget your '+protectiveGearNames(gear)+' out there.':''}
 function addYurtGearReminder(e){
- if(!['yurtMom','yurtCareMom'].includes(e.type)||!['dialog','choice'].includes(screen)||!dialogue?.length)return;
+ if(e.type!=='yurtCareMom'||!['dialog','choice'].includes(screen)||!dialogue?.length)return;
  const line=yurtGearReminder();if(!line||dialogue.includes(line))return;
  const items=[dialogue[0],line,...dialogue.slice(1)];
  items.readFirst=dialogue.readFirst;items.npcSpeech=dialogue.npcSpeech;if(dialogue.sourceIndices)items.sourceIndices=[dialogue.sourceIndices[0],-1,...dialogue.sourceIndices.slice(1)];
@@ -4137,7 +4137,7 @@ function outfitReaction(e){
  if(e.type==='ticket')return false; // the booth greeting and comment are integrated in ticket()
  const key=outfitAdultKeys[e.type];if(!key||outfitWarnings.includes(key))return false;audioFx('outfit-caught');
  outfitWarnings.push(key);saveProgress();
- const c=outfitClothingState(),yurt=['yurtMom','yurtCareMom'].includes(e.type),warning=key==='smo'?'staff':yurt?'yurtMom':key;outfitSayPages(dialogueText(c.pants&&!c.jacket&&!c.shirt?'outfit.jacketOnly':key==='kelly'&&!hasPass?'outfit.kelly.noPass':'outfit.'+warning),()=>talk(e,true),key==='smo'?'Rental guy: Hello!':(K2_PEOPLE[e.type]||e.name||'Staff')+': Hey, Blake!',yurt?[yurtGearReminder()]:[]);return true
+ const c=outfitClothingState(),yurt=['yurtMom','yurtCareMom'].includes(e.type),warning=key==='smo'?'staff':yurt?'yurtMom':key;outfitSayPages(dialogueText(c.pants&&!c.jacket&&!c.shirt?'outfit.jacketOnly':key==='kelly'&&!hasPass?'outfit.kelly.noPass':'outfit.'+warning),()=>talk(e,true),key==='smo'?'Rental guy: Hello!':(K2_PEOPLE[e.type]||e.name||'Staff')+': Hey, Blake!',e.type==='yurtCareMom'?[yurtGearReminder()]:[]);return true
 }
 // The K2 step-ins comment: once ever, from the first grown-up Blake talks to with them on. k2Noticed is saved.
 const K2_PEOPLE={ticket:'Ticket clerk',kelly:'Kelly',npc:'Kelly',tom:'Tom',kasey:'Kasey',kenzie:'Kenzie',cam:'Cam',dani:'Dani',nadia:'Nadia',caleb:'Caleb',brett:'Brett','rob-hide':'Rob','rob-parking':'Rob','rob-race':'Rob',kelsie:'Kelsie',aubin:'Aubin',jerry:'Jerry',lift:'Liftie',jakesLiftie:'Liftie',jakesMidLiftie:'Liftie',flatheadLiftie:'Liftie',mountainLiftie:'Liftie',rentalStaff:'Shopkeeper',smoRentalStaff:'Rental guy',owlStaff:'Bartender'};
@@ -4276,10 +4276,10 @@ function npcTopicRouter(e,view='root',returning=false){
  const root=()=>npcTopicRouter(e,'root',true),hub=()=>npcTopicRouter(e,'topics',true);
  const business=()=>{close();npcBusinessDepth++;try{
   switch(id){
-  case 'cam':return camMeetTalk();case 'brett':return brettTalk();case 'rob':return robTalk();case 'caleb':return calebTalk();case 'kelsie':return kelsieTalk();case 'tom':return tomTalk();case 'kasey':return kaseyTalk();case 'kenzie':return kenzieTalk();case 'ollie':return ollieCheckIn();case 'rj':return say([dialogueText('rj.with.mom')],localReplayOptions(['rj-rescue'],hub));
+  case 'cam':return camMeetTalk();case 'brett':return brettTalk();case 'rob':return robTalk();case 'caleb':return calebTalk();case 'kelsie':return kelsieTalk(true);case 'tom':return tomTalk();case 'kasey':return kaseyTalk();case 'kenzie':return kenzieTalk();case 'ollie':return ollieCheckIn();case 'rj':return say([dialogueText('rj.with.mom')],localReplayOptions(['rj-rescue'],hub));
   }
  }finally{npcBusinessDepth--}};
- add('Catch up',()=>{if(eligible&&typeof banterChat==='function'&&banterChat(id,hub))return;say(typeof crewTalkLines==='function'?crewTalkLines(id,crewIds()):[CREW_NAMES[id]+': Hey, Blake!'],[],false,hub,hub)});
+ add('Catch up',()=>{if(id==='kelsie'&&kelsieQuest.stage<4){say([dialogueText(kelsieQuest.stage<2?'kelsie.catchup.snow':'kelsie.catchup.groom')],[],false,hub,hub);return}if(eligible&&typeof banterChat==='function'&&banterChat(id,hub))return;say(typeof crewTalkLines==='function'?crewTalkLines(id,crewIds()):[CREW_NAMES[id]+': Hey, Blake!'],[],false,hub,hub)});
  if(id==='kelsie'&&crewScripted(id)){ride.push({label:'Keep riding',action:close},{label:'Stop riding together',action:()=>exitKelsieOuting()})}
  else if(hasBusiness){
   const title={
@@ -5014,7 +5014,7 @@ function offerKelsieLooseBoot(){if(kelsieQuest.stage<4){close();return}say([dial
 function startKelsieLooseBoot(){close();screen='replay-list';cursor=0;let finished=false;if(!startReplay('carve-runner',()=>{const s=replayFinished;replayFinished=null;if(s?.won)say([dialogueText('kelsie.looseboot.win')],[],false,close,close);else close()},false,false,true)){close();return false}return true}
 function finishLooseBoot(pickups){const reward=Math.max(1,Math.min(3,Math.floor(pickups/10)));if(foundItems.looseBootWon)return false;foundItems.looseBootWon=true;coins+=reward;if(!saveProgress()){delete foundItems.looseBootWon;coins-=reward;queueNotice('Could not save','Race again to collect','coin');return false}queueNotice('Quest Completed: Race Loose Boot (Optional)','+'+reward+' coins','q-loose-boot');return true}
 let replayFinished=null;
-function kelsieTalk(){const q=kelsieQuest;if(q.stage===0){kelsiePages(['hello','snow'],[{label:kelsieLine('agree'),action:patches},{label:kelsieLine('good'),action:patches}],null,close);return}function patches(){kelsiePages(['patches'],[{label:kelsieLine('someone'),action:close},{label:kelsieLine('help'),action:acceptKelsieSnow}],null,close)}if(q.stage===1){if(q.snow.length!==2){kelsiePages(['wait','report']);return}kelsieStage(2,()=>{ding('quest-complete');queueNotice('Quest Completed: Fix the snow for Kelsie','Both slopes fixed','star');kelsiePages(['fixed','stump'],[],offerKelsieGroom,offerKelsieGroom)});return}if(q.stage===2){offerKelsieGroom();return}if(q.stage===3){if(q.groom.length!==2){kelsiePages(['wait','report']);return}kelsieStage(4,()=>{ding('quest-complete');queueNotice('Quest Completed: Groom the snow for Kelsie','Both slopes groomed','star');offerKelsieOuting()});return}if(typeof banterChat==='function'&&banterChat('kelsie',kelsieTalk))return;offerKelsieOuting()}
+function kelsieTalk(fromTopic=false){const q=kelsieQuest;if(q.stage===0){kelsiePages(fromTopic?['snow']:['hello','snow'],[{label:kelsieLine('agree'),action:patches},{label:kelsieLine('good'),action:patches}],null,close);return}function patches(){kelsiePages(['patches'],[{label:kelsieLine('someone'),action:close},{label:kelsieLine('help'),action:acceptKelsieSnow}],null,close)}if(q.stage===1){if(q.snow.length!==2){kelsiePages(['wait','report']);return}kelsieStage(2,()=>{ding('quest-complete');queueNotice('Quest Completed: Fix the snow for Kelsie','Both slopes fixed','star');kelsiePages(['fixed','stump'],[],offerKelsieGroom,offerKelsieGroom)});return}if(q.stage===2){offerKelsieGroom();return}if(q.stage===3){if(q.groom.length!==2){kelsiePages(['wait','report']);return}kelsieStage(4,()=>{ding('quest-complete');queueNotice('Quest Completed: Groom the snow for Kelsie','Both slopes groomed','star');offerKelsieOuting()});return}if(typeof banterChat==='function'&&banterChat('kelsie',kelsieTalk))return;offerKelsieOuting()}
 let kelsieSession=null,kelsieSessionSeq=0;
 function sendKelsieTask(m){if(kelsieSession?.frame?.contentWindow)kelsieSession.frame.contentWindow.postMessage({...m,session:kelsieSession.id},location.origin)}
 function offerKelsieTask(d,m){const id=m.segmentId,replay=m.replay===true,eligible=replay?kelsieGroomReplayTrails():pendingKelsieTrails();if(!d||d!==downhillSession||d.paid||d.clinic||!d.route.segments.some(s=>s.id===id)||!eligible.includes(id)||kelsieSession||d.kelsieOffered?.includes(id)||health<=0){if(d===downhillSession&&d.paused&&!kelsieSession)resumeRJRun(d);return false}d.kelsieOffered=[...(d.kelsieOffered||[]),id];clear();d.paused=true;sendRun({type:'sundance-run-pause',paused:true});overlay.classList.add('downhill-choice');const resume=()=>resumeRJRun(d),snow=!replay&&kelsieQuest.stage===1,action=snow?'Snow-blow':'Groom';say([snow?(id==='snow-stake'?'Blow the snow for Kelsie?':action+' '+kelsieTrailName(id)+' for Kelsie?'):'Groom '+kelsieTrailName(id)+'?'],[{label:snow?action:'Yes',action:()=>startKelsieTask(d,id,replay)},{label:snow?'Later':'Continue',action:resume}],false,null,resume);render();return true}
@@ -5146,7 +5146,7 @@ const riverCarParkingArt=typeof Image==='undefined'?null:new Image();
 if(riverCarParkingArt)riverCarParkingArt.src='assets/world/river-car-parking.png';
 function drawRiverCarParking(){
  if(area!=='ticketApproach'||!readyImage(riverCarParkingArt))return;
- // Approved scenery only; do not change collision, inventory, or interaction.
+ // Approved scenery. A separate bank-side inspection offers flavor only; collision and inventory stay unchanged.
  ctx.save();ctx.imageSmoothingEnabled=false;
  ctx.fillStyle='#b6c7cc';ctx.fillRect(272,121,13,2);ctx.fillRect(278,128,10,2);
  ctx.fillStyle='#d9e5e9';ctx.fillRect(275,120,10,1);ctx.fillRect(282,127,7,1);

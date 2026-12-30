@@ -64,10 +64,10 @@ const BANTER_LINES={
 // Short exchanges with replies, shown at most once per cooldown before the normal menu.
 const BANTER_CHATS={
  liftie:[
-  {id:'jacket',say:'Liftie: That jacket still going, huh?',when:()=>banterWears('jacket')&&!foundItems.liftieJacketSeen,first:true,once:true,choices:[
-   {label:'Vintage.',reply:['Liftie: That’s one word.']},
-   {label:'One more season.',said:'It’s got another season in it.',reply:['Liftie: It had another season three seasons ago.']},
-   {label:'Don’t look close.',said:'Don’t look too closely.',reply:['Liftie: Wasn’t planning to.']}]},
+  {id:'jacket',say:'Liftie: That jacket’s so bright I can see you from the summit!',when:()=>banterWears('jacket')&&!foundItems.liftieJacketSeen,first:true,once:true,choices:[
+   {label:'That’s the idea.',said:'That’s the idea.',reply:['Liftie: Well, it’s working!']},
+   {label:'It’s my lucky jacket.',said:'It’s my lucky jacket.',reply:['Liftie: Then you better keep it!']},
+   {label:'You jealous?',said:'You jealous?',reply:['Liftie: Of the confidence? Maybe. Of the jacket? No.']}]},
   {id:'hurt',say:'Liftie: You look like you caught an edge.',when:banterHurt,first:true,choices:[
    {label:'The edge started it.',reply:['Liftie: They usually do.']},
    {label:'I’m fine.',reply:['Liftie: Sure. Aid station’s there if you’re not.']}]},
@@ -184,7 +184,7 @@ const CREW_VOICE=Object.freeze({
  caleb:{join:'Yes! I’ve been waiting all day.',leave:'One more later. You basically promised.',up:'What’s up? One more run?'},
  rob:{join:'Dude. Absolutely. Drinks after.',leave:'Later, man. I’ll save you a stool.',up:'What’s up, dude? Thirsty already?'},
  brett:{join:'Ooh, a ride-along. Try to keep up, queen.',leave:'Okay, bye, gorgeous. Miss me loudly.',up:'Yes, babe? I’m listening. And looking fabulous.'},
- kelsie:{join:'Fine. This snow isn’t getting any better.',leave:'Good. My boot’s killing me anyway.',up:'What? It’s the wind, right? I hate it.'},
+ kelsie:{join:'Fine. This snow isn’t getting any better.',leave:'Good. My boot’s killing me anyway.',up:'I’ve been keeping busy on the mountain. Glad we got to catch up.'},
  cam:{join:'Sweet. Goggles clean, bindings tight. Let’s go.',leave:'Later! Check your bindings before the next one.',up:'What’s up? I was just thinking about wax temperatures.'}
 });
 // Short exchanges when both friends are riding with Blake.
