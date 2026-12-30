@@ -216,6 +216,9 @@ section.lefty{flex-direction:row-reverse}
 .dialogue .more{position:absolute;right:7px;bottom:5px;font-size:.62em;line-height:1;animation:more .9s steps(2,start) infinite}@keyframes more{to{visibility:hidden}}
 .dialogue-stack .panel.dialogue.named{margin-top:14px}
 .dialogue-probe{visibility:hidden;pointer-events:none}
+.overlay .panel.dialogue.item-found,.dialogue-probe .panel.dialogue.item-found{padding-left:calc(clamp(25px,10cqw,38px) + 17px)}
+.panel.dialogue.item-found>.item-icon{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:clamp(25px,10cqw,38px);height:clamp(25px,10cqw,38px);object-fit:contain;image-rendering:pixelated}
+
 .overlay .dialogue-stack .panel.options{font-size:clamp(14px,8.2cqw,26px);grid-auto-rows:max-content;align-content:start;flex:0 1 auto}
 .overlay .dialogue-stack .panel.options .row-option{min-height:1em;line-height:1.05}
 .wall-product .item-icon{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated}.wall-product .item-icon.approved-original{image-rendering:auto}.dress-grid{overflow-y:auto;min-height:0;touch-action:pan-y}
@@ -2669,10 +2672,10 @@ let dialogueNext=null,dialogueBack=null;
 // Write dialogue as ordinary strings. Each string starts a new box; "\f" forces a box break; "\n" forces a line break.
 const DIALOGUE_SPEAKERS=/^(RJ|Ollie|Aubin|Blake|Brett|Cam|Caleb|Kelsie|Kelly|Kenzie|Tom|Kasey|Kacey|Rob|Attendant|Dani|Nadia|Jamie|Liftie|Ski Patrol|Shopkeeper|Kid|Yurt Mom|Yurt Dad|Bartender|Patroller|Ticket clerk|Rental guy|Clerk|Bouncer|Cafe employee|Deli employee|Bearclaw staff|Student|Students|Student 1|Student 2|Student 3|Student 4):\s+/;
 let dialogueProbe=null;
-function dialogueMeasure(trial){
+function dialogueMeasure(trial,icon){
  const screenEl=document.querySelector('.screen');if(!screenEl||typeof screenEl.appendChild!=='function'||!screenEl.clientWidth)return null;
  if(!dialogueProbe){dialogueProbe=document.createElement('div');dialogueProbe.className='overlay dialogue-probe';dialogueProbe.setAttribute('aria-hidden','true');dialogueProbe.innerHTML='<div class="panel dialogue"><p></p></div>';screenEl.appendChild(dialogueProbe)}
- const box=dialogueProbe.firstElementChild,p=box.firstElementChild;box.classList.toggle('font-trial',!!trial);
+ const box=dialogueProbe.firstElementChild,p=box.firstElementChild;box.classList.toggle('font-trial',!!trial);box.classList.toggle('item-found',!!icon);
  const line=parseFloat(getComputedStyle(p).lineHeight)||28;
  return text=>{p.innerHTML=currencyText(text);return p.offsetHeight<=line*2+1&&p.scrollWidth<=p.clientWidth+1}
 }
@@ -2718,7 +2721,7 @@ function dialoguePages(lines=dialogue){
  const width=document.querySelector('.screen')?.clientWidth||0;
  if(lines.paged&&lines.paged.width===width&&lines.paged.trial===fontTrial)return lines.paged.pages;
  const fits=dialogueMeasure(fontTrial);if(!fits)return null;
- const pages=lines.flatMap(line=>{const who=typeof voiceOf==='function'?voiceOf(line):'';return paginateText(line,fits).map(p=>p.speaker||!who?p:{...p,speaker:who})});
+ const pages=lines.flatMap((line,i)=>{const who=typeof voiceOf==='function'?voiceOf(line):'',icon=lines.pickupIcons?.[i];return paginateText(line,icon?dialogueMeasure(fontTrial,icon):dialogueMeasure(fontTrial)).map(p=>({...p,speaker:p.speaker||who,icon}))});
  const paged={width,trial:fontTrial,pages};if(gameFontsReady){if(lines.paged?.pages&&lines.page){const span=p=>p.text.replace(/\s/g,'').length;const offset=lines.paged.pages.slice(0,lines.page).reduce((n,p)=>n+span(p),0);let seen=0,idx=0;while(idx<pages.length-1&&seen+span(pages[idx])<=offset){seen+=span(pages[idx]);idx++}lines.page=idx}lines.paged=paged}return pages
 }
 function dialogueIndex(pages){return Math.max(0,Math.min(dialogue.page||0,pages.length-1))}
@@ -2726,13 +2729,13 @@ function dialogueMore(){if(screen!=='dialog'&&screen!=='choice')return false;con
 function nextDialoguePage(){dialogue.page=dialogueIndex(dialoguePages())+1;revealUntil=0;previousKey='';if(dialogue.at(-1)===KEY_CLUE&&!dialogueMore())rememberLostKeysClue();render()}
 function dialogueHTML(){
  const pages=dialoguePages(),font=fontTrial?' font-trial':'';
- if(!pages)return '<div class="panel dialogue'+font+'">'+dialogue.map(s=>'<p>'+currencyText(s)+'</p>').join('')+'</div>';
+ if(!pages){const icon=dialogue.pickupIcons?.find(Boolean);return '<div class="panel dialogue'+font+(icon?' item-found':'')+'">'+(icon?itemIcon(icon):'')+dialogue.map(s=>'<p>'+currencyText(s)+'</p>').join('')+'</div>';}
  const i=dialogueIndex(pages),page=pages[i]||{speaker:'',text:''},who=page.speaker||(typeof voiceOf==='function'?voiceOf(dialogue[0]):'');
- return dialogueBox(who,page.text,i<pages.length-1,font)
+ return dialogueBox(who,page.text,i<pages.length-1,font,page.icon)
 }
 // The one speech box: the ending uses it too.
-function dialogueBox(who,text,more=false,font=''){
- return '<div class="panel dialogue paged'+font+(who?' named':'')+'">'+(who?'<span class="speaker">'+htmlEscape(who)+'</span>':'')+'<p>'+currencyText(text).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</p>'+(more?'<span class="more" aria-label="More">▼</span>':'')+'</div>'
+function dialogueBox(who,text,more=false,font='',icon=null){
+ return '<div class="panel dialogue paged'+font+(who?' named':'')+(icon?' item-found':'')+'">'+(icon?itemIcon(icon):'')+(who?'<span class="speaker">'+htmlEscape(who)+'</span>':'')+'<p>'+currencyText(text).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</p>'+(more?'<span class="more" aria-label="More">▼</span>':'')+'</div>'
 }
 // A transient speech scope belongs to a deliberate NPC interaction, not to a save or a quest.
 // Keep it across authored reply/back callbacks (including outfit commentary), never across a fresh interaction.
@@ -2788,6 +2791,7 @@ function npcSpeechLines(input,ctx){
  return {lines,source}
 }
 function say(lines,options=[],trial=false,next=null,backAction=null){const ctx=npcSpeechScope||(['dialog','choice','browse','browseDetail'].includes(screen)&&dialogue?.npcSpeech?.area===area?dialogue.npcSpeech:null);let sourceIndices=null;if(ctx){const decorated=npcSpeechLines(lines,ctx);lines=decorated.lines;sourceIndices=decorated.source;options=options.map(o=>({...o,action:npcSpeechCallback(o.action,ctx)}));next=npcSpeechCallback(next,ctx);backAction=npcSpeechCallback(backAction,ctx)}const isBack=o=>!o.keep&&/^(Leave|Back|Back to menu|Back \/ keep playing|Cancel|Not now|Never mind\.?|Maybe later\.|Go back)$/.test(o.label),exit=options.find(isBack);const readFirst=!!exit&&!backAction;if(exit){options=options.filter(o=>!isBack(o));backAction=backAction||exit.action;if(!options.length)next=next||backAction}healOffer=null;stopDialogueMurmur();murmurPage='';lines=[...lines];lines.readFirst=readFirst;revealedText='';revealUntil=0;previousKey='';screen=options.length?'choice':'dialog';dialogue=lines;if(ctx){dialogue.npcSpeech=ctx;dialogue.sourceIndices=sourceIndices}responses=options;cursor=0;fontTrial=trial;dialogueNext=next;dialogueBack=backAction}
+function sayPickup(icon,lines,options=[],trial=false,next=null,back=null,lineIndex=0){say(lines,options,trial,next,back);dialogue.pickupIcons=(dialogue.sourceIndices||lines.map((_,i)=>i)).map(i=>i===lineIndex?icon:null)}
 function ticket(){
  if(hasPass||foundItems.kellyDirectCheckIn===true){ticketMenu();return}
  const dayHeld=dayPassDay===day,leave={label:'Leave',action:close};
@@ -2949,7 +2953,7 @@ function inspectExploration(e){
  if(d.after?.()){say(d.afterLines);return true}
  if(d.sunDollar){
   if(foundItems[d.sunDollar]){say(d.repeat||['Nothing else here.']);return true}
-  say([...d.first,'A hidden Sun Dollar!'],[{label:'Take it',action:()=>collectSunDollar(d.sunDollar)},{label:'Leave it',action:close}]);return true
+  sayPickup('sundollar',[...d.first,'A hidden Sun Dollar!'],[{label:'Take it',action:()=>collectSunDollar(d.sunDollar)},{label:'Leave it',action:close}],false,null,null,d.first.length);return true
  }
  const mark='spot-explore-'+d.id,id=d.loot||d.unique;
  if(!id){say(d.first);return true}
@@ -2963,7 +2967,7 @@ function inspectExploration(e){
   say(['Could not save your find. Try again.']);return true
  }
  const item=lostFindById[id]||finds.find(it=>it.id===id);
- queueNotice(item.name+' added to Bag','',id);say([...d.first,d.findLine||'You found '+item.name+'!']);return true
+ queueNotice(item.name+' added to Bag','',id);sayPickup(id,[...d.first,d.findLine||'You found '+item.name+'!'],[],false,null,null,d.first.length);return true
 }
 const SPOT_LOOT={'72,34':'found-mardi-gras-beads','72,62':'found-lip-balm','118,34':'found-beanie','118,48':'found-sunglasses','165,48':'found-scarf','165,34':'found-goggles',wetBoot:'found-loose-glove',lockerBench:'found-granola-snack-bar',yurtTable:'found-car-keys'};
 // Keep the old goggles claim marker when its reward moves from the lower to the upper locker.
@@ -2971,12 +2975,12 @@ const spotRewardMark=key=>'spot-'+(key==='165,34'?'165,62':key);
 function searchSpot(key,empty){const id=SPOT_LOOT[key],mark=spotRewardMark(key);if(!id||!lostFindById[id]||foundItems[mark]||(id===KEY_ITEM&&keyRingKnown())){say([empty||'Nothing else in here.']);return}
  const had=foundItems[id],gone=sold[id];foundItems[id]=lostFindCount(id)+1;delete sold[id];foundItems[mark]=true;
  if(!saveProgress()){foundItems[id]=had;if(gone)sold[id]=gone;delete foundItems[mark];say(['Could not save your find. Try again.']);return}
- queueNotice(lostFindById[id].name+' added to Bag','',id);say(['You found '+lostFindById[id].name.replace(/^Lost |^Found /,'').toLowerCase()+'!'])}
+ queueNotice(lostFindById[id].name+' added to Bag','',id);sayPickup(id,['You found '+lostFindById[id].name.replace(/^Lost |^Found /,'').toLowerCase()+'!'])}
 const floorGloveArt=typeof Image==='undefined'?null:new Image();if(floorGloveArt)floorGloveArt.src=lostFindById['found-loose-glove'].sprite;
 const lockerYurtLines={'locker.empty':'Nothing useful in this locker.','locker.microwave.found':'You found a cup of ramen noodles in the microwave!','locker.microwave.empty':'The microwave is empty.','locker.wetBoot':'Someone left a wet boot in here.','locker.photo.retry':'Could not save your photo. Try again.','locker.polaroid.found':'My love! I should keep this with me.'};
 function lockerYurtText(key){return Object.hasOwn(sundanceDialogueRows,key)?dialogueText(key):lockerYurtLines[key]}
-function inspectMicrowave(){if(foundItems.ramen){say([lockerYurtText('locker.microwave.empty')]);return}const old=food.ramen;foundItems.ramen=true;food.ramen=(food.ramen||0)+1;if(!saveProgress()){delete foundItems.ramen;if(old===undefined)delete food.ramen;else food.ramen=old;say(['Could not save your find. Try again.']);return}ding('pickup');queueNotice('Cup of Ramen Noodles added to Bag','','ramen');say([lockerYurtText('locker.microwave.found')])}
-function otherLocker(){if(foundItems.yurtDollar){say([dialogueText("otherLocker.line.1")]);return}say([dialogueText("otherLocker.line.2")],[{label:dialogueText("otherLocker.reply.1"),action:()=>pickupFind('yurtDollar')},{label:dialogueText("otherLocker.reply.2"),keep:true,action:close}])}
+function inspectMicrowave(){if(foundItems.ramen){say([lockerYurtText('locker.microwave.empty')]);return}const old=food.ramen;foundItems.ramen=true;food.ramen=(food.ramen||0)+1;if(!saveProgress()){delete foundItems.ramen;if(old===undefined)delete food.ramen;else food.ramen=old;say(['Could not save your find. Try again.']);return}ding('pickup');queueNotice('Cup of Ramen Noodles added to Bag','','ramen');sayPickup('ramen',[lockerYurtText('locker.microwave.found')])}
+function otherLocker(){if(foundItems.yurtDollar){say([dialogueText("otherLocker.line.1")]);return}sayPickup('sundollar',[dialogueText("otherLocker.line.2")],[{label:dialogueText("otherLocker.reply.1"),action:()=>pickupFind('yurtDollar')},{label:dialogueText("otherLocker.reply.2"),keep:true,action:close}])}
 function pickupCarLoot(id,e){
  if(!e?.id||carChecked[e.id]||!lostFindById[id]||!['car2','car4'].includes(e.id))return false;
  const old=foundItems[id],priorSold=sold[id],checked=carChecked[e.id];
@@ -2986,15 +2990,15 @@ function pickupCarLoot(id,e){
 }
 function pickupFind(id,e){if(e&&['car2','car4'].includes(e.id)&&lostFindById[id])return pickupCarLoot(id,e);if(foundItems[id])return;if(sunIds.includes(id))return collectSunDollar(id);const oldBook=bookTaken,oldCar=e?.id?carChecked[e.id]:undefined;foundItems[id]=true;if(id==='book')bookTaken=true;if(e?.id)carChecked[e.id]=true;if(!saveProgress()){delete foundItems[id];bookTaken=oldBook;if(e?.id){if(oldCar===undefined)delete carChecked[e.id];else carChecked[e.id]=oldCar}say(['Could not save your find. Try again.']);return false}queueNotice(finds.find(it=>it.id===id).name+' added to Bag','',id);close();return true}
 function collectFlightHelmet(){if(foundItems[FLIGHT_HELMET])return false;foundItems[FLIGHT_HELMET]=true;if(!saveProgress()){delete foundItems[FLIGHT_HELMET];say(['Could not save your find. Try again.']);return false}queueNotice('Black Hawk flight helmet added to Bag','',FLIGHT_HELMET);close();return true}
-function inspectFlightHelmet(){if(foundItems[FLIGHT_HELMET])return false;if(collectFlightHelmet()){say(['You found your flight helmet!'])}return true}
-function inspectCar(e){if(e.coin&&!carChecked[e.id]){carChecked[e.id]=true;if(!addCoins(1)){delete carChecked[e.id];say(['Could not save your find. Try again.']);return}if(e.id!=='car1'){say([dialogueText("inspectCar.line.1")]);return}}
+function inspectFlightHelmet(){if(foundItems[FLIGHT_HELMET])return false;if(collectFlightHelmet()){sayPickup(FLIGHT_HELMET,['You found your flight helmet!'])}return true}
+function inspectCar(e){if(e.coin&&!carChecked[e.id]){carChecked[e.id]=true;if(!addCoins(1)){delete carChecked[e.id];say(['Could not save your find. Try again.']);return}if(e.id!=='car1'){sayPickup('coin',[dialogueText("inspectCar.line.1")]);return}}
  if(e.id==='car1'&&!bookTaken){autoFind('book',undefined,'You found the book 1984!');return}
  if(e.id==='car1'&&inspectFlightHelmet())return;
  if(carChecked[e.id]){say([typeof banterLine==='function'?banterLine('car',dialogueText("inspectCar.line.3")):dialogueText("inspectCar.line.3")]);return}if(e.coin){say([dialogueText("inspectCar.line.4")]);return}
  let id=e.id==='car2'?'pole':'mitten',item=finds.find(it=>it.id===id);autoFind(id,e,'You found a '+item.name.toLowerCase().replace(/^lost /,'')+'!')}
 function collectSunDollar(id){if(!sunIds.includes(id)||foundItems[id])return false;foundItems[id]=true;if(!saveProgress()){delete foundItems[id];say(['Could not save your find. Try again.']);return false}ding('sun-dollar');queueNotice('Sun Dollar added to Bag','Balance: '+sunTotal(),'sundollar');close();maybeSunTutorial();return true}
-function autoFind(id,e,message){if(pickupFind(id,e)){say([message])}}
-function inspectSunDollar(id='sundollar'){if(foundItems[id]){say([dialogueText("inspectSunDollar.line.1")]);return}say([dialogueText(id==='deckDollar'?'inspectSunDollar.deck':"inspectSunDollar.line.2")],[{label:dialogueText("inspectSunDollar.reply.1"),action:()=>collectSunDollar(id)},{label:dialogueText("inspectSunDollar.reply.2"),keep:true,action:close}])}
+function autoFind(id,e,message){if(pickupFind(id,e)){sayPickup(id,[message])}}
+function inspectSunDollar(id='sundollar'){if(foundItems[id]){say([dialogueText("inspectSunDollar.line.1")]);return}sayPickup('sundollar',[dialogueText(id==='deckDollar'?'inspectSunDollar.deck':"inspectSunDollar.line.2")],[{label:dialogueText("inspectSunDollar.reply.1"),action:()=>collectSunDollar(id)},{label:dialogueText("inspectSunDollar.reply.2"),keep:true,action:close}])}
 
 const hasBoard=()=>equipped.jib_saw||equipped.board||equipped.all_mountain_snowboard||equipped.splitboard,hasBindings=()=>equipped.jib_saw||(equipped.bindings&&(!foundItems.tomK2Broken||rental?.worn.includes('bindings')))||equipped.snowboard_bindings,hasSkis=()=>equipped.skis||equipped.shop_skis,hasSkiBoots=()=>equipped.ski_boots||equipped.loanerboots,hasSnowBoots=()=>equipped.boots||equipped.snowboard_boots;function missingGear(){if(hasSkis())return hasSkiBoots()?[]:['ski boots'];return [...(hasBoard()?[]:['snowboard']),...(hasSnowBoots()?[]:['snowboard boots']),...(hasBindings()?[]:['bindings'])]}
 function ridingGearHelp(){if(GEAR_SPOTS.includes(area))return dialogueText("ridingCheck.line.2");return 'Gear can only be changed in designated gear areas.'}
@@ -5333,7 +5337,7 @@ function renderOverlay(){
   if(previousKey!=='loading-room'){previousKey='loading-room';paintedScreen='';overlay.hidden=false;overlay.innerHTML=full('Loading Sundance…')}
   return
  }
- const key=JSON.stringify([screen==='rental-compare'?rentalCompareSport:null,screen==='noticeLog'?noticeHistory.length:null,screen==='finale-credits'?finaleCreditPage:null,photoMode?.signature(),screen==='combo'||screen==='locker'?lockerUI:null,dialogue.page,document.querySelector('.screen')?.clientWidth,gameOptions,titleSplash,backupNotice,loadFrom,slotReveal,savesNotice,screen==='status'?Math.floor(playSeconds/60):null,screen==='tune-work'?tuneWork:null,kenzieQuest,kaseyQuest,kelsieQuest,health,downhillProgress.learned,downhillProgress.landings,downhillProgress.slots,downhillProgress.best,downhillProgress.total,clinicLandings,nadiaDeparted,firstAidCharges,camAidCharges,waxArmed,bindingTuneArmed,browseMode,browseIndex,purchased,sold,food,sunSpent,sunGoods,screen,cursor,selected,equippedUseItems,questSelected,dialogue,responses.map(r=>r.label),hasBrochure,lessonKnown,equipped,wornPass,baileysUsed,npcDizzyUntil,mapZoom,mapMode,mapRegion,mapRunIndex,mapPicked,mapCaller,inlineMap?.signature(),runMarks,runSunAwards,hasPass,lessonDone,wardrobeOpening,pantsLearned,fontTrial,area,coins,dayPassDay,reportDone,foundItems,buddyPassCount,pantsOwned,skisOwned,cocoaState,kidsCheck,rjState,rjQuestAccepted,brettQuest,camTripState,camTripCompleted,camDitched,lessonCount,ollieChecked,ollieWormStage,ollieRounds,ollieBest,ollieCompanion,dressCategory,dressPick,bagCategory,questView,trickView,screen==='stats'?statsTab:null,brettQuest,screen==='audio'?audioPrefs():null,screen==='ipod'?globalThis.SundanceIPod?.state():null]);
+ const key=JSON.stringify([screen==='rental-compare'?rentalCompareSport:null,screen==='noticeLog'?noticeHistory.length:null,screen==='finale-credits'?finaleCreditPage:null,photoMode?.signature(),screen==='combo'||screen==='locker'?lockerUI:null,dialogue.page,dialogue.pickupIcons,document.querySelector('.screen')?.clientWidth,gameOptions,titleSplash,backupNotice,loadFrom,slotReveal,savesNotice,screen==='status'?Math.floor(playSeconds/60):null,screen==='tune-work'?tuneWork:null,kenzieQuest,kaseyQuest,kelsieQuest,health,downhillProgress.learned,downhillProgress.landings,downhillProgress.slots,downhillProgress.best,downhillProgress.total,clinicLandings,nadiaDeparted,firstAidCharges,camAidCharges,waxArmed,bindingTuneArmed,browseMode,browseIndex,purchased,sold,food,sunSpent,sunGoods,screen,cursor,selected,equippedUseItems,questSelected,dialogue,responses.map(r=>r.label),hasBrochure,lessonKnown,equipped,wornPass,baileysUsed,npcDizzyUntil,mapZoom,mapMode,mapRegion,mapRunIndex,mapPicked,mapCaller,inlineMap?.signature(),runMarks,runSunAwards,hasPass,lessonDone,wardrobeOpening,pantsLearned,fontTrial,area,coins,dayPassDay,reportDone,foundItems,buddyPassCount,pantsOwned,skisOwned,cocoaState,kidsCheck,rjState,rjQuestAccepted,brettQuest,camTripState,camTripCompleted,camDitched,lessonCount,ollieChecked,ollieWormStage,ollieRounds,ollieBest,ollieCompanion,dressCategory,dressPick,bagCategory,questView,trickView,screen==='stats'?statsTab:null,brettQuest,screen==='audio'?audioPrefs():null,screen==='ipod'?globalThis.SundanceIPod?.state():null]);
  if(key===previousKey)return;previousKey=key;overlay.hidden=screen==='world'||screen==='moon';if(screen==='world'||screen==='moon'){if(murmurPage){stopDialogueMurmur();murmurPage='';}overlay.innerHTML='';paintedScreen='';return}
  let html='';
  if(screen==='rental-compare')html=rentalCompareHTML();else if(screen==='photo')html=photoMode.html();else if(screen==='finale-credits')html=finaleCreditHTML();else if(screen==='roster')html=rosterHTML();else if(screen==='kcal')html=kenzieCalendarHTML();
