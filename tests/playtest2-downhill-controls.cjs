@@ -23,7 +23,22 @@ const make=(s,...ends)=>({id:'test',name:'Test',difficulty:'green',startSegment:
 const opt=(id,direction)=>({target:id,label:id,difficulty:'green',direction});
 let three=make(seg('start',{fork:{at:180,options:[opt('left','left'),opt('middle','straight'),opt('right','right')]}}),seg('left'),seg('middle'),seg('right'));
 setup(three);assert.deepEqual(JSON.parse(r('JSON.stringify(choicePostPositions())')),[180]);r('run.y=145;snow(145)');assert.ok(draws.some(([src])=>src?.includes('trail-fork-world-marker')));
-r('run.speed=32');key('down',true);assert.equal(r('run.speed'),32);assert.equal(r('boosting()'),false);
+// Same instant and held acceleration, without extra boost for pressing both keys.
+for(const sport of ['snowboard','ski']){
+ const speed=(keys,steps=0)=>{setup(three,{sport});r('run.speed=32;run.x=center(run.y);run.crash=0');for(const k of keys)key(k,true);for(let i=0;i<steps;i++){time+=50;r('loop('+time+')')};const result=r('run.speed');for(const k of keys)key(k,false);return result};
+ for(const steps of [0,6,14]){
+  const b=speed(['b'],steps),d=speed(['down'],steps);
+  assert.equal(d,b,sport+' Down must exactly match B');
+  assert.ok(b>speed([],steps),'boost is faster than cruise');
+  assert.equal(speed(['b','down'],steps),b,'both boost buttons do not stack');
+  assert.equal(speed(['down','b'],steps),b,'reverse order does not stack');
+  assert.equal(speed(['up','down'],steps),speed(['up','b'],steps),'brake wins');
+ }
+ setup(three,{sport});key('down',true);key('b',true);key('down',false);assert.equal(r('boosting()'),true);key('b',false);assert.equal(r('boosting()'),false);
+ setup(three,{sport});key('b',true);key('down',true);key('b',false);assert.equal(r('boosting()'),true);key('down',false);assert.equal(r('boosting()'),false);
+ setup(three,{sport});r('run.speed=32');listener.keydown({key:'ArrowDown',preventDefault(){}});assert.ok(r('run.speed>32'));listener.keyup({key:'ArrowDown',preventDefault(){}});assert.equal(r('boosting()'),false);
+}
+setup(three);r('run.speed=32');key('down',true);assert.ok(r('run.speed>32'));assert.equal(r('boosting()'),true);
 r('maybeFork(179,181,1000)');assert.equal(r('mode'),'fork');assert.ok(r("forkBlocked.has('down')"));time+=500;key('down',true);assert.equal(r('mode'),'fork','held Down repeated cannot select middle');key('down',false);tap('down');assert.equal(r('segment.id'),'middle');assert.equal(r('mode'),'ride');
 setup(three);r('maybeFork(179,181,1000)');tap('right');assert.equal(r('mode'),'fork','immediate incidental input ignored');time+=300;tap('right');assert.equal(r('segment.id'),'right');
 const one=make(seg('first',{next:'later'}),seg('later'));
@@ -45,4 +60,4 @@ setup(physical);r('run.x=30;maybeFork(179,181,1000)');assert.equal(r('mode'),'fo
 setup(make(seg('rollers',{length:400,next:'finish'}),seg('finish')),{babyParkEnabled:true});let p=JSON.parse(r('JSON.stringify(choicePostPositions())'));assert.deepEqual(p,[250]);draws=[];r('run.y=220;snow(220)');assert.equal(draws.filter(([src])=>src?.includes('trail-fork-world-marker')).length,1);r('maybeBabyPark(249,251,1000)');assert.deepEqual(JSON.parse(r('JSON.stringify(choicePostPositions())')),[250]);time+=300;tap('left');assert.equal(r('mode'),'ride');assert.ok(!r('choicePostPositions().includes(250)'));assert.ok(r('choicePostPositions().includes(400)'));
 setup(make(seg('maverick-upper',{length:420,parkEntry:215})),{});assert.ok(r('choicePostPositions().includes(215)'));r('maybeParkEntry(214,216,1000)');time+=300;tap('left');assert.equal(r('mode'),'ride');assert.ok(!r('choicePostPositions().includes(215)'));
 setup(make(seg('start',{next:'pipe'}),seg('pipe',{name:'Pipeline',halfpipe:true,next:'finish'}),seg('finish')),{pipelineEnabled:true});assert.ok(r('segment.fork.options[0].target==="pipe"'));assert.ok(r('choicePostPositions().includes(200)'));
-console.log('PASS actual child input bridge: B-only boost, held/duplicate Down rejection, fresh deliberate middle choice, single Down waits for deliberate input, physical split selection, shared post on Rollers/Maverick and named Pipeline entry');
+console.log('PASS actual child input bridge: B/Down equal boost, brake precedence and no stacking, held/duplicate Down rejection, fresh deliberate middle choice, single Down waits for deliberate input, physical split selection, shared post on Rollers/Maverick and named Pipeline entry');

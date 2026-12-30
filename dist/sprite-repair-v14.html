@@ -4279,7 +4279,7 @@ let nadiaBarked=false,nadiaFacingBlake=false;
 function daniClinicStart(id){
  const experienced=Object.keys(clinicMoves).some(k=>Number(clinicLandings[k])>0||downhillProgress.learned.includes(k));
  if(foundItems.daniCarveLesson||experienced||!clinicMoves[id]||downhillSession||parkSession||chaseSession||health<=0||hasSkis()||missingGear().length)return launchClinic(id);
- say(['Dani: Use left and right on the D-pad to carve.','Dani: Hold B to go faster between jumps.'],[],false,()=>{
+ say(['Dani: Use left and right on the D-pad to carve.','Dani: Hold B or Down to go faster between jumps.'],[],false,()=>{
   if(!launchClinic(id))return;
   foundItems.daniCarveLesson=true;if(!saveProgress())delete foundItems.daniCarveLesson
  },close);return true

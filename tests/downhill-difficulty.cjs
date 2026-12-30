@@ -110,7 +110,7 @@ for(let j=0;j<60&&run('health===5');j++){t+=16;run('loop('+t+')')}
 assert.equal(run('health'),4);assert.equal(run('run.hitHazards.size'),1);assert.ok(run('run.speed')<20);
 console.log('PASS actual boosted rock collision still costs heart and speed, no obstacle tunneling.');
 // Open-grade B boost receives the usual cap. A named cat track remains capped,
-// and a Down hold coasts.
+// and Down shares exactly the same boost cap.
 const catFixture={id:'sample-cat-track',name:'Sample Cat Track',difficulty:'green',segments:[{id:'sample-cat-track',name:'Sample Cat Track',difficulty:'green',length:3000,centerline:[{y:0,x:80},{y:3000,x:80}],hazards:[],features:[],coins:[]}]};
 run('initialized=false;exitSent=false;run=null;mode="set";paused=false;held.clear()');
 listener.message({origin:'https://example.test',source:parent,data:{type:'sundance-run-init',runId:'cat-speed',route:catFixture,health:5,progress:{}}});
@@ -123,9 +123,11 @@ for(let j=0;j<100;j++){t+=16;run('loop('+t+')')}
 assert.equal(run('run.speed'),73,'B uses the higher boost cap');
 run('up("b");down("down")');
 for(let j=0;j<100;j++){t+=16;run('loop('+t+')')}
-assert.equal(run('run.speed'),32,'Down alone coasts');
+assert.equal(run('run.speed'),73,'Down uses the same higher boost cap as B');
+run('up("down")');for(let j=0;j<100;j++){t+=16;run('loop('+t+')')}
+assert.equal(run('run.speed'),32,'releasing Down returns to cruise');
 assert.ok(run('speedBonus(1)')<=60);
-console.log('PASS named cat-track restriction, B cap and capped speed reward; held B receives 14.1% boost on open slopes.');
+console.log('PASS named cat-track restriction, equal B/Down cap and capped speed reward; held B receives 14.1% boost on open slopes.');
 // A single solid snow ramp preserves the exact original trigger width and does not
 // use the previous negative-width bump rectangle or rail-like flags.
 let kickerDraws=[];ctx2.fillRect=(x,y,w,h)=>kickerDraws.push({x,y,w,h});

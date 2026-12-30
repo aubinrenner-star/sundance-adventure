@@ -534,7 +534,7 @@ assert.equal(run("scenes.schoolApproach.entities.some(e=>e.type==='dani')"),true
 run("daniTalk()");assert.match(run('dialogue[0]'),/^Hey Blake! Are you here for my clinic\?$/);
 run("select();select()");assert.match(run('responses[0].label'),/Ollie/);run("select()");
 // The newly approved first-clinic explanation precedes the existing trick setup.
-assert.equal(run('downhillSession'),null);assert.match(run('dialogue.join(" ")'),/left and right on the D-pad to carve/);assert.match(run('dialogue.join(" ")'),/Hold B to go faster/);
+assert.equal(run('downhillSession'),null);assert.match(run('dialogue.join(" ")'),/left and right on the D-pad to carve/);assert.match(run('dialogue.join(" ")'),/Hold B or Down to go faster/);
 for(let i=0;i<12&&run("screen==='dialog'");i++)run('revealUntil=0;select()');
 assert.equal(run('foundItems.daniCarveLesson'),true);assert.equal(run('downhillSession.clinic'),'ollie');assert.match(run("itemIcon('star')"),/<svg.*aria-label="Star"/);let beforeClinicMoney=run('coins'),beforeClinicSun=run('sunTotal()');
 run("bankDownhill({routeId:'clinic-ollie',clinicMove:'ollie',clinicLandings:1});leaveDownhill();close()");
