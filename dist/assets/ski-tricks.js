@@ -203,6 +203,68 @@ function drawRearHopPress(g,id,x,y,w,strength,eq){
  }
  const k=w/112;g.imageSmoothingEnabled=false;g.drawImage(result,Math.round(x-56*k),Math.round(y-110*k),w,Math.round(120*k));return true;
 }
+// Approved opposite-sport aerial key poses. Recompose the live ski wardrobe
+// before masking/turning, so the head, outfit, skis and poles travel with Blake.
+const aerialCache=new Map();
+function crossSportCellReady(pose,eq){
+ if(!art(pose))return false;
+ const variant=parkBareVariant(eq);if(variant&&!art('bare-'+pose+'-'+variant))return false;
+ if(eq){const ids=[!['helmet','ski_helmet','blackhawk-flight-helmet'].some(k=>eq[k])&&(eq['gift-beanie']?'gift-beanie':eq['gift-cap']?'gift-cap':null),!['goggles','ski_goggles','blackhawk-flight-helmet'].some(k=>eq[k])&&eq['gift-sunglasses']&&'gift-sunglasses',!['jacket','insulated_jacket','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive'].some(k=>eq[k])&&['gift-long-sleeve','gift-tee-teal','gift-tee-pine'].find(k=>eq[k]),!['gloves','riding_gloves'].some(k=>eq[k])&&eq['gift-knit-gloves']&&'gift-knit-gloves'];
+  if(ids.some(v=>v&&!art('apparel-'+pose+'-'+v)))return false;
+  if(eq['blackhawk-flight-helmet']&&(!flightAtlas?.complete||!flightAtlas.naturalWidth))return false;
+  if(['helmet','ski_helmet','goggles','ski_goggles'].some(k=>eq[k])&&!art('headGear'))return false;
+  if(['insulated_jacket','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive'].some(k=>eq[k])&&!parkGarmentMask(pose,'shirtless'))return false;
+  if(['blackpants','snow_pants'].some(k=>eq[k])&&!parkGarmentMask(pose,'boxers'))return false;
+ }return true;
+}
+function buildRearAerial(id,eq,straight){
+ const canvas=()=>{const c=document.createElement('canvas');c.width=112;c.height=120;return c};
+ const ctx=c=>{const g=c.getContext('2d');g.imageSmoothingEnabled=false;return g};
+ const cell=pose=>{if(!crossSportCellReady(pose,eq))return null;const c=canvas();return drawPose(ctx(c),pose,56,110,112,{view:'park',eq})?c:null};
+ const mask=(image,keep)=>{const c=canvas(),g=ctx(c);g.drawImage(image,0,0);const pixels=g.getImageData(0,0,112,120);
+  for(let y=0;y<120;y++)for(let x=0;x<112;x++)if(!keep(x,y)){const i=(y*112+x)*4;pixels.data.fill(0,i,i+4)}
+  g.putImageData(pixels,0,0);return c};
+ // Use the actual straight-ski wardrobe as the equipment color reference.
+ // Existing side/front cells have cyan ski paint baked in; tint only paint
+ // below the torso. The poles, outlines, hair and garment colors stay untouched.
+ if(!straight||((straight.naturalWidth||straight.width)!==112)||((straight.naturalHeight||straight.height)!==120))return null;
+ const reference=canvas(),rg=ctx(reference);rg.drawImage(straight,0,0);const referencePixels=rg.getImageData(0,0,112,120).data;
+ const palette=new Map();for(let y=96;y<110;y++)for(let x=36;x<77;x++){const i=(y*112+x)*4,r=referencePixels[i],g=referencePixels[i+1],b=referencePixels[i+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);if(referencePixels[i+3]<128||hi<70||hi-lo<18)continue;const key=[r,g,b].join(',');palette.set(key,(palette.get(key)||0)+1)}
+ const main=[...palette.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]?.split(',').map(Number);
+ const gearPaint=c=>{if(!main||!c)return c;const g=ctx(c),pix=g.getImageData(0,0,112,120),d=pix.data;
+  for(let y=67;y<120;y++)for(let x=0;x<112;x++){const i=(y*112+x)*4,r=d[i],v=d[i+1],b=d[i+2];if(d[i+3]<128||v<105||v<r+35||b<r+35)continue;const lum=(.3*r+.59*v+.11*b)/(0.3*72+0.59*215+0.11*193);for(let k=0;k<3;k++)d[i+k]=Math.max(0,Math.min(255,Math.round(main[k]*lum)))}
+  g.putImageData(pix,0,0);return c};
+ const right=gearPaint(cell('rear-ski360-right'));if(!right)return null;
+ if(id==='helicopter'){
+  const spread=cell('rear-ski-spread-eagle'),front=gearPaint(cell('rear-ski360-front')),left=gearPaint(cell('rear-ski360-left'));if(!spread||!front||!left)return null;
+  // Exact approved draft masks; right and left cels retain actual composed gear.
+  const upper=(x,y)=>y<62||((x<17||x>97)&&y<68);
+  const lower=(x,y)=>(y>=59&&y<72&&x>=43&&x<=69)||(y>=72&&y<88&&x>=39&&x<=73)||(y>=88&&x>=36&&x<=76);
+  const rear=mask(spread,upper);ctx(rear).drawImage(mask(straight,lower),0,0);
+  const fore=mask(front,(x,y)=>!(y>=39&&y<84&&(x<42||x>71)));
+  ctx(fore).drawImage(mask(spread,(x,y)=>upper(x,y)&&!(x>=47&&x<=65)&&y>=34),0,0);
+  return [rear,right,fore,left,rear];
+ }
+ const open=gearPaint(cell('rear-ski-glide'));if(!open)return null;
+ const compressed=canvas(),cg=ctx(compressed);
+ for(const [sy,sh,dy,dh] of [[0,58,0,58],[58,25,58,15],[83,37,73,37]])cg.drawImage(right,0,sy,112,sh,0,dy,112,dh);
+ const pixels=cg.getImageData(0,0,112,120).data;let maxY=-1;
+ for(let y=0;y<120;y++)for(let x=0;x<112;x++)if(pixels[(y*112+x)*4+3])maxY=y;
+ if(maxY<0)return null;const tuck=canvas();ctx(tuck).drawImage(compressed,0,109-maxY);
+ return [tuck,open];
+}
+function drawRearAerial(g,id,x,y,w,progress,eq,straight){
+ if(typeof document==='undefined'||!['helicopter','tamedog'].includes(id))return false;
+ const p=clamp(progress),sig=id+'|'+JSON.stringify(eq||{})+'|'+(root.SundanceRentals?.lookKey?.()||'');
+ let rec=aerialCache.get(sig);
+ if(rec&&rec.straight!==straight)rec=null;
+ if(!rec){const cells=buildRearAerial(id,eq,straight);if(!cells)return false;
+  rec={cells,straight};if(aerialCache.size>=32)aerialCache.delete(aerialCache.keys().next().value);aerialCache.set(sig,rec)}
+ const k=w/112;g.imageSmoothingEnabled=false;
+ if(id==='helicopter'){const i=Math.min(4,Math.round(4*p));g.drawImage(rec.cells[i],Math.round(x-56*k),Math.round(y-110*k),w,Math.round(120*k))}
+ else{const angle=2*Math.PI*(p*p*(3-2*p));g.save();g.translate(Math.round(x),Math.round(y-54*k));g.rotate(angle);g.drawImage(rec.cells[p<.72?0:1],-56*k,-56*k,w,120*k);g.restore()}
+ return true;
+}
 function draw(g,id,img,x,y,w,progress=0,options={}){
  if(!get(id))return false;
  const view=options.view||'front',pose=poseFor(id,progress,view);
@@ -228,7 +290,7 @@ function load(sent){
  for(const [k,src] of Object.entries(sent||{}))if(typeof src==='string'&&src.startsWith('data:image/png')){const im=new Image();im.src=src;out[k]=im}
  return out;
 }
-const api=Object.freeze({LIST,ART,get,is,known,art,draw,drawPose,drawRearHopPress,poseFor,frames,load});
+const api=Object.freeze({LIST,ART,get,is,known,art,draw,drawPose,drawRearHopPress,drawRearAerial,poseFor,frames,load});
 root.SundanceSkiTricks=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
