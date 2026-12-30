@@ -3641,14 +3641,17 @@ function beginLesson(sport,n){if(n!==1&&n!==4)return false;if(!lessonEligibility
 const approach=(a,b,d)=>a<b?Math.min(a+d,b):Math.max(a-d,b);
 function rideTick(dt,t,dx,dy){let l=activeLesson;if(!l||pendingTravel||l.finishing||screen!=='world')return;
  if((!l.brettTraining&&!teachingUniform())||(l.sport==='ski'?(!hasSkis()||!hasSkiBoots()):(!hasBoard()||!hasBindings()))){l.vx=l.vy=0;if(dx||dy)say([dialogueText("rideTick.line.1")]);return}
- if(dx||dy)l.started=true;if(!l.started)return;
- let {end,gates,hazards=[]}=l.plan,stopY=end+28;let targetY=dy<0?-46:dy>0?0:player.y>=stopY?0:player.y>=end?24:l.long?61:44;
- const wobbly=woozy();if(wobbly&&targetY>0)targetY*=.76;l.vy=approach(l.vy,targetY,dt*(dy?190:85));l.vx=approach(l.vx,dx*(wobbly?31:52)+(wobbly&&l.vy>1?13*Math.sin(t/650):0),dt*(wobbly?105:210));
+ const uphill=dy<0||down('u'),boost=!uphill&&(dy>0||down('d'));
+ if(dx||dy||uphill||boost)l.started=true;if(!l.started)return;
+ let {end,gates,hazards=[]}=l.plan,stopY=end+28;
+ // Up brakes through zero and then travels uphill. Down accelerates on the open lesson slope; B keeps its lesson pause.
+ let targetY=uphill?-46:player.y>=stopY?0:player.y>=end?24:boost?(l.long?84:64):(l.long?61:44);
+ const wobbly=woozy();if(wobbly&&targetY>0)targetY*=.76;l.vy=approach(l.vy,targetY,dt*(uphill||boost?190:85));l.vx=approach(l.vx,dx*(wobbly?31:52)+(wobbly&&l.vy>1?13*Math.sin(t/650):0),dt*(wobbly?105:210));
  player.x=Math.max(24,Math.min(136,player.x+l.vx*dt));player.y=Math.max(20,Math.min(stopY,player.y+l.vy*dt));
  const contact=hazards.find(h=>Math.abs(h.y-player.y)<=5&&Math.abs(h.x-player.x)<=h.r);
  if(contact&&l.lastHazard!==contact.y&&l.vy>12){l.lastHazard=contact.y;l.vy*=.33;l.vx*=.6;player.x=Math.max(24,Math.min(136,player.x+(player.x<contact.x?-5:5)));l.cue=contact.kind==='tree'?'Watch the trees!':'Watch the rocks!';l.cueUntil=t+1150}
- if(player.y===stopY||player.y===20)l.vy=0;player.facing=dy<0?'u':dx<0?'l':dx>0?'r':'d';
- let lost=l.kids.some(k=>k.behind), recovering=lost&&(dy<0||l.vy<=5),finish=player.y>=end;
+ if(player.y===stopY||player.y===20)l.vy=0;player.facing=uphill?'u':dx<0?'l':dx>0?'r':'d';
+ let lost=l.kids.some(k=>k.behind), recovering=lost&&(uphill||l.vy<=5),finish=player.y>=end;
  for(let [i,k] of l.kids.entries()){
   if(k.behind)continue;
   let prev=i?l.kids[i-1]:player;if(prev.behind)continue;
@@ -3679,7 +3682,7 @@ function exitActiveLesson(){
 function pauseLesson(){if(!activeLesson||activeLesson.finishing)return;clear();say(['Leave this lesson? Unfinished lessons do not earn pay.'],[{label:'Resume',action:close},{label:'Leave lesson',action:exitActiveLesson}],false,null,close);render()}
 function lessonUpdate(dt,t){let l=activeLesson;if(!l||!l.finishing||pendingTravel)return;if(t>=lessonFinishAt){if(l.brettTraining){const p=l.origin;activeLesson=null;rideMode='';document.querySelector('.confetti').hidden=true;beginTravel({to:p.area,x:p.x,y:p.y,after:()=>{saveLocation();brettPages(['brett.tamedog.lessonComplete'])}});return}let n=l.result.pay??l.n,{first,tip}=l.result;rideMode='';activeLesson=null;document.querySelector('.confetti').hidden=true;beginTravel({to:'schoolApproach',x:121,y:l.sport==='ski'?78:144,after:()=>{ding();queueNotice('+'+n+' coin'+(n===1?'':'s'),'Lesson pay','coin');if(tip)queueNotice('+1 coin','Clean lesson tip','coin');if(first)retireNotice('New Quest: Teach One Lesson');if(first)hasPass?queueNotice('Quest Completed: Teach One Lesson','','pass'):queueNotice('Quest Updated: Teach One Lesson','','pass');saveLocation()}})}}
 const brettLessonRider=typeof Image==='undefined'?null:Object.assign(new Image(),{src:'assets/characters/student-motion/brett-glide.png'});
-function lessonHud(){let el=document.querySelector('.lesson-hud'),l=activeLesson;el.hidden=(area!=='bunnyLesson'&&area!=='bunnyLong')||!l||screen!=='world';if(el.hidden)return;el.classList.toggle('staging',player.y<130&&!l.finishing);let lost=l.kids.filter(k=>k.behind),near=lost.some(k=>Math.hypot(k.x-player.x,k.y-player.y)<22);let msg=l.finishing?'Lesson complete!':near?'A · Come on, I’ve got you':lost.length?'Wait up! '+(lost.some(k=>k.y<player.y-54)?'↑ Uphill':'Find your student'):l.cueUntil>performance.now()?l.cue:!l.started?'D-pad to start · ↓ Brake':player.y>=l.plan.end?(l.brettTraining?'Wait for your group':'Wait for every kid'):'← → Turn · ↓ Brake · ↑ Uphill';el.innerHTML=(l.brettTraining?'Group: ':'With you: ')+(l.n-lost.length)+'/'+l.n+(l.long?' · '+earnedLessonPay(l)+(earnedLessonPay(l)===1?' coin':' coins'):'')+'<small>'+msg+'</small>'}
+function lessonHud(){let el=document.querySelector('.lesson-hud'),l=activeLesson;el.hidden=(area!=='bunnyLesson'&&area!=='bunnyLong')||!l||screen!=='world';if(el.hidden)return;el.classList.toggle('staging',player.y<130&&!l.finishing);let lost=l.kids.filter(k=>k.behind),near=lost.some(k=>Math.hypot(k.x-player.x,k.y-player.y)<22);let msg=l.finishing?'Lesson complete!':near?'A · Come on, I’ve got you':lost.length?'Wait up! '+(lost.some(k=>k.y<player.y-54)?'↑ Uphill':'Find your student'):l.cueUntil>performance.now()?l.cue:!l.started?'D-pad to start · ↓ Faster':player.y>=l.plan.end?(l.brettTraining?'Wait for your group':'Wait for every kid'):'← → Turn · ↓ Faster · ↑ Brake/Uphill';el.innerHTML=(l.brettTraining?'Group: ':'With you: ')+(l.n-lost.length)+'/'+l.n+(l.long?' · '+earnedLessonPay(l)+(earnedLessonPay(l)===1?' coin':' coins'):'')+'<small>'+msg+'</small>'}
 
 function liftOptions(){if(ridingCheck())say([dialogueText("liftOptions.line.1")],[{label:dialogueText("liftOptions.reply.1"),action:()=>startRun('ray')},...liftOpsOptions(),{label:dialogueText("liftOptions.reply.2"),action:close}])}
 function liftiePassCheck(skipBrett=false){
@@ -3848,6 +3851,7 @@ function ollieBurnResponse(go){if(ollieWormStage!==3)return close();const old=fo
 function ollieBurnOffer(){say([ollieText('ollie.simon.brave'),'Blake: You did it! Ready to burn the worm?','Ollie: Yes! Can you help me?'],[{label:'Let’s go',action:()=>ollieBurnResponse(true)},{label:'Maybe later',action:()=>ollieBurnResponse(false)}],false,null,close)}
 function ollieCheckIn(){if(!ollieMarkChecked())return;
  const greeting=[dialogueText("kids.ollie.greeting"),...(kidsCheck&&ollieWormStage>=2?[dialogueText("kids.ollie.okay")]:[])];
+ if(ollieWormStage===1){say(['Ollie: Did you find my wormie?'],purchased.wormie?[{label:ollieText('ollie.worm.give'),action:giveWormie},{label:ollieText('ollie.later'),action:close}]:[{label:'Not yet.',action:()=>say(['Ollie: Okay, Daddy. I’ll wait here.'],[],false,close,close)}],false,null,close);return}
  if(ollieWormStage<2){say([...greeting,ollieText('ollie.worm.ask')],[{label:ollieText(purchased.wormie?'ollie.worm.give':'ollie.worm.help'),action:purchased.wormie?giveWormie:acceptWormQuest},{label:ollieText('ollie.later'),action:close}]);return}
  if(ollieWormStage===2){say([...greeting,ollieText('ollie.simon.ready')],[{label:ollieText('ollie.ride.together'),action:()=>startHandleTow(true)},{label:ollieText('ollie.later'),action:close}]);return}
  if(ollieWormStage===3){ollieBurnOffer();return}
@@ -4924,6 +4928,8 @@ function followerActorId(e){
 function followerOnSnow(id){return area!=='mandan'&&area!=='mandanHikeBase'&&(isMountainHub()||area==='run'||area==='handleTow'&&handleTowWithOllie||id==='aubin'&&['schoolApproach','rayBase','landmarks'].includes(area))}
 function followerPose(p,now=performance.now()){
  const id=p.motionId;if(!id||!Object.hasOwn(FOLLOWER_SIDE,id))return null;
+ // A rope tow carries Ollie: translate her position, but do not cycle scooch poses.
+ if(id==='ollie'&&area==='handleTow'&&handleTowWithOllie&&handleTowPhase==='tow')return {id,frame:4,side:1,moving:false,mode:'tow'};
  if(followerMotionArea!==area){followerMotion.clear();followerMotionArea=area}
  const old=followerMotion.get(id),gap=old?now-old.seen:Infinity,d=old?Math.hypot(p.x-old.x,p.y-old.y):Infinity;
  const reset=!old||gap>600||d>45;
