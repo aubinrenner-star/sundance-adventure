@@ -2365,10 +2365,15 @@ function restoreBackup(text){
  let file;try{if(text.length>3e6)throw 0;file=JSON.parse(text)}catch{return fail('That file is not a readable backup.')}
  if(!file||file.game!=='sundance-adventure'||file.format!==1)return fail('That file is not a Sundance backup.');
  let all;try{all=JSON.parse(localStorage.getItem(namedSaveKey)||'[]');if(!Array.isArray(all)||all.some(x=>!x||typeof x.name!=='string'||!x.data||typeof x.data!=='object'))throw 0}catch{return fail('The save list on this device is damaged, so nothing was changed.')}
- const incoming=[{...file.current,name:'Backup game'},...(Array.isArray(file.slots)?file.slots:[]),{...file.autosave,name:'Backup autosave'}];
+ // If the current game is already a named snapshot, restore its chosen name rather than
+ // creating a generic duplicate first and discarding the named copy. Keep current-game priority.
+ const namedIncoming=Array.isArray(file.slots)?file.slots:[],current=validSaveItem(file.current);
+ const currentSig=current?JSON.stringify(current.data):null;
+ const namedCurrent=currentSig===null?-1:namedIncoming.findIndex(x=>{const item=validSaveItem(x);return item&&JSON.stringify(item.data)===currentSig});
+ const incoming=[namedCurrent>=0?namedIncoming[namedCurrent]:{...file.current,name:'Backup game'},...namedIncoming.filter((_,i)=>i!==namedCurrent),{...file.autosave,name:'Backup autosave'}];
  const seen=new Set(all.map(x=>JSON.stringify(knownData(x.data))));let added=0,skipped=0;
  for(const x of incoming){const item=validSaveItem(x);if(!item)continue;const sig=JSON.stringify(item.data);if(seen.has(sig))continue;if(all.length>=8){skipped++;continue}
-  const base=String(x.name||'Backup').trim().replace(/\s+/g,' ').slice(0,20)||'Backup';let name=base,n=2;while(all.some(y=>String(y.name).toLowerCase()===name.toLowerCase()))name=base+' '+n++;
+  const base=String(x.name||'Backup').trim().replace(/\s+/g,' ').slice(0,24)||'Backup';let name=base,n=2;while(all.some(y=>String(y.name).toLowerCase()===name.toLowerCase())){const suffix=' '+n++;name=base.slice(0,24-suffix.length).trimEnd()+suffix;}
   all.push({name,...item});seen.add(sig);added++}
  if(!added)return fail(skipped?'All eight slots are full. Delete one first.':'Nothing new in that backup.');
  try{const raw=JSON.stringify(all);localStorage.setItem(namedSaveKey,raw);if(localStorage.getItem(namedSaveKey)!==raw)throw 0}catch{return fail('This device could not store the backup.')}
