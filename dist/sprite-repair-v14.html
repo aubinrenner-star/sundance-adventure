@@ -1211,15 +1211,14 @@ let deliCounterLatch=false;
 function nearDeliCounter(){return area==='deliInterior'&&player.x>=31&&player.x<=198&&player.y<=103}
 function checkDoor(dx,dy,ix=dx,iy=dy){
  if(area==='landmarks'&&iy<0){const door=entities.find(e=>e.type==='gift');if(door&&canEnterDoor('giftInterior')&&Math.abs(player.x-door.x)<10&&player.y<=door.y+4&&player.y>=door.y-5){enterGift();return true}}
- if(area==='giftInterior'){if(!nearGiftCounter())giftCounterLatch=false;if(iy>0&&canEnterDoor('landmarks')&&player.y>=183&&player.x>=114&&player.x<=142){leaveGift();return true}if(iy<0&&nearGiftCounter()&&player.y<=71&&!giftCounterLatch){clear();giftCounterLatch=true;giftCounter();return true}}
+ if(area==='giftInterior'){if(!nearGiftCounter())giftCounterLatch=false;if(iy>0&&canEnterDoor('landmarks')&&player.y>=183&&player.x>=114&&player.x<=142){leaveGift();return true}}
 
  if(area==='landmarks'&&iy<0){const door=entities.find(e=>e.type==='owl');if(door&&canEnterDoor('owlInterior')&&Math.abs(player.x-door.x)<10&&player.y<=door.y+4&&player.y>=door.y-5){enterOwl();return true}}
- if(area==='owlInterior'){if(!nearOwlCounter())owlCounterLatch=false;if(iy>0&&canEnterDoor('landmarks')&&player.y>=183&&player.x>=114&&player.x<=142){leaveOwl();return true}if(iy<0&&nearOwlCounter()&&player.y<=90&&!owlCounterLatch){clear();owlCounter();return true}}
+ if(area==='owlInterior'){if(!nearOwlCounter())owlCounterLatch=false;if(iy>0&&canEnterDoor('landmarks')&&player.y>=183&&player.x>=114&&player.x<=142){leaveOwl();return true}}
  if(area==='landmarks'&&iy<0){const door=entities.find(e=>e.type==='deli');if(door&&canEnterDoor('deliInterior')&&Math.abs(player.x-door.x)<10&&player.y<=door.y+4&&player.y>=door.y-5){enterDeli();return true}}
  if(area==='deliInterior'){
   if(!nearDeliCounter())deliCounterLatch=false;
   if(iy>0&&canEnterDoor('landmarks')&&player.y>=180&&player.x>=114&&player.x<=142){leaveDeli();return true}
-  if(iy<0&&nearDeliCounter()&&player.y<=89&&!deliCounterLatch){clear();deliCounter();return true}
  }
  if(typeof checkBearclawDoors==='function'&&checkBearclawDoors(ix,iy))return true;
  if(area==='raySummit'){

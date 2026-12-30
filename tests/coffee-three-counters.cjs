@@ -17,7 +17,7 @@ const locs=['deliInterior','bearclawInterior','cafe'];
 const counters={deliInterior:'deliStaff',bearclawInterior:'bearclawCounter',cafe:'cafeStaff'};
 const state=()=>JSON.parse(run('JSON.stringify([coins,food.deli_coffee||0,health,kaseyQuest,foundItems.bearclawCups,foundItems.thermos,foundItems.thermosBearclaw,baileysUsed,baileysUntil])'));
 function menu(where){run('close()');
- if(where==='deliInterior'){run("enter('deliInterior',128,165);move(0,-1,100)");assert.equal(run('screen'),'choice')}
+ if(where==='deliInterior'){run("enter('deliInterior',128,165);move(0,-1,100)");assert.equal(run('screen'),'world');select();assert.equal(run('screen'),'choice')}
  else {const xy=where==='cafe'?'152,87':'145,65';run("enter("+JSON.stringify(where)+","+xy+");player.facing='u'");assert.equal(run('valid(player.x,player.y)'),true);assert.equal(run('nearest()?.type'),counters[where]);select()}
  assert.equal(run('nearest()?.type'),counters[where]);assert.ok(['dialog','choice'].includes(run('screen')));choice(/view menu/i);assert.equal(run('screen'),'browse');
  assert.equal(run("browseList().filter(i=>i.id==='deli_coffee').length"),1);assert.equal(run("browseList().find(i=>i.id==='deli_coffee').price"),2);
@@ -52,7 +52,7 @@ fresh();buy('bearclawInterior');buy('deliInterior');along('rob');use('gift-therm
 fresh();buy('bearclawInterior');buy('cafe');run("close();tossItem('deli_coffee')");choice('Just 1');choice('Yes, toss');assert.equal(run('kaseyQuest.cups'),0);drink();assert.equal(run('kaseyQuest.coffee'),false,'discarded Bearclaw cup must not count');
 fresh();buy('deliInterior');buy('bearclawInterior');along('rob');use('gift-thermos','Fill with coffee');use('gift-thermos','Drink from thermos');assert.equal(run('kaseyQuest.coffee'),false,'normal thermos cannot consume Bearclaw credit from Bag');drink();assert.equal(run('kaseyQuest.coffee'),true);
 fresh();run("kaseyQuest={...freshKasey(),offered:true,stage:1,cups:1};food.deli_coffee=2;delete foundItems.bearclawCups;saveProgress()");p=boot();r=p.run;assert.equal(run('food.deli_coffee'),2);drink();assert.equal(run('kaseyQuest.coffee'),false);assert.equal(run('food.deli_coffee'),1);assert.ok(run('kaseyQuest.stage===1'));
-fresh();run("foundItems.sundollar=true;saveProgress();enter('deliInterior',128,165);move(0,-1,100)");choice(dialogueTextFallback());choice(/Coffee/);choice(dialogueYesFallback());assert.equal(run('food.deli_coffee'),1);assert.equal(run('coins'),24);assert.equal(run('sunSpent'),1);assert.equal(run('kaseyQuest.cups'),0);assert.equal(run("sunRewards.find(i=>i.id==='deli_coffee').art"),'deli_coffee');
+fresh();run("foundItems.sundollar=true;saveProgress();enter('deliInterior',128,165);move(0,-1,100);select()");choice(dialogueTextFallback());choice(/Coffee/);choice(dialogueYesFallback());assert.equal(run('food.deli_coffee'),1);assert.equal(run('coins'),24);assert.equal(run('sunSpent'),1);assert.equal(run('kaseyQuest.cups'),0);assert.equal(run("sunRewards.find(i=>i.id==='deli_coffee').art"),'deli_coffee');
 function dialogueTextFallback(){return run("dialogueText('sunRedeem.menu')")}
 function dialogueYesFallback(){return run("dialogueText('sunRedeem.yes')")}
 console.log('PASS mixed-origin FIFO, thermos versus cup, discarded target, conservative legacy and Deli Sun Dollar coffee');

@@ -301,7 +301,7 @@ run("select();select()");assert.equal(run('sunTotal()'),3);assert.notEqual(run('
 const sunCoins=run('coins');
 run("selected='sundollar';screen='item';select();renderOverlay()");
 assert.equal(run('screen'),'sunCard');assert.match(overlay.innerHTML,/Quantity: 3/);assert.match(overlay.innerHTML,/7 = Day Pass/);run('back()');assert.equal(run('screen'),'item');
-run("enter('landmarks',228,133);close();select();move(0,-1,100);cursor=1;select();select()");assert.equal(run('sunTotal()'),3);
+run("enter('landmarks',228,133);close();select();move(0,-1,100);select();cursor=1;select();select()");assert.equal(run('sunTotal()'),3);
 run("cursor=1;select()");assert.equal(run('sunTotal()'),3,'cancel is free');
 run("cursor=0;select();cursor=0;select()");assert.equal(run('sunTotal()'),2);assert.equal(run('coins'),sunCoins);assert.equal(run('food.cookie'),1);
 assert.equal(run("inventory().find(it=>it.id==='deli_treat').name"),'Deli Treat ×1');

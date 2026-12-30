@@ -103,9 +103,9 @@ function wallet(coins,dollars,cookies){
  assert.equal(data.sunSpent,2-dollars);
  assert.equal(data.food.cookie||0,cookies);
 }
-visit("gotReady=true;saveFlag('sundance-v10-ready');coins=11;sunTutorialSeen=true;collectSunDollar('sundollar');collectSunDollar('yurtDollar');enter('cafe',152,87);close();cafeCounter();select();select();select();select()");
+visit("gotReady=true;saveFlag('sundance-v10-ready');equipped.jacket=true;equipped.blackpants=true;equipped.boots=true;saveGear();coins=11;sunTutorialSeen=true;collectSunDollar('sundollar');collectSunDollar('yurtDollar');enter('cafe',152,87);close();cafeCounter();select();select();select();select()");
 wallet(9,2,1);
-visit("close();enter('landmarks',228,133);move(0,-1,22);move(0,-1,100);select()");
+visit("close();enter('landmarks',228,133);move(0,-1,22);move(0,-1,100);select();select()");
 assert.equal(visit('browseMode'),'deli');
 visit("cursor=2;select();select();back();back()");
 assert.ok(visit("screen==='browse' && cursor===2"));
@@ -140,7 +140,7 @@ assert.equal(visit('area'),'landmarks');
 visit("enter('rentals',129,100);openBrowse('buy');cursor=browseList().findIndex(i=>i.id===FIRST_AID_ID);select();select();select()");
 wallet(2,1,3);
 assert.equal(visit('firstAidCharges'),3);
-visit("close();enter('landmarks',228,133);move(0,-1,22);move(0,-1,100);select();cursor=2;select();select();select()");
+visit("close();enter('landmarks',228,133);move(0,-1,22);move(0,-1,100);select();select();cursor=2;select();select();select()");
 assert.equal(visit('dialogue[0]'),'You don’t have enough coins.');
 visit("back()");
 assert.ok(visit("screen==='browse' && cursor===2"),'B must return to the sandwich row after insufficient funds');
@@ -166,7 +166,7 @@ assert.equal(visit("counterPrice(browseList().find(it=>it.id==='cocoa'))"),'3 co
 // Hold down into the pictured SHOP arrow. Walk-bys and button entry stay independent.
 cache.clear();
 let stairs=boot().run;
-stairs("gotReady=true;saveFlag('sundance-v10-ready');coins=11;saveProgress();enter('cafe',213,132)");
+stairs("gotReady=true;saveFlag('sundance-v10-ready');equipped.jacket=true;equipped.blackpants=true;equipped.boots=true;saveGear();coins=11;saveProgress();enter('cafe',213,132)");
 function hold(key,frames){
  stairs("setHeld('pad','"+key+"')");
  for(let i=0;i<frames;i++)stairs('tick('+(now+=16)+')');

@@ -19,7 +19,7 @@ const menus={deliInterior:'DELI_MENU',bearclawInterior:'BEARCLAW_MENU',cafe:'caf
 const names={deliInterior:'deli',bearclawInterior:'bearclaw',cafe:'food'};
 function counter(where){
  run('close()');
- if(where==='deliInterior'){run("enter('deliInterior',128,165);move(0,-1,100)");assert.equal(run('screen'),'choice')}
+ if(where==='deliInterior'){run("enter('deliInterior',128,165);move(0,-1,100)");assert.equal(run('screen'),'world');select();assert.equal(run('screen'),'choice')}
  else {const xy=where==='cafe'?'152,87':'145,65';run("enter("+JSON.stringify(where)+","+xy+");player.facing='u'");assert.equal(run('valid(player.x,player.y)'),true);assert.equal(run('nearest()?.type'),counters[where]);select()}
  assert.equal(run('nearest()?.type'),counters[where]);choice(/view menu/i);assert.equal(run('screen'),'browse');assert.equal(run('browseMode'),names[where]);
 }
