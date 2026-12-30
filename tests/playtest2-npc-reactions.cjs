@@ -63,7 +63,7 @@ for(const host of hosts){
  assert.ok(history.findIndex(s=>/forgot your jacket/i.test(s))<history.findIndex(s=>/Are you good, bro/i.test(s)));
  assert.ok(r("responses.some(q=>q.label==='Ask about lessons')"));
  // Dialogue topic return: actual Cam hub Talk then next/back must not create a second greeting or reaction.
- setup(r,true);r("enter('schoolApproach',84,120);close();talk(entities.find(e=>e.type==='cam'));responses.find(x=>x.label==='Talk').action();responses.find(x=>x.label==='How’s it going?').action()");
+ setup(r,true);r("enter('schoolApproach',84,120);close();talk(entities.find(e=>e.type==='cam'));responses.find(x=>x.label==='Talk').action()");
  let opened=parsed(r,'dialogue');
  assert.ok(!opened.some(greeting),host+' returned Talk duplicate '+opened.join(' | '));assert.ok(!opened.some(s=>/Are you good, bro/.test(s)));
  r('select()');assert.ok(!parsed(r,'dialogue').some(greeting),host+' return hub greeting');

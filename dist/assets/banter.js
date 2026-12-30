@@ -56,7 +56,7 @@ const BANTER_LINES={
  aid:[
   'First aid station. Nothing wrong with you that a run won’t fix.',
   'First aid station. You’re fine. Suspiciously fine.'],
- tom:['Tom: Hey, man! I’m going first.','Tom: Dude. Fresh snow. Booyah.'],
+ tom:['Tom: Hey, man! How’s the snow treating you?','Tom: Dude. Fresh snow. Booyah.'],
  kasey:['Kasey: Hey, you! I’m so glad you’re here.','Kasey: Have you had water today? Just checking.'],
  kenzie:['Kenzie: Hey, Blake! Still alive? Love that.','Kenzie: I’m busy. Kidding. What’s up?']
 };
@@ -161,13 +161,31 @@ function banterLine(pool,original){
  banterUse(pool,e,m);return banterWord(ambientKey(pool,e),e.say);
 }
 
+// Offer the actual subject, never a second generic Talk/Catch up prompt.
+const BANTER_TOPICS=Object.freeze({
+ 'tom-discman':'Discman memories','tom-first':'Who goes first?','tom-ninety':'The old days',
+ 'caleb-ride':'Another run','caleb-dnd':'D&D','caleb-crew':'Get everyone together',
+ 'rob-coffee-math':'Coffee math','rob-breakfast':'Second breakfast','rob-drink':'Rob’s new drink','rob-simply':'One more run',
+ 'brett-jacket':'The vintage jacket','brett-reds':'Staff reds','brett-party':'Tonight’s plans','brett-form':'Riding style',
+ 'kasey-happy':'Being back at Sundance','kasey-water':'Water break','kasey-rough':'That fall',
+ 'kenzie-butt':'The cold','kenzie-lotr':'Lord of the Rings','kenzie-favor':'Carrying gear',
+ 'kelsie-boot':'The missing boot','kelsie-snow':'Snow conditions','kelsie-coffee':'Coffee machine',
+ 'cam-beacon':'Beacon batteries','cam-crystals':'Snow crystals','cam-split':'Splitboard clips','cam-back':'Backcountry safety'
+});
+function banterTopicOption(pool,next){
+ const list=BANTER_CHATS[pool];if(!list)return null;
+ const m=banterMemory(),now=typeof playSeconds==='number'?playSeconds:0;
+ if(m.at[pool]!==undefined&&now>=m.at[pool]&&now-m.at[pool]<BANTER_COOLDOWN)return null;
+ const e=banterPick(pool,list,m),label=e&&BANTER_TOPICS[e.id];if(!label)return null;
+ return {label,action:()=>{if(!banterChat(pool,next,e.id))next()}};
+}
 // Shows one exchange, then calls next. Returns false when there is nothing to say right now.
-function banterChat(pool,next){
+function banterChat(pool,next,wanted=null){
  if(typeof npcBusinessDepth==='number'&&npcBusinessDepth>0)return false;
  const list=BANTER_CHATS[pool];if(!list)return false;
  const m=banterMemory(),now=typeof playSeconds==='number'?playSeconds:0;
  if(m.at[pool]!==undefined&&now>=m.at[pool]&&now-m.at[pool]<BANTER_COOLDOWN)return false;
- const e=banterPick(pool,list,m);if(!e)return false;
+ const e=banterPick(pool,list,m);if(!e||wanted&&wanted!==e.id)return false;
  m.at[pool]=now;banterUse(pool,e,m);
  const k=chatKey(pool,e);say((e.lines||[e.say]).map((line,i)=>banterWord(k+'.line.'+(i+1),line)),e.choices.map((c,i)=>({label:banterWord(k+'.choice.'+(i+1),c.label),action:()=>say([...(c.said?['Blake: '+banterWord(k+'.said.'+(i+1),c.said)]:[]),...c.reply.map((v,j)=>banterWord(k+'.reply.'+(i+1)+'.'+(j+1),v))],[],false,next,close)})),false,e.choices.length?null:next,close);
  return true;
@@ -178,13 +196,13 @@ const CREW_VOICE=Object.freeze({
  ollie:{join:'Yay! Let’s ride!',leave:'Bye, Dad! I’m getting cocoa.',up:'Can we do another run?'},
  rj:{join:'Okay, Dad! Let’s go.',leave:'See you later!',up:'What run are we doing next?'},
  aubin:{join:'Finally! Let’s go.',leave:'See you later, babe.',up:'You having fun?'},
- tom:{join:'All right! I’m going first.',leave:'Peace out. Save me a run.',up:'What’s up? Is it my turn to go first? It is.'},
+ tom:{join:'All right! Let’s get a run in, man.',leave:'Peace out. Save me a run.',up:'What’s up, man? That snow’s looking good.'},
  kasey:{join:'Yay! I was hoping you’d ask.',leave:'That was so fun. Stay warm, okay?',up:'Hey, you. You doing okay?'},
  kenzie:{join:'Yes! I love riding with you. Let’s go!',leave:'Go on. Make good choices without me.',up:'What’s up? How’s your day going?'},
  caleb:{join:'Yes! I’ve been waiting all day.',leave:'One more later. You basically promised.',up:'What’s up? One more run?'},
  rob:{join:'Dude. Absolutely. Drinks after.',leave:'Later, man. I’ll save you a stool.',up:'What’s up, dude? Thirsty already?'},
  brett:{join:'Ooh, a ride-along. Try to keep up, queen.',leave:'Okay, bye, gorgeous. Miss me loudly.',up:'Yes, babe? I’m listening. And looking fabulous.'},
- kelsie:{join:'Fine. This snow isn’t getting any better.',leave:'Good. My boot’s killing me anyway.',up:'I’ve been keeping busy on the mountain. Glad we got to catch up.'},
+ kelsie:{join:'Fine. This snow isn’t getting any better.',leave:'Good. My boot’s killing me anyway.',up:'I’ve been keeping busy on the mountain. Glad the snow shaped up.'},
  cam:{join:'Sweet. Goggles clean, bindings tight. Let’s go.',leave:'Later! Check your bindings before the next one.',up:'What’s up? I was just thinking about wax temperatures.'}
 });
 // Short exchanges when both friends are riding with Blake.

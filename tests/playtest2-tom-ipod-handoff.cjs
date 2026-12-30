@@ -41,7 +41,7 @@ for(const host of hosts){
  let p=boot(host),r=p.r;setup(r);
  // Standard order: no iPod until finding it, request first, then return to Tom.
  r('openMenu()');assert.ok(!r("mainItems.includes('iPod')"));r('close();tomReturn()');assert.equal(r('tomQuest.stage'),0);
- r('tomTalk()');pick(r,'Good to be back.');pick(r,'Yeah, sure.');assert.equal(r('tomQuest.stage'),1);pages(r);
+ r('tomTalk()');pick(r,'Yeah, sure.');assert.equal(r('tomQuest.stage'),1);pages(r);
  assert.equal(r('tomCollectIpod()'),true);assert.equal(r('tomCollectIpod()'),false);assert.ok(has(r));
  r('openMenu()');assert.ok(r("mainItems.includes('iPod')"));r('close();tomTalk()');
  pick(r,'Not yet.');pages(r);assert.equal(r('tomQuest.stage'),1);
@@ -75,7 +75,7 @@ for(const host of hosts){
  }
  console.log('PASS',host,'normal request/found/return, both rollback paths, pre-race loan and one-time notice, no premature reward, no post-race re-award or headphones.');
  // Early find and old stage-0 saves take the same genuine NPC handoff; both thanks choices work.
- p=boot(host);r=p.r;setup(r);r('tomCollectIpod();tomTalk()');pick(r,'Good to be back.');pick(r,'Found your iPod.');
+ p=boot(host);r=p.r;setup(r);r('tomCollectIpod();tomTalk()');pick(r,'Found your iPod.');
  assert.equal(r('tomQuest.stage'),2);assert.equal(borrowedNotices(r),1);assert.match(pages(r),/night skiing.*keep it for now.*songs/s);
  pick(r,'Nice. Appreciate it.');assert.match(pages(r),/one more run/);r('back()');assert.ok(has(r));assert.equal(borrowedNotices(r),1);
  if(host!=='new-game.html'){
@@ -87,7 +87,7 @@ for(const host of hosts){
   // An earlier save may contain a found iPod before Tom's quest was accepted.
   const legacy=new Map([['sundance-v10-ready','yes'],['sundance-v10-progress',JSON.stringify({coins:19,foundItems:{'found-ipod-classic':true},tomQuest:{stage:0,rode:false}})]]);
   p=boot(host,legacy);r=p.r;assert.equal(r('coins'),19);assert.ok(has(r));assert.equal(r('tomQuest.stage'),0);
-  r('tomTalk()');pick(r,'Good to be back.');
+  r('tomTalk()');
   p.failure.on=true;p.failure.pass=1;pick(r,'Found your iPod.');p.failure.on=false;
   assert.equal(r('tomQuest.stage'),1,'accept saved but failed loan is retryable');assert.ok(has(r));assert.equal(borrowedNotices(r),0);
   r('close();tomTalk()');pick(r,'Found your iPod.');

@@ -25,10 +25,10 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html']){
  cache.clear();let {run:r}=boot(host);let checked=0;
  for(const [id,area,type] of cases){
   if(['ollie','rj'].includes(id))continue; // these two have unique early quests; their ordinary post-quest hub is below.
-  base(r);talk(r,area,type,id);assert.equal(r('dialogue.topicHubView'),'root',host+' '+id);
+  base(r);talk(r,area,type,id);if(id==='tom'){for(let i=0;i<10&&r("screen==='dialog'");i++)r('select()');assert.ok(labels(r).includes('Yeah, sure.'));assert.ok(labels(r).includes('Ask about Targhee'));click(r,'No, thanks.');assert.equal(r('tomQuest.stage'),0);checked++;continue}assert.equal(r('dialogue.topicHubView'),'root',host+' '+id);
   assert.deepEqual(labels(r),['Talk'],host+' premature Ride together '+id);
   assert.equal(r('coins'),37);assert.equal(r('kenzieQuest.asked.length'),0);click(r,'Talk');assert.equal(r('dialogue.topicHubView'),'topics');
-  assert.ok(labels(r).includes('How’s it going?'),id);
+  assert.ok(!labels(r).includes('How’s it going?'),id);
   if(id!=='kenzie'){assert.ok(labels(r).includes('Ask about Targhee'),id);assert.equal(r('kenziePending'),null)}
   else assert.ok(labels(r).includes('Targhee progress'));
   if(id==='aubin')assert.ok(labels(r).includes('Talk about your day'));
@@ -39,7 +39,7 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html']){
   base(r);earned(r);if(id==='kenzie')r("kenzieQuest.stage=2");
   assert.equal(r('crewGates['+JSON.stringify(id)+']()'),true,id);
   talk(r,area,type,id);assert.deepEqual(labels(r),['Ride together','Talk'],host+' '+id);
-  click(r,'Talk');assert.equal(r('dialogue.topicHubView'),'topics');assert.ok(labels(r).includes('How’s it going?'));
+  click(r,'Talk');assert.equal(r('dialogue.topicHubView'),'topics');assert.ok(!labels(r).includes('How’s it going?'));
   if(!['kenzie','ollie','rj'].includes(id))assert.ok(labels(r).includes('Ask about Targhee'),id);
   if(id==='ollie'||id==='rj')assert.ok(!labels(r).some(x=>/Targhee/.test(x)));
   if(id==='aubin'){assert.ok(labels(r).includes('Ask about photos'));assert.ok(labels(r).includes('Learn another trick'))}

@@ -22,7 +22,7 @@ r("close();ollieCompanion=true;aubinGinMoon()");assert.equal(mooning(),true,'gag
 const actual=()=>{r("close();enter('cafe',104,137);{const a=entities.find(e=>e.type==='aubin');player.x=a.x;player.y=a.y+9;player.facing='u'}");assert.equal(r("nearest()?.type"),'aubin');r('select()');assert.equal(r('dialogue[0]'),'Aubin: Hey, babe!');flush();return mooning()};
 const topic=label=>{r("responses.find(o=>o.label==='Talk').action()");r("responses.find(o=>o.label==="+JSON.stringify(label)+").action()")};
 r("bookState=1;foundItems.book=false;kidsCheck=0;delete foundItems.aubinIdQuest;delete foundItems.aubinIdReturned;delete foundItems['aubinNag-book']");
-assert.equal(actual(),false,'greeting does not reveal unfinished book knowledge');topic('How’s it going?');flush();assert.equal(mooning(),false);
+assert.equal(actual(),false,'greeting does not reveal unfinished book knowledge');r("responses.find(o=>o.label==='Talk').action()");assert.equal(mooning(),false);r('back();back()');
 assert.equal(actual(),false);topic('About your book');assert.equal(r('dialogue[1]'),'Blake: Not yet.');r('back()');assert.equal(r("!!foundItems['aubinNag-book']"),false,'cancel before explaining not counted');assert.equal(mooning(),false);
 for(let i=0;i<2;i++){assert.equal(actual(),false,'each visit starts normally');topic('About your book');assert.equal(mooning(),false);flush();assert.equal(mooning(),true,'unfinished quest only after check-in');afterwards(false)}
 r("foundItems.book=true");assert.equal(actual(),false,'book ready for delivery is not a failed visit');
