@@ -160,19 +160,21 @@ const handInPages=['Thanks! Let me buy you a beer.','Oh no, I forgot my ID.','He
 run('select();if(screen==="bag")select()');assert.equal(run('screen'),'item');for(const page of handInPages){run('select()');assert.equal(run('dialogue[0]'),page)}run('select()');assert.equal(run('screen'),'world');
 assert.equal(run('bookState'),2);assert.equal(run('coins'),beforeBook+10);assert.equal(run('foundItems.book'),false);assert.equal(run('food.beer'),undefined);
 walkTo('aubin');
-// Returning with her ID still outstanding now triggers Aubin’s approved per-visit Moon scene
-// before the conversation hub. Finish it through the authored branch, then revisit a topic.
+// First greet, then explicitly tell Aubin about the unfinished ID before the gag.
 for(let i=0;i<30&&run("screen==='dialog'");i++)run('revealUntil=0;select()');
-assert.equal(run('screen'),'moon');assert.equal(run('coins'),beforeBook+10);
-run('aubinMoonEnd()');assert.equal(run('responses[0].label'),'What was that?');run('back()');
-assert.ok(run("responses.some(q=>q.label==='Talk')"));
+assert.equal(run('screen'),'choice');assert.equal(run('coins'),beforeBook+10);
+run("responses.find(q=>q.label==='Talk').action();responses.find(q=>q.label==='About your ID').action()");assert.notEqual(run('screen'),'moon');
+run("responses.find(q=>q.label==='Not yet').action()");assert.match(run('dialogue[0]'),/Blake: Not yet/);
+for(let i=0;i<30&&run("screen==='dialog'");i++)run('revealUntil=0;select()');
+assert.equal(run('screen'),'moon');run('aubinMoonEnd()');assert.equal(run('responses[0].label'),'What was that?');run('back()');
+walkTo('aubin');assert.ok(run("responses.some(q=>q.label==='Talk')"));
 run("responses.find(q=>q.label==='Talk').action();responses.find(q=>q.label==='How’s it going?').action();close()");assert.equal(run('coins'),beforeBook+10);
 // Late 1984 route: accept, return empty-handed, then hand in after finding the book.
 const lateCache=new Map(),lateContext=vm.createContext({document,localStorage:{getItem:k=>lateCache.get(k),setItem:(k,v)=>lateCache.set(k,v)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
 vm.runInContext(source,lateContext);const late=s=>vm.runInContext(s,lateContext);
 late("aubinTalk('topics');responses.find(q=>q.label==='Talk about your day').action();select();select()");assert.equal(late('responses[0].label'),'I’ll grab it');
 late('select()');assert.equal(late('bookState'),1);assert.equal(late('coins'),0);
-late("aubinTalk('topics');responses.find(q=>q.label==='About your book').action()");assert.equal(late('dialogue[0]'),'Aubin: I think it’s in the van.');assert.equal(late("foundItems['aubinNag-book']"),true);
+late("aubinTalk('topics');responses.find(q=>q.label==='About your book').action()");assert.equal(late('dialogue[0]'),'Aubin: Did you find my book?');assert.equal(late('dialogue[1]'),'Blake: Not yet.');assert.match(late('dialogue.at(-1)'),/I think it’s in the van/);late("for(let i=0;i<10&&screen==='dialog';i++)select()");assert.equal(late("foundItems['aubinNag-book']"),true);
 late("close();enter('cafe',120,120);{const a=entities.find(e=>e.type==='aubin');player.x=a.x;player.y=a.y+14;player.facing='u'}foundItems.book=true;aubinTalk('topics');responses.find(q=>q.label==='Return her book').action()");assert.equal(late('responses[0].label'),'Already on top of it.');
 late('select();if(screen==="bag")select()');assert.equal(late('screen'),'item');for(const page of handInPages){late('select()');assert.equal(late('dialogue[0]'),page)}late('select()');assert.equal(late('screen'),'world');
 late("aubinTalk('topics');responses.find(q=>q.label==='How’s it going?').action()");assert.equal(late('bookState'),2);assert.equal(late('coins'),10);assert.equal(late('foundItems.book'),false);assert.equal(late('food.beer'),undefined);

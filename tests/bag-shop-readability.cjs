@@ -5,6 +5,7 @@ const p=boot(),r=p.run;
 r("gotReady=true;saveFlag('sundance-v10-ready');coins=50;food.nachos=1;food.cookie=2;close();screen='bag';bagCategory=categories.indexOf('Food');cursor=bagItems().length;renderOverlay()");
 assert.equal(r('cursor'),r('bagItems().length-1'),'stale cursor clamps after last item disappears');
 assert.ok(r('overlay.innerHTML').includes('selected'));
+assert.doesNotMatch(r('overlay.innerHTML'),/class="bag-desc"/);assert.equal(r('overlay.innerHTML').includes(r('bagItems()[cursor].desc')),false,'scrolling list does not render item descriptions');
 r("bagCategory=categories.indexOf('Jackets');cursor=0;renderOverlay()");
 assert.equal(r('bagItems().length'),1);r("change('d');change('u')");
 assert.equal(r('bagCategory'),0,'one-item pocket must not change on vertical input');
@@ -13,6 +14,7 @@ r("for(const c of categories){if(c==='Items'){bagCategory=categories.indexOf(c);
 if(r('bagItems().length')===0){r('select()');assert.equal(r('screen'),'bag','A on empty pocket must stay in Bag')}
 r("screen='bag';bagCategory=0;cursor=0;select();renderOverlay()");
 assert.equal(r('screen'),'item');
+assert.match(r('overlay.innerHTML'),/class="item-text"/);assert.ok(r('overlay.innerHTML.includes(htmlEscape(inventory().find(it=>it.id===selected).desc))'));
 assert.match(r('overlay.innerHTML'),/data-item-action="0"/);
 const idx=r("itemMenuRows(inventory().find(it=>it.id===selected)).indexOf('Equip')");
 assert.ok(idx>=0);
