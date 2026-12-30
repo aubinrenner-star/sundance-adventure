@@ -2035,9 +2035,9 @@ function openSlotActions(i,from){
  const home=from==='saves'?'saves':'loadSlots',ret=()=>{screen=home;cursor=0;previousKey=''};
  const load={label:'Load save',action:()=>restoreSnapshot(item,true,from==='title')};
  const choices=[load];
- if(from==='saves'){choices.length=0;choices.push({label:'Overwrite this save',action:()=>{ret();saveNamedSlot(item.name)}},load)}
+ if(from==='saves'){choices.length=0;choices.push({label:'Overwrite this save',action:()=>{ret();saveNamedSlot(item.name,false,item)}},load)}
  if(!item.auto||from!=='saves')choices.push(deleteSaveChoice(item,item.auto?'auto':'named',ret));
- if(!item.auto)choices.push({label:'Rename',action:()=>openRenameSave(item.name,ret)});
+ if(!item.auto)choices.push({label:'Rename',action:()=>openRenameSave(item.name,ret,item)});
  choices.push({label:'Back',action:ret});
  say([item.name+' · '+shortSummary(item)+(item.updated?' · '+dateLabel(item.updated):'')],choices,false,null,ret)
 }
@@ -2047,7 +2047,9 @@ const SAVE_NAME_KEYS=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789','Space','-','⌫
 const SAVE_NAME_COLS=7;
 function returnNamedSaves(){screen='saves';cursor=0;previousKey=''}
 function openSaveName(back=returnNamedSaves){renameSave={kind:'new',draft:nextSaveName(),back,notice:'',lower:false,fresh:true};screen='renameSave';cursor=SAVE_NAME_KEYS.length-1;previousKey='';clear()}
-function openRenameSave(name,back){renameSave={kind:'rename',from:name,draft:name,back,notice:'',lower:false,fresh:false};screen='renameSave';cursor=SAVE_NAME_KEYS.length-1;previousKey='';clear()}
+function openRenameSave(name,back,expected=namedSlots().find(x=>x.name===name)){
+ if(!expected||!sameDeleteSnapshot(expected,namedSlots().find(x=>x.name===name))){back?.();setSaveNotice('This save changed. Choose it again.');return false}
+ renameSave={kind:'rename',from:name,expected,draft:name,back,notice:'',lower:false,fresh:false};screen='renameSave';cursor=SAVE_NAME_KEYS.length-1;previousKey='';clear()}
 function saveNameKeyLabel(i){const key=SAVE_NAME_KEYS[i];return key==='abc'?(renameSave?.lower?'ABC':'abc'):renameSave?.lower&&/^[A-Z]$/.test(key)?key.toLowerCase():key}
 function saveNameMove(k){const n=SAVE_NAME_KEYS.length,cols=SAVE_NAME_COLS,rows=Math.ceil(n/cols);let row=Math.floor(cursor/cols),col=cursor%cols;
  if(k==='l'||k==='r'){let width=Math.min(cols,n-row*cols);col=(col+(k==='l'?-1:1)+width)%width}
@@ -2062,7 +2064,10 @@ function saveNameChoose(i=cursor){const r=renameSave,key=SAVE_NAME_KEYS[i];if(!r
  else{if(r.fresh){r.draft='';r.fresh=false}r.draft=(r.draft+(key==='Space'?' ':saveNameKeyLabel(i))).slice(0,24)}
  r.notice='';previousKey='';return true
 }
-function writeNamedSlots(all,previous){const raw=JSON.stringify(all);try{localStorage.setItem(namedSaveKey,raw);if(localStorage.getItem(namedSaveKey)!==raw)throw Error('Named save not verified')}
+function writeNamedSlots(all,previous){const raw=JSON.stringify(all);
+ // Do not overwrite a list changed since the exact snapshot was read.
+ if((localStorage.getItem(namedSaveKey)??null)!==(previous??null))throw Error('Named saves changed');
+ try{localStorage.setItem(namedSaveKey,raw);if(localStorage.getItem(namedSaveKey)!==raw)throw Error('Named save not verified')}
  catch(e){try{if(localStorage.getItem(namedSaveKey)!==previous){if(previous===null)localStorage.removeItem(namedSaveKey);else localStorage.setItem(namedSaveKey,previous)}}catch{}throw e}}
 function commitNameEntry(raw=renameSave?.draft){
  const r=renameSave;if(!r)return false;r.draft=String(raw??'').slice(0,24);r.fresh=false;
@@ -2079,7 +2084,7 @@ function commitRename(raw){
  const r=renameSave;if(!r)return false;const name=String(raw??'').trim().replace(/\s+/g,' ').slice(0,24),fail=t=>{r.notice=t;previousKey='';renderOverlay();return false};
  if(!name)return fail('Enter a name first.');
  try{
-  const stored=localStorage.getItem(namedSaveKey),all=JSON.parse(stored||'[]'),i=Array.isArray(all)?all.findIndex(x=>x?.name===r.from):-1;if(i<0)return fail('Could not rename. The save was kept.');
+  const stored=localStorage.getItem(namedSaveKey),all=JSON.parse(stored||'[]'),i=Array.isArray(all)?all.findIndex(x=>x?.name===r.from):-1;if(i<0||!sameDeleteSnapshot(r.expected,all[i]))return fail('This save changed. Go back and choose it again.');
   if(all.some((x,n)=>n!==i&&String(x?.name).toLowerCase()===name.toLowerCase()))return fail('Another save already has that name.');
   all[i]={...all[i],name};writeNamedSlots(all,stored);
  }catch{return fail('Could not rename. The save was kept.')}
@@ -2189,16 +2194,20 @@ function revealDialogue(){
 }
 function openNamedSaves(){screen='saves';cursor=0;savesNotice='';namedSaveName=nextSaveName();previousKey='';clear()}
 function setSaveNotice(t){savesNotice=t;previousKey='';renderOverlay()}
-function saveNamedSlot(raw,overwrite=false){
+function saveNamedSlot(raw,overwrite=false,expected=null){
  if(saveWritesPaused)return false;
  const name=String(raw??'').trim().replace(/\s+/g,' ').slice(0,24);
  if(!name){setSaveNotice('Enter a name first.');return false}
  namedSaveName=name;
- const all=namedSlots(),i=all.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());
+ let stored=null,all;
+ try{stored=localStorage.getItem(namedSaveKey)??null;all=JSON.parse(stored||'[]');if(!Array.isArray(all)||all.some(x=>!x||typeof x.name!=='string'||!x.data||typeof x.data!=='object'))throw Error('Damaged named saves')}
+ catch{setSaveNotice('Could not save on this device.');return false}
+ const i=all.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());
+ if(expected&&(i<0||all[i].name!==expected.name||!sameDeleteSnapshot(expected,all[i]))){setSaveNotice('This save changed. Choose it again.');return false}
  const ret=()=>{screen='saves';cursor=0;previousKey=''};
- if(i>=0&&!overwrite){say(['Overwrite “'+all[i].name+'”?'],[{label:'Cancel',keep:true,action:ret},{label:'Save current game here',action:()=>{ret();saveNamedSlot(all[i].name,true)}},{label:'Save as new instead',action:()=>openSaveName(ret)}],false,null,ret);return false}
+ if(i>=0&&!overwrite){say(['Overwrite “'+all[i].name+'”?'],[{label:'Cancel',keep:true,action:ret},{label:'Save current game here',action:()=>{ret();saveNamedSlot(all[i].name,true,all[i])}},{label:'Save as new instead',action:()=>openSaveName(ret)}],false,null,ret);return false}
  if(i<0&&all.length>=8){setSaveNotice('Eight slots full. Choose an existing save to overwrite.');return false}
- try{const stored=localStorage.getItem(namedSaveKey);if(stored!=null){const slots=JSON.parse(stored);if(!Array.isArray(slots)||slots.some(x=>!x||typeof x.name!=='string'||!x.data||typeof x.data!=='object'))throw Error('Damaged named saves')}flushActive();const data=activeData();
+ try{flushActive();const data=activeData();
   const item={name,data,coins,updated:Date.now(),meta:snapshotMeta()};if(i<0)all.unshift(item);else all[i]=item;
   writeNamedSlots(all,stored);setSaveNotice('Saved “'+name+'”.');return true;
  }catch{setSaveNotice('Could not save on this device.');return false}
