@@ -101,12 +101,12 @@ const KENZIE_DIALOGUE_KEYS={
   "Ollie: Hi, Blake!": "kenzie.quest.058",
   "Kenzie: January 9th. Nobody’s allowed to change their mind.": "kenzie.quest.059",
   "Blake: Phew. I think I finally found a date that works for everyone.": "kenzie.quest.060",
-  "Blake: When did we all become grownups?": "kenzie.quest.061",
+  "Blake: That was a lot of asking around.": "kenzie.quest.061",
   "Kenzie: Seriously. Planning the trip is harder than riding the mountain.": "kenzie.quest.062",
   "Kenzie: Okay, what’s the date?": "kenzie.quest.063",
-  "Blake: Hey, what’s going on?": "kenzie.quest.064",
+  "Kenzie: Hey, Blake!": "kenzie.quest.064",
   "Kenzie: I’m trying to plan our next Targhee trip, but getting everyone to agree on a date is turning into a nightmare.": "kenzie.quest.065",
-  "Kenzie: Apparently we’re all adults with responsibilities now.": "kenzie.quest.066",
+  "Kenzie: Getting this crew organized is like herding cats.": "kenzie.quest.066",
   "Kenzie: We’re going in January. I just need to find one day that works for everybody. Think you could help?": "kenzie.quest.067",
   "Kenzie: No worries. At this rate, we’ll be planning next January’s trip anyway.": "kenzie.quest.068",
   "Kenzie: Have you ever tried getting this group to make a decision in a group text?": "kenzie.quest.069",
@@ -157,11 +157,11 @@ function kenzieTalk(){
  if(kenzieQuest.stage===1){
   const left=kenzieMissing();
   if(left.length)return kenziePages([kzText('Kenzie: Any luck? You still need to ask {1}.',kenzieNames(left))]);
-  return kenziePages(['Blake: Phew. I think I finally found a date that works for everyone.','Blake: When did we all become grownups?','Kenzie: Seriously. Planning the trip is harder than riding the mountain.','Kenzie: Okay, what’s the date?'],[],openKenzieCalendar);
+  return kenziePages(['Blake: Phew. I think I finally found a date that works for everyone.','Blake: That was a lot of asking around.','Kenzie: Seriously. Planning the trip is harder than riding the mountain.','Kenzie: Okay, what’s the date?'],[],openKenzieCalendar);
  }
  if(!kenzieQuest.offered&&!kenzieSave({...kenzieQuest,offered:true}))return;
- kenziePages(['Blake: Hey, what’s going on?','Kenzie: I’m trying to plan our next Targhee trip, but getting everyone to agree on a date is turning into a nightmare.','Kenzie: Apparently we’re all adults with responsibilities now.','Kenzie: We’re going in January. I just need to find one day that works for everybody. Think you could help?'],
-  [{label:'Yeah, I’m on it.',action:kenzieAccept},{label:'Joke about group texts',said:'Isn’t that what group texts are for?',action:kenzieGroupText},{label:'Not right now.',action:()=>kenziePages(['Kenzie: No worries. At this rate, we’ll be planning next January’s trip anyway.'])}]);
+ kenziePages(['Kenzie: Hey, Blake!','Kenzie: I’m trying to plan our next Targhee trip, but getting everyone to agree on a date is turning into a nightmare.','Kenzie: Getting this crew organized is like herding cats.','Kenzie: We’re going in January. I just need to find one day that works for everybody. Think you could help?'],
+  [{label:'Yeah, I’m on it.',action:kenzieAccept},{label:'Suggest a group chat',said:'Isn’t that what group texts are for?',action:kenzieGroupText},{label:'Not right now.',action:()=>kenziePages(['Kenzie: No worries. At this rate, we’ll be planning next January’s trip anyway.'])}]);
 }
 function kenzieGroupText(){kenziePages(['Kenzie: Have you ever tried getting this group to make a decision in a group text?'],[{label:'Fair point. I’ll help.',action:kenzieAccept},{label:'Good luck with that.',action:close}])}
 function kenzieAccept(){

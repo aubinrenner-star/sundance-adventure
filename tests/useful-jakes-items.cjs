@@ -20,6 +20,8 @@ for(const host of hosts){
  function ready(){r("gotReady=true;close();dialogueMeasure=()=>()=>true;enter('jakesLower',300,410);close()")}
  function inspect(id){r("close();inspectExploration(entities.find(e=>e.exploreId==="+JSON.stringify(id)+"))")}
  function at(area,type){const ok=r(`(()=>{enter(${JSON.stringify(area)},128,100);close();let e=entities.find(e=>e.type===${JSON.stringify(type)});if(!e)return false;for(let y=e.y-18;y<=e.y+30;y+=2)for(let x=e.x-25;x<=e.x+25;x+=2){if(!valid(x,y))continue;player.x=x;player.y=y;for(const f of ['u','d','l','r']){player.facing=f;if(nearest()?.type===e.type)return true}}return false})()`);assert.ok(ok,host+' '+area)}
+ function choose(label){for(let i=0;i<80&&['dialog','choice'].includes(r('screen'));i++){if(r("screen==='choice'&&!dialogueMore()"))break;r('revealUntil=0;select()')}assert.equal(r('screen'),'choice');r('cursor=responses.findIndex(q=>q.label.toLowerCase()==='+JSON.stringify(label.toLowerCase())+')');assert.ok(r('cursor>=0'),label+' choices: '+r('JSON.stringify(responses.map(q=>q.label))'));r('revealUntil=0;select()')}
+ function openCoffee(){r('select()');for(let i=0;i<80&&['dialog','choice'].includes(r('screen'));i++){if(r("screen==='choice'&&!dialogueMore()"))break;r('revealUntil=0;select()')}assert.ok(!r("responses.some(q=>/redeem.*coffee|redeem.*voucher/i.test(q.label))"));choose('View menu');r("cursor=browseList().findIndex(i=>i.id==='deli_coffee');select();select()");assert.ok(r("responses.some(q=>q.label==='Redeem voucher (free)')"))}
  ready(); const coins=r('coins');
  assert.equal(r("itemIcon(JAKES_FLASK)"),r("itemIcon('gift-flask')"));assert.equal(r("itemIcon(JAKES_FLASK,true)"),r("itemIcon('gift-flask',true)"));
  inspect('boneyard-west-1');assert.equal(r('foundFlaskFull()'),true);
@@ -35,9 +37,9 @@ for(const host of hosts){
  assert.equal(r('foundFlaskFull()'),false);assert.equal(r('woozy()'),true);assert.equal(r('refillFoundFlask()'),true);
  inspect('boneyard-south-2');assert.ok(r('foundItems[JAKES_VOUCHER]'));assert.equal(r("redeemJakeCoffee('cafe')"),false);
  const coffee=r('food.deli_coffee||0');
- at('cafe','cafeStaff');assert.equal(r('voucherCounter()'),'cafe');assert.ok(r("voucherOption('cafe').some(x=>x.label==='Redeem free coffee')"));
+ at('cafe','cafeStaff');assert.equal(r('voucherCounter()'),'cafe');openCoffee();r('back()');assert.ok(r('foundItems[JAKES_VOUCHER]'));
  fail=true;r("redeemJakeCoffee('cafe')");fail=false;assert.equal(r('food.deli_coffee||0'),coffee);assert.ok(r('foundItems[JAKES_VOUCHER]'));
- assert.equal(r("redeemJakeCoffee('cafe')"),true);assert.equal(r('food.deli_coffee||0'),coffee+1);assert.ok(!r('foundItems[JAKES_VOUCHER]'));assert.equal(r('coins'),coins);assert.equal(r("redeemJakeCoffee('cafe')"),false);
+ r('close()');openCoffee();r("globalThis.paidCoffee=responses[0].action;globalThis.freeCoffee=responses.find(q=>q.label==='Redeem voucher (free)').action");choose('Redeem voucher (free)');r('paidCoffee();freeCoffee()');assert.equal(r('food.deli_coffee||0'),coffee+1);assert.ok(!r('foundItems[JAKES_VOUCHER]'));assert.equal(r('coins'),coins);assert.equal(r("redeemJakeCoffee('cafe')"),false);
  // The awarded plain coffee must actually cure the found-flask hindrance, with atomic rollback.
  r("close();snackOffer(inventory().find(i=>i.id==='deli_coffee'))");fail=true;r("responses.find(q=>q.label==='Drink').action()");fail=false;
  assert.equal(r('woozy()'),true);assert.equal(r('food.deli_coffee||0'),coffee+1);
@@ -47,7 +49,7 @@ for(const host of hosts){
  // Verify all three counters with isolated seeded voucher (not a second real find).
  for(const [area,type,counter] of [['deliInterior','deliStaff','deli'],['bearclawInterior','bearclawCounter','bearclaw']]){
   r('foundItems[JAKES_VOUCHER]=true;saveProgress()');at(area,type);
-  const n=r('food.deli_coffee||0');assert.equal(r('voucherCounter()'),counter);assert.equal(r("redeemJakeCoffee("+JSON.stringify(counter)+")"),true);assert.equal(r('food.deli_coffee||0'),n+1);assert.equal(r('coins'),coins)
+  const n=r('food.deli_coffee||0');assert.equal(r('voucherCounter()'),counter);if(counter==='deli'){assert.match(r("entities.find(e=>e.name==='Framed photos').line"),/Well… he does\./);r("selected=JAKES_VOUCHER;screen='item';cursor=itemMenuRows(inventory().find(i=>i.id===selected)).indexOf('Redeem coffee');select()")}else{openCoffee();choose('Redeem voucher (free)')}assert.equal(r('food.deli_coffee||0'),n+1);assert.equal(r('coins'),coins)
  }
  console.log('PASS',host,'found flask one-time pickup, full/empty, child gate, save failure, refill, persisted hindrance; voucher all three counters, no coin drain, once-only, rollback.');
 }

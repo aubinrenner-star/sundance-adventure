@@ -16,7 +16,7 @@ const cases=[
  ['cam','schoolApproach','cam','Splitboard run'],['brett','bearclawDeck','brett','Tame Dog challenge'],
  ['rob','raySummit','rob-hide','What’s the secret?'],['caleb','jakesUpper','caleb','Offer to cover'],
  ['kelsie','jakesLower','kelsie','About the snow'],['tom','raySummit','tom','Today’s runs'],
- ['kasey','flatheadLower','kasey','About the rumors'],['kenzie','deliInterior','kenzie','Plan Targhee trip'],
+ ['kasey','flatheadLower','kasey','About the rumors'],['kenzie','deliInterior','kenzie','Targhee progress'],
  ['aubin','cafe','aubin','Talk about your day']
 ];
 for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale-preview.html']){
@@ -29,6 +29,11 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
  function talk(a,type,id){r('close();enter('+JSON.stringify(a)+',150,137);close();talk({type:'+JSON.stringify(type)+',name:'+JSON.stringify(id)+',x:150,y:137},true,true)')}
  for(const [id,a,type,topic] of cases){
   r("close();kenzieQuest={...kenzieQuest,offered:false,stage:0,asked:[],heard:[],date:null};foundItems['aubin-polaroid']=true");
+  if(id==='kenzie'){
+   talk(a,type,id);assert.match(r('dialogue[0]'),/^Kenzie: Hey, Blake!/);assert.ok(!labels().some(x=>/Targhee|Talk|Catch up/.test(x)));r('revealUntil=0;select()');assert.match(r('dialogue[0]'),/trying to plan our next Targhee trip/);
+   choice();assert.ok(labels().includes('Not right now.'));select('Not right now.');assert.equal(r('kenzieQuest.stage'),0);
+   r('close();kenzieQuest.stage=1;kenzieQuest.offered=true')
+  }
   talk(a,type,id);choice();const prior=snap();select('Talk');choice();
   const menus=labels();assert.ok(menus.includes(legacy&&id==='caleb'?'About your shift':topic),host+' '+id+': '+menus);
   assert.ok(menus.includes('Catch up'));assert.ok(!menus.includes('Chat'));assert.ok(!menus.includes('Talk'));assert.ok(!menus.includes('What’s new?'));assert.ok(!menus.includes('Show Polaroid'));assert.equal(snap(),prior);

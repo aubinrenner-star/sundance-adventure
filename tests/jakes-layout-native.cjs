@@ -62,9 +62,13 @@ const server=http.createServer((q,r)=>{const f=path.resolve(root,'.'+decodeURICo
  const beforeCoffee=await run('food.deli_coffee||0'),beforeCoins=await run('coins');
  await tap('a');
  for(let n=0;n<20&&!await run("screen==='choice'&&!dialogueMore()");n++)await tap('a');
- assert.ok(await run("responses.some(q=>q.label==='Redeem free coffee')"));
+ assert.ok(!await run("responses.some(q=>/redeem.*coffee|redeem.*voucher/i.test(q.label))"));
+ await run("cursor=responses.findIndex(q=>q.label.toLowerCase()==='view menu')");await tap('a');
+ await run("cursor=browseList().findIndex(i=>i.id==='deli_coffee')");await tap('a');await tap('a');
+ for(let n=0;n<20&&!await run("screen==='choice'&&!dialogueMore()");n++)await tap('a');
+ assert.ok(await run("responses.some(q=>q.label==='Redeem voucher (free)')"));
  await p.screenshot({path:path.join(out,'jakes-voucher-cafe-menu.png')});
- await run("cursor=responses.findIndex(q=>q.label==='Redeem free coffee')");await tap('a');
+ await run("cursor=responses.findIndex(q=>q.label==='Redeem voucher (free)')");await tap('a');
  assert.equal(await run('food.deli_coffee||0'),beforeCoffee+1);assert.equal(await run('coins'),beforeCoins);assert.equal(await run('!!foundItems[JAKES_VOUCHER]'),false);
  await p.screenshot({path:path.join(out,'jakes-voucher-redeemed.png')});
  await run("close();enter('jakesLower',300,410);close()");

@@ -937,7 +937,7 @@ const deliInteriorScene=scene('deliInterior',256,192,s=>{
  block(s,0,0,256,81);block(s,0,81,13,111);block(s,243,81,13,111);
  block(s,14,87,29,67);block(s,175,91,50,26);block(s,175,123,50,25);
  block(s,0,161,110,31);block(s,146,161,110,31);block(s,0,184,256,8);
- add(s,110,87,'deliStaff','Order counter');add(s,128,181,'deliExit','Exit');add(s,219,82,'flavor','Framed photos');Object.assign(s.entities.at(-1),{line:'A framed photo of Robert Redford, looking like he owns the place. Well… he did.',zone:[205,70,34,12],reach:24});add(s,40,122,'flavor','Deli shelf');Object.assign(s.entities.at(-1),{line:'Kombucha, hot sauce and trail mix. The three mountain food groups.',zone:[30,92,13,58],reach:22});
+ add(s,110,87,'deliStaff','Order counter');add(s,128,181,'deliExit','Exit');add(s,219,82,'flavor','Framed photos');Object.assign(s.entities.at(-1),{line:'A framed photo of Robert Redford, looking like he owns the place. Well… he does.',zone:[205,70,34,12],reach:24});add(s,40,122,'flavor','Deli shelf');Object.assign(s.entities.at(-1),{line:'Kombucha, hot sauce and trail mix. The three mountain food groups.',zone:[30,92,13,58],reach:22});
 });
 worldArt(deliInteriorScene,'../../deli-lab/assets/deli-interior',0,0,256,192,true);
 const deliRoomArt=typeof Image==='undefined'?null:new Image(),deliWorkerArt=typeof Image==='undefined'?null:new Image();
@@ -1854,7 +1854,7 @@ function confirmSun(r,again){
   say([dialogueText("sunRedeem.done")],[],false,close)
  }},{label:dialogueText("sunRedeem.back"),action:again}],false,null,again)
 }
-function cafeCounter(){say([dialogueText("talk.cafeStaff.line.1")],[...brettCounterOptions(),{label:dialogueText("talk.cafeStaff.reply.1"),action:()=>openBrowse('food')},...voucherOption('cafe',cafeCounter),sunOption('cafe',cafeCounter),{label:dialogueText("talk.cafeStaff.reply.2"),action:close}])}
+function cafeCounter(){say([dialogueText("talk.cafeStaff.line.1")],[...brettCounterOptions(),{label:dialogueText("talk.cafeStaff.reply.1"),action:()=>openBrowse('food')},sunOption('cafe',cafeCounter),{label:dialogueText("talk.cafeStaff.reply.2"),action:close}])}
 const giftLines={'talk.gift.reply.shop':'View store items'};
 function giftText(key){const actual=dialogueText(key);return ['Add to Bag','Browse snacks'].includes(actual)||!Object.hasOwn(sundanceDialogueRows,key)?giftLines[key]:actual}
 const hasCocoaForQuest=()=>cocoaState===2||(cocoaState===1&&Number(food.cocoa)>0);
@@ -1933,7 +1933,7 @@ function robBaileysReply(){say([dialogueText('rob.baileys.reply')],[],false,()=>
 function robOffer(){say([dialogueText("rob.invite")],[...(inventory().some(it=>it.id==='baileys')?[{label:dialogueText("rob.baileys"),action:robBaileysReply}]:[]),{label:dialogueText("rob.ask"),action:robDeal},{label:dialogueText("rob.later"),keep:true,action:close}],false,null,close)}
 function robTalk(){if(robTailgateState===3&&typeof banterChat==='function'&&banterChat('rob',robTalk))return;if(robTailgateState===3){say([dialogueText('rob.tailgate.home')],localReplayOptions(['rob-race-lab'],robTalk));return}if(area==='raySummit'&&robTailgateState===2){say([dialogueText("rob.race.summit")],[{label:'Start',action:startRobRace},{label:dialogueText("rob.later"),keep:true,action:close}],false,null,close);return}if(area===robSummitHide.area&&robQuestStage===0){robApproachLatch=true;say([dialogueText("rob.psst")],[{label:'Say hey to Rob',said:dialogueText("rob.hey"),action:robOffer},{label:dialogueText("rob.later"),keep:true,action:close}],false,null,close)}else if(area===robSummitHide.area&&robQuestStage===1&&!robDeparted)robAccepted();else if(area==='ticketApproach'){if(robQuestStage===1)say([dialogueText("rob.parking.remind")]);else if(robQuestStage===2)robDeliveryChoice();else if(robQuestStage===3){if(robTailgateState===0)robTailgateOffer();else robRaceChallenge()}}}
 
-function deliCounter(){deliCounterLatch=true;say([typeof banterLine==='function'?banterLine('deli',dialogueText("talk.deli.line.1")):dialogueText("talk.deli.line.1")],[{label:dialogueText("talk.deli.reply.menu"),action:()=>openBrowse('deli')},...voucherOption('deli',deliCounter),sunOption('deli',deliCounter),{label:dialogueText("sunRedeem.back"),action:close}],false,null,close)}
+function deliCounter(){deliCounterLatch=true;say([typeof banterLine==='function'?banterLine('deli',dialogueText("talk.deli.line.1")):dialogueText("talk.deli.line.1")],[{label:dialogueText("talk.deli.reply.menu"),action:()=>openBrowse('deli')},sunOption('deli',deliCounter),{label:dialogueText("sunRedeem.back"),action:close}],false,null,close)}
 
 const aidUsesLabel=()=>firstAidCharges+' '+(firstAidCharges===1?'use':'uses');
 const firstAidStoreItem={id:FIRST_AID_ID,name:'First Aid Kit',get desc(){return 'Three uses per kit. Each use restores all hearts. You have '+aidUsesLabel()+' left.'},kind:'item',price:FIRST_AID_PRICE};
@@ -1985,7 +1985,7 @@ function applyPastyGangsterSauce(){
 const JAKES_VOUCHER='jakes-coffee-voucher',JAKES_FLASK='jakes-found-flask';
 const foundFlaskFull=()=>!!foundItems[JAKES_FLASK]&&!foundItems.jakesFlaskEmpty;
 function voucherCounter(){const type=nearest()?.type;return area==='cafe'&&type==='cafeStaff'?'cafe':area==='deliInterior'&&type==='deliStaff'?'deli':area==='bearclawInterior'&&type==='bearclawCounter'?'bearclaw':null}
-function voucherOption(counter,ret){return foundItems[JAKES_VOUCHER]?[{label:'Redeem free coffee',action:()=>redeemJakeCoffee(counter,ret)}]:[]}
+function voucherPurchaseOptions(it,attempt){const counter=voucherCounter();return it?.id==='deli_coffee'&&counter&&foundItems[JAKES_VOUCHER]?[{label:'Redeem voucher (free)',action:()=>attempt(counter)}]:[]}
 function redeemJakeCoffee(counter,ret=close){
  if(!foundItems[JAKES_VOUCHER]||voucherCounter()!==counter)return false;
  const old=food.deli_coffee,source=coffeeSourceSnapshot(),voucher=foundItems[JAKES_VOUCHER];
@@ -4161,7 +4161,7 @@ function confirmBrowse(){let it=browseList()[browseIndex];if(!it)return;if(brows
   say([it.name+' · '+currencyUnits(it.price+' coins')],[{label:'Drink now',action:()=>{if(!charged)charged=purchase(it,null)}},{label:'Cancel',action:ret}],false,null,ret);return
  }
  if(browseMode==='sell'&&oldRentalPieces().includes(it.id)){say(['No money. '+OLD_RENTAL_FINE+' coin fine.'],[{label:'Pay the fine',action:()=>commitSell(it)},{label:dialogueText("confirmBrowse.reply.2"),action:ret}],false,null,ret);return}  if(browseMode==='sell'&&wouldStrand(it.id)){say([STRAND_LINE],[],false,ret,ret);return}  if(browseMode==='sell'){let value=sellOffer(it);say([currencyUnits(dialogueText("confirmBrowse.line.1", it.name, value, (gearWorn(it.id) ? dialogueText("confirmBrowse.part.1") : ''), it.id==='pants'?' You need them to teach lessons.':(['board','bindings','boots','shop_skis','all_mountain_snowboard','splitboard','ski_boots','snowboard_bindings','snowboard_boots'].includes(it.id) ? dialogueText("confirmBrowse.part.2") : '')))],[{label:dialogueText("confirmBrowse.reply.1"),action:()=>{if(commitSell(it))openBrowse('sell',browseIndex)}},{label:dialogueText("confirmBrowse.reply.2"),action:ret}],false,null,ret);return}
- if(!buyAvailable(it)){say([replenishableMenu()?'Please order from this counter’s menu.':dialogueText("confirmBrowse.line.2")],[],false,ret,ret);return}let charged=false;let opts=[{label:currencyUnits(dialogueText("confirmBrowse.reply.3", it.price)),action:()=>{if(!charged)charged=purchase(it,null)}}];if(browseMode==='buy'&&sellList().length)opts.push({label:dialogueText("confirmBrowse.reply.4"),action:()=>{let list=sellList();say([dialogueText("confirmBrowse.line.3")],[...list.map(t=>({label:currencyUnits(dialogueText("confirmBrowse.reply.5", t.name, sellOffer(t))),action:()=>confirmGearTrade(it,t,ret)})),{label:dialogueText("confirmBrowse.reply.8"),action:ret}],false,null,ret)}});opts.push({label:dialogueText("confirmBrowse.reply.9"),action:ret});say([currencyUnits(dialogueText("confirmBrowse.line.5", it.name, coins))],opts,false,null,ret)}
+ if(!buyAvailable(it)){say([replenishableMenu()?'Please order from this counter’s menu.':dialogueText("confirmBrowse.line.2")],[],false,ret,ret);return}let charged=false;let opts=[{label:currencyUnits(dialogueText("confirmBrowse.reply.3", it.price)),action:()=>{if(!charged)charged=purchase(it,null)}},...voucherPurchaseOptions(it,counter=>{if(!charged)charged=redeemJakeCoffee(counter)})];if(browseMode==='buy'&&sellList().length)opts.push({label:dialogueText("confirmBrowse.reply.4"),action:()=>{let list=sellList();say([dialogueText("confirmBrowse.line.3")],[...list.map(t=>({label:currencyUnits(dialogueText("confirmBrowse.reply.5", t.name, sellOffer(t))),action:()=>confirmGearTrade(it,t,ret)})),{label:dialogueText("confirmBrowse.reply.8"),action:ret}],false,null,ret)}});opts.push({label:dialogueText("confirmBrowse.reply.9"),action:ret});say([currencyUnits(dialogueText("confirmBrowse.line.5", it.name, coins))],opts,false,null,ret)}
 const camTripLines={
  'cam.trip.meet':'Sweet, I’ll meet you at Ray’s Lift.',
  'cam.trip.ditched':'You left me! Glad you came back. Ready to go?',
@@ -4657,6 +4657,7 @@ function npcTopicRouter(e,view='root',returning=false){
  if(crewPassThrough||npcBusinessDepth||(typeof kenziePassThrough!=='undefined'&&kenziePassThrough))return false;
  const id=crewId(e);
  if(!id||id==='aubin'||!Object.hasOwn(CREW_NAMES,id))return false;
+ if(id==='kenzie'&&kenzieQuest.stage===0&&e.type!=='crew'&&e.type!=='kq-friend'&&typeof kenzieTalk==='function'){if(typeof kenziePending!=='undefined')kenziePending=null;kenzieTalk();return true}
  if(isCrewKid(id)&&!crewGates[id]())return false;
  if(typeof kenziePending!=='undefined')kenziePending=null;
  if(id==='ollie'&&!ollieMarkChecked())return true;
@@ -4676,7 +4677,7 @@ function npcTopicRouter(e,view='root',returning=false){
   const title={
    cam:camTripCompleted&&!camTrickTaught?'Learn a trick':'Splitboard run',
    brett:'Tame Dog challenge',rob:robQuestStage===0?'What’s the secret?':robQuestStage===1?'About the surprise':robQuestStage===2?'Parking lot meetup':'About our race',caleb:calebShift===0?'About your shift':calebShift===1?'Covering your shift':calebShift===2?'Report rentals sorted':calebRide?.phase==='completed'?'Helicopter trick':'Ride with Caleb',
-   kelsie:'About the snow',tom:tomQuest.stage===3&&!foundItems.tomIndyTaught?'Learn the trick':tomQuest.stage===0?'Today’s runs':tomQuest.stage===1?'About the iPod':tomQuest.stage===2?'One more run':'About our run',kasey:'About the rumors',kenzie:kenzieQuest.stage===0?'Plan Targhee trip':kenzieQuest.stage===1?(kenzieMissing().length?'Targhee progress':'Choose Targhee date'):'About the Targhee trip',ollie:'Talk about skiing',rj:'Talk about the rescue'
+   kelsie:'About the snow',tom:tomQuest.stage===3&&!foundItems.tomIndyTaught?'Learn the trick':tomQuest.stage===0?'Today’s runs':tomQuest.stage===1?'About the iPod':tomQuest.stage===2?'One more run':'About our run',kasey:'About the rumors',kenzie:kenzieQuest.stage===0?'Catch up':kenzieQuest.stage===1?(kenzieMissing().length?'Targhee progress':'Choose Targhee date'):'About the Targhee trip',ollie:'Talk about skiing',rj:'Talk about the rescue'
   }[id];
   if(id==='cam'){
    const active=camActiveTopics();
