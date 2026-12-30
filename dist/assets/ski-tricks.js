@@ -40,16 +40,28 @@ function poseFor(id,progress,view='front'){
 }
 // Color adaptations retain the approved chunky pose and the chosen major garment palettes.
 const PALETTES={blackpants:[70,71,78],snow_pants:[61,75,97],insulated_jacket:[49,92,104],'gift-hoodie':[58,57,63],'gift-hoodie-navy':[41,46,63],'gift-hoodie-olive':[63,74,52]};
-const tinted=new Map();
+const tinted=new Map(),garmentMasks=new Map();
+// Native park cels have approved replacement layers for the actual garment footprint.
+// Restrict tinting to that footprint; cyan skis, purple boots/gloves and reddish hair
+// must not change just because the player selected a different jacket or pants.
+function parkGarmentMask(pose,variant){
+ const key=pose+'|'+variant;if(garmentMasks.has(key))return garmentMasks.get(key);
+ const im=art('bare-'+pose+'-'+variant);if(!im)return null;
+ const c=document.createElement('canvas');c.width=112;c.height=120;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ g.drawImage(im,0,0);const mask=g.getImageData(0,0,112,120).data;garmentMasks.set(key,mask);return mask;
+}
 function fitted(source,rect,key,eq){
  if(!eq||typeof document==='undefined')return null;
  const top=['insulated_jacket','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive'].find(k=>eq[k]),bottom=['blackpants','snow_pants'].find(k=>eq[k]);
  if(!top&&!bottom)return null;
  const sig=key+'|'+top+'|'+bottom;if(tinted.has(sig))return tinted.get(sig);
- try{const c=document.createElement('canvas');c.width=rect[2];c.height=rect[3];const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(source,...rect,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height),p=d.data;
+ const park=key.startsWith('park|'),pose=park?key.slice(5):null;
+ try{const topMask=park&&top?parkGarmentMask(pose,'shirtless'):null,bottomMask=park&&bottom?parkGarmentMask(pose,'boxers'):null;
+  if(park&&(top&&!topMask||bottom&&!bottomMask))return null;
+ const c=document.createElement('canvas');c.width=rect[2];c.height=rect[3];const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(source,...rect,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height),p=d.data;
   for(let i=0;i<p.length;i+=4){if(p[i+3]<128)continue;const r=p[i],v=p[i+1],b=p[i+2],hi=Math.max(r,v,b),lo=Math.min(r,v,b);if(hi-lo<25||hi<65)continue;let color=null;
-   if(bottom&&r>v*1.6&&r>b*1.32&&v<b*1.35+12)color=PALETTES[bottom];
-   else if(top&&((r>v*1.2&&b>v*1.1)||(v>r*1.2&&b>r*1.2&&v>b*.8&&b>v*.65)))color=PALETTES[top];
+   if(bottom&&(!park||bottomMask[i+3]>127)&&r>v*1.6&&r>b*1.32&&v<b*1.35+12)color=PALETTES[bottom];
+   else if(top&&(!park||topMask[i+3]>127)&&((r>v*1.2&&b>v*1.1)||(v>r*1.2&&b>r*1.2&&v>b*.8&&b>v*.65)))color=PALETTES[top];
    if(color){const lum=.30*r+.59*v+.11*b,scale=Math.max(.45,Math.min(1.55,lum/100));for(let j=0;j<3;j++)p[i+j]=Math.min(255,Math.round(color[j]*scale))}
   }
   g.putImageData(d,0,0);if(tinted.size>80)tinted.clear();tinted.set(sig,c);return c;
