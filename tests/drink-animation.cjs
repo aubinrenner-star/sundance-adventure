@@ -22,7 +22,7 @@ assert.equal(r('food.beer'),2);assert.equal(r('drinkAnimation'),null);
 r("close();owlDrinkOffer('beer');select()");
 assert.equal(r('food.beer'),1);assert.equal(r('drinkAnimation.kind'),'beer');
 r("close();enter('ticketApproach',212,249);robQuestStage=3;robDeparted=true;robTailgateState=0;robTailgateDrink()");
-assert.equal(r('drinkAnimation.kind'),'whiskey');assert.equal(r('robTailgateState'),1);
+assert.equal(r('drinkAnimation.kind'),'margarita');assert.equal(r('robTailgateState'),1);
 assert.equal(r('robTailgateDrink()'),false);assert.equal(r('robTailgateState'),1);
 assert.match(r('robCoolerArt.url'),/rob-tailgate-cooler-v2.png$/);
 r("close();Object.keys(equipped).forEach(k=>equipped[k]=false);equipped['gift-hoodie-olive']=true;equipped.riding_gloves=true;equipped.ski_helmet=true;equipped.ski_goggles=true;equipped.pants=true");
@@ -39,7 +39,7 @@ drawCalls=[];r("Object.keys(equipped).forEach(k=>equipped[k]=false);SundanceSpri
 assert.ok(drawCalls.some(a=>a[0]?.url?.endsWith('/sleeve-up-bare.png')));
 assert.ok(drawCalls.some(a=>a[0]?.url?.endsWith('/hands-up-bare.png')));
 assert.ok(r("SundanceSprites.drinkComposite('whiskey',false,equipped)"));
-console.log('PASS 650ms profile sip with original gear and correct visible slot overlays, unconsumed reusable Bailey’s, beer save rollback, one whiskey toast, and approved red cooler');
+console.log('PASS 650ms profile sip with original gear and correct visible slot overlays, unconsumed reusable Bailey’s, beer save rollback, one margarita toast, and approved red cooler');
 
 // Each drink has its own hand-held prop, same correct gear layers and timed phase.
 // The source artwork is derived from the already approved menu icons.

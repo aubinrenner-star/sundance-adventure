@@ -384,7 +384,7 @@ let area='ticketApproach',rideMode='',villageReturn={area:'ticketApproach',x:234
 let sceneNow=null,sceneTrees=[];
 // A path painted across a tree used to leave half of it behind. Remove that tree (and its collision) instead.
 function clearCutTrees(rects,pad=2){if(!sceneNow)return;const hit=([x,y],[a,b,w,h])=>Math.min(x+15,a+w+pad)-Math.max(x+1,a-pad)>=3&&Math.min(y+15,b+h)-Math.max(y-5,b)>=3;const cut=sceneTrees.filter(t=>rects.some(r=>r[2]>4&&r[3]>4&&hit(t,r)));if(!cut.length)return;sceneTrees=sceneTrees.filter(t=>!cut.includes(t));const boxes=cut.map(([x,y])=>[x-3,y-9,22,25]);for(const [bx,by,bw,bh] of boxes){ctx.fillStyle='#edf5fc';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=PACKED_SNOW;for(const [a,b,w,h] of rects){const x0=Math.max(bx,a-pad),x1=Math.min(bx+bw,a+w+pad),y0=Math.max(by,b),y1=Math.min(by+bh,b+h);if(x1>x0&&y1>y0)ctx.fillRect(x0,y0,x1-x0,y1-y0)}}sceneTrees.filter(([x,y])=>boxes.some(([bx,by,bw,bh])=>x+18>bx&&x-3<bx+bw&&y+15>by&&y-9<by+bh)).sort((p,q)=>p[1]-q[1]).forEach(([x,y])=>paintTree(x,y));sceneNow.obstacles=sceneNow.obstacles.filter(o=>!cut.some(([x,y])=>o.x===x&&o.w<=16&&o.h<=14&&o.y>=y&&o.y<=y+4))}
-function scene(name,w,h,draw){const bg=document.createElement('canvas');bg.width=w;bg.height=h;const s={name,w,h,bg,entities:[],obstacles:[],signs:[]};scenes[name]=s;ctx.canvas.width=w;ctx.canvas.height=h;const outerScene=sceneNow,outerTrees=sceneTrees;sceneNow=s;sceneTrees=[];draw(s);sceneNow=outerScene;sceneTrees=outerTrees;bg.getContext('2d').drawImage(ctx.canvas,0,0);return s}
+function scene(name,w,h,draw){const bg=document.createElement('canvas');bg.width=w;bg.height=h;const s={name,w,h,bg,entities:[],obstacles:[],signs:[]};scenes[name]=s;ctx.canvas.width=w;ctx.canvas.height=h;const outerScene=sceneNow,outerTrees=sceneTrees;sceneNow=s;sceneTrees=[];draw(s);s.treeCoords=sceneTrees.slice();sceneNow=outerScene;sceneTrees=outerTrees;bg.getContext('2d').drawImage(ctx.canvas,0,0);return s}
 const block=(s,x,y,w,h)=>s.obstacles.push({x,y,w,h});
 const add=(s,x,y,type,name)=>s.entities.push(entity(x,y,type,name));
 function label(s,x,y,text,width=40,board=false){s.signs.push({x,y,width:Math.max(width,text.length*5.2),height:10,text,board})}
@@ -682,6 +682,7 @@ scene('handleTow',192,256,s=>{
  for(let y=48;y<211;y+=28){flag(70,y);flag(166,y)}
  grove(s,[[18,22],[18,76],[16,137],[19,215],[169,27],[171,88],[172,148],[170,211]]);
  add(s,26,194,'handleTowLifty','Handle Tow attendant');
+ add(s,54,192,'handleTowGrab','Grab a handle');s.entities.at(-1).reach=16;
  add(s,117,48,'handleTowRun','Practice');
  add(s,138,215,'ollie-kid','Ollie');
  // Top and village signs removed per the approved learner-hill revision.
@@ -1209,7 +1210,7 @@ function coffeeFriends(){return shareFriends().filter(id=>['rob','tom'].includes
 function shareFriendBottle(){return shareBottle()}
 function shareCoffee(){return shareSnack('deli_coffee')}
 function shareFlask(){if(sneakBlocked())return;pickFriend(flaskFriends(),'Pass the flask to who?',id=>{if(!purchased['gift-flask']||sold['gift-flask']||!flaskFriends().includes(id)){close();return}if(sneakBlocked())return;if(declinesBaileys({type:id})){say([dialogueText("baileys.share.refuse",friendName(id))]);return}audioFx('outfit-cloth');audioFx('sip');say(['You top up the flask and pass it to '+friendName(id)+'.','It comes back lighter.']);startFriendDrink(id,'flask')})}
-function mixCoffee(){if(sneakBlocked())return;const back=()=>{screen='item';cursor=0};say(['Add Baileys to your coffee?'],[{label:'Mix and drink',action:()=>{if(!food.deli_coffee||!foundItems.baileys){close();return}if(sneakBlocked())return;const old={coffee:food.deli_coffee,baileysUsed,baileysUntil,source:coffeeSourceSnapshot()};const clue=applyCoffeeFinding(takeCoffee());baileysUsed=true;baileysUntil=Number.MAX_SAFE_INTEGER;if(eatForHeart('sip')<0){food.deli_coffee=old.coffee;({baileysUsed,baileysUntil}=old);restoreCoffeeSource(old.source);say(['Could not save. Your coffee is safe.']);return}if(clue){kaseyUpdate('Bearclaw coffee investigated.');if(kaseyFound()===4)kaseyUpdate('Return to Kasey with your findings.')}audioFx('outfit-cloth');say(['Blake (thinking): This is a very grown-up coffee.',sneakLine()]);startDrinkAnimation('deli_coffee')}},{label:'Cancel',action:back}],false,null,back)}
+function mixCoffee(){if(sneakBlocked(true))return;const back=()=>{screen='item';cursor=0};say(['Add Baileys to your coffee?'],[{label:'Mix and drink',action:()=>{if(!food.deli_coffee||!foundItems.baileys){close();return}if(sneakBlocked(true))return;const old={coffee:food.deli_coffee,baileysUsed,baileysUntil,source:coffeeSourceSnapshot()};const clue=applyCoffeeFinding(takeCoffee());baileysUsed=true;baileysUntil=Number.MAX_SAFE_INTEGER;if(eatForHeart('sip')<0){food.deli_coffee=old.coffee;({baileysUsed,baileysUntil}=old);restoreCoffeeSource(old.source);say(['Could not save. Your coffee is safe.']);return}if(clue){kaseyUpdate('Bearclaw coffee investigated.');if(kaseyFound()===4)kaseyUpdate('Return to Kasey with your findings.')}audioFx('outfit-cloth');say(['Blake (thinking): This is a very grown-up coffee.']);startDrinkAnimation('deli_coffee')}},{label:'Cancel',action:back}],false,null,back)}
 function enterOwl(){if(area!=='landmarks')return false;if(!foundItems.owlIdShown){owlBouncerTalk();return false}if(crewIds().some(isCrewKid)){say(['Bouncer: Hello!','Bouncer: The kids can’t come in.',finaleReady()&&!foundItems.finaleComplete?'Blake: I just need a minute.':'Blake: I’ll send them back first.'],[{label:'Stop riding with the kids',action:()=>{if(crewSet(crewRoster().filter(id=>!isCrewKid(id)))){close();enterOwl()}}},...(finaleReady()&&!foundItems.finaleComplete?[{label:'Wait here, guys',action:()=>say(['Blake: Wait right here. I’m just getting Mom.'],[],false,()=>{close();walkIntoOwl()},close)}]:[]),{label:'Later',action:close}],false,null,close);return false}return walkIntoOwl()}
 function walkIntoOwl(){enter('owlInterior',128,178);owlCounterLatch=false;return true}
 function leaveOwl(){if(area!=='owlInterior')return false;const door=scenes.landmarks.entities.find(e=>e.type==='owl');enter('landmarks',door.x,door.y+13);player.facing='d';saveLocation();return true}
@@ -1518,10 +1519,10 @@ function drinkAnimationPhase(now=performance.now()){
  return {...a,up:t>=DRINK_PHASE_MS[0]&&t<DRINK_PHASE_MS[0]+DRINK_PHASE_MS[1]}
 }
 function drinkBaileys(){
- if(!foundItems.baileys||sneakBlocked())return;
+ if(!foundItems.baileys||sneakBlocked(true))return;
  say([dialogueText("baileys.drink.ask")],[{label:dialogueText("baileys.drink.yes"),action:()=>{
-  if(!foundItems.baileys){close();return}if(sneakBlocked())return;
-  const old={baileysUsed,baileysUntil};baileysUsed=true;baileysUntil=Number.MAX_SAFE_INTEGER;if(!saveProgress()){({baileysUsed,baileysUntil}=old);say(['Could not save your drink. Try again.']);return}audioFx('outfit-cloth');say([dialogueText("baileys.drink.done"),sneakLine()]);startDrinkAnimation("baileys");
+  if(!foundItems.baileys){close();return}if(sneakBlocked(true))return;
+  const old={baileysUsed,baileysUntil};baileysUsed=true;baileysUntil=Number.MAX_SAFE_INTEGER;if(!saveProgress()){({baileysUsed,baileysUntil}=old);say(['Could not save your drink. Try again.']);return}audioFx('outfit-cloth');say([dialogueText("baileys.drink.done")]);startDrinkAnimation("baileys");
  }},{label:dialogueText("baileys.drink.no"),action:()=>{screen='item';cursor=0}}],false,null,()=>{screen='item';cursor=0});
 }
 // Explicit adult allowlist: no students, children, or the teenage liftie.
@@ -1532,13 +1533,14 @@ function adultKey(e){return area+':'+e.type}
 // Liquor is sipped on the quiet: never with a kid watching.
 function kidWatching(){return nearKid()||!!activeLesson||walkingFriends().some(isCrewKid)||rjWorldEntities(ollieWorldEntities(camWorldEntities(entities))).some(e=>(e.child||['ollie-kid','student','warmKid','rj-mom','rj-farewell'].includes(e.type))&&Math.hypot(player.x-e.x,player.y-e.y)<=32)}
 function drinkBack(){screen='item';cursor=0}
-function sneakBlocked(){if(!kidWatching())return false;audioFx('game-wrong');say(['Blake (thinking): Not with a kid watching.'],[],false,drinkBack,drinkBack);return true}
-const sneakLine=()=>nearestAdult()?'Blake (thinking): Act natural… nobody saw that.':'Blake (thinking): Quick and quiet.';
+// Use actual visible trees retained after scene cutouts, not an invisible fixed trigger.
+const schoolSipSpot=()=>area==='schoolApproach'&&!entities.some(e=>(e.type==='kelly'||e.type==='npc'&&e.name==='Kelly')&&Math.hypot(player.x-e.x,player.y-e.y)<=32)&&villageScene.treeCoords.some(([x,y])=>x>=villageSplit&&Math.hypot(player.x+villageSplit-x-8,player.y-y-8)<=18);
+function sneakBlocked(schoolSip=false){const child=kidWatching(),school=schoolSip&&area==='schoolApproach'&&!schoolSipSpot();if(!child&&!school)return false;audioFx('game-wrong');say([child?'Blake (thinking): Not with a kid watching.':'Blake: I’d better find a tree away from Kelly.'],[],false,drinkBack,drinkBack);return true}
 function spikedSip(before,lines,kind='gift-flask'){baileysUsed=true;baileysUntil=Number.MAX_SAFE_INTEGER;if(!saveProgress()){({baileysUsed,baileysUntil}=before);return false}audioFx('outfit-cloth');say(lines);startDrinkAnimation(kind);return true}
-function sipFlask(){if(!purchased['gift-flask']||sold['gift-flask']||!foundItems.baileys)return false;if(sneakBlocked())return false;if(!spikedSip({baileysUsed,baileysUntil},['You sneak a quick sip from the flask.',sneakLine()])){say(['Could not save your drink. Try again.']);return false}return true}
+function sipFlask(){if(!purchased['gift-flask']||sold['gift-flask']||!foundItems.baileys)return false;if(sneakBlocked(true))return false;if(!spikedSip({baileysUsed,baileysUntil},['You sneak a quick sip from the flask.'])){say(['Could not save your drink. Try again.']);return false}return true}
 function fillThermos(){if(!ownsThermos()||!food.deli_coffee||foundItems.thermos)return false;const old=food.deli_coffee,source=coffeeSourceSnapshot();takeCoffee(1,true);if(!saveProgress()){food.deli_coffee=old;delete foundItems.thermos;restoreCoffeeSource(source);say(['Could not save. Your coffee is safe.']);return false}audioFx('sip');say(['You pour the coffee into your thermos. Still hot.'],[],false,drinkBack,drinkBack);return true}
-function spikeThermos(){if(!ownsThermos()||foundItems.thermos!=='coffee'||!foundItems.baileys)return false;if(sneakBlocked())return false;foundItems.thermos='baileys';if(!saveProgress()){foundItems.thermos='coffee';say(['Could not save. Try again.']);return false}audioFx('outfit-cloth');say(['You slip some Baileys into the thermos.',sneakLine()],[],false,drinkBack,drinkBack);return true}
-function drinkThermos(){const fill=foundItems.thermos;if(!ownsThermos()||!['coffee','baileys'].includes(fill))return false;const spiked=fill==='baileys';if(spiked&&sneakBlocked())return false;const old={baileysUsed,baileysUntil,source:coffeeSourceSnapshot()};const clue=applyCoffeeFinding(takeThermosCoffee());if(spiked){baileysUsed=true;baileysUntil=Number.MAX_SAFE_INTEGER}else baileysUntil=0;const restored=eatForHeart('sip');if(restored<0){foundItems.thermos=fill;({baileysUsed,baileysUntil}=old);restoreCoffeeSource(old.source);say(['Could not save. Your thermos is still full.']);return false}if(clue){kaseyUpdate('Bearclaw coffee investigated.');if(kaseyFound()===4)kaseyUpdate('Return to Kasey with your findings.')}say(spiked?['You take a long pull from the thermos.'+ateText(restored),sneakLine()]:['Hot coffee from your own thermos. That hit the spot.'+ateText(restored)]);if(spiked)audioFx('outfit-cloth');startDrinkAnimation('gift-thermos');return true}
+function spikeThermos(){if(!ownsThermos()||foundItems.thermos!=='coffee'||!foundItems.baileys)return false;if(sneakBlocked(true))return false;foundItems.thermos='baileys';if(!saveProgress()){foundItems.thermos='coffee';say(['Could not save. Try again.']);return false}audioFx('outfit-cloth');say(['You slip some Baileys into the thermos.'],[],false,drinkBack,drinkBack);return true}
+function drinkThermos(){const fill=foundItems.thermos;if(!ownsThermos()||!['coffee','baileys'].includes(fill))return false;const spiked=fill==='baileys';if(spiked&&sneakBlocked(true))return false;const old={baileysUsed,baileysUntil,source:coffeeSourceSnapshot()};const clue=applyCoffeeFinding(takeThermosCoffee());if(spiked){baileysUsed=true;baileysUntil=Number.MAX_SAFE_INTEGER}else baileysUntil=0;const restored=eatForHeart('sip');if(restored<0){foundItems.thermos=fill;({baileysUsed,baileysUntil}=old);restoreCoffeeSource(old.source);say(['Could not save. Your thermos is still full.']);return false}if(clue){kaseyUpdate('Bearclaw coffee investigated.');if(kaseyFound()===4)kaseyUpdate('Return to Kasey with your findings.')}say(spiked?['You take a long pull from the thermos.'+ateText(restored)]:['Hot coffee from your own thermos. That hit the spot.'+ateText(restored)]);if(spiked)audioFx('outfit-cloth');startDrinkAnimation('gift-thermos');return true}
 // Friends riding with Blake, plus Tom, Kasey or Kenzie standing right beside him.
 const shareFriends=()=>[...new Set([...walkingFriends(),...kenzieAvailable(camWorldEntities(entities)).filter(e=>['tom','kasey','kenzie'].includes(e.who||e.type)&&Math.hypot(player.x-e.x,player.y-e.y)<=32).map(e=>e.who||e.type)])];
 const snackFriends=item=>item==='deli_coffee'?shareFriends().filter(id=>FLASK_ADULTS.includes(id)):shareFriends();
@@ -1549,7 +1551,7 @@ function coffeeWithTom(source){
  if(!has())return false;
  let done=false;const pour=spiked=>{
   if(done||!has()||spiked&&!(foundItems.baileys||source==='thermos'&&foundItems.thermos==='baileys')){close();return}
-  if(spiked&&sneakBlocked())return;
+  if(spiked&&sneakBlocked(true))return;
   const k=area+':tom',old={coffee:food.deli_coffee,fill:foundItems.thermos,baileysUsed,baileysUntil,source:coffeeSourceSnapshot(),tom:npcDizzyUntil[k]};const clue=applyCoffeeFinding(source==='thermos'?takeThermosCoffee():takeCoffee());
   if(spiked){baileysUsed=true;baileysUntil=Number.MAX_SAFE_INTEGER;npcDizzyUntil[k]=Date.now()+BAILEYS_DURATION_MS}else baileysUntil=0;
   const restored=eatForHeart('sip');
@@ -1569,10 +1571,11 @@ function cardTarget(){const e=nearest();if(!e)return null;const who=e.type==='cr
 function cardRows(){const t=cardTarget();if(t)return t.who==='aubin'&&bookState!==2?[]:[t.who==='aubin'&&!foundItems.aubinCardsGift?'Give to Aubin':'Offer cards'];return shareFriends().length?['Offer cards']:[]}
 function giveCardsToAubin(){if(bookState!==2||!purchased['gift-playing-cards']||foundItems.aubinCardsGift||cardTarget()?.who!=='aubin')return false;giveAubinCards();return true}
 function offerCards(){if(!purchased['gift-playing-cards'])return false;const reply=who=>{if(!purchased['gift-playing-cards']||cardTarget()?.who!==who&&!shareFriends().includes(who)){drinkBack();return}say([CARD_LINES[who]||CARD_LINES.other],[],false,drinkBack,drinkBack)};const t=cardTarget();if(t){reply(t.who);return true}const ids=shareFriends();if(!ids.length)return false;pickFriend(ids,'Offer the cards to who?',reply);return true}
-function shareOptions(){const e=nearestAdult();return ['Drink',...(e?['Share with '+adultNames[e.type]]:[]),...(flaskFriends().length?['Share with a friend']:[])]}
+function shareOptions(){const e=nearestAdult();return ['Drink',...(e&&e.type!=='kelly'?['Share with '+adultNames[e.type]]:[]),...(flaskFriends().length?['Share with a friend']:[])]}
 const yurtMomShareException=e=>area==='yurt'&&e?.type==='yurtMom'&&e===nearestAdult();
 function shareBaileys(e=nearestAdult()){
  if(!e||!Object.hasOwn(adultNames,e.type)||e!==nearestAdult()||!foundItems.baileys)return false;
+ if(e.type==='kelly'){say(['Kelly: No thanks. We’re on the clock.'],[],false,drinkBack,drinkBack);return true}
  if(e.type!=='cafeStaff'&&!yurtMomShareException(e)&&sneakBlocked())return true;
  const name=adultNames[e.type],where=area;
  if(declinesBaileys(e)){delete npcDizzyUntil[adultKey(e)];saveProgress();say([dialogueText("baileys.share.refuse",name)]);return true}
@@ -2004,7 +2007,7 @@ function redeemJakeCoffee(counter,ret=close){
  ding('pickup');queueNotice('Coffee added to Bag','','deli_coffee');say(['One free coffee, coming right up!'],[],false,ret,ret);return true
 }
 function drinkFoundFlask(){
- if(!foundFlaskFull()||sneakBlocked())return false;
+ if(!foundFlaskFull()||sneakBlocked(true))return false;
  const old={empty:foundItems.jakesFlaskEmpty,baileysUsed,baileysUntil,window:owlDrinkWindowUntil};
  foundItems.jakesFlaskEmpty=true;baileysUsed=true;baileysUntil=Number.MAX_SAFE_INTEGER;owlDrinkWindowUntil=0;
  if(!saveProgress()){if(old.empty===undefined)delete foundItems.jakesFlaskEmpty;else foundItems.jakesFlaskEmpty=old.empty;baileysUsed=old.baileysUsed;baileysUntil=old.baileysUntil;owlDrinkWindowUntil=old.window;say(['Could not save. Your flask is still full.']);return false}
@@ -4618,7 +4621,7 @@ function talkInteraction(e,skipOutfit=false,skipK2=false){
  case 'aubinIdPickup':pickAubinId();break;case 'gift':enterGift();break;case 'giftStaff':giftCounterLatch=true;giftCounter();break;case 'giftShelf':openGiftBrowse(e.group);break;case 'giftExit':leaveGift();break;
  case 'shop':say([dialogueText("talk.shop.line.1"),dialogueText("talk.shop.line.2")]);break;
  case 'cafeStaff':cafeCounter();break;case 'aubin':aubinTalk();break;case 'rj-mom':say([dialogueText('rj.with.mom')],localReplayOptions(['rj-rescue']));break;case 'ollie-kid':ollieCheckIn();break;
- case 'handleTowGate':handleTowEnter();break;case 'handleTowLifty':say(['Liftie: Grab a handle. Hold on till the top.','That’s pretty much it.'],[{label:'Ride the tow',action:startHandleTow},...localReplayOptions(['ollie-simon']),{label:'Not now',action:close}]);break;case 'handleTowRun':say(['Practice down this gentle hill.'],[{label:'Ride down',action:startHandleTowRun},...localReplayOptions(['ollie-simon']),{label:'Not now',action:close}]);break;
+ case 'handleTowGate':handleTowEnter();break;case 'handleTowGrab':startHandleTow();break;case 'handleTowLifty':say(['Liftie: Grab a handle. Hold on till the top.','That’s pretty much it.'],[{label:'Ride the tow',action:startHandleTow},...localReplayOptions(['ollie-simon']),{label:'Not now',action:close}]);break;case 'handleTowRun':say(['Practice down this gentle hill.'],[{label:'Ride down',action:startHandleTowRun},...localReplayOptions(['ollie-simon']),{label:'Not now',action:close}]);break;
  case 'rentalStaff':shopTalk();break;case 'tuneBench':tuneBenchMenu();break;case 'bootDryer':bootDryerMenu();break;case 'caleb':calebTalk();break;
  case 'owl':enterOwl();break;case 'hailey':haileyTalk();break;case 'owlStaff':owlCounter();break;case 'owlExit':leaveOwl();break;
  case 'deli':enterDeli();break;case 'deliStaff':deliCounter();break;case 'deliExit':leaveDeli();break;

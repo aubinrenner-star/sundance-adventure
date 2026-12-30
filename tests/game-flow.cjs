@@ -419,7 +419,7 @@ run("updateStudentReturns(waitAt+60000)");assert.equal(run("availableStudents('s
 run("studentsUsed.ski=3;studentReturnAt.ski=waitAt+30000;enter('cafe',128,214);enter('schoolApproach',250,200)");
 assert.equal(run("availableStudents('ski')"),1,'leaving village cannot bypass the countdown');
 run("updateStudentReturns(waitAt+60000)");assert.equal(run("availableStudents('ski')"),4);
-run("enter('schoolApproach',250,200);foundItems.baileys=true;baileysUsed=false;baileysUntil=0;selected='baileys';screen='item';renderOverlay()");
+run("enter('schoolApproach',56,346);foundItems.baileys=true;baileysUsed=false;baileysUntil=0;selected='baileys';screen='item';renderOverlay()");
 assert.match(overlay.innerHTML,/Drink/);
 run("select();cursor=1;select()");
 assert.equal(run('baileysUsed'),false);
@@ -440,7 +440,7 @@ run("baileysUntil=0;activeLesson.vx=0;activeLesson.vy=20;rideTick(.1,t,1,0)");
 assert.ok(run("activeLesson.vx")>wobblyVx,'woozy steering responds slower during a lesson as well');
 console.log('PASS reduced steering response while riding; normal response restored.');
 
-run("activeLesson=null;pendingTravel=null;close();baileysUsed=true;baileysUntil=0;foundItems.baileys=true;enter('schoolApproach',250,200);screen='item';selected='baileys';cursor=0;select();cursor=0;select()");
+run("activeLesson=null;pendingTravel=null;close();baileysUsed=true;baileysUntil=0;foundItems.baileys=true;enter('schoolApproach',56,346);screen='item';selected='baileys';cursor=0;select();cursor=0;select()");
 assert.equal(run('woozy()'),true);
 assert.equal(run("inventory().some(it=>it.id==='baileys')"),true,'existing consumed saves regain access');
 run("close();baileysUntil=0;enter('schoolApproach',250,200);var cam=entities.find(e=>e.type==='cam');player.x=cam.x;player.y=cam.y+8;screen='item';selected='baileys';cursor=0;renderOverlay()");
