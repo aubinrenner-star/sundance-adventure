@@ -25,7 +25,7 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
  const labels=()=>JSON.parse(r('JSON.stringify(responses.map(x=>x.label))'));
  const snap=()=>r('JSON.stringify({coins,kenzieQuest,kaseyQuest,kelsieQuest,tomQuest,brettQuest,calebShift,calebRide,camTripState,camGearQuestStarted,camPackClaimed,robQuestStage,bookState,kidsCheck,foundItems:Object.fromEntries(Object.entries(foundItems).filter(([k])=>k!==\'banter\'))})');
  const choice=()=>{for(let i=0;i<50&&(r("screen==='dialog'")||r('dialogueMore()'));i++)r('revealUntil=0;select()');assert.equal(r('screen'),'choice',host);r('revealUntil=0;renderOverlay()')};
- function select(label){choice();assert.ok(labels().includes(label),host+' missing '+label+': '+labels());assert.ok(overlay.innerHTML.includes('>'+r('htmlEscape('+JSON.stringify(label)+')')+'</span>'),host+' missing rendered '+label);r('cursor='+labels().indexOf(label)+';revealUntil=0;select()')}
+ function select(label){choice();if(label==='Talk'&&!labels().includes(label)&&r("dialogue.topicHubView==='topics'"))return;assert.ok(labels().includes(label),host+' missing '+label+': '+labels());assert.ok(overlay.innerHTML.includes('>'+r('htmlEscape('+JSON.stringify(label)+')')+'</span>'),host+' missing rendered '+label);r('cursor='+labels().indexOf(label)+';revealUntil=0;select()')}
  function talk(a,type,id){r('close();enter('+JSON.stringify(a)+',150,137);close();talk({type:'+JSON.stringify(type)+',name:'+JSON.stringify(id)+',x:150,y:137},true,true)')}
  for(const [id,a,type,topic] of cases){
   r("close();kenzieQuest={...kenzieQuest,offered:false,stage:0,asked:[],heard:[],date:null};foundItems['aubin-polaroid']=true");
@@ -34,12 +34,12 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
    choice();assert.ok(labels().includes('Not right now.'));select('Not right now.');assert.equal(r('kenzieQuest.stage'),0);
    r('close();kenzieQuest.stage=1;kenzieQuest.offered=true')
   }
-  talk(a,type,id);choice();const prior=snap();select('Talk');choice();
-  const menus=labels();assert.ok(menus.includes(legacy&&id==='caleb'?'About your shift':topic),host+' '+id+': '+menus);
+  talk(a,type,id);choice();const prior=snap();assert.equal(r('dialogue.topicHubView'),'topics');assert.ok(!labels().includes('Talk'));
+  const menus=labels();assert.ok(menus.includes(topic),host+' '+id+': '+menus);
   assert.ok(!menus.includes('How’s it going?'));assert.ok(!menus.includes('Chat'));assert.ok(!menus.includes('Talk'));assert.ok(!menus.includes('What’s new?'));assert.ok(!menus.includes('Show Polaroid'));assert.equal(snap(),prior);
   if(id==='cam'){select('Splitboard run');choice();assert.equal(r('dialogue[0]'),r("dialogueText('camFire.invite')"));assert.ok(!r("dialogue.join(' ').includes('Hey, Cam')"));assert.ok(labels().includes('Maybe later.'));select('Maybe later.');assert.equal(snap(),prior);talk(a,type,id);choice();select('Talk');choice()}
   assert.match(r("dialogue.join(' ')"),new RegExp(id,'i'));assert.equal(snap(),prior);
-  r('back()');choice();assert.ok(labels().includes('Talk'));r('back()');assert.equal(r('screen'),'world')
+  r('back()');assert.equal(r('screen'),'world')
  }
  // Tom introduces Lost iPod within the first interaction, no topic menu needed.
  r("close();tomQuest=freshTom();kenzieQuest.stage=0;delete foundItems[ipodID]");

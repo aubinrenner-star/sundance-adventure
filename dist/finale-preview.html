@@ -3623,7 +3623,7 @@ function aubinTargheeOptions(){
  return [];
 }
 function aubinTalk(view='root',returning=false){
- const root=()=>aubinTalk('root',true),topics=()=>aubinTalk('topics',true),opts=[],ride=[];
+ const root=()=>ride.length?aubinTalk('root',true):close(),topics=()=>aubinTalk('topics',true),opts=[],ride=[];
  if(bookState!==2){
   const book={label:bookState===0?'Talk about your day':foundItems.book?'Return her book':'About your book',action:bookState===0?aubinOriginalTalk:bookOffer};
   opts.push(book,...(bookState===0&&foundItems.book?[{label:'Return her book',action:bookOffer}]:[]));
@@ -3638,7 +3638,8 @@ function aubinTalk(view='root',returning=false){
   else if(crewGates.aubin())ride.push({label:'Ride together',said:'Want to ride with me?',action:()=>crewJoin('aubin')});
  }
  opts.push(...aubinTargheeOptions());
- if(view==='topics'){say([aubinSmallTalk().replace(/^Aubin: Hey! /,'Aubin: ')],opts,false,null,root);dialogue.topicHubView='topics';return}
+ const direct=view==='root'&&!ride.length;
+ if(direct||view==='topics'){say(direct?aubinGreeting():[aubinSmallTalk().replace(/^Aubin: Hey! /,'Aubin: ')],opts,false,null,root);dialogue.topicHubView='topics';return}
  say(returning?['Aubin: What else, babe?']:aubinGreeting(),[...ride,{label:'Talk',action:topics}],false,null,close);dialogue.topicHubView='root'
 }
 function aubinOriginalTalk(){if(bookState===2){if(kidsCheck){aubinKidsReport();return}say([dialogueText("aubinTalk.line.2"),"Aubin: I’d love to hear how they’re doing when you get back."],[{label:dialogueText("aubinTalk.reply.1"),action:()=>{kidsCheck=1;if(!saveProgress()){kidsCheck=0;say(['Could not save your quest. Try again.']);return}queueNotice("New Quest: Check In with the Kids","Reward: "+SUNDANCE_ECONOMY.kidsReward+" coins","coin");close()}},{label:dialogueText("aubinTalk.reply.2"),action:close}]);return}
@@ -4322,7 +4323,7 @@ function npcTopicRouter(e,view='root',returning=false){
  }
  const opts=[],ride=[],add=(label,action)=>opts.push({label,action});
  const hubLines=[];
- const root=()=>npcTopicRouter(e,'root',true),hub=()=>npcTopicRouter(e,'topics',true);
+ const root=()=>ride.length?npcTopicRouter(e,'root',true):close(),hub=()=>npcTopicRouter(e,'topics',true);
  const business=()=>{close();npcBusinessDepth++;try{
   switch(id){
   case 'cam':return camMeetTalk();case 'brett':return brettTalk();case 'rob':return robTalk();case 'caleb':return calebTalk();case 'kelsie':return kelsieTalk(true);case 'tom':return tomTalk(true);case 'kasey':return kaseyTalk();case 'kenzie':return kenzieTalk();case 'ollie':return ollieCheckIn();case 'rj':return say([dialogueText('rj.with.mom')],localReplayOptions(['rj-rescue'],hub));
@@ -4341,6 +4342,9 @@ function npcTopicRouter(e,view='root',returning=false){
    if(active){hubLines.push(active.line);opts.push(...active.options)}
    else if(camTripCompleted){if(!camTrickTaught)add('Learn a trick',business)}
    else add('Splitboard run',camFireInvite); // The greeting already happened at the conversation hub.
+  }else if(id==='caleb'&&calebShift===0){
+   hubLines.push(...CALEB_LINES.hello.slice(1).map(line=>'Caleb: '+line));
+   add('Offer to cover',()=>calebPages(['Blake: '+CALEB_LINES.cover],[],calebOffer));
   }else if(!(id==='caleb'&&calebShift===3&&!calebRide)&&(id!=='tom'||tomQuest.stage!==3||!foundItems.tomIndyTaught))add(title,business);
   if(id==='caleb'&&calebShift===3&&!calebRide){const choice=()=>say([CALEB_LINES.thanks[1]],calebRunChoices(),false,null,close);ride.push({label:'Ride together',action:choice});add('About our ride',choice)}
   if(id==='caleb'&&calebRide&&calebRide.phase!=='completed'){ride.push({label:'Keep riding',action:close},{label:'Stop riding together',action:calebStopRide})}
@@ -4359,13 +4363,18 @@ function npcTopicRouter(e,view='root',returning=false){
   else ride.push({label:'Ride together',action:()=>crewJoin(id)});
   if(id==='kelsie'){add('Race Loose Boot',foundItems.looseBootWon?offerKelsieLooseBoot:offerKelsieOuting);if(area==='lockerYurt'&&foundItems.looseBootWon)add('Talk about the yurt',()=>say(['Kelsie: The yurt is a mess.','Kelsie: I swear stuff keeps going missing from my locker.','Blake: Crazy. No idea who would take it.'],[],false,hub,hub))}
  }
+ // A Talk-only root is not a decision. Keep the real ride/dismiss menu only when available.
+ const direct=view==='root'&&!ride.length;
+ if(direct)view='topics';
  if(view==='topics'){
   const snow=id==='kelsie'&&kelsieQuest.stage<4;
   const specific=!snow&&eligible&&typeof banterTopicOption==='function'?banterTopicOption(id,opts.length?hub:root):null;
   if(!opts.length&&specific){specific.action();dialogue.topicHubView='topics';return true}
   if(specific&&!opts.some(o=>o.label===specific.label))opts.push(specific);
   const lines=hubLines.length?hubLines:snow?[dialogueText(kelsieQuest.stage<2?'kelsie.catchup.snow':'kelsie.catchup.groom')]:id==='kelsie'?[typeof crewLine==='function'?crewLine(id,'up'):'Kelsie: Glad the snow shaped up.']:opts.length?[CREW_NAMES[id]+': What’s on your mind?']:typeof crewTalkLines==='function'?crewTalkLines(id,crewIds()):[CREW_NAMES[id]+': What’s up?'];
-  say(lines,opts,false,opts.length?null:root,root);
+  const first=id==='cam'&&hasBusiness&&camTripState==='none'&&!camTripCompleted?dialogueText('camFire.greeting'):id==='ollie'?'Ollie: Hi, Dad!':id==='rj'?'RJ: Hey, Dad!':CREW_NAMES[id]+': Hey, Blake!';
+  const opening=direct&&opts.length?[first,...(hubLines.length||snow?lines:[])]:lines;
+  say(opening,opts,false,opts.length?null:root,root);
  }
  else say([returning?CREW_NAMES[id]+': What else?':id==='ollie'?'Ollie: Hi, Dad!':id==='rj'?'RJ: Hey, Dad!':id==='tom'?'Tom: Hey, man. Good to see you.':CREW_NAMES[id]+': Hey, Blake!'],[...ride,{label:'Talk',action:hub}],false,null,close);
  dialogue.topicHubView=view;return true;

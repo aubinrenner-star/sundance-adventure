@@ -21,7 +21,7 @@ function deny(action){
  assert.match(run('dialogue[0]'),/could not save/i);
  assert.equal(cache.get('sundance-v10-progress'),before);
 }
-function choose(label){
+function choose(label){if(label==='Talk'&&run("dialogue.topicHubView==='topics'"))return;
  let i=run('responses.findIndex(x=>x.label==='+JSON.stringify(label)+')');
  if(i<0&&run("dialogue.topicHubView==='root'")){let t=run("responses.findIndex(x=>x.label==='Talk')");assert.ok(t>=0);run('cursor='+t+';select()');assert.equal(run('dialogue.topicHubView'),'topics');i=run('responses.findIndex(x=>x.label==='+JSON.stringify(label)+')')}
  assert.ok(i>=0,label+' should be present');run('cursor='+i+';select()')

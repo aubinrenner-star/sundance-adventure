@@ -29,7 +29,7 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
   const exact=r('htmlEscape('+JSON.stringify(label)+')');
   assert.ok(overlay.innerHTML.includes('>'+exact+'</span>'),host+' missing rendered '+label+': '+overlay.innerHTML.slice(0,400));verified++;
  }
- function select(label){visible(label);r('cursor='+labels().indexOf(label)+';revealUntil=0;select()')}
+ function select(label){if(label==='Talk'&&r("dialogue.topicHubView==='topics'"))return;visible(label);r('cursor='+labels().indexOf(label)+';revealUntil=0;select()')}
  function decline(opening,label,opts={}){
   r('close();'+opening);choice();const state=snapshot();select(label);
   assert.equal(snapshot(),state,host+' declining '+opening+' mutated state');if(opts.end)assert.equal(r('screen'),opts.end);

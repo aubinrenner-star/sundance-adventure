@@ -14,21 +14,21 @@ let p=boot(),r=p.run,failures=[];
 function check(name,fn){try{fn();console.log('PASS '+name)}catch(e){failures.push(name);console.error('FAIL '+name+': '+e.message)}}
 function fresh(code=''){cache.clear();page=process.env.QA_PAGE||'index.html';p=boot();r=p.run;r("gotReady=true;titleSplash=false;gameFontsReady=true;saveFlag('sundance-v10-ready');equipped.jacket=true;equipped.blackpants=true;k2Noticed=true;coins=37;kenzieQuest={offered:true,stage:1,asked:[],heard:[],date:null};saveGear();saveProgress();"+code)}
 function labels(){return JSON.parse(r('JSON.stringify(responses.map(q=>q.label))'))}
-function click(label){for(let j=0;j<40&&r('dialogueMore()');j++)r('select()');const i=labels().indexOf(label);assert.ok(i>=0,label+' missing: '+labels());r('cursor='+i+';select()')}
+function click(label){if(label==='Talk'&&r("dialogue.topicHubView==='topics'"))return;for(let j=0;j<40&&r('dialogueMore()');j++)r('select()');const i=labels().indexOf(label);assert.ok(i>=0,label+' missing: '+labels());r('cursor='+i+';select()')}
 function pages(){for(let i=0;i<30&&r("screen==='dialog'");i++)r('select()')}
 function open(id,area){r("enter("+JSON.stringify(area)+",150,184);close();talk({type:"+JSON.stringify(id)+",name:"+JSON.stringify(id)+"})")}
 function includes(...wanted){for(const label of wanted)assert.ok(labels().includes(label),label+' missing: '+labels())}
 check('Cam splitboard follows the greeting directly; no second hello or premature quest',()=>{
- fresh();open('cam','landmarks');assert.match(r('dialogue[0]'),/^Cam: Hey, Blake/);click('Talk');assert.match(r('dialogue[0]'),/What’s on your mind/);includes('Splitboard run','Ask about Targhee');
+ fresh();open('cam','landmarks');assert.match(r('dialogue[0]'),/^Cam: Hey, Blake/);assert.equal(r('dialogue.topicHubView'),'topics');includes('Splitboard run','Ask about Targhee');
  click('Splitboard run');assert.equal(r('dialogue[0]'),r("dialogueText('camFire.invite')"));assert.ok(!r("dialogue.join(' ').includes('Hey, Cam')"));
  includes('Yeah, I’m down.','Maybe later.');assert.equal(r('camGearQuestStarted'),false);click('Maybe later.');assert.equal(r('camTripState'),'none');assert.equal(r('camGearQuestStarted'),false);pages();
- open('cam','landmarks');click('Talk');assert.doesNotMatch(r('dialogue.join(" ")'),/Hey, Cam|Hi, Cam|Hey, Blake/);
+ open('cam','landmarks');assert.ok(labels().includes('Splitboard run'));click('Splitboard run');assert.doesNotMatch(r('dialogue.join(" ")'),/Hey, Cam|Hi, Cam|Hey, Blake/);
 });
 check('Cam active summit topic offers hike + cancel alongside Targhee, no quest mutation on greeting',()=>{
- fresh("camTripState='summit';");open('cam','raySummit');includes('Talk');click('Talk');includes('Let’s splitboard.','Cancel the trip','Ask about Targhee');assert.equal(r('camTripState'),'summit');click('Ask about Targhee');pages();assert.equal(r('camTripState'),'summit');
+ fresh("camTripState='summit';");open('cam','raySummit');assert.equal(r('dialogue.topicHubView'),'topics');includes('Let’s splitboard.','Cancel the trip','Ask about Targhee');assert.equal(r('camTripState'),'summit');click('Ask about Targhee');pages();assert.equal(r('camTripState'),'summit');
 });
 check('Caleb initial shift offer is accessible without unrelated nested topic',()=>{
- fresh();open('caleb','jakesUpper');includes('Talk');click('Talk');includes('Offer to cover','Ask about Targhee');assert.equal(r('calebShift'),0);click('Offer to cover');assert.equal(r('dialogue[0]'),'Want to take a run?');let lines=[];for(let j=0;j<30&&r("screen==='dialog'");j++){lines.push(r('dialogue[0]'));r('select()')}assert.ok(lines.includes('Blake: I can cover for you.'));assert.ok(lines.includes('Caleb: Really?'));includes('Deal.');r('back()');assert.equal(r('calebShift'),0);
+ fresh();open('caleb','jakesUpper');assert.equal(r('dialogue.topicHubView'),'topics');assert.match(r('dialogue.join(" ")'),/sort the rentals/);includes('Offer to cover','Ask about Targhee');assert.equal(r('calebShift'),0);click('Offer to cover');assert.equal(r('dialogue[0]'),'Blake: I can cover for you.');let lines=[];for(let j=0;j<30&&r("screen==='dialog'");j++){lines.push(r('dialogue[0]'));r('select()')}assert.ok(lines.includes('Blake: I can cover for you.'));assert.ok(lines.includes('Caleb: Really?'));includes('Deal.');r('back()');assert.equal(r('calebShift'),0);
 });
 check('Cam scripted hike confirmation is truthful and cancel preserves companions',()=>{
  fresh("camTripState='summit';camTripCompleted=false;calebShift=3;calebRide={trail:'jamies',phase:'completed',finish:null};foundItems.calebHelicopterTaught=true;foundItems.crewIds=['caleb'];enter('raySummit',212,152);close();startMandanHike('tour')");

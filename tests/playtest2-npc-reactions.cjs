@@ -54,7 +54,7 @@ for(const host of hosts){
  assert.equal(history.filter(greeting).length,1,host+' Cam duplicate greeting: '+history.join(' | '));
  assert.equal(history.filter(s=>/Are you good, bro/.test(s)).length,1);
  assert.ok(history.findIndex(s=>/snow, remember/i.test(s))<history.findIndex(s=>/Are you good, bro/i.test(s)),host+' clothing before woozy');
- r("responses.find(q=>q.label==='Talk').action()");assert.ok(r("responses.some(q=>q.label==='Splitboard run')"));
+ r("responses.find(q=>q.label==='Talk')?.action()");assert.ok(r("responses.some(q=>q.label==='Splitboard run')"));
  // Kelly checks outer clothing first; still preserves the teaching flow and initial greeting.
  setup(r,true);r("enter('schoolApproach',84,120);close();equipped.jacket=false;equipped.pants=false;equipped.blackpants=true;outfitWarnings=[];lessonDone=false;talk(entities.find(e=>e.type==='kelly'))");
  history=[];for(let i=0;i<15;i++){history.push(...parsed(r,'dialogue'));if(r("screen==='choice'"))break;r('select()')}
@@ -63,7 +63,7 @@ for(const host of hosts){
  assert.ok(history.findIndex(s=>/forgot your jacket/i.test(s))<history.findIndex(s=>/Are you good, bro/i.test(s)));
  assert.ok(r("responses.some(q=>q.label==='Ask about lessons')"));
  // Dialogue topic return: actual Cam hub Talk then next/back must not create a second greeting or reaction.
- setup(r,true);r("enter('schoolApproach',84,120);close();talk(entities.find(e=>e.type==='cam'));responses.find(x=>x.label==='Talk').action()");
+ setup(r,true);r("enter('schoolApproach',84,120);close();talk(entities.find(e=>e.type==='cam'));responses.find(x=>x.label==='Talk')?.action();responses.find(x=>x.label==='Splitboard run').action()");
  let opened=parsed(r,'dialogue');
  assert.ok(!opened.some(greeting),host+' returned Talk duplicate '+opened.join(' | '));assert.ok(!opened.some(s=>/Are you good, bro/.test(s)));
  r('select()');assert.ok(!parsed(r,'dialogue').some(greeting),host+' return hub greeting');

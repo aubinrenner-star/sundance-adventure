@@ -22,7 +22,7 @@ for(const path of ['index.html','new-game.html','sprite-repair-v14.html']){
  const getLines=()=>JSON.parse(r('JSON.stringify(dialogue)'));
  const reset=()=>r("close();outfitWarnings=[];for(const k of Object.keys(equipped))equipped[k]=false;rental=null");
  const aubin=()=>r("talk(entities.find(e=>e.type==='aubin'))");
- const check=(pattern)=>{assert.equal(getLines()[0],'Aubin: Hey, babe!');assert.match(getLines().slice(1).join(' '),pattern);const n=getLines().length;r("responses.find(q=>q.label==='Talk').action()");assert.ok(r("!responses.some(x=>x.label==='How’s it going?')&&responses.some(x=>x.label==='About your ID')"),'never force outfit change or remove dialogue options');assert.equal(r('screen'),'choice');return n};
+ const check=(pattern)=>{assert.equal(getLines()[0],'Aubin: Hey, babe!');assert.match(getLines().slice(1).join(' '),pattern);const n=getLines().length;r("responses.find(q=>q.label==='Talk')?.action()");assert.ok(r("!responses.some(x=>x.label==='How’s it going?')&&responses.some(x=>x.label==='About your ID')"),'never force outfit change or remove dialogue options');assert.equal(r('screen'),'choice');return n};
  const dress=()=>r("equipped.jacket=equipped.blackpants=equipped.boots=equipped.gloves=equipped.helmet=equipped.goggles=true");
  reset();aubin();assert.equal(check(/Where your clothes at\?!/),2);
  reset();dress();r("equipped.jacket=false");aubin();check(/Where’s your shirt\?! It’s freezing!/);
@@ -37,7 +37,7 @@ for(const path of ['index.html','new-game.html','sprite-repair-v14.html']){
  // Hats/sunglasses are distinct, not a substitute for protective riding gear; socks are not boots.
  reset();dress();r("equipped.boots=equipped.helmet=equipped.goggles=false;for(const id of ['gift-beanie','gift-sunglasses','gift-socks']){purchased[id]=equipped[id]=true}");aubin();assert.deepEqual(getLines(),['Aubin: Hey, babe!']);
  // Warnings reflect actual current equipment and do not hide early book topics.
- reset();dress();r("bookState=1;equipped.gloves=false");aubin();assert.doesNotMatch(getLines().join(' '),/gloves/);r("for(let i=0;i<12&&screen==='dialog';i++)select();if(screen==='moon'){aubinMoonEnd();back()}");assert.ok(r("responses.some(q=>q.label==='Talk')"));r("responses.find(q=>q.label==='Talk').action()");assert.ok(r("responses.some(x=>x.label==='About your book')"));r("bookState=2");
+ reset();dress();r("bookState=1;equipped.gloves=false");aubin();assert.doesNotMatch(getLines().join(' '),/gloves/);r("for(let i=0;i<12&&screen==='dialog';i++)select();if(screen==='moon'){aubinMoonEnd();back()}");assert.ok(r("dialogue.topicHubView==='topics'||responses.some(q=>q.label==='Talk')"));r("responses.find(q=>q.label==='Talk')?.action()");assert.ok(r("responses.some(x=>x.label==='About your book')"));r("bookState=2");
  reset();r("enter('schoolApproach',24,192);reportDone=true;lessonKnown=true;lessonCleared=true;pantsLearned=true;pantsOwned=true;equipped.pants=true;equipped.board=true;equipped.bindings=true;equipped.boots=true;teach()");assert.match(getLines().join(' '),/need to be in uniform/);assert.equal(r("lessonEligibility('snowboard')"),false);assert.match(getLines().join(' '),/need to be in uniform/);
  for(const top of ['gift-hoodie','gift-tee-teal','jacket']){
   r("close();equipped['gift-hoodie']=false;equipped['gift-tee-teal']=false;equipped.jacket=false;purchased["+JSON.stringify(top)+"]=true;equipped["+JSON.stringify(top)+"]=true;teach()");

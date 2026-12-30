@@ -157,7 +157,7 @@ console.log('PASS cocoa quest, no duplicate payouts, contextual item use, both k
 run('close()');walkTo('exit');travel('left','ticketApproach');
 let bookCar=run("entities.find(e=>e.id==='car1')");for(let [x,y,f] of [[259,131,'d'],[259,164,'u'],[235,150,'r'],[282,150,'l']]){run("player.x="+x+";player.y="+y+";player.facing='"+f+"'");assert.equal(run('nearest()?.id'),'car1');run('select();close()')}
 run("inspectCar(entities.find(e=>e.id==='car1'));select()");assert.equal(run('foundItems.book'),true);let beforeBook=run('coins');
-travel('up','schoolApproach');walkTo('cafe');walkTo('aubin');run("responses.find(q=>q.label==='Talk').action();responses.find(q=>q.label==='Talk about your day').action();select();select()");assert.equal(run('responses[0].label'),'Already on top of it.');
+travel('up','schoolApproach');walkTo('cafe');walkTo('aubin');run("responses.find(q=>q.label==='Talk')?.action();responses.find(q=>q.label==='Talk about your day').action();select();select()");assert.equal(run('responses[0].label'),'Already on top of it.');
 const handInPages=['Thanks! Let me buy you a beer.','Oh no, I forgot my ID.','Here. Grab a beer if you want. I’ll pay.'];
 run('select();if(screen==="bag")select()');assert.equal(run('screen'),'item');for(const page of handInPages){run('select()');assert.equal(run('dialogue[0]'),page)}run('select()');assert.equal(run('screen'),'world');
 assert.equal(run('bookState'),2);assert.equal(run('coins'),beforeBook+10);assert.equal(run('foundItems.book'),false);assert.equal(run('food.beer'),undefined);
@@ -165,12 +165,12 @@ walkTo('aubin');
 // First greet, then explicitly tell Aubin about the unfinished ID before the gag.
 for(let i=0;i<30&&run("screen==='dialog'");i++)run('revealUntil=0;select()');
 assert.equal(run('screen'),'choice');assert.equal(run('coins'),beforeBook+10);
-run("responses.find(q=>q.label==='Talk').action();responses.find(q=>q.label==='About your ID').action()");assert.notEqual(run('screen'),'moon');
+run("responses.find(q=>q.label==='Talk')?.action();responses.find(q=>q.label==='About your ID').action()");assert.notEqual(run('screen'),'moon');
 run("responses.find(q=>q.label==='Not yet').action()");assert.match(run('dialogue[0]'),/Blake: Not yet/);
 for(let i=0;i<30&&run("screen==='dialog'");i++)run('revealUntil=0;select()');
 assert.equal(run('screen'),'moon');run('aubinMoonEnd()');assert.equal(run('responses[0].label'),'What was that?');run('back()');
-walkTo('aubin');assert.ok(run("responses.some(q=>q.label==='Talk')"));
-run("responses.find(q=>q.label==='Talk').action();close()");assert.equal(run('coins'),beforeBook+10);
+walkTo('aubin');assert.ok(run("dialogue.topicHubView==='topics'||responses.some(q=>q.label==='Talk')"));
+run("responses.find(q=>q.label==='Talk')?.action();close()");assert.equal(run('coins'),beforeBook+10);
 // Late 1984 route: accept, return empty-handed, then hand in after finding the book.
 const lateCache=new Map(),lateContext=vm.createContext({document,localStorage:{getItem:k=>lateCache.get(k),setItem:(k,v)=>lateCache.set(k,v)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
 vm.runInContext(source,lateContext);const late=s=>vm.runInContext(s,lateContext);

@@ -25,14 +25,14 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html']){
  cache.clear();let {run:r}=boot(host);let checked=0;
  for(const [id,area,type] of cases){
   if(['ollie','rj'].includes(id))continue; // these two have unique early quests; their ordinary post-quest hub is below.
-  base(r);talk(r,area,type,id);if(id==='tom'){for(let i=0;i<10&&r("screen==='dialog'");i++)r('select()');assert.ok(labels(r).includes('Yeah, sure.'));assert.ok(labels(r).includes('Ask about Targhee'));click(r,'No, thanks.');assert.equal(r('tomQuest.stage'),0);checked++;continue}assert.equal(r('dialogue.topicHubView'),'root',host+' '+id);
-  assert.deepEqual(labels(r),['Talk'],host+' premature Ride together '+id);
-  assert.equal(r('coins'),37);assert.equal(r('kenzieQuest.asked.length'),0);click(r,'Talk');assert.equal(r('dialogue.topicHubView'),'topics');
+  base(r);talk(r,area,type,id);if(id==='tom'){for(let i=0;i<10&&r("screen==='dialog'");i++)r('select()');assert.ok(labels(r).includes('Yeah, sure.'));assert.ok(labels(r).includes('Ask about Targhee'));click(r,'No, thanks.');assert.equal(r('tomQuest.stage'),0);checked++;continue}assert.equal(r('dialogue.topicHubView'),'topics',host+' '+id);
+  assert.ok(!labels(r).includes('Talk')&&!labels(r).includes('Ride together'),host+' redundant pre-quest root '+id);
+  assert.equal(r('coins'),37);assert.equal(r('kenzieQuest.asked.length'),0);
   assert.ok(!labels(r).includes('How’s it going?'),id);
   if(id!=='kenzie'){assert.ok(labels(r).includes('Ask about Targhee'),id);assert.equal(r('kenziePending'),null)}
   else assert.ok(labels(r).includes('Targhee progress'));
   if(id==='aubin')assert.ok(labels(r).includes('Talk about your day'));
-  const prior=r('JSON.stringify(foundItems)');r('back()');assert.equal(r('dialogue.topicHubView'),'root');assert.deepEqual(labels(r),['Talk']);r('back()');assert.equal(r('screen'),'world');assert.equal(r('JSON.stringify(foundItems)'),prior);
+  const prior=r('JSON.stringify(foundItems)');r('back()');assert.equal(r('screen'),'world');assert.equal(r('JSON.stringify(foundItems)'),prior);
   checked++;
  }
  for(const [id,area,type] of cases){
@@ -55,7 +55,7 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html']){
  talk(r,'jakesUpper','caleb','caleb');click(r,'Talk');assert.ok(labels(r).includes('Ask about Targhee'));assert.ok(labels(r).includes('About our ride'));click(r,'About our ride');click(r,'Maybe later.');assert.equal(r('calebRide'),null);
  r('saveProgress()');r=boot(host==='new-game.html'?'index.html':host).run;talk(r,'jakesUpper','caleb','caleb');click(r,'Ride together');click(r,'Jamie’s');assert.equal(r('calebRide.trail'),'jamies');assert.equal(r('calebRide.phase'),'following');
  // Old Tom completion with untaught trick cannot ride yet but has immediate Targhee and the explicit owed lesson.
- base(r);r("tomQuest.stage=3;delete foundItems.tomIndyTaught");talk(r,'raySummit','tom','tom');assert.deepEqual(labels(r),['Talk']);click(r,'Talk');assert.ok(labels(r).includes('Learn the trick'));assert.ok(labels(r).includes('Ask about Targhee'));assert.ok(!r('foundItems.tomIndyTaught'));
+ base(r);r("tomQuest.stage=3;delete foundItems.tomIndyTaught");talk(r,'raySummit','tom','tom');assert.ok(!labels(r).includes('Talk'));assert.ok(labels(r).includes('Learn the trick'));assert.ok(labels(r).includes('Ask about Targhee'));assert.ok(!r('foundItems.tomIndyTaught'));
  // Aubin's first root invite opens the Creekside bunny proposal, can decline, then an ordinary invite and an optional explicit return under Talk.
  base(r);r("bookState=2;kidsCheck=2;rjState=2;rjDeparted=true;ollieChecked=true;foundItems.aubinIdReturned=true");talk(r,'cafe','aubin','aubin');click(r,'Ride together');assert.match(r("dialogue.join(' ')"),/Can you teach me a bunny hop/);click(r,'Maybe later.');assert.equal(r('babyProgress().accepted'),false);
  talk(r,'cafe','aubin','aubin');click(r,'Ride together');r('select()');assert.ok(r("crewRoster().includes('aubin')"));r('close()');talk(r,'cafe','aubin','aubin');click(r,'Talk');assert.ok(labels(r).includes('Teach Aubin a bunny hop'));

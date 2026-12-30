@@ -29,7 +29,7 @@ for(const host of hosts){
  assert.equal(state(),snapshot,'private signature must not change Bag, visible stats, money, quests or quest state');
  assert.deepEqual(Object.keys(JSON.parse(cache.get('sundance-v10-progress'))).sort(),keys,'no top-level save schema changes');
  assert.equal(JSON.parse(cache.get('sundance-v10-progress')).foundItems.aubinMissingGearReminder,undefined);
- assert.deepEqual(greet(),['Aubin: Hey, babe!']);r("responses.find(q=>q.label==='Talk').action()");assert.ok(r("responses.some(q=>q.label==='Talk about your day')"));
+ assert.deepEqual(greet(),['Aubin: Hey, babe!']);r("responses.find(q=>q.label==='Talk')?.action()");assert.ok(r("responses.some(q=>q.label==='Talk about your day')"));
  // A normal leave/re-entry must not magically reset the advisory.
  r("close();exitBuilding();enter('cafe',104,137);close()");assert.deepEqual(greet(),['Aubin: Hey, babe!']);
  // Save/reload: same game, same equipment and advisory metadata.
@@ -57,7 +57,7 @@ for(const host of hosts){
  // Independent repeated unfinished-book interactions still moon, but do not repeat warning.
  r("close();if(rental)rentalReturn();enter('cafe',104,137);bookState=1;foundItems.book=false;saveProgress()");
  const moonCount=typeof r('aubinMoonTimes')==='number'?r('aubinMoonTimes'):0;
- for(let n=0;n<2;n++){const lines=greet();if(n===1)assert.deepEqual(lines,['Aubin: Hey, babe!']);if(host==='finale-preview.html'){r("responses.find(q=>q.label==='Talk').action();responses.find(q=>q.label==='About your book').action()")}for(let j=0;j<12&&r('screen')==='dialog';j++)r('select()');assert.equal(r('screen'),'moon',host+' unfinished quest still triggers moon');r('aubinMoonEnd();close()')}
+ for(let n=0;n<2;n++){const lines=greet();if(n===1)assert.deepEqual(lines,['Aubin: Hey, babe!']);r("responses.find(q=>q.label==='Talk')?.action();responses.find(q=>q.label==='About your book').action()");for(let j=0;j<12&&r('screen')==='dialog';j++)r('select()');assert.equal(r('screen'),'moon',host+' unfinished quest still triggers moon');r('aubinMoonEnd();close()')}
  assert.equal(r('aubinMoonTimes'),moonCount+2);assert.equal(r('bookState'),1);
  console.log('PASS '+host+' major clothing advisory once; accessories never mentioned, actual Bag equip/unequip and rollback, full gear then remove without greeting, equivalent gear swap, rental/sale, leave and reload, no visible metadata, second Yurt Mom only, repeat unfinished quest mooning.');
 }

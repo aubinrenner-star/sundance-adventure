@@ -32,7 +32,7 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html']){
   const items={aubinIdReturned:true,...(evidence!=='talked'?{ollieAtMom:true}:{})};
   reset({book:2,kids,rj:2,rjDeparted:departed,ollieChecked:evidence!=='visible',items});
   assert.equal(r('babyEligible()'),false);
-  r('aubinTalk();responses.find(q=>q.label==="Talk").action();responses.find(q=>q.label==="Check in on the kids").action()');
+  r('aubinTalk();responses.find(q=>q.label==="Talk")?.action();responses.find(q=>q.label==="Check in on the kids").action()');
   assert.equal(r('kidsCheck'),2);
   assert.equal(r('ollieChecked'),true);
   assert.equal(r('coins'),12);
@@ -48,13 +48,13 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html']){
  // Visible Ollie when RJ is missing or found-but-unrescued must never be treated as missing.
  for(const rj of [0,1])for(const kids of [0,1]){
   reset({book:2,kids,rj,rjDeparted:false,ollieChecked:false,items:{aubinIdReturned:true,ollieAtMom:true}});
-  r('aubinTalk();responses.find(q=>q.label==="Talk").action();responses.find(q=>q.label==="Check in on the kids").action()');
+  r('aubinTalk();responses.find(q=>q.label==="Talk")?.action();responses.find(q=>q.label==="Check in on the kids").action()');
   assert.doesNotMatch(r("dialogue.join(' ')"),/go (?:say hi to|check on) Ollie|Any sign of Ollie|whether Ollie/i);
   assert.equal(r('babyEligible()'),false);assert.equal(r('coins'),10);
  }
  // Early IDs and optional card ownership never unlock invitation or force Gin.
  reset({book:0,kids:2,rj:2,rjDeparted:true,ollieChecked:true,items:{book:true,'aubin-id':true,aubinCardsGift:true}});
- r('aubinTalk()');r("responses.find(q=>q.label==='Talk').action()");assert.ok(r("responses.some(q=>q.label==='Return her book')"));assert.ok(!r("responses.some(q=>q.label==='Return her ID'||q.label==='Play Gin Rummy')"));
+ r('aubinTalk()');r("responses.find(q=>q.label==='Talk')?.action()");assert.ok(r("responses.some(q=>q.label==='Return her book')"));assert.ok(!r("responses.some(q=>q.label==='Return her ID'||q.label==='Play Gin Rummy')"));
  // Retain the exact location of the optional lesson. Decline and genuine accepted outing.
  reset({book:2,kids:2,rj:2,rjDeparted:true,ollieChecked:true,items:{aubinIdReturned:true}});
  r("aubinTalk();responses.find(q=>q.label==='Ride together').action()");
@@ -62,7 +62,7 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html']){
  r("responses.find(q=>q.label==='Maybe later.').action();close()");assert.equal(r('babyProgress().accepted'),false);
  r("aubinTalk();responses.find(q=>q.label==='Ride together').action();close();enter('raySummit',212,152);close()");
  assert.equal(r('babyAubinOffer()'),false);assert.equal(r("babyAccept('join')"),false);
- r("enter('cafe',104,137);close();aubinTalk();responses.find(q=>q.label==='Talk').action();responses.find(q=>q.label==='Teach Aubin a bunny hop').action();responses.find(q=>q.label==='Let’s go to the Baby Park.').action();responses.find(q=>q.label==='Let’s go').action();close()");
+ r("enter('cafe',104,137);close();aubinTalk();responses.find(q=>q.label==='Talk')?.action();responses.find(q=>q.label==='Teach Aubin a bunny hop').action();responses.find(q=>q.label==='Let’s go to the Baby Park.').action();responses.find(q=>q.label==='Let’s go').action();close()");
  assert.equal(r('area'),'cafe');assert.equal(r('babySession'),null);assert.equal(r('babyProgress().accepted'),true);
  assert.equal(r("crewRoster().filter(x=>x==='aubin').length"),1);
  assert.equal(r("questMeta('Teach Aubin a Bunny Hop').icon"),'q-bunny');
@@ -73,7 +73,7 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html']){
  assert.equal(r('babyEligible()'),true);assert.equal(r('kidsCheck'),2);
  r("enter('cafe',104,137);close();aubinTalk()");assert.equal(r("responses.filter(q=>q.label==='Do a run with Aubin').length"),0);
  r("enter('handleTow',96,216);close()");
- assert.ok(!r("entities.some(e=>e.type==='handleTowLift'||String(e.name).toLowerCase()==='grab a handle')"));
+ assert.ok(!r("entities.some(e=>e.type==='handleTowLift')"));assert.ok(r("entities.some(e=>e.type==='handleTowGrab'&&String(e.name).toLowerCase()==='grab a handle')"));
  assert.equal(r('valid(45,212)'),true);
  console.log('PASS',host,gates,'gate combinations,',orders,'completed order combinations and no repeat reward; visible child branch, early item gate, decline/ordinary recruit/retry, Creekside acceptance, saved outing and icon, obsolete sign footprint.');
 }
