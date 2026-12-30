@@ -34,7 +34,7 @@ for(const id of ['jacket','blackpants','gloves','board','boots','bindings']){
 tap('Escape');assert.equal(run('area'),'ticketApproach');assert.equal(run('screen'),'world');assert.equal(run('coins'),0);assert.equal(run('validPass()'),false);
 
 walkTo('car1');decision('Search');
-decision('Add to Bag');closeDialogue();assert.equal(run("foundItems.book"),true);const wallet=run('coins');walkTo('car1');decision('Search');console.log('repeat van',run('screen'),run('dialogue'),run('responses.map(x=>x.label)'));closeDialogue();assert.equal(run('coins'),wallet);assert.equal(run("inventory().filter(x=>x.id==='book').length"),1);
+closeDialogue();assert.equal(run("foundItems.book"),true);const wallet=run('coins');walkTo('car1');decision('Search');console.log('repeat van',run('screen'),run('dialogue'),run('responses.map(x=>x.label)'));closeDialogue();assert.equal(run('coins'),wallet);assert.equal(run("inventory().filter(x=>x.id==='book').length"),1);
 walkTo('ticket');console.log('ticket',run('screen'),run('dialogue'),run('responses.map(x=>x.label)'));
 decision('Ask for directions');decision('Take a trail map');closeDialogue();assert.equal(run('hasBrochure'),true);assert.equal(run('coins'),wallet);
 walkTo('ticket');decision('Ask for directions');assert.match(run('dialogue[0]'),/Brochure/);closeDialogue();assert.equal(run("inventory().filter(x=>x.id==='map').length"),1);

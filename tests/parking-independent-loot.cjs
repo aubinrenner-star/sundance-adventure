@@ -27,9 +27,8 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html']){
  cache.clear();let fail=false;const {run:r}=boot(host,'',k=>fail&&k==='sundance-v10-progress');
  r("gotReady=true;saveFlag('sundance-v10-ready');enter('ticketApproach',110,170);close();carChecked={};foundItems.pole=2;foundItems.mitten=false;sold.mitten=true");
  for(const [car,id,initial] of [['car2','pole',2],['car4','mitten',0]]){
-   r("inspectCar(entities.find(e=>e.id==="+JSON.stringify(car)+"))");assert.ok(r("dialogue.pickupIcons?.[0]==="+JSON.stringify(id)),host+' independently searchable '+car);
-   fail=true;r("responses[0].action()");assert.equal(r("lostFindCount("+JSON.stringify(id)+")"),initial);assert.equal(r("!!carChecked["+JSON.stringify(car)+"]"),false);
-   fail=false;r("close();inspectCar(entities.find(e=>e.id==="+JSON.stringify(car)+"));responses[0].action()");
+   fail=true;r("inspectCar(entities.find(e=>e.id==="+JSON.stringify(car)+"))");assert.equal(r("lostFindCount("+JSON.stringify(id)+")"),initial);assert.equal(r("!!carChecked["+JSON.stringify(car)+"]"),false);
+   fail=false;r("close();inspectCar(entities.find(e=>e.id==="+JSON.stringify(car)+"))");assert.equal(r("responses.length"),0);assert.ok(r("dialogue.pickupIcons?.[0]==="+JSON.stringify(id)));
    assert.equal(r("lostFindCount("+JSON.stringify(id)+")"),initial+1,'increments held stack, not overwrite');assert.equal(r("!!sold["+JSON.stringify(id)+"]"),false,'found item returns to Bag');
    assert.equal(r("!!carChecked["+JSON.stringify(car)+"]"),true);r("inspectCar(entities.find(e=>e.id==="+JSON.stringify(car)+"))");assert.equal(r("!!dialogue.pickupIcons"),false);assert.equal(r("lostFindCount("+JSON.stringify(id)+")"),initial+1,'each car only once');
  }

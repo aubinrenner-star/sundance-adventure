@@ -50,7 +50,7 @@ const BANTER_LINES={
   'Smells like wet liners and victory.',
   'Five more minutes. Maybe ten.'],
  car:[
-  'Coffee cups and a trail map. Nothing for me.',
+  'Coffee cups and an old receipt. Nothing for me.',
   'Ski rack. No skis. Bold.',
   'Just a very cold french fry.'],
  aid:[

@@ -35,7 +35,7 @@ assert.equal(notice.hidden,false);assert.doesNotMatch(notice.innerHTML,/New Ques
 assert.match(run('noticeHTML(activeNotice,true)'),/Reward: 1 coin/);
 press('b');assert.equal(run('activeNotice.title'),'New Quest: Report to Ski School');press('r');assert.equal(run('activeNotice.title'),'New Quest: Report to Ski School');
 press('m');assert.equal(run('screen'),'menu');assert.equal(notice.hidden,true);assert.ok(run('notices.some(n=>n.title==="New Quest: Report to Ski School")'));
-run('cursor=mainItems.indexOf("Notices")');press('a');assert.equal(run('screen'),'noticeLog');assert.match(nodes.get('.overlay').innerHTML,/Granola Bar added to Bag/);
+assert.equal(run("mainItems.includes('Notices')"),false);run('openNoticeLog();renderOverlay()');assert.equal(run('screen'),'noticeLog');assert.match(nodes.get('.overlay').innerHTML,/Granola Bar added to Bag/);
 press('r');assert.match(nodes.get('.overlay').innerHTML,/Reward: 1 coin/);
 press('b');assert.equal(run('screen'),'menu');press('b');assert.equal(run('screen'),'world');assert.equal(run('noticeHistory.filter(n=>n.title==="New Quest: Report to Ski School").length'),1);
 run("enter('schoolApproach',24,192);player.x=entities.find(e=>e.type==='kelly').x;player.y=entities.find(e=>e.type==='kelly').y+12");assert.ok(run('nearest()'));
@@ -46,9 +46,9 @@ run("screen='terrain-park';renderNotice(performance.now())");assert.equal(notice
 run("screen='world';pendingTravel={shuttle:true};renderNotice(performance.now())");assert.equal(notice.hidden,true);
 run('pendingTravel=null;document.hidden=true;renderNotice(performance.now())');assert.equal(notice.hidden,true);run('document.hidden=false;renderNotice(performance.now())');assert.equal(notice.hidden,false);
 // Bounded history, full details and scroll/touch controls stay intact.
-run("activeNotice=null;notices.length=0;for(let i=0;i<50;i++)queueNotice('Receipt '+i,'Detailed text '+i,'coin');notices.length=0;openMenu();cursor=mainItems.indexOf('Notices');select();renderOverlay()");assert.equal(run('noticeHistory.length'),40);assert.match(nodes.get('.overlay').innerHTML,/Detailed text 49/);press('r');assert.equal(run('cursor'),1);assert.match(nodes.get('.overlay').innerHTML,/Detailed text 48/);
+run("activeNotice=null;notices.length=0;for(let i=0;i<50;i++)queueNotice('Receipt '+i,'Detailed text '+i,'coin');notices.length=0;openMenu();openNoticeLog();renderOverlay()");assert.equal(run('noticeHistory.length'),40);assert.match(nodes.get('.overlay').innerHTML,/Detailed text 49/);press('r');assert.equal(run('cursor'),1);assert.match(nodes.get('.overlay').innerHTML,/Detailed text 48/);
 const over=nodes.get('.overlay'),card={scrollTop:0,clientHeight:60,scrollHeight:180};const oldQuery=over.querySelector;over.querySelector=sel=>sel==='.notice-card'?card:oldQuery(sel);
 press('d');assert.ok(card.scrollTop>0);assert.equal(run('cursor'),1);press('u');assert.equal(card.scrollTop,0);over.querySelector=oldQuery;
-assert.equal(run("mainItems.indexOf('Notices')"),run("mainItems.indexOf('Trick Log')")+1);
+assert.equal(run("mainItems.includes('Notices')"),false);
 nodes.get('.overlay').onclick({target:{closest:s=>s==='[data-notice-step]'?{dataset:{noticeStep:'1'}}:null}});assert.equal(run('cursor'),2);press('b');assert.equal(run('screen'),'menu');assert.ok(!JSON.stringify([...cache]).includes('noticeHistory'));
 console.log('PASS passive facts fully removed, all former worlds quiet, legacy key retained, scripted quest dialogue preserved, compact quest/item timed notices and normal controls/history');

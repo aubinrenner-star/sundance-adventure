@@ -28,11 +28,11 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html']){
  const el=document.querySelector('.screen');el.clientWidth=265;
  r("dialogueMeasure=(trial,icon)=>text=>fitFont(text,document.querySelector('.screen').clientWidth-(icon?42:0))");
  for(const [car,id] of [['car1','book'],['car2','pole']]){
+  if(id==="book"){fail=true;r("inspectCar({id:'car1'})");assert.equal(r("!!dialogue.pickupIcons"),false);assert.equal(r("!!foundItems.book"),false);fail=false;}
   r("inspectCar({id:"+JSON.stringify(car)+"})");
   assert.equal(r("dialogue.pickupIcons[0]"),id);
   assert.ok(r("dialogueHTML().includes(itemIcon("+JSON.stringify(id)+"))"));
-  if(id==='book'){fail=true;r("responses[0].action()");assert.equal(r("!!dialogue.pickupIcons"),false);assert.equal(r("!!foundItems.book"),false);fail=false;r("inspectCar({id:'car1'})");}
-  r("responses[0].action()");assert.ok(r("!!foundItems["+JSON.stringify(id)+"]"));assert.ok(r("notices.some(n=>n.icon==="+JSON.stringify(id)+"&&noticeHTML(n).includes(itemIcon(n.icon)))"));
+  assert.equal(r("screen"),"dialog");assert.equal(r("responses.length"),0);assert.ok(r("!!foundItems["+JSON.stringify(id)+"]"));assert.ok(r("notices.some(n=>n.icon==="+JSON.stringify(id)+"&&noticeHTML(n).includes(itemIcon(n.icon)))"));
  }
  r("inspectMicrowave()");assert.equal(r("dialogue.pickupIcons[0]"),'ramen');
  r("say(['Kelly: Welcome back!'])");assert.ok(!r("dialogueHTML().includes('item-found')"));

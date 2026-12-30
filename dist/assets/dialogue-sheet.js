@@ -738,7 +738,7 @@ const sundanceDialogueRows=Object.freeze({
   "banter.ambient.fire.fire-0": "Ooh. Toasty.",
   "banter.ambient.fire.fire-1": "Smells like wet liners and victory.",
   "banter.ambient.fire.fire-2": "Five more minutes. Maybe ten.",
-  "banter.ambient.car.car-0": "Coffee cups and a trail map. Nothing for me.",
+  "banter.ambient.car.car-0": "Coffee cups and an old receipt. Nothing for me.",
   "banter.ambient.car.car-1": "Ski rack. No skis. Bold.",
   "banter.ambient.car.car-2": "Just a very cold french fry.",
   "banter.ambient.aid.aid-0": "First aid station. Nothing wrong with you that a run won’t fix.",

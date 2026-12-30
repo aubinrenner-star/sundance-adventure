@@ -21,6 +21,7 @@ for(const host of hosts){
  function inspect(id){r("close();inspectExploration(entities.find(e=>e.exploreId==="+JSON.stringify(id)+"))")}
  function at(area,type){const ok=r(`(()=>{enter(${JSON.stringify(area)},128,100);close();let e=entities.find(e=>e.type===${JSON.stringify(type)});if(!e)return false;for(let y=e.y-18;y<=e.y+30;y+=2)for(let x=e.x-25;x<=e.x+25;x+=2){if(!valid(x,y))continue;player.x=x;player.y=y;for(const f of ['u','d','l','r']){player.facing=f;if(nearest()?.type===e.type)return true}}return false})()`);assert.ok(ok,host+' '+area)}
  ready(); const coins=r('coins');
+ assert.equal(r("itemIcon(JAKES_FLASK)"),r("itemIcon('gift-flask')"));assert.equal(r("itemIcon(JAKES_FLASK,true)"),r("itemIcon('gift-flask',true)"));
  inspect('boneyard-west-1');assert.equal(r('foundFlaskFull()'),true);
  assert.ok(r("itemActionRows(inventory().find(i=>i.id===JAKES_FLASK)).includes('Drink from found flask')"));
  assert.equal(r("sellOffer(inventory().find(i=>i.id===JAKES_FLASK))"),null);

@@ -14,13 +14,15 @@ function boot(path='index.html',search='',fail=null){
 }
 
 
-let p=boot(),r=p.run;r("gotReady=true;saveFlag('sundance-v10-ready');coins=21;equipped.jacket=true;equipped.blackpants=true;saveGear();enter('ticketApproach',64,350);close();openMenu();cursor=mainItems.indexOf('Replay Minigames');select()");
-assert.equal(r('screen'),'replay-list');assert.equal(r('replayGames().length'),0);assert.match(r('replayListHTML()'),/Complete quests/);
+let p=boot(),r=p.run;r("gotReady=true;saveFlag('sundance-v10-ready');coins=21;equipped.jacket=true;equipped.blackpants=true;saveGear();enter('ticketApproach',64,350);close();openMenu()");
+assert.equal(r('screen'),'menu');assert.equal(r("mainItems.includes('Replay Minigames')"),false);assert.equal(r('replayGames().length'),0);
+r('openReplayList()');assert.match(r('replayListHTML()'),/Complete quests/);
 assert.equal(r("startReplay('rental-sort')"),false);
 r("calebShift=2;ollieWormStage=3;robTailgateState=2;foundItems.aubinCardsGift=true;kaseyQuest={stage:1};kelsieQuest.stage=1;brettQuest.phase='active'");
 assert.equal(r('replayGames().length'),0);
 r("calebShift=3;ollieWormStage=4;rjState=2;robTailgateState=3;foundItems.aubinGinWon=true;kaseyQuest={stage:2};kelsieQuest.stage=4;camTripCompleted=true;brettQuest.phase='complete';runMarks.pipeline=true;runMarks.wonderboy=true;nachoRecord.best=30;foundItems.tomReplay=true;foundItems.ollieShadowStage=4;foundItems.liftOps={stage:2,lift:'rays'};saveProgress()");
 const ids=JSON.parse(r('JSON.stringify(replayGames().map(g=>g.id))'));assert.equal(ids.length,18);
+r("close();openMenu();cursor=mainItems.indexOf('Replay Minigames');select()");assert.equal(r('screen'),'replay-list');
 const progress=cache.get('sundance-v10-progress'),position=r('JSON.stringify([area,player.x,player.y,coins,health])');
 for(const id of ids){
  assert.ok(fs.existsSync('dist/'+id+'/index.html'),id);
@@ -89,7 +91,7 @@ console.log('PASS original-location choices, direct trail replay restores entran
 
 // Lift operator: authenticated 12-chair quest completion and bonus play, no duplicate reward.
 cache.clear();p=boot();r=p.run;r("gotReady=true;saveFlag('sundance-v10-ready');coins=21;health=5;equipped.jacket=true;equipped.blackpants=true;saveGear();enter('jakesLower',182,193);close()");
-assert.equal(r("liftOpsGate('jakes')"),false);r("for(const id of LIFT_OPS_IDS)recordLiftRide(id)");assert.equal(r("liftOpsGate('jakes')"),true);r('responses[0].action()');assert.match(r('dialogue.join(" ")'),/report them/);assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(x=>x.label))')),["Give them a break.","Yeah, alright."]);assert.equal(r('knownQuests().some(q=>q.title==="Run the lift")'),false);
+assert.equal(r("liftOpsGate('jakes')"),false);r("for(const id of LIFT_OPS_IDS)recordLiftRide(id)");assert.equal(r("liftOpsGate('jakes')"),true);r('responses[0].action()');assert.match(r('dialogue.join(" ")'),/report them/);assert.deepEqual(JSON.parse(r('JSON.stringify(responses.map(x=>x.label))')),["Give them a break.","Yeah, alright.","Not right now."]);assert.equal(r('knownQuests().some(q=>q.title==="Run the lift")'),false);
 r("cursor=1;select();for(let i=0;i<8&&screen==='dialog';i++)select()");assert.equal(r('replaySession?.id'),'lift-operator');assert.equal(r('foundItems.liftOps.stage'),1);assert.match(r('replaySession.frame.src'),/liftSession=/);
 const validResult="{type:'sundance-lift-operator-result',session:replaySession.liftSession,game:'lift-operator',version:1,status:'complete',success:true,chairs:12,stars:10}";
 assert.equal(r("handleReplayMessage({origin:'https://wrong.example',source:replaySession.frame.contentWindow,data:"+validResult+"})"),false);

@@ -14,10 +14,9 @@ function boot(path='index.html',search='',fail=null){
 }
 for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale-preview.html']){
  cache.clear(); const {run:r,overlay}=boot(host);
- r("gotReady=true;saveFlag('sundance-v10-ready');close();hasBrochure=false;downhillProgress.learned=['ollie','tamedog','front180'];downhillProgress.slots=['ollie','tamedog',null,null];downhillProgress.landings={tamedog:2};openMenu();cursor=mainItems.indexOf('Map');renderOverlay()");
- assert.match(overlay.innerHTML,/Map \(locked\)/,host);
- r('select()');assert.equal(r('screen'),'dialog',host);assert.match(r('dialogue.join(" ")'),/Pick up a trail map brochure/);assert.equal(r('hasBrochure'),false);
- r('back()');assert.equal(r('screen'),'menu');
+ r("gotReady=true;saveFlag('sundance-v10-ready');close();hasBrochure=false;downhillProgress.learned=['ollie','tamedog','front180'];downhillProgress.slots=['ollie','tamedog',null,null];downhillProgress.landings={tamedog:2};openMenu();renderOverlay()");
+ assert.equal(r("mainItems.includes('Map')"),false,host);assert.doesNotMatch(overlay.innerHTML,/Map \(locked\)/,host);assert.equal(r('hasBrochure'),false);
+ assert.equal(r('screen'),'menu');
  r("openMap('board')");assert.equal(r('screen'),'map','physical board intact');r('back()');r('close()');
  r("hasBrochure=true;openMenu();cursor=mainItems.indexOf('Map');renderOverlay()");assert.doesNotMatch(overlay.innerHTML,/Map \(locked\)/);r('select()');assert.equal(r('screen'),'map');r('back()');
  r("cursor=mainItems.indexOf('Trick Log');select();renderOverlay()");
