@@ -7,7 +7,7 @@
  const clean=el=>(el?.textContent||'').replace(/[▶\s　]+/g,' ').trim();
  let title='',row='';
  function look(){
-  const el=[...document.querySelectorAll('button.selected,button.current,[role=button].selected,[role=option].selected')].find(e=>!e.closest('nav')&&e.getClientRects().length);
+  const el=[...document.querySelectorAll('button.selected,button.current,[role=button].selected,[role=option].selected,div.pick-row.current,div.row.selected')].find(e=>!e.closest('nav')&&e.getClientRects().length);
   if(!el){title=row='';return}
   const panel=el.closest('.race-panel,.panel,.overlay,section,dialog')||el.parentElement;
   const nextTitle=clean(panel?.querySelector('h1,h2,.title')),nextRow=clean(el)||[...el.parentElement.children].indexOf(el)+'';

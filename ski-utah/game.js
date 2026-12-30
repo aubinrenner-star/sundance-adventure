@@ -18,7 +18,7 @@ try{record=S.cleanRecord(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{}
 const names=['pine-small','coin'];for(let d of Object.keys(S.DIR)){names.push('blake-'+d);for(let i=1;i<=4;i++)names.push('student-'+i+'-'+d)}
 const imgs=Object.fromEntries(names.map(n=>{let im=new Image();im.src='assets/'+n+'.png';return[n,im]}));
 function ready(){return Object.values(imgs).every(i=>i.complete&&i.naturalWidth>0)}
-function reset(){recorded=false;state=newState();earned=0;banked=false;shown='';menuOpen=false;instructionsOpen=false;updatePanel()}
+function reset(){recorded=false;state=newState();observeArcadeAudio();earned=0;banked=false;shown='';menuOpen=false;instructionsOpen=false;updatePanel()}
 function start(){if(!ready())return;S.start(state);last=performance.now();shown='';updatePanel()}
 function bank(){if(embedded||replay){reportScore();return}if(banked)return;banked=true;const r=S.bankRecord(record,state.catches);
  earned=r.earned;record={best:r.best,demoCoins:r.demoCoins,sunDollars:r.sunDollars};try{localStorage.setItem(KEY,JSON.stringify(record))}catch{}}
@@ -82,7 +82,7 @@ function observeArcadeAudio(){
  for(const [key,event] of Object.entries(counters)){const n=Number(current[key])||0;if(n>audioCounters[key])globalThis.SundanceAudio?.effect(event);audioCounters[key]=n}
  if(phase!==audioPhase&&transitions[phase])globalThis.SundanceAudio?.effect(phase==='finish'?(sessionGoal()?'game-success':'game-fail'):transitions[phase]);audioPhase=phase;globalThis.SundanceAudio?.state?.(phase);
 }
-function frame(t){let dt=Math.min(100,Math.max(0,t-last));last=t;if(!menuOpen&&!hostPaused&&!document.hidden)S.tick(state,dt);observeArcadeAudio();updatePanel();render();requestAnimationFrame(frame)}updatePanel();requestAnimationFrame(frame);
+function frame(t){let dt=Math.min(100,Math.max(0,t-last));last=t;if(!menuOpen&&!hostPaused&&!document.hidden)S.tick(state,dt);observeArcadeAudio();updatePanel();render();requestAnimationFrame(frame)}updatePanel();observeArcadeAudio();requestAnimationFrame(frame);
 
 if(embedded){window.addEventListener('message',e=>{const m=e.data;if(e.source!==window.parent||e.origin!==location.origin||!m||typeof m!=='object')return;
  if(m.type==='sundance-rj-init'&&!session&&typeof m.session==='string'){session=m.session;globalThis.ArcadeOutfit?.set?.(m.equipment);hostBest=Math.max(0,Math.floor(Number(m.best)||0));return}

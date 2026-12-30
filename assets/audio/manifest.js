@@ -53,7 +53,7 @@ root.SundanceAudioManifest={
   "MINI-MUSIC-boot-hill":{"file": "mini/music/boot-hill.mp3", "title": "Patrol on Your Tail", "artist": "Original", "category": "music", "loop": true, "approved": false},
   "MINI-MUSIC-park":{"file": "mini/music/park.mp3", "title": "Box Session", "artist": "Original", "category": "music", "loop": true, "approved": false},
   "MINI-MUSIC-pipeline":{"file": "mini/music/pipeline.mp3", "title": "Wall to Wall", "artist": "Original", "category": "music", "loop": true, "approved": false},
-  "MINI-MUSIC-nacho":{"file": "mini/music/nacho.mp3", "title": "Extra Cheese", "artist": "Original", "category": "music", "loop": true, "approved": false},
+  "MINI-MUSIC-nacho":{"file": "mini/music/nacho.mp3", "title": "Extra Cheese", "artist": "Original", "category": "music", "loop": true, "approved": true},
   "MINI-MUSIC-avalanche":{"file": "mini/music/avalanche.mp3", "title": "Outrun the White", "artist": "Original", "category": "music", "loop": true, "approved": false},
   "MINI-MUSIC-tom-goes-first":{"file": "mini/music/tom-goes-first.mp3", "title": "Follow Tom's Line", "artist": "Original", "category": "music", "loop": true, "approved": false},
   "MINI-MUSIC-lift-operator":{"file": "mini/music/lift-operator.mp3", "title": "Please Load Here", "artist": "Original", "category": "music", "loop": true, "approved": false},

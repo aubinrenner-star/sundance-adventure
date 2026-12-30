@@ -16,7 +16,7 @@ const tile=28,left=6,view=288,load=n=>{const i=new Image();i.src='assets/'+n+'.p
 let level=1,priorCoins=0,priorTime=0;
 let seed=(Date.now()>>>0),state=M.create(seed,withCam,level),last=performance.now(),shown='',camera=0;
 const clamp=(a,min,max)=>Math.max(min,Math.min(max,a));
-function reset(newSeed,whole=false){if(whole){level=1;priorCoins=0;priorTime=0}if(newSeed)seed=(Math.imul(seed,1664525)+1013904223)>>>0;state=M.create(seed,withCam,level);camera=0;shown='';panelPhase='';renderOverlay()}
+function reset(newSeed,whole=false){if(whole){level=1;priorCoins=0;priorTime=0}if(newSeed)seed=(Math.imul(seed,1664525)+1013904223)>>>0;state=M.create(seed,withCam,level);observeArcadeAudio();camera=0;shown='';panelPhase='';renderOverlay()}
 function advanceStage(){if(state.phase!=='escaped'||level>=M.MAX_LEVEL)return false;priorCoins+=state.collected;priorTime+=state.time;post('sundance-chase-stage',{cleared:level,name:M.STAGES[level-1],mazeCoins:state.collected,totalMazeCoins:priorCoins});level++;reset(true);begin();return true}
 function finalEscape(){if(state.phase!=='escaped'||level!==M.MAX_LEVEL)return false;if(embedded)complete('escaped');else{reset(true,true);begin()}return true}
 function leavePanel(){if(leaveReplayGame())return;if(embedded)complete(state.phase==='escaped'&&level===M.MAX_LEVEL?'escaped':'caught');else reset(false,true)}
@@ -126,4 +126,4 @@ function observeArcadeAudio(){
  for(const [key,event] of Object.entries(counters)){const n=Number(current[key])||0;if(n>audioCounters[key])globalThis.SundanceAudio?.effect(event);audioCounters[key]=n}
  if(phase!==audioPhase&&transitions[phase])globalThis.SundanceAudio?.effect(transitions[phase]);audioPhase=phase;globalThis.SundanceAudio?.state?.(phase);
 }
-function frame(t){if(!paused)M.tick(state,Math.min(80,t-last));last=t;observeArcadeAudio();renderOverlay();render();requestAnimationFrame(frame)}post('sundance-chase-ready');renderOverlay();requestAnimationFrame(frame);
+function frame(t){if(!paused)M.tick(state,Math.min(80,t-last));last=t;observeArcadeAudio();renderOverlay();render();requestAnimationFrame(frame)}post('sundance-chase-ready');renderOverlay();observeArcadeAudio();requestAnimationFrame(frame);

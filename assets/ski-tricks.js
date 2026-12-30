@@ -10,7 +10,8 @@ const LIST=Object.freeze([
 const dir='assets/characters/ski-clinic/';
 const PARK_POSES=['rear-ski-glide','rear-ski-spread-eagle','rear-ski-mute-grab','rear-ski360-right','rear-ski360-front','rear-ski360-left'];
 const PARK_CASUAL=['gift-cap','gift-beanie','gift-sunglasses','gift-knit-gloves','gift-long-sleeve','gift-tee-teal','gift-tee-pine'];
-const ART=Object.freeze({...Object.fromEntries(PARK_POSES.flatMap(p=>PARK_CASUAL.map(id=>['apparel-'+p+'-'+id,dir+'apparel-'+p+'-'+id+'.png']))),jerry:dir+'jerry-standing.png',jerrySki:dir+'jerry-ski.png',atlas:dir+'ski-trick-atlas.png',jerryAtlas:dir+'jerry-trick-atlas.png',headGear:dir+'park-head-gear.png',...Object.fromEntries(['rear-ski-glide','rear-ski-spread-eagle','rear-ski-mute-grab','rear-ski360-right','rear-ski360-front','rear-ski360-left'].map(n=>[n,dir+n+'.png']))});
+const PARK_BARE=['shirtless','boxers','panties','white','shirtless-boxers','shirtless-panties','shirtless-white'];
+const ART=Object.freeze({...Object.fromEntries(PARK_POSES.flatMap(p=>PARK_BARE.map(id=>['bare-'+p+'-'+id,dir+'bare-'+p+'-'+id+'.png']))),...Object.fromEntries(PARK_POSES.flatMap(p=>PARK_CASUAL.map(id=>['apparel-'+p+'-'+id,dir+'apparel-'+p+'-'+id+'.png']))),jerry:dir+'jerry-standing.png',jerrySki:dir+'jerry-ski.png',atlas:dir+'ski-trick-atlas.png',jerryAtlas:dir+'jerry-trick-atlas.png',headGear:dir+'park-head-gear.png',...Object.fromEntries(['rear-ski-glide','rear-ski-spread-eagle','rear-ski-mute-grab','rear-ski360-right','rear-ski360-front','rear-ski360-left'].map(n=>[n,dir+n+'.png']))});
 const ATLAS={"jerry":{"front-spread":[0,0,80,72],"front-mute":[80,0,80,72],"rear-neutral":[160,0,80,72],"right":[240,0,80,72],"front-neutral":[320,0,80,72],"left":[400,0,80,72],"rear-crouch":[480,0,80,72],"rear-spread":[560,0,80,72],"rear-mute":[640,0,80,72]},"blake":{"front-spread":[0,72,80,72],"front-mute":[80,72,80,72],"rear-neutral":[160,72,80,72],"right":[240,72,80,72],"front-neutral":[320,72,80,72],"left":[400,72,80,72],"rear-crouch":[480,72,80,72],"rear-spread":[560,72,80,72],"rear-mute":[640,72,80,72]}};
 const ANIM={"spreadEagle":{"front":["front-neutral","front-spread","front-neutral"],"rear":["rear-crouch","rear-spread","rear-crouch","rear-neutral"]},"muteGrab":{"front":["front-neutral","front-mute","front-neutral"],"rear":["rear-crouch","rear-mute","rear-crouch","rear-neutral"]},"ski360":{"front":["front-neutral","left","rear-neutral","right","front-neutral"],"rear":["rear-neutral","right","front-neutral","left","rear-neutral"],"durationMs":600,"frameMs":[80,130,130,130,130]},"durationMs":960,"note":"Frames hold at apex, movement uses the same jump arc for front clinic and rear Terrain Park. The atlas is native physical 2x. Outfit layer integration is separate."};
 const HEAD_GEAR={"ski-helmet":{"s":[0,0,29,18],"n":[32,0,29,18],"e":[64,0,26,18],"w":[96,0,26,18]},"bike-helmet":{"s":[0,20,29,14],"n":[32,20,29,14],"e":[64,20,26,14],"w":[96,20,26,14]},"ski-goggles":{"s":[0,40,24,7],"n":[32,40,22,2],"e":[64,40,22,7],"w":[96,40,22,7]},"fog-machines-goggles":{"s":[0,60,24,7],"n":[32,60,22,2],"e":[64,60,22,7],"w":[96,60,22,7]}};
@@ -39,16 +40,28 @@ function poseFor(id,progress,view='front'){
 }
 // Color adaptations retain the approved chunky pose and the chosen major garment palettes.
 const PALETTES={blackpants:[70,71,78],snow_pants:[61,75,97],insulated_jacket:[49,92,104],'gift-hoodie':[58,57,63],'gift-hoodie-navy':[41,46,63],'gift-hoodie-olive':[63,74,52]};
-const tinted=new Map();
+const tinted=new Map(),garmentMasks=new Map();
+// Native park cels have approved replacement layers for the actual garment footprint.
+// Restrict tinting to that footprint; cyan skis, purple boots/gloves and reddish hair
+// must not change just because the player selected a different jacket or pants.
+function parkGarmentMask(pose,variant){
+ const key=pose+'|'+variant;if(garmentMasks.has(key))return garmentMasks.get(key);
+ const im=art('bare-'+pose+'-'+variant);if(!im)return null;
+ const c=document.createElement('canvas');c.width=112;c.height=120;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ g.drawImage(im,0,0);const mask=g.getImageData(0,0,112,120).data;garmentMasks.set(key,mask);return mask;
+}
 function fitted(source,rect,key,eq){
  if(!eq||typeof document==='undefined')return null;
  const top=['insulated_jacket','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive'].find(k=>eq[k]),bottom=['blackpants','snow_pants'].find(k=>eq[k]);
  if(!top&&!bottom)return null;
  const sig=key+'|'+top+'|'+bottom;if(tinted.has(sig))return tinted.get(sig);
- try{const c=document.createElement('canvas');c.width=rect[2];c.height=rect[3];const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(source,...rect,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height),p=d.data;
+ const park=key.startsWith('park|'),pose=park?key.slice(5):null;
+ try{const topMask=park&&top?parkGarmentMask(pose,'shirtless'):null,bottomMask=park&&bottom?parkGarmentMask(pose,'boxers'):null;
+  if(park&&(top&&!topMask||bottom&&!bottomMask))return null;
+ const c=document.createElement('canvas');c.width=rect[2];c.height=rect[3];const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(source,...rect,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height),p=d.data;
   for(let i=0;i<p.length;i+=4){if(p[i+3]<128)continue;const r=p[i],v=p[i+1],b=p[i+2],hi=Math.max(r,v,b),lo=Math.min(r,v,b);if(hi-lo<25||hi<65)continue;let color=null;
-   if(bottom&&r>v*1.6&&r>b*1.32&&v<b*1.35+12)color=PALETTES[bottom];
-   else if(top&&((r>v*1.2&&b>v*1.1)||(v>r*1.2&&b>r*1.2&&v>b*.8&&b>v*.65)))color=PALETTES[top];
+   if(bottom&&(!park||bottomMask[i+3]>127)&&r>v*1.6&&r>b*1.32&&v<b*1.35+12)color=PALETTES[bottom];
+   else if(top&&(!park||topMask[i+3]>127)&&((r>v*1.2&&b>v*1.1)||(v>r*1.2&&b>r*1.2&&v>b*.8&&b>v*.65)))color=PALETTES[top];
    if(color){const lum=.30*r+.59*v+.11*b,scale=Math.max(.45,Math.min(1.55,lum/100));for(let j=0;j<3;j++)p[i+j]=Math.min(255,Math.round(color[j]*scale))}
   }
   g.putImageData(d,0,0);if(tinted.size>80)tinted.clear();tinted.set(sig,c);return c;
@@ -109,6 +122,16 @@ function dressedPose(pose,eq){
  }catch{return null}
  if(dressed.size>=96)dressed.delete(dressed.keys().next().value);dressed.set(sig,c);return c;
 }
+// Explicit equipment snapshots select the approved native bare-clothing overlays.
+// Unspecified equipment keeps legacy dressed art, not an undressed default.
+function parkBareVariant(eq){
+ if(!eq||!Object.keys(eq).length)return null;
+ const top=['jacket','insulated_jacket','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive','gift-long-sleeve','gift-tee-teal','gift-tee-pine'].some(k=>eq[k]);
+ const bottom=['pants','blackpants','snow_pants'].some(k=>eq[k]);
+ if(top&&bottom)return null;
+ const uid=eq['gift-panties']?'panties':eq['gift-boxers']?'boxers':'white';
+ return top?uid:bottom?'shirtless':'shirtless-'+uid;
+}
 // Stable anchor for native 2x clinic atlas and separately approved rear park poses.
 function drawPose(g,pose,x,y,w,{actor='blake',view='front',eq,cells}={}){
  if(view!=='park'){
@@ -121,12 +144,15 @@ function drawPose(g,pose,x,y,w,{actor='blake',view='front',eq,cells}={}){
  }
  const park=view==='park',source=art(park?pose:'atlas'),rect=park?[0,0,112,120]:ATLAS[actor]?.[pose];
  if(!source||!rect)return false;
+ const variant=park&&actor==='blake'?parkBareVariant(eq):null,bare=variant?art('bare-'+pose+'-'+variant):null;
+ if(variant&&!bare)return false;
  const scale=park?w/112:w/64,ax=park?56:40,ay=park?110:68,tw=Math.round(rect[2]*scale),th=Math.round(rect[3]*scale);
  g.imageSmoothingEnabled=false;
  const fit=actor==='blake'?fitted(source,rect,view+'|'+pose,eq):null;
  const xx=Math.round(x-ax*scale),yy=Math.round(y-ay*scale);
  if(fit)g.drawImage(fit,xx,yy,tw,th);else g.drawImage(source,...rect,xx,yy,tw,th);
  if(park&&actor==='blake'){
+  if(bare)g.drawImage(bare,xx,yy,tw,th);
   drawParkHeadgear(g,pose,eq,xx,yy,scale);
   if(eq){
    const ids=[!['helmet','ski_helmet','blackhawk-flight-helmet'].some(k=>eq[k])&&(eq['gift-beanie']?'gift-beanie':eq['gift-cap']?'gift-cap':null),!['goggles','ski_goggles','blackhawk-flight-helmet'].some(k=>eq[k])&&eq['gift-sunglasses']&&'gift-sunglasses',!['jacket','insulated_jacket','gift-hoodie','gift-hoodie-navy','gift-hoodie-olive'].some(k=>eq[k])&&['gift-long-sleeve','gift-tee-teal','gift-tee-pine'].find(k=>eq[k]),!['gloves','riding_gloves'].some(k=>eq[k])&&eq['gift-knit-gloves']&&'gift-knit-gloves'];
