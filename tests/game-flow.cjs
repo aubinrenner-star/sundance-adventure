@@ -150,7 +150,7 @@ travel('left','schoolApproach');walkTo('yurt');walkTo('warmKid');assert.equal(ru
 run("screen='bag';bagCategory=categories.indexOf('Items');cursor=bagItems().findIndex(i=>i.id==='cocoa');select();select();back()");assert.equal(run('cocoaState'),1);assert.equal(run('screen'),'item');run('select();select();select()');assert.equal(run('cocoaState'),3);assert.equal(run('sunTotal()'),cocoaSunBefore+1);assert.equal(run('foundItems.cocoaQuestDollar'),true);assert.equal(run('coins'),finalCoins-3);run('cursor=responses.findIndex(x=>x.label==="No, thanks.");select();select()');
 walkTo('warmKid');assert.equal(run('dialogue[0]'),'Kid: Hello!');assert.match(run('dialogue.join(" ")'),/marshmallows/);run('select()');walkTo('yurtMom');for(let j=0;j<6;j++){assert.equal(run('screen'),'choice');assert.ok(run('dialogue').includes(run('dialogueText("yurtMomOffer.story.line.'+(j+1)+'")')));assert.deepEqual(Array.from(run('responses.map(x=>x.label)')),j===0||j===5?['Uh-huh.','Sure.','No, thanks.']:['Uh-huh.','Sure.']);assert.equal(run('cocoaStory'),false);run('cursor='+(j%2)+';select()')}assert.equal(run('cocoaStory'),true);walkTo('yurtMom');assert.match(run('dialogue.join(" ")'),/Stay warm/);run('select();close()');assert.equal(run('coins'),finalCoins-3);
 run('openMenu();newGameFromMenu(false)');assert.equal(run('cursor'),0);assert.equal(run('responses.map(o=>o.label).join()'),'Start new game');run('back();back();saveLocation()');
-let resumedContext=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});vm.runInContext(source,resumedContext);const resume=s=>vm.runInContext(s,resumedContext);
+let resumedContext=vm.createContext({document:{...document,addEventListener:noop},localStorage:((copy)=>({getItem:k=>copy.get(k)??null,setItem:(k,v)=>copy.set(k,v),removeItem:k=>copy.delete(k)}))(new Map(cache)),requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});vm.runInContext(source,resumedContext);const resume=s=>vm.runInContext(s,resumedContext);
 assert.equal(resume('screen'),'world');assert.equal(resume('area'),'yurt');assert.equal(resume('player.x'),run('player.x'));assert.equal(resume('coins'),finalCoins-3);assert.equal(resume('pantsOwned'),true);assert.equal(resume('cocoaState'),3);assert.equal(resume('sunTotal()'),cocoaSunBefore+1);assert.equal(resume('lessonDone'),true);
 console.log('PASS cocoa quest, no duplicate payouts, contextual item use, both kid replies, story, restart default, normal reload.');
 // Creekside new slice: early book, precise transactions, stock and retained progress.
@@ -345,10 +345,14 @@ assert.equal(run("namedSlots().find(x=>x.name==='Blake').coins"),17);
 assert.equal(run("namedSlots().find(x=>x.name==='RJ').coins"),40);
 run("saveNamedSlot('Blake')");assert.equal(run('screen'),'choice');run("cursor=responses.findIndex(x=>x.label==='Cancel');select()");
 assert.equal(run("namedSlots().find(x=>x.name==='Blake').coins"),17);
-run("restoreNamedSlot(namedSlots().findIndex(x=>x.name==='Blake'),false)");
-assert.equal(JSON.parse(cache.get('sundance-v10-progress')).coins,17);
-assert.equal(JSON.parse(cache.get('sundance-v10-progress')).runMarks.ray,true);
-assert.equal(run('namedSlots().length'),2);
+// Real named-load reloads the document; isolate the replacement probe so
+// the original VM is not a deliberately stale tab for unrelated later tests.
+const namedCopy=new Map(cache),namedVM=vm.createContext({document:{...document,addEventListener:noop},localStorage:{getItem:k=>namedCopy.get(k),setItem:(k,v)=>namedCopy.set(k,v),removeItem:k=>namedCopy.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
+vm.runInContext(source,namedVM);const namedRun=s=>vm.runInContext(s,namedVM);
+namedRun("restoreNamedSlot(namedSlots().findIndex(x=>x.name==='Blake'),false)");
+assert.equal(JSON.parse(namedCopy.get('sundance-v10-progress')).coins,17);
+assert.equal(JSON.parse(namedCopy.get('sundance-v10-progress')).runMarks.ray,true);
+assert.equal(namedRun('namedSlots().length'),2);
 run("foundItems.pole=true;delete sold.pole;openBrowse('sell');cursor=browseList().findIndex(x=>x.id==='pole');select();renderOverlay()");
 assert.match(overlay.innerHTML,/Loose Ski Pole.*trade-body.*trade-footer.*data-trade-action>▶ Sell/);
 assert.equal(run("scenes.schoolApproach.entities.find(e=>e.type==='lift').y"),78);
@@ -642,7 +646,7 @@ assert.match(run("document.querySelector('.health-hud').innerHTML"),/filling/);
 
 // A closed/reloaded session during rescue still returns to safety, without a payout.
 run("close();enter('midway',44,86);applyRunHealth(0);saveLocation()");
-const interrupted=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
+const interrupted=vm.createContext({document:{...document,addEventListener:noop},localStorage:((copy)=>({getItem:k=>copy.get(k)??null,setItem:(k,v)=>copy.set(k,v),removeItem:k=>copy.delete(k)}))(new Map(cache)),requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
 vm.runInContext(source,interrupted);
 assert.equal(vm.runInContext('health',interrupted),5);assert.equal(vm.runInContext('area',interrupted),'schoolApproach');
 assert.equal(vm.runInContext('coins',interrupted),heartBank);assert.equal(vm.runInContext('JSON.stringify(runMarks)',interrupted),marksBefore);
@@ -744,7 +748,7 @@ assert.equal(run('area'),'raySummit');
 assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,'schoolApproach');
 run('saveLocation()');
 assert.equal(JSON.parse(cache.get('sundance-v10-location')).area,'schoolApproach');
-const paidReload=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
+const paidReload=vm.createContext({document:{...document,addEventListener:noop},localStorage:((copy)=>({getItem:k=>copy.get(k)??null,setItem:(k,v)=>copy.set(k,v),removeItem:k=>copy.delete(k)}))(new Map(cache)),requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
 vm.runInContext(source,paidReload);
 assert.equal(vm.runInContext('area',paidReload),'schoolApproach');
 assert.equal(vm.runInContext('coins',paidReload),beforeNavajoWallet+3);
@@ -754,8 +758,8 @@ assert.equal(vm.runInContext('valid(player.x,player.y)',paidReload),true);
 assert.equal(run("bankDownhill({routeId:'navajo-cat-track',score:900,coins:3,sunEligible:true})"),false);
 run('leaveDownhill()');assert.equal(run('area'),'schoolApproach');assert.equal(run('health'),5);
 const legacySummit={...JSON.parse(cache.get('sundance-v10-location')),area:'chair',x:80,y:90,chairPhase:'descend',rideMode:'ray'};
-run('saveProgress()');cache.set('sundance-v10-location',JSON.stringify(legacySummit));
-const oldSummit=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
+run('saveProgress()');const legacyCopy=new Map(cache);legacyCopy.set('sundance-v10-location',JSON.stringify(legacySummit));
+const oldSummit=vm.createContext({document:{...document,addEventListener:noop},localStorage:{getItem:k=>legacyCopy.get(k)??null,setItem:(k,v)=>legacyCopy.set(k,v),removeItem:k=>legacyCopy.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
 vm.runInContext(source,oldSummit);
 assert.equal(vm.runInContext('area',oldSummit),'raySummit');assert.equal(vm.runInContext('player.x',oldSummit),184);assert.equal(vm.runInContext('coins',oldSummit),beforeNavajoWallet+3);
 assert.equal(vm.runInContext('rideMode',oldSummit),'');
@@ -775,7 +779,7 @@ for(const [from,key,arr,to] of [['redsBase','reds','reds-arrival','redsSummit'],
  assert.equal(run('area'),'chair','boarding '+key);
  run('finishChair()');assert.equal(run('chairPhase'),arr);assert.equal(run('screen'),'world');
  const arrivalSave=JSON.parse(cache.get('sundance-v10-location'));assert.equal(arrivalSave.chairPhase,arr);
- const reload=vm.createContext({document,localStorage:{getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)},requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
+ const reload=vm.createContext({document:{...document,addEventListener:noop},localStorage:((copy)=>({getItem:k=>copy.get(k)??null,setItem:(k,v)=>copy.set(k,v),removeItem:k=>copy.delete(k)}))(new Map(cache)),requestAnimationFrame:noop,navigator:{},performance:{now:()=>now},console});
  vm.runInContext(source,reload);
  assert.equal(vm.runInContext('chairPhase',reload),arr);
  {

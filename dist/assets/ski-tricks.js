@@ -638,7 +638,52 @@ function rearSkiFlapCell(straight,phase){
  out.complete=true;out.naturalWidth=112;out.naturalHeight=120;cached.set(n,out);return out;
 }
 
-const api=Object.freeze({LIST,ART,get,is,known,art,draw,drawPose,drawRearHopPress,drawRearAerial,drawRearTripod,drawRearWildcat,poseFor,frames,load,composeRearPenguin,drawRearPenguin,drawRearQuad,drawRearSpin2160,spin2160Phase,drawRearSkiSuitcase,boardGrabCell,rearSkiFlapCell});
+// Ski Cat Track Flap for the existing forward-facing downhill and Pipeline
+// camera. Preserve the actual layered rider, skis, boots, poles and gear.
+// The lean cells are the game's native ski turn-left/right sprites, not
+// snowboard profile artwork. Four wrist/arm beats share the approved clock.
+const forwardFlapCache=new WeakMap();
+function frontSkiFlapCell(base,motion,phase){
+ if(!base||(base.naturalWidth||base.width)!==64||(base.naturalHeight||base.height)!==64||base.complete===false)return null;
+ const flap=root.SundanceCatTrackFlap;if(!flap?.frameIndex)return null;
+ const n=flap.frameIndex(phase),turn=motion==='turn-left'?-1:motion==='turn-right'?1:0,shift=turn*2,key=motion+'|'+n;
+ let cells=forwardFlapCache.get(base);if(!cells){cells=new Map();forwardFlapCache.set(base,cells)}if(cells.has(key))return cells.get(key);
+ const make=()=>{const c=document.createElement('canvas');c.width=c.height=64;return c},ctx=c=>{const g=c.getContext('2d');g.imageSmoothingEnabled=false;return g};
+ const native=make(),ng=ctx(native);ng.drawImage(base,0,0,64,64);const pixels=ng.getImageData(0,0,64,64);
+ // Bent-at-the-waist silhouette: hips and ski/boot contact stay fixed;
+ // shoulders curve behind a lowered, foreshortened head. The head is
+ // still the actual equipped artwork, not a substitute face or helmet.
+ const arm=(x,y,side)=>y>=27&&(side<0?x<(y<41?24+shift:21):x>=(y<41?41+shift:44));
+ const layer=keep=>{const c=make(),g=ctx(c),d=g.createImageData(64,64);d.data.set(pixels.data);for(let y=0;y<64;y++)for(let x=0;x<64;x++)if(!keep(x,y))d.data[(y*64+x)*4+3]=0;g.putImageData(d,0,0);return c};
+ const body=layer((x,y)=>y>=27&&!arm(x,y,-1)&&!arm(x,y,1)),head=layer((x,y)=>y<27),out=make(),g=ctx(out),angle=[17,27,12,23][n];
+ // Original knees, pants, skis and boots are unmoved.
+ g.drawImage(body,0,39,64,25,0,39,64,25);
+ // The raised upper back behind the head makes the fold read from front.
+ g.drawImage(body,0,27,64,12,0,23,64,16);
+ for(const side of [-1,1]){
+  const a=layer((x,y)=>arm(x,y,side)),cx=(side<0?24:41)+shift,cy=29+turn*side*2;
+  g.save();g.translate(cx,cy-3);g.rotate(-side*angle*Math.PI/180);g.drawImage(a,-cx,-cy);g.restore()
+ }
+ // Face points down; preserve the broad hair/helmet silhouette and place
+ // the chin over the chest, rather than merely bobbing an upright rider.
+ const dip=[16,17,15,16][n];
+ g.drawImage(head,0,0,64,18,0,dip,64,18);
+ g.drawImage(head,0,18,64,9,0,dip+18,64,6);
+ // Nearest-neighbor rotation can leave a one- or two-pixel island at a
+ // sleeve seam. Remove only tiny detached transformed pixels, never
+ // pixels belonging to the stationary source body.
+ const result=g.getImageData(0,0,64,64),d=result.data,stationary=ctx(body).getImageData(0,0,64,64).data,seen=new Uint8Array(4096);
+ for(let i=0;i<4096;i++){if(seen[i]||!d[i*4+3])continue;const q=[i];seen[i]=1;let keep=false;
+  for(let j=0;j<q.length;j++){const a=q[j],x=a%64,y=a>>6;if(stationary[a*4+3])keep=true;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(x+dx<0||x+dx>=64||y+dy<0||y+dy>=64)continue;const b=(y+dy)*64+x+dx;if(!seen[b]&&d[b*4+3]){seen[b]=1;q.push(b)}}}
+  if(!keep&&q.length<=2)for(const a of q)d[a*4+3]=0;
+ }g.putImageData(result,0,0);
+ out.complete=true;out.naturalWidth=64;out.naturalHeight=64;cells.set(key,out);return out;
+}
+function drawFrontSkiFlap(g,base,motion,phase,x,y,w){
+ const im=frontSkiFlapCell(base,motion,phase);if(!im)return false;
+ g.imageSmoothingEnabled=false;g.drawImage(im,Math.round(x-w/2),Math.round(y-w*57/64),w,w);return true;
+}
+const api=Object.freeze({frontSkiFlapCell,drawFrontSkiFlap,LIST,ART,get,is,known,art,draw,drawPose,drawRearHopPress,drawRearAerial,drawRearTripod,drawRearWildcat,poseFor,frames,load,composeRearPenguin,drawRearPenguin,drawRearQuad,drawRearSpin2160,spin2160Phase,drawRearSkiSuitcase,boardGrabCell,rearSkiFlapCell});
 root.SundanceSkiTricks=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -865,7 +865,7 @@ function persistCookiePending(){
  try{
   const key='sundance-v10-progress',raw=localStorage.getItem(key);if(!raw)return false;
   const saved=JSON.parse(raw);if(!saved?.foundItems||typeof saved.foundItems!=='object'||Array.isArray(saved.foundItems)||!Object.hasOwn(saved.foundItems,'haileyCookiePending'))return false;
-  saved.foundItems.haileyCookiePending=cookieRemainingMs();localStorage.setItem(key,JSON.stringify(saved));cookieClockDirty=false;return true
+  saved.foundItems.haileyCookiePending=cookieRemainingMs();writeActiveKey(key,JSON.stringify(saved));cookieClockDirty=false;return true
  }catch{return false}
 }
 const cookieChildPhases=new WeakMap();
@@ -1383,27 +1383,53 @@ const replacementRecovery=recoverInterruptedReplacement();
 if(replacementRecovery!=='none')try{history.replaceState(null,'',activeBuildUrl())}catch{}
 const newGameThisLoad=replacementRecovery==='none'&&freshStart();
  // Preserve damaged progress before default state can overwrite it.
- try{const raw=newGameThisLoad||replacementRecovery==='blocked'?null:localStorage.getItem('sundance-v10-progress');if(raw!=null){let bad=false;try{const data=JSON.parse(raw);bad=!data||typeof data!=='object'||Array.isArray(data)}catch{bad=true}if(bad){archiveActive(activeData(),'Damaged save');saveStartupWarning='Save unreadable. A recovery copy was kept.';restoreLastAutosave()}}}catch{saveWritesPaused=true;let blocked=false;try{localStorage.getItem('sundance-v10-progress')}catch{blocked=true}saveStartupWarning=blocked?'Saving is blocked. Allow website data in your browser settings, then reopen.':'Save unreadable. Your original was kept.'}
-function restoreLastAutosave(){
- const object=v=>v&&typeof v==='object'&&!Array.isArray(v),read=k=>{try{const item=JSON.parse(localStorage.getItem(k)),data=knownData(item?.data);return object(JSON.parse(data['sundance-v10-progress']))?{data,updated:Number(item.updated)||0}:null}catch{return null}};
+ try{const raw=newGameThisLoad||replacementRecovery==='blocked'?null:localStorage.getItem('sundance-v10-progress');if(raw!=null){let bad=false;try{const data=JSON.parse(raw);bad=!data||typeof data!=='object'||Array.isArray(data)}catch{bad=true}if(bad){const archive=archiveActive(activeData(),'Damaged save');saveStartupWarning='Save unreadable. A recovery copy was kept.';restoreLastAutosave(archive)}}}catch{saveWritesPaused=true;let blocked=false;try{localStorage.getItem('sundance-v10-progress')}catch{blocked=true}saveStartupWarning=blocked?'Saving is blocked. Allow website data in your browser settings, then reopen.':'Save unreadable. Your original was kept.'}
+function restoreLastAutosave(archive){
+ const read=k=>{try{return validSaveItem(JSON.parse(localStorage.getItem(k)))}catch{return null}};
  const best=['sundance-autosave-v1','sundance-autosave-prev-v1'].map(read).filter(Boolean).sort((a,b)=>b.updated-a.updated)[0];if(!best)return false;
  // The damaged active save has already been durably archived. Install all other keys
  // before the progress commit marker: an interrupted recovery keeps the broken marker
  // until the rest of the restored state has been verified.
- const before=activeData(),progressKey='sundance-v10-progress';
+ const before=activeData(),paused=localStorage.getItem(titlePauseKey)??null,progressKey='sundance-v10-progress';
+ // Automatic recovery also spans multiple active keys. Reuse the verified
+ // damaged-save archive so a failed rollback cannot export a mixed game.
+ const marker=JSON.stringify({archive,paused});
+ try{localStorage.setItem(replacementKey,marker);if(localStorage.getItem(replacementKey)!==marker)throw Error('Replacement record not verified')}
+ catch{if(replacementPending()){replacementBlocked();return false}saveWritesPaused=true;saveStartupWarning='Save unreadable. Your original was kept.';return false}
  try{
   for(const k of gameSaveKeys.filter(k=>k!==progressKey)){if(typeof best.data[k]==='string')localStorage.setItem(k,best.data[k]);else localStorage.removeItem(k);if(typeof best.data[k]==='string'?localStorage.getItem(k)!==best.data[k]:localStorage.getItem(k)!=null)throw Error('Recovery field not verified')}
   localStorage.setItem(progressKey,best.data[progressKey]);if(localStorage.getItem(progressKey)!==best.data[progressKey])throw Error('Recovery progress not verified');
+  localStorage.removeItem(replacementKey);if(replacementPending())throw Error('Replacement record not cleared');
   saveStartupWarning='Save was unreadable. Your last autosave was restored.';return true
  }catch{
   // Roll back as far as storage permits. The archive and both autosaves are untouched.
-  let kept=false;try{writeActive(before);kept=true}catch{}
+  let kept=false;try{restoreReplacement({data:before,paused});kept=true}catch{}
   saveWritesPaused=true;saveStartupWarning=kept?'Save unreadable. Your original was kept.':'Recovery paused. Your archived copy and autosaves were kept.';return false
  }
 }
+// Remember the exact active bytes this page loaded or wrote. Storage events are
+// asynchronous (and may wait for a background tab), so recheck before any write.
+let expectedActive=null,otherTabConflict=false;
+try{expectedActive=activeData()}catch{}
+function activeChanged(){return expectedActive!==null&&gameSaveKeys.some(k=>(expectedActive[k]??null)!==(localStorage.getItem(k)??null))}
+function freezeOtherTab(force=false){
+ if(otherTabConflict||saveWritesPaused&&!force)return;
+ otherTabConflict=true;saveWritesPaused=true;held.clear();globalThis.SundanceAudio?.stopAll?.();
+ const box=document.querySelector('#otherTab');if(!box)return;
+ box.hidden=false;
+ const resume=()=>{try{sessionStorage.setItem('sundance-skip-title-once','yes')}catch{}location.reload()};
+ box.onclick=resume;if(typeof window!=='undefined')window.addEventListener('keydown',k=>{k.stopImmediatePropagation();if(['Enter',' ','z','Z'].includes(k.key)&&!k.repeat){k.preventDefault();resume()}},true);box.focus?.()
+}
+function writeActiveKey(key,value){
+ if(saveWritesPaused)throw Error('Save paused');
+ if(activeChanged()){freezeOtherTab();throw Error('Another tab saved')}
+ if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);
+ if(expectedActive===null)expectedActive=activeData();
+ else if(value===null)delete expectedActive[key];else expectedActive[key]=value;
+}
 function titleWasPaused(){try{return localStorage.getItem(titlePauseKey)==='yes'}catch{return false}}
 const readFlag=k=>{try{return localStorage.getItem(k)==='yes'}catch{return false}}
-const saveFlag=k=>{if(saveWritesPaused)return false;try{localStorage.setItem(k,'yes');return true}catch{return false}};
+const saveFlag=k=>{if(saveWritesPaused)return false;try{writeActiveKey(k,'yes');return true}catch{return false}};
 let staffSent=false,boothMet=false,k2Noticed=false,loanerOwed=0,loanerReminded=false,oldRentals=0;
 let visited=!newGameThisLoad&&readFlag('sundance-v10-met-instructor'),hasPass=!newGameThisLoad&&readFlag('sundance-v10-pass'),hasBrochure=!newGameThisLoad&&readFlag('sundance-v10-trail-brochure'),lessonDone=!newGameThisLoad&&readFlag('sundance-v10-lesson-done'),pantsLearned=!newGameThisLoad&&readFlag('sundance-v10-pants-learned');
 let reportDone=!newGameThisLoad&&readFlag('sundance-v10-report-done')||lessonDone,lessonKnown=!newGameThisLoad&&readFlag('sundance-v10-lesson-known')||lessonDone;
@@ -1426,6 +1452,11 @@ function savedContainers(x){
  const object=v=>v&&typeof v==='object'&&!Array.isArray(v);if(!object(x))return {};
  for(const k of ['downhillProgress','clinicLandings','runMarks','runSunAwards','studentReturnAt','npcDizzyUntil','sunGoods','purchased','sold','food','basis','emergencyLoaned','foundItems','carChecked','miniPay','lessonProgress','studentsUsed'])if(k in x&&!object(x[k]))delete x[k];
  const d=x.downhillProgress;if(d){if('landings' in d&&!object(d.landings))delete d.landings;for(const k of ['learned','slots'])if(k in d&&!Array.isArray(d[k]))delete d[k]}
+ // Malformed numeric trick counters must not abort startup or discard the
+ // rest of a save. Preserve valid counts (including older numeric strings).
+ for(const counters of [x.clinicLandings,d?.landings])if(counters)for(const [key,value] of Object.entries(counters)){
+  if(!['number','string'].includes(typeof value)||!Number.isFinite(Number(value)))delete counters[key];
+ }
  return x
 }
 let playSeconds=0,totalPlaySeconds=0,playClockFlushAt=0;
@@ -1454,7 +1485,7 @@ try{const savedKelsie=JSON.parse(newGameThisLoad?'{}':localStorage.getItem('sund
 let kelsieQuest={stage:0,snow:[],groom:[]};try{const q=JSON.parse(newGameThisLoad?'{}':localStorage.getItem('sundance-v10-progress')||'{}').kelsieQuest;if(q)kelsieQuest={stage:limitInt(q.stage,4,0),snow:['no-excuse','snow-stake'].filter(k=>q.snow?.includes(k)),groom:['no-excuse','snow-stake'].filter(k=>q.groom?.includes(k))}}catch{}
 let equippedUseItems=[];try{const p=JSON.parse(newGameThisLoad?'{}':localStorage.getItem('sundance-v10-progress')||'{}');if(Array.isArray(p.equippedUseItems))equippedUseItems=[...new Set(p.equippedUseItems.filter(id=>typeof id==='string'))]}catch{}
 let photoAlbum=[];try{if(!newGameThisLoad&&typeof SundancePhotoAlbum!=='undefined')photoAlbum=SundancePhotoAlbum.sanitize(JSON.parse(localStorage.getItem('sundance-v10-progress')||'{}').photoAlbum)}catch{}
-const saveProgress=()=>{bagDirty=true;if(saveWritesPaused)return false;try{const usePins=ownedUsePins();localStorage.setItem('sundance-v10-progress',JSON.stringify({lockerUnlocked,rental,playSeconds:Math.round(playSeconds),totalPlaySeconds:Math.floor(totalPlaySeconds),staffSent,boothMet,k2Noticed,loanerOwed,loanerReminded,oldRentals,equippedUseItems:usePins,kenzieQuest,kaseyQuest,tomQuest,health,kelsieQuest,kelsieOuting,robQuestStage,robDeparted,robTailgateState,patrolChatterStage,patrolTreated,firstAidCharges,camAidCharges,waxArmed,bindingTuneArmed,outfitWarnings,clinicLandings,nadiaDeparted,runMarks,downhillProgress,runSunAwards,hikeRecords,nachoRecord,wornPass,studentReturnAt,baileysUsed,baileysUntil,owlDrinkWindowUntil,npcDizzyUntil,sunSpent,sunGoods,sunTutorialSeen,camPackClaimed,camGearQuestStarted,camGearQuestCompleted,camTourUnlocked,camTripState,camTripCompleted,camDitched,camDescentLocation,camFarewellPending,camFarewellKind,camTrickTaught,bookState,kidsCheck,rjState,rjQuestAccepted,rjDeparted,rjFarewellLocation,calebShift,calebRide,brettQuest,parkBest,parkLegacyBest,parkScoreProfile,ollieChecked,ollieWormStage,ollieRounds,ollieBest,ollieCompanion,bookTaken,kidGift,purchased,sold,food,basis,emergencyLoaned,cocoaState,cocoaStory,day,dayPassDay,coins,carChecked,foundItems,lostFindCooldown,lastLostFindId,headphoneTries,miniPay,buddyPassCount,pantsOwned,skisOwned,lessonCount,lessonProgress,studentsUsed,reportDone,lessonDone,lessonKnown,photoAlbum}));equippedUseItems=usePins;return true}catch{return false}};
+const saveProgress=()=>{bagDirty=true;if(saveWritesPaused)return false;try{const usePins=ownedUsePins();writeActiveKey('sundance-v10-progress',JSON.stringify({lockerUnlocked,rental,playSeconds:Math.round(playSeconds),totalPlaySeconds:Math.floor(totalPlaySeconds),staffSent,boothMet,k2Noticed,loanerOwed,loanerReminded,oldRentals,equippedUseItems:usePins,kenzieQuest,kaseyQuest,tomQuest,health,kelsieQuest,kelsieOuting,robQuestStage,robDeparted,robTailgateState,patrolChatterStage,patrolTreated,firstAidCharges,camAidCharges,waxArmed,bindingTuneArmed,outfitWarnings,clinicLandings,nadiaDeparted,runMarks,downhillProgress,runSunAwards,hikeRecords,nachoRecord,wornPass,studentReturnAt,baileysUsed,baileysUntil,owlDrinkWindowUntil,npcDizzyUntil,sunSpent,sunGoods,sunTutorialSeen,camPackClaimed,camGearQuestStarted,camGearQuestCompleted,camTourUnlocked,camTripState,camTripCompleted,camDitched,camDescentLocation,camFarewellPending,camFarewellKind,camTrickTaught,bookState,kidsCheck,rjState,rjQuestAccepted,rjDeparted,rjFarewellLocation,calebShift,calebRide,brettQuest,parkBest,parkLegacyBest,parkScoreProfile,ollieChecked,ollieWormStage,ollieRounds,ollieBest,ollieCompanion,bookTaken,kidGift,purchased,sold,food,basis,emergencyLoaned,cocoaState,cocoaStory,day,dayPassDay,coins,carChecked,foundItems,lostFindCooldown,lastLostFindId,headphoneTries,miniPay,buddyPassCount,pantsOwned,skisOwned,lessonCount,lessonProgress,studentsUsed,reportDone,lessonDone,lessonKnown,photoAlbum}));equippedUseItems=usePins;return true}catch{return false}};
 // Every repeatable mini-game pays through this: at most miniGameCap coins per game per window.
 // Call it, add the returned coins, then saveProgress(); restore miniPay if the save fails.
 function miniGameCoins(id,amount,now=Date.now()){
@@ -2052,7 +2083,7 @@ try{let saved=JSON.parse(newGameThisLoad?'{}':localStorage.getItem('sundance-v10
 for(let id in equipped)if(!ownedGear().some(it=>it.id===id)&&!rental?.worn.includes(id))equipped[id]=false;if(!pantsOwned)equipped.pants=false;if(!skisOwned&&!rental?.worn.includes('skis'))equipped.skis=false;globalThis.SundanceRentals?.reconcile(rental,equipped);globalThis.SundanceGear?.sync(equipped);if(equipped.pants&&equipped.blackpants)equipped.blackpants=false;if(equipped[FLIGHT_HELMET])for(const it of allGear)if(it.slot==='Helmet'&&it.id!==FLIGHT_HELMET)equipped[it.id]=false;
 // Legacy or damaged saves may have both underwear flags; match the renderer’s existing priority without losing either owned item.
 if(equipped['gift-panties']&&equipped['gift-boxers'])equipped['gift-boxers']=false;
-const saveGear=()=>{if(saveWritesPaused)return false;try{localStorage.setItem('sundance-v10-equipment',JSON.stringify(equipped));return true}catch{return false}};
+const saveGear=()=>{if(saveWritesPaused)return false;try{writeActiveKey('sundance-v10-equipment',JSON.stringify(equipped));return true}catch{return false}};
 const GEAR_SPOTS=['lockerYurt','rentals'],INDOOR_AREAS=['cafe','rentals','yurt','lockerYurt','bearclawInterior','deliInterior','owlInterior','giftInterior'];
 // Jackets and accessories swap anywhere; pants need a roof; boards, boots and bindings need a locker or the ski shop.
 function gearBlockLines(it){if(it.slot==='Underwear'&&!INDOOR_AREAS.includes(area))return ['Blake: I should change inside.'];const cat=categoryOf(it);if(cat==='Gear'&&!GEAR_SPOTS.includes(area))return ['Blake: Can’t swap gear here.'];if(cat==='Pants'&&!INDOOR_AREAS.includes(area)&&ownedGear().some(o=>categoryOf(o)==='Pants'&&equipped[o.id]))return ['Blake: It’s too cold—I’m going to get icicles on my snowballs.','Blake: I should find a changing room.'];return null}
@@ -2268,7 +2299,7 @@ function persistPlayClock(){
  if(saveWritesPaused||restoringNamedSave||!gotReady)return false;
  try{const key='sundance-v10-progress',raw=localStorage.getItem(key);if(!raw)return false;const p=JSON.parse(raw);
  if(!p||typeof p!=='object'||Array.isArray(p))return false;
- const value=Math.max(timeForSave(p),Math.floor(totalPlaySeconds));if(p.totalPlaySeconds===value)return true;p.totalPlaySeconds=value;localStorage.setItem(key,JSON.stringify(p));return true}catch{return false}
+ const value=Math.max(timeForSave(p),Math.floor(totalPlaySeconds));if(p.totalPlaySeconds===value)return true;p.totalPlaySeconds=value;writeActiveKey(key,JSON.stringify(p));return true}catch{return false}
 }
 
 function dateLabel(t){return t?new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''}
@@ -2364,18 +2395,27 @@ function deleteRevealedSlot(){
  const at=slotReveal,row=loadEntries()[at]?.remove;if(!row)return;
  confirmDeleteSave(row.item,row.kind,()=>{openTitleSlots('loadSlots');cursor=Math.max(0,Math.min(at,loadEntries().length-1))})
 }
+// A confirmation authorizes deleting the displayed snapshot, not a newer
+// snapshot that another tab saved into the same slot while the dialog was open.
+function sameDeleteSnapshot(a,b){
+ return !!a&&!!b&&JSON.stringify([a.data,a.updated??null,a.coins??null,a.meta??null])===JSON.stringify([b.data,b.updated??null,b.coins??null,b.meta??null])
+}
+function deleteSnapshotChanged(){savesNotice='This save changed. Choose it again.';previousKey='';return false}
 function deleteSave(item,kind){
  // The journal still needs its verified original archive. Never allow recovery copies to be deleted until the interrupted replacement is resolved.
  if(kind==='recovery'&&replacementPending()){savesNotice='Recovery is pending. Reopen before deleting recovery copies.';previousKey='';return false}
- if(kind==='named')return deleteNamedSlot(item.name);
+ if(kind==='named')return deleteNamedSlot(item.name,item);
  try{const gone=[];
+  const target=kind==='auto'?(item.autoKey===autosavePrevKey?autosavePrevKey:autosaveKey):kind==='previous'?autosavePrevKey:item.id;
+  const current=kind==='recovery'?recoverySlots().find(x=>x.id===target):JSON.parse(localStorage.getItem(target)||'null');
+  if(!sameDeleteSnapshot(item,current))return deleteSnapshotChanged();
   if(kind==='auto')gone.push(item.autoKey===autosavePrevKey?autosavePrevKey:autosaveKey);else if(kind==='previous')gone.push(autosavePrevKey);else{gone.push(item.id);if(item.id.startsWith(recoveryPrefix)){const rest=JSON.stringify(readRecoveryIndex().filter(id=>id!==item.id));localStorage.setItem(recoveryIndexKey,rest)}}
   for(const k of gone){localStorage.removeItem(k);if(localStorage.getItem(k)!=null)throw Error('not removed')}
   cursor=0;savesNotice='Deleted “'+item.name+'”.';previousKey='';return true}
  catch{savesNotice='Could not delete. The save was kept.';previousKey='';return false}
 }
-function deleteNamedSlot(name){
- try{const all=JSON.parse(localStorage.getItem(namedSaveKey)||'[]');if(!Array.isArray(all)||all.some(x=>!x||typeof x.name!=='string'||!x.data||typeof x.data!=='object'))throw Error('Damaged named saves');const next=all.filter(x=>x.name!==name);const raw=JSON.stringify(next);localStorage.setItem(namedSaveKey,raw);if(localStorage.getItem(namedSaveKey)!==raw)throw Error('not verified');cursor=0;savesNotice='Deleted “'+name+'”.';previousKey='';return true}
+function deleteNamedSlot(name,expected=null){
+ try{const stored=localStorage.getItem(namedSaveKey),all=JSON.parse(stored||'[]');if(!Array.isArray(all)||all.some(x=>!x||typeof x.name!=='string'||!x.data||typeof x.data!=='object'))throw Error('Damaged named saves');const matches=all.filter(x=>x.name===name);if(expected&&(matches.length!==1||!sameDeleteSnapshot(expected,matches[0])))return deleteSnapshotChanged();if(localStorage.getItem(namedSaveKey)!==stored)return deleteSnapshotChanged();const next=all.filter(x=>x.name!==name);const raw=JSON.stringify(next);localStorage.setItem(namedSaveKey,raw);if(localStorage.getItem(namedSaveKey)!==raw)throw Error('not verified');cursor=0;savesNotice='Deleted “'+name+'”.';previousKey='';return true}
  catch{savesNotice='Could not delete. The save was kept.';previousKey='';return false}
 }
 function buildBackup(){
@@ -2383,7 +2423,7 @@ function buildBackup(){
  const pending=localStorage.getItem(replacementKey),data=pending==null?activeData():replacementOriginal(pending).data;
  return JSON.stringify({game:'sundance-adventure',format:1,exported:Date.now(),current:{data,coins:dataCoins(data),updated:Date.now()},autosave:readAutosave(),slots:namedSlots()});
 }
-function validSaveItem(x){if(!x||typeof x!=='object'||!x.data)return null;const data=knownData(x.data);try{const p=JSON.parse(data['sundance-v10-progress']);if(!p||typeof p!=='object'||Array.isArray(p))return null}catch{return null}return {data,coins:dataCoins(data),updated:Number(x.updated)||0,meta:x.meta&&Number.isFinite(x.meta.done)?{done:x.meta.done}:undefined}}
+function validSaveItem(x){if(!x||typeof x!=='object'||!x.data)return null;const data=knownData(x.data);try{const p=JSON.parse(data['sundance-v10-progress']);if(!p||typeof p!=='object'||Array.isArray(p))return null}catch{return null}return {data,coins:dataCoins(data),updated:['number','string'].includes(typeof x.updated)&&Number.isFinite(Number(x.updated))?Number(x.updated):0,meta:x.meta&&Number.isFinite(x.meta.done)?{done:x.meta.done}:undefined}}
 function restoreBackup(text){
  // Only ever adds save slots. It never replaces the current game or an existing slot.
  const fail=m=>{backupNotice=m;previousKey='';return false};
@@ -2398,7 +2438,7 @@ function restoreBackup(text){
  const incoming=[namedCurrent>=0?namedIncoming[namedCurrent]:{...file.current,name:'Backup game'},...namedIncoming.filter((_,i)=>i!==namedCurrent),{...file.autosave,name:'Backup autosave'}];
  const seen=new Set(all.map(x=>JSON.stringify(knownData(x.data))));let added=0,skipped=0;
  for(const x of incoming){const item=validSaveItem(x);if(!item)continue;const sig=JSON.stringify(item.data);if(seen.has(sig))continue;if(all.length>=8){skipped++;continue}
-  const base=String(x.name||'Backup').trim().replace(/\s+/g,' ').slice(0,24)||'Backup';let name=base,n=2;while(all.some(y=>String(y.name).toLowerCase()===name.toLowerCase())){const suffix=' '+n++;name=base.slice(0,24-suffix.length).trimEnd()+suffix;}
+  const base=(typeof x.name==='string'?x.name:'Backup').trim().replace(/\s+/g,' ').slice(0,24)||'Backup';let name=base,n=2;while(all.some(y=>String(y.name).toLowerCase()===name.toLowerCase())){const suffix=' '+n++;name=base.slice(0,24-suffix.length).trimEnd()+suffix;}
   all.push({name,...item});seen.add(sig);added++}
  if(!added)return fail(skipped?'All eight slots are full. Delete one first.':'Nothing new in that backup.');
  try{const raw=JSON.stringify(all);localStorage.setItem(namedSaveKey,raw);if(localStorage.getItem(namedSaveKey)!==raw)throw 0}catch{return fail('This device could not store the backup.')}
@@ -2473,7 +2513,7 @@ function saveNamedSlot(raw,overwrite=false){
   writeNamedSlots(all,stored);setSaveNotice('Saved “'+name+'”.');return true;
  }catch{setSaveNotice('Could not save on this device.');return false}
 }
-function flushActive(){if(saveWritesPaused)return;const loc=saveLocation(),prog=saveProgress(),gear=saveGear();if((gotReady&&!loc)||!prog||!gear)throw Error('Could not save current progress')}
+function flushActive(){if(otherTabConflict)throw Error('Another tab saved');if(activeChanged()){freezeOtherTab(true);throw Error('Another tab saved')}if(saveWritesPaused)return;const loc=saveLocation(),prog=saveProgress(),gear=saveGear();if((gotReady&&!loc)||!prog||!gear)throw Error('Could not save current progress')}
 function navigateActive(){
  // Keep this running page paused until its replacement has loaded.
  saveWritesPaused=true;restoringNamedSave=true;
@@ -2515,7 +2555,7 @@ function confirmTitleSnapshot(item,kind){
 function endGame(){audioApi()?.stopIpod?.();
  // End Game is a pause, not a reset. Save once, then suppress every auto-write.
  clear();try{flushActive();localStorage.setItem(titlePauseKey,'yes');saveWritesPaused=true;openTitle('Progress saved on this device.',true)}
- catch{saveWritesPaused=false;say(['Could not save safely. Keep playing or try Return to Title again.'],[],false,openMenu,openMenu)}
+ catch{if(otherTabConflict)return;saveWritesPaused=false;say(['Could not save safely. Keep playing or try Return to Title again.'],[],false,openMenu,openMenu)}
 }
 function continueActive(){
  try{if(recoverInterruptedReplacement()==='blocked')return titleFailure(saveStartupWarning);localStorage.removeItem(titlePauseKey);navigateActive();return true}
@@ -2523,7 +2563,7 @@ function continueActive(){
 }
 function newGameFromMenu(fromTitle=false){
  if(replacementPending()){replacementBlocked();return titleFailure(saveStartupWarning)}
- if(fromTitle&&!gotReady&&!hasSomethingToLoad()){saveWritesPaused=false;titleSplash=false;try{localStorage.removeItem(titlePauseKey)}catch{}openWardrobe(true);return}
+ if(fromTitle&&!gotReady&&!hasSomethingToLoad()){if(otherTabConflict)return;expectedActive={};saveWritesPaused=false;titleSplash=false;try{localStorage.removeItem(titlePauseKey)}catch{}openWardrobe(true);return}
  const cancel=()=>{if(fromTitle)openTitle();else openMenu()};
  say(['Start a new game? Your current game will be recoverable. Named saves stay.'],[{label:'Back / keep playing',action:cancel},{label:'Start new game',action:()=>startNewSession(fromTitle)}],false,null,cancel)
 }
@@ -3540,7 +3580,7 @@ function skipRun(){
  d.paid=true;d.finishLocation=exit.spot;const saved=saveLocation();d.paid=false;d.finishLocation=null;
  if(!saved)return false;
  coins-=cost;
- if(!saveProgress()){coins=before;try{if(oldLocation===null)localStorage.removeItem('sundance-v10-location');else localStorage.setItem('sundance-v10-location',oldLocation)}catch{}return false}
+ if(!saveProgress()){coins=before;try{writeActiveKey('sundance-v10-location',oldLocation)}catch{}return false}
  d.skipDismissed=true;d.skipped=true;d.abortLocation={area:exit.spot.area,x:exit.spot.x,y:exit.spot.y,facing:exit.spot.facing||'d'};
  hikeReunite(exit.spot.area,true);leaveDownhill();if(screen==='world')beginRunArrival(d.sport,exit.id);render();return true;
 }
@@ -3676,7 +3716,7 @@ function exitActiveLesson(){
  const l=activeLesson;if(!l||l.finishing)return;
  activeLesson=null;rideMode='';clear();close();lessonFinishAt=0;
  const p=l.origin||{area:'schoolApproach',x:121,y:l.sport==='ski'?78:144,facing:'d'};
- try{localStorage.setItem('sundance-v10-location',JSON.stringify({...p,rideMode:'',villageReturn}))}catch{}
+ try{writeActiveKey('sundance-v10-location',JSON.stringify({...p,rideMode:'',villageReturn}))}catch{}
  beginTravel({to:p.area,x:p.x,y:p.y,after:()=>{player.facing=p.facing||'d';saveLocation()}});
 }
 function pauseLesson(){if(!activeLesson||activeLesson.finishing)return;clear();say(['Leave this lesson? Unfinished lessons do not earn pay.'],[{label:'Resume',action:close},{label:'Leave lesson',action:exitActiveLesson}],false,null,close);render()}
@@ -4983,7 +5023,7 @@ function crewSignatureMoves(d,ids){
 function crewRunIds(d){if(d.clinic)return [];return crewIds().filter(id=>!crewScripted(id)&&!(id==='caleb'&&d.companionCaleb)&&!(id==='cam'&&d.companionCam)&&!(id==='brett'&&brettIsFollowing())&&!(id==='kelsie'&&d.companionKelsie))}
 
 function kenzieAvailable(list){if(typeof tomWorldEntities==='function')list=tomWorldEntities(list);if(typeof kaseyWorldEntities==='function')list=kaseyWorldEntities(list);return crewEntities(typeof kenzieWorldEntities==='function'?kenzieWorldEntities(list):list)}
-function aimAt(e,dx,dy){const points=[[e.x,e.y],...(e.anchors||[])];if(e.zone){const[x,y,w,h]=e.zone;points.push([Math.max(x,Math.min(player.x,x+w)),Math.max(y,Math.min(player.y,y+h))])}let d=Infinity,turn=0;for(const[i,[x,y]]of points.entries()){const n=Math.hypot(x-player.x,y-player.y),m=e.zone&&i===points.length-1?n+5:n;if(m<d){d=m;turn=n?((x-player.x)*dx+(y-player.y)*dy)/n:1}}d+=e===ollieFollower||e===brettFollower||e.type==='crew'?7:0;return {d,rank:d+(turn<-.3?8:0)+(e.type==='crew'?8:0)}}
+function aimAt(e,dx,dy){const points=[[e.x,e.y],...(e.anchors||[])];if(e.zone){const[x,y,w,h]=e.zone;points.push([Math.max(x,Math.min(player.x,x+w)),Math.max(y,Math.min(player.y,y+h))])}let d=Infinity,turn=0;for(const[i,[x,y]]of points.entries()){const n=Math.hypot(x-player.x,y-player.y),m=e.zone&&i===points.length-1?n+5:n;if(m<d){d=m;turn=n?((x-player.x)*dx+(y-player.y)*dy)/n:1}}d+=e===ollieFollower||e===brettFollower||e.type==='crew'?7:0;return {d,rank:d+(turn<-.3?8:0)+(e.type==='crew'||e.type==='kelsie-follower'?8:0)}}
 function carInteractionAim(e,px,py,dx,dy){
  let rect=null;
  if(area==='ticketApproach'&&e.type==='car'&&typeof parkingObjects!=='undefined'){const o=parkingObjects.find(o=>o.id===e.id);if(o)rect=[o.x,o.y,o.w,o.h]}
@@ -4997,7 +5037,7 @@ function carInteractionAim(e,px,py,dx,dy){
  // Proximity is omnidirectional; facing only breaks nearby ties and never prevents interaction.
  return {e,d:d<=14?d:Infinity,rank:d+(facing<0?8:0)}
 }
-function nearest(){if(nearGiftCounter())return entities.find(e=>e.type==='giftStaff');if(nearOwlCounter())return entities.find(e=>e.type==='owlStaff');if(nearDeliCounter())return entities.find(e=>e.type==='deliStaff');let px=player.x,py=player.y-3;let [dx,dy]=({u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]})[player.facing]||[0,1];return kenzieAvailable(rjWorldEntities(kelsieFollowerEntities(kelsieQuestEntities(robWorldEntities(brettWorldEntities(ollieWorldEntities(camWorldEntities(calebEntities(aubinEntities(entities)))))))))).filter(e=>e.type!=='kelsie-follower'&&(e.type!=='cafe'||Math.abs(player.x+villageSplit-creek20.doorX)<=11&&player.y>=creek20.doorY&&player.y<=creek20.doorY+17)&&(!nadiaDeparted||!['nadia','nadia-student'].includes(e.type))&&(e.type!=='student'||e.index>=studentsUsed[e.sport])&&(e.type!=='sunDollar'||!foundItems[e.sunId||'sundollar'])&&(e.type!=='floorGlove'||!foundItems['spot-wetBoot'])&&(e.type!=='bootDryer'||dryerReady())).map(e=>carInteractionAim(e,px,py,dx,dy)||{e,...aimAt(e,dx,dy)}).filter(o=>o.d<=(o.e.reach||21)).sort((a,b)=>(a.rank??a.d)-(b.rank??b.d))[0]?.e}
+function nearest(){if(nearGiftCounter())return entities.find(e=>e.type==='giftStaff');if(nearOwlCounter())return entities.find(e=>e.type==='owlStaff');if(nearDeliCounter())return entities.find(e=>e.type==='deliStaff');let px=player.x,py=player.y-3;let [dx,dy]=({u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]})[player.facing]||[0,1];return kenzieAvailable(rjWorldEntities(kelsieFollowerEntities(kelsieQuestEntities(robWorldEntities(brettWorldEntities(ollieWorldEntities(camWorldEntities(calebEntities(aubinEntities(entities)))))))))).filter(e=>(e.type!=='cafe'||Math.abs(player.x+villageSplit-creek20.doorX)<=11&&player.y>=creek20.doorY&&player.y<=creek20.doorY+17)&&(!nadiaDeparted||!['nadia','nadia-student'].includes(e.type))&&(e.type!=='student'||e.index>=studentsUsed[e.sport])&&(e.type!=='sunDollar'||!foundItems[e.sunId||'sundollar'])&&(e.type!=='floorGlove'||!foundItems['spot-wetBoot'])&&(e.type!=='bootDryer'||dryerReady())).map(e=>carInteractionAim(e,px,py,dx,dy)||{e,...aimAt(e,dx,dy)}).filter(o=>o.d<=(o.e.reach||21)).sort((a,b)=>(a.rank??a.d)-(b.rank??b.d))[0]?.e}
 function valid(x,y){let s=scenes[area];if(area==='ticketApproach'&&x<=78&&y>270)return false;if(area==='ticketApproach'&&robQuestStage>=1&&robDeparted&&[[185,231,16,13],[220,260,18,12],[185,260,17,12]].some(([a,b,w,h])=>x+4>a&&x-4<a+w&&y>b&&y-5<b+h))return false;return !rayActiveSlope(x,y)&&x>=9&&y>=18&&x<s.w-9&&y<s.h-5&&!obstacles.some(o=>(!o.student||o.student.index>=studentsUsed[o.student.sport])&&x+4>o.x&&x-4<o.x+o.w&&y>o.y&&y-5<o.y+o.h)}
 function rayActiveSlope(x,y){return area==='schoolApproach'&&((x>=304&&y<54)||(x>=370&&y<145))}
 function warnActiveSlope(){clear();say([dialogueText("liftie.slope.warn")]);return true}
@@ -6065,7 +6105,7 @@ function tick(t){requestAnimationFrame(tick);const elapsed=Math.max(0,(t-last)/1
  lessonUpdate(dt,t);updateStudentReturns();if(t-lastLocationSave>300){lastLocationSave=t;saveLocation()}render()
 }
 let lastLocationSave=0;
-function saveLocation(){if(saveWritesPaused||!gotReady||pendingTravel||restoringNamedSave)return false;try{let l=activeLesson,record=area==='handleTow'&&(handleTowPhase||ollieSession)?{area:'handleTow',...handleTowBase,facing:'u',rideMode:'',villageReturn}:hikeSession?{...(hikeSession.companionCam?hikeSession.origin:hikeSession.safe),rideMode:'',villageReturn}:rjSession?.tom&&tomQuest.stage===3?{area:TOM_BASE.area,x:TOM_BASE.blake.x,y:TOM_BASE.blake.y,facing:'r',rideMode:'',villageReturn}:robRaceSession?{...robRaceSession.origin,rideMode:'',villageReturn}:chaseSession?{...chaseSession.origin,rideMode:'',villageReturn}:downhillSession?.paid&&!downhillSession.clinic?{...(downhillSession.finishLocation||villageReturn),rideMode:'',villageReturn}:l?.finishing?{...(l.brettTraining?l.origin:{area:'schoolApproach',x:121,y:l.sport==='ski'?78:144}),rideMode:'',villageReturn}:{area,x:player.x,y:player.y,facing:player.facing,villageReturn,rideMode,activeLesson:l,chairPhase,chairCompanion,chairElapsed:chairStarted===null?0:chairTreeElapsed(performance.now()),chairTreeRide:area==='chair'?chairTreeRide:null};record.jakesLayoutVersion=10;record.midwayLayoutVersion=2;record.parkingLayoutVersion=5;record.yurtLayoutVersion=2;record.eastVillageLayoutVersion=2;if(foundItems.finaleComplete&&typeof foundItems.finaleArrivalReceipt==='string'&&/^run-[0-9]+-[0-9]+$/.test(foundItems.finaleArrivalReceipt))record.finaleArrivalReceipt=foundItems.finaleArrivalReceipt;localStorage.setItem('sundance-v10-location',JSON.stringify(record));return true}catch{return false}}
+function saveLocation(){if(saveWritesPaused||!gotReady||pendingTravel||restoringNamedSave)return false;try{let l=activeLesson,record=area==='handleTow'&&(handleTowPhase||ollieSession)?{area:'handleTow',...handleTowBase,facing:'u',rideMode:'',villageReturn}:hikeSession?{...(hikeSession.companionCam?hikeSession.origin:hikeSession.safe),rideMode:'',villageReturn}:rjSession?.tom&&tomQuest.stage===3?{area:TOM_BASE.area,x:TOM_BASE.blake.x,y:TOM_BASE.blake.y,facing:'r',rideMode:'',villageReturn}:robRaceSession?{...robRaceSession.origin,rideMode:'',villageReturn}:chaseSession?{...chaseSession.origin,rideMode:'',villageReturn}:downhillSession?.paid&&!downhillSession.clinic?{...(downhillSession.finishLocation||villageReturn),rideMode:'',villageReturn}:l?.finishing?{...(l.brettTraining?l.origin:{area:'schoolApproach',x:121,y:l.sport==='ski'?78:144}),rideMode:'',villageReturn}:{area,x:player.x,y:player.y,facing:player.facing,villageReturn,rideMode,activeLesson:l,chairPhase,chairCompanion,chairElapsed:chairStarted===null?0:chairTreeElapsed(performance.now()),chairTreeRide:area==='chair'?chairTreeRide:null};record.jakesLayoutVersion=10;record.midwayLayoutVersion=2;record.parkingLayoutVersion=5;record.yurtLayoutVersion=2;record.eastVillageLayoutVersion=2;if(foundItems.finaleComplete&&typeof foundItems.finaleArrivalReceipt==='string'&&/^run-[0-9]+-[0-9]+$/.test(foundItems.finaleArrivalReceipt))record.finaleArrivalReceipt=foundItems.finaleArrivalReceipt;writeActiveKey('sundance-v10-location',JSON.stringify(record));return true}catch{return false}}
 function stepOutOfWalls(){
  if(['chair','run','bunnyLesson','bunnyLong','handleTow'].includes(area))return false;
  const s=scenes[area],open=(a,b)=>valid(a,b)&&[[3,0],[-3,0],[0,3],[0,-3]].some(([p,q])=>valid(a+p,b+q));
@@ -6100,12 +6140,9 @@ function startGameWithBundledFont(){
 }
 // Two open tabs share one save. When another tab saves, this one is out of date: stop writing so it cannot erase newer progress.
 if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('storage',e=>{
- if(e.key!=='sundance-v10-progress'||e.newValue===e.oldValue)return;
- // The title screen has nothing unsaved and reads storage fresh when a game is loaded.
- const box=document.querySelector('#otherTab');if(!box||saveWritesPaused)return;
- saveWritesPaused=true;held.clear();globalThis.SundanceAudio?.stopAll?.();box.hidden=false;
- const resume=()=>{try{sessionStorage.setItem('sundance-skip-title-once','yes')}catch{}location.reload()};
- box.onclick=resume;window.addEventListener('keydown',k=>{k.stopImmediatePropagation();if(['Enter',' ','z','Z'].includes(k.key)&&!k.repeat){k.preventDefault();resume()}},true);box.focus?.()
+ if(e.key!==null&&(!gameSaveKeys.includes(e.key)||e.newValue===e.oldValue))return;
+ // Ignore queued events for bytes already loaded or no longer current.
+ try{if(!saveWritesPaused&&activeChanged())freezeOtherTab()}catch{}
 });
 function showGameFontError(){
  const error=document.querySelector('.font-error');
