@@ -32,7 +32,7 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
    r("cursor=browseList().findIndex(i=>i.id==='rob_whiskey')");assert.ok(r('cursor>=0'));
    r('select()');assert.equal(r('screen'),'browseDetail');assert.equal(r("browseList()[browseIndex].price"),5);assert.doesNotMatch(r("browseList()[browseIndex].desc"),/Rob/);
    r('select()');advance();
- }else{choose(vendor==='giftInterior'?'Margarita bottle':'Ask for a bottle');advance()}}
+ }else if(vendor==='owlInterior'){assert.equal(r("responses.some(q=>q.label==='Ask for a bottle')"),false);choose('View menu');r("cursor=browseList().findIndex(i=>i.id==='rob_whiskey')");assert.ok(r('cursor>=0'));r('select()');assert.equal(r('screen'),'browseDetail');assert.equal(r("browseList()[browseIndex].price"),12);r('select()');advance()}else{choose('Margarita bottle');advance()}}
  function buy(vendor,amount){offer(vendor);choose(vendor==='giftInterior'&&r('robQuestStage')===0?'Buy for '+amount+' coins':'Buy bottle ('+amount+' coins)');advance()}
  function accept(){
   r("enter(robSummitHide.area,robSummitHide.x,robSummitHide.y+7);close();robApproach()");
@@ -57,7 +57,7 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
  assert.equal(r("itemActionRows(ROB_BOTTLE).length"),0);assert.equal(r('canToss(ROB_BOTTLE)'),false);assert.equal(r('sellOffer(ROB_BOTTLE)'),null);assert.equal(r('purchase(ROB_BOTTLE,null)'),false);
  assert.equal(r("knownQuests().some(q=>q.title==='Psst… Parking Lot Surprise')"),false);
  assert.equal(r('buyRobBottle()'),false);assert.equal(r("giftCatalog().some(i=>i.id==='rob_whiskey')"),false);
- counter('owlInterior');assert.equal(r("responses.some(q=>q.label==='Ask for a bottle')"),false);assert.equal(r('buyRobBottle()'),false);assert.equal(r('coins'),25);
+ counter('owlInterior');assert.equal(r("responses.some(q=>q.label==='Ask for a bottle')"),false);choose('View menu');assert.equal(r("browseList().some(i=>i.id==='rob_whiskey')"),false);assert.equal(r('buyRobBottle()'),false);assert.equal(r('coins'),25);
  r('saveLocation()');reload();assert.equal(r('hasRobBottle()'),true);assert.equal(r('robQuestStage'),0);
  // Decline Rob still leaves the seal and coins untouched; later actual quest acceptance and departure consumes early marker.
  r("enter(robSummitHide.area,robSummitHide.x,robSummitHide.y+7);close();robApproach()");r('back()');assert.equal(r('robQuestStage'),0);assert.equal(r('hasRobBottle()'),true);
