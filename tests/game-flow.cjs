@@ -41,7 +41,7 @@ function walkTo(type){
 
 function travel(side,to){
  let before=run('area');
- const link=run('links[area]['+JSON.stringify(side)+']');assert.equal(link.to,to);
+ const link=run('links[area]['+JSON.stringify(side)+']');assert.equal(link.to,to);side=link.side||side;
  const horizontal=side==='left'||side==='right';
  // Use BFS to find a clear route to a point just inside the portal.
  const dest=run('({x:'+ (horizontal?side==='left'?'20':'scenes[area].w-20':link.at)+',y:'+(horizontal?link.at:side==='up'?'26':'scenes[area].h-15')+'})');
@@ -124,7 +124,7 @@ let repeat=rideLesson(true);assert.ok(repeat.falls>0);assert.ok(repeat.pay>=0&&r
 assert.deepEqual(JSON.parse(cache.get('sundance-v10-progress')).lessonProgress,{solo:1,group:2});
 let finalCoins=run('coins');
 run("screen='quests';questView=0;cursor=0");assert.equal(run('groupedQuests().length'),1);run("change('r')");assert.equal(run('groupedQuests().length'),2);run("cursor=1;select()");assert.equal(run('screen'),'questDetail');run('back()');assert.equal(run('cursor'),1);run('close()');
-travel('down','landmarks');for(let dest of ['owl','deli','gift']){if(dest==='owl')run('foundItems.owlIdShown=true');walkTo(dest);run('close()');assert.equal(run('area'),dest+'Interior');run('move(0,1,30)');assert.equal(run('area'),'landmarks')}travel('left','schoolApproach');
+travel('eastVillage','landmarks');for(let dest of ['owl','deli','gift']){if(dest==='owl')run('foundItems.owlIdShown=true');walkTo(dest);run('close()');assert.equal(run('area'),dest+'Interior');run('move(0,1,30)');assert.equal(run('area'),'landmarks')}travel('left','schoolApproach');
 assert.equal(run('links.schoolApproach.up'),undefined);run("enter('rayBase',24,132)");run("toggleGear(starterItems[1])");assert.equal(run('equipped.pants'),false);
 walkTo('lift');assert.doesNotMatch(run('dialogue.join(" ")'),/bike helmet/i);run('back()');run("toggleGear(starterItems[6])");walkTo('lift');assert.match(run('dialogue.join(" ")'),/snowboard/);run('close();toggleGear(starterItems[6])');
 run("screen='bag';bagCategory=2;cursor=1;select();select();back();back();close()");assert.equal(run('equipped.helmet'),true);
@@ -139,7 +139,7 @@ console.log('PASS v11: approved village, map zoom/caller/marker, students, café
 // Cocoa quest: two distinct kid replies were tested above; item use is contextual and one-time.
 const cocoaSunBefore=run('sunTotal()');
 travel('up','schoolApproach');walkTo('yurt');walkTo('yurtMom');run('select();select()');assert.equal(run('cocoaState'),1);
-walkTo('warmKid');assert.equal(run('dialogue[0]'),'Kid: Hello!');assert.match(run('dialogue.join(" ")'),/toes/);run('select()');walkTo('exit');travel('down','landmarks');walkTo('gift');walkTo('giftStaff');assert.ok(!run("responses.some(x=>/cocoa/i.test(x.label))"));run("responses.find(x=>x.label==='View store items').action();cursor=browseList().findIndex(i=>i.id==='cocoa');select();select()");assert.match(run('responses[0].label'),/3 coins/);run('select();select()');assert.equal(run('cocoaState'),1);assert.equal(run('food.cocoa'),1);run('leaveGift()');
+walkTo('warmKid');assert.equal(run('dialogue[0]'),'Kid: Hello!');assert.match(run('dialogue.join(" ")'),/toes/);run('select()');walkTo('exit');travel('eastVillage','landmarks');walkTo('gift');walkTo('giftStaff');assert.ok(!run("responses.some(x=>/cocoa/i.test(x.label))"));run("responses.find(x=>x.label==='View store items').action();cursor=browseList().findIndex(i=>i.id==='cocoa');select();select()");assert.match(run('responses[0].label'),/3 coins/);run('select();select()');assert.equal(run('cocoaState'),1);assert.equal(run('food.cocoa'),1);run('leaveGift()');
 run("screen='bag';bagCategory=categories.indexOf('Items');cursor=bagItems().findIndex(i=>i.id==='cocoa');select();select()");assert.equal(run('cocoaState'),1);assert.equal(run('screen'),'item');run('close()');
 travel('left','schoolApproach');walkTo('yurt');walkTo('warmKid');assert.equal(run('dialogue[0]'),'Kid: Hello!');assert.match(run('dialogue.join(" ")'),/found it/);run('select()');walkTo('yurtMom');assert.equal(run('responses[0].label'),'Talk');assert.equal(run('responses[1].label'),'Use item');run('select()');assert.match(run('dialogue[0]'),/hand it here/);run('select()');
 run("screen='bag';bagCategory=categories.indexOf('Items');cursor=bagItems().findIndex(i=>i.id==='cocoa');select();select();back()");assert.equal(run('cocoaState'),1);assert.equal(run('screen'),'item');run('select();select();select()');assert.equal(run('cocoaState'),3);assert.equal(run('sunTotal()'),cocoaSunBefore+1);assert.equal(run('foundItems.cocoaQuestDollar'),true);assert.equal(run('coins'),finalCoins-3);run('cursor=responses.findIndex(x=>x.label==="No, thanks.");select();select()');
@@ -336,7 +336,7 @@ run("openMenu();cursor=mainItems.indexOf('Save Game');select();coins=17;saveName
 assert.equal(run('namedSlots().length'),2);
 assert.equal(run("namedSlots().find(x=>x.name==='Blake').coins"),17);
 assert.equal(run("namedSlots().find(x=>x.name==='RJ').coins"),40);
-run("saveNamedSlot('Blake')");assert.equal(run('screen'),'choice');run('cursor=1;select()');
+run("saveNamedSlot('Blake')");assert.equal(run('screen'),'choice');run("cursor=responses.findIndex(x=>x.label==='Cancel');select()");
 assert.equal(run("namedSlots().find(x=>x.name==='Blake').coins"),17);
 run("restoreNamedSlot(namedSlots().findIndex(x=>x.name==='Blake'),false)");
 assert.equal(JSON.parse(cache.get('sundance-v10-progress')).coins,17);
