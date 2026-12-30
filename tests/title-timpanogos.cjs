@@ -5,8 +5,8 @@ assert.equal(sha('one-more-run-rider.png'),'2238f64cf328946313b37fbe0509353f0182
 assert.equal(sha('one-more-run-timp-reference-background.png'),'13072e5b932aabf6aa6d980f9009c382f850f14a9e79ab0fb3a3ab3602b35633','approved candidate background unchanged');
 for(const name of names){
  const html=fs.readFileSync('dist/'+name,'utf8');
- assert.match(html,/\.title-plate\{background-image:url\('assets\/title\/one-more-run-timp-reference-background.png'\)\}/);
- assert.match(html,/\.title-rider\{background-image:url\('assets\/title\/one-more-run-rider.png'\);[^}]*animation:titleBounce 1.35s steps\(2,end\) infinite/);
+ assert.match(html,/\.title-plate\{background-image:url\('assets\/title\/one-more-run-timp-reference-background.webp'\)\}/);
+ assert.match(html,/\.title-rider\{background-image:url\('assets\/title\/one-more-run-rider-optimized.png'\);[^}]*animation:titleBounce 1.35s steps\(2,end\) infinite/);
  assert.match(html,/\.title-moving-chair\{animation:titleChair 8s linear infinite\}\.title-moving-chair.second\{animation-delay:-4s\}/);
  assert.match(html,/<svg class="title-lift" viewBox="0 0 1322 1190" aria-hidden="true"><g class="title-moving-chair">/);
  assert.match(html,/<g class="title-moving-chair second">/);
@@ -17,5 +17,7 @@ for(const name of names){
  assert.match(html,/prefers-reduced-motion:reduce[^\n]*title-moving-chair\{animation:none\}[^\n]*translate\(1040px,673px\)[^\n]*translate\(1160px,637px\)/);
 }
 const sw=fs.readFileSync('dist/sw.js','utf8');
-for(const asset of ['one-more-run-rider.png','one-more-run-timp-reference-background.png'])assert.ok(sw.includes('./assets/title/'+asset),asset+' offline');
+for(const asset of ['one-more-run-rider.png','one-more-run-timp-reference-background.png','one-more-run-rider-optimized.png','one-more-run-timp-reference-background.webp'])assert.ok(sw.includes('./assets/title/'+asset),asset+' offline');
+const {createCanvas,loadImage}=require('@napi-rs/canvas');
+(async()=>{for(const name of ['one-more-run-rider','one-more-run-timp-reference-background']){const [a,b]=await Promise.all([name+'.png',name==='one-more-run-rider'?name+'-optimized.png':name+'.webp'].map(file=>loadImage('dist/assets/title/'+file)));assert.equal(a.width,b.width);assert.equal(a.height,b.height);const extract=im=>{const c=createCanvas(im.width,im.height),g=c.getContext('2d');g.drawImage(im,0,0);return Buffer.from(g.getImageData(0,0,im.width,im.height).data)};const pa=extract(a),pb=extract(b);let diff=0;for(let i=0;i<pa.length;i++)if(pa[i]!==pb[i])diff++;assert.equal(diff,0,name+' exact decoded canvas pixels');}console.log('PASS exact optimized title canvas pixel parity');})().catch(e=>{console.error(e);process.exitCode=1});
 console.log('PASS Timpanogos terrain art, exact approved rider, animated lift path in all 3 title hosts, reduced-motion chairs and both assets in offline manifest');
