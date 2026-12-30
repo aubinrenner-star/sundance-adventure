@@ -26,8 +26,14 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
   assert.equal(r('nearest()?.type'),vendor==='giftInterior'?'giftStaff':'owlStaff');
   r('select()');advance()
  }
- function offer(vendor){counter(vendor);choose(vendor==='giftInterior'?'Margarita bottle':'Ask for a bottle');advance()}
- function buy(vendor,amount){offer(vendor);choose('Buy bottle ('+amount+' coins)');advance()}
+ function offer(vendor){counter(vendor);if(vendor==='giftInterior'&&r('robQuestStage')===0){
+   assert.equal(r("responses.some(q=>q.label==='Margarita bottle')"),false);
+   choose('View store items');assert.equal(r('screen'),'browse');
+   r("cursor=browseList().findIndex(i=>i.id==='rob_whiskey')");assert.ok(r('cursor>=0'));
+   r('select()');assert.equal(r('screen'),'browseDetail');assert.equal(r("browseList()[browseIndex].price"),5);assert.doesNotMatch(r("browseList()[browseIndex].desc"),/Rob/);
+   r('select()');advance();
+ }else{choose(vendor==='giftInterior'?'Margarita bottle':'Ask for a bottle');advance()}}
+ function buy(vendor,amount){offer(vendor);choose(vendor==='giftInterior'&&r('robQuestStage')===0?'Buy for '+amount+' coins':'Buy bottle ('+amount+' coins)');advance()}
  function accept(){
   r("enter(robSummitHide.area,robSummitHide.x,robSummitHide.y+7);close();robApproach()");
   choose('Say hey to Rob');choose('What’s the surprise?');choose('Deal.');advance();
@@ -40,9 +46,9 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
   assert.equal(r("nearest()?.type"),'rob-parking');r('select()');advance()
  }
  // General Store pre-purchase, no quest acceptance or reward, explicit refusal and rollback.
- fresh();offer('giftInterior');assert.match(r("dialogue.join(' ')"),/prickly pear/);r('back()');assert.equal(r('coins'),30);assert.equal(r('robQuestStage'),0);
- offer('giftInterior');r('coins=4');choose('Buy bottle (5 coins)');assert.equal(r('coins'),4);assert.equal(r('hasRobBottle()'),false);
- r('coins=30');offer('giftInterior');fail=true;choose('Buy bottle (5 coins)');fail=false;assert.equal(r('coins'),30);assert.equal(r('hasRobBottle()'),false);
+ fresh();offer('giftInterior');assert.match(r("dialogue.join(' ')") ,/prickly pear/i);r('back()');assert.equal(r('coins'),30);assert.equal(r('robQuestStage'),0);
+ offer('giftInterior');r('coins=4');choose('Buy for 5 coins');assert.equal(r('coins'),4);assert.equal(r('hasRobBottle()'),false);
+ r('coins=30');offer('giftInterior');fail=true;choose('Buy for 5 coins');fail=false;assert.equal(r('coins'),30);assert.equal(r('hasRobBottle()'),false);
  // A sealed item is never an immediate drink (nor a generic retail purchase).
  r("baileysUntil=Number.MAX_SAFE_INTEGER;saveProgress()");
  buy('giftInterior',5);assert.equal(r('coins'),25);assert.equal(r('robQuestStage'),0);assert.equal(r('hasRobBottle()'),true);assert.equal(r('baileysUntil'),Number.MAX_SAFE_INTEGER);
@@ -50,7 +56,7 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
  assert.equal(r("inventory().find(i=>i.id===ROB_BOTTLE.id).name"),'Prickly Pear Margarita');
  assert.equal(r("itemActionRows(ROB_BOTTLE).length"),0);assert.equal(r('canToss(ROB_BOTTLE)'),false);assert.equal(r('sellOffer(ROB_BOTTLE)'),null);assert.equal(r('purchase(ROB_BOTTLE,null)'),false);
  assert.equal(r("knownQuests().some(q=>q.title==='Psst… Parking Lot Surprise')"),false);
- assert.equal(r('buyRobBottle()'),false);
+ assert.equal(r('buyRobBottle()'),false);assert.equal(r("giftCatalog().some(i=>i.id==='rob_whiskey')"),false);
  counter('owlInterior');assert.equal(r("responses.some(q=>q.label==='Ask for a bottle')"),false);assert.equal(r('buyRobBottle()'),false);assert.equal(r('coins'),25);
  r('saveLocation()');reload();assert.equal(r('hasRobBottle()'),true);assert.equal(r('robQuestStage'),0);
  // Decline Rob still leaves the seal and coins untouched; later actual quest acceptance and departure consumes early marker.
@@ -81,6 +87,10 @@ for(const host of ['index.html','new-game.html','sprite-repair-v14.html','finale
  assert.equal(r('canBuyRobBottle()'),false);parking();choose('Here you go.');assert.equal(r('robQuestStage'),3);assert.equal(r('coins'),30);
  console.log('PASS',host,'legacy acquired whiskey stage accepted without new payment or reset');
  // Exercise the complementary purchase timing at both merchants too.
+ fresh();r("enter('giftInterior',211,125);close();player.facing='r';select()");
+ assert.equal(r("browseList().filter(i=>i.id==='rob_whiskey').length"),1);
+ r("cursor=browseList().findIndex(i=>i.id==='rob_whiskey');select();select()");choose('Buy for 5 coins');advance();
+ assert.equal(r('coins'),25);assert.equal(r('robQuestStage'),0);assert.ok(r('hasRobBottle()'));
  fresh();buy('owlInterior',12);assert.equal(r('robQuestStage'),0);assert.ok(r('hasRobBottle()'));assert.equal(r('coins'),18);
  accept();assert.equal(r('robQuestStage'),2);parking();choose('Here you go.');assert.equal(r('robQuestStage'),3);
  fresh();accept();buy('giftInterior',5);assert.equal(r('robQuestStage'),2);assert.equal(r('coins'),25);
