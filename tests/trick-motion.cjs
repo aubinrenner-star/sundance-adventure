@@ -25,8 +25,36 @@ for(let line=0;line<3;line++)for(const id of ['back360','spin2160','helicopter',
 for(let line=0;line<3;line++){const s=K.create(1,['nosepress']);K.chooseLine(s,line);K.prepare(s);K.start(s);const f=K.LINES[line].features.find(f=>f.type==='box'||f.type==='rail');s.run.feature=f;s.run.move=K.BASIC;s.run.y=f.y+15;s.mode='land';K.tick(s,.05);assert.ok(s.run.y>f.y+15)}
 console.log('PASS jump lip before spin, rotations complete before green, real forward landing and rail/box dismount progression.');
 
-for(let line=0;line<3;line++){
- const s=K.create(12,['ollie','front180','nosepress','spin2160']);K.chooseLine(s,line);K.prepare(s);K.start(s);for(const f of K.LINES[line].features){s.run.feature=f;assert.equal(K.choices(s).some(x=>x?.id==='spin2160'),line===2&&f.type==='jump'&&f.width>=20)}
+// Current approved rule: a learned, equipped trick works on any real feature.
+// Preserve the historical rotation timing coverage above, and exercise the
+// unrestricted 2160 picker separately from the flat-snow and learned gates.
+const tap=(E,s,k)=>{E.input(s,k,true);E.input(s,k,false)};
+let eligible=0,jumps=0;
+for(const sport of ['snowboard','ski'])for(let line=0;line<3;line++){
+ for(const f of K.LINES[line].features){
+  const s=K.create(12,['spin2160']);s.ski=sport==='ski';K.chooseLine(s,line);K.prepare(s);K.start(s);assert.equal(s.mode,'ride');
+  assert.ok(K.arrows(s,null).every(a=>!a.ok),'no trick on flat snow');
+  const locked=K.create(12,[]);K.chooseLine(locked,line);K.prepare(locked);locked.slots[0]='spin2160';assert.equal(K.arrows(locked,f)[0].ok,false);assert.equal(K.start(locked),false);
+  s.run.feature=f;assert.equal(K.choices(s)[0].id,'spin2160');eligible++;
+  // Separate jump motion from rail balance; the full feature picker is checked above.
+  if(f.type!=='jump')continue;
+  s.run.feature=null;s.run.x=f.x;s.run.y=f.y-35;s.run.speed=23;
+  for(const prior of K.LINES[line].features)if(prior.y<f.y)s.run.used.add(prior.id);
+  K.tick(s,.025);tap(K,s,'a');assert.equal(s.mode,'trick',[sport,line,f.id]);assert.equal(K.choices(s)[0].id,'spin2160');tap(K,s,'up');assert.equal(s.run.move.id,'spin2160');
+  for(let i=0;i<1000&&['ride','takeoff','balance'].includes(s.mode);i++){
+   if(s.mode==='balance'){s.held.clear();if(s.run.balance>.035)s.held.add('left');else if(s.run.balance<-.035)s.held.add('right')}
+   K.tick(s,.01);
+  }
+  assert.equal(s.mode,'land',[sport,line,f.id]);const w=K.landingWindow(s);assert.ok(w.duration>=2.5);
+  while(s.mode==='land'&&s.run.stage<w.duration*(w.from+w.to)/2)K.tick(s,.005);
+  tap(K,s,'b');assert.equal(s.run.tricks.spin2160,1);assert.equal(s.run.falls,0);assert.equal(s.run.health,5);tap(K,s,'b');assert.equal(s.run.tricks.spin2160,1);jumps++;
+ }
 }
-const slow=P.create(['ollie','front180','nosepress','spin2160'],44);P.start(slow);slow.speed=32;slow.x=.9;P.input(slow,'right',true);for(let i=0;i<100&&!slow.air;i++)P.tick(slow,.001);assert.ok(slow.air);assert.equal(slow.air.usable[slow.air.order.indexOf('spin2160')],false);assert.ok(slow.air.order.includes('ollie'));
-console.log('PASS 2160 only on eligible Expert Park big jumps and higher Pipeline airtime; other tricks remain selectable.');
+let pipeCases=0;
+for(const sport of ['snowboard','ski'])for(const [speed,wall] of [[32,1],[50,-1]]){
+ const s=P.create(['ollie','front180','nosepress','spin2160'],44);s.sport=sport;s.learned=[...s.slots];P.start(s);s.speed=speed;s.x=wall*.9;P.input(s,wall>0?'right':'left',true);
+ for(let i=0;i<1000&&!s.air;i++)P.tick(s,.001);P.input(s,wall>0?'right':'left',false);assert.ok(s.air);const q=s.air,slot=q.order.indexOf('spin2160');assert.ok(q.usable[slot]);assert.ok(q.order.includes('ollie'));tap(P,s,P.trickDirections[slot]);assert.equal(q.trick,'spin2160');assert.ok(q.spinEnd-q.chosenAt>=1.9-1e-8);
+ while(q.t<q.duration*(q.landFrom+q.landTo)/2)P.tick(s,.001);tap(P,s,'b');assert.equal(q.land,'perfect');while(s.air)P.tick(s,.01);assert.equal(s.landCounts.spin2160,1);assert.equal(s.health,5);
+ const locked=P.create(['spin2160'],44);locked.learned=[];locked.slotCount=1;P.start(locked);assert.equal(locked.phase,'intro');pipeCases++;
+}
+console.log(`PASS learned 2160 on ${eligible} Park sport/feature selections, ${jumps} complete jump landings and ${pipeCases} low/high Pipeline wall launches; flat snow, unlearned slots and duplicate scoring remain blocked.`);
