@@ -47,7 +47,7 @@ let calebRunTrail=null,calebRunFollowing=false,calebJoined=false,calebWaitingSen
 let avalancheEnabled=false,avalancheSession=null;
 let parkBypass=false,brettAtPark=false,pipelineEnabled=false,pipeSession=null,rjEncounterEnabled=false,rjRescuedThisRun=false,rjCompanion=null,ollieCompanionEnabled=false,ollieCompanion=null,camCompanionEnabled=false,camCompanion=null;
 const rjSnowbank=new Image();rjSnowbank.src="downhill/assets/rj-snowbank.png";const rjStanding=new Image();rjStanding.src="downhill/assets/rj-standing.png";
-const camRider=new Image();camRider.src="assets/world/cam.png";let brettRiding=false,kelsieRiding=false;const kelsieRider=new Image();kelsieRider.src='assets/characters/finale/kelsie-ride.png';const kelsieRiderFallback=new Image();kelsieRiderFallback.src='assets/characters/standing/kelsie-original-smile.png';const brettRider=new Image();brettRider.src='assets/characters/student-motion/brett-glide.png';
+const camRider=new Image();camRider.src="assets/characters/finale/cam-ride.png";let brettRiding=false,kelsieRiding=false;const kelsieRider=new Image();kelsieRider.src='assets/characters/finale/kelsie-ride.png';const kelsieRiderFallback=new Image();kelsieRiderFallback.src='assets/characters/standing/kelsie-original-smile.png';const brettRider=new Image();brettRider.src='assets/characters/student-motion/brett-glide.png';
 const ollieSkier=new Image();ollieSkier.src="assets/characters/Ollie-Standing-on-Skis.png";
 const ollieGlide=new Image();ollieGlide.src="assets/characters/Ollie-Ski-Glide.png";const ollieWedge=new Image();ollieWedge.src="assets/characters/Ollie-Ski-Wedge.png";
 let state=cleanProgress(),runId=null,initialized=false,exitSent=false,lastHint='',woozy=false,woozyUntil=0,paused=false,pauseAt=0,health=5,rescue=null,packReady=false; function usePack(){packReady=false;send('sundance-pack-used')}
@@ -945,7 +945,9 @@ function updateCamCompanion(dt){
  if(r.segment!==segment.id){r.segment=segment.id;r.x=preferred.x;r.y=behind}
  else{const a=1-Math.exp(-Math.max(0,dt)*6);r.x+=(preferred.x-r.x)*a;r.y+=(behind-r.y)*a}
 }
-const crewRiderPaths={dottie:'assets/characters/finale/dottie-sled.png',aubin:'assets/characters/finale/aubin-ride.png',rj:'assets/characters/finale/rj-ride.png',ollie:'assets/characters/finale/ollie-ride.png',cam:'assets/world/cam.png',brett:'assets/characters/student-motion/brett-glide.png',rob:'assets/characters/finale/rob-ride.png',caleb:'assets/characters/finale/caleb-ride.png',kelsie:'assets/characters/finale/kelsie-ride.png',tom:'assets/characters/finale/tom-ride.png',kasey:'assets/characters/finale/kasey-ride.png',kenzie:'assets/characters/finale/kenzie-ride.png'};
+const crewRiderPaths={dottie:'assets/characters/finale/dottie-sled.png',aubin:'assets/characters/finale/aubin-ride.png',rj:'assets/characters/finale/rj-ride.png',ollie:'assets/characters/finale/ollie-ride.png',cam:'assets/characters/finale/cam-ride.png',brett:'assets/characters/finale/brett-ride.png',rob:'assets/characters/finale/rob-ride.png',caleb:'assets/characters/finale/caleb-ride.png',kelsie:'assets/characters/finale/kelsie-ride.png',tom:'assets/characters/finale/tom-ride.png',kasey:'assets/characters/finale/kasey-ride.png',kenzie:'assets/characters/finale/kenzie-ride.png'};
+// Blake's rider is 26 pixels tall inside its frame. Grown friends match him.
+const RIDER_H=26;
 const crewRiderArt={};let crewRiders=[];
 function initCrewRiders(ids){crewRiders=[...new Set((Array.isArray(ids)?ids:[]).filter(id=>typeof id==='string'&&Object.hasOwn(crewRiderPaths,id)&&(id!=='dottie'||finaleRide)))];for(const id of crewRiders)if(!crewRiderArt[id]){const im=new Image();im.src=crewRiderPaths[id];crewRiderArt[id]=im}}
 function drawCrewSprite(id,x,y,h){const im=crewRiderArt[id];if(!im?.complete||!im.naturalWidth)return;const w=Math.max(6,Math.round(h*im.naturalWidth/(im.naturalHeight||h)));g.fillStyle='#bbd6e4';g.fillRect(Math.round(x-w*.45),Math.round(y+1),Math.round(w*.9),2);g.imageSmoothingEnabled=false;g.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h)}
@@ -969,17 +971,17 @@ function crewAhead(sceneY,place){
   for(const f of FEATURES)if(f.y>y-20&&f.y<y+34){const q=center(f.y)+(f.offset||0)-c,room=(f.width||20)/2+9;if(Math.abs(q-want)<room)want=q+(q>want||q>16?-1:1)*room}
   want=Math.max(-40,Math.min(40,want));
   const now=performance.now(),dt=Math.max(0,Math.min(.1,(now-r.t)/1000));r.t=now;r.x+=(want-r.x)*(1-Math.exp(-dt*4));
-  const p=place(project(Math.max(20,Math.min(140,c+r.x)),y,sceneY),y);if(p.y<170)drawCrewSprite(id,p.x,p.y,kid?18:24)
+  const p=place(project(Math.max(20,Math.min(140,c+r.x)),y,sceneY),y);if(p.y<170)drawCrewSprite(id,p.x,p.y,kid?18:RIDER_H)
  }
 }
-function drawCrewRiders(sceneY){if(!run||!segment||!['ride','air','perform','fork','drop','cliff-fall'].includes(mode))return;if(finaleRide&&typeof FinaleRide!=='undefined'){FinaleRide.riders(sceneY);return}if(finaleRide){const formation=[[-33,-23],[0,-23],[33,-23],[-39,7],[39,7],[-33,38],[0,38],[33,38],[-33,69],[0,69],[33,69],[20,20]];for(let i=crewRiders.length-1;i>=0;i--){const id=crewRiders[i],[offset,d]=formation[i],y=run.y+d,c=project(center(Math.max(0,y)),y,sceneY),cx=Math.max(43,Math.min(117,c.x)),x=cx+offset+2*Math.sin(run.elapsed*1.6+i);drawCrewSprite(id,x,c.y,id==='dottie'?13:['rj','ollie'].includes(id)?15:18)}return}crewAhead(sceneY,hopCliff);for(let i=Math.min(3,crewRiders.length)-1;i>=0;i--){const id=crewRiders[i],side=[-29,29,0][i%3],y=run.y-(side?6:20),c=center(Math.max(0,y)),x=Math.max(20,Math.min(140,c+crewLane(i,side,c)+4*Math.sin(run.elapsed*1.7+i*1.9))),p=hopCliff(project(x,y,sceneY),y);drawCrewSprite(id,p.x,p.y,Math.max(10,(['rj','ollie'].includes(id)?19:25)))}}
+function drawCrewRiders(sceneY){if(!run||!segment||!['ride','air','perform','fork','drop','cliff-fall'].includes(mode))return;if(finaleRide&&typeof FinaleRide!=='undefined'){FinaleRide.riders(sceneY);return}if(finaleRide){const formation=[[-33,-23],[0,-23],[33,-23],[-39,7],[39,7],[-33,38],[0,38],[33,38],[-33,69],[0,69],[33,69],[20,20]];for(let i=crewRiders.length-1;i>=0;i--){const id=crewRiders[i],[offset,d]=formation[i],y=run.y+d,c=project(center(Math.max(0,y)),y,sceneY),cx=Math.max(43,Math.min(117,c.x)),x=cx+offset+2*Math.sin(run.elapsed*1.6+i);drawCrewSprite(id,x,c.y,id==='dottie'?13:['rj','ollie'].includes(id)?15:18)}return}crewAhead(sceneY,hopCliff);for(let i=Math.min(3,crewRiders.length)-1;i>=0;i--){const id=crewRiders[i],side=[-29,29,0][i%3],y=run.y-(side?6:20),c=center(Math.max(0,y)),x=Math.max(20,Math.min(140,c+crewLane(i,side,c)+4*Math.sin(run.elapsed*1.7+i*1.9))),p=hopCliff(project(x,y,sceneY),y);drawCrewSprite(id,p.x,p.y,['rj','ollie'].includes(id)?19:RIDER_H)}}
 function drawCam(sceneY){
  drawCrewRiders(sceneY);
  drawCalebRider(sceneY);
  const rider=kelsieRiding?(kelsieRider.complete&&kelsieRider.naturalWidth?kelsieRider:kelsieRiderFallback):brettRiding?brettRider:camRider;
  if(!camCompanion||!['ride','air','perform','fork','cliff-fall'].includes(mode)||!rider.complete||!rider.naturalWidth)return false;
  const r=camCompanion,p=hopCliff(project(r.x,r.y,sceneY),r.y);if(p.y<-20||p.y>165)return false;
- const h=31,w=Math.max(1,Math.round(h*rider.naturalWidth/(rider.naturalHeight||h)));
+ const h=rider===brettRider?31:RIDER_H,w=Math.max(1,Math.round(h*rider.naturalWidth/(rider.naturalHeight||h)));
  g.fillStyle='#c6dce5';g.fillRect(p.x-7,p.y+1,14,2);sprite(rider,p.x-w/2,p.y-h,w,h);return true
 }
 // Kasey's quest: four Ski Utah students wait halfway down Grizzly Bowl, then ski in a line behind Blake.

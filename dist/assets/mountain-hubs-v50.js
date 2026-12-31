@@ -1969,6 +1969,8 @@ const SUNDANCE_HUBS={
  h.art=h.art.filter(a=>a.file!=='mountain-v50/operator_hut.png');
  const upper=SUNDANCE_HUBS.jakesUpper;
  upper.art.push({file:'mountain-v50/jakes-historic-upper.png',x:143,y:5,w:76,h:60,block:[149,43,64,20]});
+ // Plowed, salted and driven on all day: patchy slush along the road. It slows Blake and never blocks him.
+ h.slush=[[60,120,46,6],[158,88,24,6],[208,91,20,6],[264,88,30,6],[340,90,30,5],[178,119,26,7],[208,104,15,8],[240,121,28,8],[306,119,30,6],[352,124,22,7]];
  h.parking=[{x:8,y:16,w:122,h:52,name:'Boneyard East'},{x:8,y:128,w:122,h:52,name:'Boneyard West'}];
  h.paths.push([1,2,9,5],[1,9,9,12],[9,2,13,5]);
  for(const [row,top] of [['east',26],['west',138]])for(let i=0;i<4;i++){
@@ -2069,6 +2071,7 @@ function installMountainHubs(){
     ctx.fillStyle='#a5a197';for(let y=98;y<112;y+=4)ctx.fillRect(192,y,32,2);
     block(s,0,96,192,16);block(s,224,96,h.w-224,16);
    }
+   if(h.slush)drawSlush(h.slush);
    if(h.cables){ctx.save();ctx.strokeStyle='#476d66';ctx.lineWidth=1;for(const [[x,y],[xx,yy]] of h.cables){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(xx,yy);ctx.stroke()}ctx.restore()}
    if(h.queueRope){const {x,y,posts}=h.queueRope;ctx.fillStyle='#745846';for(const a of posts)ctx.fillRect(a,y,2,9);ctx.fillStyle='#b77d95';ctx.fillRect(x+1,y+2,posts.at(-1)-x+1,1)}
    for(const lot of h.parking||[]){
@@ -2121,3 +2124,13 @@ function drawMountainHub(id){
 
 // Flathead Upper shows no lift terminal.
 SUNDANCE_HUBS.flatheadUpper.art=SUNDANCE_HUBS.flatheadUpper.art.filter(a=>a.file!=='mountain-v50/open_return.png');
+
+// Slush is [center x, center y, half width, half height].
+const slushNoise=(x,y)=>Math.abs(Math.sin(x*12.9898+y*78.233)*43758.5453)%1;
+function hubSlush(id,x,y){return !!(typeof SUNDANCE_HUBS!=='undefined'&&SUNDANCE_HUBS[id]?.slush?.some(([a,b,w,h])=>((x-a)/w)**2+((y-b)/h)**2<=1))}
+function drawSlush(patches){
+ for(const [a,b,w,h] of patches)for(let y=b-h;y<=b+h;y+=2)for(let x=a-w;x<=a+w;x+=2){
+  const d=((x-a)/w)**2+((y-b)/h)**2,n=slushNoise(x,y),m=slushNoise(Math.floor(x/8),Math.floor(y/4));
+  if(d>1||n>1.35-d)continue;
+  ctx.fillStyle=m>.72&&d<.6?(n>.5?'#8d959a':'#7f888e'):n>.86?'#f4f8f9':n>.62?'#b9bdbb':n>.12?'#cbd0cf':'#9c9384';ctx.fillRect(x,y,2,2)}
+}

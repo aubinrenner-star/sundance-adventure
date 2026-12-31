@@ -15,7 +15,7 @@ setup(false);assert.equal(r('camCompanion'),null);assert.equal(r('drawCam(run.y)
 setup('true');assert.equal(r('camCompanion'),null,'strict boolean opt-in');
 setup(true,{clinicMove:'ollie'});assert.equal(r('camCompanion'),null,'no companion in clinic');
 setup(true,{companionOllie:true});assert.ok(r('camCompanion'));r('run.y=110;run.x=80;run.speed=32;updateOllieCompanion(.05);updateCamCompanion(.05)');assert.ok(r('camCompanion.y<run.y'));assert.ok(r('camCompanion.x>ollieCompanion.x'));
-const before=r('JSON.stringify(run)');r('updateCamCompanion(.2);drawCam(run.y)');assert.equal(r('JSON.stringify(run)'),before);assert.equal(r('health'),5);assert.ok(draws.at(-1)[0].endsWith('assets/world/cam.png'));assert.equal(draws.at(-1).at(-1),31);
+const before=r('JSON.stringify(run)');r('updateCamCompanion(.2);drawCam(run.y)');assert.equal(r('JSON.stringify(run)'),before);assert.equal(r('health'),5);assert.ok(draws.at(-1)[0].endsWith('assets/characters/finale/cam-ride.png'));assert.equal(draws.at(-1).at(-1),26);
 r('rjCompanion={segment:segment.id,x:90,y:90,popAt:0};for(let i=0;i<12;i++){updateRJCompanion(.05);updateOllieCompanion(.05);updateCamCompanion(.05)}');assert.ok(r('Math.min(Math.abs(camCompanion.x-rjCompanion.x),Math.abs(camCompanion.x-ollieCompanion.x))')>12);
 r('finish()');assert.equal(r('camCompanion'),null);assert.equal(r('camCompanionEnabled'),false);r('start()');assert.equal(r('camCompanion'),null,'not a permanent retry companion');
 setup(true);r('exitRun()');assert.equal(r('camCompanion'),null);assert.equal(r('camCompanionEnabled'),false);setup(true);r('startRescue()');assert.equal(r('camCompanion'),null);assert.equal(r('camCompanionEnabled'),false);

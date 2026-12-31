@@ -12,7 +12,7 @@ function complete(outcome){
  post('sundance-chase-complete',{outcome,stage:level,mazeCoins:state.collected,totalMazeCoins:priorCoins+state.collected});
 }
 function setHint(text){$('hint').textContent=text;if(text!==lastHint){lastHint=text;post('sundance-chase-hint',{text})}}
-const tile=28,left=6,view=288,load=n=>{const i=new Image();i.src='assets/'+n+'.png';return i},art={blake:load('blake'),cam:load('cam'),pine:load('pine-small'),pine2:load('pine-medium'),rock:load('snow-boulder'),coin:load('coin'),patrolLeft:load('patrol-ski-left'),patrolRight:load('patrol-ski-right'),patrolBack:load('patrol-ski-back')};
+const tile=28,left=6,view=288,load=n=>{const i=new Image();i.src='assets/'+n+'.png';return i},art={blake:load('blake'),cam:Object.assign(new Image(),{src:'../assets/characters/finale/cam-ride.png'}),pine:load('pine-small'),pine2:load('pine-medium'),rock:load('snow-boulder'),coin:load('coin'),patrolLeft:load('patrol-ski-left'),patrolRight:load('patrol-ski-right'),patrolBack:load('patrol-ski-back')};
 let level=1,priorCoins=0,priorTime=0;
 let seed=(Date.now()>>>0),state=M.create(seed,withCam,level),last=performance.now(),shown='',camera=0;
 const clamp=(a,min,max)=>Math.max(min,Math.min(max,a));
@@ -62,10 +62,11 @@ function render(){
  }
  let ey=state.maze.exit.y*tile-camera;if(ey<view&&ey>0){rect('#526e52',left+5*tile,ey,tile,5);rect('#f6edcc',left+5*tile+2,ey+2,24,3);for(let i=0;i<4;i++)rect('#526e52',left+5*tile+2+i*6,ey+2,3,3)}
  for(let i=0;i<state.patrol.length;i++){const a=state.patrol[i];if(!a.active)continue;const q=interpolated(a);skier(left+q.x*tile+14,q.y*tile-camera+10,i,a)}
- if(state.companion){const c=interpolated(state.companion),beside=Math.hypot(c.x-p.x,c.y-p.y)<.6,cx=left+c.x*tile+14+(beside?(c.x>0?-19:19):0),cy=c.y*tile-camera+14;rect('#91b1bd',cx-7,cy+9,14,2);image(art.cam,cx-15,cy-19,30,38)}
+ let friend=null;if(state.companion){const c=interpolated(state.companion),beside=Math.hypot(c.x-p.x,c.y-p.y)<.6,dy=p.y-c.y,upright=!beside&&Math.abs(dy)>.3,cx=left+c.x*tile+14+(beside?(c.x>0?-19:19):upright?(c.x>0?-7:7):0),cy=c.y*tile-camera+14-(upright&&dy>0?8:0);friend=()=>{rect('#91b1bd',cx-7,cy+17,14,2);g.save();g.translate(Math.round(cx),Math.round(cy));if(state.companion.dir==='left')g.scale(-1,1);image(art.cam,-13,-20,27,38);g.restore()};if(c.y<=p.y)friend()}
  const px=left+p.x*tile+14,py=p.y*tile-camera+14;rect('#91b1bd',px-7,py+9,14,2);
  // Native approved action art, same silhouette at all headings; horizontal turns mirror.
  if((globalThis.ArcadeOutfit?.draw(g,state.player.dir==='left'?'snowboard-turn-left':state.player.dir==='right'?'snowboard-turn-right':'snowboard-glide',px,py+13,44)??null)===null&&art.blake.complete&&art.blake.naturalWidth){g.save();g.translate(Math.round(px),Math.round(py));if(state.player.dir==='left')g.scale(-1,1);image(art.blake,-22,-23,44,44);g.restore()}
+ if(friend&&interpolated(state.companion).y>p.y)friend();
  const distance=Math.max(0,Math.round((1-state.player.y/(state.maze.height-1))*100));$('hud').innerHTML='<span>LEVEL '+level+'/'+M.MAX_LEVEL+' · '+M.STAGES[level-1].toUpperCase()+'</span><span>COINS '+(priorCoins+state.collected)+' · '+distance+'% LEFT</span>';
  if(state.phase==='ride'){setHint(state.hidden?'Hidden · Wait for Patrol to pass':state.time<state.headStart?'Patrol is coming! Keep going.':'Steer · B '+Math.round(state.boost)+'% · A brake')}
 }

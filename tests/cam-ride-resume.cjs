@@ -6,7 +6,7 @@ function boot(){const elements=new Map(),doc={querySelector:k=>elements.get(k)||
  const c=vm.createContext({document:doc,localStorage:{getItem:k=>cache.get(k)||null,setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k),get length(){return cache.size},key:i=>[...cache.keys()][i]},requestAnimationFrame:noop,navigator:{},performance:{now:()=>1000},location:{origin,search:'',pathname:'/index.html'},console});vm.runInContext(source,c);return {run:s=>vm.runInContext(s,c),msg:(fn,frame,data,o=origin)=>{c.evt={source:frame?.contentWindow,origin:o,data};vm.runInContext(fn+'(evt)',c)}}}
 let p=boot(),r=p.run;
 // State left by closing the game during the ride down from the hike.
-for(const [at,route] of [[{area:'mandanHikeBase',x:96,y:88},'roundup'],[{area:'mandan',x:280,y:121},'boot-hill'],[{area:'mandan',x:120,y:128},'marmot-gulch']]){
+for(const [at,route] of [[{area:'mandanHikeBase',x:96,y:88},'roundup'],[{area:'mandan',x:298,y:152},'boot-hill'],[{area:'mandan',x:120,y:128},'marmot-gulch']]){
  cache.clear();p=boot();r=p.run;
  r("gotReady=true;saveFlag('sundance-v10-ready');hasPass=true;wornPass='pass';purchased.splitboard=true;purchased.avalanche_pack_kit=true;camPackClaimed=true;camGearQuestStarted=true;equipped.splitboard=true;equipped.bindings=true;equipped.boots=true;equipped.jacket=true;equipped.blackpants=true;saveGear();camTripState='descending';camDescentLocation="+JSON.stringify(at)+";saveProgress();enter('"+at.area+"',"+at.x+","+at.y+");camMeetTalk()");
  assert.equal(r('camTripGear()'),true);assert.equal(r('responses.map(c=>c.label).join("|")'),'Ride together|Cancel the trip');
