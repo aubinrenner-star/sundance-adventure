@@ -58,7 +58,12 @@ function drawPipeSkier(x,y){const q=state.air;if(globalThis.SundanceCatTrackFlap
 function pipePreview(id){if(skiing)return skiPreview(id);if(globalThis.BabyTrickArt?.moveIds.includes(id))return BabyTrickArt.preview('blake',id,pipeFlapGear(),'profile');if(id==='cattrackflap'){try{return globalThis.SundanceCatTrackFlap?.image?.('front',0,pipeFlapGear())?.toDataURL('image/png')||art.ollie.src}catch{return art.ollie.src}}return art[id==='tamedog'?'tamedog-invert':id==='ski360'?'back360':id||'downhill']?.src||art.downhill.src}
 function pipeTiles(){return preparedSlots.map((id,i)=>'<button type="button" data-slot="'+i+'" class="dir-tile dir-'+pipeDirections[i]+'"><b>'+pipeTrickArrows[i]+'</b><span'+(id==='quadcork1800grab'?' class="cork-name"':'')+'>'+pipeMove(id).name+'</span></button>').join('')}
 // A secret trick is listed only once it is learned.
-function pipeLibrary(){return [...P.TRICKS,...P.SKI].filter(t=>!t.secret||canEquipPipe(t.id))}
+function pipeLibrary(){
+ // Use the same saved base points as the run, including after a reset before scoring is configured.
+ const value=t=>Number.isFinite(scoreConfig.basePoints?.[t.id])?scoreConfig.basePoints[t.id]:t.points+15*Math.min(2,Math.floor((Number(scoreConfig.landings?.[t.id])||0)/3));
+ return [...P.TRICKS,...P.SKI].filter(t=>!t.secret||canEquipPipe(t.id))
+  .sort((a,b)=>Number(canEquipPipe(b.id))-Number(canEquipPipe(a.id))||(canEquipPipe(a.id)&&canEquipPipe(b.id)?value(b)-value(a)||a.name.localeCompare(b.name):0));
+}
 function pipeLibraryRows(){return pipeLibrary().map((m,i)=>'<button type="button" data-library="'+i+'" class="move '+(i===libraryCursor?'current':'')+(!canEquipPipe(m.id)?' locked':'')+'"><span>▶</span><span>'+m.name+(!canEquipPipe(m.id)?' · LOCKED':preparedSlots.includes(m.id)?' '+pipeTrickArrows[preparedSlots.indexOf(m.id)]:'')+'</span></button>').join('')}
 function openPipeLibrary(){setupHeld=null;const id=preparedSlots[setupCursor];editingSlot=setupCursor;libraryCursor=Math.max(0,id?pipeLibrary().findIndex(t=>t.id===id):pipeLibrary().findIndex(t=>canEquipPipe(t.id)));state.phase='library';shown='';updatePanel()}
 function equipPipe(){setupHeld=null;const id=pipeLibrary()[libraryCursor]?.id;if(!canEquipPipe(id))return false;const other=preparedSlots.indexOf(id);if(other!==editingSlot){if(other>=0)[preparedSlots[other],preparedSlots[editingSlot]]=[preparedSlots[editingSlot],preparedSlots[other]];else preparedSlots[editingSlot]=id;loadoutChanged=true}state.phase='prepare';setupCursor=editingSlot;shown='';updatePanel();return true}

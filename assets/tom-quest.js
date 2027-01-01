@@ -73,7 +73,7 @@ function borrowTomLoan(){
  queueNotice('Borrowed Tom’s iPod','Return it when you’re done.','lost-found/ipod-classic');tomPages(['Tom: Sure, man.|Use it for your runs today.']);return true
 }
 function tomLoanOptions(){return tomQuest.stage<2?[]:ownsIpod()?[['Return iPod',returnTomLoan]]:[['Borrow iPod',borrowTomLoan]]}
-function tomRideOffer(lines){tomAsk(lines,[['Lead the way.',tomStartRace],['What could possibly go wrong?',tomStartRace],...tomLoanOptions(),['Maybe later',()=>tomPages(['Tom: No worries, man. Catch me later.'])]])}
+function tomRideOffer(lines){tomAsk(lines,[['Lead the way.',tomStartRace],...tomLoanOptions(),['Maybe later',()=>tomPages(['Tom: No worries, man. Catch me later.'])]])}
 
 // --- The existing five-level game, opened over the world. ---
 // Only Blake’s own, actually worn K2s can break. Rental gear, skis,

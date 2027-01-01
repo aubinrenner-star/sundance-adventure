@@ -19,7 +19,11 @@ function prepare(s){if(s.ollieLines&&LINES[s.line]?.id==='black'){s.ollieNote=s.
 // Each slot is one arrow (↑ ← → ↓) and stays put; a learned trick with no arrow yet takes a free one.
 function arrangeSlots(s,ids){const can=id=>s.available.some(t=>t.id===id),out=[null,null,null,null];(ids||[]).slice(0,4).forEach((id,i)=>{if(can(id)&&!out.includes(id))out[i]=id});for(const {id} of s.available)if(!out.includes(id)&&out.includes(null))out[out.indexOf(null)]=id;return out}
 // A secret trick is listed only once it is learned.
-function library(s){return [...TRICKS,...SKI].filter(t=>!t.secret||s.available.some(a=>a.id===t.id))}
+function library(s){
+ const learned=t=>s.available.some(a=>a.id===t.id);
+ return [...TRICKS,...SKI].filter(t=>!t.secret||learned(t))
+  .sort((a,b)=>Number(learned(b))-Number(learned(a))||(learned(a)&&learned(b)?baseValue(s,b)-baseValue(s,a)||a.name.localeCompare(b.name):0));
+}
 function openLibrary(s,at=s.index){s.editingSlot=at;s.index=Math.max(0,library(s).findIndex(t=>t.id===s.slots[at]));s.mode='library';s.held.clear()}
 function equip(s){const id=library(s)[s.index]?.id;if(!s.available.some(t=>t.id===id))return false;const other=s.slots.indexOf(id),at=s.editingSlot;if(other>=0)[s.slots[at],s.slots[other]]=[s.slots[other],s.slots[at]];else s.slots[at]=id;s.mode='prepare';s.index=at;s.held.clear();return true}
 function start(s){if(s.slots.filter(Boolean).length!==slotCount(s)||new Set(s.slots.filter(Boolean)).size!==s.slots.filter(Boolean).length||s.slots.some(id=>id!=null&&!s.available.some(t=>t.id===id))){prepare(s);return false}const l=LINES[s.line];s.run={x:80,y:0,vx:0,speed:s.line===2?27:20,top:s.line===2?27:20,time:0,rideTime:0,score:0,combo:0,bestCombo:0,passes:0,falls:0,missed:0,used:new Set(),completed:new Set(),missedFeatures:new Set(),upHeldAt:null,hop:null,flatHop:0,takeoffArmed:false,slideUntil:0,launchY:0,launchDistance:0,health:s.initialHealth??5,perfectTamedog:null,rescueElapsed:0,entryX:80,coinPassed:new Set(),coins:new Set(),variety:new Set(),tricks:{},basePoints:Object.fromEntries(MOVE_LIST.map(m=>[m.id,baseValue(s,m)])),feature:null,pickerSpeed:23,stage:0,balance:0,unstable:0,move:null,message:'',messageTime:0,flash:0,result:null};s.mode='ride';s.held.clear()}

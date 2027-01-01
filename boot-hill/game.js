@@ -21,7 +21,7 @@ function advanceStage(){if(state.phase!=='escaped'||level>=M.MAX_LEVEL)return fa
 function finalEscape(){if(state.phase!=='escaped'||level!==M.MAX_LEVEL)return false;if(embedded)complete('escaped');else{reset(true,true);begin()}return true}
 function leavePanel(){if(leaveReplayGame())return;if(embedded)complete(state.phase==='escaped'&&level===M.MAX_LEVEL?'escaped':'caught');else reset(false,true)}
 
-function begin(){M.start(state);shown='';renderOverlay()}
+function begin(){chaseSound('scene','boot-hill');M.start(state);observeArcadeAudio();shown='';renderOverlay()}
 function fmt(t){return Math.floor(t/1000)+'s'}
 function panelChoices(){
  if(state.phase==='intro')return [{id:'start',label:'Start chase',action:begin},...(embedded?[{id:'quit',label:'Leave',action:askExit}]:[])];
@@ -84,7 +84,7 @@ function render(){
 }
 const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'a',z:'a',b:'b',x:'b',d:'right',Enter:'a',Escape:'b',m:'menu'};
 function drawLocalMenu(){const o=$('overlay');o.hidden=false;o.innerHTML='<div class="panel"><h1>MENU</h1>'+['Resume','Retry chase','New chase','Leave'].map((label,i)=>'<div>'+(menuCursor===i?'▶ ':'　')+label+'</div>').join('')+'<p>A select · B back</p></div>'}
-function closeLocalMenu(){localMenu=false;paused=false;last=performance.now();shown='';renderOverlay()}
+function closeLocalMenu(){localMenu=false;paused=false;last=performance.now();chaseSound('scene','boot-hill');chaseSound('phase',state.phase);shown='';renderOverlay()}
 function toggleLocalMenu(){if(embedded)return;if(localMenu){closeLocalMenu();return}if(state.phase==='intro')return;localMenu=true;paused=true;state.held.clear();menuCursor=0;drawLocalMenu()}
 function control(k,down){
  if(exitConfirm){if(!down)return;if(k==='b'||k==='menu'){resolveExit(false);return}if(['up','down','left','right'].includes(k)){exitChoice=1-exitChoice;renderOverlay()}else if(k==='a')resolveExit(exitChoice===1);return}
@@ -99,6 +99,8 @@ function control(k,down){
   else if(k==='b'){if(embedded&&state.phase==='intro'||state.phase==='escaped'&&level<M.MAX_LEVEL)askExit();else leavePanel()}
   return;
  }
+ // Real movement inputs get the existing common snow/brake cues once per press (no per-frame loop).
+ if(down&&!state.held.has(k)){if(k==='a')chaseSound('effect','brake');else if(k==='left'||k==='right')chaseSound('effect','snowboard-carve')}
  M.input(state,k,down);
 }
 if(embedded)window.addEventListener('message',event=>{
@@ -106,7 +108,7 @@ if(embedded)window.addEventListener('message',event=>{
  const m=event.data;
  if(m.type==='sundance-chase-init'&&m.session===chaseToken){globalThis.ArcadeOutfit?.set(m.equipment);return}
  if(m.type==='sundance-chase-key'&&['up','down','left','right','a','b'].includes(m.key)&&typeof m.down==='boolean')control(m.key,m.down);
- else if(m.type==='sundance-chase-pause'&&typeof m.paused==='boolean'){paused=m.paused;state.held.clear();last=performance.now()}
+ else if(m.type==='sundance-chase-pause'&&typeof m.paused==='boolean'){paused=m.paused;state.held.clear();last=performance.now();if(!paused){chaseSound('scene','boot-hill');chaseSound('phase',state.phase)}}
  else if(m.type==='sundance-chase-quit')leavePanel();
 });
 const pointers=new Map(),pad=document.querySelector?.('nav'),directions=['up','down','left','right'];
@@ -119,14 +121,25 @@ for(const b of document.querySelectorAll('[data-key]')){const k=b.dataset.key;if
 window.addEventListener('keydown',e=>{const k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)control(k,true)}});window.addEventListener('keyup',e=>{const k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();control(k,false)}});window.addEventListener('blur',()=>{state.held.clear();for(const {b} of pointers.values())b.classList.remove('on');pointers.clear()});
 $('m').onclick=toggleLocalMenu;
 
-// Audio observes committed gameplay events only; empty slots do nothing.
-globalThis.SundanceAudio?.scene('boot-hill');
-let audioPrevious=null,audioPhase='',audioCounters={},audioCue='';
+// One audio owner. The chase and its replay relay to the main game even if a
+// cached/late child audio script isn't ready. Standalone preview uses its own API.
+let chaseAudioParent=false;
+try{chaseAudioParent=window.parent!==window&&window.parent.location.origin===window.location.origin&&!!window.parent.SundanceAudio}catch{}
+function chaseSound(kind,id){
+ if(chaseAudioParent){try{window.parent.postMessage({type:'sundance-audio-event',kind,id},window.location.origin);return}catch{}}
+ const a=globalThis.SundanceAudio;
+ if(kind==='scene')a?.scene?.(id,true);else if(kind==='phase')a?.state?.(id);else if(kind==='effect')a?.effect?.(id);
+}
+// A replay iframe's trusted tap does not bubble to the main console. Forward the
+// real gesture synchronously to its existing audio owner for Safari unlock/resume.
+if(chaseAudioParent)for(const kind of ['pointerup','touchend','click','keydown'])window.addEventListener(kind,e=>{if(e.isTrusted)try{window.parent.SundanceAudio?.unlock?.(true)}catch{}},{capture:true,passive:true});
+chaseSound('scene','boot-hill');
+let audioPrevious=null,audioPhase='',audioCounters={};
 function observeArcadeAudio(){
  const current=state,phase=state.phase,counters={"collected": "coin"},transitions={"escaped": "game-success", "caught": "game-fail"};
- if(audioPrevious!==current){audioPrevious=current;audioPhase=phase;audioCounters=Object.fromEntries(Object.keys(counters).map(k=>[k,Number(current[k])||0]));audioCue='';return}
- if(audioPhase==='intro'&&phase!=='intro'&&phase!=='exited')globalThis.SundanceAudio?.effect('game-start');
- for(const [key,event] of Object.entries(counters)){const n=Number(current[key])||0;if(n>audioCounters[key])globalThis.SundanceAudio?.effect(event);audioCounters[key]=n}
- if(phase!==audioPhase&&transitions[phase])globalThis.SundanceAudio?.effect(transitions[phase]);audioPhase=phase;globalThis.SundanceAudio?.state?.(phase);
+ if(audioPrevious!==current){audioPrevious=current;audioPhase=phase;audioCounters=Object.fromEntries(Object.keys(counters).map(k=>[k,Number(current[k])||0]));chaseSound('phase',phase);return}
+ if(audioPhase==='intro'&&phase!=='intro'&&phase!=='exited')chaseSound('effect','game-start');
+ for(const [key,event] of Object.entries(counters)){const n=Number(current[key])||0;if(n>audioCounters[key])chaseSound('effect',event);audioCounters[key]=n}
+ if(phase!==audioPhase){if(transitions[phase])chaseSound('effect',transitions[phase]);audioPhase=phase;chaseSound('phase',phase)}
 }
 function frame(t){const dt=Math.max(0,Math.min(80,t-last)),before=state.phase;if(!paused){M.tick(state,Math.min(80,t-last));if(before==='ride'&&state.phase!=='ride'){settle=450;panelPhase=state.phase;panelCursor=0;shown=''}else settle=Math.max(0,settle-dt)}last=t;observeArcadeAudio();renderOverlay();render();requestAnimationFrame(frame)}post('sundance-chase-ready');renderOverlay();observeArcadeAudio();requestAnimationFrame(frame);

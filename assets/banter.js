@@ -83,10 +83,7 @@ const BANTER_CHATS={
    {label:'Thanks, I think.',reply:['Liftie: Don’t think about it too hard.']}]},
   {id:'skis',say:'Liftie: They still make those bindings?',when:()=>banterWears('bindings')&&(typeof k2Noticed==='undefined'||!k2Noticed),once:true,choices:[
    {label:'They’re the future.',reply:['Liftie: Cool. Tell the future to sit down, chair’s coming.']},
-   {label:'Don’t need to.',said:'They don’t need to. I’ve got mine.',reply:['Liftie: Guard them with your life.']}]},
-  {id:'first-chair',say:'Liftie: Bit early for that face.',choices:[
-   {label:'Haven’t had coffee.',reply:['Liftie: Nobody has. Machine’s broke.']},
-   {label:'This is my good face.',reply:['Liftie: Oh. Sorry to hear it.']}]}],
+   {label:'Don’t need to.',said:'They don’t need to. I’ve got mine.',reply:['Liftie: Guard them with your life.']}]}],
  kelly:[
   {id:'ski-utah',once:true,lines:['Kelly: Oh, and Ski Utah is here today.','Blake: Oh boy.','Kelly: Yeah, I know.'],choices:[]}],
  // Friends, once their own quest is finished. See the voice notes in the quest approval book.

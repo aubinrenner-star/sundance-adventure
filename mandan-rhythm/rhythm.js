@@ -1,5 +1,8 @@
 (function(root){
  const config={carry:{beat:720,window:220,perfect:105,step:3.5,drain:3,miss:13},tour:{beat:630,window:265,perfect:150,step:4.5,drain:1.6,miss:9}};
+ // The same three trail junctions are farther apart. Scale successful-stride
+ // distance and exertion together; keep beat timing and miss penalties unchanged.
+ const routeStrideRatio=0.55;
  const chart=['left','right','left','right','up','down','left','a','right','b','up','down','right','left','a','b','down','up','a','left','b','right','up','down','b','a','right','left','down','up','left','b','a','right','up','down'];
  const expected=(s,offset=0)=>chart[(s.note+offset)%chart.length];
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -21,9 +24,9 @@
   const perfect=error<=c.perfect;
   perfect?s.perfect++:s.good++;
   s.streak++;s.bestStreak=Math.max(s.bestStreak,s.streak);
-  s.stamina=clamp(s.stamina-c.drain+(perfect?2:0),0,100);
+  s.stamina=clamp(s.stamina-(c.drain-(perfect?2:0))*routeStrideRatio,0,100);
   const boost=1+Math.min(s.streak-1,8)*.055;
-  s.progress=Math.min(100,s.progress+c.step*s.legScale*boost*(perfect?1:.76)*(s.stamina<25?.8:1));
+  s.progress=Math.min(100,s.progress+c.step*s.legScale*routeStrideRatio*boost*(perfect?1:.76)*(s.stamina<25?.8:1));
   s.score+=Math.round((perfect?100:65)*boost);s.pose=s.note%2;s.poseUntil=s.t+250;
   label(s,perfect?'PERFECT!':'GOOD!');stepNote(s);
   if(s.progress>=100){s.done=true;label(s,'RIDGE REACHED!')}

@@ -355,7 +355,28 @@ const murmurIds=['murmur-a','murmur-b','murmur-c'];
 function stopMurmur(){if(embedded)return relay('stop-murmur','dialogue');for(const v of [...voiceSet])if(murmurIds.includes(v.id))removeVoice(v);return true}
 
 function preloadEffect(id){if(!own(effects,id)||!unlocked||hidden||silent()||prefs.muted||!prefs.sfxOn||typeof win.fetch!=='function'||!graph())return false;for(const ref of list(effects[id])){const a=asset(ref);if(a&&!a.src.startsWith('blob:'))loadBuffer(a.src)}return true}
+// A short, original cartoon siren: two smooth wee-woo sweeps, not a song.
+function patrolSiren(){
+ if(embedded||silent()||!unlocked||hidden||!prefs.sfxOn||prefs.sfxVolume<=0)return false;
+ const c=graph();if(!c||c.state!=='running')return false;
+ if([...voiceSet].some(v=>v.id==='patrol-siren'))return false;
+ if(voiceSet.size>=MAX_VOICES)removeVoice(voiceSet.values().next().value);
+ const v={id:'patrol-siren',volume:.26,voice:false};voiceSet.add(v);
+ try{
+  const rate=c.sampleRate,duration=1.28,b=c.createBuffer(1,Math.round(rate*duration),rate),samples=b.getChannelData(0);let phase=0;
+  for(let i=0;i<samples.length;i++){
+   const t=i/rate,cycle=t/.64,u=cycle-Math.floor(cycle);
+   const freq=390+410*(.5-.5*Math.cos(2*Math.PI*u));
+   phase+=2*Math.PI*freq/rate;
+   const envelope=Math.min(1,t/.035,(duration-t)/.09)*(.82+.18*Math.cos(2*Math.PI*(u-.5)));
+   samples[i]=envelope*(.82*Math.sin(phase)+.12*Math.sin(2*phase)+.06*Math.sin(3*phase));
+  }
+  const n=c.createBufferSource(),g=c.createGain();n.buffer=b;g.gain.value=voiceLevel(v);n.connect(g);g.connect(c.destination);
+  v.node=n;v.gainNode=g;n.onended=()=>removeVoice(v);note('effect',v.id);n.start(0);return true;
+ }catch{removeVoice(v);return false}
+}
 function effect(id){
+ if(id==='patrol-siren')return patrolSiren();
  if(!own(effects,id))return false;if(embedded)return relay('effect',id);
  // New speech supersedes the previous line, even on a very fast A press.
  if(murmurIds.includes(id))stopMurmur();
@@ -393,7 +414,7 @@ function unlock(tapped=nav.userActivation?.isActive===true){
 function scene(id,force=false){
  if(!own(scenes,id))return false;
  if(embedded){if(sceneId===id&&!force)return true;sceneId=id;sentPhase='';sentWith='';return relay('scene',id)}
- if(sceneId!==id){sceneId=id;child={};note('scene',id);updateMusic()}else if(!music||!music.playing)updateMusic();preloadVoices(id);return true
+ if(sceneId!==id){stopEffect('patrol-siren');sceneId=id;child={};note('scene',id);updateMusic()}else if(!music||!music.playing)updateMusic();preloadVoices(id);return true
 }
 /* A one-off scream dropped for loading late is never heard again, so fetch it as the run begins. */
 function preloadVoices(id){
@@ -402,6 +423,12 @@ function preloadVoices(id){
  const shopFx=shop&&prefs.sfxVolume>0?['outfit-hanger','outfit-cloth','outfit-boots','outfit-board','outfit-snap','outfit-off','outfit-tada','step-in-click','equip','buy','sell','menu-confirm','menu-back']:[];
  const ready=[...(prefs.sfxVolume>0?murmurIds:[]),...shopFx,...(/^(downhill|carve-runner|run-)/.test(id)&&prefs.voiceVolume>0?list(manifest.voiceEffects):[])];
  for(const fx of new Set(ready))for(const ref of list(effects[fx])){const a=asset(ref);if(a&&!a.src.startsWith('blob:'))loadBuffer(a.src)}
+ // Chase start/coin/result sounds can occur before the first asynchronous load finishes.
+ // Warm the existing scene-specific clips, not just the common effect equivalents.
+ if(id==='boot-hill'&&prefs.sfxVolume>0){
+  const ownFx=manifest.sceneEffects?.[id]||{};
+  for(const fx of ['game-start','coin','game-success','game-fail','button','brake','snowboard-carve'])for(const ref of list(ownFx[fx]||effects[fx])){const a=asset(ref);if(a&&!a.src.startsWith('blob:'))loadBuffer(a.src)}
+ }
 }
 /* The master game describes what is happening: {area, activity, with:[..], talking, quest:[..]} */
 let hostKey='';

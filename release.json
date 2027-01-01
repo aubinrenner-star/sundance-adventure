@@ -1,7 +1,7 @@
 {
-  "build": 363,
+  "build": 364,
   "sourceCommit": null,
-  "sourceTree": "333f0010e539f976d75167d7dc5dd06a33234cd9",
-  "publicAudio": "Approved original game soundtrack; two new reaction effects deferred. Private iPod catalogue and recordings excluded.",
-  "publicPackaging": "Build 362 approved dialogue, credits, normal Brett group lesson and Nadia stays; finalized the separate moving finale ride dialogue and speaker order. Separate gameplay/iPod fixes remain staged."
+  "sourceTree": "1e7c18a10dc38c8724db3dd628f69a3998fac12b",
+  "publicAudio": "Approved original game soundtrack and original patrol-rescue siren; existing private iPod v2 client unchanged. Private catalogue and recordings excluded.",
+  "publicPackaging": "Approved Blake dialogue and latest gameplay fixes; responsive D-pad, Cam consent, lift menus and deck exits, Kelsie precompletion, trick picker, Mandan, rescue/chase, quest banner timing, East Village, friend locations, shuttle, early headphones, save menus, title startup. Private iPod v3 pending backend verification."
 }

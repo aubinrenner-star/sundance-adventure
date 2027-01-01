@@ -3,7 +3,7 @@
 const BEARCLAW = Object.freeze({
  exterior:{cabin:{x:93,y:88,returnX:93,returnY:102},deck:{x:49,y:87,returnX:49,returnY:99}},
  interior:{w:240,h:176,spawn:{x:90,y:151},rearSpawn:{x:30,y:39}},
- deck:{w:240,h:176,spawn:{x:120,y:150},rearSpawn:{x:216,y:118}}
+ deck:{w:240,h:176,spawn:{x:26,y:148},rearSpawn:{x:120,y:148}}
 });
 const bearclawImages = new Map();
 function bearclawRoom(id=area){return id==='bearclawInterior'||id==='bearclawDeck'}
@@ -82,20 +82,19 @@ function installBearclawRooms(){
     fill(0,y,s.w,1,'#74553c');
     for(let x=(y/6%2)*28;x<s.w;x+=56)fill(x,y+1,1,5,'#967052');
    }
-   // Panorama, cabin wall, and deck edge are all solid (snowview scenery
-   // never functions as an escape from the station). Center aisle is open.
-   block(s,0,0,240,80);block(s,0,80,10,96);block(s,230,80,10,96);
+   // Facing the mountain, the left stairs go to the summit/lift, and
+   // the cabin entrance is on the near (bottom) edge. The vista is solid.
+   block(s,0,0,240,80);block(s,0,80,10,56);block(s,0,160,10,16);block(s,230,80,10,96);
    block(s,0,166,105,10);block(s,135,166,105,10);
-   fill(0,165,105,11,'#674b35');fill(135,165,105,11,'#674b35');fill(105,168,30,8,'#b1c7d1');
+   fill(0,135,10,25,'#b1c7d1');fill(0,140,10,2,'#7b9fae');fill(0,153,10,2,'#7b9fae');
+   fill(0,165,105,11,'#674b35');fill(135,165,105,11,'#674b35');
+   fill(105,166,30,10,'#362d2b');fill(108,168,24,8,'#a48059');fill(108,169,24,1,'#d0af87');
    // Deck rail on distant edge, walkable floor begins just below it.
    fill(0,78,240,4,'#66503e');fill(0,78,240,1,'#d7e4e8');
    for(let x=7;x<240;x+=29)fill(x,78,2,11,'#5f4c3e');
-   // Customer-side doorway at right, an optional connection to rear EXIT.
-   fill(222,84,18,82,'#634631');
-   for(let y=85;y<165;y+=5)fill(222,y,18,1,'#a07b55');
-   fill(222,102,18,32,'#362d2b');fill(225,104,13,28,'#a48059');
-   fill(228,108,8,9,'#b7cbd5');fill(233,120,2,2,'#48342d');
-   block(s,222,80,18,22);block(s,222,134,18,32);
+   // The right wall is a continuous railing, no door or false affordance.
+   fill(230,84,10,82,'#634631');
+   for(let y=85;y<165;y+=5)fill(230,y,10,1,'#a07b55');
    // Two approved picnic tables, each with benches; center aisle remains >54px.
    for(const [x,y] of [[24,96],[154,96]]){
     block(s,x+2,y+8,52,22);
@@ -104,8 +103,8 @@ function installBearclawRooms(){
    add(s,179,132,'bearclawSeat','Picnic table');
    add(s,120,88,'bearclawView','Mountain view');
    block(s,99,111,8,8);add(s,103,117,'brett','Brett');
-   add(s,216,118,'bearclawDeckCabin','Cabin door');
-   add(s,120,161,'bearclawDeckExit','Return to summit');
+   add(s,120,161,'bearclawDeckCabin','Cabin door');
+   add(s,14,148,'bearclawDeckExit','Return to summit');
  });
  for(const f of ['bearclaw-interior.png','bearclaw-deck-view.png','deck-picnic-table.png','brett-standing.png','bearclaw-window-sky.png'])bearclawImage(f);
 }
@@ -137,12 +136,14 @@ function drawBearclawRoom(id){
  // Native wide panorama only: floor/furniture are separate traversable art.
  draw('bearclaw-deck-view.png',0,0,240,80);
  // The 80px vista spans the top of the room. Draw the existing two-pixel
- // rail cap in front of the vista; floor, door and furniture stay unchanged.
+ // rail cap in front of the vista; the floor and furniture stay unchanged.
  ctx.fillStyle='#66503e';ctx.fillRect(0,78,240,2);
  ctx.fillStyle='#d7e4e8';ctx.fillRect(0,78,240,1);
- draw('bearclaw-window-sky.png',228,108,8,9);
  draw('deck-picnic-table.png',24,96,56,36);
  draw('deck-picnic-table.png',154,96,56,36);
+ // Match the existing map exit arrow style, at actual walkable openings.
+ const arrow=(x,y,angle)=>{ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.fillStyle='#8fb9d5';ctx.fillRect(-7,-2,9,5);ctx.fillStyle='#377bab';ctx.fillRect(-6,-1,9,3);for(let i=0;i<6;i++)ctx.fillRect(i,-5+i,1,11-2*i);ctx.restore()};
+ arrow(22,148,Math.PI);arrow(120,157,Math.PI/2);
 }
 // Approved Brett PNG; preserve source identity, beanie/goggles/red bib and board.
 // Bottom-centre in the existing depth-sorted NPC loop, not baked into deck.
@@ -161,7 +162,7 @@ function bearclawTravel(to,point,facing){
  return true;
 }
 function enterBearclawInterior(fromDeck=false){return bearclawTravel('bearclawInterior',fromDeck?BEARCLAW.interior.rearSpawn:BEARCLAW.interior.spawn,fromDeck?'d':'u')}
-function enterBearclawDeck(fromCabin=false){return bearclawTravel('bearclawDeck',fromCabin?BEARCLAW.deck.rearSpawn:BEARCLAW.deck.spawn,fromCabin?'l':'u')}
+function enterBearclawDeck(fromCabin=false){return bearclawTravel('bearclawDeck',fromCabin?BEARCLAW.deck.rearSpawn:BEARCLAW.deck.spawn,fromCabin?'u':'r')}
 function leaveBearclaw(deck=false){const gate=deck?BEARCLAW.exterior.deck:BEARCLAW.exterior.cabin;return bearclawTravel('redsSummit',{x:gate.returnX,y:gate.returnY},'d')}
 function checkBearclawDoors(dx,dy){
  if(screen!=='world'||pendingTravel)return false;
@@ -175,8 +176,8 @@ function checkBearclawDoors(dx,dy){
   if(dy<0&&x>=17&&x<=40&&y<=34&&y>=27)return enterBearclawDeck(true);
  }
  if(area==='bearclawDeck'){
-  if(dy>0&&x>=105&&x<=135&&y>=163)return leaveBearclaw(true);
-  if(dx>0&&x>=216&&y>=105&&y<=130)return enterBearclawInterior(true);
+  if(dx<0&&x<=14&&y>=140&&y<=159)return leaveBearclaw(true);
+  if(dy>0&&x>=109&&x<=131&&y>=163)return enterBearclawInterior(true);
  }
  return false;
 }

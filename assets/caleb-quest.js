@@ -5,8 +5,8 @@
 const CALEB_SPOT={area:'jakesUpper',x:150,y:168};
 // Aubin's approved lines, one click each.
 const CALEB_LINES={
- hello:['Hey, Blake!','Want to take a run?','I’m teaching Ski Utah. I still have to sort the rentals.'],
- cover:'I can cover for you.',later:'Maybe later.',really:'Really?',tell:'I’ll finish this lesson, you finish that shift, and then we can do a run. I’ll show you a new trick I’m working on.',deal:'Deal.',
+ hello:['Caleb: Hey, Blake!','Blake: Want to take a run?','Caleb: I’m teaching Ski Utah. And after that, I still have to sort the rentals.'],
+ cover:'Oh, I’ll take some off your hands.',later:'Maybe later.',really:'Really?',tell:'I’ll finish this lesson, you finish that shift, and then we can do a run. I’ll show you a new trick I’m working on.',deal:'Deal.',
  shiftReply:'I’m here for Caleb’s shift.',start:'Start sorting',notYet:'Not yet.',
  // PLACEHOLDER wording, awaiting Aubin's approval.
  shop:['Caleb’s shift? Great.','These rentals need sorting.','Turn the gear and fit it together.','A full row gets put away. Sort eight rows.'],

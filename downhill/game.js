@@ -46,7 +46,8 @@ const MOVES=[
 {id:'helicopter',name:'Helicopter',type:'SPIN',points:95,window:1.25,desc:'Arms out, one full spin.'},
 {id:'cattrackflap',name:'Cat Track Flap',type:'AIR',points:50,window:1.6,desc:'Flap your arms. Go faster.',secret:true},{id:'quadcork1800grab',name:'Quadruple Cork',type:'SPIN',points:200,window:.85,desc:'Earned at Baby Park.',secret:true},{id:'laidoutwildcat',name:'Laid-out Wildcat',type:'FLIP',points:150,window:.95,desc:'Earned at Baby Park.',secret:true},{id:'fullmoon',name:'Full Moon',type:'AIR',points:90,window:1.1,desc:'Aubin’s optional Baby Park trick. Jump and moon!',secret:true}];
 // A secret trick never shows as LOCKED: it appears in the list once it is learned.
-const libraryMoves=()=>[...MOVES,...SKI_MOVES].filter(m=>!m.secret||unlocked(m));
+const libraryMoves=()=>[...MOVES,...SKI_MOVES].filter(m=>!m.secret||unlocked(m))
+ .sort((a,b)=>Number(unlocked(b))-Number(unlocked(a))||(unlocked(a)&&unlocked(b)?points(b)-points(a)||a.name.localeCompare(b.name):0));
 const FLAP_SECONDS=2,flapping=()=>!!run&&!finaleRide&&run.crash<=0&&(run.flapUntil||0)>run.elapsed;
 const defaultProgress={slots:[null,null,null,null],landings:{},learned:[],total:0,best:0,sunAwards:{},version:8};
 // Locked tricks never say who teaches them.
@@ -597,9 +598,41 @@ const LOST_WINDOWS=Object.freeze({'rays-run':[.32,.49],'lower-stampede':[.33,.48
 const LOST_NAMES={'pole':'Loose Ski Pole','mitten':'Loose Mitten','found-goggles':'Goggles','found-sunglasses':'Sunglasses','found-beanie':'Beanie','found-loose-glove':'Loose Glove','found-headphones':'Headphones','found-ipod-classic':'iPod Classic','found-bra':'Bra','found-mardi-gras-beads':'Mardi Gras Beads','found-cracked-phone':'Cracked Phone','found-lip-balm':'Lip Balm','found-car-keys':'Car Keys','found-loose-single-ski':'Loose Ski','found-night-skiing-pass':'Night Skiing Pass','found-granola-snack-bar':'Granola Snack Bar','found-scarf':'Scarf'};
 const LOST_ART=Object.fromEntries(Object.keys(LOST_NAMES).map(id=>{const im=new Image();im.src='assets/items/lost-found/'+(id==='pole'?'loose-ski-pole':id==='mitten'?'loose-mitten':id.slice(6))+'.png';return [id,im]}));
 let lostPlan=null,lostToastUntil=0,lostReceiptHTML=null,tomIpod=false;
-function normalizeLostPlan(p){return p&&Object.hasOwn(LOST_NAMES,p.itemId)&&Array.isArray(p.segmentIds)&&p.segmentIds.some(id=>Object.hasOwn(LOST_WINDOWS,id)&&segments.some(s=>s.id===id))&&Number.isFinite(p.roll)&&p.roll>=0&&p.roll<1?{itemId:p.itemId,segmentIds:p.segmentIds.filter(id=>Object.hasOwn(LOST_WINDOWS,id)&&segments.some(s=>s.id===id)),roll:p.roll}:null}
+const headphoneFindSegment=s=>!!s&&s.length>=180&&!s.arrivalOnly&&!s.halfpipe&&!/^pipeline/.test(s.id)&&!['ridge-shaunas','jamies','juniors'].includes(s.id);
+function normalizeLostPlan(p){
+ if(!p||!Object.hasOwn(LOST_NAMES,p.itemId)||!Array.isArray(p.segmentIds)||!Number.isFinite(p.roll)||p.roll<0||p.roll>=1)return null;
+ const ids=p.segmentIds.filter(id=>segments.some(s=>s.id===id&&(Object.hasOwn(LOST_WINDOWS,id)||p.itemId==='found-headphones'&&headphoneFindSegment(s))));
+ return ids.length?{itemId:p.itemId,segmentIds:ids,roll:p.roll}:null;
+}
+// Headphones are an early, visible physical pickup, not an automatic finish prize.
+// Prefer the normal center of the ride lane; never place on hazards, trick takeoffs,
+// gates, coins or an upcoming fork. This is independent of the generic random drops.
+function earlyHeadphonePosition(){
+ const width=segment.trailHalfWidth||(segment.wooded?39:48),points=[];
+ for(const [lo,hi] of [[.20,.48],[.10,.78]]){
+  for(let y=Math.max(20,Math.ceil(segment.length*lo));y<=Math.min(segment.length-20,Math.floor(segment.length*hi));y+=2){
+   if(Math.abs(y-(segment.fork?.at??-1000))<24||Math.abs(y-(segment.physicalFork?.at??-1000))<24||Math.abs(y-(segment.parkEntry??-1000))<30)continue;
+   if([...FEATURES,...(segment.gates||[])].some(f=>Math.abs(f.y-y)<20))continue;
+   const lane=center(y);
+   for(const x of new Set([80,...[0,-5,5,-10,10,-15,15,-22,22].map(n=>Math.round(lane+n))])){
+    if(x<=20||x>=140||Math.abs(x-lane)>width-10)continue;
+    if(HAZARDS.some(h=>Math.hypot(x-h.x,y-h.y)<h.r+16)||COINS.some(c=>Math.hypot(x-c.x,y-c.y)<14))continue;
+    points.push({x,y,itemId:lostPlan.itemId,segmentId:segment.id});
+   }
+  }
+  // If necessary, try the wider window before accepting an off-center fallback.
+  if(points.some(p=>p.x===80))break;
+ }
+ return points.sort((a,b)=>Math.abs(a.x-80)-Math.abs(b.x-80)||a.y-b.y)[0]||null;
+}
 function lostPosition(){if(!run||clinicMove||course.preview||!lostPlan||run.lostClaimed||run.lostMissed||!lostPlan.segmentIds.includes(segment.id))return null;
- if(run.lostPosition)return run.lostPosition.segmentId===segment.id?run.lostPosition:null;
+ if(run.lostPosition){if(run.lostPosition.segmentId===segment.id)return run.lostPosition;if(lostPlan.itemId!=='found-headphones')return null;run.lostPosition=null}
+ if(lostPlan.itemId==='found-headphones'&&headphoneFindSegment(segment)){
+  // A no-placement segment is remembered to avoid re-searching every animation frame.
+  if(run.noHeadphonePosition===segment.id)return null;
+  const p=earlyHeadphonePosition();if(!p)run.noHeadphonePosition=segment.id;
+  return run.lostPosition=p;
+ }
  const [lo,hi]=LOST_WINDOWS[segment.id],points=[],width=segment.trailHalfWidth||(segment.wooded?39:48);
  // Try the authored lift corridor first. Lateral obstacle clearance avoids
  // excluding an entire row just because a tree or coin occupies the other bank.
@@ -1382,7 +1415,7 @@ function drawRJ(sceneY,t=performance.now()){
 function renderRJPop(t){snow(run.y);drawLost(run.y);drawGraves(run.y);drawVillage(run.y,false);withRiderLayers(()=>{drawCam(run.y);drawOllie(run.y);drawRJ(run.y,t);const p=project(run.x,run.y,run.y);drawRider('brake',p.x,p.y)});drawVillage(run.y,true)}
 let kelsieTasks=[],kelsieSnowTasks=[],kelsieGroomProps=[],kelsieGroomReplayTasks=[],kelsieOfferedTasks=new Set();
 const kelsieTrailList=v=>Array.isArray(v)?[...new Set(v.filter(x=>['no-excuse','snow-stake'].includes(x)))]:[];
-function refreshKelsieTasks(m){if(!initialized||String(m.runId)!==runId||!run||exitSent)return false;kelsieTasks=kelsieTrailList(m.kelsieTasks).filter(id=>!kelsieOfferedTasks.has(id));if(Array.isArray(m.kelsieGroomProps))kelsieGroomProps=kelsieTrailList(m.kelsieGroomProps);if(Array.isArray(m.kelsieGroomReplayTasks))kelsieGroomReplayTasks=kelsieTrailList(m.kelsieGroomReplayTasks);return true}
+function refreshKelsieTasks(m){if(!initialized||String(m.runId)!==runId||!run||exitSent)return false;kelsieTasks=kelsieTrailList(m.kelsieTasks).filter(id=>!kelsieOfferedTasks.has(id));if(Array.isArray(m.kelsieSnowTasks))kelsieSnowTasks=kelsieTrailList(m.kelsieSnowTasks).filter(id=>kelsieTasks.includes(id));if(Array.isArray(m.kelsieGroomProps))kelsieGroomProps=kelsieTrailList(m.kelsieGroomProps);if(Array.isArray(m.kelsieGroomReplayTasks))kelsieGroomReplayTasks=kelsieTrailList(m.kelsieGroomReplayTasks);return true}
 function maybeKelsieTask(t){
  if(!run||mode!=='ride'||run.hop||run.forwardHop||kelsieOfferedTasks.has(segment.id)||(!kelsieTasks.includes(segment.id)&&!kelsieGroomReplayTasks.includes(segment.id))||run.y<(segment.id==='snow-stake'?stumpEnd(FEATURES.find(f=>f.art==='snow-stump')||{y:170})+10:END-35))return false;
  const replay=kelsieGroomReplayTasks.includes(segment.id)&&!kelsieTasks.includes(segment.id);

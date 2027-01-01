@@ -5,7 +5,7 @@
 // the quest for the Frontside 180; they keep it and get the thank-you the next time they talk to her.
 // kids: '' not found · 'found' · 'escort' (following Blake) · 'done' (returned to Kelly or Dani).
 const KASEY_TITLE='Rumor Has It';
-// Kasey uses the existing permanent Flathead Lower friend spot.
+// Kasey uses the permanent Midway friend spot.
 const freshKasey=()=>({offered:false,stage:0,store:false,wonder:false,coffee:false,cups:0,kids:'',atRays:false,reports:0,after:0});
 function sanitizeKasey(v){
  const q=freshKasey();if(!v||typeof v!=='object')return q;
