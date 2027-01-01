@@ -1,7 +1,7 @@
 {
-  "build": 362,
+  "build": 363,
   "sourceCommit": null,
-  "sourceTree": "dfb068f6bb87f2086fab6aba433032eeb6895b73",
+  "sourceTree": "333f0010e539f976d75167d7dc5dd06a33234cd9",
   "publicAudio": "Approved original game soundtrack; two new reaction effects deferred. Private iPod catalogue and recordings excluded.",
-  "publicPackaging": "Approved character dialogue and credits review, simpler choices, Nadia stays at Midway, ordinary Brett group lesson; existing save and autosave preflight verified. Private iPod recordings remain excluded; separate gameplay and iPod fixes held."
+  "publicPackaging": "Build 362 approved dialogue, credits, normal Brett group lesson and Nadia stays; finalized the separate moving finale ride dialogue and speaker order. Separate gameplay/iPod fixes remain staged."
 }
