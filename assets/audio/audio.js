@@ -48,11 +48,13 @@ const voiceSet=new Set(),fading=new Set(),ambient=new Map(),buffers=new Map(),po
 let host={},child={},listenerAt=null,order=null;
 const saved=readJSON(IPOD_KEY)||{};
 const box={trackId:word(saved.trackId)?saved.trackId:null,position:Number.isFinite(saved.position)?Math.max(0,saved.position):0,shuffle:!!saved.shuffle,auto:!!saved.auto,rest:!!saved.rest,repeat:['off','all','one'].includes(saved.repeat)?saved.repeat:'off',playlist:'all',clicker:saved.clicker!==false};
+let remoteProvider=null,remoteIds=new Set(),remoteMetadata=new Map(),remoteSongs=new Map(),remoteExpires=new Map(),remotePending=null,remoteEpoch=0,remoteError='';
 const note=(what,detail)=>{events.push({what,detail});if(events.length>60)events.shift()};
 /* ---------- asset registry ---------- */
 function source(v){
  if(v&&typeof v==='object')v=v.src??v.file;
  if(typeof v!=='string'||!v||!base)return null;
+ if([...remoteSongs.values()].includes(v))return v; // only authenticated signed stream URLs registered by the provider
  if(v.startsWith('blob:'+origin+'/'))return v; // developer panel test tones only
  if(v.includes('\\')||v.includes('%')||v.includes('?')||v.includes('#')||v.startsWith('/')||v.split('/').some(p=>p==='..')||!/^[-_a-zA-Z0-9 .\/]+\.(mp3|m4a|ogg|wav|aac|mp4)$/i.test(v))return null;
  try{let u=new URL(v,base);return u.origin===origin&&u.href.startsWith(base)?u.href:null}catch{return null}
@@ -106,14 +108,14 @@ function bind(a,event,fn){try{a.addEventListener(event,fn)}catch{try{a['on'+even
 function takeElement(src){
  if(silent()||!src||typeof win.Audio!=='function')return null;
  try{
-  let a=apple?pool.pop():null;if(a){a.src=src}else a=new win.Audio(src);
+  let a=apple?pool.pop():null;const remote=[...remoteSongs.values()].includes(src);if(remote){a??=new win.Audio();a.crossOrigin='anonymous';a.src=src}else if(a){try{a.removeAttribute('crossorigin')}catch{}a.src=src}else a=new win.Audio(src);
   a.preload='auto';return a
  }catch{return null}
 }
 function freeElement(a){
  pause(a);a._owner=null;
  if(silent()){try{a.removeAttribute('src')}catch{}return}
- if(apple){if(pool.length<4&&!pool.includes(a))pool.push(a);return}
+ if(apple){if(/^https:\/\//.test(a.src||'')&&new URL(a.src).origin!==origin){try{a.removeAttribute('src');a.load()}catch{}}if(pool.length<4&&!pool.includes(a))pool.push(a);return}
  try{a.removeAttribute('src');a.load()}catch{}
 }
 function deck(spec){
@@ -156,6 +158,32 @@ function tryPlay(m,allowed){
 const transientMediaError=a=>[1,2].includes(a?.error?.code);
 /* ---------- iPod library ---------- */
 const installed=new Set(list(win.SundanceInstalledSongs).filter(word)),localSongs=new Map();
+// Private catalogue is supplied by the authenticated Worker; it never lives in public source.
+function clearRemotePending(){remoteEpoch++;remotePending?.controller?.abort();remotePending=null}
+function remoteFresh(id){return remoteSongs.has(id)&&(remoteExpires.get(id)||0)>Date.now()+10000}
+function setRemoteSongs(provider){
+ if(embedded||forcedCall)return false;
+ clearRemotePending();const wasRemote=ipod&&remoteIds.has(ipod.id)&&!localSongs.has(ipod.id);
+ if(wasRemote)stopIpod();for(const m of [...fading])if(m.kind==='ipod'&&[...remoteSongs.values()].includes(m.src)){fading.delete(m);if(m.timer)win.clearInterval(m.timer);m.timer=null;if(m.audio._owner===m)freeElement(m.audio)}
+ for(const u of remoteSongs.values()){failed.delete(u);strikes.delete(u)}
+ remoteSongs.clear();remoteExpires.clear();remoteMetadata.clear();remoteProvider=null;remoteIds.clear();remoteError='';order=null;
+ if(provider&&Array.isArray(provider.tracks)&&typeof provider.load==='function'&&/^https:\/\/[-_A-Za-z0-9.]+$/.test(provider.origin||'')){
+  remoteProvider=provider;for(const t of provider.tracks.slice(0,100)){if(!t||typeof t.id!=='string'||!/^[-_A-Za-z0-9]{1,120}$/.test(t.id)||remoteMetadata.has(t.id)||typeof t.title!=='string'||!t.title||t.title.length>180||typeof t.artist!=='string'||t.artist.length>180)continue;remoteIds.add(t.id);remoteMetadata.set(t.id,{id:t.id,title:t.title,artist:t.artist,volume:Math.max(0,Math.min(1,Number(t.volume)||0))})}
+ }
+ updateMusic();return true
+}
+function trimRemote(id){for(const [k,u] of [...remoteSongs]){if(remoteSongs.size<=2)break;if(k===id)continue;remoteSongs.delete(k);remoteExpires.delete(k);failed.delete(u);strikes.delete(u)}}
+function requestRemote(id){
+ if(!remoteProvider||!remoteIds.has(id))return false;
+ clearRemotePending();const epoch=remoteEpoch,provider=remoteProvider,controller=typeof AbortController==='function'?new AbortController():null;
+ remotePending={id,controller};remoteError='';
+ Promise.resolve().then(()=>provider.load(id,controller?.signal)).then(row=>{
+  if(epoch!==remoteEpoch||provider!==remoteProvider)return;
+  remotePending=null;const u=new URL(row?.url);if(u.origin!==provider.origin||u.pathname!=='/stream'||u.hash||u.username||u.password||u.searchParams.size!==1||!/^[-_A-Za-z0-9]+\.[a-f0-9]{64}$/.test(u.searchParams.get('cap')||'')||!Number.isFinite(row.expires)||row.expires<=Date.now()+10000||row.expires>Date.now()+16*60000)throw Error('Invalid private audio.');
+  remoteSongs.set(id,u.href);remoteExpires.set(id,row.expires);failed.delete(u.href);strikes.delete(u.href);playIpod(id);trimRemote(id)
+ }).catch(()=>{if(epoch!==remoteEpoch)return;remotePending=null;remoteError='Private music unavailable. Try again.';blockedByFailures=true;order=null;updateMusic()});return true
+}
+
 function setLocalSongs(entries){
  if(embedded||!Array.isArray(entries))return false;const ids=new Set((manifest.playlist||[]).map(t=>t.id)),next=new Map();
  for(const row of entries)if(Array.isArray(row)&&ids.has(row[0])&&typeof row[1]==='string'&&row[1].startsWith('blob:'+origin+'/'))next.set(row[0],row[1]);
@@ -172,10 +200,10 @@ function playlist(){
 /* Every registered song, including ones whose file has not been supplied yet. */
 function library(){
  let seen=new Set(),p=[];
- for(const t of Array.isArray(manifest.playlist)?manifest.playlist:[]){
+ for(const t of [...(Array.isArray(manifest.playlist)?manifest.playlist:[]),...remoteMetadata.values()]){
   if(!t||typeof t.id!=='string'||!t.id||seen.has(t.id))continue;
-  const a=own(assets,t.asset)?assets[t.asset]:null,file=localSongs.get(t.id)??t.src??a?.file??(installed.has(t.id)&&t.localFile==='songs/'+t.id+'.mp3'?t.localFile:null),url=source(file);
-  seen.add(t.id);p.push({id:t.id,title:t.title||a?.title||t.id,artist:t.artist||a?.artist||'',album:t.album||a?.album||'',src:file||'',volume:Number.isFinite(t.volume)?t.volume:Number.isFinite(a?.volume)?a.volume:1,available:!!url&&!failed.has(url)&&a?.available!==false,retry:!!url&&failed.has(url)&&a?.available!==false})
+  const a=own(assets,t.asset)?assets[t.asset]:null,file=localSongs.get(t.id)??remoteSongs.get(t.id)??t.src??a?.file??(installed.has(t.id)&&t.localFile==='songs/'+t.id+'.mp3'?t.localFile:null),url=source(file);
+  seen.add(t.id);p.push({id:t.id,title:t.title||a?.title||t.id,artist:t.artist||a?.artist||'',album:t.album||a?.album||'',src:file||'',volume:Number.isFinite(t.volume)?t.volume:Number.isFinite(a?.volume)?a.volume:1,available:(!!url&&!failed.has(url)||!url&&remoteIds.has(t.id))&&a?.available!==false,retry:!!url&&failed.has(url)&&a?.available!==false})
  }return p
 }
 const playable=()=>playlist().filter(t=>!failed.has(source(t.src)));
@@ -213,7 +241,7 @@ function musicWanted(){
  const rule=chosenRule(),placed=!!asset(list(scenes[sceneId])[0]);
  // A 'general' row only fills in where the place has no song of its own.
  if(rule&&!(placed&&rule.priority==='general'))return rule;
- if(ipod&&!yielding()){const t=playlist().find(t=>t.id===ipod.id);return t&&!failed.has(source(t.src))?{kind:'ipod',id:t.id,src:source(t.src),volume:t.volume,loop:false,at:ipod.at||0,fadeIn:300,fadeOut:300}:null}
+ if(ipod&&!yielding()){const t=playlist().find(t=>t.id===ipod.id);if(t&&remoteIds.has(t.id)&&!localSongs.has(t.id)&&!remoteFresh(t.id)&&music?.id!==t.id){if(!ipod.paused&&!remotePending&&!blockedByFailures)requestRemote(t.id)}else if(t&&source(t.src)&&!failed.has(source(t.src)))return {kind:'ipod',id:t.id,src:source(t.src),volume:t.volume,loop:false,at:ipod.at||0,fadeIn:300,fadeOut:300}}
  const ref=scenes[sceneId];if(!ref)return null;
  const a=(music?.kind==='scene'&&list(ref).map(asset).find(x=>x&&x.id===music.asset))||pick('scene:'+sceneId,ref);
  return a?{kind:'scene',...a,id:sceneId,asset:a.id,loop:true,resume:false,fadeIn:a.fadeIn??500,fadeOut:a.fadeOut??500}:null
@@ -233,7 +261,7 @@ function updateMusic(){
   if(interrupting&&ipod)ipod.after=wanted.after;
   if(prior?.kind==='rule'&&wanted.kind==='ipod'&&ipod){
    if(ipod.after==='restart')ipod.at=wanted.at=0;
-   else if(ipod.after==='next'){const q=queue(),n=q[(q.indexOf(ipod.id)+1)%q.length];if(n&&n!==ipod.id){ipod={id:n,paused:ipod.paused,at:0};return updateMusic()}}
+   else if(ipod.after==='next'){const q=queue(),n=q[(q.indexOf(ipod.id)+1)%q.length];if(n&&n!==ipod.id){if(remoteIds.has(n)&&!source(library().find(t=>t.id===n)?.src)){ipod.after=null;requestRemote(n);return}ipod={id:n,paused:ipod.paused,at:0};return updateMusic()}}
   }
   releaseMusic(prior?.fadeOut);
   if(wanted.kind==='rule'&&wanted.resume&&positions.has(wanted.id))wanted.at=positions.get(wanted.id);
@@ -243,13 +271,13 @@ function updateMusic(){
   m.onerror=()=>{
    if(music!==m||!m.active)return;
    if(m.kind!=='ipod'){const retry=transientMediaError(m.audio);if(!retry){note('missing-file',m.src);failed.add(m.src)}releaseMusic();if(retry){note('media-retry',m.id);updateAmbience()}else updateMusic();return}
-   note('missing-file',m.src);
+   note('missing-file',remoteIds.has(m.id)?m.id:m.src);
    if(!ipod){failed.add(m.src);releaseMusic();updateMusic();return}
    strikes.set(m.src,(strikes.get(m.src)||0)+1);releaseMusic();
-   if(strikes.get(m.src)<2){updateMusic();return}
+   if(strikes.get(m.src)<2){if(remoteIds.has(m.id)&&!localSongs.has(m.id)&&!remoteFresh(m.id)){if(!remotePending)requestRemote(m.id);return}updateMusic();return}
    const q=queue(),i=q.indexOf(ipod.id),next=q[i+1]??(box.repeat==='all'?q[0]:null);
    failed.add(m.src);order=null;misses++;
-   if(next&&next!==ipod.id&&misses<3){ipod={id:next,paused:ipod.paused,at:0};box.trackId=next;box.position=0;saveBox()}
+   if(next&&next!==ipod.id&&misses<3){if(remoteIds.has(next)&&!source(library().find(t=>t.id===next)?.src)){ipod=null;box.position=0;requestRemote(next);return}ipod={id:next,paused:ipod.paused,at:0};box.trackId=next;box.position=0;saveBox()}
    else{blockedByFailures=true;ipod=null}
    updateMusic()
   };
@@ -405,15 +433,19 @@ function setPreferences(p){
 }
 function playIpod(id){
  if(embedded)return false;
+ if(remotePending&&(remotePending.id===id||typeof id!=='string'))return true;
+ if(remotePending)clearRemotePending();
  if(typeof id==='string'){const retry=library().find(t=>t.id===id&&t.retry);if(retry){const u=source(retry.src);failed.delete(u);strikes.delete(u);order=null}}
  if(typeof id!=='string')id=ipod?.id||(playable().some(t=>t.id===box.trackId)?box.trackId:queue()[0]);
  const t=playlist().find(x=>x.id===id);
  if(!t||failed.has(source(t.src)))return false;
+ if(remoteIds.has(id)&&!localSongs.has(id)&&!remoteFresh(id))return requestRemote(id);
+ remoteError='';
  blockedByFailures=false;misses=0;rest=box.rest=false;if(ipod?.id===id)ipod.paused=false;else ipod={id,paused:false,at:id===box.trackId?box.position:0};
  box.trackId=id;saveBox();updateMusic();return true
 }
-function pauseIpod(){if(embedded||!ipod)return false;ipod.paused=true;rest=box.rest=true;updateMusic();rememberIpod();return true}
-function stopIpod(){if(embedded||!ipod)return false;rememberIpod();ipod=null;updateMusic();return true}
+function pauseIpod(){if(embedded)return false;if(remotePending){clearRemotePending();rest=box.rest=true;saveBox();if(!ipod)return true}if(!ipod)return false;ipod.paused=true;rest=box.rest=true;updateMusic();rememberIpod();return true}
+function stopIpod(){if(embedded)return false;const pending=!!remotePending;if(pending)clearRemotePending();if(!ipod)return pending;rememberIpod();ipod=null;updateMusic();return true}
 /* The Audio settings switch: shuffle every song behind the game until it is switched off. */
 function setAutoIpod(on){
  if(embedded||forcedCall||on&&!playlist().length)return false;box.auto=!!on;blockedByFailures=false;misses=0;rest=box.rest=false;
@@ -423,11 +455,12 @@ function setAutoIpod(on){
 }
 /* Brings the shuffle back after the title screen or a reload. Never overrides a pause he chose. */
 /* Three missing files in a row means the songs are not installed: stop trying. */
-function autoIpod(){return !embedded&&!forcedCall&&box.auto&&!rest&&!ipod&&!blockedByFailures&&queue().length?playIpod():false}
+function autoIpod(){return !embedded&&!forcedCall&&box.auto&&!rest&&!ipod&&!remotePending&&!blockedByFailures&&queue().length?playIpod():false}
 function restIpod(){if(embedded)return false;rest=box.rest=true;saveBox();return stopIpod()}
 function step(by){
  if(embedded)return false;const q=queue();if(!q.length)return false;
- const i=q.indexOf(ipod?.id??box.trackId),id=q[i<0?0:(i+by+q.length)%q.length];
+ const i=q.indexOf(remotePending?.id??ipod?.id??box.trackId),id=q[i<0?0:(i+by+q.length)%q.length];
+ if(!source(library().find(t=>t.id===id)?.src)&&remoteIds.has(id)){box.position=0;return requestRemote(id)}
  if(ipod?.id===id){ipod.at=0;if(music?.kind==='ipod')music.audio.currentTime=0}else{ipod={id,paused:false,at:0}}
  box.trackId=id;box.position=0;return playIpod(id)
 }
@@ -458,9 +491,9 @@ function tick(){
 function ipodState(){
  if(embedded){try{return win.parent.SundanceAudio.ipodState()}catch{}}
  const live=music?.kind==='ipod'?music.audio:null,time=n=>Number.isFinite(n)?n:0;
- return {auto:!!box.auto,trackId:ipod?.id||null,lastTrackId:box.trackId,paused:!ipod||ipod.paused,playing:!!ipod&&!ipod.paused&&!!live&&!!music.playing,interrupted:!!ipod&&!!music&&music.kind!=='ipod',position:live?time(live.currentTime):time(ipod?ipod.at:box.position),duration:live?time(live.duration):0,shuffle:box.shuffle,repeat:box.repeat,clicker:box.clicker,playlist:currentList().id,playlistName:currentList().name,favorites:[]}
+ return {remoteLoading:remotePending?.id||null,remoteError,auto:!!box.auto,trackId:ipod?.id||null,lastTrackId:box.trackId,paused:!ipod||ipod.paused,playing:!!ipod&&!ipod.paused&&!!live&&!!music.playing,interrupted:!!ipod&&!!music&&music.kind!=='ipod',position:live?time(live.currentTime):time(ipod?ipod.at:box.position),duration:live?time(live.duration):0,shuffle:box.shuffle,repeat:box.repeat,clicker:box.clicker,playlist:currentList().id,playlistName:currentList().name,favorites:[]}
 }
-function status(){return {scene:sceneId,embedded,unlocked,hidden,muted:prefs.muted||forcedCall,callMode:forcedCall,silent:silent(),context:context(),activeTrack:music?{id:music.id,kind:music.kind,rule:music.rule||null,playing:music.playing,loop:!!music.loop}:null,fading:fading.size,ambience:[...ambient.keys()],activeEffects:voiceSet.size,missing:[...failed],events:events.slice(),ipod:ipodState()}}
+function status(){return {scene:sceneId,embedded,unlocked,hidden,muted:prefs.muted||forcedCall,callMode:forcedCall,silent:silent(),context:context(),activeTrack:music?{id:music.id,kind:music.kind,rule:music.rule||null,playing:music.playing,loop:!!music.loop}:null,fading:fading.size,ambience:[...ambient.keys()],activeEffects:voiceSet.size,missing:[...failed].map(u=>[...remoteSongs].find(([,url])=>url===u)?.[0]||u),events:events.slice(),ipod:ipodState()}}
 function shutdownAudio(){
  // Do not create a context, media element, or play silence while the game is quiet.
  if(!music&&!ambient.size&&!voiceSet.size&&!fading.size&&!pool.length&&!ac){unlocked=false;primed=false;return}
@@ -470,7 +503,7 @@ function shutdownAudio(){
  for(const a of pool.splice(0)){pause(a);a._owner=null;try{a.removeAttribute('src')}catch{}}
  const prev=ac;ac=null;clickSound=null;buffers.clear();try{prev?.close?.()?.catch?.(()=>{})}catch{}
 }
-function stopAll(){stopVoices();for(const m of [...fading]){fading.delete(m);if(m.timer)win.clearInterval(m.timer);freeElement(m.audio)}ipod=null;releaseMusic(0);for(const m of ambient.values())drop(m);ambient.clear();sceneId=null;host={};hostKey='';child={};finished.clear();listenerAt=null}
+function stopAll(){clearRemotePending();stopVoices();for(const m of [...fading]){fading.delete(m);if(m.timer)win.clearInterval(m.timer);freeElement(m.audio)}ipod=null;releaseMusic(0);for(const m of ambient.values())drop(m);ambient.clear();sceneId=null;host={};hostKey='';child={};finished.clear();listenerAt=null}
 /* Developer panel: retry files that failed and re-read the catalogue. */
 function recover(){if(embedded)return;for(const u of [...failed])if(u.includes('/songs/'))failed.delete(u);strikes.clear();misses=0;blockedByFailures=false;order=null;}
 function refresh(){failed.clear();strikes.clear();misses=0;blockedByFailures=false;order=null;buffers.clear();finished.clear();turns.clear();updateMusic()}
@@ -500,5 +533,5 @@ try{win.addEventListener('message',receive);if(!embedded){
  win.addEventListener('online',()=>{recover();if(!installed.size)loadInstalledSongs();updateMusic()});
 }}catch{}
 loadInstalledSongs();
-return Object.freeze({unlock,scene,effect,stopEffect,stopMurmur,preloadEffect,setPreferences,preferences:prefCopy,callMode:()=>forcedCall,silent,library,setLocalSongs,setAutoIpod,autoIpod,restIpod,seekIpod,setClicker,tick,playlist,playlists,playIpod,pauseIpod,stopIpod,nextIpod,previousIpod,setShuffle,setRepeat,setPlaylist,toggleFavorite,ipodState,status,context,setContext,state,companions,listener,stopAll,refresh});
+return Object.freeze({unlock,scene,effect,stopEffect,stopMurmur,preloadEffect,setPreferences,preferences:prefCopy,callMode:()=>forcedCall,silent,library,setLocalSongs,setRemoteSongs,setAutoIpod,autoIpod,restIpod,seekIpod,setClicker,tick,playlist,playlists,playIpod,pauseIpod,stopIpod,nextIpod,previousIpod,setShuffle,setRepeat,setPlaylist,toggleFavorite,ipodState,status,context,setContext,state,companions,listener,stopAll,refresh});
 });

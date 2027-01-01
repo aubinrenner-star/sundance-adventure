@@ -37,7 +37,7 @@ function shuffleSongs(){
 }
 function playPause(){
  const st=status();
- if(st.trackId&&!st.paused){api().pauseIpod?.();return}
+ if(st.remoteLoading||st.trackId&&!st.paused){api().pauseIpod?.();return}
  if(!ready())return;
  if(!api().playIpod?.(st.trackId||undefined))message=library().length?NO_FILE:'No songs registered yet.';
 }
@@ -111,7 +111,9 @@ function screenHtml(){
  const s=top();let title=s.title||'iPod',body='';
  if(s.id==='now'){
   const st=status(),t=nowTrack(),done=st.duration>0?Math.min(1,st.position/st.duration):0;
-  if(!t)body='<div class="ipod-note">Nothing playing</div>';
+  if(st.remoteLoading)body='<div class="ipod-note">Loading song…</div>';
+  else if(st.remoteError)body='<div class="ipod-note">'+esc(st.remoteError)+'</div>';
+  else if(!t)body='<div class="ipod-note">Nothing playing</div>';
   else body='<div class="ipod-note">'+esc(trackTitle(t))+'<br>'+esc(stripLegacyLabel(t.artist))+(stripLegacyLabel(t.album)?'<br>'+esc(stripLegacyLabel(t.album)):'')+'</div>'+
    (nowMode==='volume'?'<div class="ipod-note">Volume '+Math.round(hooks.volume()*100)+'%</div><div class="ipod-bar"><i style="width:'+Math.round(hooks.volume()*100)+'%"></i></div>':
     '<div class="ipod-bar"><i style="width:'+Math.round(done*100)+'%"></i></div><div class="ipod-note">Turn to seek</div>')+

@@ -555,7 +555,7 @@ function landTameDog(t=performance.now()){return tameDogPerform()&&landTrick(t)}
 function commit(now=performance.now()){if(mode!=='air')return false;let m=selectedMove();if(!pickable(m.id))return false;const clean=now-jump.opened<=choiceLimit();jump={...jump,peak:clean&&m.id==='spin2160'?Math.round(jump.peak*1.7):jump.peak,move:m,at:now,attempted:true,selectionClean:clean,landed:false,clean:false,value:trickValue(m)};downhillAudio('trick-select');run.attempts++;mode='perform';skiUtahTrickReaction(jump);show();return clean}
 function finishJump(){let q=jump;if(!q)return;finishJump.streak=q.clean&&q.move?(finishJump.streak||0)+1:0;if(finishJump.streak&&finishJump.streak%3===0)downhillAudio('woo');if(q.feature.art==='snow-stump')settleStump(q.feature);
  if(q.move?.id==='tamedog'&&q.attempted&&brettChallengeActive&&!clinicMove&&canUseMove(q.move.id,q.feature)){brettChallengeActive=false;if(!q.clean)tamedogLocked=true;send('sundance-brett-tamedog',{source:'downhill',move:'tamedog',outcome:q.clean?'landed':'failed',segmentId:segment.id,featureId:q.feature.id,kind:q.feature.kind})}
- if(q.clean&&q.move){downhillAudio('land');run.completedFeatures.add(keyFor(q.feature.id||q.feature.y));let earned=q.value??trickValue(q.move),oldVar=run.varietyScore;run.landCounts[q.move.id]=(run.landCounts[q.move.id]||0)+1;if(!['PRESS','SLIDE'].includes(q.move.type))run.peakAir=Math.max(run.peakAir,q.peak);if(!clinicMove){state.total++;state.landings[q.move.id]=(state.landings[q.move.id]||0)+1;}run.clean++;run.trickScore+=earned;updateScore();save();tell('Clean landing! +'+earned+(run.varietyScore>oldVar?' · Variety +'+(run.varietyScore-oldVar):''));if(q.move.id==='cattrackflap'&&!finaleRide){run.flapUntil=run.elapsed+FLAP_SECONDS;run.flapSpeed=Math.min(120,Math.max(run.speed+12,boostTarget()*1.2));run.speed=run.flapSpeed;run.upHeldAt=null;tell('Clean landing! +'+earned+' · Flap boost!')}}else{wipeout('miss');if(mode==='rescue')return}run.y=Math.max(run.y,q.feature.y+12);mode='ride';jump=null;show();hint.textContent=run.message}
+ if(q.clean&&q.move){if(clinicMove&&sport==='snowboard')run.clinicLandAt=run.elapsed;downhillAudio('land');run.completedFeatures.add(keyFor(q.feature.id||q.feature.y));let earned=q.value??trickValue(q.move),oldVar=run.varietyScore;run.landCounts[q.move.id]=(run.landCounts[q.move.id]||0)+1;if(!['PRESS','SLIDE'].includes(q.move.type))run.peakAir=Math.max(run.peakAir,q.peak);if(!clinicMove){state.total++;state.landings[q.move.id]=(state.landings[q.move.id]||0)+1;}run.clean++;run.trickScore+=earned;updateScore();save();tell('Clean landing! +'+earned+(run.varietyScore>oldVar?' · Variety +'+(run.varietyScore-oldVar):''));if(q.move.id==='cattrackflap'&&!finaleRide){run.flapUntil=run.elapsed+FLAP_SECONDS;run.flapSpeed=Math.min(120,Math.max(run.speed+12,boostTarget()*1.2));run.speed=run.flapSpeed;run.upHeldAt=null;tell('Clean landing! +'+earned+' · Flap boost!')}}else{wipeout('miss');if(mode==='rescue')return}run.y=Math.max(run.y,q.feature.y+12);mode='ride';jump=null;show();hint.textContent=run.message}
 function skipFeature(){if(mode!=='air')return;if(jump.feature.art==='snow-stump'){beginStumpDrop(jump.feature);return}run.y=Math.max(run.y,jump.feature.y+12);jump=null;mode='ride';show();tell('Passed the feature.')}
 function updateChoice(t){if(mode==='demo'){if(t-jump.demoStarted>=CLINIC_DEMO_MS){jump.opened=t;mode='air';index=Math.max(0,pickerSlots().findIndex(pickable));held.clear();padKey=null;show();hint.textContent='Your turn! Choose '+get(clinicMove).name;}return}if(mode==='air'){const elapsed=t-jump.opened,limit=choiceLimit(),remaining=Math.max(0,limit-elapsed);let label=$('clockText'),fill=$('clockFill');if(label)label.textContent='TIME '+(remaining/1000).toFixed(1);if(fill){fill.style.width=Math.min(100,remaining/limit*100)+'%';if(fill.classList)fill.classList.toggle('late',remaining===0)}if(elapsed>=choiceLimit())skipFeature()}else if(mode==='perform'){if(jump.selectionClean){const p=landingProgress(t),[from,to]=landingBounds(),needle=$('tameDogNeedle'),label=$('tameDogLabel');if(needle)needle.style.left=(p*100)+'%';if(label)label.textContent=jump.landed?'LANDING SET ✓':p>=from&&p<=to?'B · LAND NOW':p>to?'MISSED':'B in green';}if(t-jump.at>=performDuration())finishJump()}}
 function press(k){if(initialSkipInput(k))return;if(woozyUntil&&Date.now()>=woozyUntil)woozy=false;if(mode==='perform'&&k==='b'){landTrick();return}if(mode==='fork'){if(forkBlocked.has(k))return;const side=forkArrows(forkChoice.options.length).findIndex(([d])=>d===k);if(side>=0&&performance.now()-forkChoice.opened>=FORK_GUARD_MS)chooseFork(side);return}if(mode==='set'&&(finaleRide||clinicMove||!state.learned.length)){if(k==='a'||k==='b')start();return}if(mode==='air'&&trickDirections.includes(k)){const n=trickDirections.indexOf(k);if(pickable(pickerSlots()[n])){index=n;held.delete(k);padKey=null;commit()}return}if(mode==='set'&&trickDirections.includes(k)){index=trickDirections.indexOf(k);openLibrary();held.delete(k);padKey=null;return}if(mode==='set'||mode==='air'){if(k==='up'||k==='down'){const n=pickerSlots().length;if(n)index=(index+(k==='up'?n-1:1))%n;show()}else if(k==='a'){if(mode==='set')openLibrary();else commit()}else if(k==='b'){if(mode==='set')start();else skipFeature()}}
@@ -1010,7 +1010,32 @@ function drawSetupAvatar(av){ const ctx=av.getContext('2d');if(mode==='set'&&!cl
 }
 function skierCanvas(){const c=document.createElement('canvas');c.width=64;c.height=64;SundanceSprites.blake(c.getContext('2d'),'ski-glide',eq,32,57,64);return c}
 const skiProgress=()=>mode==='perform'?Math.min(1,landingProgress()/landingBounds()[0]):0;
+// Dani's successful practice tricks get a contact pose followed by a brief
+// weight-absorption and recovery. This is visual only: B timing, scoring,
+// camera, steering, and progression use the existing ride state unchanged.
+const CLINIC_LANDING_RECOVERY=.32;
+function clinicLandingPhase(t=performance.now()){
+ if(!clinicMove||sport!=='snowboard'||!run||run.crash>0||run.hop||run.forwardHop)return null;
+ if(mode==='perform'&&jump?.landed&&jump.clean&&landingProgress(t)>=.88)return {phase:'touchdown',progress:0};
+ if(mode!=='ride'||!Number.isFinite(run.clinicLandAt))return null;
+ const p=(run.elapsed-run.clinicLandAt)/CLINIC_LANDING_RECOVERY;
+ if(p<0||p>=1)return null;
+ return {phase:p<.62?'absorb':'recover',progress:p};
+}
+function drawClinicLanding(x,y,t=performance.now()){
+ const q=clinicLandingPhase(t);if(!q)return false;
+ if(q.phase==='recover'){
+  const u=Math.max(0,Math.min(1,(q.progress-.62)/.38));
+  // Resolve back to the same equipped glide atlas, feet fixed on the snow.
+  return SundanceSprites.blake(g,'snowboard-glide',eq,x,y,32,Math.round(29+3*u));
+ }
+ const im=dressedTameDog('land');if(!im||!(im.naturalWidth||im.width))return false;
+ const u=q.phase==='touchdown'?0:Math.sin(Math.PI*Math.min(1,q.progress/.62));
+ const h=Math.round(40-4*u);g.imageSmoothingEnabled=false;
+ g.drawImage(im,Math.round(x-20),Math.round(y-h*.8),40,h);return true;
+}
 function drawRider(pose,x,y){
+ if(drawClinicLanding(x,y))return;
  if(pose==='fullmoon'&&mode==='perform'&&skiUtahEscorting()){drawSkiUtahMoonPose(g,x,y,40);return}
  if(sport==='ski'){if(pose==='cattrackflap'&&flapping()&&globalThis.SundanceCatTrackFlap?.elapsed){const motion=run.vx<-8?'turn-left':run.vx>8?'turn-right':'glide';if(SundanceSkiTricks.drawFrontSkiFlap?.(g,SundanceSprites.composite?.('ski-'+motion,eq),motion,SundanceCatTrackFlap.elapsed(run.flapUntil,run.elapsed),x,y,32))return}if((isSkiMove(pose)||pose==='back360')&&SundanceSkiTricks.draw(g,pose==='back360'?'ski360':pose,skierCanvas(),x,y,32,pose==='ski360'?Math.min(1,Math.max(0,(performance.now()-jump.at)/600)):skiProgress(),{eq}))return;const motion=pose==='wipeout'||pose==='brake'?'brake':pose==='turn-left'||pose==='turn-right'?pose:'glide';SundanceSprites.blake(g,'ski-'+motion,eq,x,y,32);return}
  // A 360 is the same full rotation in either sport. Alias only its visual pose, never its learned ID.

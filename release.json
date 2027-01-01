@@ -1,7 +1,7 @@
 {
-  "build": 360,
+  "build": 361,
   "sourceCommit": null,
-  "sourceTree": "914d8b87573e5bdd9eb84d150c660350c12017eb",
+  "sourceTree": "8fba467c351432a4b87b7f0058f99f2019501a07",
   "publicAudio": "Approved original game soundtrack; two new reaction effects deferred. Private iPod catalogue and recordings excluded.",
-  "publicPackaging": "Build 359 public package retained; only the tested world input fix and public build/cache stamp changed."
+  "publicPackaging": "Approved Dani landing and Ollie native sprite scale, private iPod client enabled. Music catalogue and recordings remain private; public endpoint contains no credentials."
 }
