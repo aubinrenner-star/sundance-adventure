@@ -36,7 +36,7 @@ function routeInput(k,down){
  if(QUEST&&s.phase==='result'&&s.won){if(down&&k==='a'&&winSeen())questResult('won');return}
  const leaveMenu=k==='a'&&s.phase==='pause'&&s.menu===2;
  if(down&&QUEST&&(leaveMenu||k==='b'&&s.phase==='intro'||k==='a'&&s.phase==='result'&&s.menu===1)){questResult('quit');return}
- if(down&&!QUEST&&leaveMenu&&leaveReplayGame()){practiceExitSent=true;return}
+ if(down&&!QUEST&&(leaveMenu||k==='b'&&s.phase==='intro')&&leaveReplayGame()){practiceExitSent=true;return}
  P.input(s,k,down);render()
 }
 if(QUEST){window.addEventListener('message',e=>{const m=e.data;if(e.source!==parent||e.origin!==location.origin||m?.session!==SESSION||m.type!=='sundance-kelsie-key')return;routeInput(m.key,m.down!==false)});parent.postMessage({type:'sundance-kelsie-ready',session:SESSION},location.origin)}

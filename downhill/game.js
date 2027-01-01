@@ -1,6 +1,6 @@
 'use strict';
 const downhillAudio=(id)=>{try{window.SundanceAudio?.effect?.(id)}catch{}};
-const downhillAudioScene=()=>{try{window.SundanceAudio?.scene?.('run-'+course.id)||window.SundanceAudio?.scene?.('downhill')}catch{}};
+const downhillAudioScene=()=>{try{window.SundanceAudio?.scene?.('run-'+course.id)||/black/.test(course.difficulty)&&window.SundanceAudio?.scene?.('downhill-black')||course.difficulty==='blue'&&window.SundanceAudio?.scene?.('downhill-blue')||window.SundanceAudio?.scene?.('downhill')}catch{}};
 const $=id=>document.getElementById(id),ui=$('ui'), hint=$('hint');
 let g=$('slope').getContext('2d');
 // Draw at 2x device raster, retaining the 160x144 world coordinates.
@@ -1005,7 +1005,7 @@ function dressedTripod(detailed=false){
  }catch{return im}
 }
 
-function drawSetupAvatar(av){ const ctx=av.getContext('2d');if(sport==='ski'){const id=clinicMove||(mode==='library'?libraryMoves()[libraryIndex]?.id:selectedMove().id);ctx.clearRect(0,0,64,64);ctx.imageSmoothingEnabled=false;if(id==='cattrackflap'&&unlocked(get(id))&&SundanceSkiTricks.drawFrontSkiFlap?.(ctx,SundanceSprites.composite?.('ski-glide',eq),'glide',.18,32,57,64))return;if(isSkiMove(id)||id==='back360'){SundanceSkiTricks.draw(ctx,id==='back360'?'ski360':id,skierCanvas(),32,57,64,.45,{eq});return}SundanceSprites.blake(ctx,'ski-glide',eq,32,56,64);return}const selectedId=mode==='library'?libraryMoves()[libraryIndex]?.id:selectedMove().id,selected=selectedId==='ski360'?'back360':selectedId;if(selected==='fullmoon'&&skiUtahEscorting()&&unlocked(get(selected))){ctx.clearRect(0,0,64,64);drawSkiUtahMoonPose(ctx,32,30,64,true);return}const imSpin=dressedSpin(selected)||(selected==='tripod'?dressedTripod():null);if(!clinicMove&&LEGENDARY.includes(selected)&&unlocked(get(selected))&&globalThis.BabyTrickArt){ctx.clearRect(0,0,64,64);ctx.imageSmoothingEnabled=false;if(BabyTrickArt.drawFrame(ctx,'blake',selected,selected==='fullmoon'?.5:.35,32,30,64,eq,'profile'))return}if(!clinicMove&&unlocked(get(selectedId))&&imSpin&&(imSpin.naturalWidth||imSpin.width)){ctx.clearRect(0,0,64,64);ctx.imageSmoothingEnabled=false;ctx.drawImage(imSpin,0,0,64,64);return}if(['set','library'].includes(mode)&&!clinicMove&&selected==='tamedog'&&unlocked(get('tamedog'))){const im=dressedTameDog('invert');if(im&&(im.naturalWidth||im.width)){ctx.clearRect(0,0,64,64);ctx.imageSmoothingEnabled=false;ctx.drawImage(im,0,0,64,64);return}}
+function drawSetupAvatar(av){ const ctx=av.getContext('2d');if(mode==='set'&&!clinicMove&&!finaleRide){ctx.clearRect(0,0,64,64);ctx.imageSmoothingEnabled=false;SundanceSprites.blake(ctx,sport==='ski'?'ski-glide':'s-idle',eq,32,56,64);return}if(sport==='ski'){const id=clinicMove||(mode==='library'?libraryMoves()[libraryIndex]?.id:selectedMove().id);ctx.clearRect(0,0,64,64);ctx.imageSmoothingEnabled=false;if(id==='cattrackflap'&&unlocked(get(id))&&SundanceSkiTricks.drawFrontSkiFlap?.(ctx,SundanceSprites.composite?.('ski-glide',eq),'glide',.18,32,57,64))return;if(isSkiMove(id)||id==='back360'){SundanceSkiTricks.draw(ctx,id==='back360'?'ski360':id,skierCanvas(),32,57,64,.45,{eq});return}SundanceSprites.blake(ctx,'ski-glide',eq,32,56,64);return}const selectedId=mode==='library'?libraryMoves()[libraryIndex]?.id:selectedMove().id,selected=selectedId==='ski360'?'back360':selectedId;if(selected==='fullmoon'&&skiUtahEscorting()&&unlocked(get(selected))){ctx.clearRect(0,0,64,64);drawSkiUtahMoonPose(ctx,32,30,64,true);return}const imSpin=dressedSpin(selected)||(selected==='tripod'?dressedTripod():null);if(!clinicMove&&LEGENDARY.includes(selected)&&unlocked(get(selected))&&globalThis.BabyTrickArt){ctx.clearRect(0,0,64,64);ctx.imageSmoothingEnabled=false;if(BabyTrickArt.drawFrame(ctx,'blake',selected,selected==='fullmoon'?.5:.35,32,30,64,eq,'profile'))return}if(!clinicMove&&unlocked(get(selectedId))&&imSpin&&(imSpin.naturalWidth||imSpin.width)){ctx.clearRect(0,0,64,64);ctx.imageSmoothingEnabled=false;ctx.drawImage(imSpin,0,0,64,64);return}if(['set','library'].includes(mode)&&!clinicMove&&selected==='tamedog'&&unlocked(get('tamedog'))){const im=dressedTameDog('invert');if(im&&(im.naturalWidth||im.width)){ctx.clearRect(0,0,64,64);ctx.imageSmoothingEnabled=false;ctx.drawImage(im,0,0,64,64);return}}
  SundanceSprites.blake(ctx,'s-idle',eq,32,56,64)
 }
 function skierCanvas(){const c=document.createElement('canvas');c.width=64;c.height=64;SundanceSprites.blake(c.getContext('2d'),'ski-glide',eq,32,57,64);return c}
@@ -1288,13 +1288,14 @@ function drawSkiUtahMoonPose(ctx,x,y,w,preview=false){
 }
 function skiUtahTrickReaction(q){
  if(!skiUtahEscorting()||!run||!q?.selectionClean||q.move?.id!=='fullmoon'||!state.learned.includes('fullmoon')||q.skiUtahReacted)return false;
- q.skiUtahReacted=true;run.skiUtahReactionUntil=run.elapsed+1.7;updateSkiUtahReaction();return true;
+ q.skiUtahReacted=true;run.skiUtahReactionUntil=run.elapsed+1.7;window.SundanceAudio?.stopEffect?.('ski-utah-ahh');downhillAudio('ski-utah-ahh');skiUtahAhh=true;updateSkiUtahReaction();return true;
 }
-function updateSkiUtahReaction(){
+let skiUtahAhh=false;function updateSkiUtahReaction(){
  const node=$('ski-utah-reaction');
  if(!node)return;
  const visible=!!(skiUtahEscorting()&&run&&!paused&&!exitSent&&['ride','air','perform','fork'].includes(mode)&&run.skiUtahReactionUntil>run.elapsed);
  node.hidden=!visible;
+ if(skiUtahAhh&&!visible){skiUtahAhh=false;window.SundanceAudio?.stopEffect?.('ski-utah-ahh')}
  if(visible&&node.textContent!=='Ski Utah kids: Ahhhhh!')node.textContent='Ski Utah kids: Ahhhhh!';
 }
 const kaseyImage=(n,dir)=>{const k=n+dir;if(!kaseyImages[k]){kaseyImages[k]=new Image();kaseyImages[k].src='ski-utah/assets/student-'+n+'-'+dir+'.png'}return kaseyImages[k]};
@@ -1366,7 +1367,7 @@ function maybeRJEncounter(t){const r=rjPosition();if(!rjEncounterEnabled||!r||!r
 // Reports run events to the audio system once, on change. It never affects play.
 let runAudio={run:null,brake:false,dir:0,crash:0};
 function observeRunAudio(){
- const a=window.SundanceAudio;if(!a||!run||exitSent)return;if(paused||mode==='pipeline'||mode==='avalanche'){runAudio.needsSync=true;return}if(runAudio.needsSync){runAudio.needsSync=false;a.scene?.('run-'+course.id,true)||a.scene?.('downhill',true)}
+ const a=window.SundanceAudio;if(!a||!run||exitSent)return;if(paused||mode==='pipeline'||mode==='avalanche'){runAudio.needsSync=true;return}if(runAudio.needsSync){runAudio.needsSync=false;a.scene?.('run-'+course.id,true)||/black/.test(course.difficulty)&&a.scene?.('downhill-black',true)||course.difficulty==='blue'&&a.scene?.('downhill-blue',true)||a.scene?.('downhill',true)}
  const riding=['ride','air','perform','fork','cliff-fall'].includes(mode),live=mode==='ride'&&!run.crash,brake=live&&held.has('up'),dir=live?(held.has('right')?1:0)-(held.has('left')?1:0):0;
  if(riding&&runAudio.run!==run){runAudio.run=run;a.effect?.('run-start')}
  if(brake&&!runAudio.brake)a.effect?.('brake');
@@ -1418,6 +1419,7 @@ function initialize(m){
 skipOffer=!finaleRide&&!clinicMove&&m.skipOffer?.cost===2?{cost:2,affordable:m.skipOffer.affordable===true}:null;skipSelection=0;skipWaiting=false;skipNotice='';if(skipOffer)mode='skip-offer';
 show();relayHint();return true;
 }
+function clearRunControls(){held.clear();forkBlocked.clear();padKey=null;padRepeatAt=0;if(run)run.upHeldAt=null;if(mode==='avalanche')avalanchePost('sundance-avalanche-release');else if(mode==='pipeline')pipePost('sundance-pipeline-release')}
 addEventListener('message',handlePipeEvent);
 addEventListener('message',handleAvalancheEvent);
 addEventListener('message',event=>{if(event.source!==parent||event.origin!==location.origin)return;let m=event.data;if(!m||typeof m!=='object')return;
@@ -1438,7 +1440,7 @@ else if(m.type==='sundance-run-woozy'&&initialized&&String(m.runId)===runId&&!fi
  else if(m.type==='sundance-baby-resume'&&initialized&&m.runId===runId&&run?.babyOffered&&segment?.id==='rollers'&&paused){run.babyGateWaiting=false;run.y=Math.max(run.y,250.1);if(Number.isInteger(m.health)&&m.health>0&&m.health<=health)health=m.health;pauseRun(false)}
  else if(['sundance-ollie-refusal-result','sundance-aubin-refusal-result'].includes(m.type)&&initialized&&m.runId===runId)resolveOllieRefusal(m);
  else if(m.type==='sundance-run-pause'&&initialized)pauseRun(!!m.paused);
- else if(m.type==='sundance-run-release'){held.clear();forkBlocked.clear();padKey=null;if(mode==='avalanche')avalanchePost('sundance-avalanche-release');}
+ else if(m.type==='sundance-run-release')clearRunControls();
 });
-addEventListener('keydown',e=>{if(keys[e.key]){e.preventDefault();if(!e.repeat)down(keys[e.key])}});addEventListener('keyup',e=>{if(keys[e.key])up(keys[e.key])});addEventListener('blur',()=>{held.clear();forkBlocked.clear();padKey=null;if(run)run.upHeldAt=null;if(mode==='avalanche')avalanchePost('sundance-avalanche-release')});
+addEventListener('keydown',e=>{if(keys[e.key]){e.preventDefault();if(!e.repeat)down(keys[e.key])}});addEventListener('keyup',e=>{if(keys[e.key])up(keys[e.key])});addEventListener('blur',clearRunControls);
 ui.innerHTML='<section class="panel full"><div class="title">Loading snowboarding…</div></section>';send('sundance-run-ready');requestAnimationFrame(loop);

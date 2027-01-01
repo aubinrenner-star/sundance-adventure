@@ -206,7 +206,7 @@ function chosenRule(){
  return null
 }
 /* iPod Shuffle yields to a minigame's own song while game music is on, then picks up where it left off. */
-const GAME_SCENES=new Set(['rental-shift','mandan-tour','lift-operator','pipeline','park','ollie-simon','rj-rescue','boot-hill','mandan','nacho','ski-utah','snow-cannon','trail-lab','tamedog-lab','gin-rummy','rob-race','snowcat','avalanche','carve-painter','tom-goes-first','shadow-tag','carve-runner','powder-pinball']);
+const GAME_SCENES=new Set(['rental-shift','mandan-tour','lift-operator','pipeline','park','baby-park','ollie-simon','rj-rescue','boot-hill','mandan','nacho','ski-utah','snow-cannon','trail-lab','tamedog-lab','gin-rummy','rob-race','snowcat','avalanche','carve-painter','tom-goes-first','shadow-tag','carve-runner','powder-pinball']);
 let rest=box.rest;
 const yielding=()=>box.auto&&prefs.musicOn&&prefs.musicVolume>0&&GAME_SCENES.has(sceneId)&&!!asset(list(scenes[sceneId])[0]);
 function musicWanted(){
@@ -322,7 +322,7 @@ function startBuffer(v){
   try{const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;g.gain.value=voiceLevel(v);n.connect(g);g.connect(ac.destination);v.node=n;v.gainNode=g;n.onended=()=>removeVoice(v);n.start(0,v.start||0)}catch{removeVoice(v)}
  });return true
 }
-function stopEffect(id){for(const v of [...voiceSet])if(v.id===id)removeVoice(v)}
+function stopEffect(id){if(embedded)relay('stop-effect',id);for(const v of [...voiceSet])if(v.id===id)removeVoice(v)}
 const murmurIds=['murmur-a','murmur-b','murmur-c'];
 function stopMurmur(){if(embedded)return relay('stop-murmur','dialogue');for(const v of [...voiceSet])if(murmurIds.includes(v.id))removeVoice(v);return true}
 
@@ -349,8 +349,11 @@ function relay(kind,id){
 /* iPhone only lets sound start from a finished tap (touchend, click, key), not from a finger going down.
    Spare elements must be readied inside one, or later songs wait for another tap and seem to start late. */
 let primed=false;
+/* The game follows the iPhone silent switch. Browsers without the Audio Session API ignore this. */
+function quietWithPhone(){try{const s=nav.audioSession;if(s&&s.type!=='ambient')s.type='ambient'}catch{}}
 function unlock(tapped=nav.userActivation?.isActive===true){
  if(embedded)return true;if(silent())return false;
+ quietWithPhone();
  if(apple&&!tapped&&!unlocked)return false;
  unlocked=true;
  if(apple){
@@ -480,6 +483,7 @@ function receive(e){
   if(embedded){sceneId=d.id;relay('scene',d.id)}else scene(d.id)
  }else if(d.kind==='effect'&&own(effects,d.id))effect(d.id);
  else if(d.kind==='stop-murmur'&&d.id==='dialogue')stopMurmur();
+ else if(d.kind==='stop-effect'&&own(effects,d.id))stopEffect(d.id);
  else if(d.kind==='phase'&&word(d.id)){if(embedded)relay('phase',d.id);else state(d.id)}
  else if(d.kind==='with'&&typeof d.id==='string'&&d.id.length<200){if(embedded)relay('with',d.id);else companions(d.id.split(',').filter(x=>x&&x!=='-'))}
 }

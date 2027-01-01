@@ -24,8 +24,8 @@ function leavePanel(){if(leaveReplayGame())return;if(embedded)complete(state.pha
 function begin(){M.start(state);shown='';renderOverlay()}
 function fmt(t){return Math.floor(t/1000)+'s'}
 function panelChoices(){
- if(state.phase==='intro')return [{id:'start',label:'Start chase',action:begin},...(embedded?[{id:'quit',label:'Leave',action:leavePanel}]:[])];
- if(state.phase==='escaped'&&level<M.MAX_LEVEL)return [{id:'continue',label:'Next: '+M.STAGES[level],action:advanceStage},{id:'leave',label:'Leave chase',action:leavePanel}];
+ if(state.phase==='intro')return [{id:'start',label:'Start chase',action:begin},...(embedded?[{id:'quit',label:'Leave',action:askExit}]:[])];
+ if(state.phase==='escaped'&&level<M.MAX_LEVEL)return [{id:'continue',label:'Next: '+M.STAGES[level],action:advanceStage},{id:'leave',label:'Leave chase',action:askExit}];
  if(state.phase==='escaped')return embedded?[{id:'continue',label:'Return to village',action:finalEscape}]:[{id:'again',label:'Play again',action:finalEscape},{id:'leave',label:'Leave',action:leavePanel}];
  if(state.phase==='caught'){
   if(embedded)return [{id:'continue',label:'Return to village',action:()=>complete('caught')}];
@@ -33,9 +33,11 @@ function panelChoices(){
  }
  return [];
 }
+// Steering still in flight when a ride ends must not work the result menu.
+let settle=0;
 function choosePanel(){panelChoices()[panelCursor]?.action()}
 let exitConfirm=false,exitChoice=0;
-function resolveExit(leave){if(!exitConfirm)return;exitConfirm=false;shown='';if(leave)leavePanel();else renderOverlay()}
+function resolveExit(leave){if(!exitConfirm)return;exitConfirm=false;shown='';if(leave)leavePanel();else if(localMenu)drawLocalMenu();else renderOverlay()}
 function askExit(){exitConfirm=true;exitChoice=0;state.held.clear();renderOverlay()}
 function renderOverlay(){
  if(exitConfirm){const key='exit-'+exitChoice;if(shown===key)return;shown=key;const o=$('overlay');o.hidden=false;o.innerHTML='<div class="panel"><h1>Are you sure?</h1><p>'+(embedded?'Leaving counts as caught.':'Chase progress will be lost.')+'</p>'+(embedded?'<p class="secondary">Patrol keeps your Sun Dollars.</p>':'')+['Keep playing','Leave chase'].map((label,i)=>'<button id="exit-'+i+'" class="'+(exitChoice===i?'current':'')+'">'+(exitChoice===i?'▶ ':'　')+label+'</button>').join('')+'</div>';for(let i=0;i<2;i++)$('exit-'+i).onclick=()=>resolveExit(i===1);setHint('↑ ↓ Choose · A Confirm · B Stay');return}
@@ -86,15 +88,15 @@ function closeLocalMenu(){localMenu=false;paused=false;last=performance.now();sh
 function toggleLocalMenu(){if(embedded)return;if(localMenu){closeLocalMenu();return}if(state.phase==='intro')return;localMenu=true;paused=true;state.held.clear();menuCursor=0;drawLocalMenu()}
 function control(k,down){
  if(exitConfirm){if(!down)return;if(k==='b'||k==='menu'){resolveExit(false);return}if(['up','down','left','right'].includes(k)){exitChoice=1-exitChoice;renderOverlay()}else if(k==='a')resolveExit(exitChoice===1);return}
- if(!embedded&&localMenu){if(!down)return;if(k==='b'||k==='menu')closeLocalMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawLocalMenu()}else if(k==='a'){if(menuCursor===0)closeLocalMenu();else if(menuCursor===3&&leaveReplayGame())return;else{localMenu=false;paused=false;reset(true,true);if(menuCursor!==3)begin()}}return}
+ if(!embedded&&localMenu){if(!down)return;if(k==='b'||k==='menu')closeLocalMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawLocalMenu()}else if(k==='a'){if(menuCursor===0)closeLocalMenu();else if(menuCursor===3&&typeof location!=='undefined'&&window.parent!==window&&/[?&]replay=1(?:&|$)/.test(location.search||'')){askExit();return}else if(menuCursor===3&&leaveReplayGame())return;else{localMenu=false;paused=false;reset(true,true);if(menuCursor!==3)begin()}}return}
  if(!embedded&&k==='menu'&&down){toggleLocalMenu();return}
  if(paused||sentOutcome)return;
  if(state.phase!=='ride'){
-  if(!down)return;if(panelPhase!==state.phase){panelPhase=state.phase;panelCursor=0}
+  if(!down||settle>0)return;if(panelPhase!==state.phase){panelPhase=state.phase;panelCursor=0}
   const rows=panelChoices();
   if(['up','down','left','right'].includes(k)&&rows.length>1){panelCursor=(panelCursor+(k==='up'||k==='left'?rows.length-1:1))%rows.length;shown='';renderOverlay()}
   else if(k==='a')choosePanel();
-  else if(k==='b'){if(embedded&&state.phase==='intro'||state.phase==='escaped'&&level<M.MAX_LEVEL)askExit();else if(embedded||state.phase!=='intro')leavePanel()}
+  else if(k==='b'){if(embedded&&state.phase==='intro'||state.phase==='escaped'&&level<M.MAX_LEVEL)askExit();else leavePanel()}
   return;
  }
  M.input(state,k,down);
@@ -110,8 +112,9 @@ if(embedded)window.addEventListener('message',event=>{
 const pointers=new Map(),pad=document.querySelector?.('nav'),directions=['up','down','left','right'];
 const padButtons=Array.from(document.querySelectorAll('[data-key]')).filter(b=>directions.includes(b.dataset.key));
 function padDirection(e){const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.abs(x)<r.width/7&&Math.abs(y)<r.height/7)return null;return Math.abs(x)>Math.abs(y)?x<0?'left':'right':y<0?'up':'down'}
-function slidePad(e,k){const prev=pointers.get(e.pointerId);if(prev?.k===k)return;if(prev){prev.b.classList.remove('on');control(prev.k,false);pointers.delete(e.pointerId)}if(k){const b=padButtons.find(b=>b.dataset.key===k);if(b){pointers.set(e.pointerId,{b,k});b.classList.add('on');control(k,true)}}}
-if(pad){pad.addEventListener('pointerdown',e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);slidePad(e,padDirection(e))});pad.addEventListener('pointermove',e=>{if(pad.hasPointerCapture(e.pointerId))slidePad(e,padDirection(e))});for(const ev of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(ev,e=>slidePad(e,null))}
+const ridePointers=new Set();
+function slidePad(e,k){if(k&&state.phase!=='ride'&&ridePointers.has(e.pointerId))return;const prev=pointers.get(e.pointerId);if(prev?.k===k)return;if(prev){prev.b.classList.remove('on');control(prev.k,false);pointers.delete(e.pointerId)}if(k){const b=padButtons.find(b=>b.dataset.key===k);if(b){pointers.set(e.pointerId,{b,k});b.classList.add('on');control(k,true)}}}
+if(pad){pad.addEventListener('pointerdown',e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);if(state.phase==='ride')ridePointers.add(e.pointerId);else ridePointers.delete(e.pointerId);slidePad(e,padDirection(e))});pad.addEventListener('pointermove',e=>{if(pad.hasPointerCapture(e.pointerId))slidePad(e,padDirection(e))});for(const ev of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(ev,e=>slidePad(e,null))}
 for(const b of document.querySelectorAll('[data-key]')){const k=b.dataset.key;if(pad&&directions.includes(k))continue;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{b,k});b.classList.add('on');control(k,true)});const release=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);b.classList.remove('on');control(k,false)};b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release)}
 window.addEventListener('keydown',e=>{const k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)control(k,true)}});window.addEventListener('keyup',e=>{const k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();control(k,false)}});window.addEventListener('blur',()=>{state.held.clear();for(const {b} of pointers.values())b.classList.remove('on');pointers.clear()});
 $('m').onclick=toggleLocalMenu;
@@ -126,4 +129,4 @@ function observeArcadeAudio(){
  for(const [key,event] of Object.entries(counters)){const n=Number(current[key])||0;if(n>audioCounters[key])globalThis.SundanceAudio?.effect(event);audioCounters[key]=n}
  if(phase!==audioPhase&&transitions[phase])globalThis.SundanceAudio?.effect(transitions[phase]);audioPhase=phase;globalThis.SundanceAudio?.state?.(phase);
 }
-function frame(t){if(!paused)M.tick(state,Math.min(80,t-last));last=t;observeArcadeAudio();renderOverlay();render();requestAnimationFrame(frame)}post('sundance-chase-ready');renderOverlay();observeArcadeAudio();requestAnimationFrame(frame);
+function frame(t){const dt=Math.max(0,Math.min(80,t-last)),before=state.phase;if(!paused){M.tick(state,Math.min(80,t-last));if(before==='ride'&&state.phase!=='ride'){settle=450;panelPhase=state.phase;panelCursor=0;shown=''}else settle=Math.max(0,settle-dt)}last=t;observeArcadeAudio();renderOverlay();render();requestAnimationFrame(frame)}post('sundance-chase-ready');renderOverlay();observeArcadeAudio();requestAnimationFrame(frame);

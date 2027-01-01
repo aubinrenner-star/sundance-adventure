@@ -59,6 +59,7 @@ function control(k){if(sent||hostPaused||document.hidden)return;
  }
  if(embedded&&state.phase==='finish'){reportScore();if(k==='a')done();else if(k==='b'){reset();start()}return}
  if(embedded&&k==='b'&&state.phase==='intro'){done();return}
+ if(k==='b'&&state.phase==='intro'&&leaveReplayGame())return;
  if(k==='b'&&state.phase==='finish'){if(replay)reportScore();if(leaveReplayGame())return;reset();return}
  if(k==='a'&&(state.phase==='intro'||state.phase==='finish')){if(state.phase==='finish')reset();start()}else S.turn(state,k)
 }

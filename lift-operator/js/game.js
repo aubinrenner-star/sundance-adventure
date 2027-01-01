@@ -106,6 +106,7 @@ function press(k) {
   if(mode==='exit-confirm'){exitInput(k);return}
   if (mode === 'title') {
     if (k === 'a' || k === 'start') newShift();
+    else if(k==='b'&&typeof location!=='undefined'&&window.parent!==window&&new URLSearchParams(location.search).has('liftSession')&&new URLSearchParams(location.search).get('replay')==='1'){reported=false;requestExit()}
   } else if (mode === 'play') { if (k === 'a') grab(); if(k==='start'){mode='pause';audio?.state('pause');} }
   else if (mode === 'pause') { if(k==='start'||k==='a'){mode='play';audio?.state('play');} else if(k==='b')requestExit() }
   else if (mode === 'checkpoint') { if(k==='a'||k==='start')continueLevel(); }
@@ -175,7 +176,7 @@ function hud() {
   text(n<SHIFT_TARGET?'CHAIR '+(n+1)+'/'+SHIFT_TARGET:'BONUS '+(n+1-SHIFT_TARGET),82,11);
 }
 function draw() {
-  if (mode === 'title') {
+  if (mode === 'title'||mode==='exit-confirm'&&exitFrom==='title') {
     scene(clock * 12);
     const x = 84; chair(x, 62); sprite('blake', x - 16, FLOOR - 6); sprite('tom', x + 12, FLOOR - 5); seatBar(x, 62);
     panel(10, 28, 140, 46); text('LIFT OPERATOR', 80, 43); text('B: SLOW CHAIR', 80, 56); text('A: BUMP CHAIR', 80, 68);

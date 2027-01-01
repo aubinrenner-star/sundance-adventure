@@ -132,6 +132,7 @@ const leaveReplayGame=()=>{if(typeof location==='undefined'||typeof window==='un
    return
   }
   if(state==='choose'){
+   if(k==='b'&&!embedded&&leaveReplayGame()){state='leaving';return}
    if(k==='up'||k==='down'){choice=1-choice;menuMessage='';menu()}
    else if(k==='a'){if(choice===0)begin('carry');else if(owned)begin('tour');else{menuMessage="You don't have a splitboard.";menu()}}
    return

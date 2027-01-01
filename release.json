@@ -1,5 +1,7 @@
 {
-  "build": 358,
-  "sourceCommit": "0c25db5bbc0055c7041c105c8d2a4e8d05d412bb",
-  "publicAudio": "Game soundtrack only; iPod song metadata retained, recordings not included."
+  "build": 359,
+  "sourceCommit": "e664145c28b697d6f59548dcb93da87a19c81fd4",
+  "sourceTree": "424102d056776e4e2930aebae228cbb027536819",
+  "publicAudio": "Approved original game soundtrack; two new reaction effects deferred. Private iPod catalogue and recordings excluded.",
+  "publicPackaging": "Unneeded standalone mogul review pages excluded; existing public version-only HTML retained. B359 worker revalidates assets."
 }

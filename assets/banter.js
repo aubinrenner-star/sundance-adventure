@@ -99,15 +99,15 @@ const BANTER_CHATS={
   {id:'caleb-dnd',lines:['Caleb: Dude, imagine rolling so bad.','Caleb: Your wizard sets the inn on fire.'],choices:[{label:'On purpose?',reply:['Caleb: He says no. The dice say no. I have doubts.']},{label:'Rough.',reply:['Caleb: Guess we live in the woods now. Come ride.']}]},
   {id:'caleb-crew',lines:['Caleb: Who else is around? We should get everybody.'],choices:[{label:'Good idea.',reply:['Caleb: Right? Better with a crew.']},{label:'Just us today.',reply:['Caleb: That works too, man.']}]}],
  rob:[
-  {id:'rob-coffee-math',lines:['Rob: Dude, remember our coffee math?'],first:true,once:true,choices:[{label:'Arguing over scoops?',said:'You mean arguing over how many scoops to put in?',reply:['Rob: It’s not arguing if I’m right.']},{label:'We still disagree.',reply:['Rob: That’s because you still make it wrong, dude.']}]},
+  {id:'rob-coffee-math',lines:['Rob: Dude, remember our coffee math?'],first:true,once:true,choices:[{label:'Arguing over scoops?',said:'You mean arguing over how many scoops to put in?',reply:['Rob: It’s not arguing if I’m right.','Rob: Life’s all about balance... more coffee, less water.']},{label:'We still disagree.',reply:['Rob: That’s because you still make it wrong, dude.','Rob: Life’s all about balance... more coffee, less water.']}]},
   {id:'rob-breakfast',lines:['Rob: Dude. Did you have second breakfast?'],choices:[{label:'Is that a thing?',reply:['Rob: Is that a thing. Who raised you?']},{label:'Coffee and ramen.',reply:['Rob: That’s elevenses at best.']}]},
   {id:'rob-drink',lines:['Rob: I’m working on a new drink, dude.','Rob: It’s called The Balrog. It’s mostly cinnamon.'],choices:[{label:'Sounds rough.',reply:['Rob: You shall not pass on it. Not allowed.']},{label:'After the lifts close.',reply:['Rob: Responsible. Very Samwise of you.']}]},
   {id:'rob-simply',lines:['Rob: One does not simply ride one run, dude.'],choices:[{label:'One does not.',reply:['Rob: Knew I liked you.']},{label:'Watch me.',reply:['Rob: Bold words from a hobbit.']}]}],
  brett:[
-  {id:'brett-jacket',lines:['Brett: Oh, the jacket is back. She refuses to retire.'],when:()=>banterWears('jacket'),first:true,once:true,choices:[{label:'She’s vintage.',reply:['Brett: Honey, she’s a historical site.']},{label:'You love it.',reply:['Brett: I love you. She and I are working on it.']}]},
+  {id:'brett-jacket',lines:['Brett: Oh, the jacket is back. She refuses to retire.'],when:()=>banterWears('jacket'),first:true,once:true,choices:[{label:'It’s vintage.',reply:['Brett: So are the granola bars in your pockets.']},{label:'You love it.',reply:['Brett: I love you. She and I are working on it.']}]},
   {id:'brett-reds',lines:['Brett: Staff reds? Okay, queen. Uniform.'],when:()=>banterWears('pants'),choices:[{label:'It’s mandatory.',reply:['Brett: So is serving, and yet.']},{label:'Thank you.',reply:['Brett: Don’t get used to it.']}]},
   {id:'brett-party',lines:['Brett: Babe, tell me you’re coming out later.'],choices:[{label:'Maybe.',reply:['Brett: “Maybe” is a yes wearing sweatpants.']},{label:'I’m tired.',reply:['Brett: You’re a legend, not a nap. Hydrate.']}]},
-  {id:'brett-form',lines:['Brett: I watched you ride. Very brave choices.'],choices:[{label:'Good brave?',reply:['Brett: Gorgeous. Unhinged. Ten out of ten.']},{label:'Don’t start.',reply:['Brett: I started when you strapped in, honey.']}]}],
+  {id:'brett-form',lines:['Brett: I watched you ride. Very brave choices.'],choices:[{label:'Good brave?',reply:['Brett: Gorgeous. Unhinged. Ten out of ten.']},{label:'Don’t start.',reply:['Brett: I started when you strapped in.']}]}],
  kasey:[
   {id:'kasey-happy',lines:['Kasey: I’m really happy you’re back up here.'],first:true,once:true,choices:[{label:'Me too.',reply:['Kasey: Good. It feels right with you around.']},{label:'You’re sweet.',reply:['Kasey: Don’t tell anyone. Actually, tell everyone.']}]},
   {id:'kasey-water',lines:['Kasey: Have you had any water today?'],choices:[{label:'Does snow count?',reply:['Kasey: Sweetie, no. Please go find a cup.']},{label:'I’m good, thanks!',reply:['Kasey: Okay. I’m still going to ask later.']}]},
@@ -115,13 +115,13 @@ const BANTER_CHATS={
  kenzie:[
   {id:'kenzie-butt',lines:['Kenzie: My butt is frozen solid.','Kenzie: I fell getting off the lift. We’re not discussing it.'],choices:[{label:'Discuss it.',reply:['Kenzie: Nope. Boundary.']},{label:'Ouch.',reply:['Kenzie: Thank you. Correct response.']}]},
   {id:'kenzie-lotr',lines:['Kenzie: I’m doing the extended editions again.'],choices:[{label:'All of them?',reply:['Kenzie: All of them. Don’t text me for twelve hours.']},{label:'Again?',reply:['Kenzie: Say “again” like that and you’re uninvited.']}]},
-  {id:'kenzie-favor',lines:['Kenzie: Before you ask: no, I’m not carrying your stuff.'],choices:[{label:'I didn’t ask.',reply:['Kenzie: You had the face.']},{label:'Just one glove?',reply:['Kenzie: Absolutely not. Love you. No.']}]}],
+  ],
  kelsie:[
   {id:'kelsie-boot',lines:['Kelsie: Somebody left one boot on the rental bench. One!','Kelsie: Where is the other foot, Blake?'],choices:[{label:'Not me.',reply:['Kelsie: I know. I’m still mad at you a little.']},{label:'I’ll keep an eye out.',reply:['Kelsie: See, this is why I talk to you.']}]},
   {id:'kelsie-snow',lines:['Kelsie: Do you see that snow? Somebody sideslipped my whole run.'],choices:[{label:'Unbelievable.',reply:['Kelsie: Thank you! Finally.']},{label:'It’s just snow.',reply:['Kelsie: Just snow. Wow. Walk it off.']}]},
   {id:'kelsie-coffee',lines:['Kelsie: The coffee machine is broken. Again.','Kelsie: I’ve been awake for five hours on vibes.'],choices:[{label:'I’m sorry.',reply:['Kelsie: It’s not your fault. Still furious.']},{label:'Try tea.',reply:['Kelsie: I’m going to pretend I didn’t hear that.']}]}],
  cam:[
-  {id:'cam-beacon',lines:['Cam: Quick thing. When did you last check your beacon batteries?','Cam: Because people assume they’re fine, and batteries don’t care what people assume.','Cam: I tell my students: test it, then test your partner’s.'],choices:[{label:'Checking now.',reply:['Cam: Love it. Range check too. I’ll show you.']},{label:'Is there a quiz?',reply:['Cam: There’s always a quiz. The mountain grades it.']}]},
+  {id:'cam-beacon',lines:['Cam: We should get another run in before the lifts close.'],choices:[{label:'Let’s do it.',reply:['Cam: Sweet. Where to next?']},{label:'I need a break.',reply:['Cam: Fair enough. I could use a warm-up too.']}]},
   {id:'cam-crystals',lines:['Cam: See how this snow won’t pack? That’s the crystal shape.','Cam: Cold, dry air. They stack loose, like a bowl of tiny chopsticks.','Cam: I could go on.'],choices:[{label:'Please don’t.',reply:['Cam: Too late. I’m going to mention density.']},{label:'Go on.',reply:['Cam: Finally! Okay. So. Weak layers.']}]},
   {id:'cam-split',lines:['Cam: New splitboard clips came out. Way less fiddly.','Cam: I watched a video. Then nine more videos.'],choices:[{label:'Are yours broken?',reply:['Cam: No. That’s not really the point of new gear.']},{label:'Show me later.',reply:['Cam: I have a slideshow. Kind of.']}]},
   {id:'cam-back',lines:['Cam: Nobody goes out the back alone. Partner, beacon, shovel, probe.'],choices:[{label:'Every time.',reply:['Cam: Every time. Gold star.']},{label:'I know, I know.',reply:['Cam: Great. Then say it back to me.']}]}],
@@ -168,9 +168,9 @@ const BANTER_TOPICS=Object.freeze({
  'rob-coffee-math':'Coffee math','rob-breakfast':'Second breakfast','rob-drink':'Rob’s new drink','rob-simply':'One more run',
  'brett-jacket':'The vintage jacket','brett-reds':'Staff reds','brett-party':'Tonight’s plans','brett-form':'Riding style',
  'kasey-happy':'Being back at Sundance','kasey-water':'Water break','kasey-rough':'That fall',
- 'kenzie-butt':'The cold','kenzie-lotr':'Lord of the Rings','kenzie-favor':'Carrying gear',
+ 'kenzie-butt':'The cold','kenzie-lotr':'Lord of the Rings',
  'kelsie-boot':'The missing boot','kelsie-snow':'Snow conditions','kelsie-coffee':'Coffee machine',
- 'cam-beacon':'Beacon batteries','cam-crystals':'Snow crystals','cam-split':'Splitboard clips','cam-back':'Backcountry safety'
+ 'cam-beacon':'Another run','cam-crystals':'Snow crystals','cam-split':'Splitboard clips','cam-back':'Backcountry safety'
 });
 function banterTopicOption(pool,next){
  const list=BANTER_CHATS[pool];if(!list)return null;
@@ -202,7 +202,7 @@ const CREW_VOICE=Object.freeze({
  caleb:{join:'Yes! I’ve been waiting all day.',leave:'One more later. You basically promised.',up:'What’s up? One more run?'},
  rob:{join:'Dude. Absolutely. Drinks after.',leave:'Later, man. I’ll save you a stool.',up:'What’s up, dude? Thirsty already?'},
  brett:{join:'Ooh, a ride-along. Try to keep up, queen.',leave:'Okay, bye, gorgeous. Miss me loudly.',up:'Yes, babe? I’m listening. And looking fabulous.'},
- kelsie:{join:'Fine. This snow isn’t getting any better.',leave:'Good. My boot’s killing me anyway.',up:'I’ve been keeping busy on the mountain. Glad the snow shaped up.'},
+ kelsie:{join:'Fine. This snow’s too good to waste.',leave:'Good. My boot’s killing me anyway.',up:'I’ve been keeping busy on the mountain. Glad the snow shaped up.'},
  cam:{join:'Sweet. Goggles clean, bindings tight. Let’s go.',leave:'Later! Check your bindings before the next one.',up:'What’s up? I was just thinking about wax temperatures.'}
 });
 // Short exchanges when both friends are riding with Blake.
@@ -242,7 +242,7 @@ const VOICE_KEYS=[
  [/^brett\.tamedog\.|^outfit\.brett$/,'Brett'],[/^cam\.trip\.|^camFire\.(?:invite|gear|offer|received|already|claimed|no)$|^outfit\.cam$/,'Cam'],[/^aubin\.|^outfit\.aubin$|^aubinTalk\.line\.3$|^bookOffer\.line\.[246]$/,'Aubin'],
  [/^outfit\.kelly(?:\.noPass)?$/,'Kelly'],[/^outfit\.rob$|^rob\.(psst|delivered|race\.lost)$/,'Rob'],[/^outfit\.tom$/,'Tom'],[/^outfit\.caleb$/,'Caleb'],[/^outfit\.kenzie$/,'Kenzie'],
  [/^outfit\.dani$|^dani\.clinic\.(greeting|gear|learned|retry)$/,'Dani'],[/^outfit\.nadia$/,'Nadia'],
- [/^outfit\.kelsie$|^kelsie\.(snow|patches|report|wait|groom|cat|thanks)$/,'Kelsie'],[/^kelsie\.(hello|fixed|stump)$|^giveMug\.line\.2$|^talk\.gift\.cocoa\.ask$|^rob\.(hey|baileys)$/,'Blake'],
+ [/^outfit\.kelsie$|^kelsie\.(snow|patches(?:Lucky)?|report|wait|groom|cat|thanks)$/,'Kelsie'],[/^kelsie\.(hello|fixed|stump)$|^giveMug\.line\.2$|^talk\.gift\.cocoa\.ask$|^rob\.(hey|baileys)$/,'Blake'],
  [/^outfit\.ticket$|^ticket\.(line\.[1-4]|undressed)$|^dayOffer\.line\.1$|^staffPickup\.line\.1$|^buyTicket\.line\.1$|^confirmTicket\.line\.1$|^ticketMenu\.line\.1$|^banter\.ambient\.ticket\./,'Ticket clerk'],
  [/^outfit\.(lift)$|^lifty\.pass\.(ask|missing|valid)$|^liftie\.slope\.warn$|^summitLiftie\./,'Liftie'],[/^outfit\.patrol\.(stop|fine|noCoins)$/,'Ski Patrol'],
  [/^outfit\.yurtMom$|^yurtMom\.line\.|^yurtMomOffer\.(line|story\.line)\.|^banter\.ambient\.yurt\./,'Yurt Mom'],[/^warmKid\.line\.|^giveMug\.line\.3$|^banter\.ambient\.kid\./,'Kid'],

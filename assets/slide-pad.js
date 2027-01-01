@@ -20,7 +20,10 @@ function installSlidePad(press,release,doc=root.document,win=root,options={}){
  }
  pad.addEventListener('pointermove',e=>{if(e.pointerId===owner)switchKey(direction(e))});
  pad.addEventListener('pointerup',e=>done(e,false));for(const event of ['pointercancel','lostpointercapture'])pad.addEventListener(event,e=>done(e,true));
- for(const event of ['blur','pagehide'])win.addEventListener(event,()=>{if(owner!==null)done({pointerId:owner},true)});
+ const interrupt=()=>{if(owner!==null)done({pointerId:owner},true)};
+ for(const event of ['blur','pagehide'])win.addEventListener(event,interrupt);
+ win.addEventListener('pageshow',e=>{if(e.persisted)interrupt()});
+ doc.addEventListener?.('visibilitychange',()=>{if(doc.hidden)interrupt()});
  return true;
 }
 const api={install:installSlidePad};if(typeof module!=='undefined')module.exports=api;else root.SundanceSlidePad=api;

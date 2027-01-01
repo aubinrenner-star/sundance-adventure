@@ -1,2 +1,2 @@
-/* Public edition: list registered tracks; do not substitute the game soundtrack. Private recordings are not distributed. */
+/* No publicly hosted iPod recordings. */
 globalThis.SundanceInstalledSongs=[];

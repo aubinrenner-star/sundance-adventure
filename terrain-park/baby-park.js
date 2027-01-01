@@ -1,6 +1,6 @@
 'use strict';const leaveReplayGame=()=>{if(typeof location==='undefined'||typeof window==='undefined'||window.parent===window||!/[?&]replay=1(?:&|$)/.test(location.search||''))return false;window.parent.postMessage({type:'sundance-replay-leave'},location.origin);return true};
 const parkAudio=(id)=>{try{window.SundanceAudio?.effect?.(id)}catch{}};
-const parkAudioScene=()=>{try{window.SundanceAudio?.scene?.('park')}catch{}};
+const parkAudioScene=()=>{try{window.SundanceAudio?.scene?.('baby-park')}catch{}};
 const P=ParkEngine,COURSE=P.COURSE||null,$=id=>document.getElementById(id),g=$('park').getContext('2d'),ui=$('ui'),hint=$('hint');g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
 const legacyTop=!COURSE&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('view')==='top';
 const replayPark=!COURSE&&typeof location!=='undefined'&&new URLSearchParams(location.search).has('replay');let replayParkLearned=null;try{if(replayPark)replayParkLearned=JSON.parse(localStorage.getItem('sundance-v10-progress')||'{}').downhillProgress?.learned||[]}catch{replayParkLearned=[]}

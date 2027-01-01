@@ -71,6 +71,7 @@ function drawMenu(){let o=$('overlay');o.hidden=false;o.classList.remove('full-s
 function closeMenu(){menuOpen=false;state.held.clear();last=performance.now();shown='';updatePanel()}
 function toggleMenu(){if(menuOpen){closeMenu();return}if(state.phase!=='play')return;menuOpen=true;menuCursor=0;state.held.clear();drawMenu()}
 function control(k,down){if(QUEST&&down&&k==='menu'){if(state.phase==='play')toggleMenu();else if(state.phase==='intro')questResult();return}if(QUEST&&down&&state.phase==='finish'&&(k==='b'||(k==='a'&&state.won))){questResult();return}if(QUEST&&down&&menuOpen&&menuCursor===3&&k==='a'){questResult();return}if(menuOpen){if(!down)return;if(k==='b')closeMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawMenu()}else if(k==='a'){if(menuCursor===0)closeMenu();else if(menuCursor===3&&leaveReplayGame())return;else{let again=menuCursor===1;reset();if(again)start()}}return}
+ if(!QUEST&&down&&k==='b'&&state.phase==='intro'&&leaveReplayGame())return;
  if(state.phase==='intro'&&down){if(state.checkpoint.wave>1&&['up','down'].includes(k)){introCursor=1-introCursor;shown='';updatePanel();return}if(k==='a'){if(introCursor===1)reset(true);start();return}}
  if(down&&k==='b'&&state.phase==='finish'){reset();return}
  if(down&&k==='a'&&state.phase==='finish'){reset();start();return}

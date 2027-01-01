@@ -17,11 +17,12 @@ const calebKeys={u:'up',d:'down',l:'left',r:'right',a:'a',b:'b',m:'menu'};
 const calebArt=typeof Image==='undefined'?null:new Image();if(calebArt)calebArt.src='assets/characters/standing/caleb-standing.png';
 
 const CALEB_TRAILS={jamies:{name:'Jamie’s',area:'redsSummit',directions:'Meet me at Jamie’s.'},juniors:{name:'Junior’s',area:'flatheadUpper',directions:'Meet me at Junior’s.'}};
-let calebFollower=null;
+let calebFollower=null,calebGreetingRide=null;
 function sanitizeCalebRide(v){if(!v||!Object.hasOwn(CALEB_TRAILS,v.trail)||!['following','waiting','completed'].includes(v.phase))return null;const f=v.finish;return {trail:v.trail,phase:v.phase,finish:f&&typeof f.area==='string'&&Number.isFinite(f.x)&&Number.isFinite(f.y)?{area:f.area,x:f.x,y:f.y}:null};}
 function calebRideSave(next){const old=calebRide;calebRide=next;if(saveProgress())return true;calebRide=old;return false}
 function calebWait(){if(calebRide?.phase!=='following')return true;if(!calebRideSave({...calebRide,phase:'waiting'}))return false;calebFollower=null;return true}
 function calebEntered(name){
+ if(calebGreetingRide&&name!==calebGreetingRide.finish?.area)calebGreetingRide=null;
  // Ride done and Helicopter taught: he heads back to his spot at Jake's, where the kids go to find him.
  if(calebRide?.phase==='completed'&&calebRide.finish&&foundItems.calebHelicopterTaught&&name!==calebRide.finish.area)calebRide={...calebRide,finish:null};
  if(calebRide?.phase==='following'&&['cafe','rentals','smoInterior','yurt','lockerYurt','bearclawInterior','bearclawDeck','deliInterior','owlInterior','giftInterior','handleTow','bunnyLesson','bunnyLong','mandan','mandanHikeBase'].includes(name))calebWait();}
@@ -29,7 +30,7 @@ function calebTargetReachable(route,start,trail){const seen=new Set(),nodes=rout
 function calebRunTarget(route,clinic,sport){return !hikeWaiting().includes('caleb')&&!clinic&&['snowboard','ski'].includes(sport)&&calebRide&&['following','waiting'].includes(calebRide.phase)&&calebTargetReachable(route,route.startSegment,calebRide.trail)?calebRide.trail:null}
 function calebRunStart(d){if(!hikeWaiting().includes('caleb')&&!d.clinic&&!d.companionCaleb&&calebRide?.phase==='following')calebWait()}
 function calebRunFinished(d,visited,terminal){if(!d.companionCaleb||!d.calebJoined||!d.started||!terminal||!calebRide||calebRide.trail!==d.companionCaleb||!['following','waiting'].includes(calebRide.phase)||!visited.includes(calebRide.trail))return false;
- calebRide={...calebRide,phase:'completed',finish:{...d.finishLocation}};return true}
+ calebRide={...calebRide,phase:'completed',finish:{...d.finishLocation}};calebGreetingRide=calebRide;return true}
 function calebOpenSpot(anchor,list){
  const candidates=[];for(const distance of [22,30,40,50,60])for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])candidates.push({x:anchor.x+dx*distance,y:anchor.y+dy*distance});
  const clear=p=>list.every(e=>Math.hypot(p.x-e.x,p.y-e.y)>((e.routeSign||e.type==='mountainInfo')?39:26));
@@ -64,10 +65,10 @@ function calebSave(next){const before=calebShift;calebShift=next;if(saveProgress
 
 function calebRideStatusLine(){return 'Caleb: '+(calebRide.phase==='waiting'?'There you are! ':'')+'Let’s ride '+CALEB_TRAILS[calebRide.trail].name+'.'}
 function calebTalk(){
- if(calebShift===0)return calebPages(CALEB_LINES.hello,[{label:'Offer to cover',said:CALEB_LINES.cover,action:calebOffer},{label:CALEB_LINES.later,keep:true,action:close}]);
+ if(calebShift===0)return calebPages([...CALEB_LINES.hello,'Blake: '+CALEB_LINES.cover],[],calebOffer);
  if(calebShift===1)return calebPages([CALEB_LINES.tell],[]);
  if(calebShift===2){const reward=SUNDANCE_ECONOMY.calebShiftReward;const before=coins;coins+=reward;if(!calebSave(3)){coins=before;return}ding('quest-complete');queueNotice('Quest Completed: Cover Caleb’s Shift','+'+reward+' coins','coin');return calebPages(CALEB_LINES.thanks,calebRunChoices())}
- if(calebRide?.phase==='completed'){if(foundItems.calebHelicopterTaught)return calebPages([calebRewardLine('greet','Nice run, Blake!'),calebRewardLine('after','How’s that Helicopter coming along?')],[]);return calebPages([calebRewardLine('greet','Nice run, Blake!'),calebRewardLine('offer','Let me teach you a trick.'),calebRewardLine('lesson','The Helicopter.')],[{label:calebRewardLine('accept','Show me.'),action:teachCalebHelicopter},{label:calebRewardLine('later','Maybe later.'),keep:true,action:close}]);}
+ if(calebRide?.phase==='completed'){const justFinished=calebGreetingRide===calebRide&&area===calebRide.finish?.area;calebGreetingRide=null;if(foundItems.calebHelicopterTaught)return calebPages([calebRewardLine('after','How’s that Helicopter coming along?')],[]);return calebPages([...(justFinished?[calebRewardLine('greet','Nice run, Blake!')]:[]),calebRewardLine('offer','Let me teach you a trick.'),calebRewardLine('lesson','The Helicopter.')],[{label:calebRewardLine('accept','Show me.'),action:teachCalebHelicopter},{label:calebRewardLine('later','Maybe later.'),keep:true,action:close}]);}
  if(calebRide)return calebPages([calebRideStatusLine()],[{label:'Keep riding',action:close},{label:'Stop riding together',action:calebStopRide}]);
  if(typeof banterChat==='function'&&banterChat('caleb',calebTalk))return;
  calebPages([CALEB_LINES.thanks[1]],calebRunChoices());

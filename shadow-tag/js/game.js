@@ -118,12 +118,12 @@ function step(dt) {
   }
   if (time <= 0) { time = 0; wins[it === 1 ? 0 : 1]++; mode = 'end'; }
 }
-let exitChoice=0;
-function requestExit(){mode='exit-confirm';exitChoice=0;keys={};wantJump=false}
+let exitChoice=0,exitFrom='pause';
+function requestExit(){exitFrom=mode;mode='exit-confirm';exitChoice=0;keys={};wantJump=false}
 function press(k) {
   if(!tagReady)return;
-  if(mode==='exit-confirm'){if(k==='b'||k==='start'||k==='a'&&!exitChoice){mode='pause';keys={};return}if(['up','down','left','right'].includes(k))exitChoice=1-exitChoice;else if(k==='a'&&exitChoice){mode='title';keys={};report('quit')}return}
-  if (mode === 'title') { if (k === 'a' || k === 'start') start(); }
+  if(mode==='exit-confirm'){if(k==='b'||k==='start'||k==='a'&&!exitChoice){mode=exitFrom;keys={};return}if(['up','down','left','right'].includes(k))exitChoice=1-exitChoice;else if(k==='a'&&exitChoice){mode='title';keys={};report('quit')}return}
+  if (mode === 'title') { if (k === 'a' || k === 'start') start(); else if(k==='b'&&embedded&&tagSession){reported=false;requestExit()} }
   else if (mode === 'card') { if (k === 'a') mode = 'play'; }
   else if (mode === 'play') { if (k === 'a' || k === 'b') wantJump = true; if (k === 'start') mode = 'pause'; }
   else if (mode === 'pause') { if (k === 'start' || k === 'a') mode = 'play'; else if (k === 'b') requestExit() }
@@ -176,7 +176,7 @@ function drawRider(a, key, h) {
   sprite(key, a.x, foot, key === 'blake' ? 30 : 25);
 }
 function draw() {
-  if (mode === 'title') {
+  if (mode === 'title'||mode==='exit-confirm'&&exitFrom==='title') {
     round = 0; time = ROUND * .75; dist = t * 40; things = []; snow();
     drawShadow({ x: 44, y: 116, air: 0 }, 0, 'blake'); drawShadow({ x: 112, y: 116, air: 0 }, 1, olKey());
     drawRider({ x: 44, y: 116, air: 0, crash: 0 }, 'blake', 30); drawRider({ x: 112, y: 116, air: 0, crash: 0 }, olKey());

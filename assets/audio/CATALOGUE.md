@@ -95,15 +95,18 @@ Testing status: engine behaviour is tested with generated tones in Node and desk
 | cabin | LODGE-MUSIC-01 (tracks/LODGE-MUSIC-01_Bearclaw-Fireside.mp3) | awaiting approval |
 | lift | LIFT-MUSIC-01 (tracks/LIFT-MUSIC-01_Quad-Chair-Daydream.mp3) | awaiting approval |
 | downhill | GREEN-MUSIC-01 (tracks/GREEN-MUSIC-01_Easy-Turns.mp3) | awaiting approval |
+| downhill-black | BLACK-MUSIC-01 (tracks/BLACK-MUSIC-01_Cornice-Drop.mp3) | awaiting approval |
+| downhill-blue | BLUE-MUSIC-01 (tracks/BLUE-MUSIC-01_Blue-Run.mp3) | implemented and assigned |
 | pipeline | MINI-MUSIC-pipeline (mini/music/pipeline.mp3) | awaiting approval |
 | park | MINI-MUSIC-park (mini/music/park.mp3) | awaiting approval |
+| baby-park | MINI-MUSIC-baby-park (mini/music/baby-park.mp3) | implemented and assigned |
 | lesson | VILLAGE-MUSIC-02 (tracks/VILLAGE-MUSIC-02_Boot-Path.mp3) | awaiting approval |
 | handle-tow | LIFT-MUSIC-01 (tracks/LIFT-MUSIC-01_Quad-Chair-Daydream.mp3) | awaiting approval |
 | ollie-simon | MINI-MUSIC-ollie-simon (mini/music/ollie-simon.mp3) | awaiting approval |
 | rj-rescue | MINI-MUSIC-rj-rescue (mini/music/rj-rescue.mp3) | awaiting approval |
 | boot-hill | MINI-MUSIC-boot-hill (mini/music/boot-hill.mp3) | awaiting approval |
 | mandan | MINI-MUSIC-mandan (mini/music/mandan.mp3) | awaiting approval |
-| nacho | MINI-MUSIC-nacho (mini/music/nacho.mp3) | awaiting approval |
+| nacho | MINI-MUSIC-nacho-v2 (mini/music/nacho-v2.mp3) | implemented and assigned |
 | ski-utah | MINI-MUSIC-ski-utah (mini/music/ski-utah.mp3) | awaiting approval |
 | snow-cannon | MINI-MUSIC-snow-cannon (mini/music/snow-cannon.mp3) | awaiting approval |
 | trail-lab | GAME-MUSIC-16 (tracks/game-trail-lab.mp3) | awaiting approval |
@@ -137,13 +140,18 @@ Testing status: engine behaviour is tested with generated tones in Node and desk
 | amb-lift-operator | Quiet lift operator hum | scene = lift-operator; phase = play | AMB-SFX-03 (tracks/AMB-SFX-03_Chairlift-hum.mp3) | awaiting approval |
 | amb-lift | Chairlift hum | activity = lift | AMB-SFX-03 (tracks/AMB-SFX-03_Chairlift-hum.mp3) | awaiting approval |
 | amb-summit | Summit wind | area = raySummit or redsSummit; activity = explore | AMB-SFX-01 (tracks/AMB-SFX-01_Ridge-wind.mp3) | awaiting approval |
-| amb-fire | Fire crackle by the lodge | area = bearclawDeck; activity = explore | AMB-SFX-02 (tracks/AMB-SFX-02_Cabin-fire.mp3) | awaiting approval |
+| amb-bearclaw-wind | Bear Claw deck wind | area = bearclawDeck; activity = explore | AMB-SFX-01 (tracks/AMB-SFX-01_Ridge-wind.mp3) | awaiting approval |
 | amb-deli | Indoor chatter | area = deliInterior or owlInterior or cafe; activity = explore | AMB-SFX-04 (tracks/AMB-SFX-04_Indoor-chatter.mp3) | awaiting approval |
 
 ## Sound effects
 
 | Effect ID | Channel | Files | Status |
 |---|---|---|---|
+| hailey-laugh | effects | HAILEY-SFX-01 (sfx/HAILEY-SFX-01_Stoner-Laugh.mp3) | implemented and assigned |
+| blake-laugh | effects | HAILEY-SFX-09 (sfx/HAILEY-SFX-09_Blake-Huh-A.mp3) | approved, deferred from public upload |
+| ski-utah-ahh | voice | KIDS-SFX-01 (sfx/KIDS-SFX-01_Scared-Ah.mp3) | approved, deferred from public upload |
+| hailey-shared-laugh | effects | HAILEY-SFX-04 (sfx/HAILEY-SFX-04_Hailey-Shared-Chuckle.mp3) | implemented and assigned |
+| hailey-bong-rip | effects | HAILEY-SFX-02 (sfx/HAILEY-SFX-02_Bubble-Exhale.mp3) | implemented and assigned |
 | outfit-hanger | effects | OUTFIT-SFX-01 (sfx/OUTFIT-SFX-01_Hanger.mp3) | awaiting approval |
 | outfit-cloth | effects | OUTFIT-SFX-02 (sfx/OUTFIT-SFX-02_Pull-on.mp3) | awaiting approval |
 | outfit-boots | effects | OUTFIT-SFX-03 (sfx/OUTFIT-SFX-03_Boot-stomp.mp3) | awaiting approval |
@@ -171,8 +179,11 @@ Testing status: engine behaviour is tested with generated tones in Node and desk
 | split-stride | effects | SPLIT-SFX-01 (sfx/SPLIT-SFX-01_Stride-swish.mp3) | awaiting approval |
 | patrol-heal | effects | PATROL-SFX-02 (sfx/PATROL-SFX-02_All-healed.mp3) | awaiting approval |
 | patrol-rescue | effects | PATROL-SFX-01 (sfx/PATROL-SFX-01_Sled-rescue.mp3) | awaiting approval |
+| shuttle-honk | effects | BUS-SFX-02 (sfx/BUS-SFX-02_Shuttle-double-honk.wav) | awaiting approval |
 | bus | effects | BUS-SFX-01 (sfx/BUS-SFX-01_Bus-brakes.mp3) | awaiting approval |
 | menu-confirm | effects | UI-SFX-03 (sfx/UI-SFX-03_Confirm-two-note.mp3) | awaiting approval |
+| dialogue-confirm | effects | UI-SFX-03 (sfx/UI-SFX-03_Confirm-two-note.mp3) | awaiting approval |
+| dialogue-back | effects | UI-SFX-05 (sfx/UI-SFX-05_Back-two-note.mp3) | awaiting approval |
 | menu-back | effects | UI-SFX-05 (sfx/UI-SFX-05_Back-two-note.mp3) | awaiting approval |
 | menu-move | effects | UI-SFX-01 (sfx/UI-SFX-01_Cursor-tick.mp3) | awaiting approval |
 | quest-new | effects | QUEST-SFX-01 (sfx/QUEST-SFX-01_Quest-unlocked.mp3) | awaiting approval |
@@ -255,88 +266,4 @@ Testing status: engine behaviour is tested with generated tones in Node and desk
 
 ## iPod songs
 
-| ID | Asset or file | Playlists |
-|---|---|---|
-| SIMILAR-MUSIC-52 | undefined |  |
-| SIMILAR-MUSIC-56 | undefined |  |
-| SIMILAR-MUSIC-30 | undefined |  |
-| TOM-MUSIC-09 | undefined |  |
-| SIMILAR-MUSIC-24 | undefined |  |
-| CLASSIC-MUSIC-03 | undefined |  |
-| SIMILAR-MUSIC-23 | undefined |  |
-| SIMILAR-MUSIC-34 | undefined |  |
-| SIMILAR-MUSIC-58 | undefined |  |
-| KELSIE-MUSIC-01 | undefined |  |
-| SIMILAR-MUSIC-36 | undefined |  |
-| BRETT-MUSIC-05 | undefined |  |
-| SIMILAR-MUSIC-10 | undefined |  |
-| SIMILAR-MUSIC-16 | undefined |  |
-| SIMILAR-MUSIC-51 | undefined |  |
-| TOM-MUSIC-05 | undefined |  |
-| SIMILAR-MUSIC-27 | undefined |  |
-| SIMILAR-MUSIC-31 | undefined |  |
-| SIMILAR-MUSIC-49 | undefined |  |
-| SIMILAR-MUSIC-60 | undefined |  |
-| SIMILAR-MUSIC-50 | undefined |  |
-| SIMILAR-MUSIC-26 | undefined |  |
-| SIMILAR-MUSIC-59 | undefined |  |
-| CLASSIC-MUSIC-04 | undefined |  |
-| BRETT-MUSIC-03 | undefined |  |
-| SIMILAR-MUSIC-57 | undefined |  |
-| SIMILAR-MUSIC-18 | undefined |  |
-| SIMILAR-MUSIC-09 | undefined |  |
-| CLASSIC-MUSIC-02 | undefined |  |
-| SIMILAR-MUSIC-02 | undefined |  |
-| SIMILAR-MUSIC-05 | undefined |  |
-| TOM-MUSIC-03 | undefined |  |
-| TOM-MUSIC-10 | undefined |  |
-| SIMILAR-MUSIC-06 | undefined |  |
-| SIMILAR-MUSIC-13 | undefined |  |
-| SIMILAR-MUSIC-61 | undefined |  |
-| SIMILAR-MUSIC-55 | undefined |  |
-| SIMILAR-MUSIC-17 | undefined |  |
-| SIMILAR-MUSIC-46 | undefined |  |
-| SIMILAR-MUSIC-11 | undefined |  |
-| SIMILAR-MUSIC-19 | undefined |  |
-| CLASSIC-MUSIC-01 | undefined |  |
-| SIMILAR-MUSIC-28 | undefined |  |
-| SIMILAR-MUSIC-33 | undefined |  |
-| KENZIE-MUSIC-02 | undefined |  |
-| SIMILAR-MUSIC-04 | undefined |  |
-| TOM-MUSIC-02 | undefined |  |
-| SIMILAR-MUSIC-40 | undefined |  |
-| SIMILAR-MUSIC-53 | undefined |  |
-| SIMILAR-MUSIC-14 | undefined |  |
-| BRETT-MUSIC-02 | undefined |  |
-| SIMILAR-MUSIC-21 | undefined |  |
-| SIMILAR-MUSIC-15 | undefined |  |
-| SIMILAR-MUSIC-39 | undefined |  |
-| SIMILAR-MUSIC-37 | undefined |  |
-| TOM-MUSIC-04 | undefined |  |
-| SIMILAR-MUSIC-07 | undefined |  |
-| TOM-MUSIC-01 | undefined |  |
-| SIMILAR-MUSIC-22 | undefined |  |
-| SIMILAR-MUSIC-08 | undefined |  |
-| BRETT-MUSIC-01 | undefined |  |
-| SIMILAR-MUSIC-47 | undefined |  |
-| SIMILAR-MUSIC-45 | undefined |  |
-| BRETT-MUSIC-04 | undefined |  |
-| SIMILAR-MUSIC-41 | undefined |  |
-| SIMILAR-MUSIC-43 | undefined |  |
-| SIMILAR-MUSIC-44 | undefined |  |
-| SIMILAR-MUSIC-12 | undefined |  |
-| SIMILAR-MUSIC-20 | undefined |  |
-| SIMILAR-MUSIC-03 | undefined |  |
-| KELSIE-MUSIC-02 | undefined |  |
-| SIMILAR-MUSIC-42 | undefined |  |
-| SIMILAR-MUSIC-32 | undefined |  |
-| SIMILAR-MUSIC-01 | undefined |  |
-| SIMILAR-MUSIC-38 | undefined |  |
-| SIMILAR-MUSIC-54 | undefined |  |
-| SIMILAR-MUSIC-25 | undefined |  |
-| SIMILAR-MUSIC-35 | undefined |  |
-| KELSIE-MUSIC-03 | undefined |  |
-| TOM-MUSIC-07 | undefined |  |
-| SIMILAR-MUSIC-29 | undefined |  |
-| KENZIE-MUSIC-01 | undefined |  |
-| TOM-MUSIC-08 | undefined |  |
+Private catalogue not included in the public build.

@@ -26,9 +26,13 @@ function buttons(){if(confirmExit)return [...$('actions').children];if(phase==='
 }
 function focusMark(){const b=buttons();focus=Math.min(focus,Math.max(0,b.length-1));document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));b[focus]?.classList.add('focus')}
 function key(k){if(exited)return;if(k==='b'||k==='m'){if(confirmExit)cancelExit();else leave();return}if(phase==='ai'&&!confirmExit)return;if(['l','u'].includes(k))focus--;else if(['r','d'].includes(k))focus++;else if(k==='a')buttons()[focus]?.click();const n=buttons().length;if(n)focus=(focus+n)%n;focusMark()}
-function leave(){if(exited||confirmExit)return;priorFocus=focus;confirmExit=true;clearTimeout(aiTimer);aiTimer=null;focus=0;render()}
+function leave(){if(exited||confirmExit)return;
+ // A finished match has nothing left to lose. An unsaved win still asks.
+ if(phase==='end'&&score.some(n=>n>=100)&&!winSaveFailed){confirmExit=true;finishExit();return}
+ priorFocus=focus;confirmExit=true;clearTimeout(aiTimer);aiTimer=null;focus=0;render()}
 function cancelExit(){if(!confirmExit||exited)return;confirmExit=false;focus=priorFocus;const fn=pendingAi;if(fn)scheduleAi(fn);render()}
 function finishExit(){if(!confirmExit||exited)return;exited=true;stopAi();if(parent!==window)parent.postMessage(score[1]>=100?{type:'sundance-gin-exit',lost:true}:{type:'sundance-gin-exit'},location.origin);else location.href='../'}
 $('stock').onclick=()=>draw(false);$('discard').onclick=()=>draw(true);$('leave').onclick=leave;
+if(typeof parent!=='undefined'&&typeof location!=='undefined'&&parent!==window&&/[?&]replay=1(?:&|$)/.test(location.search||''))$('leave').hidden=false;
 window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;if(e.data?.type==='sundance-gin-key')key(e.data.key);else if(e.data?.type==='sundance-gin-result-ack'&&phase==='end'&&score[0]>=100&&score[1]<100){winSaveFailed=e.data.saved!==true;msg=winSaveFailed?'Match won! Could not save. Retry save.':'Blake wins the match!';focus=0;render()}});document.addEventListener('keydown',e=>{const k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',Enter:'a',Escape:'b',z:'a',x:'b',m:'m'}[e.key];if(k){e.preventDefault();if(['a','b','m'].includes(k)&&e.repeat)return;key(k)}});newRound();
 if(document.documentElement?.dataset)document.documentElement.dataset.ginReady='1';

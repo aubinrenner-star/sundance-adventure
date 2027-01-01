@@ -335,3 +335,18 @@ for(const r of Object.values(SUNDANCE_TRAIL_ROUTES_V35))r.coinCap=({green:3,blue
   if(seen.has(s))continue;seen.add(s);s.coins=s.coins.filter(keepCoin);
  }
 }
+
+// Skeptic run-through: Maverick, Wild Flower and Beyond the Edge could be
+// coasted from the initial lane with no steering at all. Move one existing,
+// visible obstacle into that lane; all other hazards, jumps, coins, route
+// geometry, special mogul profiles and beginner/traverse speeds stay intact.
+// These rows already have their full authored landing/fork/gate clearances.
+{
+ const centerChallenge={'maverick-upper':'maverick-upper-hazard-0','wild-flower':'wild-flower-hazard-0','beyond-edge':'beyond-edge-hazard-0'};
+ const seen=new WeakSet();
+ for(const route of Object.values(SUNDANCE_TRAIL_ROUTES_V35))for(const segment of route.segments){
+  if(seen.has(segment))continue;seen.add(segment);
+  const obstacle=segment.hazards.find(h=>h.id===centerChallenge[segment.id]);
+  if(obstacle&&segment.coins.every(c=>Math.hypot(c.x-80,c.y-obstacle.y)>obstacle.r+12))obstacle.x=80;
+ }
+}

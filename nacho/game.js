@@ -61,6 +61,7 @@ function drawMenu(){let o=$('overlay');o.hidden=false;o.classList.remove('full-s
 function closeMenu(){menuOpen=false;state.held.clear();last=performance.now();shown='';updatePanel()}
 function toggleMenu(){if(menuOpen){closeMenu();return}if(state.phase==='intro'||state.phase==='exited'){if(embedded)quitNachos();return}menuOpen=true;menuCursor=0;state.held.clear();drawMenu()}
 function control(k,down){if(menuOpen){if(!down)return;if(k==='b')closeMenu();else if(k==='up'||k==='down'){menuCursor=(menuCursor+(k==='up'?3:1))%4;drawMenu()}else if(k==='a'){if(menuCursor===0)closeMenu();else if(menuCursor===3){menuOpen=false;quitNachos()}else{let again=menuCursor===1;reset();if(again)start()}}return}
+ if(down&&k==='b'&&!embedded&&state.phase==='intro'&&leaveReplayGame())return;
  if(down&&k==='b'&&(state.phase==='finish'||embedded&&state.phase==='intro')){quitNachos();return}
  if(down&&(state.phase==='intro'||state.phase==='finish'||state.phase==='exited')&&k==='a'){if(embedded&&(waitingRound||hostError))return;if(state.phase!=='intro')reset();start();return}N.input(state,k,down)
 }
