@@ -13,16 +13,16 @@ const kzWeekday=d=>new Date(KENZIE_YEAR,0,d).getDay(),kzDays=ok=>Array.from({len
 const KENZIE_FRIENDS={
  brett:{name:'Brett',dates:kzDays(d=>d>1),ask:'What days work for Targhee?',
   clueLine:0,
-  lines:['Brett: Any day’s fine after the 1st. I’ll be asleep on the 1st.','Brett: As long as we’re actually riding and not spending half the trip deciding where to eat.'],after:'Finally. That only took forever.'},
+  lines:['Brett: Any day’s fine after the first!','Brett: As long as I get my own bedroom this time.'],after:'Finally. That only took forever.'},
  cam:{name:'Cam',dates:kzDays(d=>d<28),
   clueLine:0,
   lines:['Cam: In January? Just not the last weekend, or anything after it.','Cam: Just tell me when we’re going.'],after:'So we’re actually doing this?'},
  tom:{name:'Tom',dates:kzDays(d=>d>7),
   clueLine:0,
-  lines:['Tom: Skip the whole first week. I’m still recovering from New Year’s.','Tom: After that, I’m easy. Don’t quote me.'],after:'Everybody better be ready when it’s time to leave.'},
+  lines:['Tom: Not the first week. I know how my New Year’s goes.','Tom: After that, I’m easy. Don’t quote me.'],after:'I call shotgun! Somebody else can figure out where the boards go.'},
  kasey:{name:'Kasey',dates:kzDays(d=>d!==16),
   clueLine:1,
-  lines:['Kasey: January? I’m pretty wide open.','Kasey: Except the third Monday. Dentist. Don’t ask.'],after:'Targhee’s on! I’m in.'},
+  lines:['Kasey: January? I’m pretty wide open.','Kasey: Except the third Monday. There’s a bagpipe festival I can’t miss!'],after:'Targhee’s on! I’m in.'},
  rob:{name:'Rob',dates:kzDays(d=>d!==23),
   clueLine:1,
   lines:['Rob: Targhee? Any day but one.','Rob: Kenzie already knows I’m out the fourth Monday.'],after:'The 9th. Got it. Probably.'},
@@ -32,17 +32,17 @@ const KENZIE_FRIENDS={
  aubin:{name:'Aubin',dates:kzDays(d=>kzWeekday(d)===1||d===21),ask:'When can we go to Targhee?',
   clueLine:0,
   lines:['Aubin: My mom can watch the kids any Monday. Or Saturday the 21st.'],
-  askAgain:'When can we go to Targhee again?',replies:[['Check with everyone','I’ll see what everyone else says.','Aubin: Good, let me know.'],['Mention the kids','Should we just bring the kids?','Aubin: No, I want a trip with just you and me.'],['Reminisce','Remember when we could just leave?','Aubin: Barely. I think it was a Tuesday.']],after:'Great. Now I just need to ask my mom.'},
+  askAgain:'When can we go to Targhee again?',replies:[['Check with everyone','I’ll see what everyone else says.','Aubin: Good, let me know.'],['Mention the kids','Should we just bring the kids?','Aubin: No, I want a trip with just you and me.'],['Reminisce','Remember when we could just leave?','Aubin: Barely. I think it was a Tuesday.']],after:'Great. Now I just need to pack.'},
  kelsie:{name:'Kelsie',dates:kzDays(d=>d!==15&&d!==31),
   clueLine:0,
-  lines:['Kelsie: Not the 15th or the 31st. I’ve already got plans those days.','Kelsie: Pencil me in. Lightly.'],after:'Targhee in January. Don’t let anyone flake.'}
+  lines:['Kelsie: Not the 15th or the 31st. I’ve already got plans those days.','Kelsie: Pencil me in. Lightly.'],after:'Targhee in January? I’m down. As long as there’s no full moon on I-15.'}
 };
 const KENZIE_IDS=Object.keys(KENZIE_FRIENDS);
 function kenzieCommonDates(friends=KENZIE_FRIENDS){const lists=Object.values(friends).map(f=>f.dates);return lists[0].filter(d=>lists.every(l=>l.includes(d)))}
 
 const KENZIE_DIALOGUE_KEYS={
-  "Brett: Any day’s fine after the 1st. I’ll be asleep on the 1st.": "kenzie.quest.001",
-  "Brett: As long as we’re actually riding and not spending half the trip deciding where to eat.": "kenzie.quest.002",
+  "Brett: Any day’s fine after the first!": "kenzie.quest.001",
+  "Brett: As long as I get my own bedroom this time.": "kenzie.quest.002",
   "Brett: Finally. That only took forever.": "kenzie.quest.003",
   "Brett: Hey, Blake.": "kenzie.quest.004",
   "Brett: Hey, Blake!": "kenzie.quest.005",
@@ -55,13 +55,13 @@ const KENZIE_DIALOGUE_KEYS={
   "Cam: Hey, Blake!": "kenzie.quest.012",
   "When are you free for Targhee?": "kenzie.quest.013",
   "Blake: When are you free for Targhee?": "kenzie.quest.014",
-  "Tom: Skip the whole first week. I’m still recovering from New Year’s.": "kenzie.quest.015",
+  "Tom: Not the first week. I know how my New Year’s goes.": "kenzie.quest.015",
   "Tom: After that, I’m easy. Don’t quote me.": "kenzie.quest.016",
-  "Tom: Everybody better be ready when it’s time to leave.": "kenzie.quest.017",
+  "Tom: I call shotgun! Somebody else can figure out where the boards go.": "kenzie.quest.017",
   "Tom: Hey, Blake.": "kenzie.quest.018",
   "Tom: Hey, Blake!": "kenzie.quest.019",
   "Kasey: January? I’m pretty wide open.": "kenzie.quest.020",
-  "Kasey: Except the third Monday. Dentist. Don’t ask.": "kenzie.quest.021",
+  "Kasey: Except the third Monday. There’s a bagpipe festival I can’t miss!": "kenzie.quest.021",
   "Kasey: Targhee’s on! I’m in.": "kenzie.quest.022",
   "Kasey: Hey, Blake.": "kenzie.quest.023",
   "Kasey: Hey, Blake!": "kenzie.quest.024",
@@ -77,7 +77,7 @@ const KENZIE_DIALOGUE_KEYS={
   "Caleb: Hey, Blake.": "kenzie.quest.034",
   "Caleb: Hey, Blake!": "kenzie.quest.035",
   "Aubin: My mom can watch the kids any Monday. Or Saturday the 21st.": "kenzie.quest.036",
-  "Aubin: Great. Now I just need to ask my mom.": "kenzie.quest.037",
+  "Aubin: Great. Now I just need to pack.": "kenzie.quest.037",
   "Aubin: Hey, Blake.": "kenzie.quest.038",
   "Aubin: Hey, Blake!": "kenzie.quest.039",
   "When can we go to Targhee?": "kenzie.quest.040",
@@ -90,19 +90,19 @@ const KENZIE_DIALOGUE_KEYS={
   "Aubin: Barely. I think it was a Tuesday.": "kenzie.quest.047",
   "Kelsie: Not the 15th or the 31st. I’ve already got plans those days.": "kenzie.quest.048",
   "Kelsie: Pencil me in. Lightly.": "kenzie.quest.049",
-  "Kelsie: Targhee in January. Don’t let anyone flake.": "kenzie.quest.050",
+  "Kelsie: Targhee in January? I’m down. As long as there’s no full moon on I-15.": "kenzie.quest.050",
   "Kelsie: Hey, Blake.": "kenzie.quest.051",
   "Kelsie: Hey, Blake!": "kenzie.quest.052",
   "RJ: Targhee? I want to go!": "kenzie.quest.053",
   "Blake: Sorry, bud. Grown-ups only this time.": "kenzie.quest.054",
   "Ollie: I wanna go to Targhee!": "kenzie.quest.055",
   "Blake: Not this trip, Ollie. Grown-ups only.": "kenzie.quest.056",
-  "RJ: Hi, Blake!": "kenzie.quest.057",
-  "Ollie: Hi, Blake!": "kenzie.quest.058",
+  "RJ: Hi, Dad!": "kenzie.quest.057",
+  "Ollie: Hi, Dad!": "kenzie.quest.058",
   "Kenzie: January 9th. Nobody’s allowed to change their mind.": "kenzie.quest.059",
   "Blake: Phew. I think I finally found a date that works for everyone.": "kenzie.quest.060",
   "Blake: That was a lot of asking around.": "kenzie.quest.061",
-  "Kenzie: Seriously. Planning the trip is harder than riding the mountain.": "kenzie.quest.062",
+  "Kenzie: Getting a head count is harder than teaching Ski Utah.": "kenzie.quest.062",
   "Kenzie: Okay, what’s the date?": "kenzie.quest.063",
   "Kenzie: Hey, Blake!": "kenzie.quest.064",
   "Kenzie: I’m trying to plan our next Targhee trip, but getting everyone to agree on a date is turning into a nightmare.": "kenzie.quest.065",
@@ -157,7 +157,7 @@ function kenzieTalk(){
  if(kenzieQuest.stage===1){
   const left=kenzieMissing();
   if(left.length)return kenziePages([kzText('Kenzie: Any luck? You still need to ask {1}.',kenzieNames(left))]);
-  return kenziePages(['Blake: Phew. I think I finally found a date that works for everyone.','Blake: That was a lot of asking around.','Kenzie: Seriously. Planning the trip is harder than riding the mountain.','Kenzie: Okay, what’s the date?'],[],openKenzieCalendar);
+  return kenziePages(['Blake: Phew. I think I finally found a date that works for everyone.','Blake: That was a lot of asking around.','Kenzie: Getting a head count is harder than teaching Ski Utah.','Kenzie: Okay, what’s the date?'],[],openKenzieCalendar);
  }
  if(!kenzieQuest.offered&&!kenzieSave({...kenzieQuest,offered:true}))return;
  kenziePages(['Kenzie: Hey, Blake!','Kenzie: I’m trying to plan our next Targhee trip, but getting everyone to agree on a date is turning into a nightmare.','Kenzie: Getting this crew organized is like herding cats.','Kenzie: We’re going in January. I just need to find one day that works for everybody. Think you could help?'],
@@ -226,7 +226,7 @@ function kenzieAsk(id){
   return true;
  };
  const replies=f.replies?f.replies.map(([label,line,answer])=>({label,action:()=>kenziePages(['Blake: '+kzText(line),answer])})):[];
- kenziePages(['Blake: '+kzText(again?f.askAgain||KENZIE_ASK_AGAIN:f.ask||KENZIE_ASK),...f.lines],replies,close,record);
+ const kids=!again&&id==='aubin'&&area==='cafe'&&typeof kidsWithMom==='function'?[...new Set([...kidsWithMom(),...(typeof crewIds==='function'?crewIds():[])])]:[];const kidLines=[...(kids.includes('rj')?['RJ: Targhee? I want to go!','Blake: Sorry, bud. Grown-ups only this time.']:[]),...(kids.includes('ollie')?['Ollie: I wanna go to Targhee!','Blake: Not this trip, Ollie. Grown-ups only.']:[])];kenziePages(['Blake: '+kzText(again?f.askAgain||KENZIE_ASK_AGAIN:f.ask||KENZIE_ASK),...f.lines,...kidLines],replies,close,record);
 }
 
 const kenzieArt={};

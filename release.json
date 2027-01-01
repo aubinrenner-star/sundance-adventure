@@ -1,7 +1,7 @@
 {
-  "build": 361,
+  "build": 362,
   "sourceCommit": null,
-  "sourceTree": "8fba467c351432a4b87b7f0058f99f2019501a07",
+  "sourceTree": "dfb068f6bb87f2086fab6aba433032eeb6895b73",
   "publicAudio": "Approved original game soundtrack; two new reaction effects deferred. Private iPod catalogue and recordings excluded.",
-  "publicPackaging": "Approved Dani landing and Ollie native sprite scale, private iPod client enabled. Music catalogue and recordings remain private; public endpoint contains no credentials."
+  "publicPackaging": "Approved character dialogue and credits review, simpler choices, Nadia stays at Midway, ordinary Brett group lesson; existing save and autosave preflight verified. Private iPod recordings remain excluded; separate gameplay and iPod fixes held."
 }

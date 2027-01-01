@@ -15,18 +15,18 @@ const PAGES=[
  talk('aubin','For you? Of course I did.'),
  talk('kelsie','Nobody take your boots off yet.'),
  talk('kasey','Get in, everybody. Closer!'),
- talk('kenzie','Same time tomorrow?'),
- talk('all','And the day after that!'),
+ talk('kenzie','We’re gonna have so much fun this season!'),
+ talk('all','And every season after that!'),
  talk('ollie','And after that?'),
  talk('blake','Forever, bud.'),
  talk('rj','So we come here every year?'),
  talk('all','Yeah. We’re coming here every year.'),
- talk('tom','Dude. Booyah.'),
+ talk('tom','Dude, that was awesome.'),
  {kind:'photo',caption:'Best friends forever',captionArt:'best-friends',snap:true},
  card('SUNDANCE',[],'ONE MORE RUN|For Blake'),
- card('THE CREW',[['cam','Cam','Always found the untouched snow.'],['brett','Brett','Slayed the slopes.'],['rob','Rob','Never skipped second breakfast.'],['caleb','Caleb','Never split the party.']]),
- card('THE CREW',[['kelsie','Kelsie','Mad about the snow, happy about the friends.'],['tom','Tom','Always first down. Waited for us.'],['kasey','Kasey','Lightens up the whole mountain.'],['kenzie','Kenzie','The glue that keeps everyone together.']]),
- card('FAMILY',[['aubin','Aubin','Finally finished 1984, had too many tequila sunrises, and was ready to take a crack at snowboarding.'],['rj','RJ','Quickly outpaced Blake on skis. A total speed demon.'],['ollie','Ollie','No pizza, only French fries.'],['dottie','Dottie','Too little to remember. We’ll tell her.']]),
+ card('THE CREW',[['cam','Cam','Always found the untouched snow.'],['brett','Brett','Slayed the slopes.'],['rob','Rob','Always had the best stories.'],['caleb','Caleb','Never split the party.']]),
+ card('THE CREW',[['kelsie','Kelsie','Mad about the snow, happy about the friends.'],['tom','Tom','Jib Saw waxed, playlist ready.'],['kasey','Kasey','Better days on the mountain whenever she was there.'],['kenzie','Kenzie','The glue that keeps everyone together.']]),
+ card('FAMILY',[['aubin','Aubin','Finished 1984. Tequila sunrises. Snowboard next.'],['rj','RJ','Quickly outpaced Blake on skis. A total speed demon.'],['ollie','Ollie','No pizza, only French fries.'],['dottie','Dottie','Too little to remember. We’ll tell her.']]),
  card('MADE FOR BLAKE',[],'By Aubin'),
  {kind:'epilogue',lines:['The next winter,','not everybody came back.']},
  {kind:'epilogue',lines:['Sundance got sold,','and everything changed.']},
@@ -146,7 +146,7 @@ function html(i){
 // The ride's song carries through the photo; the credits theme takes over after it.
 const audio=i=>PAGES[i]?.kind==='talk'||PAGES[i]?.snap?'finale':'credits';
 const hint=i=>i===PAGES.length-1?'A Keep riding':'A Next';
-const SUMMIT=['Aubin: I really liked riding with you today.','Blake: Me too, babe. Best gift ever.','Kenzie: Everybody’s here. Same day.','Brett: Frame it. Immediately.','Kasey: Go on, Tom. You go first.','Tom: Nah. Not today. We go together.'];
+const SUMMIT=['Aubin: I really liked riding with you today.','Blake: Me too, babe. Best gift ever.','Kenzie: Everybody’s here! We all made it.','Brett: Frame it. Immediately.','Kasey: Go on, Tom. You go first.','Tom: Nah. Not today. We go together.'];
 // The same approved standing art is used for the summit gathering on the world tile map.
 function drawWorldGuest(ctx,id,x,y,h){
  const im=images[id];if(!im||!im.complete||!(im.naturalWidth||im.width))return false;

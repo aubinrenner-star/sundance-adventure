@@ -114,7 +114,7 @@ function tomFinishRace(r,outcome){
  if(outcome==='rescued'&&tomQuest.stage===2){screen='world';say(['Could not save the finish. Ride it again.'],[],false,close,close);render();return false}
  if(tomQuest.stage!==3){close();render();return true}
  enter(TOM_BASE.area,TOM_BASE.blake.x,TOM_BASE.blake.y);player.facing='r';saveLocation();
- tomPages(['Tom: Nice run, man.',...(foundItems.tomK2Broken?['Tom: Those K2s are toast.']:[]),'Tom: Oh, you need an upgrade.','Tom: Take my Rossignol Jib Saw.|Bindings are on it.'],[],tomIndyLesson);render();return true;
+ tomPages(['Tom: Nice run, man.',...(foundItems.tomK2Broken?['Tom: Those K2s are toast.']:[]),'Tom: Oh, you need an upgrade.','Tom: Take my Jib Saw.'],[],tomIndyLesson);render();return true;
 }
 
 // Tom's parting gift. Talking to him again covers saves that finished before this, or a closed app.

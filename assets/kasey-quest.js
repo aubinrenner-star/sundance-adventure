@@ -51,43 +51,29 @@ function kaseyTalk(){
  if(q.stage===2){
   if(!foundItems.kaseyGifts)return kaseyLateThanks();
   if(typeof banterChat==='function'&&banterChat('kasey',kaseyTalk))return;
-  if(!kaseySave({after:q.after?0:1}))return;
-  const opts=(typeof localReplayOptions==='function'?localReplayOptions(['ski-utah']):[]);return q.after?kaseyPages(['Kasey: You’re still my favorite investigator.','Blake: Am I your only investigator?','Kasey: You’re still my favorite.'],opts):kaseyPages(['Kasey: I told everyone how helpful you were.','Kasey: Good news travels fast. I drive it myself.'],opts);
+  const opts=(typeof localReplayOptions==='function'?localReplayOptions(['ski-utah']):[]);return kaseyPages(['Kasey: Thanks again for checking on those rumors!'],opts);
  }
  if(q.stage===1){
   if(kaseyFound()===4)return q.reports>=4?kaseyThanks():kaseyReport();
-  return kaseyAsk(['Kasey: Well? Any findings?'],[['Still investigating.',()=>kaseyPages(['Kasey: Take your time.|And drink some water, okay?'])],['What was I checking?',()=>kaseyPages(kaseyReminders())]]);
+  return kaseyAsk(['Kasey: Well? Any findings?'],[['Still investigating.',()=>kaseyPages(['Kasey: Take your time.'])],['What was I checking?',()=>kaseyPages(kaseyReminders())]]);
  }
  if(q.offered)return kaseyAsk(['Kasey: Hi again!|I’ve still got four things to check.'],kaseyAnswers());
  const small=kaseyReply,then=kaseyRumorsOpen;
  kaseyAsk(['Kasey: Hey! How are you doing?'],[
   ['Good to be back.',small('Kasey: It’s good to have you back!',then)],
-  ['What a crazy year.',small('Kasey: It really was. I’m so glad you’re here.',then)],
-  ['Ready to ride.',small('Kasey: Love that. Same.',then)]]);
+  ['What a crazy year.',small('Kasey: It really was. Glad the crew’s back together!',then)]]);
 }
-function kaseyRumorsOpen(){
- const then=()=>kaseyPages(['Kasey: Only the good ones. I throw the rest back.'],[],kaseyNiceCam);
- kaseyAsk(['Kasey: It’s only the first day!|I’ve already heard so many rumors.'],[['Rumors?',then],['Good ones?',then],['What have you heard?',then]]);
-}
+function kaseyRumorsOpen(){kaseyPages(['Kasey: It’s only the first day!|I’ve already heard so many rumors.'],[],kaseyNiceCam)}
 // Nice things she has heard about the friend group.
-function kaseyNiceCam(){const n=kaseyNiceBrett;kaseyAsk(['Kasey: Cam is a level nine black belt!|He never even told us. So humble.'],[['That explains a lot.',kaseyReply('Kasey: Right? The posture alone.',n)],['Level nine?',kaseyReply('Kasey: I didn’t know they went that high either.',n)],['What else?',kaseyReply('Kasey: Oh, it gets sweeter.',n)]])}
-function kaseyNiceBrett(){const n=kaseyNiceTom;kaseyAsk(['Kasey: And Brett finally met the Wizard!|I’m so happy for him I cried a little.'],[['Good for Brett.',kaseyReply('Kasey: So good for him.',n)],['What wizard?',kaseyReply('Kasey: THE Wizard, Blake.',n)],['You cried?',kaseyReply('Kasey: A little. I also cried at a snowplow today.',n)]])}
-function kaseyNiceTom(){const n=kaseyOffer;kaseyAsk(['Kasey: And Tom let somebody else go first.|On purpose. I’m so proud of him.'],[['Absolutely no way.',kaseyReply('Kasey: People grow, Blake.',n)],['I refuse to believe that.',kaseyReply('Kasey: Okay, he was tying his boot. I still clapped.',n)],['How do you know this?',kaseyReply('Kasey: He told me. Twice. He was so excited.',n)]])}
-function kaseyOffer(){
- if(!kaseyQuest.offered&&!kaseySave({offered:true}))return;
- const then=()=>kaseyAsk(['Kasey: I want everybody to be okay.|Also, I’m so curious.','Kasey: Help me find out if they’re true?'],kaseyAnswers());
- kaseyAsk(['Kasey: Four of them are still on my mind.'],[['Go on.',then],['Should I be worried?',then],['What do you need?',then]]);
-}
-function kaseyAnswers(){return [['Yeah, sure.',kaseyAccept],['Not right now.',()=>kaseyPages(['Kasey: That’s okay! Go have fun.|I’ll be right here.'])],['Maybe later.',()=>kaseyPages(['Kasey: No rush. I packed snacks.'])]].map(a=>a)}
+function kaseyNiceCam(){const n=kaseyNiceBrett;kaseyAsk(['Kasey: Cam is a level nine black belt!|He never even told us. So humble.'],[['That explains a lot.',kaseyReply('Kasey: Right? The posture alone.',n)],['Level nine?',kaseyReply('Kasey: I didn’t know they went that high either.',n)]])}
+function kaseyNiceBrett(){kaseyPages(['Kasey: And Brett finally met the Wizard!'],[],kaseyNiceTom)}
+function kaseyNiceTom(){kaseyAsk(['Kasey: And Tom actually prefers to go second.'],[['I refuse to believe that.',kaseyOffer],['Go on.',kaseyOffer]])}
+function kaseyOffer(){if(!kaseyQuest.offered&&!kaseySave({offered:true}))return;kaseyAsk(['Kasey: I’m curious. Help me find out if they’re true?'],kaseyAnswers())}
+function kaseyAnswers(){return [['Yeah, sure.',kaseyAccept],['Not right now.',()=>kaseyPages(['Kasey: That’s okay! Go have fun.|I’ll be right here.'])]].map(a=>a)}
 function kaseyAccept(){
  if(kaseyQuest.stage!==0||!kaseySave({offered:true,stage:1}))return;
  queueNotice('New Quest: '+KASEY_TITLE,'Check on four rumors for Kasey.','magnifier');
- const reply=(lines,answers,next)=>()=>kaseyAsk(lines,answers.map(label=>[label,next]));
- const kids=reply(['Kasey: Ski Utah kids are loose on Grizzly Bowl!','Kasey: They’re wreaking havoc.|I hope somebody packed them lunch.'],['Where’s their instructor?','That sounds about right.','I’ll go find them.'],close);
- const coffee=reply(['Kasey: I heard Bearclaw’s coffee is decaf.|People need to know.'],['That’s unacceptable.','I’ll investigate personally.','That’s a serious allegation.'],kids);
- const wonder=reply(['Kasey: I heard Wonderboy isn’t very stable.|Poor guy.','Kasey: Wear your helmet. Please.'],['Sounds promising.','I’ll check it out.','What could possibly go wrong?'],coffee);
- const store=reply(['Kasey: Is the store selling Sundance underwear?'],['Finally.','Why?','I’ll investigate.'],wonder);
- kaseyPages(['Kasey: Perfect. Here’s what I’ve heard.'],[],store);
+ kaseyPages(['Kasey: Perfect. Here’s what I’ve heard.','Kasey: Is the store selling Sundance underwear?','Kasey: I heard Wonderboy isn’t very stable.','Kasey: I heard Bearclaw’s coffee is decaf.|People need to know.','Kasey: Ski Utah kids are loose on Grizzly Bowl!','Kasey: They’re wreaking havoc.']);
 }
 function kaseyReminders(){const q=kaseyQuest;return [!q.store&&'Kasey: Are they really selling Sundance underwear?',!q.wonder&&'Kasey: Is Wonderboy safe? Be careful finding out.',!q.coffee&&'Kasey: Is the Bearclaw coffee decaf?',q.kids!=='done'&&'Kasey: And are those Ski Utah kids okay?'].filter(Boolean)}
 
@@ -101,26 +87,25 @@ const KASEY_REPORTS=[
 function kaseyReport(){
  const i=kaseyQuest.reports;if(i>=4)return kaseyFinalWord();
  const [question,labels]=KASEY_REPORTS[i];
- kaseyAsk([question],labels.map(label=>[label,()=>{if(kaseyQuest.reports!==i||!kaseySave({reports:i+1}))return;kaseyPages([['Kasey: I knew it! I love knowing things.','Kasey: Thank you for being brave.','Kasey: Wow. You did that for me?','Kasey: Aw. I hope they had fun.'][i]],[],kaseyReport)}]));
+ kaseyAsk([question],labels.map(label=>[label,()=>{if(kaseyQuest.reports!==i||!kaseySave({reports:i+1}))return;const reply=['Kasey: I knew it!','','Kasey: That answers that!','Kasey: Aw. I hope they had fun.'][i];if(reply)kaseyPages([reply],[],kaseyReport);else kaseyReport()}]));
 }
 function kaseyFinalWord(){
  kaseyAsk(['Kasey: You checked every single one!'],[
-  ['You knew all of those?',kaseyReply('Kasey: I had a feeling. Four feelings.',kaseyThanks)],
-  ['Glad I could help.',kaseyReply('Kasey: You’re a natural.',kaseyThanks)],
-  ['Anything for you, Kasey.',kaseyReply('Kasey: Stop it. I’ll cry in my goggles again.',kaseyThanks)]]);
+  ['You knew all of those?',kaseyReply('Kasey: I had a feeling.',kaseyThanks)],
+  ['Glad I could help.',kaseyReply('Kasey: You’re a natural.',kaseyThanks)]]);
 }
 // What she packed. Anything Blake already owns is left out, so nothing is ever doubled.
 const kaseyHasAid=()=>firstAidCharges>0,kaseyHasCamera=()=>!!purchased['gift-camera']&&!sold['gift-camera'];
 function kaseyGiftLines(){
- return [kaseyHasAid()?'Kasey: You already carry a First Aid Kit?|I worry so much less now.':'Kasey: Here, take a First Aid Kit.|I heard you scream coming off Far East from over here.',
-  kaseyHasCamera()?'Kasey: And you already have a Polaroid camera!|Take one of us, okay?':'Kasey: And a Polaroid camera.|Get everybody. Even the blinkers.',
-  'Kasey: Last thing, and it’s a secret.|The Cat Track Flap.','Kasey: You flap your arms and you go faster.|I don’t know why. It’s just joy.'];
+ return [kaseyHasAid()?'Kasey: You’ve already got a First Aid Kit. Nice!':'Kasey: Here, take a First Aid Kit.|I heard you scream coming off Far East from over here.',
+  kaseyHasCamera()?'Kasey: And you already have a camera! Let’s get a picture of everyone.':'Kasey: And a camera. Get everybody!',
+  'Kasey: One more thing: the Cat Track Flap.','Kasey: It makes you go faster. I don’t know why.'];
 }
 function kaseyThanks(){
- kaseyAsk(['Kasey: Thank you for checking on all that.','Kasey: I packed you a little something.'],['You didn’t have to.','Is it snacks?','Aw, Kasey.'].map(label=>[label,()=>kaseyPages(kaseyGiftLines(),[],kaseyReward)]));
+ kaseyPages(['Kasey: Thank you for checking on all that.','Kasey: I packed you a little something.',...kaseyGiftLines()],[],kaseyReward);
 }
 // Finished before her thank-you existed.
-function kaseyLateThanks(){kaseyAsk(['Kasey: Wait! I never gave you your thank-you.|I’ve been carrying it all day.'],['You didn’t have to.','Is it snacks?','Aw, Kasey.'].map(label=>[label,()=>kaseyPages(kaseyGiftLines(),[],kaseyReward)]))}
+function kaseyLateThanks(){kaseyPages(['Kasey: Oh, before you go! I’ve got your reward.',...kaseyGiftLines()],[],kaseyReward)}
 function kaseyReward(){
  const late=kaseyQuest.stage===2;if(foundItems.kaseyGifts||!late&&(kaseyQuest.stage!==1||kaseyFound()!==4)){close();return false}
  const before={progress:JSON.parse(JSON.stringify(downhillProgress)),quest:kaseyQuest,charges:firstAidCharges,purchased:{...purchased},basis:{...basis},sold:{...sold}},aid=!kaseyHasAid(),camera=!kaseyHasCamera();
