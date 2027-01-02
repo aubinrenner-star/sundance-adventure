@@ -1,7 +1,7 @@
 {
-  "build": 364,
+  "build": 365,
   "sourceCommit": null,
-  "sourceTree": "1e7c18a10dc38c8724db3dd628f69a3998fac12b",
-  "publicAudio": "Approved original game soundtrack and original patrol-rescue siren; existing private iPod v2 client unchanged. Private catalogue and recordings excluded.",
-  "publicPackaging": "Approved Blake dialogue and latest gameplay fixes; responsive D-pad, Cam consent, lift menus and deck exits, Kelsie precompletion, trick picker, Mandan, rescue/chase, quest banner timing, East Village, friend locations, shuttle, early headphones, save menus, title startup. Private iPod v3 pending backend verification."
+  "sourceTree": "ec5a310b5d5a3605b4f6e411cc7dad09bfe731e3",
+  "publicAudio": "Approved original game soundtrack and existing effects; remembered-device iPod public client only. Private catalogue, recordings and server credentials excluded.",
+  "publicPackaging": "Private iPod remembered-device client; existing staff-pass and save compatibility, versioned cache upgrade. Other Build 364 gameplay and dialogue retained."
 }
