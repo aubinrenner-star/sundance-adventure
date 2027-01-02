@@ -1968,8 +1968,7 @@ const SUNDANCE_HUBS={
  const base=h.art.find(a=>a.file==='mountain-v50/open_return.png');
  Object.assign(base,{file:'mountain-v50/jakes-historic-base.png',x:111,y:141,w:65,h:68,block:[117,184,52,23]});
  h.art=h.art.filter(a=>a.file!=='mountain-v50/operator_hut.png');
- const upper=SUNDANCE_HUBS.jakesUpper;
- upper.art.push({file:'mountain-v50/jakes-historic-upper.png',x:143,y:5,w:76,h:60,block:[149,43,64,20]});
+ // Jake’s Upper has no visible lift terminal; keep the trail sign and arrival routes.
  h.parking=[{x:8,y:16,w:122,h:52,name:'Boneyard East'},{x:8,y:128,w:122,h:52,name:'Boneyard West'}];
  h.paths.push([1,2,9,5],[1,9,9,12],[9,2,13,5]);
  for(const [row,top] of [['east',26],['west',138]])for(let i=0;i<4;i++){

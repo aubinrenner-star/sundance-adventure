@@ -128,12 +128,12 @@ function kaseyNormalTalk(e){close();kaseyPassThrough=true;try{talk(e)}finally{ka
 function kaseyIntercept(e){
  if(e.type==='kasey'){kaseyTalk();return true}
  if(kaseyPassThrough||kaseyQuest.stage!==1)return false;
- const menu=(label,action)=>{say([e.name+': Hey, Blake.'],[{label,action},{label:e.type==='dani'?'Ask about the clinic':'Let’s talk about lessons.',action:()=>kaseyNormalTalk(e)},{label:'See you on the hill!',action:close}],false,null,close);return true};
+ const menu=(label,action)=>{say([e.name+': Hey, Blake!'],[{label,action},{label:e.type==='dani'?'Ask about the clinic':'Let’s talk about lessons.',action:()=>kaseyNormalTalk(e)},{label:'See you on the hill!',action:close}],false,null,close);return true};
 
  if((e.type==='kelly'||e.type==='dani')&&kaseyQuest.kids==='escort')return menu('Are these yours?',()=>kaseyDropOff(e.type));
  return false;
 }
-function kaseyClerk(){if(area!=='giftInterior'||kaseyQuest?.stage!==1||kaseyQuest.store)return close();if(typeof underwearScene!=='undefined')underwearScene=true;kaseyPages(['Blake: I heard you guys are selling|Sundance underwear now.','Clerk: How did you find out about that?','Clerk: Hold on…','Clerk: Want to buy some and try them on for me?','Blake: What the…'],[],()=>{close();if(kaseyFinding({store:true},'General Store investigated.')&&typeof openGiftBrowse==='function')openGiftBrowse('underwear-special')})}
+function kaseyClerk(){if(area!=='giftInterior'||kaseyQuest?.stage!==1||kaseyQuest.store)return close();if(typeof underwearScene!=='undefined')underwearScene=true;kaseyPages(['Blake: I heard you guys are selling|Sundance underwear now.','Clerk: How did you find out about that?','Clerk: Hold on…','Clerk: Want to buy some and try them on for me?','Clerk: Want a pair? No returns. Obviously.','Clerk: We have your size. I’m not asking how I know.','Blake: What the…'],[],()=>{close();if(kaseyFinding({store:true},'General Store investigated.')&&typeof openGiftBrowse==='function')openGiftBrowse('underwear-special')})}
 function kaseyDropOff(who){
  const lines=who==='kelly'?['Kelly: Oh, good. We were wondering where they went.','Blake: Found them terrorizing Grizzly Bowl.','Kelly: All four came back? That’s a school record.']:['Dani: There they are!','Blake: Found them terrorizing Grizzly Bowl.','Dani: Did they behave? Don’t answer that.'];
  kaseyPages(['Blake: Are these yours?',...lines],[],()=>{close();if(kaseyQuest.kids==='escort')kaseyFinding({kids:'done',atRays:false},'Grizzly Bowl investigated.')});

@@ -17,7 +17,7 @@ const CAST={
  nadiaStudent:{name:'Nadia’s student',src:A+'nadia-student.png',kid:true},
  warmKid:{name:'Yurt kid',src:A+'warmKid.png',h:48,kid:true},
  yurtMom:rider('Yurt Mom','yurt-mom'),
- yurtCareMom:{name:'Yurt Grandma',src:A+'yurtCareMom.png'},
+ yurtCareMom:{name:'Yurt Mom',src:A+'yurtCareMom.png'},
  patrol:rider('Ski Patrol','patrol'),
  bouncer:{name:'Bouncer',src:A+'owl-bar-bouncer.png',h:62},
  liftie:rider('Liftie','ray-liftie'),jakesLiftie:rider('Jake’s liftie','jakes-liftie'),

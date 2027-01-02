@@ -34,6 +34,8 @@ root.SundanceAudioManifest={
  assets:{
   "HAILEY-SFX-01":{"file":"sfx/HAILEY-SFX-01_Stoner-Laugh.mp3","title":"Hailey chuckle","artist":"Original","category":"effect","loop":false,"volume":0.85,"approved":true},
   "HAILEY-SFX-02":{"file":"sfx/HAILEY-SFX-02_Bubble-Exhale.mp3","title":"Hailey bubbling and exhale","artist":"Original","category":"effect","loop":false,"volume":0.85,"approved":true},
+  "HAILEY-SFX-09":{"file":"sfx/HAILEY-SFX-09_Blake-Huh-A.mp3","title":"Blake low huh-huh","artist":"Adapted original Hailey SFX","category":"effect","loop":false,"volume":0.85,"approved":true},
+  "KIDS-SFX-01":{"file":"sfx/KIDS-SFX-01_Scared-Ah.mp3","title":"Ski Utah kids scared Ah","artist":"Adapted from user-supplied cliff recording","category":"effect","loop":false,"volume":0.7,"approved":true},
   "HAILEY-SFX-04":{"file":"sfx/HAILEY-SFX-04_Hailey-Shared-Chuckle.mp3","title":"Hailey extended chuckle (temporary approved)","artist":"Adapted original Hailey SFX","category":"effect","loop":false,"volume":0.78,"approved":true},
   "HAILEY-SFX-03":{"file":"sfx/HAILEY-SFX-03_Blake-Chuckle.mp3","title":"Blake rounded low chuckle (temporary approved)","artist":"Adapted original Hailey SFX","category":"effect","loop":false,"volume":0.78,"approved":true},
   "PHOTO-SFX-01":{"file": "sfx/PHOTO-SFX-01_Shutter.wav", "title": "Camera shutter", "artist": "Original", "category": "effect", "loop": false, "volume":0.6, "approved": false},
@@ -524,7 +526,7 @@ root.SundanceAudioManifest={
  /* 5. SOUND EFFECTS. null, an asset ID, a file path, or a list. */
  effects:{
   "hailey-laugh":"HAILEY-SFX-01",
-  "hailey-shared-laugh":"HAILEY-SFX-04",
+  "blake-laugh":"HAILEY-SFX-09", "ski-utah-ahh":"KIDS-SFX-01", "hailey-shared-laugh":"HAILEY-SFX-04",
   "hailey-bong-rip":"HAILEY-SFX-02",
   "outfit-hanger":"OUTFIT-SFX-01",
   "outfit-cloth":"OUTFIT-SFX-02",
@@ -632,7 +634,7 @@ root.SundanceAudioManifest={
   "polaroid-print":"PHOTO-SFX-02",
   "eat":"EAT-SFX-01","sip":"SIP-SFX-01","card":"CARD-SFX-01"
  },
- voiceEffects:['cliff-scream','carve-scream','far-east-scream'],
+ voiceEffects:["ski-utah-ahh",'cliff-scream','carve-scream','far-east-scream'],
  duckingEffects:['quest-new','quest-complete','run-complete','record','ipod-found','lesson-success'],
  /* 6. IPOD SONGS. {id:'unique-id',asset:'my-song',playlists:['Chill']} or {id,title,artist,src:'tracks/x.mp3'} */
  playlist:[]

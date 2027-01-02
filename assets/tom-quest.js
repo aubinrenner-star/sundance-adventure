@@ -25,6 +25,7 @@ function tomPages(lines,choices=[],done=close){
  const page=i=>{const last=i===all.length-1;say([all[i]],last?choices:[],false,last?(choices.length?null:done):()=>page(i+1),close)};page(0);
 }
 const tomAsk=(lines,answers)=>tomPages(lines,answers.map(([label,action])=>({label,action})));
+let tomWhereTurn=0;const tomWhereLine=()=>['Tom: Could’ve dropped it anywhere, man.','Tom: I had it on like five runs. Total mystery.'][tomWhereTurn++%2];
 function tomTalk(fromTopic=false){
  const q=tomQuest;
  if(q.stage===3&&!foundItems.tomIndyTaught)return tomIndyLesson();
@@ -33,7 +34,7 @@ function tomTalk(fromTopic=false){
  if(q.stage===2)return tomRideOffer(['Tom: Ready for that run?']);
  if(q.stage===1){
   if(ownsIpod())return tomAsk([fromTopic?'Tom: Any luck finding my iPod?':'Tom: Hey, man. Any luck?'],[['Found your iPod.',tomReturn],['Not yet.',()=>tomPages(['Tom: All good. Keep an eye out.'])]]);
-  return tomAsk([fromTopic?'Tom: Any luck finding my iPod?':'Tom: Hey, man. Any luck?'],[['Still looking.',()=>tomPages(['Tom: All good. Keep an eye out.'])],['Any idea where?',()=>tomPages(['Tom: I listened to it on a few different runs.|Could have dropped it anywhere.'])]]);
+  return tomAsk([fromTopic?'Tom: Any luck finding my iPod?':'Tom: Hey, man. Any luck?'],[['Still looking.',()=>tomPages(['Tom: All good. Keep an eye out.'])],['Any idea where?',()=>tomPages([tomWhereLine()])]]);
  }
  return tomLost([],!fromTopic);
 }
@@ -42,7 +43,7 @@ function tomLost(extra=[],intro=false){
  return tomAsk([...(intro?['Tom: Hey, man!']:[]),'Tom: I lost my iPod on a run.','Tom: If you find it, can you please|bring it back to me?'],[...answers,...extra]);
 }
 const tomHaveIt=()=>[['Found your iPod.',()=>{if(tomAccept(true))tomReturn()}],['No, thanks.',tomDecline]];
-function tomWhere(){tomAsk(['Tom: I don’t remember|which run I lost it on.'],[['Yeah, sure.',()=>tomAccept()],['No, thanks.',tomDecline]])}
+function tomWhere(){tomAsk([tomWhereLine()],[['Yeah, sure.',()=>tomAccept()],['No, thanks.',tomDecline]])}
 function tomDecline(){tomPages(['Tom: No worries, man.'])}
 function tomAccept(quiet){
  if(tomQuest.stage!==0||!tomSave({stage:1}))return false;

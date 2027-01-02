@@ -1,7 +1,7 @@
 {
-  "build": 365,
+  "build": 366,
   "sourceCommit": null,
-  "sourceTree": "ec5a310b5d5a3605b4f6e411cc7dad09bfe731e3",
-  "publicAudio": "Approved original game soundtrack and existing effects; remembered-device iPod public client only. Private catalogue, recordings and server credentials excluded.",
-  "publicPackaging": "Private iPod remembered-device client; existing staff-pass and save compatibility, versioned cache upgrade. Other Build 364 gameplay and dialogue retained."
+  "sourceTree": "46e12f163bf01628f642e16edaea5c33e6ae2683",
+  "publicAudio": "Approved original soundtrack, existing rescue siren and chase audio, restored approved Blake laugh and Ski Utah kids scream. Private iPod v3 client unchanged; no private catalogue, recordings or credentials included.",
+  "publicPackaging": "Approved dialogue handoff, Brett challenge and photo line, D-pad diagonal and thumb-roll correction, hidden secret tricks, Kelsie race coin instructions, Jake's Upper terminal removal, map and label corrections, and two missing original/user-provided effects; existing saves and iPod kept."
 }

@@ -146,7 +146,7 @@ function html(i){
 // The ride's song carries through the photo; the credits theme takes over after it.
 const audio=i=>PAGES[i]?.kind==='talk'||PAGES[i]?.snap?'finale':'credits';
 const hint=i=>i===PAGES.length-1?'A Keep riding':'A Next';
-const SUMMIT=['Aubin: I really liked riding with you today.','Blake: Me too, babe. Best gift ever.','Kenzie: Everybody’s here! We all made it.','Brett: Frame it. Immediately.','Kasey: Go on, Tom. You go first.','Tom: Nah. Not today. We go together.'];
+const SUMMIT=['Aubin: I really liked riding with you today.','Blake: Me too, babe. Best gift ever.','Kenzie: Everybody’s here! We all made it.','Brett: We need a picture of this.','Kasey: Go on, Tom. You go first.','Tom: Nah. Not today. We go together.'];
 // The same approved standing art is used for the summit gathering on the world tile map.
 function drawWorldGuest(ctx,id,x,y,h){
  const im=images[id];if(!im||!im.complete||!(im.naturalWidth||im.width))return false;
