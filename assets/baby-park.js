@@ -66,7 +66,7 @@ function startBabyPark(d=null,lesson=false,returnTo=null){
  if(d)d.frame.hidden=true;overlay.classList.remove('downhill-choice');babySession={id:'baby-'+Date.now()+'-'+(++babySequence),frame,run:d,lesson:!!lesson,moonLesson:lesson==='moon',moonOffer:false,ready:false,practiceReplay:!d,localHealth:!d?5:health,returnTo,lines:new Set(),seen:new Set(),lastLine:0,origin:{area,x:player.x,y:player.y,facing:player.facing},sport:hasSkis()?'ski':'snowboard'};
  screen='baby-park';overlay.hidden=true;document.querySelector('.screen').append(frame);saveLocation();render();return true
 }
-function finishBabyPark(reason){const p=babySession;if(!p)return false;babySession=null;p.frame.remove?.();clear();
+function finishBabyPark(reason){const p=babySession;if(!p)return false;babySession=null;if(typeof currentAudioScene!=='undefined')currentAudioScene='';p.frame.remove?.();clear();
  if(p.run===downhillSession&&p.run){if(reason==='rescue'){detachDownhill();patrolReturn();return true}return babyResume(p.run)}
  if(p.returnTo)p.returnTo();else close();saveLocation();render();return true
 }

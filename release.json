@@ -1,7 +1,7 @@
 {
-  "build": 366,
+  "build": 367,
   "sourceCommit": null,
-  "sourceTree": "46e12f163bf01628f642e16edaea5c33e6ae2683",
-  "publicAudio": "Approved original soundtrack, existing rescue siren and chase audio, restored approved Blake laugh and Ski Utah kids scream. Private iPod v3 client unchanged; no private catalogue, recordings or credentials included.",
-  "publicPackaging": "Approved dialogue handoff, Brett challenge and photo line, D-pad diagonal and thumb-roll correction, hidden secret tricks, Kelsie race coin instructions, Jake's Upper terminal removal, map and label corrections, and two missing original/user-provided effects; existing saves and iPod kept."
+  "sourceTree": "165ceb1333f5f77bdab102503af3fd33199c5e36",
+  "publicAudio": "Existing authorized audio assets and private iPod client unchanged; Baby Park exit audio and Carve Runner cues corrected.",
+  "publicPackaging": "Combined tested startup, dialogue, trail, quest, menu, purchase, Snake retry and touch controls updates; existing save data preserved."
 }

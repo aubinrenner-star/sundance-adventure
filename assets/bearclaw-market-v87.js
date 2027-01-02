@@ -10,14 +10,14 @@ const BEARCLAW_MENU=Object.freeze([
 let nachoSession=null,nachoRecord={best:0,height:0,welcomed:false},nachoSeq=0;
 const nachoKeys={u:'up',d:'down',l:'left',r:'right',a:'a',b:'b',m:'menu'};
 function bearclawTalk(){const first=!nachoRecord.welcomed;nachoRecord.welcomed=true;if(first&&!saveProgress())nachoRecord.welcomed=false;say([first?'Blake! First nachos of the season are on me!':'Look who’s back! Nachos on the house.'],[...(typeof brettCounterOptions==='function'?brettCounterOptions():[]),{label:'Complimentary nachos',action:()=>purchaseBearclaw(BEARCLAW_MENU[0])},...(typeof localReplayOptions==='function'?localReplayOptions(['nacho'],bearclawTalk):[]),{label:'View menu',action:()=>openBrowse('bearclaw')},sunOption('bearclaw',bearclawTalk),{label:'Leave',action:close}])}
-function confirmBearclaw(it){const ret=()=>{screen='browseDetail';cursor=0};let committed=false;(it.id==='nachos'?say:saySpending)([it.id==='nachos'?'Nachos on the house, Blake!':it.name+' for '+it.price+' coins?'],[{label:it.id==='nachos'?'Stack nachos':'Buy · '+it.price+' coins',action:()=>{if(!committed)committed=purchaseBearclaw(it)}},...(typeof voucherPurchaseOptions==='function'?voucherPurchaseOptions(it,counter=>{if(!committed)committed=redeemJakeCoffee(counter)}):[]),{label:'Not now',action:ret}],false,null,ret)}
+function confirmBearclaw(it){const ret=()=>openBrowse('bearclaw',browseIndex);let committed=false;(it.id==='nachos'?say:saySpending)([it.id==='nachos'?'Nachos on the house, Blake!':it.name+' for '+it.price+' coins?'],[{label:it.id==='nachos'?'Stack nachos':'Buy · '+it.price+' coins',action:()=>{if(!committed)committed=purchaseBearclaw(it)}},...(typeof voucherPurchaseOptions==='function'?voucherPurchaseOptions(it,counter=>{if(!committed)committed=redeemJakeCoffee(counter)}):[]),{label:'Not now',action:ret}],false,null,ret)}
 function purchaseBearclaw(it){
  if(area!=='bearclawInterior'||nachoSession||!BEARCLAW_MENU.includes(it))return false;
  if(it.id==='nachos')return startNachoOrder(it);
  if(coins<it.price){say(['You don’t have enough coins.'],[],false,()=>openBrowse('bearclaw',browseIndex));return false}
  const previous=food[it.id]||0,oldSource=coffeeSourceSnapshot();coins-=it.price;if(it.id==='deli_coffee')addCoffee(true);else food[it.id]=previous+1;
  if(!saveProgress()){restoreCoffeeSource(oldSource);coins+=it.price;if(previous)food[it.id]=previous;else delete food[it.id];say(['Could not save your order. Try again.']);return false}
- ding();queueNotice(it.name+' added to Bag','',it.id);say(['Here you go! Enjoy.'],[],false,()=>openBrowse('bearclaw',browseIndex));return true
+ ding();queueNotice(it.name+' added to Bag','',it.id);say(['Purchased: '+it.name+'.','Added to your Bag.'],[],false,()=>openBrowse('bearclaw',0),close);return true
 }
 function sendNacho(m){nachoSession?.frame?.contentWindow?.postMessage(m,typeof location!=='undefined'?location.origin:'*')}
 function startNachoOrder(it){

@@ -2183,7 +2183,10 @@ function installMountainHubs(){
     for(let j=1;j<=4;j++)for(const d of [-1,1])ctx.fillRect(x+dx*(5-j)+dy*j*d,y+dy*(5-j)+dx*j*d,2,2);
    }
    for(const e of h.exits)laneArrow(e,false);
-   for(const a of h.arrivalLanes)laneArrow(a,true);
+   const laneSide=side=>({L:'left',R:'right',D:'down',U:'up'})[side]||side;
+   // A shared arrival/departure tile needs only its signed outgoing arrow.
+   // Both routes remain available; overlapping opposite arrows look like a stray symbol.
+   for(const a of h.arrivalLanes)if(!h.exits.some(e=>laneSide(e.side)===laneSide(a.side)&&String(e.edgeTile)===String(a.edgeTile)))laneArrow(a,true);
   });
   if(typeof Image!=='undefined')for(const a of h.art){
    if(mountainHubImages.has(a.file))continue;

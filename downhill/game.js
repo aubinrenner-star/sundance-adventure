@@ -142,11 +142,18 @@ const LAB_COINS=[{id:'c1',y:85,x:87},{id:'c2',y:465,x:48},{id:'c3',y:1000,x:111}
 const LAB_HAZARDS=[{id:'h1',y:235,x:66,kind:'tree',r:7},{id:'h2',y:270,x:105,kind:'rock',r:6},{id:'h3',y:405,x:94,kind:'mogul',r:7},{id:'h4',y:610,x:43,kind:'tree',r:7},{id:'h5',y:665,x:103,kind:'rock',r:6},{id:'h6',y:810,x:66,kind:'mogul',r:7},{id:'h7',y:890,x:101,kind:'tree',r:7},{id:'h8',y:1170,x:55,kind:'rock',r:6}];
 function esc(x){return String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 function heartHUD(){if(clinicMove)return '';return '<span class="run-hearts" role="img" aria-label="Health '+health+' of 5">'+Array.from({length:5},(_,i)=>'<i class="run-heart '+(i<health?'filled':'empty')+'"></i>').join('')+'</span>'}
-function rideHUD(){if(finaleRide)return '<span>ONE MORE RUN</span><span>'+esc(segment?.name||course.name)+'</span>';return '<span class="trail">'+esc(segment?.name||course.name)+'</span><span>SCORE '+run.score+'</span><span>'+Math.floor(run.speed)+' SPD</span><span>'+coinIcon+' '+run.coins+'</span>'+heartHUD()+(course.preview?'<span class="route-preview">LAYOUT PREVIEW</span>':'')}
+function runCoinDisplay(){return clinicMove?String(run.coins):run.coins+'/'+reward.coinCap}
+function rideHUD(){if(finaleRide)return '<span>ONE MORE RUN</span><span>'+esc(segment?.name||course.name)+'</span>';return '<span class="trail" data-run-trail>'+esc(segment?.name||course.name)+'</span><span data-run-score>SCORE '+run.score+'</span><span data-run-speed>'+Math.floor(run.speed)+' SPD</span><span>'+coinIcon+' <span data-run-coin-count>'+runCoinDisplay()+'</span></span>'+heartHUD()+(course.preview?'<span class="route-preview">LAYOUT PREVIEW</span>':'')}
 function updateRideHUD(hud){
  if(!hud)return false;const markup=rideHUD();
  if(hud.sundanceMarkup===markup)return false;
- hud.innerHTML=markup;hud.sundanceMarkup=markup;return true;
+ const take=selector=>hud.querySelector?.(selector),count=take('[data-run-coin-count]'),trail=take('[data-run-trail]'),score=take('[data-run-score]'),speed=take('[data-run-speed]');
+ if(!finaleRide&&count&&trail&&score&&speed){
+  const write=(node,value)=>{if(node.textContent!==value)node.textContent=value};
+  write(count,runCoinDisplay());write(trail,segment?.name||course.name);write(score,'SCORE '+run.score);write(speed,Math.floor(run.speed)+' SPD');
+  const hearts=take('.run-hearts');if(hearts){hearts.setAttribute('aria-label','Health '+health+' of 5');Array.from(hearts.children).forEach((el,i)=>{const name='run-heart '+(i<health?'filled':'empty');if(el.className!==name)el.className=name})}
+ }else hud.innerHTML=markup;
+ hud.sundanceMarkup=markup;return true;
 }
 function bankHUD(){return '<span>'+esc(course.name)+(course.preview?' · layout preview':'')+'</span>'}
 const trickDirections=['up','left','right','down'],trickArrows=['↑','←','→','↓'];
@@ -455,7 +462,7 @@ function resumeParkEntry(m){
 let ollieLines=null,ollieSaid=0,ollieRefusalPending=null,ollieRefusalSeq=0,aubinRefusesBlack=false;
 const tooHard=d=>(!!ollieLines||aubinRefusesBlack)&&/black/.test(d||'');
 function ollieSays(grade){return grade==='double-black'?ollieLines[ollieLines.length-1]:ollieLines[ollieSaid++%(ollieLines.length-1)]}
-// Top to bottom runs left to right down the mountain: ← is always the top trail and → the bottom one. ↓ takes the middle of three or the sole continuation.
+// Top to bottom runs left to right down the mountain: ← is always the top trail and → the bottom one. ↓ takes the middle of three. Sole continuations ride through automatically.
 const FORK_SIDE={left:0,straight:1,right:2},forkArrows=n=>n===1?[['down','↓']]:n>2?[['left','←'],['down','↓'],['right','→']]:[['left','←'],['right','→']];
 const inForkOrder=opts=>[...opts].sort((a,b)=>FORK_SIDE[a.direction]-FORK_SIDE[b.direction]).slice(0,3);
 // A press right as the sign appears is still steering, so it never picks a trail.
@@ -468,27 +475,38 @@ function requestOllieRefusal(opt,options){if(!tooHard(opt?.difficulty)||ollieRef
 }
 function resolveOllieRefusal(m){const p=ollieRefusalPending;if(!p||m.request!==p.request||m.target!==p.target||segment.id!==p.segment||mode!=='fork'||m.type!==(p.who==='aubin'?'sundance-aubin-refusal-result':'sundance-ollie-refusal-result'))return false;ollieRefusalPending=null;if(m.leave===true){if(p.who==='aubin'){aubinRefusesBlack=false;crewRiders=crewRiders.filter(x=>x!=='aubin')}else{ollieLines=null;ollieTag=false;ollieCompanionEnabled=false;ollieCompanion=null;crewRiders=crewRiders.filter(x=>x!=='ollie')}pauseRun(false);const opt=forkChoice.options.find(o=>o.target===p.target);if(opt&&tooHard(opt.difficulty))return requestOllieRefusal(opt,forkChoice.options);return followTrail(p.target)}pauseRun(false);show();return true}
 function openFork(choice,now){forkChoice={...choice,opened:now};mode='fork';index=0;for(const k of held)forkBlocked.add(k);held.clear();padKey=null;padRepeatAt=Infinity;run.vx=0;show();return true}
-function followTrail(id){
+function followTrail(id,continuous=false){
  if(!travelTo(id))return false;
  if(mode==='pipeline'){forkChoice=null;return true}
- mode='ride';index=0;forkChoice=null;held.clear();padKey=null;if(segment.arrivalOnly){finish();return true}show();tell('Continuing on '+segment.name);return true;
+ mode='ride';index=0;forkChoice=null;if(!continuous){held.clear();padKey=null}if(segment.arrivalOnly){finish();return true}show();tell('Continuing on '+segment.name);return true;
 }
 function maybeFork(oldY,newY,now){
  if(mode!=='ride')return false;
  if(segment.physicalFork&&newY>=segment.physicalFork.at&&!run.forks.has(segment.id)){
   const f=segment.physicalFork;
-  const opts=[['left',f.left],['right',f.right]].map(([direction,target])=>{const s=segments.find(q=>q.id===target);return {target,direction,label:s.name,difficulty:s.difficulty}});
-  if(opts[0].label===opts[1].label)for(const opt of opts)opt.label+=' ('+opt.direction+')';
+  const opts=[['left',f.left],['right',f.right]].filter(([,target])=>!run.visited.has(target)).map(([direction,target])=>{const s=segments.find(q=>q.id===target);return {target,direction,label:s.name,difficulty:s.difficulty}});
+  if(!opts.length)return false;
+  if(opts.length>1&&opts[0].label===opts[1].label)for(const opt of opts)opt.label+=' ('+opt.direction+')';
   run.y=f.at;run.forwardHop=null;run.forks.add(segment.id);
-  return openFork({options:opts},now);
+  return advanceTrailOptions(opts,now);
  }
  if(!segment.fork)return false;
  let f=segment.fork,opts=f.options.filter(o=>!run.visited.has(o.target));
  if(newY<f.at||run.forks.has(segment.id)||!opts.length)return false;
  run.y=f.at;run.forwardHop=null;run.forks.add(segment.id);
- // A signed continuation, even with one option, waits for a deliberate choice.
- if((finaleRide||clinicMove)&&opts.length===1)return followTrail(opts[0].target);
- return openFork({options:inForkOrder(opts)},now);
+ // A sign announcing the next trail is not a decision. Continue along the
+ // sole available route without dropping the rider's steering or momentum.
+ return advanceTrailOptions(opts,now);
+}
+function advanceTrailOptions(opts,now){
+ const unique=[...new Map(opts.map(o=>[o.target,o])).values()];
+ if(unique.length===1){
+  const opt=unique[0];
+  // A companion's refusal is a meaningful decision, not a trail menu.
+  if(!tooHard(opt.difficulty)||finaleRide||clinicMove)return followTrail(opt.target,true);
+  openFork({options:unique},now);requestOllieRefusal(opt,unique);return true;
+ }
+ return openFork({options:inForkOrder(unique)},now);
 }
 function chooseFork(i){
  if(mode!=='fork'||!forkChoice||paused||ollieRefusalPending)return false;const opt=forkChoice.options[i];if(!opt)return false;
@@ -822,7 +840,7 @@ function choicePostPositions(){
  if(!run||finaleRide)return [];
  const positions=[];
  const f=segment.fork||segment.physicalFork;
- if(f&&(!run.forks.has(segment.id)||mode==='fork'&&!forkChoice?.parkJunction&&!forkChoice?.babyJunction))positions.push(f.at);
+ if(f&&(mode==='fork'&&!forkChoice?.parkJunction&&!forkChoice?.babyJunction||!run.forks.has(segment.id)&&new Set((f.options||[{target:f.left},{target:f.right}]).filter(o=>!run.visited.has(o.target)).map(o=>o.target)).size>1))positions.push(f.at);
  if(!clinicMove&&!parkBypass&&(sport==='snowboard'||rideIds().some(Boolean))&&Number.isFinite(segment.parkEntry)&&(!run.parkOffered||mode==='fork'&&forkChoice?.parkJunction))positions.push(segment.parkEntry);
  if(!clinicMove&&babyParkEnabled&&segment.id==='rollers'&&(!run.babyOffered||mode==='fork'&&forkChoice?.babyJunction))positions.push(250);
  // Show only the next unresolved decision; later signed choices get their own post after it is resolved.
@@ -913,7 +931,7 @@ function snow(sceneY){
  g.fillStyle='#475e75';g.fillRect(x-w-2,sy-14,2,12);g.fillRect(x+w,sy-14,2,12);g.fillStyle='#e7a94f';g.fillRect(x-w,sy-14,6,4);g.fillRect(x+w-6,sy-14,6,4)}
  if(['jamies','juniors'].includes(segment.id)){for(const h of HAZARDS){let p=project(h.x,h.y,sceneY);if(p.y>160||p.y<-18)continue;if(h.kind==='tree')sprite(pine,p.x-8*p.scale,p.y-20*p.scale,16*p.scale,22*p.scale);else if(h.kind==='rock')sprite(bucket(segment.difficulty)==='black'&&expansionArt['expert-rock'].complete&&expansionArt['expert-rock'].naturalWidth?expansionArt['expert-rock']:rock,p.x-6*p.scale,p.y-6*p.scale,12*p.scale,10*p.scale);else drawMogul(h,p)}
 }else for(const h of HAZARDS){let p=project(h.x,h.y,sceneY);if(p.y>160||p.y<-18)continue;if(h.kind==='tree')sprite(pine,p.x-8*p.scale,p.y-20*p.scale,16*p.scale,22*p.scale);else if(h.kind==='rock')sprite(bucket(segment.difficulty)==='black'&&expansionArt['expert-rock'].complete&&expansionArt['expert-rock'].naturalWidth?expansionArt['expert-rock']:rock,p.x-6*p.scale,p.y-6*p.scale,12*p.scale,10*p.scale);else{g.fillStyle='#a9c3d3';g.fillRect(p.x-7,p.y,14,4);g.fillStyle='#f6fafb';g.fillRect(p.x-5,p.y-4,10,4);g.fillRect(p.x-2,p.y-6,5,2)}}
- for(const c of COINS){if(run.collected.has(keyFor(c.id))||run.coinPassed.has(keyFor(c.id)))continue;let p=project(c.x,c.y,sceneY);if(p.y>150||p.y<-8)continue;if(coinArt.complete&&coinArt.naturalWidth)sprite(coinArt,p.x-4,p.y-7,9,9);else{g.fillStyle='#bd862a';g.fillRect(p.x-3,p.y-3,7,7);g.fillStyle='#f7d66d';g.fillRect(p.x-2,p.y-2,5,5)}}}
+ for(const c of COINS){if(run.coins>=reward.coinCap||run.collected.has(keyFor(c.id))||run.coinPassed.has(keyFor(c.id)))continue;let p=project(c.x,c.y,sceneY);if(p.y>150||p.y<-8)continue;if(coinArt.complete&&coinArt.naturalWidth)sprite(coinArt,p.x-4,p.y-7,9,9);else{g.fillStyle='#bd862a';g.fillRect(p.x-3,p.y-3,7,7);g.fillStyle='#f7d66d';g.fillRect(p.x-2,p.y-2,5,5)}}}
 // Each action is its own crisp, transparent sprite, not a stretched standing pose.
 const ACTIONS=['downhill','ollie','nollie','nosepress','tailpress','wipeout'];
 const spinFrames=Object.fromEntries(['back360','spin2160','front180','helicopter'].map(name=>{const im=new Image();im.src='downhill/assets/'+name+'.png';return[name,im]}));
@@ -1383,7 +1401,7 @@ function drawKasey(sceneY){
  else if(kaseyMode==='follow')kids=kaseyKids;
  for(const k of [...kids].sort((a,b)=>a.y-b.y)){const art=kaseyImage(k.n,k.dir),p=hopCliff(project(k.x,k.y,sceneY),k.y);if(p.y<-20||p.y>165||!art.complete||!art.naturalWidth)continue;const h=23,w=Math.round(h*art.naturalWidth/art.naturalHeight);groundShadow('#c6dce5',p.x-5,p.y+1,10,2);sprite(art,p.x-w/2,p.y-h,w,h)}
 }
-function maybeKaseyKids(t){const y=kaseyWaitY();if(y===null||!run||run.kaseyMet||mode!=='ride'||run.crash>0||run.hop||run.y<y-30)return false;run.kaseyMet=true;run.speed=0;run.vx=0;run.upHeldAt=null;pauseRun(true,t);send('sundance-kasey-kids',{segmentId:segment.id});return true}
+function maybeKaseyKids(t){const y=kaseyWaitY();if(y===null||!run||run.kaseyMet||mode!=='ride'||run.crash>0||run.hop||run.forwardHop||(!run.kaseyReturnReady&&run.y<y-30))return false;run.kaseyReturnReady=false;run.kaseyMet=true;run.kaseyVisit=(run.kaseyVisit||0)+1;run.speed=0;run.vx=0;run.upHeldAt=null;pauseRun(true,t);send('sundance-kasey-kids',{segmentId:segment.id,visit:run.kaseyVisit});return true}
 function updateOllieCompanion(dt){
  updateKasey(dt);
  // Presentation only. No hazards, tricks, prizes or player control changes.
@@ -1445,7 +1463,7 @@ function loop(t){updateSkiUtahReaction();observeRunAudio();if(woozyUntil&&Date.n
  else if(mode==='cliff-fall'){advanceRouteEvent(dt);updateRideHUD(ui.querySelector('.hud'))}
  else if(mode==='ride'&&run.hop){advanceUphillHop(dt);updateRideHUD(ui.querySelector('.hud'))}
  else if(mode==='ride'){let flap=flapping(),braking=held.has('up')&&!flap,fast=!finaleRide&&boosting(),target=flap?run.flapSpeed:(run.crash>0?8:braking?0:fast?downBoostBase():finaleRide?44:32)*(woozy?.72:1)*(run.crash>0||braking?1:gearStats.speed*injurySpeed()*trailPace()*difficultyPace()*powderDrag());if(flatPatch()?.scoot&&!braking&&!fast&&!flap&&run.speed<22)target=8;
- run.speed+=Math.max(-dt*75,Math.min(dt*(!braking&&!run.crash&&(fast||flapping())?boostAcceleration():48*gearStats.accel),target-run.speed));let dir=Number(held.has('right'))-Number(held.has('left')),vxTarget=run.crash>0?0:dir*(braking?42:sport==='ski'?82:76)*(woozy?.64:1),rate=dir?(sport==='ski'?300:245):350;if(!dir&&run.mogulRebound?.until>run.elapsed)vxTarget=run.mogulRebound.side*58;run.vx+=Math.max(-rate*dt,Math.min(rate*dt,vxTarget-run.vx));let oldX=run.x,oldY=run.y;run.x=Math.max(18,Math.min(142,run.x+run.vx*dt));run.y+=run.speed*dt;run.topSpeed=Math.max(run.topSpeed,run.speed);checkTerrain(oldX,oldY,run.x,run.y,dt);if(run.forwardHop&&run.elapsed-run.forwardHop.started>=run.forwardHop.duration)run.forwardHop=null;if(mode==='rescue'){rescueFrame(0);requestAnimationFrame(loop);return}run.crash=Math.max(0,run.crash-dt*1000);if(maybeRouteEvent()){requestAnimationFrame(loop);return}if(maybeAvalanche()){requestAnimationFrame(loop);return}if(maybeOllieHalfway()){requestAnimationFrame(loop);return}if(maybeBabyPark(oldY,run.y,t)||maybeParkEntry(oldY,run.y,t)){requestAnimationFrame(loop);return}if(!maybeFork(oldY,run.y,t))checkFeature(oldY,run.y,t,oldX);if(mode==='pipeline'){requestAnimationFrame(loop);return}if(mode==='ride'){if(run.y>=END){const next=segments.find(s=>s.id===segment.next);if(next&&tooHard(next.difficulty)){const opt={target:next.id,direction:'straight',label:next.name,difficulty:next.difficulty};openFork({options:[opt]},t)}else if(!segment.next||!travelTo(segment.next))finish();else{show();tell('Continuing on '+segment.name)}}else if(run.msgUntil&&t>run.msgUntil){run.message='';run.msgUntil=0;hint.textContent='← → Carve · A Hop · B/↓ Boost · ↑ Brake'}if(mode==='ride'&&!run.message)hint.textContent=flapping()?'Flap boost! · Keep steering':segment.physicalFork&&segment.physicalFork.at>=run.y&&segment.physicalFork.at-run.y<70?segment.name+' splits ahead · Choose at the sign':sport!=='ski'&&FEATURES.some(f=>f.y>=run.y&&f.y-run.y<52&&!run.used.has(keyFor(f.id||f.y)))?'Feature ahead! Steer toward it.':trailPace()<1?(flatPatch()?.scoot&&run.speed<22?'Scoot · Hold B to push through':'Flat traverse · Hold B to keep moving'):'← → Carve · A Hop · B/↓ Boost · ↑ Brake';updateRideHUD(ui.querySelector('.hud'))}}
+ run.speed+=Math.max(-dt*75,Math.min(dt*(!braking&&!run.crash&&(fast||flapping())?boostAcceleration():48*gearStats.accel),target-run.speed));let dir=Number(held.has('right'))-Number(held.has('left')),vxTarget=run.crash>0?0:dir*(braking?42:sport==='ski'?82:76)*(woozy?.64:1),rate=dir?(sport==='ski'?300:245):350;if(!dir&&run.mogulRebound?.until>run.elapsed)vxTarget=run.mogulRebound.side*58;run.vx+=Math.max(-rate*dt,Math.min(rate*dt,vxTarget-run.vx));let oldX=run.x,oldY=run.y;run.x=Math.max(18,Math.min(142,run.x+run.vx*dt));run.y+=run.speed*dt;run.topSpeed=Math.max(run.topSpeed,run.speed);checkTerrain(oldX,oldY,run.x,run.y,dt);if(run.forwardHop&&run.elapsed-run.forwardHop.started>=run.forwardHop.duration)run.forwardHop=null;if(mode==='rescue'){rescueFrame(0);requestAnimationFrame(loop);return}run.crash=Math.max(0,run.crash-dt*1000);if(maybeRouteEvent()){requestAnimationFrame(loop);return}if(maybeAvalanche()){requestAnimationFrame(loop);return}if(maybeOllieHalfway()){requestAnimationFrame(loop);return}if(maybeBabyPark(oldY,run.y,t)||maybeParkEntry(oldY,run.y,t)){requestAnimationFrame(loop);return}if(!maybeFork(oldY,run.y,t))checkFeature(oldY,run.y,t,oldX);if(mode==='pipeline'){requestAnimationFrame(loop);return}if(mode==='ride'){if(run.y>=END){const next=segments.find(s=>s.id===segment.next);if(next&&tooHard(next.difficulty)){const opt={target:next.id,direction:'straight',label:next.name,difficulty:next.difficulty};advanceTrailOptions([opt],t)}else if(!segment.next||!travelTo(segment.next))finish();else{show();tell('Continuing on '+segment.name)}}else if(run.msgUntil&&t>run.msgUntil){run.message='';run.msgUntil=0;hint.textContent='← → Carve · A Hop · B/↓ Boost · ↑ Brake'}if(mode==='ride'&&!run.message)hint.textContent=flapping()?'Flap boost! · Keep steering':segment.physicalFork&&segment.physicalFork.at>=run.y&&segment.physicalFork.at-run.y<70?segment.name+' splits ahead · Choose at the sign':sport!=='ski'&&FEATURES.some(f=>f.y>=run.y&&f.y-run.y<52&&!run.used.has(keyFor(f.id||f.y)))?'Feature ahead! Steer toward it.':trailPace()<1?(flatPatch()?.scoot&&run.speed<22?'Scoot · Hold B to push through':'Flat traverse · Hold B to keep moving'):'← → Carve · A Hop · B/↓ Boost · ↑ Brake';updateRideHUD(ui.querySelector('.hud'))}}
  if(mode==='pipeline'){requestAnimationFrame(loop);return}updateChoice(t);updateRJCompanion(dt);updateOllieCompanion(dt);updateCamCompanion(dt);relayHint();
  if(run&&mode!=='set'&&mode!=='library'&&mode!=='exit'){const stumpFlight=mode==='perform'&&jump.feature.art==='snow-stump',flightP=stumpFlight?landingProgress(t):0,sceneY=stumpFlight?run.y+(stumpEnd(jump.feature)-run.y)*flightP:run.y;snow(sceneY);drawLost(sceneY);drawGraves(sceneY);drawVillage(sceneY,false);let height=mode==='drop'?Math.round(Math.sin(Math.PI*run.stumpDrop.elapsed/run.stumpDrop.duration)*run.stumpDrop.peak):stumpFlight?Math.round(Math.sin(Math.PI*flightP)*Math.max(20,jump.peak)):run.hop?Math.round(Math.sin(Math.min(1,run.hop.elapsed/run.hop.duration)*Math.PI)*7):run.forwardHop?Math.round(forwardHopHeight()):mode==='perform'?Math.round((jump.move.id==='tripod'?0:jump.move.type==='PRESS'?3:jump.peak)*Math.cos(Math.PI*.5*Math.min(1,(t-jump.at)/performDuration()))):mode==='air'?jump.peak:0;let p=project(run.x+center(sceneY)-center(run.y),sceneY,sceneY);const pose=riderPose();if(pose==='wipeout'&&!stumpFlight)height=0;withRiderLayers(()=>{drawCam(sceneY);drawOllie(sceneY);drawRJ(sceneY,t);if(!run.drop)groundShadow('#89a8b8',p.x-6,p.y+1,12,2);if(run.drop){drawCliffRider(p)}else if(sport!=='ski'&&pose==='penguinslide'&&penguinPerform()){drawPenguin(p.x,p.y,t)}else if(sport!=='ski'&&pose==='tamedog'&&tameDogPerform()){height=Math.round(Math.sin(Math.PI*tameDogProgress(t))*Math.max(25,jump.peak));drawTameDog(p.x,p.y-height,t)}else drawRider(pose,p.x,p.y-height)});drawVillage(sceneY,true);if(pose==='wipeout'&&!stumpFlight)drawImpact(p.x,p.y);if(clinicMove&&['ride','demo','air','perform'].includes(mode))drawClinicDani(t,p);if(woozy&&!finaleRide&&!clinicMove){for(const [dx,dy] of [[-5,2],[0,-1],[5,2]]){const x=Math.round(p.x+dx),y=Math.round(p.y-height-39+dy);g.fillStyle='#6f5528';g.fillRect(x,y-1,1,3);g.fillRect(x-1,y,3,1);g.fillStyle='#ffdf80';g.fillRect(x,y,1,1)}if(!hostCoffeeThoughts&&mode==='ride'&&run.elapsed>(run.woozyThoughtAt??4)){run.woozyThoughtAt=run.elapsed+10;tell(Math.floor(run.elapsed/10)%2?'I need a coffee.':'I feel funny.')}}globalThis.SundanceWoozyFX?.composite?.(g,t,woozy&&!finaleRide&&!clinicMove)}
  if(finaleRide&&typeof FinaleRide!=='undefined')FinaleRide.frame();
@@ -1458,6 +1476,8 @@ function advanceUphillHop(dt){const h=run.hop;if(!h)return;h.elapsed+=dt;run.y=h
  // A declined RJ encounter stays dormant until Blake actually hops back to
  // the same location. Landing above or within four pixels below him qualifies.
  const r=rjPosition();if(r&&run.rjOffered&&!rjRescuedThisRun&&h.from>=r.y&&run.y<=r.y+4){run.rjOffered=false;run.rjReturnReady=true}
+ // A Snake exit leaves the students waiting. Re-arm only after a real uphill return.
+ const kidsY=kaseyWaitY();if(kidsY!==null&&run.kaseyMet&&h.from>=kidsY-30&&run.y<=kidsY-26){run.kaseyMet=false;run.kaseyReturnReady=true}
  for(const f of FEATURES){const k=keyFor(f.id||f.y);if(!run.completedFeatures.has(k)&&run.y<f.y-5&&h.from>=f.y-5)run.used.delete(k)}run.hop=null}}
 function up(k){forkBlocked.delete(k);if(mode==='avalanche'){avalanchePost('sundance-avalanche-key',{key:k,down:false});return}if(mode==='pipeline'){pipePost('sundance-pipeline-key',{key:k,down:false});return}const was=held.has(k);held.delete(k);if(k==='up'&&run){const at=run.upHeldAt;run.upHeldAt=null;if(was&&!paused&&!exitSent&&at!==null&&run.elapsed-at<=.22)beginUphillHop()}if(padKey===k){padKey=null;padRepeatAt=0}}
 function pauseRun(value,now=performance.now()){

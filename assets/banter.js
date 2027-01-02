@@ -78,9 +78,7 @@ const BANTER_CHATS={
   {id:'again',say:'Liftie: You again?',choices:[
    {label:'Me again.',reply:['Liftie: Love that for us.']},
    {label:'One more run.',reply:['Liftie: That’s what you said last run.']}]},
-  {id:'oldguy',say:'Liftie: Not bad for an old guy.',once:true,choices:[
-   {label:'Old?',reply:['Liftie: Experienced. Sorry. Experienced.']},
-   {label:'Thanks, I think.',reply:['Liftie: Don’t think about it too hard.']}]},
+  {id:'oldguy',say:'Liftie: You’ve got a few seasons under your belt, huh?',once:true,choices:[]},
   {id:'skis',say:'Liftie: They still make those bindings?',when:()=>banterWears('bindings')&&(typeof k2Noticed==='undefined'||!k2Noticed),once:true,choices:[
    {label:'They’re the future.',reply:['Liftie: Cool. Tell the future to sit down, chair’s coming.']},
    {label:'Don’t need to.',said:'They don’t need to. I’ve got mine.',reply:['Liftie: Guard them with your life.']}]}],

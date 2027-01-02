@@ -159,7 +159,7 @@ const ownerAudio=()=>mainAudio()||sharedAudio;
 let soundOn=!(ownerAudio()?.preferences?.()?.muted),heard=null,lastCarve=0,lastSoundMode='';
 function unlockAudio(){sharedAudio?.scene('carve-runner');sharedAudio?.unlock()}
 function scream(){if(soundOn)sharedAudio?.effect('carve-scream')}
-const CUE={start:'game-start',jump:'jump',land:'land',duck:'brake',turn:'snowboard-carve',carve:'snowboard-carve',coin:'coin',crash:'carve-bonk',wipeout:'crash',power:'pickup',shield:'snow-hit',snowball:'snowball',patrol:'game-round',grind:'slide'};
+const CUE={start:'game-start',jump:'jump',land:'land',duck:'brake',turn:'snowboard-carve',carve:'snowboard-carve',coin:'coin',crash:'carve-bonk',wipeout:'crash',power:'pickup',shield:'snow-hit',snowball:'snowball',patrol:'game-round',grind:'slide',success:'game-success',fail:'game-fail'};
 function play(name,level=1){if(soundOn&&CUE[name])sharedAudio?.effect(CUE[name])}
 function musicTick(){if(mode!==lastSoundMode){lastSoundMode=mode;sharedAudio?.scene('carve-runner');sharedAudio?.state(mode)}}
 // Listen for what changed this frame instead of wiring a sound into every rule.
@@ -167,7 +167,7 @@ function soundTick(){
  const now={mode,air:air>0,skid:!!skid,next,starCount,lives,shield,magnet,chase:chase>0,rail:air<=0&&level>0&&level<=RAIL_H+1},was=heard;heard=now;musicTick();
  if(!was)return;
  if(now.mode==='play'&&was.mode!=='play'&&was.mode!=='pause'){play('start');return}
- if(was.mode==='play'&&now.mode==='over'){play('wipeout');return}
+ if(was.mode==='play'&&(now.mode==='done'||now.mode==='over')){play(now.mode==='done'?'success':'fail');return}
  if(mode!=='play')return;
  if(now.air!==was.air)play(now.air?'jump':'land');
  if(now.skid&&!was.skid)play('duck',.8);
